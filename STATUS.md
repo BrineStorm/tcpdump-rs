@@ -10,10 +10,13 @@ Original test suite: 0 of 653 tests pass, 19 more are skipped by the build setti
 - Stage 0, first step. Cargo workspace, the program stub and the run of the original test
   suite. The run follows `tests/TESTrun`, compares the output byte for byte and records the
   passing tests in `tests/PASSING.txt`.
+- Stage 0, pcap files. The reader handles both byte orders, time stamps in microseconds and
+  nanoseconds, the old order of the length fields and the modified record header, with the
+  error texts of libpcap. A test reads every pcap file of the original test suite and
+  compares the count of packets with the expected output.
 
 ## Next
 
-- Stage 0. Reading of pcap files.
 - Stage 0. Reading of pcapng files.
 - Stage 0. Command line options, the packet loop, time stamps and the printer for link
   types without a printer.
@@ -22,7 +25,11 @@ Original test suite: 0 of 653 tests pass, 19 more are skipped by the build setti
 
 ## Known gaps
 
-- The program prints a `** Not implemented` line and nothing else.
+- The program prints a `** Not implemented` line and nothing else. The reader of capture
+  files is a library part without a caller yet.
+- pcapng files are reported as not implemented.
+- libpcap swaps the pseudo-headers of some link types in a file of the other byte order and
+  fixes a length in memory-mapped USB captures. The reader names this work as missing.
 - Tests that need ESP decryption or the SMB printer are skipped, like in a build of the
   original without them.
 - The test run takes the build settings from a constant. The original asks the program

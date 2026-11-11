@@ -22,18 +22,18 @@ const CONFIG: &[&str] = &["HAVE_FPTYPE1", "HAVE_TIME_T_64"];
 const TIME_LIMIT: Duration = Duration::from_secs(60);
 
 #[derive(Debug, Default, Clone, PartialEq)]
-struct TestCase {
-    name: String,
-    input: String,
-    output: String,
-    args: String,
+pub struct TestCase {
+    pub name: String,
+    pub input: String,
+    pub output: String,
+    pub args: String,
     config_set: Option<String>,
     config_unset: Option<String>,
 }
 
 impl TestCase {
     /// Test names repeat in TESTLIST, the pair of name and output file is unique.
-    fn id(&self) -> String {
+    pub fn id(&self) -> String {
         format!("{} {}", self.name, self.output)
     }
 
@@ -163,7 +163,7 @@ fn split_args(line: &str) -> Vec<String> {
 }
 
 /// TESTrun runs TESTLIST first and the `*.tests` files after it.
-fn load_cases(tests_dir: &Path) -> Vec<TestCase> {
+pub fn load_cases(tests_dir: &Path) -> Vec<TestCase> {
     let read = |path: &Path| {
         let bytes = fs::read(path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
         String::from_utf8_lossy(&bytes).into_owned()

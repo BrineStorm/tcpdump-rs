@@ -5,6 +5,8 @@
 
 #![forbid(unsafe_code)]
 
+pub mod pcap;
+
 use std::ffi::OsString;
 use std::io::Write;
 
