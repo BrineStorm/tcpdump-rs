@@ -1,0 +1,28 @@
+# tcpdump-rs
+
+A port of [tcpdump](https://github.com/the-tcpdump-group/tcpdump) to Rust. The output matches
+the original byte for byte, and packets are parsed in safe code.
+
+`tcpdump-rs` is a working name.
+
+## Status
+
+Early work. [STATUS.md](STATUS.md) lists what is done and what comes next.
+
+## Tests
+
+The test suite of the original decides what is correct. Clone the release tag named in
+`STATUS.md` into `upstream/` and run `cargo test`.
+
+```
+git clone --depth 1 --branch tcpdump-4.99.7 -c core.autocrlf=false https://github.com/the-tcpdump-group/tcpdump upstream
+cargo test
+```
+
+`cargo test original_test_suite -- --nocapture` prints the count of passing tests and the
+first differences.
+
+## Licence
+
+BSD-3-Clause, the licence of the original. `LICENSE` and `CREDITS` are the files of the
+original, unchanged.

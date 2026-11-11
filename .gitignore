@@ -1,0 +1,6 @@
+target/
+upstream/
+internal/
+CLAUDE.md
+.claude/
+upstream-libpcap/

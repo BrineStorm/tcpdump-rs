@@ -1,0 +1,443 @@
+//! Runs the test suite of the original the way its `tests/TESTrun` script
+//! does and compares the output with the expected files byte for byte.
+//!
+//! The tests that pass are recorded in `tests/PASSING.txt`. The record only
+//! grows. A recorded test that fails breaks the run.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::fs::{self, File};
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+use std::sync::Mutex;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::thread;
+use std::time::{Duration, Instant};
+
+/// Build settings of the original that the port stands for. TESTrun takes
+/// them from config.h and from the `--fp-type` and `--time-t-size` options.
+const CONFIG: &[&str] = &["HAVE_FPTYPE1", "HAVE_TIME_T_64"];
+
+/// A run that takes longer counts as a failure, so that an endless loop on a
+/// damaged packet cannot stall the suite.
+const TIME_LIMIT: Duration = Duration::from_secs(60);
+
+#[derive(Debug, Default, Clone, PartialEq)]
+struct TestCase {
+    name: String,
+    input: String,
+    output: String,
+    args: String,
+    config_set: Option<String>,
+    config_unset: Option<String>,
+}
+
+impl TestCase {
+    /// Test names repeat in TESTLIST, the pair of name and output file is unique.
+    fn id(&self) -> String {
+        format!("{} {}", self.name, self.output)
+    }
+
+    /// TESTrun, runOneComplexTest.
+    fn is_skipped(&self, config: &[&str]) -> bool {
+        let has = |key: &Option<String>| key.as_deref().is_some_and(|k| config.contains(&k));
+        (self.config_set.is_some() && !has(&self.config_set)) || has(&self.config_unset)
+    }
+
+    /// The command line that TESTrun builds in runtest.
+    fn command_args(&self, tests_dir: &Path) -> Vec<String> {
+        let test_args = if self.args.contains("SPECIAL_t") {
+            self.args.replacen(" SPECIAL_t", "", 1)
+        } else {
+            format!("-tttt {}", self.args)
+        };
+        let test_args = test_args.replacen("@TESTDIR@", &tests_dir.to_string_lossy(), 1);
+        let input = tests_dir.join(&self.input).to_string_lossy().into_owned();
+        let mut args = vec!["-#".to_owned(), "-n".to_owned(), "-r".to_owned(), input];
+        args.extend(split_args(&test_args));
+        args
+    }
+}
+
+/// TESTrun, runSimpleTests.
+fn parse_testlist(text: &str) -> Vec<TestCase> {
+    let mut cases = Vec::new();
+    for line in text.lines() {
+        if line.starts_with('#') || line.trim().is_empty() {
+            continue;
+        }
+        let mut words = line.split_whitespace();
+        let mut field = || words.next().map(str::to_owned);
+        let (Some(name), Some(input), Some(output)) = (field(), field(), field()) else {
+            panic!("TESTLIST line with less than three fields: {line}");
+        };
+        let args = words.collect::<Vec<_>>().join(" ");
+        cases.push(TestCase {
+            name,
+            input,
+            output,
+            args,
+            ..TestCase::default()
+        });
+    }
+    cases
+}
+
+/// Reads a `*.tests` file. It is a Perl list of hashes with string values in
+/// single quotes, and this is all of Perl that the reader knows.
+fn parse_complex_tests(text: &str) -> Vec<TestCase> {
+    let mut cases = Vec::new();
+    let mut fields: Option<BTreeMap<String, String>> = None;
+    let mut key: Option<String> = None;
+    let mut chars = text.chars().peekable();
+    while let Some(c) = chars.next() {
+        match c {
+            '#' => {
+                for c in chars.by_ref() {
+                    if c == '\n' {
+                        break;
+                    }
+                }
+            }
+            '{' => {
+                fields = Some(BTreeMap::new());
+                key = None;
+            }
+            '}' => {
+                if let Some(mut fields) = fields.take() {
+                    let mut required = |key: &str| {
+                        fields
+                            .remove(key)
+                            .unwrap_or_else(|| panic!("test without {key}"))
+                    };
+                    cases.push(TestCase {
+                        name: required("name"),
+                        input: required("input"),
+                        output: required("output"),
+                        args: fields.remove("args").unwrap_or_default(),
+                        config_set: fields.remove("config_set"),
+                        config_unset: fields.remove("config_unset"),
+                    });
+                }
+            }
+            '\'' => {
+                let value: String = chars.by_ref().take_while(|&c| c != '\'').collect();
+                if let (Some(fields), Some(key)) = (fields.as_mut(), key.take()) {
+                    fields.insert(key, value);
+                }
+            }
+            c if c.is_ascii_alphabetic() || c == '_' => {
+                let mut word = String::from(c);
+                while let Some(&next) = chars.peek() {
+                    if !next.is_ascii_alphanumeric() && next != '_' {
+                        break;
+                    }
+                    word.push(next);
+                    chars.next();
+                }
+                key = Some(word);
+            }
+            _ => {}
+        }
+    }
+    cases
+}
+
+/// Splits a command line like the shell does. The test lists quote with
+/// double quotes only.
+fn split_args(line: &str) -> Vec<String> {
+    let mut args = Vec::new();
+    let mut current: Option<String> = None;
+    let mut quoted = false;
+    for c in line.chars() {
+        match c {
+            '"' => {
+                quoted = !quoted;
+                current.get_or_insert_default();
+            }
+            c if c.is_whitespace() && !quoted => args.extend(current.take()),
+            c => current.get_or_insert_default().push(c),
+        }
+    }
+    args.extend(current);
+    args
+}
+
+/// TESTrun runs TESTLIST first and the `*.tests` files after it.
+fn load_cases(tests_dir: &Path) -> Vec<TestCase> {
+    let read = |path: &Path| {
+        let bytes = fs::read(path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+        String::from_utf8_lossy(&bytes).into_owned()
+    };
+    let mut cases = parse_testlist(&read(&tests_dir.join("TESTLIST")));
+    let mut files: Vec<PathBuf> = fs::read_dir(tests_dir)
+        .expect("tests directory of the original")
+        .filter_map(|entry| Some(entry.ok()?.path()))
+        .filter(|path| path.extension().is_some_and(|ext| ext == "tests"))
+        .collect();
+    files.sort();
+    for file in files {
+        cases.extend(parse_complex_tests(&read(&file)));
+    }
+    cases
+}
+
+#[derive(Debug, Clone, PartialEq)]
+enum Outcome {
+    Passed,
+    Failed(String),
+    Skipped,
+}
+
+/// Describes the first line that differs.
+fn first_difference(expected: &[u8], actual: &[u8]) -> String {
+    let show = |line: Option<&[u8]>| match line {
+        Some(line) => String::from_utf8_lossy(line).chars().take(160).collect(),
+        None => "<end of output>".to_owned(),
+    };
+    let mut want = expected.split(|&b| b == b'\n');
+    let mut got = actual.split(|&b| b == b'\n');
+    let mut number = 1;
+    loop {
+        let (w, g) = (want.next(), got.next());
+        if w != g || w.is_none() {
+            return format!(
+                "line {number}\n    want: {}\n    got:  {}",
+                show(w),
+                show(g)
+            );
+        }
+        number += 1;
+    }
+}
+
+/// TESTrun, runtest.
+fn run_case(bin: &Path, tests_dir: &Path, new_dir: &Path, case: &TestCase) -> Outcome {
+    if case.is_skipped(CONFIG) {
+        return Outcome::Skipped;
+    }
+    let expected_path = tests_dir.join(&case.output);
+    // TESTrun compares the standard error stream as well when a file with
+    // the expected one exists. No test of this version has such a file.
+    if tests_dir.join(format!("{}.stderr", case.output)).exists() {
+        return Outcome::Failed("an expected standard error stream is not supported".to_owned());
+    }
+    let base = format!("{}.{}", case.name, case.output);
+    let out_path = new_dir.join(&base);
+    let create = |path: &Path| File::create(path).expect("file for the output of a test");
+    let child = Command::new(bin)
+        .args(case.command_args(tests_dir))
+        .env("TZ", "GMT0")
+        .stdin(Stdio::null())
+        .stdout(create(&out_path))
+        .stderr(create(&new_dir.join(format!("{base}.stderr"))))
+        .spawn();
+    let mut child = match child {
+        Ok(child) => child,
+        Err(e) => return Outcome::Failed(format!("failed to run: {e}")),
+    };
+    let started = Instant::now();
+    let status = loop {
+        match child.try_wait() {
+            Ok(Some(status)) => break status,
+            Ok(None) if started.elapsed() < TIME_LIMIT => thread::sleep(Duration::from_millis(2)),
+            _ => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return Outcome::Failed("no exit within the time limit".to_owned());
+            }
+        }
+    };
+    let mut actual = fs::read(&out_path).expect("output of a test");
+    if !status.success() {
+        // system() of Perl gives the low 8 bits of the exit status, shifted left.
+        let code = status.code().unwrap_or(-1) & 0xff;
+        actual.extend(format!("EXIT CODE {:08x}: dump:0 code: {code}\n", code << 8).bytes());
+    }
+    match fs::read(&expected_path) {
+        Ok(expected) if expected == actual => Outcome::Passed,
+        Ok(expected) => Outcome::Failed(first_difference(&expected, &actual)),
+        Err(e) => Outcome::Failed(format!("{}: {e}", expected_path.display())),
+    }
+}
+
+fn run_all(bin: &Path, tests_dir: &Path, new_dir: &Path, cases: &[TestCase]) -> Vec<Outcome> {
+    let next = AtomicUsize::new(0);
+    let outcomes = Mutex::new(vec![Outcome::Skipped; cases.len()]);
+    let workers = thread::available_parallelism().map_or(4, |n| n.get());
+    thread::scope(|scope| {
+        for _ in 0..workers {
+            scope.spawn(|| {
+                loop {
+                    let index = next.fetch_add(1, Ordering::Relaxed);
+                    let Some(case) = cases.get(index) else { break };
+                    let outcome = run_case(bin, tests_dir, new_dir, case);
+                    outcomes.lock().expect("no worker panics with the lock")[index] = outcome;
+                }
+            });
+        }
+    });
+    outcomes
+        .into_inner()
+        .expect("no worker panics with the lock")
+}
+
+#[test]
+fn original_test_suite() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let tests_dir = root.join("upstream/tests");
+    assert!(
+        tests_dir.join("TESTLIST").is_file(),
+        "the original is missing, clone its release tag into upstream/"
+    );
+    let cases = load_cases(&tests_dir);
+    let ids: BTreeSet<String> = cases.iter().map(TestCase::id).collect();
+    assert_eq!(
+        ids.len(),
+        cases.len(),
+        "the pair of name and output file repeats"
+    );
+
+    let new_dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join("NEW");
+    fs::create_dir_all(&new_dir).expect("directory for the output of the tests");
+    let bin = Path::new(env!("CARGO_BIN_EXE_tcpdump"));
+    let outcomes = run_all(bin, &tests_dir, &new_dir, &cases);
+
+    let mut passed = BTreeSet::new();
+    let mut failed = Vec::new();
+    let mut skipped = 0;
+    for (case, outcome) in cases.iter().zip(&outcomes) {
+        match outcome {
+            Outcome::Passed => {
+                passed.insert(case.id());
+            }
+            Outcome::Failed(why) => failed.push((case, why)),
+            Outcome::Skipped => skipped += 1,
+        }
+    }
+    println!(
+        "original test suite: {} passed, {} failed, {skipped} skipped",
+        passed.len(),
+        failed.len()
+    );
+    for (case, why) in failed.iter().take(5) {
+        println!("  {}: {why}", case.id());
+    }
+
+    let passing_path = root.join("tests/PASSING.txt");
+    let recorded: BTreeSet<String> = fs::read_to_string(&passing_path)
+        .unwrap_or_default()
+        .lines()
+        .map(str::to_owned)
+        .collect();
+    let lost: Vec<&String> = recorded.difference(&passed).collect();
+    assert!(
+        lost.is_empty(),
+        "tests recorded in tests/PASSING.txt fail now: {lost:?}"
+    );
+    if passed.len() > recorded.len() {
+        let mut text = String::new();
+        for id in &passed {
+            text.push_str(id);
+            text.push('\n');
+        }
+        fs::write(&passing_path, text).expect("tests/PASSING.txt");
+    }
+}
+
+#[test]
+fn testlist_lines_are_split_into_fields() {
+    let text = "# comment\n\nprint-x\t\tprint-flags.pcap\tprint-x.out\t-x\n\
+                tcp_rst_data tcp_rst_data.pcap tcp_rst_data.out\n\
+                nano t.pcap t.out -q --nano SPECIAL_t\n";
+    let cases = parse_testlist(text);
+    assert_eq!(cases.len(), 3);
+    assert_eq!(cases[0].id(), "print-x print-x.out");
+    assert_eq!(cases[0].input, "print-flags.pcap");
+    assert_eq!(cases[0].args, "-x");
+    assert_eq!(cases[1].args, "");
+    assert_eq!(cases[2].args, "-q --nano SPECIAL_t");
+}
+
+#[test]
+fn complex_tests_are_read_from_perl_hashes() {
+    let text = "# -*- perl -*-\n# It isn't Perl that reads this.\n$testlist = [\n    {\n\
+                \tconfig_set => 'HAVE_LIBCRYPTO',\n\tconfig_unset => 'HAVE_CAPSICUM',\n\
+                \tname => 'esp4', # the name\n\tinput => 'in.pcap',\n\toutput => 'esp2.out',\n\
+                \targs   => '-E \"file @TESTDIR@/esp-secrets.txt\"',\n    },\n\n\
+                    {\n\tname => 'eapon1',\n\tinput => 'eapon1.pcap',\n\toutput => 'eapon1.out'\n    },\n];\n\n1;\n";
+    let cases = parse_complex_tests(text);
+    assert_eq!(cases.len(), 2);
+    assert_eq!(cases[0].name, "esp4");
+    assert_eq!(cases[0].config_set.as_deref(), Some("HAVE_LIBCRYPTO"));
+    assert_eq!(cases[0].config_unset.as_deref(), Some("HAVE_CAPSICUM"));
+    assert_eq!(cases[0].args, "-E \"file @TESTDIR@/esp-secrets.txt\"");
+    assert_eq!(
+        cases[1],
+        TestCase {
+            name: "eapon1".to_owned(),
+            input: "eapon1.pcap".to_owned(),
+            output: "eapon1.out".to_owned(),
+            ..TestCase::default()
+        }
+    );
+}
+
+#[test]
+fn tests_are_skipped_by_the_build_settings() {
+    let case = |set: Option<&str>, unset: Option<&str>| TestCase {
+        config_set: set.map(str::to_owned),
+        config_unset: unset.map(str::to_owned),
+        ..TestCase::default()
+    };
+    let config = ["HAVE_TIME_T_64"];
+    assert!(!case(None, None).is_skipped(&config));
+    assert!(!case(Some("HAVE_TIME_T_64"), None).is_skipped(&config));
+    assert!(case(Some("ENABLE_SMB"), None).is_skipped(&config));
+    assert!(!case(None, Some("ENABLE_SMB")).is_skipped(&config));
+    assert!(case(None, Some("HAVE_TIME_T_64")).is_skipped(&config));
+    assert!(case(Some("HAVE_TIME_T_64"), Some("HAVE_TIME_T_64")).is_skipped(&config));
+}
+
+#[test]
+fn command_line_follows_testrun() {
+    let dir = Path::new("T");
+    let input = dir.join("a.pcap").to_string_lossy().into_owned();
+    let case = |args: &str| TestCase {
+        input: "a.pcap".to_owned(),
+        args: args.to_owned(),
+        ..TestCase::default()
+    };
+    assert_eq!(
+        case("").command_args(dir),
+        ["-#", "-n", "-r", &input, "-tttt"]
+    );
+    assert_eq!(
+        case("-T lmp -v").command_args(dir),
+        ["-#", "-n", "-r", &input, "-tttt", "-T", "lmp", "-v"]
+    );
+    assert_eq!(
+        case("-q --nano SPECIAL_t").command_args(dir),
+        ["-#", "-n", "-r", &input, "-q", "--nano"]
+    );
+    assert_eq!(
+        case("-E \"file @TESTDIR@/s.txt\"").command_args(dir),
+        ["-#", "-n", "-r", &input, "-tttt", "-E", "file T/s.txt"]
+    );
+}
+
+#[test]
+fn arguments_are_split_like_in_the_shell() {
+    assert_eq!(split_args("  -v   -e "), ["-v", "-e"]);
+    assert_eq!(split_args("-E \"a b\"c \"\""), ["-E", "a bc", ""]);
+    assert!(split_args(" ").is_empty());
+}
+
+#[test]
+fn first_difference_names_the_line() {
+    let report = first_difference(b"a\nb\nc\n", b"a\nx\nc\n");
+    assert_eq!(report, "line 2\n    want: b\n    got:  x");
+    let report = first_difference(b"a\n", b"a\nb\n");
+    assert_eq!(report, "line 2\n    want: \n    got:  b");
+    let report = first_difference(b"a\nb", b"a");
+    assert_eq!(report, "line 2\n    want: b\n    got:  <end of output>");
+}
