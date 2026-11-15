@@ -1,0 +1,121 @@
+// Copyright (c) 1988-1997
+//	The Regents of the University of California.  All rights reserved.
+//
+// Copyright (c) 1998-2012  Michael Richardson <mcr@tcpdump.org>
+//      The TCPDUMP project
+//
+// Redistribution and use in source and binary forms, with or without
+// modification, are permitted provided that: (1) source code distributions
+// retain the above copyright notice and this paragraph in its entirety, (2)
+// distributions including binary code include the above copyright notice and
+// this paragraph in its entirety in the documentation or other materials
+// provided with the distribution, and (3) all advertising materials mentioning
+// features or use of this software display the following acknowledgement:
+// ``This product includes software developed by the University of California,
+// Lawrence Berkeley Laboratory and its contributors.'' Neither the name of
+// the University nor the names of its contributors may be used to endorse
+// or promote products derived from this software without specific prior
+// written permission.
+// THIS SOFTWARE IS PROVIDED ``AS IS'' AND WITHOUT ANY EXPRESS OR IMPLIED
+// WARRANTIES, INCLUDING, WITHOUT LIMITATION, THE IMPLIED WARRANTIES OF
+// MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
+
+//! The state of the printers, after netdissect.h.
+
+use std::fmt;
+use std::io::{self, Write};
+
+use crate::pcap::{Timeval, TstampPrecision};
+
+/// A printer reached the end of the captured data. The original jumps out
+/// of the printer with longjmp and `ND_TRUNCATED`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Truncated;
+
+/// Why a printer stopped early.
+#[derive(Debug)]
+pub enum Stop {
+    /// The packet ends before the data the printer needs.
+    Truncated,
+    /// The output could not be written. ndo_printf in print.c ends the
+    /// program in this case.
+    Write(io::Error),
+}
+
+impl From<Truncated> for Stop {
+    fn from(_: Truncated) -> Self {
+        Stop::Truncated
+    }
+}
+
+impl From<io::Error> for Stop {
+    fn from(e: io::Error) -> Self {
+        Stop::Write(e)
+    }
+}
+
+pub type PrintResult = Result<(), Stop>;
+
+/// Prints formatted text, `ND_PRINT` of the original.
+macro_rules! nd_print {
+    ($ndo:expr, $($arg:tt)*) => {
+        $ndo.print(format_args!($($arg)*))
+    };
+}
+pub(crate) use nd_print;
+
+/// `netdissect_options`, the options and the state of the printers.
+pub struct Netdissect<'a> {
+    pub out: &'a mut dyn Write,
+    /// `-t`, counted. 0 prints the time of day, 1 no time stamp, 2 Unix
+    /// time, 3 the delta to the previous packet, 4 the date, 5 the delta to
+    /// the first packet.
+    pub tflag: u32,
+    pub tstamp_precision: TstampPrecision,
+    /// `-#`.
+    pub packet_number: bool,
+    /// `-x`, counted.
+    pub xflag: u32,
+    /// `-X`, counted.
+    pub big_xflag: u32,
+    /// `-A`, counted.
+    pub aflag: u32,
+    /// The name of the protocol that is printed, for the truncation marker.
+    pub protocol: &'static str,
+    /// The length of the link-layer header, which `-x` and `-X` skip.
+    pub ll_hdr_len: u32,
+    /// The time stamp that `-ttt` and `-ttttt` count from, the static
+    /// `tv_ref` of ts_print in util-print.c.
+    pub(crate) tv_ref: Timeval,
+}
+
+impl<'a> Netdissect<'a> {
+    pub fn new(out: &'a mut dyn Write) -> Self {
+        Netdissect {
+            out,
+            tflag: 0,
+            tstamp_precision: TstampPrecision::Micro,
+            packet_number: false,
+            xflag: 0,
+            big_xflag: 0,
+            aflag: 0,
+            protocol: "",
+            ll_hdr_len: 0,
+            tv_ref: Timeval { sec: 0, usec: 0 },
+        }
+    }
+
+    pub fn print(&mut self, args: fmt::Arguments) -> PrintResult {
+        Ok(self.out.write_fmt(args)?)
+    }
+}
+
+/// Splits the bytes from a position to the end of the captured data into
+/// the `length` bytes that a printer wants and whether some are missing.
+/// `ND_BYTES_AVAILABLE_AFTER` with the check that the dump functions do.
+pub fn available(data: &[u8], length: u32) -> (&[u8], bool) {
+    match usize::try_from(length) {
+        Ok(length) if length <= data.len() => (data.split_at(length).0, false),
+        _ => (data, true),
+    }
+}

@@ -1,0 +1,385 @@
+// Copyright (c) 1990, 1991, 1993, 1994, 1995, 1996, 1997
+//	The Regents of the University of California.  All rights reserved.
+//
+// Redistribution and use in source and binary forms, with or without
+// modification, are permitted provided that: (1) source code distributions
+// retain the above copyright notice and this paragraph in its entirety, (2)
+// distributions including binary code include the above copyright notice and
+// this paragraph in its entirety in the documentation or other materials
+// provided with the distribution, and (3) all advertising materials mentioning
+// features or use of this software display the following acknowledgement:
+// ``This product includes software developed by the University of California,
+// Lawrence Berkeley Laboratory and its contributors.'' Neither the name of
+// the University nor the names of its contributors may be used to endorse
+// or promote products derived from this software without specific prior
+// written permission.
+// THIS SOFTWARE IS PROVIDED ``AS IS'' AND WITHOUT ANY EXPRESS OR IMPLIED
+// WARRANTIES, INCLUDING, WITHOUT LIMITATION, THE IMPLIED WARRANTIES OF
+// MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
+//
+// txtproto_print() derived from original code by Hannes Gredler
+// (hannes@gredler.at):
+//
+// Redistribution and use in source and binary forms, with or without
+// modification, are permitted provided that: (1) source code
+// distributions retain the above copyright notice and this paragraph
+// in its entirety, and (2) distributions including binary code include
+// the above copyright notice and this paragraph in its entirety in
+// the documentation or other materials provided with the distribution.
+// THIS SOFTWARE IS PROVIDED ``AS IS'' AND
+// WITHOUT ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, WITHOUT
+// LIMITATION, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+// FOR A PARTICULAR PURPOSE.
+
+//! Shared printing helpers, after util-print.c.
+
+#![deny(clippy::indexing_slicing)]
+
+use crate::netdissect::{Netdissect, PrintResult, nd_print};
+use crate::pcap::{Timeval, TstampPrecision};
+
+const ND_MICRO_PER_SEC: i64 = 1_000_000;
+const ND_NANO_PER_SEC: i64 = 1_000_000_000;
+
+/// The parts of a `struct tm` that the time stamps print.
+#[derive(Debug, PartialEq, Eq)]
+struct Tm {
+    year: i64,
+    month: u32,
+    day: u32,
+    hour: i64,
+    min: i64,
+    sec: i64,
+}
+
+/// `gmtime` for a time that is not negative. `None` when the year does not
+/// fit in the `int` of `struct tm`, like in glibc.
+fn gmtime(t: i64) -> Option<Tm> {
+    let days = t.div_euclid(86400);
+    let secs = t.rem_euclid(86400);
+    // Days to a civil date, after the algorithm of Howard Hinnant.
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z.rem_euclid(146_097);
+    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let day = u32::try_from(doy - (153 * mp + 2) / 5 + 1).ok()?;
+    let month = u32::try_from(if mp < 10 { mp + 3 } else { mp - 9 }).ok()?;
+    let year = yoe + era * 400 + i64::from(month <= 2);
+    i32::try_from(year - 1900).ok()?;
+    Some(Tm {
+        year,
+        month,
+        day,
+        hour: secs / 3600,
+        min: secs / 60 % 60,
+        sec: secs % 60,
+    })
+}
+
+/// Prints the fraction of a second. util-print.c, ts_frac_print.
+fn ts_frac_print(ndo: &mut Netdissect, tv: Timeval) -> PrintResult {
+    // The original casts the field to `unsigned`.
+    let frac = tv.usec as u32;
+    match ndo.tstamp_precision {
+        TstampPrecision::Micro => {
+            nd_print!(ndo, ".{frac:06}")?;
+            if i64::from(frac) > ND_MICRO_PER_SEC - 1 {
+                nd_print!(ndo, " (invalid us)")?;
+            }
+        }
+        TstampPrecision::Nano => {
+            nd_print!(ndo, ".{frac:09}")?;
+            if i64::from(frac) > ND_NANO_PER_SEC - 1 {
+                nd_print!(ndo, " (invalid ns)")?;
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Prints the time of day, after the date if `with_date` is set.
+///
+/// The original prints local time for most formats. The test suite runs
+/// with the time zone set to GMT, and the port prints UTC throughout.
+///
+/// util-print.c, ts_date_hmsfrac_print.
+fn ts_date_hmsfrac_print(ndo: &mut Netdissect, tv: Timeval, with_date: bool) -> PrintResult {
+    if tv.sec < 0 {
+        return nd_print!(ndo, "[timestamp overflow]");
+    }
+    match gmtime(tv.sec) {
+        Some(tm) => {
+            if with_date {
+                nd_print!(ndo, "{}-{:02}-{:02} ", tm.year, tm.month, tm.day)?;
+            }
+            nd_print!(ndo, "{:02}:{:02}:{:02}", tm.hour, tm.min, tm.sec)?;
+        }
+        None => nd_print!(
+            ndo,
+            "[localtime() or gmtime() couldn't convert the date and time]"
+        )?,
+    }
+    ts_frac_print(ndo, tv)
+}
+
+/// Prints the time as seconds and a fraction. util-print.c, ts_unix_print.
+fn ts_unix_print(ndo: &mut Netdissect, tv: Timeval) -> PrintResult {
+    if tv.sec < 0 {
+        return nd_print!(ndo, "[timestamp overflow]");
+    }
+    nd_print!(ndo, "{}", tv.sec)?;
+    ts_frac_print(ndo, tv)
+}
+
+/// `netdissect_timevalcmp` with `<`.
+fn timeval_less(a: Timeval, b: Timeval) -> bool {
+    if a.sec == b.sec {
+        a.usec < b.usec
+    } else {
+        a.sec < b.sec
+    }
+}
+
+/// `netdissect_timevalsub`. The fields are C `long`s, the port wraps.
+fn timeval_sub(a: Timeval, b: Timeval, nano: bool) -> Timeval {
+    let mut sec = a.sec.wrapping_sub(b.sec);
+    let mut usec = a.usec.wrapping_sub(b.usec);
+    if usec < 0 {
+        sec = sec.wrapping_sub(1);
+        usec = usec.wrapping_add(if nano {
+            ND_NANO_PER_SEC
+        } else {
+            ND_MICRO_PER_SEC
+        });
+    }
+    Timeval { sec, usec }
+}
+
+/// Prints the time stamp of a packet in the format that `-t` selects.
+/// util-print.c, ts_print.
+pub fn ts_print(ndo: &mut Netdissect, tv: Timeval) -> PrintResult {
+    match ndo.tflag {
+        0 => {
+            ts_date_hmsfrac_print(ndo, tv, false)?;
+            nd_print!(ndo, " ")
+        }
+        2 => {
+            ts_unix_print(ndo, tv)?;
+            nd_print!(ndo, " ")
+        }
+        3 | 5 => {
+            let nano = ndo.tstamp_precision == TstampPrecision::Nano;
+            // A reference of zero counts as unset, like in the original.
+            if ndo.tv_ref == (Timeval { sec: 0, usec: 0 }) {
+                ndo.tv_ref = tv;
+            }
+            let negative_offset = timeval_less(tv, ndo.tv_ref);
+            let result = if negative_offset {
+                timeval_sub(ndo.tv_ref, tv, nano)
+            } else {
+                timeval_sub(tv, ndo.tv_ref, nano)
+            };
+            nd_print!(ndo, "{}", if negative_offset { "-" } else { " " })?;
+            ts_date_hmsfrac_print(ndo, result, false)?;
+            nd_print!(ndo, " ")?;
+            if ndo.tflag == 3 {
+                ndo.tv_ref = tv;
+            }
+            Ok(())
+        }
+        4 => {
+            ts_date_hmsfrac_print(ndo, tv, true)?;
+            nd_print!(ndo, " ")
+        }
+        // 1 prints no time stamp, and so does a count above 5.
+        _ => Ok(()),
+    }
+}
+
+/// Prints the marker of a truncated packet. util-print.c, nd_print_trunc.
+pub fn nd_print_trunc(ndo: &mut Netdissect) -> PrintResult {
+    let protocol = ndo.protocol;
+    nd_print!(ndo, " [|{protocol}]")
+}
+
+/// Prints the name of the protocol in capitals.
+/// util-print.c, nd_print_protocol_caps.
+pub fn nd_print_protocol_caps(ndo: &mut Netdissect) -> PrintResult {
+    nd_print!(ndo, "{}", ndo.protocol.to_ascii_uppercase())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn tv(sec: i64, usec: i64) -> Timeval {
+        Timeval { sec, usec }
+    }
+
+    /// Prints the time stamps one after another with the given options.
+    fn stamps(tflag: u32, precision: TstampPrecision, list: &[Timeval]) -> Vec<String> {
+        let mut out = Vec::new();
+        let mut ndo = Netdissect::new(&mut out);
+        ndo.tflag = tflag;
+        ndo.tstamp_precision = precision;
+        for &t in list {
+            ts_print(&mut ndo, t).expect("output");
+            nd_print!(ndo, "|").expect("output");
+        }
+        let text = String::from_utf8(out).expect("text");
+        let mut printed: Vec<String> = text.split('|').map(str::to_owned).collect();
+        printed.pop();
+        printed
+    }
+
+    fn micro(tflag: u32, list: &[Timeval]) -> Vec<String> {
+        stamps(tflag, TstampPrecision::Micro, list)
+    }
+
+    #[test]
+    fn gmtime_finds_the_civil_date() {
+        let tm = |year, month, day, hour, min, sec| {
+            Some(Tm {
+                year,
+                month,
+                day,
+                hour,
+                min,
+                sec,
+            })
+        };
+        assert_eq!(gmtime(0), tm(1970, 1, 1, 0, 0, 0));
+        // 951868799 is the last second of 2000-02-29.
+        assert_eq!(gmtime(951_868_799), tm(2000, 2, 29, 23, 59, 59));
+        // 4107542400 is 2100-03-01, as 2100 has no leap day.
+        assert_eq!(gmtime(4_107_542_400), tm(2100, 3, 1, 0, 0, 0));
+        assert_eq!(gmtime(253_402_300_799), tm(9999, 12, 31, 23, 59, 59));
+        // The largest year of a 32-bit tm_year, 2147485547,
+        // ends one second before 67768036191676800.
+        assert_eq!(
+            gmtime(67_768_036_191_676_799),
+            tm(2_147_485_547, 12, 31, 23, 59, 59)
+        );
+        assert_eq!(gmtime(67_768_036_191_676_800), None);
+        assert_eq!(gmtime(i64::MAX), None);
+    }
+
+    #[test]
+    fn default_format_is_the_time_of_day() {
+        assert_eq!(
+            micro(0, &[tv(1_120_622_255, 938_066)]),
+            ["03:57:35.938066 "]
+        );
+        assert_eq!(
+            micro(4, &[tv(1_120_622_255, 7)]),
+            ["2005-07-06 03:57:35.000007 "]
+        );
+        assert_eq!(
+            stamps(4, TstampPrecision::Nano, &[tv(1_120_622_255, 7)]),
+            ["2005-07-06 03:57:35.000000007 "]
+        );
+        assert_eq!(
+            micro(4, &[tv(253_402_300_800, 0)]),
+            ["10000-01-01 00:00:00.000000 "]
+        );
+        assert_eq!(micro(1, &[tv(1, 2)]), [""]);
+        assert_eq!(micro(6, &[tv(1, 2)]), [""]);
+    }
+
+    #[test]
+    fn unix_format_is_seconds_and_fraction() {
+        assert_eq!(
+            micro(2, &[tv(1_120_622_255, 938_066)]),
+            ["1120622255.938066 "]
+        );
+        assert_eq!(
+            stamps(2, TstampPrecision::Nano, &[tv(0, 999_999_999)]),
+            ["0.999999999 "]
+        );
+    }
+
+    #[test]
+    fn bad_time_stamps_are_marked() {
+        let bad = [
+            tv(-1, 0),
+            tv(5, 1_000_000),
+            tv(5, -1),
+            tv(67_768_036_191_676_800, 0),
+        ];
+        assert_eq!(
+            micro(4, &bad),
+            [
+                "[timestamp overflow] ",
+                "1970-01-01 00:00:05.1000000 (invalid us) ",
+                "1970-01-01 00:00:05.4294967295 (invalid us) ",
+                "[localtime() or gmtime() couldn't convert the date and time].000000 ",
+            ]
+        );
+        assert_eq!(
+            micro(2, &bad[..2]),
+            ["[timestamp overflow] ", "5.1000000 (invalid us) "]
+        );
+        assert_eq!(
+            stamps(0, TstampPrecision::Nano, &[tv(5, 1_000_000_000)]),
+            ["00:00:05.1000000000 (invalid ns) "]
+        );
+    }
+
+    #[test]
+    fn deltas_count_from_the_previous_packet() {
+        let list = [tv(10, 900_000), tv(12, 100_000), tv(12, 100_000), tv(11, 0)];
+        assert_eq!(
+            micro(3, &list),
+            [
+                " 00:00:00.000000 ",
+                " 00:00:01.200000 ",
+                " 00:00:00.000000 ",
+                "-00:00:01.100000 ",
+            ]
+        );
+        let list = [tv(10, 900_000_000), tv(11, 100_000_000)];
+        assert_eq!(
+            stamps(3, TstampPrecision::Nano, &list),
+            [" 00:00:00.000000000 ", " 00:00:00.200000000 "]
+        );
+    }
+
+    #[test]
+    fn deltas_count_from_the_first_packet() {
+        let list = [tv(10, 0), tv(12, 5), tv(9, 999_999), tv(100_000, 0)];
+        assert_eq!(
+            micro(5, &list),
+            [
+                " 00:00:00.000000 ",
+                " 00:00:02.000005 ",
+                "-00:00:00.000001 ",
+                " 03:46:30.000000 ",
+            ]
+        );
+    }
+
+    #[test]
+    fn a_first_time_stamp_of_zero_leaves_the_reference_unset() {
+        let list = [tv(0, 0), tv(5, 0), tv(7, 0)];
+        assert_eq!(
+            micro(5, &list),
+            [
+                " 00:00:00.000000 ",
+                " 00:00:00.000000 ",
+                " 00:00:02.000000 "
+            ]
+        );
+    }
+
+    #[test]
+    fn protocol_names_are_printed() {
+        let mut out = Vec::new();
+        let mut ndo = Netdissect::new(&mut out);
+        ndo.protocol = "unsupported";
+        nd_print_protocol_caps(&mut ndo).expect("output");
+        nd_print_trunc(&mut ndo).expect("output");
+        assert_eq!(out, b"UNSUPPORTED [|unsupported]");
+    }
+}

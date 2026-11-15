@@ -5,7 +5,12 @@
 
 #![forbid(unsafe_code)]
 
+pub mod netdissect;
 pub mod pcap;
+pub mod print;
+pub mod print_ascii;
+pub mod print_unsupported;
+pub mod util_print;
 
 use std::ffi::OsString;
 use std::io::Write;
