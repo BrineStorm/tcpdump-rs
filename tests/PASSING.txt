@@ -1,5 +1,6 @@
 bad-ipv4-version-pgm-heapoverflow bad-ipv4-version-pgm-heapoverflow.out
 decnet-oobr decnet-oobr.out
+dns_udp_8053 dns_udp_8053.out
 empty-pcap empty.out
 empty-pcapng empty.out
 gre-heapoverflow-1 gre-heapoverflow-1.out
@@ -10,5 +11,18 @@ ipv4_invalid_hdr_length ipv4_invalid_hdr_length.out
 ipv4_invalid_length ipv4_invalid_length.out
 ipv4_invalid_total_length_2 ipv4_invalid_total_length_2.out
 kday1 kday1.out
+nbns-valgrind-nosmb nbns-valgrind-nosmb.out
+smb_print_trans-oobr2-nosmb smb_print_trans-oobr2-nosmb.out
+time_2038 time_2038.out
+time_2038_max time_2038_max.out
+time_2038_overflow time_2038_overflow.out
+time_2039 time_2039.out
+time_2106 time_2106.out
+time_2106_max time_2106_max.out
+time_2106_overflow time_2106_overflow.out
+time_2106_overflow-tt time_2106_overflow-tt.out
+time_2107 time_2107.out
+time_2107-tt time_2107-tt.out
+udp-length-heapoverflow udp-length-heapoverflow.out
 unsupported-link-type-160 unsupported-link-type-160.out
 unsupported-link-type-dbus unsupported-link-type-dbus.out

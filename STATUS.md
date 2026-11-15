@@ -3,7 +3,7 @@
 Upstream: tcpdump 4.99.7, tag `tcpdump-4.99.7`. Capture files are read the way libpcap 1.10.7
 reads them.
 
-Original test suite: 14 of 634 tests pass, 19 more are skipped by the build settings.
+Original test suite: 28 of 634 tests pass, 19 more are skipped by the build settings.
 
 ## Done
 
@@ -31,11 +31,13 @@ Original test suite: 14 of 634 tests pass, 19 more are skipped by the build sett
 - Stage 1, IPv4. The header with every `-v` level, the header checksum, fragments, options
   with routes and time stamps, and the checks of bad lengths and versions. The payload goes
   to the printer of its protocol, and a missing one is named in a `** Not implemented` line.
+- Stage 1, UDP over IPv4. Ports, lengths, the checksum from `-vv` on, `-T` and the choice of
+  the printer by port.
 
 ## Next
 
-- Stage 1. UDP opens the most tests, then TCP, IPv6, LLC and Linux cooked capture. After them
-  RAW, PPP, NULL, LOOP, ARP, ICMP and ICMPv6.
+- Stage 1. TCP opens the most tests, then IPv6, LLC and Linux cooked capture. After them
+  RAW, DNS, PPP, NULL, LOOP, ARP, ICMP and ICMPv6.
 
 ## Known gaps
 
@@ -43,8 +45,9 @@ Original test suite: 14 of 634 tests pass, 19 more are skipped by the build sett
   usage text print a `** Not implemented` line.
 - MAC addresses are printed as numbers only, like with `-n`. Without it the original looks
   up host names and vendors.
-- Without `-n` the names of IP addresses and protocols print a `** Not implemented` line.
-- The printers of IP payloads other than IPv4 itself are still missing.
+- Without `-n` the names of IP addresses, protocols and ports print a `** Not implemented` line.
+- The printers of IP payloads other than IPv4 and UDP are still missing, and so are the
+  printers behind UDP ports. UDP over IPv6 waits for the IPv6 printer.
 - Ethernet switch tags and the encapsulation header of other printers are still missing.
 - The standard error names the link type by its number. libpcap prints its name and
   description.

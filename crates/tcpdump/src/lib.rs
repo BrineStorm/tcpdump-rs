@@ -18,8 +18,10 @@ pub mod print_ascii;
 pub mod print_ether;
 pub mod print_ip;
 pub mod print_ip_demux;
+pub mod print_udp;
 pub mod print_unsupported;
 pub mod tcpdump;
+pub mod udp;
 pub mod util_print;
 
 use std::ffi::OsString;

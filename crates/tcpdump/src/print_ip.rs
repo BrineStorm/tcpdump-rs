@@ -29,7 +29,7 @@ use crate::addrtoname::get_ipaddr_string;
 use crate::extract::{after, get_be_u16, get_be_u32, get_bytes, get_u8, tcheck_len};
 use crate::in_cksum::{in_cksum, in_cksum_shouldbe};
 use crate::ipproto::*;
-use crate::netdissect::{Netdissect, PrintResult, Stop, nd_print};
+use crate::netdissect::{Netdissect, PrintResult, Stop, Truncated, nd_print};
 use crate::print::not_implemented;
 use crate::print_ip_demux::ip_demux_print;
 use crate::util_print::{
@@ -46,10 +46,10 @@ const IP_LEN: usize = 2;
 const IP_ID: usize = 4;
 const IP_OFF: usize = 6;
 const IP_TTL: usize = 8;
-const IP_P: usize = 9;
+pub const IP_P: usize = 9;
 const IP_SUM: usize = 10;
-const IP_SRC: usize = 12;
-const IP_DST: usize = 16;
+pub const IP_SRC: usize = 12;
+pub const IP_DST: usize = 16;
 
 // Flags and the offset mask of the field ip_off, ip.h and print-ip.c.
 const IP_RES: u16 = 0x8000;
@@ -256,6 +256,63 @@ fn ip_optprint(ndo: &mut Netdissect, cp: &[u8], mut length: u32) -> Result<bool,
         length -= option_len;
     }
     Ok(true)
+}
+
+/// The final destination of a datagram with a source route option, else
+/// its destination field, as 4 bytes in network order. The original reads
+/// the options up to the first one that is cut or too long.
+/// print-ip.c, ip_finddst.
+fn ip_finddst(ip: &[u8]) -> Result<[u8; 4], Truncated> {
+    let hlen = usize::from(get_u8(ip, IP_VHL)? & 0x0f) * 4;
+    let mut length = hlen.saturating_sub(IP_HDRLEN as usize);
+    let mut cp = IP_HDRLEN as usize;
+    while length != 0 {
+        let tt = get_u8(ip, cp)?;
+        let len = match tt {
+            IPOPT_EOL => break,
+            IPOPT_NOP => 1,
+            _ => match usize::from(get_u8(ip, cp + 1)?) {
+                0 | 1 => break,
+                len => len,
+            },
+        };
+        if length < len || tcheck_len(ip, cp, len).is_err() {
+            break;
+        }
+        // A route option shorter than one address is skipped.
+        if [IPOPT_SSRR, IPOPT_LSRR].contains(&tt) && len >= 7 {
+            return Ok(get_be_u32(ip, cp + len - 4)?.to_be_bytes());
+        }
+        cp += len;
+        length -= len;
+    }
+    Ok(get_be_u32(ip, IP_DST)?.to_be_bytes())
+}
+
+/// The checksum of `covlen` bytes of `data` after the pseudo-header of the
+/// IPv4 header `ip`, with `len` in its length field. TCP and UDP use it.
+/// print-ip.c, nextproto4_cksum.
+pub fn nextproto4_cksum(
+    ip: &[u8],
+    data: &[u8],
+    len: u32,
+    covlen: usize,
+    next_proto: u8,
+) -> Result<u16, Truncated> {
+    let src = get_be_u32(ip, IP_SRC)?.to_be_bytes();
+    let dst = if get_u8(ip, IP_VHL)? & 0x0f == 5 {
+        get_be_u32(ip, IP_DST)?.to_be_bytes()
+    } else {
+        ip_finddst(ip)?
+    };
+    // The length field has 16 bits, the original casts it.
+    let [len_hi, len_lo] = (len as u16).to_be_bytes();
+    let [s0, s1, s2, s3] = src;
+    let [d0, d1, d2, d3] = dst;
+    let pseudo = [
+        s0, s1, s2, s3, d0, d1, d2, d3, 0, next_proto, len_hi, len_lo,
+    ];
+    Ok(in_cksum(&[&pseudo, get_bytes(data, 0, covlen)?]))
 }
 
 /// Prints the source and destination addresses of the header at the start
@@ -734,6 +791,42 @@ mod tests {
             String::from_utf8(out).expect("text"),
             "truncated-ip 0unknown ip 5** Not implemented: ip6_print"
         );
+    }
+
+    #[test]
+    fn a_source_route_gives_the_final_destination() {
+        // From 10.0.0.1 to 10.0.0.2, with options of 8 bytes after it.
+        let header = |options: [u8; 8]| {
+            let mut h = vec![
+                0x47, 0, 0, 0, 0, 0, 0, 0, 64, 17, 0, 0, 10, 0, 0, 1, 10, 0, 0, 2,
+            ];
+            h.extend_from_slice(&options);
+            h
+        };
+        let route = header([IPOPT_NOP, IPOPT_LSRR, 7, 4, 192, 0, 2, 9]);
+        assert_eq!(ip_finddst(&route), Ok([192, 0, 2, 9]));
+        let strict = header([IPOPT_SSRR, 7, 4, 192, 0, 2, 9, IPOPT_EOL]);
+        assert_eq!(ip_finddst(&strict), Ok([192, 0, 2, 9]));
+        // A route too short for an address is skipped.
+        let short = header([IPOPT_LSRR, 3, 4, IPOPT_LSRR, 5, 0, 0, 0]);
+        assert_eq!(ip_finddst(&short), Ok([10, 0, 0, 2]));
+        // An option past the header, a cut one and the end of the list stop
+        // the search.
+        let long = header([IPOPT_NOP, IPOPT_LSRR, 8, 4, 192, 0, 2, 9]);
+        assert_eq!(ip_finddst(&long), Ok([10, 0, 0, 2]));
+        assert_eq!(ip_finddst(&route[..27]), Ok([10, 0, 0, 2]));
+        let end = header([IPOPT_EOL, IPOPT_LSRR, 7, 4, 192, 0, 2, 9]);
+        assert_eq!(ip_finddst(&end), Ok([10, 0, 0, 2]));
+        assert_eq!(ip_finddst(&route[..21]), Err(Truncated));
+
+        // The pseudo-header takes the final destination.
+        let data = [1, 2, 3];
+        let pseudo = [10, 0, 0, 1, 192, 0, 2, 9, 0, 17, 0, 3];
+        assert_eq!(
+            nextproto4_cksum(&route, &data, 3, 3, 17),
+            Ok(in_cksum(&[&pseudo, &data]))
+        );
+        assert_eq!(nextproto4_cksum(&route, &data, 3, 4, 17), Err(Truncated));
     }
 
     /// The `#define NAME VALUE` lines of a C source with a number as value.
