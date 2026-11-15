@@ -64,9 +64,64 @@ macro_rules! nd_print {
 }
 pub(crate) use nd_print;
 
+/// The protocol that `-T` forces on the packets, the `PT_` values of
+/// netdissect.h.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PacketType {
+    Vat,
+    Wb,
+    Rpc,
+    Rtp,
+    Rtcp,
+    Snmp,
+    Cnfp,
+    Tftp,
+    Aodv,
+    Carp,
+    Radius,
+    Zmtp1,
+    Vxlan,
+    Pgm,
+    PgmZmtp1,
+    Lmp,
+    Resp,
+    Ptp,
+    Someip,
+    Domain,
+}
+
 /// `netdissect_options`, the options and the state of the printers.
 pub struct Netdissect<'a> {
     pub out: &'a mut dyn Write,
+    /// `-b`, 4-byte AS numbers in the dotted notation.
+    pub bflag: u32,
+    /// `-e`, the link-level header.
+    pub eflag: u32,
+    /// `-f`, foreign addresses left as numbers.
+    pub fflag: u32,
+    /// `-g`, verbose IP output on one line.
+    pub gflag: u32,
+    /// `-H`, the 802.11s draft mesh header.
+    pub big_hflag: u32,
+    /// `-K`, checksums left unchecked.
+    pub big_kflag: u32,
+    /// `-n`, addresses left as numbers.
+    pub nflag: u32,
+    /// `-N`, domains removed from host names.
+    pub big_nflag: u32,
+    /// `-q`, shorter output.
+    pub qflag: u32,
+    /// `-S`, absolute TCP sequence numbers.
+    pub big_sflag: u32,
+    /// `-u`, undecoded NFS handles.
+    pub uflag: u32,
+    /// `-v`, counted.
+    pub vflag: u32,
+    /// Raised by `-q`, `-x` and `-X`. The printers skip the default dump of
+    /// an unknown payload when it is set.
+    pub suppress_default_print: u32,
+    /// `-T`.
+    pub packettype: Option<PacketType>,
     /// `-t`, counted. 0 prints the time of day, 1 no time stamp, 2 Unix
     /// time, 3 the delta to the previous packet, 4 the date, 5 the delta to
     /// the first packet.
@@ -93,6 +148,20 @@ impl<'a> Netdissect<'a> {
     pub fn new(out: &'a mut dyn Write) -> Self {
         Netdissect {
             out,
+            bflag: 0,
+            eflag: 0,
+            fflag: 0,
+            gflag: 0,
+            big_hflag: 0,
+            big_kflag: 0,
+            nflag: 0,
+            big_nflag: 0,
+            qflag: 0,
+            big_sflag: 0,
+            uflag: 0,
+            vflag: 0,
+            suppress_default_print: 0,
+            packettype: None,
             tflag: 0,
             tstamp_precision: TstampPrecision::Micro,
             packet_number: false,

@@ -195,11 +195,13 @@ fn read_error(e: io::Error) -> String {
 }
 
 /// `strerror` of Linux for the errors that have a portable kind.
-fn errno_text(e: &io::Error) -> String {
+pub(crate) fn errno_text(e: &io::Error) -> String {
     match e.kind() {
         io::ErrorKind::NotFound => "No such file or directory".to_owned(),
         io::ErrorKind::PermissionDenied => "Permission denied".to_owned(),
         io::ErrorKind::IsADirectory => "Is a directory".to_owned(),
+        io::ErrorKind::BrokenPipe => "Broken pipe".to_owned(),
+        io::ErrorKind::StorageFull => "No space left on device".to_owned(),
         _ => e.to_string(),
     }
 }

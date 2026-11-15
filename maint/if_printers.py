@@ -9,6 +9,10 @@ Run from the root of the project: python -I maint/if_printers.py
 """
 
 import re
+import sys
+
+# Line ends stay LF on Windows too.
+sys.stdout.reconfigure(newline='\n')
 
 defines = {}
 with open('upstream-libpcap/pcap/dlt.h', encoding='utf-8') as f:

@@ -3,7 +3,7 @@
 Upstream: tcpdump 4.99.7, tag `tcpdump-4.99.7`. Capture files are read the way libpcap 1.10.7
 reads them.
 
-Original test suite: 0 of 634 tests pass, 19 more are skipped by the build settings.
+Original test suite: 4 of 634 tests pass, 19 more are skipped by the build settings.
 
 ## Done
 
@@ -18,18 +18,27 @@ Original test suite: 0 of 634 tests pass, 19 more are skipped by the build setti
   and the enhanced, simple and obsolete packet blocks are read with the error texts of
   libpcap. The test of the original capture files also compares the time stamp of every
   packet with the expected output.
+- Stage 0, printing. Packet numbers, every `-t` format, the `-x`, `-X` and `-A` dumps, the
+  report of bad packet headers and the printer for link types without a printer. The table
+  of link-type printers follows `print.c`, and a port that is still missing is named in a
+  `** Not implemented` line.
+- Stage 0, command line. Options are parsed like `getopt_long` of glibc with the error texts
+  of the original. The options of the test suite set the flags of the printers, and the
+  packet loop handles `-c`, `--count` and the errors of reading and writing.
 
 ## Next
 
-- Stage 0. Command line options, the packet loop, time stamps and the printer for link
-  types without a printer.
 - Stage 1. Ethernet, Linux cooked capture, NULL, LOOP and RAW link types, IPv4, IPv6, ARP,
   ICMP, ICMPv6, UDP and TCP, hex and ASCII dumps.
 
 ## Known gaps
 
-- The program prints a `** Not implemented` line and nothing else. The reader of capture
-  files is a library part without a caller yet.
+- Options outside the test suite, filter expressions, capture from an interface and the
+  usage text print a `** Not implemented` line.
+- The standard error names the link type by its number. libpcap prints its name and
+  description.
+- Time stamps are printed in UTC. The original prints local time, which matches only in the
+  GMT zone of the test suite.
 - libpcap swaps the pseudo-headers of some link types in a file of the other byte order and
   fixes a length in memory-mapped USB captures. The reader names this work as missing.
 - Tests that need ESP decryption or the SMB printer are skipped, like in a build of the

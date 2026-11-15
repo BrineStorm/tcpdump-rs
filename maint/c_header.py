@@ -9,6 +9,9 @@ Run from the root of the project: python -I maint/c_header.py upstream/print.c
 
 import sys
 
+# Line ends stay LF on Windows too.
+sys.stdout.reconfigure(newline='\n')
+
 with open(sys.argv[1], encoding='utf-8') as f:
     source = f.read()
 blocks = []
