@@ -31,6 +31,7 @@ use crate::extract::{after, get_be_u16, tcheck_len};
 use crate::netdissect::{MAC_ADDR_LEN, Netdissect, PrintResult, Stop, nd_print};
 use crate::pcap::PacketHeader;
 use crate::print::{nd_default_print, not_implemented};
+use crate::print_ip::ip_print;
 use crate::util_print::{nd_print_invalid, nd_print_trunc, tok2str};
 
 /// The length of an Ethernet header.
@@ -322,7 +323,10 @@ pub fn ethertype_print(
     caplen: u32,
 ) -> Result<bool, Stop> {
     let printer = match ether_type {
-        ETHERTYPE_IP => "ip_print",
+        ETHERTYPE_IP => {
+            ip_print(ndo, p, length)?;
+            return Ok(true);
+        }
         ETHERTYPE_IPV6 => "ip6_print",
         ETHERTYPE_ARP | ETHERTYPE_REVARP => "arp_print",
         ETHERTYPE_DN => "decnet_print",
@@ -471,9 +475,10 @@ mod tests {
             out,
             "00:11:22:33:44:55 > 00:00:00:00:00:01, ethertype 802.1Q (0x8100), length 110: \
              vlan 100, p 0, ethertype 802.1Q-QinQ (0x88a8), vlan 10, p 5, DEI, \
-             ethertype IPv4 (0x0800), ** Not implemented: ip_print"
+             ethertype IPv4 (0x0800),  [|ip]"
         );
-        assert_eq!(hdrlen, 22);
+        // A truncated packet is dumped whole, print.c, pretty_print_packet.
+        assert_eq!(hdrlen, 0);
     }
 
     #[test]

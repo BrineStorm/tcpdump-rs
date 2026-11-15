@@ -50,6 +50,26 @@ pub fn get_etheraddr_string(
 
 /// The tag control information of an 802.1Q tag.
 /// addrtoname.c, ieee8021q_tci_string.
+/// The IPv4 address of 4 bytes at `offset` in dotted notation.
+/// addrtoname.c, ipaddr_string and intoa, through GET_IPADDR_STRING.
+pub fn get_ipaddr_string(
+    ndo: &Netdissect,
+    data: &[u8],
+    offset: usize,
+) -> Result<String, Truncated> {
+    let bytes = get_bytes(data, offset, 4)?;
+    let text = bytes
+        .iter()
+        .map(|b| b.to_string())
+        .collect::<Vec<_>>()
+        .join(".");
+    // Without -n the original looks up the names of local addresses.
+    if ndo.nflag == 0 {
+        return Ok(format!("{text} ** Not implemented: names of IP addresses"));
+    }
+    Ok(text)
+}
+
 pub fn ieee8021q_tci_string(tci: u16) -> String {
     let dei = if tci & 0x1000 != 0 { ", DEI" } else { "" };
     format!("vlan {}, p {}{dei}", tci & 0xfff, tci >> 13)
@@ -74,6 +94,19 @@ mod tests {
             get_etheraddr_string(&ndo, &data, usize::MAX),
             Err(Truncated)
         );
+    }
+
+    #[test]
+    fn ip_addresses_are_dotted_decimals() {
+        let mut out = Vec::new();
+        let mut ndo = Netdissect::new(&mut out);
+        ndo.nflag = 1;
+        let data = [0, 10, 0, 255, 7];
+        assert_eq!(
+            get_ipaddr_string(&ndo, &data, 1).as_deref(),
+            Ok("10.0.255.7")
+        );
+        assert_eq!(get_ipaddr_string(&ndo, &data, 2), Err(Truncated));
     }
 
     #[test]

@@ -219,6 +219,44 @@ pub fn tok2str<T: PartialEq>(table: &[(T, &'static str)], value: T) -> Option<&'
         .map(|&(_, name)| name)
 }
 
+/// The names of the bits of `value` that a table lists, joined with
+/// `sep`, or `None` where the original formats the value with the fallback
+/// text of the caller. A row with the value 0 never matches. The text ends
+/// at 1024 bytes like the buffer of the original.
+/// util-print.c, bittok2str_internal.
+pub fn bittok2str_internal<T: Copy + Into<u32>>(
+    table: &[(T, &str)],
+    value: u32,
+    sep: &str,
+) -> Option<String> {
+    let names: Vec<&str> = table
+        .iter()
+        .filter(|&&(bits, _)| {
+            let bits = bits.into();
+            bits != 0 && value & bits == bits
+        })
+        .map(|&(_, name)| name)
+        .collect();
+    if names.is_empty() {
+        return None;
+    }
+    let mut text = names.join(sep);
+    if text.len() > 1024 {
+        let mut end = 1024;
+        while !text.is_char_boundary(end) {
+            end -= 1;
+        }
+        text.truncate(end);
+    }
+    Some(text)
+}
+
+/// `bittok2str_internal` with names apart by a comma. util-print.c,
+/// bittok2str.
+pub fn bittok2str<T: Copy + Into<u32>>(table: &[(T, &str)], value: u32) -> Option<String> {
+    bittok2str_internal(table, value, ", ")
+}
+
 /// Prints the name of the protocol in capitals.
 /// util-print.c, nd_print_protocol_caps.
 pub fn nd_print_protocol_caps(ndo: &mut Netdissect) -> PrintResult {
@@ -228,6 +266,21 @@ pub fn nd_print_protocol_caps(ndo: &mut Netdissect) -> PrintResult {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn bits_are_named_in_the_order_of_the_table() {
+        let table: &[(u16, &str)] = &[(0, "zero"), (1, "one"), (6, "two-four"), (2, "two")];
+        assert_eq!(bittok2str(table, 7).as_deref(), Some("one, two-four, two"));
+        assert_eq!(bittok2str(table, 2).as_deref(), Some("two"));
+        assert_eq!(bittok2str(table, 0x10), None);
+        assert_eq!(bittok2str(table, 0), None);
+        assert_eq!(bittok2str_internal(table, 3, "").as_deref(), Some("onetwo"));
+        let long = [
+            (1u32, "x".repeat(600).leak() as &str),
+            (2, "y".repeat(600).leak()),
+        ];
+        assert_eq!(bittok2str(&long, 3).map(|t| t.len()), Some(1024));
+    }
 
     fn tv(sec: i64, usec: i64) -> Timeval {
         Timeval { sec, usec }

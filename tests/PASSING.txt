@@ -1,5 +1,14 @@
+bad-ipv4-version-pgm-heapoverflow bad-ipv4-version-pgm-heapoverflow.out
 decnet-oobr decnet-oobr.out
 empty-pcap empty.out
 empty-pcapng empty.out
+gre-heapoverflow-1 gre-heapoverflow-1.out
+icmp-length-zero icmp-length-zero.out
+ip_printroute_asan ip_printroute_asan.out
+ip_ts_opts_asan ip_ts_opts_asan.out
+ipv4_invalid_hdr_length ipv4_invalid_hdr_length.out
+ipv4_invalid_length ipv4_invalid_length.out
+ipv4_invalid_total_length_2 ipv4_invalid_total_length_2.out
+kday1 kday1.out
 unsupported-link-type-160 unsupported-link-type-160.out
 unsupported-link-type-dbus unsupported-link-type-dbus.out

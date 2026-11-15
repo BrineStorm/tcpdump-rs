@@ -60,6 +60,14 @@ pub fn get_be_u16(data: &[u8], offset: usize) -> Result<u16, Truncated> {
         .ok_or(Truncated)
 }
 
+pub fn get_be_u32(data: &[u8], offset: usize) -> Result<u32, Truncated> {
+    let bytes = get_bytes(data, offset, 4)?;
+    let (quad, _) = bytes.as_chunks::<4>();
+    quad.first()
+        .map(|&quad| u32::from_be_bytes(quad))
+        .ok_or(Truncated)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -71,6 +79,7 @@ mod tests {
         assert_eq!(get_u8(DATA, 3), Ok(4));
         assert_eq!(get_be_u16(DATA, 0), Ok(0x0102));
         assert_eq!(get_be_u16(DATA, 2), Ok(0x0304));
+        assert_eq!(get_be_u32(DATA, 0), Ok(0x01020304));
         assert_eq!(get_bytes(DATA, 1, 3), Ok(&[2, 3, 4][..]));
         assert_eq!(get_bytes(DATA, 4, 0), Ok(&[][..]));
         assert_eq!(tcheck_len(DATA, 0, 4), Ok(()));
@@ -82,6 +91,7 @@ mod tests {
         assert_eq!(get_u8(DATA, 4), Err(Truncated));
         assert_eq!(get_be_u16(DATA, 3), Err(Truncated));
         assert_eq!(get_be_u16(DATA, usize::MAX), Err(Truncated));
+        assert_eq!(get_be_u32(DATA, 1), Err(Truncated));
         assert_eq!(get_bytes(DATA, 2, 3), Err(Truncated));
         assert_eq!(get_bytes(DATA, 5, 0), Err(Truncated));
         assert_eq!(get_bytes(DATA, 1, usize::MAX), Err(Truncated));

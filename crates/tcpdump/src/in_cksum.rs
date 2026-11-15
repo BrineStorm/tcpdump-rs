@@ -1,0 +1,107 @@
+// in_cksum.c
+// 4.4-Lite-2 Internet checksum routine, modified to take a vector of
+// pointers/lengths giving the pieces to be checksummed.  Also using
+// Tahoe/CGI version of ADDCARRY(x) macro instead of from portable version.
+//
+// Copyright (c) 1988, 1992, 1993
+//	The Regents of the University of California.  All rights reserved.
+//
+// Redistribution and use in source and binary forms, with or without
+// modification, are permitted provided that the following conditions
+// are met:
+// 1. Redistributions of source code must retain the above copyright
+//    notice, this list of conditions and the following disclaimer.
+// 2. Redistributions in binary form must reproduce the above copyright
+//    notice, this list of conditions and the following disclaimer in the
+//    documentation and/or other materials provided with the distribution.
+// 3. Neither the name of the University nor the names of its contributors
+//    may be used to endorse or promote products derived from this software
+//    without specific prior written permission.
+//
+// THIS SOFTWARE IS PROVIDED BY THE REGENTS AND CONTRIBUTORS ``AS IS'' AND
+// ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+// IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+// ARE DISCLAIMED.  IN NO EVENT SHALL THE REGENTS OR CONTRIBUTORS BE LIABLE
+// FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+// DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
+// OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+// HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+// LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+// OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+// SUCH DAMAGE.
+//
+//	@(#)in_cksum.c	8.1 (Berkeley) 6/10/93
+
+//! The Internet checksum, after in_cksum.c.
+
+/// The one's complement checksum of the pieces, read one after another as
+/// a single run of bytes. A run that includes a correct checksum field
+/// gives 0.
+///
+/// The value is the 16-bit word in network order, the way a printer reads
+/// the checksum field. The C function returns it in host order, so on the
+/// x86 machines of the reference outputs its value has the bytes swapped.
+/// Only the comparisons with 0 and in_cksum_shouldbe use it in the
+/// original. in_cksum.c, in_cksum.
+pub fn in_cksum(pieces: &[&[u8]]) -> u16 {
+    let mut sum: u64 = 0;
+    let mut odd = false;
+    for &byte in pieces.iter().flat_map(|piece| piece.iter()) {
+        sum += if odd {
+            u64::from(byte)
+        } else {
+            u64::from(byte) << 8
+        };
+        odd = !odd;
+    }
+    while sum > 0xffff {
+        sum = (sum & 0xffff) + (sum >> 16);
+    }
+    !(sum as u16)
+}
+
+/// The value the checksum field should have had, given the field as read
+/// from the packet and the checksum `in_cksum` computed over the data with
+/// that field. in_cksum.c, in_cksum_shouldbe.
+pub fn in_cksum_shouldbe(sum: u16, computed: u16) -> u16 {
+    let mut shouldbe = u32::from(sum) + u32::from(computed);
+    shouldbe = (shouldbe & 0xffff) + (shouldbe >> 16);
+    shouldbe = (shouldbe & 0xffff) + (shouldbe >> 16);
+    shouldbe as u16
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// An IPv4 header with a correct checksum, 0xb861, the usual example
+    /// of the header checksum. The field is at bytes 10 and 11.
+    const HEADER: [u8; 20] = [
+        0x45, 0x00, 0x00, 0x73, 0x00, 0x00, 0x40, 0x00, 0x40, 0x11, 0xb8, 0x61, 0xc0, 0xa8, 0x00,
+        0x01, 0xc0, 0xa8, 0x00, 0xc7,
+    ];
+
+    #[test]
+    fn a_correct_header_sums_to_zero() {
+        assert_eq!(in_cksum(&[&HEADER]), 0);
+        let (a, b) = HEADER.split_at(7);
+        assert_eq!(in_cksum(&[a, b]), 0);
+        assert_eq!(in_cksum(&[]), 0xffff);
+    }
+
+    #[test]
+    fn a_wrong_field_gives_the_right_value() {
+        let mut header = HEADER;
+        header[10] = 0x12;
+        header[11] = 0x34;
+        let computed = in_cksum(&[&header]);
+        assert_ne!(computed, 0);
+        assert_eq!(in_cksum_shouldbe(0x1234, computed), 0xb861);
+    }
+
+    #[test]
+    fn an_odd_byte_is_the_high_half_of_a_word() {
+        assert_eq!(in_cksum(&[&[0x12]]), !0x1200);
+        assert_eq!(in_cksum(&[&[0x12], &[0x34]]), !0x1234);
+    }
+}

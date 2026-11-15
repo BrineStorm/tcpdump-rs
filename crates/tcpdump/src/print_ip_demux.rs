@@ -1,0 +1,159 @@
+// Copyright (c) 1988, 1989, 1990, 1991, 1992, 1993, 1994, 1995, 1996, 1997
+//	The Regents of the University of California.  All rights reserved.
+//
+// Redistribution and use in source and binary forms, with or without
+// modification, are permitted provided that: (1) source code distributions
+// retain the above copyright notice and this paragraph in its entirety, (2)
+// distributions including binary code include the above copyright notice and
+// this paragraph in its entirety in the documentation or other materials
+// provided with the distribution, and (3) all advertising materials mentioning
+// features or use of this software display the following acknowledgement:
+// ``This product includes software developed by the University of California,
+// Lawrence Berkeley Laboratory and its contributors.'' Neither the name of
+// the University nor the names of its contributors may be used to endorse
+// or promote products derived from this software without specific prior
+// written permission.
+// THIS SOFTWARE IS PROVIDED ``AS IS'' AND WITHOUT ANY EXPRESS OR IMPLIED
+// WARRANTIES, INCLUDING, WITHOUT LIMITATION, THE IMPLIED WARRANTIES OF
+// MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
+
+//! The payload of an IPv4 or IPv6 datagram by its protocol, after
+//! print-ip-demux.c.
+
+#![deny(clippy::indexing_slicing)]
+
+use crate::ipproto::*;
+use crate::netdissect::{Netdissect, PacketType, PrintResult, nd_print};
+use crate::print::not_implemented;
+use crate::print_ether::ether_print;
+use crate::print_ip::ip_print;
+use crate::util_print::{nd_print_invalid, nd_print_trunc, tok2str};
+
+/// Prints that the protocol `nh` needs the other IP version.
+fn requires(ndo: &mut Netdissect, nh: u8, version: &str) -> PrintResult {
+    let name = tok2str(IPPROTO_VALUES, nh).unwrap_or("unknown");
+    nd_print!(ndo, "[{name} requires {version}]")?;
+    nd_print_invalid(ndo)
+}
+
+/// Prints the payload `bp` of a datagram of IP version `ver`. `iph` is the
+/// IP header, `fragmented` tells whether more fragments follow and
+/// `ttl_hl` is the TTL or the hop limit. print-ip-demux.c, ip_demux_print.
+#[allow(
+    clippy::too_many_arguments,
+    reason = "the arguments of ip_demux_print in the original"
+)]
+pub fn ip_demux_print(
+    ndo: &mut Netdissect,
+    bp: &[u8],
+    length: u32,
+    ver: u32,
+    _fragmented: bool,
+    _ttl_hl: u8,
+    nh: u8,
+    _iph: &[u8],
+) -> PrintResult {
+    match nh {
+        IPPROTO_AH => {
+            if bp.is_empty() {
+                ndo.protocol = "ah";
+                return nd_print_trunc(ndo);
+            }
+            // The original goes on with the header after AH.
+            not_implemented(ndo, "ah_print")
+        }
+        IPPROTO_ESP => not_implemented(ndo, "esp_print"),
+        IPPROTO_IPCOMP => not_implemented(ndo, "ipcomp_print"),
+        IPPROTO_SCTP => not_implemented(ndo, "sctp_print"),
+        IPPROTO_DCCP => not_implemented(ndo, "dccp_print"),
+        IPPROTO_TCP => not_implemented(ndo, "tcp_print"),
+        IPPROTO_UDP => not_implemented(ndo, "udp_print"),
+        IPPROTO_ICMP if ver == 4 => not_implemented(ndo, "icmp_print"),
+        IPPROTO_ICMP => requires(ndo, nh, "IPv4"),
+        IPPROTO_ICMPV6 if ver == 6 => not_implemented(ndo, "icmp6_print"),
+        IPPROTO_ICMPV6 => requires(ndo, nh, "IPv6"),
+        // Cisco uses the number of any private interior gateway protocol
+        // for IGRP.
+        IPPROTO_PIGP => not_implemented(ndo, "igrp_print"),
+        IPPROTO_EIGRP => not_implemented(ndo, "eigrp_print"),
+        IPPROTO_ND => nd_print!(ndo, " nd {length}"),
+        IPPROTO_EGP => not_implemented(ndo, "egp_print"),
+        IPPROTO_OSPF if ver == 6 => not_implemented(ndo, "ospf6_print"),
+        IPPROTO_OSPF => not_implemented(ndo, "ospf_print"),
+        IPPROTO_IGMP if ver == 4 => not_implemented(ndo, "igmp_print"),
+        IPPROTO_IGMP => requires(ndo, nh, "IPv4"),
+        IPPROTO_IPV4 => ip_print(ndo, bp, length),
+        IPPROTO_IPV6 => not_implemented(ndo, "ip6_print"),
+        IPPROTO_RSVP => not_implemented(ndo, "rsvp_print"),
+        IPPROTO_GRE => not_implemented(ndo, "gre_print"),
+        IPPROTO_MOBILE => not_implemented(ndo, "mobile_print"),
+        IPPROTO_PIM => not_implemented(ndo, "pim_print"),
+        IPPROTO_VRRP if ndo.packettype == Some(PacketType::Carp) => {
+            not_implemented(ndo, "carp_print")
+        }
+        IPPROTO_VRRP => not_implemented(ndo, "vrrp_print"),
+        IPPROTO_PGM => not_implemented(ndo, "pgm_print"),
+        IPPROTO_ETHERNET if ver == 6 => {
+            let caplen = u32::try_from(bp.len()).unwrap_or(u32::MAX);
+            ether_print(ndo, bp, length, caplen).map(|_| ())
+        }
+        IPPROTO_ETHERNET => requires(ndo, nh, "IPv6"),
+        IPPROTO_NONE => nd_print!(ndo, "no next header"),
+        _ => {
+            if ndo.nflag == 0 {
+                nd_print!(ndo, " ")?;
+                not_implemented(ndo, "names of IP protocols")?;
+            } else {
+                nd_print!(ndo, " ip-proto-{nh}")?;
+            }
+            nd_print!(ndo, " {length}")
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn demux(bp: &[u8], ver: u32, nh: u8) -> String {
+        let mut out = Vec::new();
+        {
+            let mut ndo = Netdissect::new(&mut out);
+            ndo.nflag = 1;
+            ip_demux_print(&mut ndo, bp, 7, ver, false, 64, nh, &[]).expect("printed");
+        }
+        String::from_utf8(out).expect("text")
+    }
+
+    #[test]
+    fn protocols_without_a_printer_show_their_number_and_length() {
+        assert_eq!(demux(&[], 4, 200), " ip-proto-200 7");
+        assert_eq!(demux(&[], 4, IPPROTO_ND), " nd 7");
+        assert_eq!(demux(&[], 6, IPPROTO_NONE), "no next header");
+    }
+
+    #[test]
+    fn protocols_of_the_other_version_are_invalid() {
+        assert_eq!(
+            demux(&[], 6, IPPROTO_ICMP),
+            "[ICMP requires IPv4] (invalid)"
+        );
+        assert_eq!(
+            demux(&[], 6, IPPROTO_IGMP),
+            "[IGMP requires IPv4] (invalid)"
+        );
+        assert_eq!(
+            demux(&[], 4, IPPROTO_ICMPV6),
+            "[ICMPv6 requires IPv6] (invalid)"
+        );
+        assert_eq!(
+            demux(&[], 4, IPPROTO_ETHERNET),
+            "[Ethernet requires IPv6] (invalid)"
+        );
+    }
+
+    #[test]
+    fn an_empty_authentication_header_is_truncated() {
+        assert_eq!(demux(&[], 4, IPPROTO_AH), " [|ah]");
+    }
+}
