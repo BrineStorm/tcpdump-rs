@@ -2,8 +2,22 @@
 
 use std::io::{self, Write};
 use std::process::ExitCode;
+use std::thread;
+
+/// The stack of the run. Printers call each other for nested headers like
+/// in the original, so a damaged file can nest them as deep as a packet of
+/// 64 KiB allows. The stack is only reserved, the memory is used as the
+/// nesting grows.
+const STACK_SIZE: usize = 256 << 20;
 
 fn main() -> ExitCode {
+    match thread::Builder::new().stack_size(STACK_SIZE).spawn(run) {
+        Ok(handle) => handle.join().unwrap_or(ExitCode::FAILURE),
+        Err(_) => run(),
+    }
+}
+
+fn run() -> ExitCode {
     let args: Vec<_> = std::env::args_os().collect();
     let stdout = io::stdout();
     let stderr = io::stderr();
