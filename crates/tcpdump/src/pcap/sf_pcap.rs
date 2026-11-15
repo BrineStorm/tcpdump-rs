@@ -3,7 +3,9 @@
 use std::io::{self, Read};
 
 use super::dlt::{DLT_EN10MB, linktype_to_dlt, max_snaplen_for_dlt};
-use super::{INT_MAX, PacketHeader, Timeval, TstampPrecision, read_error, read_full};
+use super::{
+    FileHeader, Format, INT_MAX, PacketHeader, Timeval, TstampPrecision, read_error, read_full,
+};
 
 /// Standard libpcap format.
 const TCPDUMP_MAGIC: u32 = 0xa1b2c3d4;
@@ -44,16 +46,6 @@ pub(super) struct PcapFormat {
     hdrsize: usize,
     lengths_swapped: LengthsSwapped,
     scale_type: TstampScale,
-}
-
-/// What the file header says.
-#[derive(Debug)]
-pub(super) struct FileHeader {
-    pub swapped: bool,
-    pub linktype: u32,
-    pub linktype_ext: u32,
-    pub snapshot: u32,
-    pub format: PcapFormat,
 }
 
 /// Reads a 32-bit field of a header. `swapped` stands for a file in the
@@ -170,11 +162,11 @@ pub(super) fn check_header(
         linktype,
         linktype_ext,
         snapshot,
-        format: PcapFormat {
+        format: Format::Pcap(PcapFormat {
             hdrsize,
             lengths_swapped,
             scale_type,
-        },
+        }),
     }))
 }
 
@@ -279,8 +271,8 @@ pub(super) fn next_packet(
 
 #[cfg(test)]
 mod tests {
+    use super::super::Savefile;
     use super::super::dlt::{DLT_DBUS, DLT_RAW};
-    use super::super::{OpenError, Savefile};
     use super::*;
 
     const LE: [u8; 4] = [0xd4, 0xc3, 0xb2, 0xa1];
@@ -353,8 +345,8 @@ mod tests {
         fn open_error(&self) -> String {
             let input = Box::new(io::Cursor::new(self.bytes.clone()));
             match Savefile::from_reader(input, TstampPrecision::Micro) {
-                Err(OpenError::Message(message)) => message,
-                _ => panic!("the file header is accepted"),
+                Err(message) => message,
+                Ok(_) => panic!("the file header is accepted"),
             }
         }
     }
@@ -458,9 +450,7 @@ mod tests {
         let input = Box::new(io::Cursor::new(truncated));
         assert_eq!(
             Savefile::from_reader(input, TstampPrecision::Micro).err(),
-            Some(OpenError::Message(
-                "truncated dump file; tried to read 24 file header bytes, only got 10".to_owned()
-            ))
+            Some("truncated dump file; tried to read 24 file header bytes, only got 10".to_owned())
         );
         assert_eq!(
             Builder::new(LE, (1, 9), 100, 1).open_error(),

@@ -14,10 +14,13 @@ Original test suite: 0 of 634 tests pass, 19 more are skipped by the build setti
   nanoseconds, the old order of the length fields and the modified record header, with the
   error texts of libpcap. A test reads every pcap file of the original test suite and
   compares the count of packets with the expected output.
+- Stage 0, pcapng files. Sections, interfaces with their time stamp resolution and offset,
+  and the enhanced, simple and obsolete packet blocks are read with the error texts of
+  libpcap. The test of the original capture files also compares the time stamp of every
+  packet with the expected output.
 
 ## Next
 
-- Stage 0. Reading of pcapng files.
 - Stage 0. Command line options, the packet loop, time stamps and the printer for link
   types without a printer.
 - Stage 1. Ethernet, Linux cooked capture, NULL, LOOP and RAW link types, IPv4, IPv6, ARP,
@@ -27,7 +30,6 @@ Original test suite: 0 of 634 tests pass, 19 more are skipped by the build setti
 
 - The program prints a `** Not implemented` line and nothing else. The reader of capture
   files is a library part without a caller yet.
-- pcapng files are reported as not implemented.
 - libpcap swaps the pseudo-headers of some link types in a file of the other byte order and
   fixes a length in memory-mapped USB captures. The reader names this work as missing.
 - Tests that need ESP decryption or the SMB printer are skipped, like in a build of the

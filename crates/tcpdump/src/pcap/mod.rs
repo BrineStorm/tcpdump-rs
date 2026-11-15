@@ -3,6 +3,7 @@
 
 pub mod dlt;
 mod sf_pcap;
+mod sf_pcapng;
 
 use std::ffi::OsStr;
 use std::fs::File;
@@ -35,26 +36,25 @@ pub enum TstampPrecision {
     Nano,
 }
 
-/// Why a capture file could not be opened.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum OpenError {
-    /// The text that `pcap_open_offline` leaves in its error buffer.
-    Message(String),
-    /// A part of the reader that the port lacks.
-    NotImplemented(&'static str),
-}
-
-impl From<String> for OpenError {
-    fn from(message: String) -> Self {
-        OpenError::Message(message)
-    }
-}
-
 /// The largest value of a C `int`. libpcap keeps the snapshot length in one.
 const INT_MAX: u32 = i32::MAX as u32;
 
-/// The first bytes of a pcapng file, a Section Header Block type.
-const PCAPNG_MAGIC: [u8; 4] = [0x0a, 0x0d, 0x0d, 0x0a];
+/// The private data of a file format.
+#[derive(Debug)]
+enum Format {
+    Pcap(sf_pcap::PcapFormat),
+    Pcapng(sf_pcapng::PcapngFormat),
+}
+
+/// What the start of a file says.
+#[derive(Debug)]
+struct FileHeader {
+    swapped: bool,
+    linktype: u32,
+    linktype_ext: u32,
+    snapshot: u32,
+    format: Format,
+}
 
 /// A capture file that is open for reading, the `pcap_t` of libpcap.
 pub struct Savefile {
@@ -64,23 +64,21 @@ pub struct Savefile {
     linktype_ext: u32,
     snapshot: u32,
     buffer: Vec<u8>,
-    format: sf_pcap::PcapFormat,
+    format: Format,
 }
 
 impl Savefile {
-    /// Opens a capture file by name, `-` being the standard input.
+    /// Opens a capture file by name, `-` being the standard input. An error
+    /// has the text that `pcap_open_offline` leaves in its error buffer.
     ///
     /// savefile.c, pcap_open_offline_with_tstamp_precision.
-    pub fn open(name: &OsStr, precision: TstampPrecision) -> Result<Savefile, OpenError> {
+    pub fn open(name: &OsStr, precision: TstampPrecision) -> Result<Savefile, String> {
         let input: Box<dyn Read> = if name == "-" {
             Box::new(io::stdin())
         } else {
             match File::open(name) {
                 Ok(file) => Box::new(BufReader::new(file)),
-                Err(e) => {
-                    let message = format!("{}: {}", name.to_string_lossy(), errno_text(&e));
-                    return Err(OpenError::Message(message));
-                }
+                Err(e) => return Err(format!("{}: {}", name.to_string_lossy(), errno_text(&e))),
             }
         };
         Savefile::from_reader(input, precision)
@@ -90,30 +88,30 @@ impl Savefile {
     pub fn from_reader(
         mut input: Box<dyn Read>,
         precision: TstampPrecision,
-    ) -> Result<Savefile, OpenError> {
+    ) -> Result<Savefile, String> {
         let mut magic = [0u8; 4];
         let amt_read = read_full(&mut input, &mut magic).map_err(read_error)?;
         if amt_read != magic.len() {
-            return Err(OpenError::Message(format!(
+            return Err(format!(
                 "truncated dump file; tried to read {} file header bytes, only got {amt_read}",
                 magic.len()
-            )));
+            ));
         }
-        if let Some(header) = sf_pcap::check_header(magic, &mut input, precision)? {
-            return Ok(Savefile {
-                input,
-                swapped: header.swapped,
-                linktype: header.linktype,
-                linktype_ext: header.linktype_ext,
-                snapshot: header.snapshot,
-                buffer: Vec::new(),
-                format: header.format,
-            });
-        }
-        if magic == PCAPNG_MAGIC {
-            return Err(OpenError::NotImplemented("pcapng files"));
-        }
-        Err(OpenError::Message("unknown file format".to_owned()))
+        let mut buffer = Vec::new();
+        let header = match sf_pcap::check_header(magic, &mut input, precision)? {
+            Some(header) => header,
+            None => sf_pcapng::check_header(magic, &mut input, precision, &mut buffer)?
+                .ok_or("unknown file format")?,
+        };
+        Ok(Savefile {
+            input,
+            swapped: header.swapped,
+            linktype: header.linktype,
+            linktype_ext: header.linktype_ext,
+            snapshot: header.snapshot,
+            buffer,
+            format: header.format,
+        })
     }
 
     /// The `DLT_` value of the file, `pcap_datalink`.
@@ -139,14 +137,24 @@ impl Savefile {
     /// Reads the next packet. `None` stands for the end of the file, an error
     /// has the text that `pcap_geterr` gives after a failed `pcap_loop`.
     pub fn next_packet(&mut self) -> Result<Option<(PacketHeader, &[u8])>, String> {
-        let header = sf_pcap::next_packet(
-            &self.format,
-            &mut self.input,
-            self.swapped,
-            self.linktype,
-            self.snapshot,
-            &mut self.buffer,
-        )?;
+        let header = match &mut self.format {
+            Format::Pcap(format) => sf_pcap::next_packet(
+                format,
+                &mut self.input,
+                self.swapped,
+                self.linktype,
+                self.snapshot,
+                &mut self.buffer,
+            )?,
+            Format::Pcapng(format) => sf_pcapng::next_packet(
+                format,
+                &mut self.input,
+                self.swapped,
+                self.linktype,
+                self.snapshot,
+                &mut self.buffer,
+            )?,
+        };
         Ok(header.map(|header| (header, self.buffer.as_slice())))
     }
 
@@ -200,17 +208,11 @@ fn errno_text(e: &io::Error) -> String {
 mod tests {
     use super::*;
 
-    fn open(bytes: &[u8]) -> Result<Savefile, OpenError> {
-        Savefile::from_reader(
-            Box::new(io::Cursor::new(bytes.to_vec())),
-            TstampPrecision::Micro,
-        )
-    }
-
     fn message(bytes: &[u8]) -> String {
-        match open(bytes) {
-            Err(OpenError::Message(message)) => message,
-            other => panic!("unexpected result: {:?}", other.map(|_| ())),
+        let input = Box::new(io::Cursor::new(bytes.to_vec()));
+        match Savefile::from_reader(input, TstampPrecision::Micro) {
+            Err(message) => message,
+            Ok(_) => panic!("the file is accepted"),
         }
     }
 
@@ -228,22 +230,11 @@ mod tests {
     }
 
     #[test]
-    fn pcapng_is_reported_as_missing() {
-        let result = open(&[0x0a, 0x0d, 0x0d, 0x0a, 0, 0, 0, 0]);
-        assert_eq!(
-            result.err(),
-            Some(OpenError::NotImplemented("pcapng files"))
-        );
-    }
-
-    #[test]
     fn missing_file_has_the_message_of_the_original() {
         let result = Savefile::open(OsStr::new("no/such/file.pcap"), TstampPrecision::Micro);
         assert_eq!(
             result.err(),
-            Some(OpenError::Message(
-                "no/such/file.pcap: No such file or directory".to_owned()
-            ))
+            Some("no/such/file.pcap: No such file or directory".to_owned())
         );
     }
 
