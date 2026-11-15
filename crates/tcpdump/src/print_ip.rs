@@ -671,7 +671,8 @@ mod tests {
         assert_eq!(
             verbose(&h, 40),
             "IP (tos 0x0, ttl 64, id 4660, offset 0, flags [none], proto TCP (6), \
-             length 40 [was 0, presumed TSO])\n    ** Not implemented: tcp_print"
+             length 40 [was 0, presumed TSO])\n    \
+             1.2.3.4.0 > 5.6.7.8.0:  tcp 20 [bad hdr length 0 - too short, < 20]"
         );
         assert!(verbose(&h, 70000).contains(", length 70000 [was 0, presumed BIG TCP])"));
     }

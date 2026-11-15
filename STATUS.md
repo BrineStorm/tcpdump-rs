@@ -3,7 +3,7 @@
 Upstream: tcpdump 4.99.7, tag `tcpdump-4.99.7`. Capture files are read the way libpcap 1.10.7
 reads them.
 
-Original test suite: 28 of 634 tests pass, 19 more are skipped by the build settings.
+Original test suite: 41 of 634 tests pass, 19 more are skipped by the build settings.
 
 ## Done
 
@@ -33,11 +33,13 @@ Original test suite: 28 of 634 tests pass, 19 more are skipped by the build sett
   to the printer of its protocol, and a missing one is named in a `** Not implemented` line.
 - Stage 1, UDP over IPv4. Ports, lengths, the checksum from `-vv` on, `-T` and the choice of
   the printer by port.
+- Stage 1, TCP over IPv4. Flags, relative sequence numbers, every option, the checksum from
+  `-v` on, the data of resets and the choice of the payload printer by port.
 
 ## Next
 
-- Stage 1. TCP opens the most tests, then IPv6, LLC and Linux cooked capture. After them
-  RAW, DNS, PPP, NULL, LOOP, ARP, ICMP and ICMPv6.
+- Stage 1. IPv6 opens the most tests, then LLC, Linux cooked capture, DNS and RAW. After
+  them PPP, NULL, LOOP, ARP, ICMP and ICMPv6.
 
 ## Known gaps
 
@@ -46,8 +48,10 @@ Original test suite: 28 of 634 tests pass, 19 more are skipped by the build sett
 - MAC addresses are printed as numbers only, like with `-n`. Without it the original looks
   up host names and vendors.
 - Without `-n` the names of IP addresses, protocols and ports print a `** Not implemented` line.
-- The printers of IP payloads other than IPv4 and UDP are still missing, and so are the
-  printers behind UDP ports. UDP over IPv6 waits for the IPv6 printer.
+- The printers of IP payloads other than IPv4, UDP and TCP are still missing, and so are
+  the printers behind UDP and TCP ports. UDP and TCP over IPv6 wait for the IPv6 printer.
+- TCP-MD5 signatures are printed without a check, like in a build of the original without
+  libcrypto.
 - Ethernet switch tags and the encapsulation header of other printers are still missing.
 - The standard error names the link type by its number. libpcap prints its name and
   description.

@@ -79,6 +79,15 @@ pub fn udpport_string(ndo: &Netdissect, port: u16) -> String {
     port.to_string()
 }
 
+/// The number of a TCP port as text. addrtoname.c, tcpport_string.
+pub fn tcpport_string(ndo: &Netdissect, port: u16) -> String {
+    // Without -n the original looks up the names of services.
+    if ndo.nflag == 0 {
+        return format!("{port} ** Not implemented: names of ports");
+    }
+    port.to_string()
+}
+
 pub fn ieee8021q_tci_string(tci: u16) -> String {
     let dei = if tci & 0x1000 != 0 { ", DEI" } else { "" };
     format!("vlan {}, p {}{dei}", tci & 0xfff, tci >> 13)

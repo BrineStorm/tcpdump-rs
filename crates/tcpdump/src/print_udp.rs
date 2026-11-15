@@ -34,8 +34,8 @@ use crate::util_print::nd_print_trunc;
 /// The port of NFS, nfs.h.
 const NFS_PORT: u16 = 2049;
 /// The directions of an RPC message, rpc_msg.h.
-const SUNRPC_CALL: u32 = 0;
-const SUNRPC_REPLY: u32 = 1;
+pub(crate) const SUNRPC_CALL: u32 = 0;
+pub(crate) const SUNRPC_REPLY: u32 = 1;
 /// The type of a DDP frame of AppleTalk, appletalk.h.
 const LAP_DDP: u8 = 2;
 /// The offset of the type in `struct LAP` of appletalk.h.

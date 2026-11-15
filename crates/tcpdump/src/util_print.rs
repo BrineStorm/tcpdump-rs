@@ -198,6 +198,22 @@ pub fn ts_print(ndo: &mut Netdissect, tv: Timeval) -> PrintResult {
     }
 }
 
+/// Prints a byte as ASCII, with `M-` before a byte above 0x7f and `^`
+/// before a control character. util-print.c, fn_print_char.
+pub fn fn_print_char(ndo: &mut Netdissect, c: u8) -> PrintResult {
+    let mut c = c;
+    if c & 0x80 != 0 {
+        c &= 0x7f;
+        nd_print!(ndo, "M-")?;
+    }
+    if !(0x20..=0x7e).contains(&c) {
+        // DEL becomes `?`, the others letters.
+        c ^= 0x40;
+        nd_print!(ndo, "^")?;
+    }
+    nd_print!(ndo, "{}", char::from(c))
+}
+
 /// Prints the marker of a truncated packet. util-print.c, nd_print_trunc.
 pub fn nd_print_trunc(ndo: &mut Netdissect) -> PrintResult {
     let protocol = ndo.protocol;
