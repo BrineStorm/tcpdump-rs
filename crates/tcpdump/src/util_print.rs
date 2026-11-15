@@ -204,6 +204,21 @@ pub fn nd_print_trunc(ndo: &mut Netdissect) -> PrintResult {
     nd_print!(ndo, " [|{protocol}]")
 }
 
+/// Prints the marker of a bad value. util-print.c, nd_print_invalid.
+pub fn nd_print_invalid(ndo: &mut Netdissect) -> PrintResult {
+    nd_print!(ndo, " (invalid)")
+}
+
+/// The name of a value in a table of the original, or `None` where the
+/// original formats the value with the fallback text of the caller.
+/// util-print.c, tok2str.
+pub fn tok2str<T: PartialEq>(table: &[(T, &'static str)], value: T) -> Option<&'static str> {
+    table
+        .iter()
+        .find(|(v, _)| *v == value)
+        .map(|&(_, name)| name)
+}
+
 /// Prints the name of the protocol in capitals.
 /// util-print.c, nd_print_protocol_caps.
 pub fn nd_print_protocol_caps(ndo: &mut Netdissect) -> PrintResult {

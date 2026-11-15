@@ -5,11 +5,15 @@
 
 #![forbid(unsafe_code)]
 
+pub mod addrtoname;
+pub mod ethertype;
+pub mod extract;
 pub mod getopt;
 pub mod netdissect;
 pub mod pcap;
 pub mod print;
 pub mod print_ascii;
+pub mod print_ether;
 pub mod print_unsupported;
 pub mod tcpdump;
 pub mod util_print;

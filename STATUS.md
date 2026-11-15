@@ -3,7 +3,7 @@
 Upstream: tcpdump 4.99.7, tag `tcpdump-4.99.7`. Capture files are read the way libpcap 1.10.7
 reads them.
 
-Original test suite: 4 of 634 tests pass, 19 more are skipped by the build settings.
+Original test suite: 5 of 634 tests pass, 19 more are skipped by the build settings.
 
 ## Done
 
@@ -25,16 +25,22 @@ Original test suite: 4 of 634 tests pass, 19 more are skipped by the build setti
 - Stage 0, command line. Options are parsed like `getopt_long` of glibc with the error texts
   of the original. The options of the test suite set the flags of the printers, and the
   packet loop handles `-c`, `--count` and the errors of reading and writing.
+- Stage 1, Ethernet. The header with `-e` and `-q`, 802.1Q tags, the length field of 802.3
+  and the dump of unknown types, also behind the netANALYZER pseudo-headers. Packet bytes
+  are read through checked functions.
 
 ## Next
 
-- Stage 1. Ethernet, Linux cooked capture, NULL, LOOP and RAW link types, IPv4, IPv6, ARP,
-  ICMP, ICMPv6, UDP and TCP, hex and ASCII dumps.
+- Stage 1. IPv4 opens the most tests, then IPv6, LLC and Linux cooked capture. After them
+  RAW, PPP, NULL, LOOP, ARP, ICMP, ICMPv6, UDP and TCP.
 
 ## Known gaps
 
 - Options outside the test suite, filter expressions, capture from an interface and the
   usage text print a `** Not implemented` line.
+- MAC addresses are printed as numbers only, like with `-n`. Without it the original looks
+  up host names and vendors.
+- Ethernet switch tags and the encapsulation header of other printers are still missing.
 - The standard error names the link type by its number. libpcap prints its name and
   description.
 - Time stamps are printed in UTC. The original prints local time, which matches only in the

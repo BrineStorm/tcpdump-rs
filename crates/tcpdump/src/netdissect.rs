@@ -27,6 +27,9 @@ use std::io::{self, Write};
 
 use crate::pcap::{Timeval, TstampPrecision};
 
+/// The length of a MAC-48 address.
+pub const MAC_ADDR_LEN: usize = 6;
+
 /// A printer reached the end of the captured data. The original jumps out
 /// of the printer with longjmp and `ND_TRUNCATED`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

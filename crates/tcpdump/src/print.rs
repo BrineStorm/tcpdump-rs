@@ -33,6 +33,7 @@ use std::io;
 use crate::netdissect::{Netdissect, PrintResult, Stop, nd_print};
 use crate::pcap::PacketHeader;
 use crate::print_ascii::{ascii_print, hex_and_ascii_print, hex_print};
+use crate::print_ether::{ether_if_print, netanalyzer_if_print, netanalyzer_transparent_if_print};
 use crate::print_unsupported::unsupported_if_print;
 use crate::util_print::{nd_print_trunc, ts_print};
 
@@ -125,7 +126,14 @@ pub const IF_PRINTERS: &[(u32, &str)] = &[
 pub type IfPrintFn = fn(&mut Netdissect, &PacketHeader, &[u8]) -> PrintResult;
 
 /// The printers of the table that the port has, by name.
-const PORTED: &[(&str, IfPrintFn)] = &[];
+const PORTED: &[(&str, IfPrintFn)] = &[
+    ("ether_if_print", ether_if_print),
+    ("netanalyzer_if_print", netanalyzer_if_print),
+    (
+        "netanalyzer_transparent_if_print",
+        netanalyzer_transparent_if_print,
+    ),
+];
 
 /// The printer that `get_if_printer` chose.
 #[derive(Clone, Copy)]
@@ -139,9 +147,20 @@ impl IfPrinter {
     fn print(self, ndo: &mut Netdissect, h: &PacketHeader, p: &[u8]) -> PrintResult {
         match self {
             IfPrinter::Ported(f) => f(ndo, h, p),
-            IfPrinter::Missing(name) => nd_print!(ndo, "** Not implemented: {name}"),
+            IfPrinter::Missing(name) => not_implemented(ndo, name),
         }
     }
+}
+
+/// Prints the line of a printer that the port does not have yet. The
+/// original never prints it, so a test that needs the printer fails.
+pub fn not_implemented(ndo: &mut Netdissect, name: &str) -> PrintResult {
+    nd_print!(ndo, "** Not implemented: {name}")
+}
+
+/// Prints bytes that no printer knows as a dump. print.c, ndo_default_print.
+pub fn nd_default_print(ndo: &mut Netdissect, p: &[u8], length: u32) -> PrintResult {
+    hex_and_ascii_print(ndo, "\n\t", p, length)
 }
 
 /// print.c, lookup_printer.
@@ -398,10 +417,10 @@ mod tests {
 
     #[test]
     fn missing_printers_are_reported() {
-        let printed = pretty(get_if_printer(1), &header(4, 4), b"abcd", |_| {});
+        let printed = pretty(get_if_printer(113), &header(4, 4), b"abcd", |_| {});
         assert_eq!(
             printed,
-            format!("{STAMP}** Not implemented: ether_if_print\n")
+            format!("{STAMP}** Not implemented: sll_if_print\n")
         );
         assert!(matches!(
             get_if_printer(DLT_USER2),

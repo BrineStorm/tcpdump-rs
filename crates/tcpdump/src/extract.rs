@@ -1,0 +1,91 @@
+// Copyright (c) 1992, 1993, 1994, 1995, 1996
+//	The Regents of the University of California.  All rights reserved.
+//
+// Redistribution and use in source and binary forms, with or without
+// modification, are permitted provided that: (1) source code distributions
+// retain the above copyright notice and this paragraph in its entirety, (2)
+// distributions including binary code include the above copyright notice and
+// this paragraph in its entirety in the documentation or other materials
+// provided with the distribution, and (3) all advertising materials mentioning
+// features or use of this software display the following acknowledgement:
+// ``This product includes software developed by the University of California,
+// Lawrence Berkeley Laboratory and its contributors.'' Neither the name of
+// the University nor the names of its contributors may be used to endorse
+// or promote products derived from this software without specific prior
+// written permission.
+// THIS SOFTWARE IS PROVIDED ``AS IS'' AND WITHOUT ANY EXPRESS OR IMPLIED
+// WARRANTIES, INCLUDING, WITHOUT LIMITATION, THE IMPLIED WARRANTIES OF
+// MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
+
+//! Checked reads of packet bytes, after the `GET_` macros of extract.h and
+//! `ND_TCHECK_LEN` of netdissect.h.
+//!
+//! A printer gets the bytes from its position to the end of the captured
+//! data as a slice and reads them at offsets. A read past the end gives
+//! `Truncated`, where the original jumps out of the printer with longjmp.
+
+#![deny(clippy::indexing_slicing)]
+
+use crate::netdissect::Truncated;
+
+/// The bytes from `offset` on, empty when the offset is past the end. A
+/// pointer of the original may point there without reading.
+pub fn after(data: &[u8], offset: usize) -> &[u8] {
+    data.get(offset..).unwrap_or_default()
+}
+
+/// `len` bytes from `offset` on. `GET_CPY_BYTES` and the check of
+/// `ND_TCHECK_LEN`.
+pub fn get_bytes(data: &[u8], offset: usize, len: usize) -> Result<&[u8], Truncated> {
+    let end = offset.checked_add(len).ok_or(Truncated)?;
+    data.get(offset..end).ok_or(Truncated)
+}
+
+/// `ND_TCHECK_LEN`.
+pub fn tcheck_len(data: &[u8], offset: usize, len: usize) -> Result<(), Truncated> {
+    get_bytes(data, offset, len).map(|_| ())
+}
+
+/// `GET_U_1`.
+pub fn get_u8(data: &[u8], offset: usize) -> Result<u8, Truncated> {
+    data.get(offset).copied().ok_or(Truncated)
+}
+
+/// `GET_BE_U_2`.
+pub fn get_be_u16(data: &[u8], offset: usize) -> Result<u16, Truncated> {
+    let bytes = get_bytes(data, offset, 2)?;
+    let (pair, _) = bytes.as_chunks::<2>();
+    pair.first()
+        .map(|&pair| u16::from_be_bytes(pair))
+        .ok_or(Truncated)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const DATA: &[u8] = &[1, 2, 3, 4];
+
+    #[test]
+    fn reads_inside_the_data_succeed() {
+        assert_eq!(get_u8(DATA, 3), Ok(4));
+        assert_eq!(get_be_u16(DATA, 0), Ok(0x0102));
+        assert_eq!(get_be_u16(DATA, 2), Ok(0x0304));
+        assert_eq!(get_bytes(DATA, 1, 3), Ok(&[2, 3, 4][..]));
+        assert_eq!(get_bytes(DATA, 4, 0), Ok(&[][..]));
+        assert_eq!(tcheck_len(DATA, 0, 4), Ok(()));
+        assert_eq!(after(DATA, 2), &[3, 4]);
+    }
+
+    #[test]
+    fn reads_past_the_end_are_truncated() {
+        assert_eq!(get_u8(DATA, 4), Err(Truncated));
+        assert_eq!(get_be_u16(DATA, 3), Err(Truncated));
+        assert_eq!(get_be_u16(DATA, usize::MAX), Err(Truncated));
+        assert_eq!(get_bytes(DATA, 2, 3), Err(Truncated));
+        assert_eq!(get_bytes(DATA, 5, 0), Err(Truncated));
+        assert_eq!(get_bytes(DATA, 1, usize::MAX), Err(Truncated));
+        assert_eq!(tcheck_len(DATA, 0, 5), Err(Truncated));
+        assert_eq!(after(DATA, 5), &[] as &[u8]);
+    }
+}
