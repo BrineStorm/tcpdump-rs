@@ -10,10 +10,9 @@ fn main() -> ExitCode {
     let mut out = io::BufWriter::new(stdout.lock());
     let mut err = stderr.lock();
     let status = tcpdump_rs::run(&args, &mut out, &mut err);
-    // The exit status of a failed flush follows ndo_printf in print.c.
-    let status = match out.flush() {
-        Ok(()) => status,
-        Err(_) => tcpdump_rs::S_ERR_ND_WRITE_FILE,
-    };
+    // The original leaves the last flush of stdout to exit(), which ignores
+    // its error. Failed writes during the run are the job of `run`, like
+    // ndo_printf in print.c.
+    let _ = out.flush();
     ExitCode::from(status)
 }

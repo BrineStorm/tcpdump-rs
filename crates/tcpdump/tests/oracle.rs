@@ -6,6 +6,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs::{self, File};
+use std::io;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::Mutex;
@@ -35,6 +36,11 @@ impl TestCase {
     /// Test names repeat in TESTLIST, the pair of name and output file is unique.
     pub fn id(&self) -> String {
         format!("{} {}", self.name, self.output)
+    }
+
+    /// The file that keeps the output of the test, unique in TESTrun.
+    fn output_file(&self) -> String {
+        format!("{}.{}", self.name, self.output)
     }
 
     /// TESTrun, runOneComplexTest.
@@ -188,26 +194,84 @@ enum Outcome {
     Skipped,
 }
 
-/// Describes the first line that differs.
+/// Describes the first line that differs, with the column of the first
+/// differing byte. Lines are cut to a window around that column.
 fn first_difference(expected: &[u8], actual: &[u8]) -> String {
-    let show = |line: Option<&[u8]>| match line {
-        Some(line) => String::from_utf8_lossy(line).chars().take(160).collect(),
-        None => "<end of output>".to_owned(),
-    };
+    const BEFORE: usize = 40;
+    const WIDTH: usize = 120;
     let mut want = expected.split(|&b| b == b'\n');
     let mut got = actual.split(|&b| b == b'\n');
     let mut number = 1;
     loop {
         let (w, g) = (want.next(), got.next());
         if w != g || w.is_none() {
+            let (wl, gl) = (w.unwrap_or_default(), g.unwrap_or_default());
+            let column = wl.iter().zip(gl).take_while(|(a, b)| a == b).count();
+            let from = column.saturating_sub(BEFORE);
+            let show = |line: Option<&[u8]>| match line {
+                Some(line) => {
+                    let part = line.get(from..).unwrap_or_default();
+                    let cut = part.get(..WIDTH).unwrap_or(part);
+                    let dots = |more: bool| if more { "..." } else { "" };
+                    format!(
+                        "{}{}{}",
+                        dots(from > 0),
+                        cut.escape_ascii(),
+                        dots(cut.len() < part.len())
+                    )
+                }
+                None => "<end of output>".to_owned(),
+            };
             return format!(
-                "line {number}\n    want: {}\n    got:  {}",
+                "line {number}, column {}\n    want: {}\n    got:  {}",
+                column + 1,
                 show(w),
                 show(g)
             );
         }
         number += 1;
     }
+}
+
+/// The line that TESTrun appends to the output on Windows when the exit
+/// status is not zero. Perl's system() gives the low 8 bits of the status,
+/// shifted left.
+fn exit_line(code: i32) -> Option<String> {
+    let code = code & 0xff;
+    (code != 0).then(|| format!("EXIT CODE {:08x}: dump:0 code: {code}\n", code << 8))
+}
+
+/// Checks the run against the record of passing tests and adds the new ones.
+/// The record is replaced as a whole, so that an interrupted run cannot
+/// leave it cut.
+fn update_record(path: &Path, passed: &BTreeSet<String>) -> Result<(), String> {
+    let text = fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let recorded: BTreeSet<&str> = text.lines().collect();
+    let lost: Vec<&str> = recorded
+        .iter()
+        .copied()
+        .filter(|id| !passed.contains(*id))
+        .collect();
+    if !lost.is_empty() {
+        return Err(format!(
+            "tests recorded in {} fail now: {lost:?}",
+            path.display()
+        ));
+    }
+    if passed.len() == recorded.len() {
+        return Ok(());
+    }
+    let mut text = String::new();
+    for id in passed {
+        text.push_str(id);
+        text.push('\n');
+    }
+    let temp = path.with_extension("txt.new");
+    let replace = || -> io::Result<()> {
+        fs::write(&temp, &text)?;
+        fs::rename(&temp, path)
+    };
+    replace().map_err(|e| format!("{}: {e}", path.display()))
 }
 
 /// TESTrun, runtest.
@@ -221,7 +285,7 @@ fn run_case(bin: &Path, tests_dir: &Path, new_dir: &Path, case: &TestCase) -> Ou
     if tests_dir.join(format!("{}.stderr", case.output)).exists() {
         return Outcome::Failed("an expected standard error stream is not supported".to_owned());
     }
-    let base = format!("{}.{}", case.name, case.output);
+    let base = case.output_file();
     let out_path = new_dir.join(&base);
     let create = |path: &Path| File::create(path).expect("file for the output of a test");
     let child = Command::new(bin)
@@ -248,10 +312,8 @@ fn run_case(bin: &Path, tests_dir: &Path, new_dir: &Path, case: &TestCase) -> Ou
         }
     };
     let mut actual = fs::read(&out_path).expect("output of a test");
-    if !status.success() {
-        // system() of Perl gives the low 8 bits of the exit status, shifted left.
-        let code = status.code().unwrap_or(-1) & 0xff;
-        actual.extend(format!("EXIT CODE {:08x}: dump:0 code: {code}\n", code << 8).bytes());
+    if let Some(line) = exit_line(status.code().unwrap_or(-1)) {
+        actual.extend(line.bytes());
     }
     match fs::read(&expected_path) {
         Ok(expected) if expected == actual => Outcome::Passed,
@@ -290,11 +352,15 @@ fn original_test_suite() {
         "the original is missing, clone its release tag into upstream/"
     );
     let cases = load_cases(&tests_dir);
-    let ids: BTreeSet<String> = cases.iter().map(TestCase::id).collect();
+    // The file system of Windows ignores the case of letters.
+    let files: BTreeSet<String> = cases
+        .iter()
+        .map(|case| case.output_file().to_lowercase())
+        .collect();
     assert_eq!(
-        ids.len(),
+        files.len(),
         cases.len(),
-        "the pair of name and output file repeats"
+        "the output file of a test repeats"
     );
 
     let new_dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join("NEW");
@@ -323,24 +389,8 @@ fn original_test_suite() {
         println!("  {}: {why}", case.id());
     }
 
-    let passing_path = root.join("tests/PASSING.txt");
-    let recorded: BTreeSet<String> = fs::read_to_string(&passing_path)
-        .unwrap_or_default()
-        .lines()
-        .map(str::to_owned)
-        .collect();
-    let lost: Vec<&String> = recorded.difference(&passed).collect();
-    assert!(
-        lost.is_empty(),
-        "tests recorded in tests/PASSING.txt fail now: {lost:?}"
-    );
-    if passed.len() > recorded.len() {
-        let mut text = String::new();
-        for id in &passed {
-            text.push_str(id);
-            text.push('\n');
-        }
-        fs::write(&passing_path, text).expect("tests/PASSING.txt");
+    if let Err(e) = update_record(&root.join("tests/PASSING.txt"), &passed) {
+        panic!("{e}");
     }
 }
 
@@ -433,11 +483,82 @@ fn arguments_are_split_like_in_the_shell() {
 }
 
 #[test]
-fn first_difference_names_the_line() {
+fn first_difference_names_the_line_and_column() {
     let report = first_difference(b"a\nb\nc\n", b"a\nx\nc\n");
-    assert_eq!(report, "line 2\n    want: b\n    got:  x");
+    assert_eq!(report, "line 2, column 1\n    want: b\n    got:  x");
     let report = first_difference(b"a\n", b"a\nb\n");
-    assert_eq!(report, "line 2\n    want: \n    got:  b");
+    assert_eq!(report, "line 2, column 1\n    want: \n    got:  b");
     let report = first_difference(b"a\nb", b"a");
-    assert_eq!(report, "line 2\n    want: b\n    got:  <end of output>");
+    assert_eq!(
+        report,
+        "line 2, column 1\n    want: b\n    got:  <end of output>"
+    );
+    let report = first_difference(b"ab\tc\r\n", b"ab\tc\n");
+    assert_eq!(
+        report,
+        "line 1, column 5\n    want: ab\\tc\\r\n    got:  ab\\tc"
+    );
+}
+
+#[test]
+fn first_difference_shows_a_window_around_the_column() {
+    let want = [b"x".repeat(200), b"A".to_vec(), b"y".repeat(200)].concat();
+    let got = [b"x".repeat(200), b"B".to_vec(), b"y".repeat(200)].concat();
+    let report = first_difference(&want, &got);
+    let line = |c: &str| format!("...{}{c}{}...", "x".repeat(40), "y".repeat(79));
+    assert_eq!(
+        report,
+        format!(
+            "line 1, column 201\n    want: {}\n    got:  {}",
+            line("A"),
+            line("B")
+        )
+    );
+}
+
+#[test]
+fn exit_line_follows_testrun_on_windows() {
+    assert_eq!(exit_line(0), None);
+    assert_eq!(exit_line(256), None);
+    assert_eq!(
+        exit_line(1).as_deref(),
+        Some("EXIT CODE 00000100: dump:0 code: 1\n")
+    );
+    assert_eq!(
+        exit_line(-1).as_deref(),
+        Some("EXIT CODE 0000ff00: dump:0 code: 255\n")
+    );
+}
+
+#[test]
+fn record_of_passing_tests_only_grows() {
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join("record");
+    fs::create_dir_all(&dir).expect("directory for the test");
+    let path = dir.join("PASSING.txt");
+    let set = |ids: &[&str]| ids.iter().map(|id| (*id).to_owned()).collect();
+
+    let _ = fs::remove_file(&path);
+    let missing = update_record(&path, &set(&["a"]));
+    assert!(missing.is_err(), "a missing record is an error");
+
+    fs::write(&path, "").expect("record");
+    assert_eq!(update_record(&path, &set(&["b x", "a y"])), Ok(()));
+    assert_eq!(
+        fs::read_to_string(&path).ok().as_deref(),
+        Some("a y\nb x\n")
+    );
+
+    assert_eq!(update_record(&path, &set(&["a y", "b x", "c z"])), Ok(()));
+    assert_eq!(
+        fs::read_to_string(&path).ok().as_deref(),
+        Some("a y\nb x\nc z\n")
+    );
+
+    let lost = update_record(&path, &set(&["a y", "d"]));
+    assert!(lost.is_err_and(|e| e.contains("[\"b x\", \"c z\"]")));
+    assert_eq!(
+        fs::read_to_string(&path).ok().as_deref(),
+        Some("a y\nb x\nc z\n"),
+        "a failed check leaves the record alone"
+    );
 }

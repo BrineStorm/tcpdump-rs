@@ -15,7 +15,7 @@ The test suite of the original decides what is correct. Clone the release tag na
 `STATUS.md` into `upstream/` and run `cargo test`.
 
 ```
-git clone --depth 1 --branch tcpdump-4.99.7 -c core.autocrlf=false https://github.com/the-tcpdump-group/tcpdump upstream
+git clone --depth 1 --branch tcpdump-4.99.7 -c core.autocrlf=false -c core.eol=lf https://github.com/the-tcpdump-group/tcpdump upstream
 cargo test
 ```
 
