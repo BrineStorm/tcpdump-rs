@@ -28,7 +28,9 @@
 use crate::addrtoname::{get_etheraddr_string, ieee8021q_tci_string};
 use crate::ethertype::*;
 use crate::extract::{after, get_be_u16, tcheck_len};
-use crate::netdissect::{LladdrInfo, MAC_ADDR_LEN, Netdissect, PrintResult, Stop, nd_print};
+use crate::netdissect::{
+    Cmp, Invalid, LladdrInfo, MAC_ADDR_LEN, Netdissect, PrintResult, Stop, nd_icheckmsg_u, nd_print,
+};
 use crate::pcap::PacketHeader;
 use crate::print::{nd_default_print, not_implemented};
 use crate::print_arp::arp_print;
@@ -38,6 +40,7 @@ use crate::print_ip6::ip6_print;
 use crate::print_isoclns::isoclns_print;
 use crate::print_llc::llc_print;
 use crate::print_lldp::lldp_print;
+use crate::print_macsec::{Macsec, macsec_print};
 use crate::print_mpls::mpls_print;
 use crate::print_ppp::ppp_print;
 use crate::util_print::{nd_print_invalid, nd_print_trunc, tok2str};
@@ -133,7 +136,7 @@ fn ether_type_print(ndo: &mut Netdissect, ether_type: u16) -> PrintResult {
 /// without the switch tags and the encapsulation header.
 fn ether_common_print(
     ndo: &mut Netdissect,
-    p: &[u8],
+    mut p: &[u8],
     mut length: u32,
     mut caplen: u32,
 ) -> Result<u32, Stop> {
@@ -169,9 +172,42 @@ fn ether_common_print(
         if ndo.eflag != 0 {
             ether_type_print(ndo, length_type)?;
             nd_print!(ndo, ", length {orig_length}: ")?;
+            printed_length = true;
         }
-        not_implemented(ndo, "macsec_print")?;
-        return Ok(hdrlen);
+        let (src, dst) = ether_lladdrs(header);
+        let mut rest = after(p, off);
+        let macsec = macsec_print(
+            ndo,
+            &mut rest,
+            &mut length,
+            &mut caplen,
+            &mut hdrlen,
+            Some(&src),
+            Some(&dst),
+        )?;
+        match macsec {
+            Macsec::Encrypted => {
+                if ndo.suppress_default_print == 0 {
+                    nd_default_print(ndo, rest, caplen)?;
+                }
+                return Ok(hdrlen);
+            }
+            Macsec::Done(hdrlen) => return Ok(hdrlen),
+            Macsec::Payload => {
+                // The frame goes on after the header, and its end lost the
+                // ICV.
+                p = rest;
+                off = 0;
+                length_type = get_be_u16(p, off)?;
+                if let Err(Invalid::Jump) = nd_icheckmsg_u(ndo, "caplen", caplen, Cmp::Lt, 2) {
+                    return Ok(hdrlen);
+                }
+                length = length.wrapping_sub(2);
+                caplen = caplen.wrapping_sub(2);
+                off += 2;
+                hdrlen = hdrlen.wrapping_add(2);
+            }
+        }
     }
 
     let vlan_types = [
@@ -269,6 +305,20 @@ fn ether_common_print(
     Ok(hdrlen)
 }
 
+/// The source and destination of the Ethernet header at the start of
+/// `header`, `src` and `dst` of ether_common_print.
+fn ether_lladdrs(header: &[u8]) -> (LladdrInfo<'_>, LladdrInfo<'_>) {
+    let src = LladdrInfo {
+        addr_string: get_etheraddr_string,
+        addr: after(header, MAC_ADDR_LEN),
+    };
+    let dst = LladdrInfo {
+        addr_string: get_etheraddr_string,
+        addr: header,
+    };
+    (src, dst)
+}
+
 /// Prints the LLC header that follows the length or the Jumbo type, and
 /// dumps the payload that no printer knows. Returns the length of the LLC
 /// header. print-ether.c, ether_common_print.
@@ -279,14 +329,7 @@ fn llc_and_payload_print(
     length: u32,
     caplen: u32,
 ) -> Result<u32, Stop> {
-    let src = LladdrInfo {
-        addr_string: get_etheraddr_string,
-        addr: after(header, MAC_ADDR_LEN),
-    };
-    let dst = LladdrInfo {
-        addr_string: get_etheraddr_string,
-        addr: header,
-    };
+    let (src, dst) = ether_lladdrs(header);
     let llc = llc_print(ndo, p, length, caplen, Some(&src), Some(&dst))?;
     if !llc.printed && ndo.suppress_default_print == 0 {
         nd_default_print(ndo, p, caplen)?;

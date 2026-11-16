@@ -250,6 +250,13 @@ lspping-fec-ldp-vv lspping-fec-ldp-vv.out
 lspping-fec-rsvp lspping-fec-rsvp.out
 lspping-fec-rsvp-v lspping-fec-rsvp-v.out
 lspping-fec-rsvp-vv lspping-fec-rsvp-vv.out
+macsec-changed macsec-changed.out
+macsec-encrypted macsec-encrypted.out
+macsec-integonly macsec-integonly.out
+macsec-short-longer macsec-short-longer.out
+macsec-short-shorter macsec-short-shorter.out
+macsec-short-valid macsec-short-valid.out
+macsec-snap macsec-snap.out
 mlppp-oobr mlppp-oobr.out
 mobility_opt_asan mobility_opt_asan.out
 mobility_opt_asan_2 mobility_opt_asan_2.out
