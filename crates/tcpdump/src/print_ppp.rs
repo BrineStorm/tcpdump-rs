@@ -34,6 +34,7 @@ use crate::oui::OUI_VALUES;
 use crate::pcap::PacketHeader;
 use crate::ppp::*;
 use crate::print::not_implemented;
+use crate::print_chdlc::chdlc_if_print;
 use crate::print_ip::ip_print;
 use crate::print_ip6::ip6_print;
 use crate::print_isoclns::isoclns_print;
@@ -1271,7 +1272,7 @@ pub fn ppp_hdlc_if_print(ndo: &mut Netdissect, h: &PacketHeader, p: &[u8]) -> Pr
             }
             handle_ppp(ndo, proto, p, 4, length.wrapping_sub(4))?;
         }
-        CHDLC_UNICAST | CHDLC_BCAST => return not_implemented(ndo, "chdlc_if_print"),
+        CHDLC_UNICAST | CHDLC_BCAST => return chdlc_if_print(ndo, h, p),
         _ => {
             if caplen < 4 {
                 return short(ndo);
