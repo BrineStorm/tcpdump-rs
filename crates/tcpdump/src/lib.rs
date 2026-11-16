@@ -52,6 +52,7 @@ pub mod print_ppp;
 pub mod print_raw;
 pub mod print_rt6;
 pub mod print_sll;
+pub mod print_stp;
 pub mod print_tcp;
 pub mod print_udp;
 pub mod print_unsupported;

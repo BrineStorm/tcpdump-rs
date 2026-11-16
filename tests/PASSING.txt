@@ -99,6 +99,7 @@ esis_snpa_asan-2 esis_snpa_asan-2.out
 esis_snpa_asan-3 esis_snpa_asan-3.out
 esis_snpa_asan-4 esis_snpa_asan-4.out
 esis_snpa_asan-5 esis_snpa_asan-5.out
+evb evb.out
 extract_read2_asan extract_read2_asan.out
 fletcher-checksum-negative-shift fletcher-checksum-negative-shift.out
 frf15-heapoverflow frf15-heapoverflow.out
@@ -230,6 +231,7 @@ mpls-over-udp mpls-over-udp.out
 mpls-over-udp-v mpls-over-udp-v.out
 mpls-traceroute mpls-traceroute.out
 mpls-traceroute-v mpls-traceroute-v.out
+mstp-v mstp-v.out
 nbns-valgrind-nosmb nbns-valgrind-nosmb.out
 of10_inv_QUEUE_GET_CONFIG_REPLY-vv of10_inv_QUEUE_GET_CONFIG_REPLY-vv.out
 pim-packet-assortment pim-packet-assortment.out
@@ -255,11 +257,20 @@ q933-heapoverflow-2 q933-heapoverflow-2.out
 qinq QinQpacket.out
 qinqv QinQpacketv.out
 rpl-dao-oobr rpl-dao-oobr.out
+rstp-v rstp-v.out
 scps_invalid scps_invalid.out
 smb_data_print-oobr-nosmb smb_data_print-oobr-nosmb.out
 smb_data_print-segv-nosmb smb_data_print-segv-nosmb.out
 smb_print_trans-oobr2-nosmb smb_print_trans-oobr2-nosmb.out
 spb spb.out
+spb_bpduv4 spb_bpduv4.out
+spb_bpduv4-v spb_bpduv4-v.out
+stp-heapoverflow-1 stp-heapoverflow-1.out
+stp-heapoverflow-2 stp-heapoverflow-2.out
+stp-heapoverflow-3 stp-heapoverflow-3.out
+stp-heapoverflow-4 stp-heapoverflow-4.out
+stp-v stp-v.out
+stp-v4-length-sigsegv stp-v4-length-sigsegv.out
 tcp-auth-heapoverflow tcp-auth-heapoverflow.out
 tcp_header_heapoverflow tcp_header_heapoverflow.out
 tcp_rst_data tcp_rst_data-v.out

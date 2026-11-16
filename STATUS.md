@@ -3,7 +3,7 @@
 Upstream: tcpdump 4.99.7, tag `tcpdump-4.99.7`. Capture files are read the way libpcap 1.10.7
 reads them.
 
-Original test suite: 286 of 634 tests pass, 19 more are skipped by the build settings.
+Original test suite: 297 of 634 tests pass, 19 more are skipped by the build settings.
 
 ## Done
 
@@ -93,10 +93,11 @@ Original test suite: 286 of 634 tests pass, 19 more are skipped by the build set
   of IEEE 802.1, IEEE 802.3, LLDP-MED, IANA and DCBX.
 - Stage 2, DHCPv6. Client, server and relay messages with every option the original
   decodes, including nested options and relayed messages.
+- Stage 2, STP. Configuration, rapid, MSTP and SPB BPDUs with every MSTI message.
 
 ## Next
 
-- Stage 2. STP, then OpenFlow and RADIUS.
+- Stage 2. OpenFlow, then RADIUS and PGM.
 
 ## Known gaps
 
@@ -107,8 +108,7 @@ Original test suite: 286 of 634 tests pass, 19 more are skipped by the build set
 - Without `-n` the names of IP addresses, protocols and ports print a `** Not implemented` line.
 - The printers of IP payloads other than IPv4, IPv6, ICMP, UDP and TCP are still missing, and so
   are the printers behind UDP and TCP ports.
-- The printers behind LLC and SNAP, such as STP, IPX and the Cisco protocols, are still
-  missing.
+- The printers behind LLC and SNAP, such as IPX and the Cisco protocols, are still missing.
 - TCP-MD5 and IS-IS HMAC-MD5 signatures are printed without a check, like in a build of the
   original without libcrypto.
 - SLL2 names the interface `?`. The original asks the machine that reads the file for the

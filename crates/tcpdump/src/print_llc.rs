@@ -33,6 +33,7 @@ use crate::print::{nd_default_print, not_implemented};
 use crate::print_ether::{ETHERTYPE_VALUES, ether_print, ethertype_print};
 use crate::print_ip::ip_print;
 use crate::print_isoclns::isoclns_print;
+use crate::print_stp::stp_print;
 use crate::util_print::{nd_print_trunc, tok2str};
 
 const LLC_VALUES: &[(u8, &str)] = &[
@@ -256,7 +257,7 @@ pub fn llc_print(
     if ssap == dsap && control == LLC_UI {
         match ssap {
             LLCSAP_8021D => {
-                not_implemented(ndo, "stp_print")?;
+                stp_print(ndo, p, length)?;
                 return Ok(LlcHeader::printed(hdrlen));
             }
             // RFC 948, IP over 802.3 with the IP SAPs.
@@ -425,7 +426,8 @@ pub fn snap_print(
         (OUI_CISCO, PID_CISCO_UDLD) => return missing(ndo, "udld_print"),
         (OUI_CISCO, PID_CISCO_VTP) => return missing(ndo, "vtp_print"),
         (OUI_CISCO, PID_CISCO_PVST | PID_CISCO_VLANBRIDGE) | (OUI_RFC2684, PID_RFC2684_BPDU) => {
-            return missing(ndo, "stp_print");
+            stp_print(ndo, p, length)?;
+            return Ok(true);
         }
         // What follows the padding is an Ethernet frame.
         (OUI_RFC2684, PID_RFC2684_ETH_FCS | PID_RFC2684_ETH_NOFCS) => {
