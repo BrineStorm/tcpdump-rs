@@ -6,6 +6,7 @@
 #![forbid(unsafe_code)]
 
 pub mod addrtoname;
+pub mod af;
 pub mod ethertype;
 pub mod extract;
 pub mod getopt;
@@ -23,6 +24,7 @@ pub mod print_ip;
 pub mod print_ip6;
 pub mod print_ip_demux;
 pub mod print_llc;
+pub mod print_null;
 pub mod print_raw;
 pub mod print_sll;
 pub mod print_tcp;

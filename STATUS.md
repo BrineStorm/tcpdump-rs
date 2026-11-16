@@ -44,10 +44,12 @@ Original test suite: 52 of 634 tests pass, 19 more are skipped by the build sett
 - Stage 1, Linux cooked capture. The SLL and SLL2 headers with `-e` and `-q`, 802.1Q tags,
   LLC frames and the dump of unknown types.
 - Stage 1, raw IP. Packets without a link-layer header go to IPv4 or IPv6 by their version.
+- Stage 1, NULL and LOOP. The address family in either byte order with `-e` and `-q`, and
+  the dump of unknown families.
 
 ## Next
 
-- Stage 1. NULL and LOOP, then ICMPv6, ARP, ICMP and the IPv6 extension headers. DNS, the OSI printer and STP follow in stage 2.
+- Stage 1. ICMPv6 opens the most tests, then ARP, ICMP and the IPv6 extension headers. DNS, the OSI printer and STP follow in stage 2.
 
 ## Known gaps
 

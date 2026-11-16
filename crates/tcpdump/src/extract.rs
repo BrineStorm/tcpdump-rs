@@ -71,6 +71,12 @@ pub fn get_le_u16(data: &[u8], offset: usize) -> Result<u16, Truncated> {
     get_be_u16(data, offset).map(u16::swap_bytes)
 }
 
+/// `GET_HE_U_4`, in the host order of the machine that made the expected
+/// outputs of the test suite, which is little-endian.
+pub fn get_he_u32(data: &[u8], offset: usize) -> Result<u32, Truncated> {
+    get_be_u32(data, offset).map(u32::swap_bytes)
+}
+
 /// `GET_BE_U_4`.
 pub fn get_be_u32(data: &[u8], offset: usize) -> Result<u32, Truncated> {
     let bytes = get_bytes(data, offset, 4)?;
