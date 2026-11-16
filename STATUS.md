@@ -106,12 +106,13 @@ Original test suite: 351 of 634 tests pass, 19 more are skipped by the build set
 - Stage 2, RADIUS. Every attribute of the original with its standard values, vendor
   attributes, EAP and EAP over LAN.
 - Stage 2, OpenFlow, first part. The message headers of every version, and every message of
-  version 1.3 the original decodes. The bodies of version 1.0 print a `** Not implemented`
-  line.
+  version 1.3 the original decodes.
+- Stage 2, OpenFlow 1.0, first part. Every message but statistics, with ports, matches,
+  actions, queues, errors, vendor messages and the frames of packet messages.
 
 ## Next
 
-- Stage 2. The message bodies of OpenFlow 1.0, then PGM and LSP ping.
+- Stage 2. Statistics requests and replies of OpenFlow 1.0, then PGM and LSP ping.
 
 ## Known gaps
 

@@ -95,11 +95,30 @@ code = re.sub(r'^#if 0\b.*?^#endif.*?$', '', source, flags=re.S | re.M)
 tables = re.findall(r'struct tok (\w+)\[\]\s*=\s*\{(.*?)\n\};', code, re.S)
 skip = option('--skip')
 tables = [(name, body) for name, body in tables if name not in skip]
-rows = {name: re.findall(r'\{\s*(\w+)\s*,\s*"([^"]*)"\s*\}', body) for name, body in tables}
+
+def table_rows(name, body):
+    """The rows of a table, with a key such as `X` or `1U << X`."""
+    found = []
+    for key, text in re.findall(r'\{\s*([^,{}"]+?)\s*,\s*"([^"]*)"\s*\}', body):
+        shift = re.fullmatch(r'1[uU]?\s*<<\s*(\w+)', key)
+        if shift:
+            found.append((f'1 << {shift.group(1)}', shift.group(1), text))
+        elif re.fullmatch(r'\w+', key):
+            found.append((key, key, text))
+        else:
+            sys.exit(f'{name}: unknown key {key}')
+    # Every row with a name has to be read.
+    named = body.count('"') // 2
+    if len(found) != named:
+        sys.exit(f'{name}: {named} rows, {len(found)} read')
+    return found
+
+
+rows = {name: table_rows(name, body) for name, body in tables}
 
 wanted = option('--const')
 for _, table in rows.items():
-    wanted += [constant for constant, _ in table]
+    wanted += [constant for _, constant, _ in table]
 masks = []
 if '--masks' in sys.argv:
     masks = [name for name, text in defines(code) if name.endswith('_U') and text.startswith('(~')]
@@ -113,6 +132,6 @@ for name, table in rows.items():
     print()
     print(f'/// {path[len("upstream/"):]}, {name}.')
     print(f'const {name.upper()}: &[(u32, &str)] = &[')
-    for constant, text in table:
-        print(f'    ({constant}, "{text}"),')
+    for key, _, text in table:
+        print(f'    ({key}, "{text}"),')
     print('];')

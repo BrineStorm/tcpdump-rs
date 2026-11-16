@@ -113,17 +113,10 @@ pub fn c_table<'a>(source: &'a str, table: &str) -> Vec<(&'a str, &'a str)> {
         .collect()
 }
 
-/// The value of a C expression of numbers and names joined with `|`.
+/// The value of a C expression of a table key, such as `A | B` or
+/// `1U << A`.
 pub fn eval(expression: &str, defines: &BTreeMap<&str, u64>) -> u64 {
-    expression
-        .split('|')
-        .map(str::trim)
-        .map(|word| {
-            number(word)
-                .or_else(|| defines.get(word).copied())
-                .unwrap_or_else(|| panic!("unknown value {word}"))
-        })
-        .fold(0, |all, value| all | value)
+    c_eval(expression, defines).unwrap_or_else(|| panic!("unknown value {expression}"))
 }
 
 /// The rows of a C table with their values, for a comparison with a table
