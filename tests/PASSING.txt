@@ -261,6 +261,12 @@ mpls-over-udp mpls-over-udp.out
 mpls-over-udp-v mpls-over-udp-v.out
 mpls-traceroute mpls-traceroute.out
 mpls-traceroute-v mpls-traceroute-v.out
+mptcp-aa-echo mptcp-aa-echo.out
+mptcp-aa-v1 mptcp-aa-v1.out
+mptcp-dss-oobr mptcp-dss-oobr.out
+mptcp-fclose mptcp-fclose.out
+mptcp-tcprst mptcp-tcprst.out
+mptcp-v1 mptcp-v1.out
 mstp-v mstp-v.out
 mtrace mtrace.out
 nbns-valgrind-nosmb nbns-valgrind-nosmb.out

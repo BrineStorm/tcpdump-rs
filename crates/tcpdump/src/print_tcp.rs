@@ -40,6 +40,7 @@ use crate::print_ftp::ftp_print;
 use crate::print_http::http_print;
 use crate::print_ip::{IP_DST, IP_SRC, nextproto4_cksum};
 use crate::print_ip6::{IP6_DST, IP6_SRC, ip_next_proto, nextproto6_cksum};
+use crate::print_mptcp::mptcp_print;
 use crate::print_openflow::openflow_print;
 use crate::print_rtsp::rtsp_print;
 use crate::print_smtp::smtp_print;
@@ -312,7 +313,7 @@ fn segment_print(
 
     if hlen > TCP_HDRLEN as u32 {
         let numbers = SackBase { rev, thseq, thack };
-        options_print(ndo, bp, hlen - TCP_HDRLEN as u32, numbers, comma)?;
+        options_print(ndo, bp, hlen - TCP_HDRLEN as u32, numbers, flags, comma)?;
     }
 
     nd_print!(ndo, ", length {length}")?;
@@ -446,6 +447,7 @@ fn options_print(
     bp: &[u8],
     mut hlen: u32,
     base: SackBase,
+    flags: u16,
     comma: &mut bool,
 ) -> Result<(), Goto> {
     let mut cp = TCP_HDRLEN;
@@ -476,7 +478,7 @@ fn options_print(
             None => nd_print!(ndo, "unknown-{opt}")?,
         }
         let option = Opt { bp, cp, len, hlen };
-        let datalen = option_print(ndo, option, opt, base)?;
+        let datalen = option_print(ndo, option, opt, base, flags)?;
         cp += datalen as usize;
         // The data of an option never goes past the header, the checks of
         // option_print keep it within `hlen`.
@@ -534,7 +536,13 @@ impl Opt<'_> {
 
 /// Prints the data of one option after its name and returns how many
 /// bytes of data the original takes from the header. print-tcp.c, tcp_print.
-fn option_print(ndo: &mut Netdissect, o: Opt, opt: u8, base: SackBase) -> Result<u32, Goto> {
+fn option_print(
+    ndo: &mut Netdissect,
+    o: Opt,
+    opt: u8,
+    base: SackBase,
+    flags: u16,
+) -> Result<u32, Goto> {
     let datalen = match opt {
         TCPOPT_MAXSEG => {
             o.lencheck(2)?;
@@ -625,7 +633,12 @@ fn option_print(ndo: &mut Netdissect, o: Opt, opt: u8, base: SackBase) -> Result
         TCPOPT_MPTCP => {
             let datalen = o.rest_len();
             o.lencheck(datalen)?;
-            not_implemented(ndo, "mptcp_print")?;
+            // The original ends the capture at the end of the option for
+            // mptcp_print, which gets the option from its kind byte on.
+            let option = get_bytes(o.bp, o.cp.saturating_sub(2), o.len as usize)?;
+            if !mptcp_print(ndo, option, o.len, flags)? {
+                return Err(Goto::Bad);
+            }
             datalen
         }
         TCPOPT_FASTOPEN => {
@@ -1141,6 +1154,30 @@ mod tests {
         assert_eq!(options(&[1, 3, 1, 0]), "nop,[bad opt]]");
         assert_eq!(options(&[254, 3, 0, 0]), "exp[bad opt]");
         assert_eq!(options(&[1, 2, 9, 0]), "nop,[bad opt]]");
+    }
+
+    #[test]
+    fn mptcp_options() {
+        assert_eq!(
+            options(&[30, 4, 0x80, 1]),
+            "mptcp 4 tcprst flags [none] reason MPTCP-specific error]"
+        );
+        assert_eq!(options(&[30, 2, 1, 1]), "mptcp[bad opt]");
+        // Without SYN or ACK the capable option is damaged.
+        assert_eq!(options(&[30, 4, 0, 0]), "mptcp 4 capable[bad opt]");
+        // The original keeps the name of the protocol for the rest of the
+        // segment.
+        let packet = Seg {
+            options: vec![30, 3, 0x50, 1, 2, 4, 5, 0xb4],
+            ..Seg::default()
+        }
+        .bytes();
+        let (lines, _) = print_all(&[(&packet[..46], 28)], |_| {});
+        assert!(
+            lines[0].ends_with("options [mptcp 3 prio non-backup,nop,mss [|mptcp]>"),
+            "{}",
+            lines[0]
+        );
     }
 
     #[test]

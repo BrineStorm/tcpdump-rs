@@ -55,6 +55,7 @@ pub mod print_lldp;
 pub mod print_lspping;
 pub mod print_mobility;
 pub mod print_mpls;
+pub mod print_mptcp;
 pub mod print_ntp;
 pub mod print_null;
 pub mod print_openflow;
