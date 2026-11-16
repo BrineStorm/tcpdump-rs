@@ -38,11 +38,14 @@ Original test suite: 47 of 634 tests pass, 19 more are skipped by the build sett
 - Stage 1, IPv6. The header with `-v`, the length checks, fragments, the final destination
   of routing headers for checksums, and UDP and TCP over IPv6. Addresses are printed in the
   compressed form.
+- Stage 1, LLC and SNAP. The 802.2 header with `-e`, U, S and I frames, XID, the SNAP header
+  with its OUI and the dump of payloads that no printer knows, after 802.3 lengths and
+  Jumbo frames.
 
 ## Next
 
-- Stage 1. LLC opens the most tests, then Linux cooked capture, DNS and RAW. After them
-  PPP, NULL, LOOP, ARP, ICMP, ICMPv6 and the IPv6 extension headers.
+- Stage 1. Linux cooked capture opens the most tests, then RAW, NULL, LOOP, ARP, ICMP,
+  ICMPv6 and the IPv6 extension headers. DNS, the OSI printer and STP follow in stage 2.
 
 ## Known gaps
 
@@ -53,6 +56,8 @@ Original test suite: 47 of 634 tests pass, 19 more are skipped by the build sett
 - Without `-n` the names of IP addresses, protocols and ports print a `** Not implemented` line.
 - The printers of IP payloads other than IPv4, IPv6, UDP and TCP are still missing, and so
   are the printers behind UDP and TCP ports.
+- The printers behind LLC and SNAP, such as STP, IPX, OSI and the Cisco protocols, are
+  still missing.
 - IPv6 hop-by-hop and destination options, routing headers and mobility headers print a
   `** Not implemented` line.
 - TCP-MD5 signatures are printed without a check, like in a build of the original without

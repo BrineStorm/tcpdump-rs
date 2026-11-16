@@ -1,0 +1,101 @@
+//! Helpers for the tests that compare constants and tables with the sources
+//! of the original in `upstream/`.
+
+use std::collections::BTreeMap;
+use std::fs;
+use std::path::Path;
+
+/// The text of `name`, a path relative to `upstream/`.
+pub fn read(name: &str) -> String {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../upstream")
+        .join(name);
+    fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
+}
+
+/// A decimal or hexadecimal number of C or Rust.
+pub fn number(text: &str) -> Option<u64> {
+    match text.strip_prefix("0x") {
+        Some(hex) => u64::from_str_radix(hex, 16).ok(),
+        None => text.parse().ok(),
+    }
+}
+
+/// The `#define NAME NUMBER` lines of a C source. Function-like macros and
+/// other values are left out.
+pub fn c_defines(source: &str) -> BTreeMap<&str, u64> {
+    source
+        .lines()
+        .filter_map(|line| {
+            let line = line.trim_start().strip_prefix('#')?.trim_start();
+            let mut words = line.strip_prefix("define")?.split_whitespace();
+            let name = words.next()?;
+            Some((name, number(words.next()?)?))
+        })
+        .collect()
+}
+
+/// The `pub const NAME: TYPE = NUMBER;` lines of a Rust source.
+pub fn rust_constants(source: &str) -> BTreeMap<&str, u64> {
+    source
+        .lines()
+        .filter_map(|line| {
+            let (name, rest) = line.strip_prefix("pub const ")?.split_once(": ")?;
+            let value = rest.split_once(" = ")?.1.strip_suffix(';')?;
+            Some((name, number(value)?))
+        })
+        .collect()
+}
+
+/// The rows `{ VALUE, "text" }` of the `struct tok` table `table` in a C
+/// source. The closing row with NULL has no text and is left out.
+pub fn c_table<'a>(source: &'a str, table: &str) -> Vec<(&'a str, &'a str)> {
+    let start = format!("{table}[] = {{");
+    let (_, body) = source.split_once(&start).expect(table);
+    body.lines()
+        .map(str::trim)
+        .take_while(|line| !line.starts_with("};"))
+        .filter_map(|line| {
+            let row = line.strip_prefix('{')?.split_once('}')?.0;
+            let (value, text) = row.split_once(',')?;
+            Some((
+                value.trim(),
+                text.trim().strip_prefix('"')?.strip_suffix('"')?,
+            ))
+        })
+        .collect()
+}
+
+/// The value of a C expression of numbers and names joined with `|`.
+pub fn eval(expression: &str, defines: &BTreeMap<&str, u64>) -> u64 {
+    expression
+        .split('|')
+        .map(str::trim)
+        .map(|word| {
+            number(word)
+                .or_else(|| defines.get(word).copied())
+                .unwrap_or_else(|| panic!("unknown value {word}"))
+        })
+        .fold(0, |all, value| all | value)
+}
+
+/// The rows of a C table with their values, for a comparison with a table
+/// of the port.
+pub fn c_table_values<'a>(
+    source: &'a str,
+    table: &str,
+    defines: &BTreeMap<&str, u64>,
+) -> Vec<(u64, &'a str)> {
+    c_table(source, table)
+        .into_iter()
+        .map(|(value, text)| (eval(value, defines), text))
+        .collect()
+}
+
+/// The rows of a table of the port with their values widened.
+pub fn values<T: Copy + Into<u64>>(table: &[(T, &'static str)]) -> Vec<(u64, &'static str)> {
+    table
+        .iter()
+        .map(|&(value, text)| (value.into(), text))
+        .collect()
+}

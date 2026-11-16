@@ -60,6 +60,18 @@ pub fn get_be_u16(data: &[u8], offset: usize) -> Result<u16, Truncated> {
         .ok_or(Truncated)
 }
 
+/// `GET_BE_U_3`.
+pub fn get_be_u24(data: &[u8], offset: usize) -> Result<u32, Truncated> {
+    let bytes = get_bytes(data, offset, 3)?;
+    Ok(bytes.iter().fold(0, |all, &b| all << 8 | u32::from(b)))
+}
+
+/// `GET_LE_U_2`.
+pub fn get_le_u16(data: &[u8], offset: usize) -> Result<u16, Truncated> {
+    get_be_u16(data, offset).map(u16::swap_bytes)
+}
+
+/// `GET_BE_U_4`.
 pub fn get_be_u32(data: &[u8], offset: usize) -> Result<u32, Truncated> {
     let bytes = get_bytes(data, offset, 4)?;
     let (quad, _) = bytes.as_chunks::<4>();
@@ -78,6 +90,9 @@ mod tests {
     fn reads_inside_the_data_succeed() {
         assert_eq!(get_u8(DATA, 3), Ok(4));
         assert_eq!(get_be_u16(DATA, 0), Ok(0x0102));
+        assert_eq!(get_le_u16(DATA, 2), Ok(0x0403));
+        assert_eq!(get_be_u24(DATA, 1), Ok(0x020304));
+        assert_eq!(get_be_u24(DATA, 2), Err(Truncated));
         assert_eq!(get_be_u16(DATA, 2), Ok(0x0304));
         assert_eq!(get_be_u32(DATA, 0), Ok(0x01020304));
         assert_eq!(get_bytes(DATA, 1, 3), Ok(&[2, 3, 4][..]));

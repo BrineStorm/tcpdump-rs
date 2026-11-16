@@ -11,7 +11,9 @@ pub mod extract;
 pub mod getopt;
 pub mod in_cksum;
 pub mod ipproto;
+pub mod llc;
 pub mod netdissect;
+pub mod oui;
 pub mod pcap;
 pub mod print;
 pub mod print_ascii;
@@ -20,6 +22,7 @@ pub mod print_frag6;
 pub mod print_ip;
 pub mod print_ip6;
 pub mod print_ip_demux;
+pub mod print_llc;
 pub mod print_tcp;
 pub mod print_udp;
 pub mod print_unsupported;
@@ -27,6 +30,9 @@ pub mod tcp;
 pub mod tcpdump;
 pub mod udp;
 pub mod util_print;
+
+#[cfg(test)]
+mod upstream_test;
 
 use std::ffi::OsString;
 use std::io::Write;

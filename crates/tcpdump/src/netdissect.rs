@@ -68,6 +68,22 @@ macro_rules! nd_print {
 }
 pub(crate) use nd_print;
 
+/// A link-layer address that a printer of the payload may print, with the
+/// function that formats it. netdissect.h, struct lladdr_info.
+#[derive(Clone, Copy)]
+pub struct LladdrInfo<'a> {
+    pub addr_string: fn(&Netdissect, &[u8], usize) -> Result<String, Truncated>,
+    /// The packet bytes from the address on.
+    pub addr: &'a [u8],
+}
+
+impl LladdrInfo<'_> {
+    /// The address as text, `(src->addr_string)(ndo, src->addr)`.
+    pub fn string(&self, ndo: &Netdissect) -> Result<String, Truncated> {
+        (self.addr_string)(ndo, self.addr, 0)
+    }
+}
+
 /// The protocol that `-T` forces on the packets, the `PT_` values of
 /// netdissect.h.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

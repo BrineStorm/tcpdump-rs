@@ -28,11 +28,12 @@
 use crate::addrtoname::{get_etheraddr_string, ieee8021q_tci_string};
 use crate::ethertype::*;
 use crate::extract::{after, get_be_u16, tcheck_len};
-use crate::netdissect::{MAC_ADDR_LEN, Netdissect, PrintResult, Stop, nd_print};
+use crate::netdissect::{LladdrInfo, MAC_ADDR_LEN, Netdissect, PrintResult, Stop, nd_print};
 use crate::pcap::PacketHeader;
 use crate::print::{nd_default_print, not_implemented};
 use crate::print_ip::ip_print;
 use crate::print_ip6::ip6_print;
+use crate::print_llc::llc_print;
 use crate::util_print::{nd_print_invalid, nd_print_trunc, tok2str};
 
 /// The length of an Ethernet header.
@@ -220,9 +221,11 @@ fn ether_common_print(
         }
         let rest = after(p, off);
         let rest = rest.get(..length as usize).unwrap_or(rest);
-        llc_print(ndo, rest, length, caplen)?;
+        let llc_hdrlen = llc_and_payload_print(ndo, header, rest, length, caplen)?;
+        hdrlen = hdrlen.wrapping_add(llc_hdrlen);
     } else if length_type == ETHERTYPE_JUMBO {
-        llc_print(ndo, after(p, off), length, caplen)?;
+        let llc_hdrlen = llc_and_payload_print(ndo, header, after(p, off), length, caplen)?;
+        hdrlen = hdrlen.wrapping_add(llc_hdrlen);
     } else if length_type == ETHERTYPE_ARISTA {
         if caplen < 2 {
             nd_print!(ndo, "[|arista]")?;
@@ -260,9 +263,29 @@ fn ether_common_print(
     Ok(hdrlen)
 }
 
-/// Stands for llc_print of print-llc.c until the port has it.
-fn llc_print(ndo: &mut Netdissect, _p: &[u8], _length: u32, _caplen: u32) -> PrintResult {
-    not_implemented(ndo, "llc_print")
+/// Prints the LLC header that follows the length or the Jumbo type, and
+/// dumps the payload that no printer knows. Returns the length of the LLC
+/// header. print-ether.c, ether_common_print.
+fn llc_and_payload_print(
+    ndo: &mut Netdissect,
+    header: &[u8],
+    p: &[u8],
+    length: u32,
+    caplen: u32,
+) -> Result<u32, Stop> {
+    let src = LladdrInfo {
+        addr_string: get_etheraddr_string,
+        addr: after(header, MAC_ADDR_LEN),
+    };
+    let dst = LladdrInfo {
+        addr_string: get_etheraddr_string,
+        addr: header,
+    };
+    let llc = llc_print(ndo, p, length, caplen, Some(&src), Some(&dst))?;
+    if !llc.printed && ndo.suppress_default_print == 0 {
+        nd_default_print(ndo, p, caplen)?;
+    }
+    Ok(llc.len)
 }
 
 /// print-ether.c, ether_print, still without the encapsulation header.
@@ -501,9 +524,27 @@ mod tests {
         let (out, _) = print(&frame, 117, |ndo| ndo.eflag = 1);
         assert_eq!(
             out,
-            "00:00:00:00:00:00 > 00:00:00:00:00:00, 802.3, length 103: \
-             ** Not implemented: llc_print"
+            "00:00:00:00:00:00 > 00:00:00:00:00:00, 802.3, length 103:  [|llc]"
         );
+    }
+
+    #[test]
+    fn unknown_llc_payload_is_dumped_from_the_llc_header() {
+        let mut frame = vec![0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 1, 0x00, 0x05];
+        frame.extend_from_slice(&[0x20, 0x30, 0x03, 0x01, 0x02]);
+        let (out, hdrlen) = print(&frame, 19, |_| {});
+        assert_eq!(
+            out,
+            format!(
+                "00:00:00:00:00:01 Unknown SSAP 0x30 > 00:00:00:00:00:02 Unknown DSAP 0x20 \
+                 Unnumbered, ui, Flags [Command], length 5\n\t0x0000: {:<40}  .0...",
+                " 2030 0301 02"
+            )
+        );
+        assert_eq!(hdrlen, 17);
+        // -x and -X leave the dump out.
+        let (out, _) = print(&frame, 19, |ndo| ndo.suppress_default_print = 1);
+        assert!(out.ends_with("length 5"));
     }
 
     #[test]
