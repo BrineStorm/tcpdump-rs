@@ -32,6 +32,7 @@ use crate::netdissect::{LladdrInfo, MAC_ADDR_LEN, Netdissect, PrintResult, Stop,
 use crate::pcap::PacketHeader;
 use crate::print::{nd_default_print, not_implemented};
 use crate::print_arp::arp_print;
+use crate::print_eap::eapol_print;
 use crate::print_ip::ip_print;
 use crate::print_ip6::ip6_print;
 use crate::print_isoclns::isoclns_print;
@@ -390,7 +391,10 @@ pub fn ethertype_print(
         ETHERTYPE_PPPOED | ETHERTYPE_PPPOES | ETHERTYPE_PPPOED2 | ETHERTYPE_PPPOES2 => {
             "pppoe_print"
         }
-        ETHERTYPE_EAPOL => "eapol_print",
+        ETHERTYPE_EAPOL => {
+            eapol_print(ndo, p)?;
+            return Ok(true);
+        }
         ETHERTYPE_REALTEK => "rtl_print",
         ETHERTYPE_PPP => {
             if length == 0 {

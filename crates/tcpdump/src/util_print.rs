@@ -49,10 +49,19 @@ pub(crate) struct Tm {
     year: i64,
     month: u32,
     day: u32,
+    /// The day of the week, 0 for Sunday.
+    wday: i64,
     hour: i64,
     min: i64,
     sec: i64,
 }
+
+/// The names that `ctime` and `%a` give the days of the week.
+const WEEKDAYS: [&str; 7] = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+/// The names that `ctime` and `%b` give the months.
+const MONTHS: [&str; 12] = [
+    "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+];
 
 /// `gmtime`, for times before 1970 too. `None` when the year does not
 /// fit in the `int` of `struct tm`, like in glibc.
@@ -74,6 +83,8 @@ pub(crate) fn gmtime(t: i64) -> Option<Tm> {
         year,
         month,
         day,
+        // The first day of 1970 was a Thursday.
+        wday: (days + 4).rem_euclid(7),
         hour: secs / 3600,
         min: secs / 60 % 60,
         sec: secs % 60,
@@ -121,9 +132,10 @@ fn ts_date_hmsfrac_print(ndo: &mut Netdissect, tv: Timeval, with_date: bool) -> 
     ts_frac_print(ndo, tv)
 }
 
-/// Formats `tm` like `strftime` with the conversions `%Y`, `%m`, `%d`,
-/// `%H`, `%M` and `%S` that the printers use, or tells that the time did
-/// not convert. util-print.c, nd_format_time.
+/// Formats `tm` like `strftime` in the C locale with the conversions
+/// `%Y`, `%m`, `%d`, `%e`, `%a`, `%b`, `%H`, `%M` and `%S` that the
+/// printers use, or tells that the time did not convert. util-print.c,
+/// nd_format_time.
 pub(crate) fn nd_format_time(format: &str, tm: Option<&Tm>) -> String {
     let Some(tm) = tm else {
         return "[localtime() or gmtime() couldn't convert the date and time]".to_owned();
@@ -139,6 +151,9 @@ pub(crate) fn nd_format_time(format: &str, tm: Option<&Tm>) -> String {
             Some('Y') => tm.year.to_string(),
             Some('m') => format!("{:02}", tm.month),
             Some('d') => format!("{:02}", tm.day),
+            Some('e') => format!("{:2}", tm.day),
+            Some('a') => name(&WEEKDAYS, tm.wday),
+            Some('b') => name(&MONTHS, i64::from(tm.month) - 1),
             Some('H') => format!("{:02}", tm.hour),
             Some('M') => format!("{:02}", tm.min),
             Some('S') => format!("{:02}", tm.sec),
@@ -148,6 +163,20 @@ pub(crate) fn nd_format_time(format: &str, tm: Option<&Tm>) -> String {
         text.push_str(&part);
     }
     text
+}
+
+/// The name at `index` of `names`, which gmtime keeps in range.
+fn name(names: &[&str], index: i64) -> String {
+    usize::try_from(index)
+        .ok()
+        .and_then(|index| names.get(index))
+        .map_or_else(|| "?".to_owned(), |name| (*name).to_owned())
+}
+
+/// The time as `ctime` gives it without the line end, after the
+/// `%.24s` of the printers, in UTC like the test suite.
+pub(crate) fn ctime(t: i64) -> String {
+    nd_format_time("%a %b %e %H:%M:%S %Y", gmtime(t).as_ref())
 }
 
 /// Prints the time as seconds and a fraction. util-print.c, ts_unix_print.
@@ -672,29 +701,32 @@ mod tests {
 
     #[test]
     fn gmtime_finds_the_civil_date() {
-        let tm = |year, month, day, hour, min, sec| {
+        let tm = |year, month, day, wday, hour, min, sec| {
             Some(Tm {
                 year,
                 month,
                 day,
+                wday,
                 hour,
                 min,
                 sec,
             })
         };
-        assert_eq!(gmtime(0), tm(1970, 1, 1, 0, 0, 0));
+        assert_eq!(gmtime(0), tm(1970, 1, 1, 4, 0, 0, 0));
         // 951868799 is the last second of 2000-02-29.
-        assert_eq!(gmtime(951_868_799), tm(2000, 2, 29, 23, 59, 59));
+        assert_eq!(gmtime(951_868_799), tm(2000, 2, 29, 2, 23, 59, 59));
         // 4107542400 is 2100-03-01, as 2100 has no leap day.
-        assert_eq!(gmtime(4_107_542_400), tm(2100, 3, 1, 0, 0, 0));
-        assert_eq!(gmtime(253_402_300_799), tm(9999, 12, 31, 23, 59, 59));
+        assert_eq!(gmtime(4_107_542_400), tm(2100, 3, 1, 1, 0, 0, 0));
+        assert_eq!(gmtime(253_402_300_799), tm(9999, 12, 31, 5, 23, 59, 59));
         // The largest year of a 32-bit tm_year, 2147485547,
         // ends one second before 67768036191676800.
         assert_eq!(
             gmtime(67_768_036_191_676_799),
-            tm(2_147_485_547, 12, 31, 23, 59, 59)
+            tm(2_147_485_547, 12, 31, 3, 23, 59, 59)
         );
         assert_eq!(gmtime(67_768_036_191_676_800), None);
+        // The last second of 1969 was on a Wednesday.
+        assert_eq!(gmtime(-1), tm(1969, 12, 31, 3, 23, 59, 59));
         assert_eq!(gmtime(i64::MAX), None);
     }
 
@@ -706,6 +738,8 @@ mod tests {
             "2000-01-01T00:00:00Z"
         );
         assert_eq!(nd_format_time("%H %q%", Some(&tm)), "00 %q%");
+        assert_eq!(ctime(946_684_800), "Sat Jan  1 00:00:00 2000");
+        assert_eq!(ctime(1_234_567_890), "Fri Feb 13 23:31:30 2009");
         assert_eq!(
             nd_format_time("%Y", None),
             "[localtime() or gmtime() couldn't convert the date and time]"

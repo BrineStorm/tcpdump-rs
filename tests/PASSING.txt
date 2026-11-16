@@ -92,6 +92,9 @@ dns_udp_8053-T dns_udp_8053-T.out
 dnssec-vv dnssec-vv.out
 dtp-v dtp-v.out
 dvmrp dvmrp.out
+eap_extract_read2_asan eap_extract_read2_asan.out
+eapon1-nosmb eapon1-nosmb.out
+eapon1-v-nosmb eapon1-v-nosmb.out
 edns-opts edns-opts.out
 edns-opts-v edns-opts-v.out
 edns-opts-vv edns-opts-vv.out
@@ -290,6 +293,15 @@ print-xx print-xx.out
 q933-heapoverflow-2 q933-heapoverflow-2.out
 qinq QinQpacket.out
 qinqv QinQpacketv.out
+radius-port1700 radius-port1700-v.out
+radius-rfc3162 radius-rfc3162-v.out
+radius-rfc4675 radius-rfc4675-v.out
+radius-rfc5176 radius-rfc5176-v.out
+radius-rfc5176-2 radius-rfc5176-2-v.out
+radius-rfc5580 radius-rfc5580-v.out
+radius-v radius-v.out
+radius_attr_asan radius_attr_asan.out
+radius_rfc5447_invalid_length radius_rfc5447_invalid_length-v.out
 relts-0x80000000 relts-0x80000000.out
 rpl-dao-oobr rpl-dao-oobr.out
 rstp-v rstp-v.out

@@ -26,7 +26,7 @@ header, prefixes = args[0], [a.split('=', 1) for a in args[1:]]
 
 with open(header, encoding='utf-8') as f:
     source = f.read()
-for name, value in re.findall(r'^#\s*define\s+(\w+)[ \t]+(0x[0-9a-fA-F]+|\d+)\b', source, re.M):
+for name, value in re.findall(r'^#\s*define\s+(\w+)[ \t]+(0x[0-9a-fA-F]+|\d+)[uU]?\b', source, re.M):
     for prefix, rust_type in prefixes:
         if name.startswith(prefix):
             print(f'pub const {name}: {rust_type} = {value.lower()};')
@@ -36,7 +36,7 @@ if table:
     name, path = table
     with open(path, encoding='utf-8') as f:
         source = f.read()
-    body = source.split(f'{name}[] = {{', 1)[1].split('{ 0, NULL }', 1)[0]
+    body = source.split(f'{name}[] = {{', 1)[1].split('{ 0, NULL', 1)[0]
     print(f'pub const {name.upper()}: &[(u32, &str)] = &[')
     for constant, text in re.findall(r'\{\s*(\w+),\s*"([^"]*)"\s*\}', body):
         print(f'    ({constant}, "{text}"),')

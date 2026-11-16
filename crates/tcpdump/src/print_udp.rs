@@ -37,6 +37,7 @@ use crate::print_isakmp::{isakmp_print, isakmp_rfc3948_print};
 use crate::print_mpls::mpls_print;
 use crate::print_ntp::ntp_print;
 use crate::print_pim::cisco_autorp_print;
+use crate::print_radius::radius_print;
 use crate::print_sip::sip_print;
 use crate::udp::*;
 use crate::util_print::nd_print_trunc;
@@ -118,7 +119,10 @@ fn packettype_print(
         PacketType::Cnfp => "cnfp_print",
         PacketType::Tftp => "tftp_print",
         PacketType::Aodv => "aodv_print",
-        PacketType::Radius => "radius_print",
+        PacketType::Radius => {
+            udpipaddr_print(ndo, ip, Some(ports))?;
+            return radius_print(ndo, cp, length);
+        }
         PacketType::Vxlan => "vxlan_print",
         PacketType::Pgm | PacketType::PgmZmtp1 => "pgm_print",
         PacketType::Lmp => "lmp_print",
@@ -391,6 +395,7 @@ pub fn udp_print(
         Some("isakmp_print") => isakmp_print(ndo, cp, length, bp2),
         Some("isakmp_rfc3948_print") => isakmp_rfc3948_print(ndo, cp, length, bp2),
         Some("ntp_print") => ntp_print(ndo, cp, length),
+        Some("radius_print") => radius_print(ndo, cp, length),
         Some("sip_print") => sip_print(ndo, cp, length),
         Some(name) => not_implemented(ndo, name),
         None => length_print(ndo, ulen, length, fragmented),

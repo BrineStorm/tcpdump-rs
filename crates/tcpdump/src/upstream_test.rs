@@ -13,8 +13,10 @@ pub fn read(name: &str) -> String {
     fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
 }
 
-/// A decimal or hexadecimal number of C or Rust.
+/// A decimal or hexadecimal number of C or Rust. The unsigned suffix of
+/// C, as in `48U`, is dropped.
 pub fn number(text: &str) -> Option<u64> {
+    let text = text.strip_suffix(['u', 'U']).unwrap_or(text);
     match text.strip_prefix("0x") {
         Some(hex) => u64::from_str_radix(hex, 16).ok(),
         None => text.parse().ok(),
