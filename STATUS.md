@@ -3,7 +3,7 @@
 Upstream: tcpdump 4.99.7, tag `tcpdump-4.99.7`. Capture files are read the way libpcap 1.10.7
 reads them.
 
-Original test suite: 55 of 634 tests pass, 19 more are skipped by the build settings.
+Original test suite: 57 of 634 tests pass, 19 more are skipped by the build settings.
 
 ## Done
 
@@ -48,10 +48,13 @@ Original test suite: 55 of 634 tests pass, 19 more are skipped by the build sett
   the dump of unknown families.
 - Stage 1, ARP and RARP. Ethernet, Frame Relay and ATM addresses, all operations, and the
   description of odd headers with `-v`.
+- Stage 1, ICMP. Every message type, the checksum and the original datagram with `-v`, and
+  the MPLS objects of the multi-part extensions.
 
 ## Next
 
-- Stage 1. ICMPv6 opens the most tests, then ICMP and the IPv6 extension headers. DNS, the OSI printer and STP follow in stage 2.
+- Stage 1. ICMPv6 and the IPv6 extension headers close the stage. DNS, BGP and the OSI
+  printer follow in stage 2.
 
 ## Known gaps
 
@@ -60,7 +63,7 @@ Original test suite: 55 of 634 tests pass, 19 more are skipped by the build sett
 - MAC addresses are printed as numbers only, like with `-n`. Without it the original looks
   up host names and vendors.
 - Without `-n` the names of IP addresses, protocols and ports print a `** Not implemented` line.
-- The printers of IP payloads other than IPv4, IPv6, UDP and TCP are still missing, and so
+- The printers of IP payloads other than IPv4, IPv6, ICMP, UDP and TCP are still missing, and so
   are the printers behind UDP and TCP ports.
 - The printers behind LLC and SNAP, such as STP, IPX, OSI and the Cisco protocols, are
   still missing.

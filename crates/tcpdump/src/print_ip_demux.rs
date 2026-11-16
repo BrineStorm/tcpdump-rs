@@ -26,6 +26,7 @@ use crate::ipproto::*;
 use crate::netdissect::{Netdissect, PacketType, PrintResult, nd_print};
 use crate::print::not_implemented;
 use crate::print_ether::ether_print;
+use crate::print_icmp::icmp_print;
 use crate::print_ip::ip_print;
 use crate::print_ip6::ip6_print;
 use crate::print_tcp::tcp_print;
@@ -71,7 +72,7 @@ pub fn ip_demux_print(
         IPPROTO_DCCP => not_implemented(ndo, "dccp_print"),
         IPPROTO_TCP => tcp_print(ndo, bp, length, iph, fragmented),
         IPPROTO_UDP => udp_print(ndo, bp, length, iph, fragmented, ttl_hl),
-        IPPROTO_ICMP if ver == 4 => not_implemented(ndo, "icmp_print"),
+        IPPROTO_ICMP if ver == 4 => icmp_print(ndo, bp, length, fragmented),
         IPPROTO_ICMP => requires(ndo, nh, "IPv4"),
         IPPROTO_ICMPV6 if ver == 6 => not_implemented(ndo, "icmp6_print"),
         IPPROTO_ICMPV6 => requires(ndo, nh, "IPv6"),

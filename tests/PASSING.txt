@@ -8,12 +8,14 @@ dns_tcp_8053 dns_tcp_8053.out
 dns_udp_8053 dns_udp_8053.out
 empty-pcap empty.out
 empty-pcapng empty.out
+extract_read2_asan extract_read2_asan.out
 getname_2_read4_asan getname_2_read4_asan.out
 gre-heapoverflow-1 gre-heapoverflow-1.out
 gso-ipv4 gso-ipv4.out
 gso-ipv6 gso-ipv6.out
 heap-overflow-1 heap-overflow-1.out
 heapoverflow-tcp_print heapoverflow-tcp_print.out
+icmp-cksum-oobr-1 icmp-cksum-oobr-1.out
 icmp-length-zero icmp-length-zero.out
 ip6_frag_asan ip6_frag_asan.out
 ip6_frag_asan-v ip6_frag_asan-v.out

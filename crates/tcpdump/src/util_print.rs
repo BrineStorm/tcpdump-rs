@@ -37,6 +37,7 @@
 
 use crate::netdissect::{Netdissect, PrintResult, nd_print};
 use crate::pcap::{Timeval, TstampPrecision};
+use crate::print_ascii::hex_print;
 
 const ND_MICRO_PER_SEC: i64 = 1_000_000;
 const ND_NANO_PER_SEC: i64 = 1_000_000_000;
@@ -223,6 +224,26 @@ pub fn nd_print_trunc(ndo: &mut Netdissect) -> PrintResult {
 /// Prints the marker of a bad value. util-print.c, nd_print_invalid.
 pub fn nd_print_invalid(ndo: &mut Netdissect) -> PrintResult {
     nd_print!(ndo, " (invalid)")
+}
+
+/// Dumps up to `len` bytes from `offset` on in hexadecimal, each line
+/// after `indent`, for data that no printer knows. util-print.c,
+/// print_unknown_data.
+pub fn print_unknown_data(
+    ndo: &mut Netdissect,
+    data: &[u8],
+    offset: usize,
+    indent: &str,
+    len: u32,
+) -> PrintResult {
+    let Some(rest) = data.get(offset..) else {
+        return nd_print!(
+            ndo,
+            "{indent}Dissector error: print_unknown_data() called with pointer past end of packet"
+        );
+    };
+    let available = u32::try_from(rest.len()).unwrap_or(u32::MAX);
+    hex_print(ndo, indent, rest, len.min(available))
 }
 
 /// The name of a value in a table of the original, or `None` where the
