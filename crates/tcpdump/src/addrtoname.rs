@@ -124,6 +124,31 @@ pub fn get_ip6addr_string(
     Ok(text)
 }
 
+/// The longest NSAP address that gets printed. addrtoname.c.
+const ISONSAP_MAX_LENGTH: usize = 20;
+
+/// An OSI NSAP address in hexadecimal, with a dot after the first byte
+/// and after every two bytes that follow. addrtoname.c, isonsap_string.
+pub fn isonsap_string(nsap: &[u8]) -> String {
+    if nsap.is_empty() || nsap.len() > ISONSAP_MAX_LENGTH {
+        return "isonsap_string: illegal length".to_string();
+    }
+    let mut text = String::new();
+    for (i, b) in nsap.iter().enumerate() {
+        text.push_str(&format!("{b:02x}"));
+        if i % 2 == 0 && i + 1 < nsap.len() {
+            text.push('.');
+        }
+    }
+    text
+}
+
+/// The NSAP address of `len` bytes at `offset`. addrtoname.h,
+/// GET_ISONSAP_STRING.
+pub fn get_isonsap_string(data: &[u8], offset: usize, len: usize) -> Result<String, Truncated> {
+    Ok(isonsap_string(get_bytes(data, offset, len)?))
+}
+
 /// An IPv6 address in the text form of RFC 4291, with `::` for the
 /// longest run of zero groups, the first one of equal runs, and the
 /// dotted form for an IPv4 address inside. addrtostr.c, addrtostr6.

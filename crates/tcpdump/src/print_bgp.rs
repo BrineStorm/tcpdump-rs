@@ -34,10 +34,14 @@
 
 #![deny(clippy::indexing_slicing)]
 
-use crate::addrtoname::get_ipaddr_string;
-use crate::af::AF_VALUES;
-use crate::extract::{after, get_be_u16, get_be_u32, get_bytes, get_u8, tcheck_len};
-use crate::netdissect::{Goto, Netdissect, PrintResult, Stop, nd_print, tcheck, trunc_here};
+use crate::addrtoname::{
+    get_ip6addr_string, get_ipaddr_string, get_isonsap_string, isonsap_string,
+};
+use crate::af::{AF_VALUES, AFNUM_INET, AFNUM_INET6, AFNUM_L2VPN, AFNUM_NSAP, AFNUM_VPLS};
+use crate::extract::{after, get_be_u16, get_be_u24, get_be_u32, get_bytes, get_u8, tcheck_len};
+use crate::netdissect::{
+    Goto, Netdissect, PrintResult, Stop, Truncated, nd_print, tcheck, trunc_here,
+};
 use crate::print::not_implemented;
 use crate::print_ascii::hex_print;
 use crate::util_print::{nd_print_invalid, nd_print_trunc, nd_printn, print_unknown_data, tok2str};
@@ -320,6 +324,51 @@ pub const BGP_COMMUNITY_NO_EXPORT_SUBCONFED: u32 = 0xffffff03;
 
 const BGP_ADD_PATH_RECVSEND: &[(u8, &str)] = &[(1, "Receive"), (2, "Send"), (3, "Both")];
 
+/// The size of the AFI and SAFI of an MP_UNREACH_NLRI, which alone are an
+/// End-of-RIB marker.
+pub const BGP_MP_NLRI_MINSIZE: usize = 3;
+pub const BGP_VPN_RD_LEN: usize = 8;
+
+pub const BGP_EXT_COM_RT_0: u16 = 0x0002;
+pub const BGP_EXT_COM_RT_1: u16 = 0x0102;
+pub const BGP_EXT_COM_RT_2: u16 = 0x0202;
+
+/// The length of a multicast distribution tree route, without its length.
+pub const MDT_VPN_NLRI_LEN: usize = 16;
+
+pub const BGP_MULTICAST_VPN_ROUTE_TYPE_INTRA_AS_I_PMSI: u8 = 1;
+pub const BGP_MULTICAST_VPN_ROUTE_TYPE_INTER_AS_I_PMSI: u8 = 2;
+pub const BGP_MULTICAST_VPN_ROUTE_TYPE_S_PMSI: u8 = 3;
+pub const BGP_MULTICAST_VPN_ROUTE_TYPE_INTRA_AS_SEG_LEAF: u8 = 4;
+pub const BGP_MULTICAST_VPN_ROUTE_TYPE_SOURCE_ACTIVE: u8 = 5;
+pub const BGP_MULTICAST_VPN_ROUTE_TYPE_SHARED_TREE_JOIN: u8 = 6;
+pub const BGP_MULTICAST_VPN_ROUTE_TYPE_SOURCE_TREE_JOIN: u8 = 7;
+
+const BGP_MULTICAST_VPN_ROUTE_TYPE_VALUES: &[(u8, &str)] = &[
+    (
+        BGP_MULTICAST_VPN_ROUTE_TYPE_INTRA_AS_I_PMSI,
+        "Intra-AS I-PMSI",
+    ),
+    (
+        BGP_MULTICAST_VPN_ROUTE_TYPE_INTER_AS_I_PMSI,
+        "Inter-AS I-PMSI",
+    ),
+    (BGP_MULTICAST_VPN_ROUTE_TYPE_S_PMSI, "S-PMSI"),
+    (
+        BGP_MULTICAST_VPN_ROUTE_TYPE_INTRA_AS_SEG_LEAF,
+        "Intra-AS Segment-Leaf",
+    ),
+    (BGP_MULTICAST_VPN_ROUTE_TYPE_SOURCE_ACTIVE, "Source-Active"),
+    (
+        BGP_MULTICAST_VPN_ROUTE_TYPE_SHARED_TREE_JOIN,
+        "Shared Tree Join",
+    ),
+    (
+        BGP_MULTICAST_VPN_ROUTE_TYPE_SOURCE_TREE_JOIN,
+        "Source Tree Join",
+    ),
+];
+
 /// The deepest attribute set that the printer goes into, from the check
 /// in bgp_attr_print.
 const ATTR_SET_MAX_LEVEL: u32 = 10;
@@ -362,25 +411,501 @@ fn decode_prefix4(ndo: &Netdissect, pptr: &[u8], itemlen: u32) -> Result<Decoded
     if itemlen < 1 {
         return Ok(Decoded::Short);
     }
-    let plen = get_u8(pptr, 0)?;
+    let plen = u32::from(get_u8(pptr, 0)?);
     if plen > 32 {
         return Ok(Decoded::Illegal);
     }
-    let plenbytes = usize::from(plen).div_ceil(8);
-    if (itemlen - 1) < plenbytes as u32 {
+    if itemlen - 1 < plen.div_ceil(8) {
         return Ok(Decoded::Short);
     }
-    let mut addr = [0u8; 4];
-    for (to, &from) in addr.iter_mut().zip(get_bytes(pptr, 1, plenbytes)?) {
+    let addr = prefix_bytes::<4>(pptr, 1, plen)?;
+    let text = format!("{}/{plen}", get_ipaddr_string(ndo, &addr, 0)?);
+    Ok(Decoded::Prefix(text, 1 + prefix_len(plen)))
+}
+
+/// The number of bytes of a prefix of `plen` bits.
+fn prefix_len(plen: u32) -> usize {
+    plen.div_ceil(8) as usize
+}
+
+/// The bytes of a prefix of `plen` bits at `offset`, in an address of `N`
+/// bytes with the bits after the prefix cleared, as all the decoders of
+/// prefixes copy them.
+fn prefix_bytes<const N: usize>(
+    pptr: &[u8],
+    offset: usize,
+    plen: u32,
+) -> Result<[u8; N], Truncated> {
+    let bytes = prefix_len(plen);
+    let mut addr = [0u8; N];
+    for (to, &from) in addr.iter_mut().zip(get_bytes(pptr, offset, bytes)?) {
         *to = from;
     }
-    if plen % 8 != 0
-        && let Some(last) = plenbytes.checked_sub(1).and_then(|i| addr.get_mut(i))
+    if !plen.is_multiple_of(8)
+        && let Some(last) = bytes.checked_sub(1).and_then(|i| addr.get_mut(i))
     {
-        *last &= (0xff00u16 >> (plen % 8)) as u8;
+        *last &= (0xff00u32 >> (plen % 8)) as u8;
     }
-    let text = format!("{}/{plen}", get_ipaddr_string(ndo, &addr, 0)?);
-    Ok(Decoded::Prefix(text, 1 + plenbytes))
+    Ok(addr)
+}
+
+/// The label after the prefix length of a labeled prefix, which takes the
+/// high 20 bits of 3 bytes, and whether it ends the stack. Only one label
+/// is read.
+fn label(pptr: &[u8]) -> Result<String, Truncated> {
+    let label = get_be_u24(pptr, 1)? >> 4;
+    let bottom = if get_u8(pptr, 3)? & 1 == 0 {
+        "(BOGUS: Bottom of Stack NOT set!)"
+    } else {
+        "(bottom)"
+    };
+    Ok(format!("label:{label} {bottom}"))
+}
+
+/// An IPv4 prefix with a label of RFC 3107, whose length counts the 24
+/// bits of the label. print-bgp.c, decode_labeled_prefix4.
+fn decode_labeled_prefix4(ndo: &Netdissect, pptr: &[u8], itemlen: u32) -> Result<Decoded, Goto> {
+    tcheck(pptr, 0, 4)?;
+    if itemlen < 4 {
+        return Ok(Decoded::Short);
+    }
+    let Some(plen) = u32::from(get_u8(pptr, 0)?).checked_sub(24) else {
+        return Ok(Decoded::Illegal);
+    };
+    if plen > 32 {
+        return Ok(Decoded::Illegal);
+    }
+    if itemlen - 4 < plen.div_ceil(8) {
+        return Ok(Decoded::Short);
+    }
+    let addr = prefix_bytes::<4>(pptr, 4, plen)?;
+    let text = format!(
+        "{}/{plen}, {}",
+        get_ipaddr_string(ndo, &addr, 0)?,
+        label(pptr)?
+    );
+    Ok(Decoded::Prefix(text, 4 + prefix_len(plen)))
+}
+
+/// An IPv4 or IPv6 address of `addr_length` bits. print-bgp.c,
+/// bgp_vpn_ip_print.
+fn bgp_vpn_ip_print(ndo: &Netdissect, pptr: &[u8], addr_length: u32) -> Result<String, Truncated> {
+    match addr_length {
+        32 => get_ipaddr_string(ndo, pptr, 0),
+        128 => get_ip6addr_string(ndo, pptr, 0),
+        _ => Ok(format!("bogus address length {addr_length}")),
+    }
+}
+
+/// Adds the source and the group of a multicast route to `buf`, each with
+/// its length in bits first, and returns the bytes they take. A cut
+/// address ends the entry. print-bgp.c, bgp_vpn_sg_print.
+fn bgp_vpn_sg_print(ndo: &Netdissect, pptr: &[u8], buf: &mut String) -> Result<u32, Truncated> {
+    let mut total_length = 0;
+    let mut offset = 0;
+    for name in ["Source", "Group"] {
+        let addr_length = get_u8(pptr, offset)?;
+        offset += 1;
+        let bytes = usize::from(addr_length >> 3);
+        if tcheck_len(pptr, offset, bytes).is_err() {
+            break;
+        }
+        total_length += u32::from(addr_length >> 3) + 1;
+        if addr_length != 0 {
+            let addr = bgp_vpn_ip_print(ndo, after(pptr, offset), addr_length.into())?;
+            buf.push_str(&format!(", {name} {addr}"));
+            offset += bytes;
+        }
+    }
+    Ok(total_length)
+}
+
+/// A route distinguisher of RFC 4364. print-bgp.c, bgp_vpn_rd_print.
+fn bgp_vpn_rd_print(ndo: &Netdissect, pptr: &[u8]) -> Result<String, Truncated> {
+    let byte = |offset| get_u8(pptr, offset);
+    Ok(match get_be_u16(pptr, 0)? {
+        // An AS number of 2 bytes and a number.
+        0 => format!(
+            "{}:{} (= {}.{}.{}.{})",
+            get_be_u16(pptr, 2)?,
+            get_be_u32(pptr, 4)?,
+            byte(4)?,
+            byte(5)?,
+            byte(6)?,
+            byte(7)?
+        ),
+        // An IPv4 address and a number.
+        1 => format!(
+            "{}.{}.{}.{}:{}",
+            byte(2)?,
+            byte(3)?,
+            byte(4)?,
+            byte(5)?,
+            get_be_u16(pptr, 6)?
+        ),
+        // An AS number of 4 bytes and a number.
+        2 => format!(
+            "{}:{} ({}.{}.{}.{}:{})",
+            as_printf(ndo, get_be_u32(pptr, 2)?),
+            get_be_u16(pptr, 6)?,
+            byte(2)?,
+            byte(3)?,
+            byte(4)?,
+            byte(5)?,
+            get_be_u16(pptr, 6)?
+        ),
+        _ => "unknown RD format".to_string(),
+    })
+}
+
+/// A route target prefix of RFC 4684, with the route target in 8 bytes
+/// whose bits after `plen` are clear. print-bgp.c, bgp_rt_prefix_print.
+fn bgp_rt_prefix_print(ndo: &Netdissect, route_target: [u8; 8], plen: u32) -> String {
+    if plen == 0 {
+        return "route-target: 0:0/0".to_string();
+    }
+    let octet_count = prefix_len(plen);
+    let mut hex = String::new();
+    for (i, b) in route_target.iter().take(octet_count).enumerate() {
+        hex.push_str(&format!("{b:02x}"));
+        if i % 2 == 1 && i + 1 < octet_count {
+            hex.push(' ');
+        }
+    }
+    if plen < 16 {
+        // Too short for the whole type of the extended community.
+        return format!("route-target: partial-type: ({hex}/{plen})");
+    }
+    let [t0, t1, a, b, c, d, e, f] = route_target;
+    match u16::from_be_bytes([t0, t1]) {
+        BGP_EXT_COM_RT_0 => format!(
+            "route-target: {}:{}/{plen} ({hex})",
+            u16::from_be_bytes([a, b]),
+            u32::from_be_bytes([c, d, e, f])
+        ),
+        BGP_EXT_COM_RT_1 => format!(
+            "route-target: {a}.{b}.{c}.{d}:{}/{plen} ({hex})",
+            u16::from_be_bytes([e, f])
+        ),
+        BGP_EXT_COM_RT_2 => format!(
+            "route-target: {}:{}/{plen} ({hex})",
+            as_printf(ndo, u32::from_be_bytes([a, b, c, d])),
+            u16::from_be_bytes([e, f])
+        ),
+        ec_type => format!("route target: unknown-type({ec_type:04x}) ({hex}/{plen})"),
+    }
+}
+
+/// Prints the route target membership of RFC 4684 and returns the bytes
+/// it takes, or None for an illegal length. print-bgp.c,
+/// decode_rt_routing_info.
+fn decode_rt_routing_info(ndo: &mut Netdissect, pptr: &[u8]) -> Result<Option<usize>, Stop> {
+    // The valid lengths are 0 and 32 to 96, the origin AS and a route
+    // target of up to 64 bits.
+    let plen = u32::from(get_u8(pptr, 0)?);
+    if plen == 0 {
+        nd_print!(ndo, "\n\t      default route target")?;
+        return Ok(Some(1));
+    }
+    let plen = match plen.checked_sub(32) {
+        Some(plen) if plen <= 64 => plen,
+        _ => {
+            nd_print!(ndo, "\n\t      (illegal prefix length)")?;
+            return Ok(None);
+        }
+    };
+    let origin = as_printf(ndo, get_be_u32(pptr, 1)?);
+    let route_target = prefix_bytes::<8>(pptr, 5, plen)?;
+    let text = bgp_rt_prefix_print(ndo, route_target, plen);
+    nd_print!(ndo, "\n\t      origin AS: {origin}, {text}")?;
+    Ok(Some(5 + prefix_len(plen)))
+}
+
+/// An IPv4 prefix with a label and a route distinguisher, whose length
+/// counts both. print-bgp.c, decode_labeled_vpn_prefix4.
+fn decode_labeled_vpn_prefix4(ndo: &Netdissect, pptr: &[u8]) -> Result<Decoded, Stop> {
+    let plen = match u32::from(get_u8(pptr, 0)?).checked_sub(24 + 64) {
+        Some(plen) if plen <= 32 => plen,
+        _ => return Ok(Decoded::Illegal),
+    };
+    let addr = prefix_bytes::<4>(pptr, 12, plen)?;
+    let text = format!(
+        "RD: {}, {}/{plen}, {}",
+        bgp_vpn_rd_print(ndo, after(pptr, 4))?,
+        get_ipaddr_string(ndo, &addr, 0)?,
+        label(pptr)?
+    );
+    Ok(Decoded::Prefix(text, 12 + prefix_len(plen)))
+}
+
+/// A multicast distribution tree route, a route distinguisher, an IPv4
+/// address and a group. print-bgp.c, decode_mdt_vpn_nlri.
+fn decode_mdt_vpn_nlri(ndo: &Netdissect, pptr: &[u8]) -> Result<Decoded, Goto> {
+    if usize::from(get_u8(pptr, 0)?) != MDT_VPN_NLRI_LEN * 8 {
+        return Ok(Decoded::Illegal);
+    }
+    tcheck(pptr, 1, 8)?;
+    let text = format!(
+        "RD: {}, VPN IP Address: {}, MC Group Address: {}",
+        bgp_vpn_rd_print(ndo, after(pptr, 1))?,
+        get_ipaddr_string(ndo, pptr, 9)?,
+        get_ipaddr_string(ndo, pptr, 13)?
+    );
+    Ok(Decoded::Prefix(text, MDT_VPN_NLRI_LEN + 1))
+}
+
+/// A multicast VPN route of RFC 6514 and the bytes it takes. A few types
+/// print only the type. print-bgp.c, decode_multicast_vpn.
+fn decode_multicast_vpn(ndo: &Netdissect, pptr: &[u8]) -> Result<(String, usize), Goto> {
+    let route_type = get_u8(pptr, 0)?;
+    let route_length = get_u8(pptr, 1)?;
+    let mut buf = format!(
+        "Route-Type: {} ({route_type}), length: {route_length}",
+        tok2str(BGP_MULTICAST_VPN_ROUTE_TYPE_VALUES, route_type).unwrap_or("Unknown")
+    );
+    // The route distinguisher follows the type and the length.
+    let rd = after(pptr, 2);
+    let after_rd = after(rd, BGP_VPN_RD_LEN);
+    match route_type {
+        BGP_MULTICAST_VPN_ROUTE_TYPE_INTRA_AS_I_PMSI => {
+            tcheck(rd, 0, BGP_VPN_RD_LEN)?;
+            let Some(addr_length) = usize::from(route_length).checked_sub(BGP_VPN_RD_LEN) else {
+                return Err(Goto::Trunc);
+            };
+            buf.push_str(&format!(
+                ", RD: {}, Originator {}",
+                bgp_vpn_rd_print(ndo, rd)?,
+                bgp_vpn_ip_print(ndo, after_rd, (addr_length << 3) as u32)?
+            ));
+        }
+        BGP_MULTICAST_VPN_ROUTE_TYPE_INTER_AS_I_PMSI => {
+            tcheck(rd, 0, BGP_VPN_RD_LEN + 4)?;
+            buf.push_str(&format!(
+                ", RD: {}, Source-AS {}",
+                bgp_vpn_rd_print(ndo, rd)?,
+                as_printf(ndo, get_be_u32(after_rd, 0)?)
+            ));
+        }
+        BGP_MULTICAST_VPN_ROUTE_TYPE_S_PMSI => {
+            tcheck(rd, 0, BGP_VPN_RD_LEN)?;
+            buf.push_str(&format!(", RD: {}", bgp_vpn_rd_print(ndo, rd)?));
+            let sg_length = bgp_vpn_sg_print(ndo, after_rd, &mut buf)?;
+            // The originator is read where the source starts, as in the
+            // original.
+            let addr_length = u32::from(route_length).wrapping_sub(sg_length);
+            tcheck(after_rd, 0, addr_length as usize)?;
+            let originator = bgp_vpn_ip_print(ndo, after_rd, addr_length << 3)?;
+            buf.push_str(&format!(", Originator {originator}"));
+        }
+        BGP_MULTICAST_VPN_ROUTE_TYPE_SOURCE_ACTIVE => {
+            tcheck(rd, 0, BGP_VPN_RD_LEN)?;
+            buf.push_str(&format!(", RD: {}", bgp_vpn_rd_print(ndo, rd)?));
+            bgp_vpn_sg_print(ndo, after_rd, &mut buf)?;
+        }
+        BGP_MULTICAST_VPN_ROUTE_TYPE_SHARED_TREE_JOIN
+        | BGP_MULTICAST_VPN_ROUTE_TYPE_SOURCE_TREE_JOIN => {
+            tcheck(rd, 0, BGP_VPN_RD_LEN + 4)?;
+            buf.push_str(&format!(
+                ", RD: {}, Source-AS {}",
+                bgp_vpn_rd_print(ndo, rd)?,
+                as_printf(ndo, get_be_u32(after_rd, 0)?)
+            ));
+            bgp_vpn_sg_print(ndo, after(after_rd, 4), &mut buf)?;
+        }
+        _ => {}
+    }
+    Ok((buf, usize::from(route_length) + 2))
+}
+
+/// The buffer of 512 bytes that the original prints a route into with
+/// snprintf. The text is cut at the end of the buffer, and after that
+/// nothing more is added. print-bgp.c, UPDATE_BUF_BUFLEN.
+struct RouteBuf {
+    text: String,
+    left: usize,
+}
+
+impl RouteBuf {
+    fn new() -> Self {
+        RouteBuf {
+            text: String::new(),
+            left: 512,
+        }
+    }
+
+    fn is_full(&self) -> bool {
+        self.left == 0
+    }
+
+    fn push(&mut self, s: &str) {
+        if self.is_full() {
+            return;
+        }
+        let keep = s.len().min(self.left - 1);
+        self.text.push_str(s.get(..keep).unwrap_or(s));
+        self.left = self.left.saturating_sub(s.len());
+    }
+}
+
+/// A layer 2 VPN route, the form of auto-discovery with 12 bytes or the
+/// old form with a label block and TLVs, and the bytes it takes.
+/// print-bgp.c, decode_labeled_vpn_l2.
+fn decode_labeled_vpn_l2(ndo: &Netdissect, pptr: &[u8]) -> Result<(String, usize), Goto> {
+    let plen = get_be_u16(pptr, 0)?;
+    let advance = usize::from(plen) + 2;
+    let mut buf = RouteBuf::new();
+    if plen == 12 {
+        tcheck(pptr, 2, 12)?;
+        buf.push(&format!(
+            "RD: {}, BGPNH: {}",
+            bgp_vpn_rd_print(ndo, after(pptr, 2))?,
+            get_ipaddr_string(ndo, pptr, 10)?
+        ));
+        return Ok((buf.text, advance));
+    }
+    if plen <= 17 {
+        return Err(Goto::Trunc);
+    }
+    tcheck(pptr, 2, 15)?;
+    buf.push(&format!(
+        "RD: {}, CE-ID: {}, Label-Block Offset: {}, Label Base {}",
+        bgp_vpn_rd_print(ndo, after(pptr, 2))?,
+        get_be_u16(pptr, 10)?,
+        get_be_u16(pptr, 12)?,
+        get_be_u24(pptr, 14)? >> 4
+    ));
+    let mut tptr = 17;
+    let mut tlen = u32::from(plen) - 15;
+    // As in the original, the length left leaves out the type and the
+    // length of each TLV, and the value of an unknown TLV is not skipped.
+    while tlen != 0 {
+        if tlen < 3 {
+            buf.push("\n\t\tran past the end");
+            return Ok((buf.text, advance));
+        }
+        let tlv_type = get_u8(pptr, tptr)?;
+        let tlv_len = get_be_u16(pptr, tptr + 1)?;
+        let mut ttlv_len = u32::from(tlv_len).div_ceil(8);
+        tptr += 3;
+        if tlv_type == 1 {
+            buf.push(&format!(
+                "\n\t\tcircuit status vector ({tlv_type}) length: {tlv_len}: 0x"
+            ));
+            while ttlv_len != 0 {
+                if tlen < 1 {
+                    buf.push(" (ran past the end)");
+                    return Ok((buf.text, advance));
+                }
+                tcheck(pptr, tptr, 1)?;
+                // The bytes stop moving on when the buffer is full.
+                if !buf.is_full() {
+                    buf.push(&format!("{:02x}", get_u8(pptr, tptr)?));
+                    tptr += 1;
+                }
+                ttlv_len -= 1;
+                tlen -= 1;
+            }
+        } else {
+            buf.push(&format!("\n\t\tunknown TLV #{tlv_type}, length: {tlv_len}"));
+            if tlen < ttlv_len {
+                buf.push(" (ran past the end)");
+                return Ok((buf.text, advance));
+            }
+            tlen -= ttlv_len;
+        }
+    }
+    Ok((buf.text, advance))
+}
+
+/// An IPv6 prefix of at most `itemlen` bytes. print-bgp.c,
+/// decode_prefix6.
+fn decode_prefix6(ndo: &Netdissect, pptr: &[u8], itemlen: u32) -> Result<Decoded, Stop> {
+    if itemlen < 1 {
+        return Ok(Decoded::Short);
+    }
+    let plen = u32::from(get_u8(pptr, 0)?);
+    if plen > 128 {
+        return Ok(Decoded::Illegal);
+    }
+    if itemlen - 1 < plen.div_ceil(8) {
+        return Ok(Decoded::Short);
+    }
+    let addr = prefix_bytes::<16>(pptr, 1, plen)?;
+    let text = format!("{}/{plen}", get_ip6addr_string(ndo, &addr, 0)?);
+    Ok(Decoded::Prefix(text, 1 + prefix_len(plen)))
+}
+
+/// An IPv6 prefix with a label. Unlike the IPv4 one, the item length is
+/// checked only for the label. print-bgp.c, decode_labeled_prefix6.
+fn decode_labeled_prefix6(ndo: &Netdissect, pptr: &[u8], itemlen: u32) -> Result<Decoded, Goto> {
+    tcheck(pptr, 0, 4)?;
+    if itemlen < 4 {
+        return Ok(Decoded::Short);
+    }
+    let plen = match u32::from(get_u8(pptr, 0)?).checked_sub(24) {
+        Some(plen) if plen <= 128 => plen,
+        _ => return Ok(Decoded::Illegal),
+    };
+    let addr = prefix_bytes::<16>(pptr, 4, plen)?;
+    let text = format!(
+        "{}/{plen}, {}",
+        get_ip6addr_string(ndo, &addr, 0)?,
+        label(pptr)?
+    );
+    Ok(Decoded::Prefix(text, 4 + prefix_len(plen)))
+}
+
+/// An IPv6 prefix with a label and a route distinguisher. print-bgp.c,
+/// decode_labeled_vpn_prefix6.
+fn decode_labeled_vpn_prefix6(ndo: &Netdissect, pptr: &[u8]) -> Result<Decoded, Stop> {
+    let plen = match u32::from(get_u8(pptr, 0)?).checked_sub(24 + 64) {
+        Some(plen) if plen <= 128 => plen,
+        _ => return Ok(Decoded::Illegal),
+    };
+    let addr = prefix_bytes::<16>(pptr, 12, plen)?;
+    let text = format!(
+        "RD: {}, {}/{plen}, {}",
+        bgp_vpn_rd_print(ndo, after(pptr, 4))?,
+        get_ip6addr_string(ndo, &addr, 0)?,
+        label(pptr)?
+    );
+    Ok(Decoded::Prefix(text, 12 + prefix_len(plen)))
+}
+
+/// The bytes of an NSAP prefix of `plen` bits.
+fn nsap_prefix(pptr: &[u8], offset: usize, plen: u32) -> Result<String, Truncated> {
+    let addr = prefix_bytes::<19>(pptr, offset, plen)?;
+    Ok(isonsap_string(
+        addr.get(..prefix_len(plen)).unwrap_or_default(),
+    ))
+}
+
+/// An NSAP prefix. The original reads the address 4 bytes after the
+/// length and counts 1 byte for the length. print-bgp.c,
+/// decode_clnp_prefix.
+fn decode_clnp_prefix(pptr: &[u8]) -> Result<Decoded, Stop> {
+    let plen = u32::from(get_u8(pptr, 0)?);
+    if plen > 152 {
+        return Ok(Decoded::Illegal);
+    }
+    let text = format!("{}/{plen}", nsap_prefix(pptr, 4, plen)?);
+    Ok(Decoded::Prefix(text, 1 + prefix_len(plen)))
+}
+
+/// An NSAP prefix with a label and a route distinguisher. print-bgp.c,
+/// decode_labeled_vpn_clnp_prefix.
+fn decode_labeled_vpn_clnp_prefix(ndo: &Netdissect, pptr: &[u8]) -> Result<Decoded, Stop> {
+    let plen = match u32::from(get_u8(pptr, 0)?).checked_sub(24 + 64) {
+        Some(plen) if plen <= 152 => plen,
+        _ => return Ok(Decoded::Illegal),
+    };
+    let text = format!(
+        "RD: {}, {}/{plen}, {}",
+        bgp_vpn_rd_print(ndo, after(pptr, 4))?,
+        nsap_prefix(pptr, 12, plen)?,
+        label(pptr)?
+    );
+    Ok(Decoded::Prefix(text, 12 + prefix_len(plen)))
 }
 
 /// Whether the routes of `length` bytes have a path identifier of RFC 7911
@@ -456,6 +981,399 @@ fn bgp_attr_len(flags: u8, p: &[u8], offset: usize) -> Result<u32, Stop> {
     } else {
         u32::from(get_u8(p, offset)?)
     })
+}
+
+/// Whether the routes of an address family and a subsequent one have a
+/// decoder. print-bgp.c, bgp_mp_af_print.
+fn mp_af_supported(af: u16, safi: u8) -> bool {
+    matches!(
+        (af, safi),
+        (
+            AFNUM_INET,
+            SAFNUM_UNICAST
+                | SAFNUM_MULTICAST
+                | SAFNUM_UNIMULTICAST
+                | SAFNUM_LABUNICAST
+                | SAFNUM_RT_ROUTING_INFO
+                | SAFNUM_VPNUNICAST
+                | SAFNUM_VPNMULTICAST
+                | SAFNUM_VPNUNIMULTICAST
+                | SAFNUM_MULTICAST_VPN
+                | SAFNUM_MDT
+        ) | (
+            AFNUM_INET6 | AFNUM_NSAP,
+            SAFNUM_UNICAST
+                | SAFNUM_MULTICAST
+                | SAFNUM_UNIMULTICAST
+                | SAFNUM_VPNUNICAST
+                | SAFNUM_VPNMULTICAST
+                | SAFNUM_VPNUNIMULTICAST
+        ) | (AFNUM_INET6, SAFNUM_LABUNICAST)
+            | (
+                AFNUM_L2VPN,
+                SAFNUM_VPNUNICAST | SAFNUM_VPNMULTICAST | SAFNUM_VPNUNIMULTICAST
+            )
+            | (AFNUM_VPLS, SAFNUM_VPLS)
+    )
+}
+
+/// Prints the AFI and the SAFI of a multiprotocol attribute of `tlen`
+/// bytes and returns them, or None after a dump of the attribute when
+/// they have no decoder. print-bgp.c, bgp_mp_af_print.
+fn bgp_mp_af_print(
+    ndo: &mut Netdissect,
+    pptr: &[u8],
+    tlen: u32,
+) -> Result<Option<(u16, u8)>, Goto> {
+    let af = get_be_u16(pptr, 0)?;
+    let safi = get_u8(pptr, 2)?;
+    nd_print!(
+        ndo,
+        "\n\t    AFI: {} ({af}), {}SAFI: {} ({safi})",
+        tok2str(AF_VALUES, af).unwrap_or("Unknown AFI"),
+        // 128 is well known by now.
+        if safi > 128 { "vendor specific " } else { "" },
+        tok2str(BGP_SAFI_VALUES, safi).unwrap_or("Unknown SAFI")
+    )?;
+    if mp_af_supported(af, safi) {
+        return Ok(Some((af, safi)));
+    }
+    tcheck(pptr, 0, tlen as usize)?;
+    nd_print!(ndo, "\n\t    no AFI {af} / SAFI {safi} decoder")?;
+    if ndo.vflag <= 1 {
+        print_unknown_data(ndo, pptr, 0, "\n\t    ", tlen)?;
+    }
+    Ok(None)
+}
+
+/// Prints a route the decoder returned and the bytes it takes, or None
+/// for an illegal length or a short item.
+fn nlri_decoded(
+    ndo: &mut Netdissect,
+    decoded: Decoded,
+    illegal: &str,
+) -> Result<Option<usize>, Stop> {
+    match decoded {
+        Decoded::Prefix(text, advance) => {
+            nd_print!(ndo, "\n\t      {text}")?;
+            Ok(Some(advance))
+        }
+        Decoded::Illegal => {
+            nd_print!(ndo, "\n\t    {illegal}")?;
+            Ok(None)
+        }
+        Decoded::Short => Ok(None),
+    }
+}
+
+/// Prints an IPv4 or IPv6 prefix, with a path identifier before it when
+/// `add_path` is set, and returns the bytes it takes. A short item ends
+/// the attribute as cut, and an illegal one with an identifier still
+/// moves on by the 4 bytes of the identifier less 1. print-bgp.c,
+/// bgp_nlri_print.
+fn nlri_prefix_print(
+    ndo: &mut Netdissect,
+    pptr: &[u8],
+    len: u32,
+    add_path: bool,
+    decode: fn(&Netdissect, &[u8], u32) -> Result<Decoded, Stop>,
+) -> Result<Option<usize>, Goto> {
+    let path_id = if add_path {
+        Some(get_be_u32(pptr, 0)?)
+    } else {
+        None
+    };
+    let prefix = after(pptr, if add_path { 4 } else { 0 });
+    let advance: i64 = match decode(ndo, prefix, len)? {
+        Decoded::Prefix(text, advance) => {
+            nd_print!(ndo, "\n\t      {text}")?;
+            advance as i64
+        }
+        Decoded::Illegal => {
+            nd_print!(ndo, "\n\t    (illegal prefix length)")?;
+            -1
+        }
+        Decoded::Short => return Err(Goto::Trunc),
+    };
+    let Some(path_id) = path_id else {
+        return Ok(usize::try_from(advance).ok());
+    };
+    nd_print!(ndo, "   Path Id: {path_id}")?;
+    Ok(usize::try_from(advance + 4).ok())
+}
+
+/// Prints one route of an address family and a subsequent one and returns
+/// the bytes it takes, or None when the routes stop. Like the original,
+/// the decoders get the length of the whole attribute. print-bgp.c,
+/// bgp_nlri_print.
+fn bgp_nlri_print(
+    ndo: &mut Netdissect,
+    af: u16,
+    safi: u8,
+    pptr: &[u8],
+    len: u32,
+    add_path4: bool,
+    add_path6: bool,
+) -> Result<Option<usize>, Goto> {
+    const ILLEGAL: &str = "(illegal prefix length)";
+    let vpn = |safi| {
+        matches!(
+            safi,
+            SAFNUM_VPNUNICAST | SAFNUM_VPNMULTICAST | SAFNUM_VPNUNIMULTICAST
+        )
+    };
+    let unicast = |safi| {
+        matches!(
+            safi,
+            SAFNUM_UNICAST | SAFNUM_MULTICAST | SAFNUM_UNIMULTICAST
+        )
+    };
+    let decoded = match (af, safi) {
+        (AFNUM_INET, safi) if unicast(safi) => {
+            return nlri_prefix_print(ndo, pptr, len, add_path4, decode_prefix4);
+        }
+        (AFNUM_INET6, safi) if unicast(safi) => {
+            return nlri_prefix_print(ndo, pptr, len, add_path6, decode_prefix6);
+        }
+        (AFNUM_INET, SAFNUM_LABUNICAST) => decode_labeled_prefix4(ndo, pptr, len)?,
+        (AFNUM_INET6, SAFNUM_LABUNICAST) => decode_labeled_prefix6(ndo, pptr, len)?,
+        (AFNUM_INET, safi) if vpn(safi) => decode_labeled_vpn_prefix4(ndo, pptr)?,
+        (AFNUM_INET6, safi) if vpn(safi) => decode_labeled_vpn_prefix6(ndo, pptr)?,
+        (AFNUM_INET, SAFNUM_RT_ROUTING_INFO) => return Ok(decode_rt_routing_info(ndo, pptr)?),
+        (AFNUM_INET | AFNUM_INET6, SAFNUM_MULTICAST_VPN) => {
+            let (text, advance) = decode_multicast_vpn(ndo, pptr)?;
+            Decoded::Prefix(text, advance)
+        }
+        (AFNUM_INET, SAFNUM_MDT) => decode_mdt_vpn_nlri(ndo, pptr)?,
+        (AFNUM_VPLS, SAFNUM_VPLS)
+        | (AFNUM_L2VPN, SAFNUM_VPNUNICAST | SAFNUM_VPNMULTICAST | SAFNUM_VPNUNIMULTICAST) => {
+            let (text, advance) = decode_labeled_vpn_l2(ndo, pptr)?;
+            Decoded::Prefix(text, advance)
+        }
+        (AFNUM_NSAP, safi) if unicast(safi) => decode_clnp_prefix(pptr)?,
+        (AFNUM_NSAP, safi) if vpn(safi) => decode_labeled_vpn_clnp_prefix(ndo, pptr)?,
+        _ => {
+            // bgp_mp_af_print leaves out the others.
+            nd_print!(ndo, "\n\t    ERROR: no AFI {af} / SAFI {safi} decoder")?;
+            return Ok(None);
+        }
+    };
+    Ok(nlri_decoded(ndo, decoded, ILLEGAL)?)
+}
+
+/// Prints the routes from `tptr` to the end of a multiprotocol attribute
+/// of `len` bytes. print-bgp.c, bgp_attr_print.
+fn mp_nlri_print(
+    ndo: &mut Netdissect,
+    (af, safi): (u16, u8),
+    pptr: &[u8],
+    mut tptr: usize,
+    len: u32,
+) -> Result<(), Goto> {
+    let rest = len.wrapping_sub(tptr as u32);
+    let add_path4 = check_add_path(after(pptr, tptr), rest, 32);
+    let add_path6 = check_add_path(after(pptr, tptr), rest, 128);
+    while tptr < len as usize {
+        let routes = after(pptr, tptr);
+        match bgp_nlri_print(ndo, af, safi, routes, len, add_path4, add_path6)? {
+            Some(advance) => tptr += advance,
+            None => break,
+        }
+    }
+    Ok(())
+}
+
+/// Prints a next hop of `size` bytes, or "invalid len" when fewer are
+/// left, and returns the bytes it takes. print-bgp.c, bgp_attr_print.
+fn nexthop_print(
+    ndo: &mut Netdissect,
+    tnhlen: u32,
+    size: u32,
+    text: impl FnOnce(&Netdissect) -> Result<String, Truncated>,
+) -> Result<u32, Stop> {
+    if tnhlen < size {
+        nd_print!(ndo, "invalid len")?;
+        return Ok(tnhlen);
+    }
+    let text = text(ndo)?;
+    nd_print!(ndo, "{text}")?;
+    Ok(size)
+}
+
+/// Prints the next hops of a multiprotocol attribute, which take
+/// `tnhlen` bytes at the start of `pptr`. Returns false when the original
+/// leaves the attribute after an unknown family. print-bgp.c,
+/// bgp_attr_print.
+fn nexthops_print(
+    ndo: &mut Netdissect,
+    (af, safi): (u16, u8),
+    pptr: &[u8],
+    tnhlen: u32,
+) -> Result<bool, Goto> {
+    let vpn = matches!(
+        safi,
+        SAFNUM_VPNUNICAST | SAFNUM_VPNMULTICAST | SAFNUM_VPNUNIMULTICAST
+    );
+    let ipv4 = |ndo: &Netdissect, p: &[u8]| get_ipaddr_string(ndo, p, 0);
+    let ipv6 = |ndo: &Netdissect, p: &[u8]| get_ip6addr_string(ndo, p, 0);
+    let rd_len = BGP_VPN_RD_LEN as u32;
+    let mut tptr = 0;
+    let mut tnhlen = tnhlen;
+    let mut nnh = 0;
+    while tnhlen != 0 {
+        if nnh > 0 {
+            nd_print!(ndo, ", ")?;
+        }
+        nnh += 1;
+        let p = after(pptr, tptr);
+        let used = match (af, safi) {
+            (
+                AFNUM_INET,
+                SAFNUM_UNICAST
+                | SAFNUM_MULTICAST
+                | SAFNUM_UNIMULTICAST
+                | SAFNUM_LABUNICAST
+                | SAFNUM_RT_ROUTING_INFO
+                | SAFNUM_MULTICAST_VPN
+                | SAFNUM_MDT,
+            )
+            | (AFNUM_VPLS, SAFNUM_VPLS) => nexthop_print(ndo, tnhlen, 4, |ndo| ipv4(ndo, p))?,
+            (AFNUM_L2VPN, _) if vpn => nexthop_print(ndo, tnhlen, 4, |ndo| ipv4(ndo, p))?,
+            (AFNUM_INET, _) if vpn => nexthop_print(ndo, tnhlen, 4 + rd_len, |ndo| {
+                Ok(format!(
+                    "RD: {}, {}",
+                    bgp_vpn_rd_print(ndo, p)?,
+                    ipv4(ndo, after(p, 8))?
+                ))
+            })?,
+            (
+                AFNUM_INET6,
+                SAFNUM_UNICAST | SAFNUM_MULTICAST | SAFNUM_UNIMULTICAST | SAFNUM_LABUNICAST,
+            ) => nexthop_print(ndo, tnhlen, 16, |ndo| ipv6(ndo, p))?,
+            (AFNUM_INET6, _) if vpn => nexthop_print(ndo, tnhlen, 16 + rd_len, |ndo| {
+                Ok(format!(
+                    "RD: {}, {}",
+                    bgp_vpn_rd_print(ndo, p)?,
+                    ipv6(ndo, after(p, 8))?
+                ))
+            })?,
+            (AFNUM_NSAP, SAFNUM_UNICAST | SAFNUM_MULTICAST | SAFNUM_UNIMULTICAST) => {
+                let nsap = get_isonsap_string(p, 0, tnhlen as usize)?;
+                nd_print!(ndo, "{nsap}")?;
+                tnhlen
+            }
+            (AFNUM_NSAP, _) if vpn => {
+                if tnhlen < rd_len + 1 {
+                    nd_print!(ndo, "invalid len")?;
+                } else {
+                    tcheck(p, 0, tnhlen as usize)?;
+                    let rd = bgp_vpn_rd_print(ndo, p)?;
+                    let nsap = get_isonsap_string(p, BGP_VPN_RD_LEN, (tnhlen - rd_len) as usize)?;
+                    nd_print!(ndo, "RD: {rd}, {nsap}")?;
+                    // An IPv4 address mapped as in RFC 986 or an IPv6 one
+                    // mapped as in RFC 1888.
+                    if get_be_u32(p, BGP_VPN_RD_LEN)? == 0x47000601 {
+                        nd_print!(ndo, " = {}", get_ipaddr_string(ndo, p, BGP_VPN_RD_LEN + 4)?)?;
+                    } else if get_be_u24(p, BGP_VPN_RD_LEN)? == 0x350000 {
+                        nd_print!(
+                            ndo,
+                            " = {}",
+                            get_ip6addr_string(ndo, p, BGP_VPN_RD_LEN + 3)?
+                        )?;
+                    }
+                }
+                tnhlen
+            }
+            _ => {
+                // bgp_mp_af_print leaves out the others.
+                nd_print!(ndo, "ERROR: no AFI {af}/SAFI {safi} nexthop decoder")?;
+                return Ok(false);
+            }
+        };
+        tptr += used as usize;
+        tnhlen -= used;
+    }
+    Ok(true)
+}
+
+/// The value of an MP_REACH_NLRI attribute of `len` bytes, the family,
+/// the next hops, the SNPAs of RFC 2858 and the routes. print-bgp.c,
+/// bgp_attr_print.
+fn mp_reach_print(ndo: &mut Netdissect, pptr: &[u8], len: u32) -> Result<(), Goto> {
+    tcheck(pptr, 0, 3)?;
+    if len < 3 {
+        return Err(Goto::Trunc);
+    }
+    let Some(family) = bgp_mp_af_print(ndo, pptr, len)? else {
+        return Ok(());
+    };
+    let mut tptr = 3;
+    let mut tlen = len - 3;
+
+    tcheck(pptr, tptr, 1)?;
+    if tlen < 1 {
+        return Err(Goto::Trunc);
+    }
+    let nhlen = get_u8(pptr, tptr)?;
+    tptr += 1;
+    tlen -= 1;
+    if nhlen != 0 {
+        let nhlen = u32::from(nhlen);
+        if tlen < nhlen {
+            return Err(Goto::Trunc);
+        }
+        nd_print!(ndo, "\n\t    nexthop: ")?;
+        if !nexthops_print(ndo, family, after(pptr, tptr), nhlen)? {
+            return Ok(());
+        }
+        tptr += nhlen as usize;
+        tlen -= nhlen;
+    }
+    nd_print!(ndo, ", nh-length: {nhlen}")?;
+
+    // Reserved in RFC 4760.
+    if tlen < 1 {
+        return Err(Goto::Trunc);
+    }
+    let snpa = get_u8(pptr, tptr)?;
+    tptr += 1;
+    tlen -= 1;
+    if snpa == 0 {
+        nd_print!(ndo, ", no SNPA")?;
+    } else {
+        nd_print!(ndo, "\n\t    {snpa} SNPA")?;
+        for _ in 0..snpa {
+            if tlen < 1 {
+                return Err(Goto::Trunc);
+            }
+            let snpalen = get_u8(pptr, tptr)?;
+            nd_print!(ndo, "\n\t      {snpalen} bytes")?;
+            tptr += 1;
+            tlen -= 1;
+            let snpalen = u32::from(snpalen);
+            if tlen < snpalen {
+                return Err(Goto::Trunc);
+            }
+            tcheck(pptr, tptr, snpalen as usize)?;
+            tptr += snpalen as usize;
+            tlen -= snpalen;
+        }
+    }
+    mp_nlri_print(ndo, family, pptr, tptr, len)
+}
+
+/// The value of an MP_UNREACH_NLRI attribute of `len` bytes. Without
+/// routes it is the End-of-RIB marker of RFC 4724. print-bgp.c,
+/// bgp_attr_print.
+fn mp_unreach_print(ndo: &mut Netdissect, pptr: &[u8], len: u32) -> Result<(), Goto> {
+    tcheck(pptr, 0, BGP_MP_NLRI_MINSIZE)?;
+    let Some(family) = bgp_mp_af_print(ndo, pptr, len)? else {
+        return Ok(());
+    };
+    if len as usize == BGP_MP_NLRI_MINSIZE {
+        nd_print!(ndo, "\n\t      End-of-Rib Marker (empty NLRI)")?;
+    }
+    mp_nlri_print(ndo, family, pptr, BGP_MP_NLRI_MINSIZE, len)
 }
 
 /// Prints the flags of an attribute as letters, and the low bits in
@@ -589,12 +1507,8 @@ fn attr_print(
                 }
             }
         }
-        BGPTYPE_MP_REACH_NLRI => {
-            return Ok(not_implemented(ndo, "bgp_attr_print mp_reach_nlri")?);
-        }
-        BGPTYPE_MP_UNREACH_NLRI => {
-            return Ok(not_implemented(ndo, "bgp_attr_print mp_unreach_nlri")?);
-        }
+        BGPTYPE_MP_REACH_NLRI => mp_reach_print(ndo, pptr, len)?,
+        BGPTYPE_MP_UNREACH_NLRI => mp_unreach_print(ndo, pptr, len)?,
         BGPTYPE_EXTD_COMMUNITIES => {
             return Ok(not_implemented(ndo, "bgp_extended_community_print")?);
         }
@@ -1284,6 +2198,10 @@ mod tests {
             (values(BGP_ORIGIN_VALUES), "bgp_origin_values"),
             (values(BGP_SAFI_VALUES), "bgp_safi_values"),
             (values(BGP_ADD_PATH_RECVSEND), "bgp_add_path_recvsend"),
+            (
+                values(BGP_MULTICAST_VPN_ROUTE_TYPE_VALUES),
+                "bgp_multicast_vpn_route_type_values",
+            ),
         ] {
             assert_eq!(table, c_table_values(&source, name, &defines), "{name}");
         }
@@ -1595,6 +2513,188 @@ mod tests {
         assert_eq!(
             bgp(&message(BGP_ROUTE_REFRESH, &[0, 2]), 1, 0),
             ": BGP\n\tRoute Refresh Message (5), length: 21 [|bgp]"
+        );
+    }
+
+    /// A Netdissect for the decoders that only read the flags.
+    fn with_flags<T>(bflag: u32, f: impl FnOnce(&Netdissect) -> T) -> T {
+        let mut out = Vec::new();
+        let mut ndo = Netdissect::new(&mut out);
+        ndo.nflag = 1;
+        ndo.bflag = bflag;
+        f(&ndo)
+    }
+
+    #[test]
+    fn route_distinguishers() {
+        let rd = |bflag, bytes: &[u8]| with_flags(bflag, |ndo| bgp_vpn_rd_print(ndo, bytes));
+        assert_eq!(
+            rd(0, &[0, 0, 0, 100, 0, 0, 0, 1]).unwrap(),
+            "100:1 (= 0.0.0.1)"
+        );
+        assert_eq!(rd(0, &[0, 1, 192, 0, 2, 1, 0, 7]).unwrap(), "192.0.2.1:7");
+        assert_eq!(
+            rd(0, &[0, 2, 0, 1, 0, 2, 0, 9]).unwrap(),
+            "65538:9 (0.1.0.2:9)"
+        );
+        assert_eq!(
+            rd(1, &[0, 2, 0, 1, 0, 2, 0, 9]).unwrap(),
+            "1.2:9 (0.1.0.2:9)"
+        );
+        assert_eq!(rd(0, &[0, 3]).unwrap(), "unknown RD format");
+        assert!(rd(0, &[0, 0, 0, 100]).is_err());
+    }
+
+    #[test]
+    fn route_target_prefixes() {
+        let rt = |bytes: [u8; 8], plen| with_flags(0, |ndo| bgp_rt_prefix_print(ndo, bytes, plen));
+        assert_eq!(rt([0; 8], 0), "route-target: 0:0/0");
+        assert_eq!(
+            rt([0x12, 0, 0, 0, 0, 0, 0, 0], 8),
+            "route-target: partial-type: (12/8)"
+        );
+        assert_eq!(
+            rt([0, 2, 0, 100, 0, 0, 0, 5], 64),
+            "route-target: 100:5/64 (0002 0064 0000 0005)"
+        );
+        assert_eq!(
+            rt([1, 2, 192, 0, 2, 1, 0, 7], 64),
+            "route-target: 192.0.2.1:7/64 (0102 c000 0201 0007)"
+        );
+        assert_eq!(
+            rt([9, 0x99, 0, 0, 0, 0, 0, 0], 16),
+            "route target: unknown-type(0999) (0999/16)"
+        );
+    }
+
+    #[test]
+    fn nsap_addresses() {
+        assert_eq!(isonsap_string(&[0x49, 0, 1, 2, 3]), "49.0001.0203");
+        assert_eq!(isonsap_string(&[]), "isonsap_string: illegal length");
+        assert_eq!(isonsap_string(&[0; 21]), "isonsap_string: illegal length");
+    }
+
+    #[test]
+    fn layer2_vpn_routes() {
+        let l2 = |bytes: &[u8]| with_flags(0, |ndo| decode_labeled_vpn_l2(ndo, bytes));
+        let rd = [0, 0, 0, 100, 0, 0, 0, 1];
+        let ad = [&[0, 12][..], &rd, &[10, 0, 0, 1]].concat();
+        let (text, advance) = l2(&ad).unwrap();
+        assert_eq!(text, "RD: 100:1 (= 0.0.0.1), BGPNH: 10.0.0.1");
+        assert_eq!(advance, 14);
+        assert!(matches!(l2(&[0, 13]), Err(Goto::Trunc)));
+
+        // The value of the unknown TLV 7 is read as the next TLV, and the
+        // length left does not count the headers of the TLVs.
+        let old = [
+            &[0, 19][..],
+            &rd,
+            &[0, 5, 0, 1, 0, 1, 1],
+            &[7, 0, 8],
+            &[1, 0, 16, 0xab, 0xcd],
+        ]
+        .concat();
+        let (text, advance) = l2(&old).unwrap();
+        assert_eq!(
+            text,
+            "RD: 100:1 (= 0.0.0.1), CE-ID: 5, Label-Block Offset: 1, Label Base 16\
+             \n\t\tunknown TLV #7, length: 8\
+             \n\t\tcircuit status vector (1) length: 16: 0xabcd\
+             \n\t\tran past the end"
+        );
+        assert_eq!(advance, 21);
+    }
+
+    #[test]
+    fn route_buffer_is_cut_like_snprintf() {
+        let mut buf = RouteBuf::new();
+        buf.push(&"a".repeat(510));
+        assert!(!buf.is_full());
+        buf.push("bcd");
+        assert!(buf.is_full());
+        buf.push("e");
+        assert_eq!(buf.text.len(), 511);
+        assert!(buf.text.ends_with("ab"));
+    }
+
+    #[test]
+    fn multicast_vpn_routes() {
+        let mvpn = |bytes: &[u8]| with_flags(0, |ndo| decode_multicast_vpn(ndo, bytes));
+        let rd = [0, 0, 0, 100, 0, 0, 0, 1];
+        let intra = [&[1, 12][..], &rd, &[10, 0, 0, 1]].concat();
+        assert_eq!(
+            mvpn(&intra).unwrap(),
+            (
+                "Route-Type: Intra-AS I-PMSI (1), length: 12, RD: 100:1 (= 0.0.0.1), \
+                 Originator 10.0.0.1"
+                    .to_string(),
+                14
+            )
+        );
+        let join = [
+            &[7, 22][..],
+            &rd,
+            &[0, 0, 0, 1],
+            &[32, 10, 0, 0, 2, 32, 232, 1, 1, 1],
+        ]
+        .concat();
+        assert_eq!(
+            mvpn(&join).unwrap().0,
+            "Route-Type: Source Tree Join (7), length: 22, RD: 100:1 (= 0.0.0.1), \
+             Source-AS 1, Source 10.0.0.2, Group 232.1.1.1"
+        );
+        // The originator of an S-PMSI route is read where the source
+        // starts.
+        let s_pmsi = [&[3, 6][..], &rd, &[0, 0, 4, 10, 0, 0, 3]].concat();
+        assert_eq!(
+            mvpn(&s_pmsi).unwrap().0,
+            "Route-Type: S-PMSI (3), length: 6, RD: 100:1 (= 0.0.0.1), \
+             Originator 0.0.4.10"
+        );
+        assert!(matches!(
+            mvpn(&[1, 7, 0, 0, 0, 0, 0, 0, 0, 0]),
+            Err(Goto::Trunc)
+        ));
+        assert_eq!(
+            mvpn(&[9, 0]).unwrap(),
+            ("Route-Type: Unknown (9), length: 0".to_string(), 2)
+        );
+    }
+
+    #[test]
+    fn multiprotocol_attributes() {
+        let eor = update(&[], &[0x80, BGPTYPE_MP_UNREACH_NLRI, 3, 0, 1, 1], &[]);
+        assert_eq!(
+            bgp(&eor, 1, 0),
+            ": BGP\n\tUpdate Message (2), length: 29\
+             \n\t  Multi-Protocol Unreach NLRI (15), length: 3, Flags [O]: \
+             \n\t    AFI: IPv4 (1), SAFI: Unicast (1)\
+             \n\t      End-of-Rib Marker (empty NLRI)"
+        );
+
+        let reach = [
+            &[0x80, BGPTYPE_MP_REACH_NLRI, 17, 0, 2, 1, 3, 1, 2, 3, 0][..],
+            &[64, 0x20, 0x01, 0x0d, 0xb8, 0, 0, 0, 0],
+        ]
+        .concat();
+        assert_eq!(
+            bgp(&update(&[], &reach, &[]), 1, 0),
+            ": BGP\n\tUpdate Message (2), length: 43\
+             \n\t  Multi-Protocol Reach NLRI (14), length: 17, Flags [O]: \
+             \n\t    AFI: IPv6 (2), SAFI: Unicast (1)\
+             \n\t    nexthop: invalid len, nh-length: 3, no SNPA\
+             \n\t      2001:db8::/64"
+        );
+
+        // An unknown family is dumped up to -v.
+        let unknown = update(&[], &[0x80, BGPTYPE_MP_REACH_NLRI, 4, 0, 1, 99, 0], &[]);
+        assert_eq!(
+            bgp(&unknown, 1, 0),
+            ": BGP\n\tUpdate Message (2), length: 30\
+             \n\t  Multi-Protocol Reach NLRI (14), length: 4, Flags [O]: \
+             \n\t    AFI: IPv4 (1), SAFI: Unknown SAFI (99)\
+             \n\t    no AFI 1 / SAFI 99 decoder\
+             \n\t    0x0000:  0001 6300"
         );
     }
 }

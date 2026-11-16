@@ -4,12 +4,15 @@ bad-ipv4-version-pgm-heapoverflow bad-ipv4-version-pgm-heapoverflow.out
 beep-oobr beep-oobr.out
 bgp-4byte-asdot bgp-4byte-asdot.out
 bgp-4byte-asn bgp-4byte-asn.out
+bgp-addpath bgp-addpath.out
 bgp-bgp_capabilities_print-oobr-1 bgp-bgp_capabilities_print-oobr-1.out
 bgp-bgp_capabilities_print-oobr-2 bgp-bgp_capabilities_print-oobr-2.out
 bgp-evpn bgp-evpn.out
 bgp-extended-shutdown-msg bgp-extended-shutdown-msg.out
 bgp-large-community bgp-large-community.out
 bgp-llgr bgp-llgr.out
+bgp-lu-multiple-labels bgp-lu-multiple-labels.out
+bgp-rt-prefix bgp-rt-prefix.out
 bgp-shutdown-communication bgp-shutdown-communication.out
 bgp_infloop-v bgp_infloop-v.out
 bgp_mp_reach_nlri-oobr bgp_mp_reach_nlri-oobr.out
@@ -112,6 +115,7 @@ mobility_opt_asan_5 mobility_opt_asan_5.out
 mobility_opt_asan_6 mobility_opt_asan_6.out
 mobility_opt_asan_7 mobility_opt_asan_7.out
 mobility_opt_asan_8 mobility_opt_asan_8.out
+mpbgp-linklocal-nexthop mpbgp-linklocal-nexthop.out
 nbns-valgrind-nosmb nbns-valgrind-nosmb.out
 rpl-dao-oobr rpl-dao-oobr.out
 scps_invalid scps_invalid.out
