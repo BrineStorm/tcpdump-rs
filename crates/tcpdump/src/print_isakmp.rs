@@ -94,6 +94,25 @@ pub const IPSECDOI_NTYPE_REPLAY_STATUS: u16 = 24577;
 
 pub const MAXINITIATORS: usize = 20;
 
+/// The transform types of IKEv2, enum ikev2_t_type.
+pub const IV2_T_ENCR: u8 = 1;
+pub const IV2_T_PRF: u8 = 2;
+pub const IV2_T_INTEG: u8 = 3;
+pub const IV2_T_DH: u8 = 4;
+pub const IV2_T_ESN: u8 = 5;
+
+/// The identification types of IKEv2, enum ikev2_id_type.
+pub const ID_IPV4_ADDR: u8 = 1;
+pub const ID_FQDN: u8 = 2;
+pub const ID_RFC822_ADDR: u8 = 3;
+pub const ID_IPV6_ADDR: u8 = 5;
+pub const ID_DER_ASN1_DN: u8 = 9;
+pub const ID_DER_ASN1_GN: u8 = 10;
+pub const ID_KEY_ID: u8 = 11;
+
+/// The notify message type of IKEv2 whose data is shown in part.
+pub const IV2_NOTIFY_COOKIE: u16 = 16390;
+
 /// The length of the ISAKMP header, struct isakmp.
 const ISAKMP_LEN: usize = 28;
 /// The offsets of the fields of struct isakmp.
@@ -112,6 +131,13 @@ const COOKIE_LEN: usize = 8;
 /// payload type is its first byte and the payload length its last two.
 const GEN_LEN: usize = 4;
 const GEN_ITEM_LEN: usize = 2;
+/// The byte of the generic header whose top bit is the critical flag of
+/// IKEv2.
+const GEN_CRITICAL: usize = 1;
+
+/// The length of struct ikev2_p, ikev2_t, ikev2_ke, ikev2_id, ikev2_n and
+/// ikev2_auth. Each is the generic header and four more bytes.
+const V2_PL_LEN: usize = 8;
 
 /// The lengths of struct ikev1_pl_sa, ikev1_pl_p, ikev1_pl_t, ikev1_pl_id,
 /// ikev1_pl_cert, ikev1_pl_n and ikev1_pl_d.
@@ -257,6 +283,89 @@ const ESP_P_MAP: &[Option<&str>] = &[
 ];
 const IPCOMP_P_MAP: &[Option<&str>] = &[None, Some("oui"), Some("deflate"), Some("lzs")];
 
+/// The names of the transform types of IKEv2, ikev2_t_type_map, and the
+/// transform IDs of the types other than encryption and Diffie-Hellman,
+/// prf_p_map, integ_p_map and esn_p_map.
+const IKEV2_T_TYPE_MAP: &[Option<&str>] = &[
+    None,
+    Some("encr"),
+    Some("prf"),
+    Some("integ"),
+    Some("dh"),
+    Some("esn"),
+];
+const PRF_P_MAP: &[Option<&str>] = &[
+    None,
+    Some("hmac-md5"),
+    Some("hmac-sha"),
+    Some("hmac-tiger"),
+    Some("aes128_xcbc"),
+];
+const INTEG_P_MAP: &[Option<&str>] = &[
+    None,
+    Some("hmac-md5"),
+    Some("hmac-sha"),
+    Some("dec-mac"),
+    Some("kpdk-md5"),
+    Some("aes-xcbc"),
+];
+const ESN_P_MAP: &[Option<&str>] = &[Some("no-esn"), Some("esn")];
+
+/// The names of the authentication methods of IKEv2, v2_auth in
+/// ikev2_auth_print.
+const V2_AUTH: &[Option<&str>] = &[
+    Some("invalid"),
+    Some("rsasig"),
+    Some("shared-secret"),
+    Some("dsssig"),
+];
+
+/// A notify message type of IKEv2 that ikev2_n_print names, and whether it
+/// prints the SPI of the notification.
+struct Notify {
+    code: u16,
+    name: &'static str,
+    showspi: bool,
+}
+
+const fn notify(code: u16, name: &'static str, showspi: bool) -> Notify {
+    Notify {
+        code,
+        name,
+        showspi,
+    }
+}
+
+/// The switch of ikev2_n_print, enum ikev2_n_type with the names it prints.
+const IKEV2_NOTIFY: &[Notify] = &[
+    notify(1, "unsupported_critical_payload", false),
+    notify(4, "invalid_ike_spi", true),
+    notify(5, "invalid_major_version", false),
+    notify(7, "invalid_syntax", true),
+    notify(9, "invalid_message_id", true),
+    notify(11, "invalid_spi", true),
+    notify(14, "no_protocol_chosen", true),
+    notify(17, "invalid_ke_payload", true),
+    notify(24, "authentication_failed", true),
+    notify(34, "single_pair_required", true),
+    notify(35, "no_additional_sas", false),
+    notify(36, "internal_address_failure", false),
+    notify(37, "failed:cp_required", false),
+    notify(39, "invalid_selectors", false),
+    notify(16384, "initial_contact", false),
+    notify(16385, "set_window_size", false),
+    notify(16386, "additional_ts_possible", false),
+    notify(16387, "ipcomp_supported", false),
+    notify(16388, "nat_detection_source_ip", true),
+    notify(16389, "nat_detection_destination_ip", true),
+    notify(IV2_NOTIFY_COOKIE, "cookie", true),
+    notify(16391, "use_transport_mode", false),
+    notify(16392, "http_cert_lookup_supported", false),
+    notify(16393, "rekey_sa", true),
+    notify(16394, "tfc_padding_not_supported", false),
+    notify(16395, "non_first_fragment_also", false),
+];
+
 /// The names of the identification types of the IPsec DOI, ipsecidtypestr
 /// in ikev1_id_print.
 const IPSECIDTYPESTR: &[Option<&str>] = &[
@@ -334,7 +443,7 @@ const IPSEC_NOTIFY_STATUS_STR: &[Option<&str>] = &[
 ];
 
 /// The names of the group descriptions, shared by ipsec_t_map and
-/// oakley_t_map.
+/// oakley_t_map. dh_p_map of IKEv2 has the same names.
 const GROUP_DESC: &[Option<&str>] = &[
     None,
     Some("modp768"),
@@ -465,6 +574,26 @@ const OAKLEY_T_MAP: &[AttrMap] = &[
     attr("keylen", 0, &[]),
     attr("field", 0, &[]),
     attr("order", 0, &[]),
+];
+
+/// The attributes of the encryption transforms of IKEv2, encr_t_map. Only
+/// the key length has a name.
+const ENCR_T_MAP: &[AttrMap] = &[
+    NO_ATTR,
+    NO_ATTR,
+    NO_ATTR,
+    NO_ATTR,
+    NO_ATTR,
+    NO_ATTR,
+    NO_ATTR,
+    NO_ATTR,
+    NO_ATTR,
+    NO_ATTR,
+    NO_ATTR,
+    NO_ATTR,
+    NO_ATTR,
+    NO_ATTR,
+    attr("keylen", 14, &[]),
 ];
 
 /// An initiator that the printer has seen, an entry of cookiecache. An
@@ -846,9 +975,23 @@ fn ikev1_t_body(
         nd_print!(ndo, " #{t_no} id={idstr} ")?;
     }
     let map = (!map.is_empty()).then_some(map);
+    let cp = attrs_print(ndo, bp, ext + PL_T_LEN, payload_after(ext, item_len), map)?;
+    Ok(Some(cp))
+}
+
+/// The attributes of a transform from `cp` to `ep2`, the end of the
+/// transform, and "..." when the capture ends before it. The loop of
+/// ikev1_t_print and ikev2_t_print. Returns the position after the last
+/// attribute.
+fn attrs_print(
+    ndo: &mut Netdissect,
+    bp: &[u8],
+    cp: usize,
+    ep2: usize,
+    map: Option<&[AttrMap]>,
+) -> Result<usize, Goto> {
     let ep = bp.len();
-    let ep2 = payload_after(ext, item_len);
-    let mut cp = ext + PL_T_LEN;
+    let mut cp = cp;
     while cp < ep && cp < ep2 {
         match ikev1_attrmap_print(ndo, bp, cp, ep2, map)? {
             Some(next) => cp = next,
@@ -858,7 +1001,7 @@ fn ikev1_t_body(
     if ep < ep2 {
         nd_print!(ndo, "...")?;
     }
-    Ok(Some(cp))
+    Ok(cp)
 }
 
 /// The payloads that print their length and, from `-vvv` on, their data in
@@ -1175,12 +1318,14 @@ fn ikev1_n_body(
                 nd_print!(ndo, ")")?;
             }
             Ok(IPSECDOI_NTYPE_REPLAY_STATUS) => {
+                // The opening is printed before a cut status ends the packet.
+                nd_print!(ndo, " status=(")?;
                 let status = if get_be_u32(bp, cp)? != 0 {
                     "en"
                 } else {
                     "dis"
                 };
-                nd_print!(ndo, " status=(replay detection {status}abled)")?;
+                nd_print!(ndo, "replay detection {status}abled)")?;
             }
             _ => {
                 if ndo.vflag > 3 {
@@ -1234,28 +1379,564 @@ fn ikev1_d_body(ndo: &mut Netdissect, bp: &[u8], ext: usize) -> Result<Option<us
     Ok(Some(q))
 }
 
-/// The payloads of IKEv2, which the port does not have yet.
-fn ikev2_payload_print(ndo: &mut Netdissect, _: &[u8], np: u8, _: usize, _: u32, _: Sub) -> Next {
-    let name = match np {
-        33 => "ikev2_sa_print",
-        34 => "ikev2_ke_print",
-        35 | 36 => "ikev2_ID_print",
-        37 => "ikev2_cert_print",
-        38 => "ikev2_cr_print",
-        39 => "ikev2_auth_print",
-        40 => "ikev2_nonce_print",
-        41 => "ikev2_n_print",
-        42 => "ikev2_d_print",
-        43 => "ikev2_vid_print",
-        44 | 45 => "ikev2_TS_print",
-        47 => "ikev2_cp_print",
-        _ => "ikev2_eap_print",
+/// ikev2_pay_print, the name of a payload of IKEv2 with "[C]" when the
+/// critical flag of its generic header at `ext` is set.
+fn ikev2_pay_print(ndo: &mut Netdissect, payname: &str, bp: &[u8], ext: usize) -> PrintResult {
+    let critical = get_u8(bp, ext + GEN_CRITICAL)?;
+    let c = if critical & 0x80 != 0 { "[C]" } else { "" };
+    nd_print!(ndo, "{payname}{c}:")
+}
+
+/// The bytes with a dot for each byte that is not printable ASCII, the
+/// loops of ikev2_ID_print and ikev2_vid_print.
+fn ascii_print(ndo: &mut Netdissect, bytes: &[u8]) -> PrintResult {
+    for &b in bytes {
+        if (0x20..=0x7e).contains(&b) {
+            nd_print!(ndo, "{}", char::from(b))?;
+        } else {
+            nd_print!(ndo, ".")?;
+        }
+    }
+    Ok(())
+}
+
+/// ikev2_gen_print, the length of a payload and from `-vvv` on its data.
+/// The original prints certificates, certificate requests, deletes, traffic
+/// selectors, configuration and EAP payloads this way.
+fn ikev2_gen_print(
+    ndo: &mut Netdissect,
+    bp: &[u8],
+    tpay: u8,
+    ext: usize,
+    item_len: u32,
+    _: Sub,
+) -> Next {
+    let result = ikev2_gen_body(ndo, bp, tpay, ext, item_len);
+    payload_end(ndo, tpay, result)
+}
+
+fn ikev2_gen_body(
+    ndo: &mut Netdissect,
+    bp: &[u8],
+    tpay: u8,
+    ext: usize,
+    item_len: u32,
+) -> Result<Option<usize>, Goto> {
+    tcheck(bp, ext, GEN_LEN)?;
+    ikev2_pay_print(ndo, &npstr(tpay), bp, ext)?;
+    // ike_sub0_print makes the length larger than 4.
+    nd_print!(ndo, " len={}", item_len.wrapping_sub(4))?;
+    if ndo.vflag > 2 && item_len > 4 {
+        nd_print!(ndo, " ")?;
+        rawprint(ndo, bp, ext + GEN_LEN, item_len as usize - 4)?;
+    }
+    Ok(Some(payload_after(ext, item_len)))
+}
+
+/// ikev2_t_print, transform `tcount` of a proposal.
+fn ikev2_t_print(
+    ndo: &mut Netdissect,
+    bp: &[u8],
+    tcount: u32,
+    ext: usize,
+    item_len: usize,
+) -> Next {
+    let result = ikev2_t_body(ndo, bp, tcount, ext, item_len);
+    payload_end(ndo, ISAKMP_NPTYPE_T, result)
+}
+
+fn ikev2_t_body(
+    ndo: &mut Netdissect,
+    bp: &[u8],
+    tcount: u32,
+    ext: usize,
+    item_len: usize,
+) -> Result<Option<usize>, Goto> {
+    tcheck(bp, ext, V2_PL_LEN)?;
+    ikev2_pay_print(ndo, &npstr(ISAKMP_NPTYPE_T), bp, ext)?;
+    let t_id = get_be_u16(bp, ext + 6)?;
+    let t_type = get_u8(bp, ext + 4)?;
+    let (ids, map): (Option<&[Option<&str>]>, Option<&[AttrMap]>) = match t_type {
+        IV2_T_ENCR => (Some(ESP_P_MAP), Some(ENCR_T_MAP)),
+        IV2_T_PRF => (Some(PRF_P_MAP), None),
+        IV2_T_INTEG => (Some(INTEG_P_MAP), None),
+        IV2_T_DH => (Some(GROUP_DESC), None),
+        IV2_T_ESN => (Some(ESN_P_MAP), None),
+        _ => (None, None),
     };
-    not_implemented(ndo, name)?;
+    let type_name = str_or_id(u32::from(t_type), IKEV2_T_TYPE_MAP);
+    match ids {
+        Some(ids) => {
+            let idstr = str_or_id(u32::from(t_id), ids);
+            nd_print!(ndo, " #{tcount} type={type_name} id={idstr} ")?;
+        }
+        None => nd_print!(ndo, " #{tcount} type={type_name} id={t_id} ")?,
+    }
+    let cp = attrs_print(ndo, bp, ext + V2_PL_LEN, ext.saturating_add(item_len), map)?;
+    Ok(Some(cp))
+}
+
+/// What the loops over the items of an SA and a proposal of IKEv2 do when
+/// an item is longer than the rest of its container, the label `toolong`.
+/// They name `np`, the type of the container, and go on after it.
+fn ikev2_toolong(
+    ndo: &mut Netdissect,
+    np: u8,
+    cp: usize,
+    rest: usize,
+) -> Result<Option<usize>, Goto> {
+    nd_print!(ndo, " [|{}]", npstr(np))?;
+    Ok(Some(cp.saturating_add(rest)))
+}
+
+/// One item of an SA or of a proposal of IKEv2 at `cp`, with `rest` bytes
+/// left in the container, its line and its length. The length is
+/// nothing when the item is longer than the rest, and an error when the
+/// generic header makes no sense or is cut.
+fn ikev2_item(bp: &[u8], cp: usize, rest: usize) -> Result<Option<usize>, Goto> {
+    if rest < GEN_LEN {
+        return Ok(None);
+    }
+    tcheck(bp, cp, GEN_LEN)?;
+    // A payload is at least 4 bytes long. A shorter length would loop
+    // forever over items of no length.
+    let item_len = usize::from(get_be_u16(bp, cp + GEN_ITEM_LEN)?);
+    if item_len <= 4 {
+        return Err(Goto::Trunc);
+    }
+    if rest < item_len {
+        return Ok(None);
+    }
+    tcheck(bp, cp, item_len)?;
+    Ok(Some(item_len))
+}
+
+/// ikev2_p_print, a proposal of `oprop_length` bytes with its transforms.
+fn ikev2_p_print(
+    ndo: &mut Netdissect,
+    bp: &[u8],
+    ext: usize,
+    oprop_length: usize,
+    depth: usize,
+) -> Next {
+    let result = ikev2_p_body(ndo, bp, ext, oprop_length, depth);
+    payload_end(ndo, ISAKMP_NPTYPE_P, result)
+}
+
+fn ikev2_p_body(
+    ndo: &mut Netdissect,
+    bp: &[u8],
+    ext: usize,
+    oprop_length: usize,
+    depth: usize,
+) -> Result<Option<usize>, Goto> {
+    tcheck(bp, ext, V2_PL_LEN)?;
+    ikev2_pay_print(ndo, &npstr(ISAKMP_NPTYPE_P), bp, ext)?;
+    // ikev2_sa_print makes the length larger than 4.
+    let mut prop_length = oprop_length.saturating_sub(4);
+    let p_no = get_u8(bp, ext + 4)?;
+    let prot_id = str_or_id(u32::from(get_u8(bp, ext + 5)?), PROTOIDSTR);
+    let num_t = get_u8(bp, ext + 7)?;
+    nd_print!(
+        ndo,
+        " #{p_no} protoid={prot_id} transform={num_t} len={oprop_length}"
+    )?;
+    let mut cp = ext + V2_PL_LEN;
+
+    let spi_size = usize::from(get_u8(bp, ext + 6)?);
+    if spi_size != 0 {
+        if prop_length < spi_size {
+            return ikev2_toolong(ndo, ISAKMP_NPTYPE_P, cp, prop_length);
+        }
+        nd_print!(ndo, " spi=")?;
+        rawprint(ndo, bp, cp, spi_size)?;
+        cp += spi_size;
+        prop_length -= spi_size;
+    }
+
+    let mut np = ISAKMP_NPTYPE_T;
+    let mut tcount = 0;
+    while np != 0 {
+        tcount += 1;
+        let ext = cp;
+        let Some(item_len) = ikev2_item(bp, ext, prop_length)? else {
+            return ikev2_toolong(ndo, ISAKMP_NPTYPE_P, cp, prop_length);
+        };
+        let depth = depth + 1;
+        nd_print!(ndo, "\n{}(", "    ".repeat(depth))?;
+        if np == ISAKMP_NPTYPE_T {
+            // A cut transform has named itself already.
+            let Some(next) = ikev2_t_print(ndo, bp, tcount, ext, item_len)? else {
+                return Ok(None);
+            };
+            cp = next;
+        } else {
+            nd_print!(ndo, "{}", npstr(np))?;
+            cp += item_len;
+        }
+        nd_print!(ndo, ")")?;
+        prop_length -= item_len;
+        np = get_u8(bp, ext)?;
+    }
+    Ok(Some(cp))
+}
+
+/// ikev2_sa_print, an SA with its proposals.
+fn ikev2_sa_print(
+    ndo: &mut Netdissect,
+    bp: &[u8],
+    tpay: u8,
+    ext: usize,
+    item_len: u32,
+    sub: Sub,
+) -> Next {
+    let result = ikev2_sa_body(ndo, bp, ext, item_len, sub.depth, tpay);
+    payload_end(ndo, tpay, result)
+}
+
+fn ikev2_sa_body(
+    ndo: &mut Netdissect,
+    bp: &[u8],
+    ext: usize,
+    item_len: u32,
+    depth: usize,
+    tpay: u8,
+) -> Result<Option<usize>, Goto> {
+    tcheck(bp, ext, GEN_LEN)?;
+    ikev2_pay_print(ndo, "sa", bp, ext)?;
+    // ike_sub0_print makes the length larger than 4.
+    let mut sa_length = (item_len as usize).saturating_sub(4);
+    nd_print!(ndo, " len={sa_length}")?;
+
+    let mut cp = ext + GEN_LEN;
+    let mut np = ISAKMP_NPTYPE_P;
+    while np != 0 {
+        let ext = cp;
+        let Some(item_len) = ikev2_item(bp, ext, sa_length)? else {
+            return ikev2_toolong(ndo, tpay, cp, sa_length);
+        };
+        let depth = depth + 1;
+        nd_print!(ndo, "\n{}(", "    ".repeat(depth))?;
+        if np == ISAKMP_NPTYPE_P {
+            // A cut proposal has named itself already.
+            let Some(next) = ikev2_p_print(ndo, bp, ext, item_len, depth)? else {
+                return Ok(None);
+            };
+            cp = next;
+        } else {
+            nd_print!(ndo, "{}", npstr(np))?;
+            cp += item_len;
+        }
+        nd_print!(ndo, ")")?;
+        sa_length -= item_len;
+        np = get_u8(bp, ext)?;
+    }
+    Ok(Some(cp))
+}
+
+/// ikev2_ke_print, the Diffie-Hellman group of a key exchange payload and
+/// from `-vvv` on its data.
+fn ikev2_ke_print(
+    ndo: &mut Netdissect,
+    bp: &[u8],
+    tpay: u8,
+    ext: usize,
+    item_len: u32,
+    _: Sub,
+) -> Next {
+    let result = ikev2_ke_body(ndo, bp, tpay, ext, item_len);
+    payload_end(ndo, tpay, result)
+}
+
+fn ikev2_ke_body(
+    ndo: &mut Netdissect,
+    bp: &[u8],
+    tpay: u8,
+    ext: usize,
+    item_len: u32,
+) -> Result<Option<usize>, Goto> {
+    tcheck(bp, ext, V2_PL_LEN)?;
+    ikev2_pay_print(ndo, &npstr(tpay), bp, ext)?;
+    let after = payload_after(ext, item_len);
+    if (item_len as usize) < V2_PL_LEN {
+        nd_print!(ndo, " len={item_len} < 8")?;
+        return Ok(Some(after));
+    }
+    let group = str_or_id(u32::from(get_be_u16(bp, ext + 4)?), GROUP_DESC);
+    nd_print!(ndo, " len={} group={group}", item_len as usize - V2_PL_LEN)?;
+    if ndo.vflag > 2 && item_len as usize > V2_PL_LEN {
+        nd_print!(ndo, " ")?;
+        rawprint(ndo, bp, ext + V2_PL_LEN, item_len as usize - V2_PL_LEN)?;
+    }
+    Ok(Some(after))
+}
+
+/// ikev2_ID_print, an identification payload with its whole data from
+/// `-vvv` on and the identity by its type.
+fn ikev2_id_print(
+    ndo: &mut Netdissect,
+    bp: &[u8],
+    tpay: u8,
+    ext: usize,
+    item_len: u32,
+    _: Sub,
+) -> Next {
+    let result = ikev2_id_body(ndo, bp, tpay, ext, item_len);
+    payload_end(ndo, tpay, result)
+}
+
+fn ikev2_id_body(
+    ndo: &mut Netdissect,
+    bp: &[u8],
+    tpay: u8,
+    ext: usize,
+    item_len: u32,
+) -> Result<Option<usize>, Goto> {
+    tcheck(bp, ext, V2_PL_LEN)?;
+    ikev2_pay_print(ndo, &npstr(tpay), bp, ext)?;
+    // ike_sub0_print makes the length larger than 4.
+    nd_print!(ndo, " len={}", item_len.wrapping_sub(4))?;
+    let after = payload_after(ext, item_len);
+    let item_len = item_len as usize;
+    if ndo.vflag > 2 && item_len > 4 {
+        nd_print!(ndo, " ")?;
+        rawprint(ndo, bp, ext + GEN_LEN, item_len - 4)?;
+    }
+    if item_len < V2_PL_LEN {
+        nd_print!(ndo, " [payload too short]")?;
+        return Ok(Some(after));
+    }
+
+    let idtype_len = item_len - V2_PL_LEN;
+    let typedata = ext + V2_PL_LEN;
+    let (label, ascii) = match get_u8(bp, ext + 4)? {
+        ID_IPV4_ADDR => (" ipv4:", false),
+        ID_FQDN => (" fqdn:", true),
+        ID_RFC822_ADDR => (" rfc822:", true),
+        ID_IPV6_ADDR => (" ipv6:", false),
+        ID_DER_ASN1_DN => (" dn:", false),
+        ID_DER_ASN1_GN => (" gn:", false),
+        ID_KEY_ID => (" keyid:", false),
+        _ => return Ok(Some(after)),
+    };
+    nd_print!(ndo, "{label}")?;
+    if ascii {
+        tcheck(bp, typedata, idtype_len)?;
+        ascii_print(ndo, get_bytes(bp, typedata, idtype_len)?)?;
+    } else {
+        rawprint(ndo, bp, typedata, idtype_len)?;
+    }
+    Ok(Some(after))
+}
+
+/// ikev2_auth_print, the method of an authentication payload and its data,
+/// in part with `-v` and whole from `-vv` on.
+fn ikev2_auth_print(
+    ndo: &mut Netdissect,
+    bp: &[u8],
+    tpay: u8,
+    ext: usize,
+    item_len: u32,
+    _: Sub,
+) -> Next {
+    let result = ikev2_auth_body(ndo, bp, tpay, ext, item_len);
+    payload_end(ndo, tpay, result)
+}
+
+fn ikev2_auth_body(
+    ndo: &mut Netdissect,
+    bp: &[u8],
+    tpay: u8,
+    ext: usize,
+    item_len: u32,
+) -> Result<Option<usize>, Goto> {
+    tcheck(bp, ext, V2_PL_LEN)?;
+    ikev2_pay_print(ndo, &npstr(tpay), bp, ext)?;
+    let method = str_or_id(u32::from(get_u8(bp, ext + 4)?), V2_AUTH);
+    // ike_sub0_print makes the length larger than 4.
+    nd_print!(ndo, " len={} method={method}", item_len.wrapping_sub(4))?;
+    let authdata = ext + V2_PL_LEN;
+    if item_len > 4 {
+        if ndo.vflag > 1 {
+            nd_print!(ndo, " authdata=(")?;
+            // A payload shorter than its header makes a huge length in the
+            // original, which the check of rawprint stops.
+            let len = (item_len as usize).checked_sub(V2_PL_LEN);
+            rawprint(ndo, bp, authdata, len.ok_or(Goto::Trunc)?)?;
+            nd_print!(ndo, ") ")?;
+        } else if ndo.vflag != 0 {
+            ike_show_somedata(ndo, bp, authdata)?;
+        }
+    }
+    Ok(Some(payload_after(ext, item_len)))
+}
+
+/// ikev2_nonce_print, the length of a nonce and its data, in part with
+/// `-v` and whole from `-vv` on.
+fn ikev2_nonce_print(
+    ndo: &mut Netdissect,
+    bp: &[u8],
+    tpay: u8,
+    ext: usize,
+    item_len: u32,
+    _: Sub,
+) -> Next {
+    let result = ikev2_nonce_body(ndo, bp, ext, item_len);
+    payload_end(ndo, tpay, result)
+}
+
+fn ikev2_nonce_body(
+    ndo: &mut Netdissect,
+    bp: &[u8],
+    ext: usize,
+    item_len: u32,
+) -> Result<Option<usize>, Goto> {
+    tcheck(bp, ext, GEN_LEN)?;
+    ikev2_pay_print(ndo, "nonce", bp, ext)?;
+    // ike_sub0_print makes the length larger than 4.
+    nd_print!(ndo, " len={}", item_len.wrapping_sub(4))?;
+    if ndo.vflag > 1 && item_len > 4 {
+        nd_print!(ndo, " nonce=(")?;
+        rawprint(ndo, bp, ext + GEN_LEN, item_len as usize - 4)?;
+        nd_print!(ndo, ") ")?;
+    } else if ndo.vflag != 0 && item_len > 4 {
+        ike_show_somedata(ndo, bp, ext + GEN_LEN)?;
+    }
+    Ok(Some(payload_after(ext, item_len)))
+}
+
+/// ikev2_n_print, a notification with its protocol, its type and, for some
+/// types, the SPI and the data.
+fn ikev2_n_print(
+    ndo: &mut Netdissect,
+    bp: &[u8],
+    _: u8,
+    ext: usize,
+    item_len: u32,
+    _: Sub,
+) -> Next {
+    let result = ikev2_n_body(ndo, bp, ext, item_len);
+    payload_end(ndo, ISAKMP_NPTYPE_N, result)
+}
+
+fn ikev2_n_body(
+    ndo: &mut Netdissect,
+    bp: &[u8],
+    ext: usize,
+    item_len: u32,
+) -> Result<Option<usize>, Goto> {
+    tcheck(bp, ext, V2_PL_LEN)?;
+    ikev2_pay_print(ndo, &npstr(ISAKMP_NPTYPE_N), bp, ext)?;
+    let prot_id = str_or_id(u32::from(get_u8(bp, ext + 4)?), PROTOIDSTR);
+    nd_print!(ndo, " prot_id={prot_id}")?;
+
+    let code = get_be_u16(bp, ext + 6)?;
+    let known = IKEV2_NOTIFY.iter().find(|n| n.code == code);
+    let showspi = known.is_none_or(|n| n.showspi);
+    let showsomedata = code == IV2_NOTIFY_COOKIE;
+    let name = match known {
+        Some(n) => n.name,
+        None if code < 8192 => "error",
+        None if code < 16384 => "private-error",
+        None if code < 40960 => "status",
+        None => "private-status",
+    };
+    nd_print!(ndo, " type={code}({name})")?;
+
+    let spi_size = usize::from(get_u8(bp, ext + 5)?);
+    if showspi && spi_size != 0 {
+        nd_print!(ndo, " spi=")?;
+        rawprint(ndo, bp, ext + V2_PL_LEN, spi_size)?;
+    }
+
+    // The data runs to the end of the capture, past the end of the payload.
+    let cp = ext + V2_PL_LEN + spi_size;
+    let ep = bp.len();
+    if cp < ep {
+        if ndo.vflag > 3 || (showsomedata && ep - cp < 30) {
+            nd_print!(ndo, " data=(")?;
+            rawprint(ndo, bp, cp, ep - cp)?;
+            nd_print!(ndo, ")")?;
+        } else if showsomedata {
+            ike_show_somedata(ndo, bp, cp)?;
+        }
+    }
+    Ok(Some(payload_after(ext, item_len)))
+}
+
+/// ikev2_vid_print, a vendor ID as text and from `-vvv` on in hexadecimal.
+fn ikev2_vid_print(
+    ndo: &mut Netdissect,
+    bp: &[u8],
+    tpay: u8,
+    ext: usize,
+    item_len: u32,
+    _: Sub,
+) -> Next {
+    let result = ikev2_vid_body(ndo, bp, tpay, ext, item_len);
+    payload_end(ndo, tpay, result)
+}
+
+fn ikev2_vid_body(
+    ndo: &mut Netdissect,
+    bp: &[u8],
+    tpay: u8,
+    ext: usize,
+    item_len: u32,
+) -> Result<Option<usize>, Goto> {
+    tcheck(bp, ext, GEN_LEN)?;
+    ikev2_pay_print(ndo, &npstr(tpay), bp, ext)?;
+    // ike_sub0_print makes the length larger than 4.
+    let len = (item_len as usize).saturating_sub(4);
+    nd_print!(ndo, " len={len} vid=")?;
+    let vid = ext + GEN_LEN;
+    tcheck(bp, vid, len)?;
+    ascii_print(ndo, get_bytes(bp, vid, len)?)?;
+    if ndo.vflag > 2 && len > 4 {
+        nd_print!(ndo, " ")?;
+        rawprint(ndo, bp, vid, len)?;
+    }
+    Ok(Some(payload_after(ext, item_len)))
+}
+
+/// ikev2_e_print, the encrypted payload. A build of the original without
+/// libcrypto prints its length and from `-vvv` on its data. The payload
+/// ends the message, so its next payload type names the first payload
+/// inside it and the chain stops here.
+fn ikev2_e_print(
+    ndo: &mut Netdissect,
+    bp: &[u8],
+    tpay: u8,
+    ext: usize,
+    item_len: u32,
+    _: Sub,
+) -> Next {
+    let result = ikev2_e_body(ndo, bp, tpay, ext, item_len);
+    payload_end(ndo, tpay, result)
+}
+
+fn ikev2_e_body(
+    ndo: &mut Netdissect,
+    bp: &[u8],
+    tpay: u8,
+    ext: usize,
+    item_len: u32,
+) -> Result<Option<usize>, Goto> {
+    tcheck(bp, ext, GEN_LEN)?;
+    ikev2_pay_print(ndo, &npstr(tpay), bp, ext)?;
+    // ike_sub0_print makes the length larger than 4.
+    let dlen = (item_len as usize).saturating_sub(4);
+    nd_print!(ndo, " len={dlen}")?;
+    if ndo.vflag > 2 && dlen > 4 {
+        nd_print!(ndo, " ")?;
+        rawprint(ndo, bp, ext + GEN_LEN, dlen)?;
+    }
+    tcheck(bp, ext + GEN_LEN, dlen)?;
     Ok(None)
 }
 
-/// npfunc and NPFUNC. The encrypted payload of IKEv2 has its own printer.
+/// npfunc and NPFUNC. The encrypted payload of IKEv2 is left out, only
+/// ikev2_sub0_print prints it.
 fn npfunc(np: u8) -> Option<Payload> {
     let payload: Payload = match np {
         ISAKMP_NPTYPE_SA => ikev1_sa_print,
@@ -1269,7 +1950,16 @@ fn npfunc(np: u8) -> Option<Payload> {
         ISAKMP_NPTYPE_NONCE => ikev1_nonce_print,
         ISAKMP_NPTYPE_N => ikev1_n_print,
         ISAKMP_NPTYPE_D => ikev1_d_print,
-        33..=45 | 47 | 48 => ikev2_payload_print,
+        33 => ikev2_sa_print,
+        34 => ikev2_ke_print,
+        35 | 36 => ikev2_id_print,
+        39 => ikev2_auth_print,
+        40 => ikev2_nonce_print,
+        41 => ikev2_n_print,
+        43 => ikev2_vid_print,
+        // Certificates, certificate requests, deletes, traffic selectors,
+        // configuration and EAP.
+        37 | 38 | 42 | 44 | 45 | 47 | 48 => ikev2_gen_print,
         _ => return None,
     };
     Some(payload)
@@ -1277,6 +1967,30 @@ fn npfunc(np: u8) -> Option<Payload> {
 
 /// ike_sub0_print, one payload.
 fn ike_sub0_print(ndo: &mut Netdissect, bp: &[u8], np: u8, ext: usize, sub: Sub) -> Next {
+    sub0_print(ndo, bp, np, ext, sub, npfunc(np))
+}
+
+/// ikev2_sub0_print, one payload of an IKEv2 message, where the encrypted
+/// payload has a printer.
+fn ikev2_sub0_print(ndo: &mut Netdissect, bp: &[u8], np: u8, ext: usize, sub: Sub) -> Next {
+    let payload = if np == ISAKMP_NPTYPE_v2E {
+        Some(ikev2_e_print as Payload)
+    } else {
+        npfunc(np)
+    };
+    sub0_print(ndo, bp, np, ext, sub, payload)
+}
+
+/// The body of ike_sub0_print and ikev2_sub0_print, which differ in the
+/// printer of the payload.
+fn sub0_print(
+    ndo: &mut Netdissect,
+    bp: &[u8],
+    np: u8,
+    ext: usize,
+    sub: Sub,
+    payload: Option<Payload>,
+) -> Next {
     if tcheck(bp, ext, GEN_LEN).is_err() {
         nd_print_trunc(ndo)?;
         return Ok(None);
@@ -1287,7 +2001,7 @@ fn ike_sub0_print(ndo: &mut Netdissect, bp: &[u8], np: u8, ext: usize, sub: Sub)
     if item_len <= 4 {
         return Ok(None);
     }
-    match npfunc(np) {
+    match payload {
         Some(payload) => payload(ndo, bp, np, ext, item_len, sub),
         None => {
             nd_print!(ndo, "{}", npstr(np))?;
@@ -1296,9 +2010,23 @@ fn ike_sub0_print(ndo: &mut Netdissect, bp: &[u8], np: u8, ext: usize, sub: Sub)
     }
 }
 
+/// One payload, ike_sub0_print or ikev2_sub0_print.
+type Sub0 = fn(&mut Netdissect, &[u8], u8, usize, Sub) -> Next;
+
 /// ikev1_sub_print, a chain of payloads that starts with type `np` at
 /// `ext`. Each payload is printed on its own line, indented by its depth.
 fn ikev1_sub_print(ndo: &mut Netdissect, bp: &[u8], np: u8, ext: usize, sub: Sub) -> Next {
+    sub_print(ndo, bp, np, ext, sub, ike_sub0_print)
+}
+
+/// ikev2_sub_print, the chain of payloads of an IKEv2 message.
+fn ikev2_sub_print(ndo: &mut Netdissect, bp: &[u8], np: u8, ext: usize, sub: Sub) -> Next {
+    sub_print(ndo, bp, np, ext, sub, ikev2_sub0_print)
+}
+
+/// The body of ikev1_sub_print and ikev2_sub_print, which differ in the
+/// printer of one payload.
+fn sub_print(ndo: &mut Netdissect, bp: &[u8], np: u8, ext: usize, sub: Sub, sub0: Sub0) -> Next {
     let mut np = np;
     let mut ext = ext;
     let mut cp = ext;
@@ -1314,7 +2042,7 @@ fn ikev1_sub_print(ndo: &mut Netdissect, bp: &[u8], np: u8, ext: usize, sub: Sub
 
         let depth = sub.depth + 1;
         nd_print!(ndo, "\n{}(", "    ".repeat(depth))?;
-        let next = ike_sub0_print(ndo, bp, np, ext, Sub { depth, ..sub })?;
+        let next = sub0(ndo, bp, np, ext, Sub { depth, ..sub })?;
         nd_print!(ndo, ")")?;
         // A payload of no length ends the chain.
         let Some(next) = next else {
@@ -1394,16 +2122,37 @@ fn len_mismatch_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResu
     Ok(())
 }
 
-/// ikev2_print, which the port does not have yet. The flags of IKEv2 are
-/// named here so that the constants stay with their module.
-fn ikev2_print(ndo: &mut Netdissect) -> PrintResult {
-    let _ = (
-        ISAKMP_FLAG_I,
-        ISAKMP_FLAG_V,
-        ISAKMP_FLAG_R,
-        ISAKMP_NPTYPE_v2E,
-    );
-    not_implemented(ndo, "ikev2_print")
+/// ikev2_print. The message ID tells the exchange that sets up the IKE SA
+/// from the later ones.
+fn ikev2_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResult {
+    if get_be_u32(bp, MSGID)? == 0 {
+        nd_print!(ndo, " parent_sa")?;
+    } else {
+        nd_print!(ndo, " child_sa ")?;
+    }
+
+    let etype = get_u8(bp, ETYPE)?;
+    nd_print!(ndo, " {}", str_or_id(u32::from(etype), ETYPESTR))?;
+    let flags = get_u8(bp, FLAGS)?;
+    if flags != 0 {
+        let i = if flags & ISAKMP_FLAG_I != 0 { "I" } else { "" };
+        let v = if flags & ISAKMP_FLAG_V != 0 { "V" } else { "" };
+        let r = if flags & ISAKMP_FLAG_R != 0 { "R" } else { "" };
+        nd_print!(ndo, "[{i}{v}{r}]")?;
+    }
+
+    if ndo.vflag != 0 {
+        nd_print!(ndo, ":")?;
+        let np = get_u8(bp, NP)?;
+        if flags & ISAKMP_FLAG_E != 0 {
+            // The payloads are encrypted.
+            nd_print!(ndo, " [encrypted {}]", npstr(np))?;
+        } else {
+            let sub = Sub { proto: 0, depth: 0 };
+            ikev2_sub_print(ndo, bp, np, ISAKMP_LEN, sub)?;
+        }
+    }
+    len_mismatch_print(ndo, bp, length)
 }
 
 /// Prints an ISAKMP message of `length` bytes. `bp2` is the IP header in
@@ -1432,7 +2181,7 @@ pub fn isakmp_print(ndo: &mut Netdissect, bp: &[u8], length: u32, bp2: &[u8]) ->
 
     match major {
         IKEv1_MAJOR_VERSION => ikev1_print(ndo, bp, length, bp2),
-        IKEv2_MAJOR_VERSION => ikev2_print(ndo),
+        IKEv2_MAJOR_VERSION => ikev2_print(ndo, bp, length),
         _ => Ok(()),
     }
 }
@@ -1465,7 +2214,7 @@ pub fn isakmp_rfc3948_print(
 #[allow(clippy::indexing_slicing)]
 mod tests {
     use super::*;
-    use crate::upstream_test::{c_defines, read, rust_constants};
+    use crate::upstream_test::{c_defines, c_enums, read, rust_constants};
 
     /// A token of a C initializer, a string, NULL, a number or a brace.
     #[derive(Debug, PartialEq)]
@@ -1583,8 +2332,10 @@ mod tests {
     fn constants_and_tables_match_the_original() {
         let source = read("print-isakmp.c");
         let defines = c_defines(&source);
+        let enums = c_enums(&source);
         for (name, value) in rust_constants(include_str!("print_isakmp.rs")) {
-            assert_eq!(defines.get(name), Some(&value), "{name}");
+            let c = defines.get(name).or_else(|| enums.get(name));
+            assert_eq!(c, Some(&value), "{name}");
         }
         assert_eq!(ISAKMP_FLAG_I, 1 << 3);
         assert!(source.contains("#define ISAKMP_FLAG_I (1 << 3)"));
@@ -1592,7 +2343,7 @@ mod tests {
         assert!(source.contains("#define ISAKMP_FLAG_R (1 << 5)"));
         assert_eq!((ISAKMP_FLAG_V, ISAKMP_FLAG_R), (1 << 4, 1 << 5));
 
-        let tables: [(&[Option<&str>], &str, usize); 14] = [
+        let tables: [(&[Option<&str>], &str, usize); 20] = [
             (PROTOIDSTR, "protoidstr", 0),
             (NPSTR, "npstr", 0),
             (ETYPESTR, "etypestr", 0),
@@ -1607,6 +2358,12 @@ mod tests {
             (IPSEC_NOTIFY_ERROR_STR, "ipsec_notify_error_str", 0),
             (NOTIFY_STATUS_STR, "notify_status_str", 0),
             (IPSEC_NOTIFY_STATUS_STR, "ipsec_notify_status_str", 0),
+            (IKEV2_T_TYPE_MAP, "ikev2_t_type_map", 0),
+            (PRF_P_MAP, "prf_p_map", 0),
+            (INTEG_P_MAP, "integ_p_map", 0),
+            (ESN_P_MAP, "esn_p_map", 0),
+            (GROUP_DESC, "dh_p_map", 0),
+            (V2_AUTH, "v2_auth", 0),
         ];
         for (table, name, n) in tables {
             assert_eq!(table, c_strings(&source, name, n), "{name}");
@@ -1616,6 +2373,34 @@ mod tests {
             rust_attrmap(OAKLEY_T_MAP),
             c_attrmap(&source, "oakley_t_map")
         );
+        assert_eq!(rust_attrmap(ENCR_T_MAP), c_attrmap(&source, "encr_t_map"));
+    }
+
+    /// The cases of the switch of ikev2_n_print, the value of the enum
+    /// member, the name and whether the SPI is shown.
+    #[test]
+    fn notify_types_match_the_original() {
+        let source = read("print-isakmp.c");
+        let enums = c_enums(&source);
+        let start = source.find("\nikev2_n_print(").expect("ikev2_n_print");
+        let end = start + source[start..].find("\nikev2_d_print(").expect("end");
+        let mut cases = Vec::new();
+        let mut somedata = Vec::new();
+        for case in source[start..end].split("case ").skip(1) {
+            let member = &case[..case.find(':').expect("label")];
+            let code = enums[member];
+            let name = case.split('"').nth(1).expect("name");
+            cases.push((code, name, case.contains("showspi = 1")));
+            if case.contains("showsomedata= 1") {
+                somedata.push(code);
+            }
+        }
+        let rust: Vec<_> = IKEV2_NOTIFY
+            .iter()
+            .map(|n| (u64::from(n.code), n.name, n.showspi))
+            .collect();
+        assert_eq!(rust, cases);
+        assert_eq!(somedata, [u64::from(IV2_NOTIFY_COOKIE)]);
     }
 
     /// The output of `print` with -n and `v` times -v.
@@ -1766,11 +2551,19 @@ mod tests {
             output(0, |ndo| isakmp_print(ndo, &m, 28, &ip(1, 2))),
             "isakmp: phase 1 I #6[]"
         );
+        // IKEv2 names the exchange by the message ID and has flags of its
+        // own.
         let mut m = message(1, 0, 0, 2, 0, 0, &[]);
         m[VERS] = 0x20;
         assert_eq!(
             output(0, |ndo| isakmp_print(ndo, &m, 28, &ip(1, 2))),
-            "isakmp:** Not implemented: ikev2_print"
+            "isakmp: parent_sa ident"
+        );
+        let mut m = message(1, 0, 46, 35, 0x39, 7, &[]);
+        m[VERS] = 0x20;
+        assert_eq!(
+            output(1, |ndo| isakmp_print(ndo, &m, 28, &ip(1, 2))),
+            "isakmp 2.0 msgid 00000007: child_sa  ikev2_auth[IVR]: [encrypted v2e]"
         );
         m[VERS] = 0x30;
         assert_eq!(
@@ -1926,6 +2719,214 @@ mod tests {
         );
     }
 
+    /// The payloads of an informational exchange of IKEv2 printed with `v`
+    /// times -v, after the line of the header.
+    fn v2_payloads(v: u32, np: u8, payloads: &[u8]) -> String {
+        let mut m = message(1, 2, np, 37, 0, 1, payloads);
+        m[VERS] = 0x20;
+        let out = output(v, |ndo| isakmp_print(ndo, &m, len(&m), &ip(1, 2)));
+        let cookies = if v > 1 {
+            " cookie 0101010101010101->0202020202020202"
+        } else {
+            ""
+        };
+        let head = format!("isakmp 2.0 msgid 00000001{cookies}: child_sa  inf2:\n    ");
+        out.strip_prefix(head.as_str())
+            .unwrap_or_else(|| panic!("{out}"))
+            .to_string()
+    }
+
+    /// A transform of IKEv2 with its type, ID and attributes.
+    fn transform(np: u8, t_type: u8, t_id: u16, attrs: &[u8]) -> Vec<u8> {
+        let mut body = vec![t_type, 0];
+        body.extend(t_id.to_be_bytes());
+        body.extend(attrs);
+        payload(np, &body)
+    }
+
+    #[test]
+    fn an_ikev2_sa_prints_its_proposals_and_transforms() {
+        let mut transforms = transform(3, IV2_T_ENCR, 12, &[0x80, 0x0e, 0x00, 0x80]);
+        transforms.extend(transform(3, IV2_T_DH, 2, &[]));
+        transforms.extend(transform(0, 9, 7, &[]));
+        let mut proposal = vec![1, 1, 0, 3];
+        proposal.extend(&transforms);
+        let mut sa = payload(0, &payload(0, &proposal));
+        sa[GEN_CRITICAL] = 0x80;
+        assert_eq!(
+            v2_payloads(1, 33, &sa),
+            "(sa[C]: len=36\n        \
+             (p: #1 protoid=isakmp transform=3 len=36\n            \
+             (t: #1 type=encr id=aes (type=keylen value=0080))\n            \
+             (t: #2 type=dh id=modp1024 )\n            \
+             (t: #3 type=#9 id=7 )))"
+        );
+
+        // An SPI longer than the proposal skips the rest of it, and so does
+        // a proposal longer than the SA.
+        let sa = payload(0, &payload(0, &[1, 3, 5, 0]));
+        assert_eq!(
+            v2_payloads(1, 33, &sa),
+            "(sa: len=8\n        (p: #1 protoid=ipsec-esp transform=0 len=8 [|p]))"
+        );
+        let mut sa = payload(0, &payload(0, &[1, 3, 0, 0]));
+        sa[GEN_ITEM_LEN + 1] -= 1;
+        assert_eq!(v2_payloads(1, 33, &sa), "(sa: len=7 [|v2sa])");
+        // A transform of no length ends the proposal and the SA.
+        let mut proposal = vec![1, 1, 0, 1];
+        proposal.extend([0, 0, 0, 4, 0, 0, 0, 0]);
+        let sa = payload(0, &payload(0, &proposal));
+        assert_eq!(
+            v2_payloads(1, 33, &sa),
+            "(sa: len=16\n        (p: #1 protoid=isakmp transform=1 len=16 [|p])"
+        );
+    }
+
+    #[test]
+    fn ikev2_key_exchange_and_identification() {
+        let ke = payload(0, &[0, 2, 0, 0, 1, 2, 3, 4]);
+        assert_eq!(v2_payloads(1, 34, &ke), "(v2ke: len=4 group=modp1024)");
+        assert_eq!(
+            v2_payloads(3, 34, &ke),
+            "(v2ke: len=4 group=modp1024 01020304)"
+        );
+        // A key exchange shorter than its header, with the bytes of the
+        // header in the capture.
+        let mut ke = payload(0, &[0, 2, 0, 0]);
+        ke[GEN_ITEM_LEN + 1] = 6;
+        assert_eq!(v2_payloads(1, 34, &ke), "(v2ke: len=6 < 8)");
+
+        let id = |v: u32, ty: u8, data: &[u8]| {
+            let mut body = vec![ty, 0, 0, 0];
+            body.extend(data);
+            v2_payloads(v, 35, &payload(0, &body))
+        };
+        assert_eq!(id(1, ID_FQDN, b"a.b\x01"), "(v2IDi: len=8 fqdn:a.b.)");
+        assert_eq!(
+            id(3, ID_RFC822_ADDR, b"a@b"),
+            "(v2IDi: len=7 03000000614062 rfc822:a@b)"
+        );
+        assert_eq!(
+            id(1, ID_IPV4_ADDR, &[10, 0, 0, 1]),
+            "(v2IDi: len=8 ipv4:0a000001)"
+        );
+        assert_eq!(id(1, ID_KEY_ID, &[0xab]), "(v2IDi: len=5 keyid:ab)");
+        assert_eq!(id(1, 4, &[1, 2]), "(v2IDi: len=6)");
+        let mut short = payload(0, &[ID_FQDN, 0, 0, 0]);
+        short[GEN_ITEM_LEN + 1] = 7;
+        assert_eq!(
+            v2_payloads(1, 36, &short),
+            "(v2IDr: len=3 [payload too short])"
+        );
+    }
+
+    #[test]
+    fn ikev2_authentication_nonce_and_vendor_id() {
+        let auth = payload(0, &[2, 0, 0, 0, 1, 2]);
+        assert_eq!(
+            v2_payloads(1, 39, &auth),
+            "(v2auth: len=6 method=shared-secret data=(0102...))"
+        );
+        assert_eq!(
+            v2_payloads(2, 39, &auth),
+            "(v2auth: len=6 method=shared-secret authdata=(0102) )"
+        );
+        // Authentication data shorter than its header is cut.
+        let mut auth = payload(0, &[9, 0, 0, 0]);
+        auth[GEN_ITEM_LEN + 1] = 6;
+        assert_eq!(
+            v2_payloads(2, 39, &auth),
+            "(v2auth: len=2 method=#9 authdata=( [|v2auth])"
+        );
+
+        let nonce = payload(0, &[0xab; 3]);
+        assert_eq!(
+            v2_payloads(1, 40, &nonce),
+            "(nonce: len=3 data=(ababab...))"
+        );
+        assert_eq!(v2_payloads(2, 40, &nonce), "(nonce: len=3 nonce=(ababab) )");
+
+        assert_eq!(
+            v2_payloads(1, 43, &payload(0, b"ab\x00")),
+            "(v2vid: len=3 vid=ab.)"
+        );
+        assert_eq!(
+            v2_payloads(3, 43, &payload(0, b"abcde")),
+            "(v2vid: len=5 vid=abcde 6162636465)"
+        );
+        // A payload of IKEv2 in an IKEv1 message has the printer of IKEv2.
+        assert_eq!(payloads(1, 40, &[0xab]), "(nonce: len=1 data=(ab...))");
+    }
+
+    #[test]
+    fn ikev2_notifications() {
+        let n = |v: u32, prot_id: u8, code: u16, spi: &[u8], data: &[u8]| {
+            let mut body = vec![prot_id, u8::try_from(spi.len()).expect("small")];
+            body.extend(code.to_be_bytes());
+            body.extend(spi);
+            body.extend(data);
+            v2_payloads(v, 41, &payload(0, &body))
+        };
+        assert_eq!(
+            n(1, 3, 16393, &[1, 2, 3, 4], &[9]),
+            "(n: prot_id=ipsec-esp type=16393(rekey_sa) spi=01020304)"
+        );
+        // The SPI of some types is not shown, and their data only from -vvvv
+        // on. The data runs to the end of the capture.
+        assert_eq!(
+            n(1, 3, 16384, &[1, 2, 3, 4], &[9]),
+            "(n: prot_id=ipsec-esp type=16384(initial_contact))"
+        );
+        assert_eq!(
+            n(4, 1, 16384, &[1], &[9]),
+            "(n: prot_id=isakmp type=16384(initial_contact) data=(09))"
+        );
+        assert_eq!(
+            n(1, 0, IV2_NOTIFY_COOKIE, &[], &[1, 2]),
+            "(n: prot_id=#0 type=16390(cookie) data=(0102))"
+        );
+        let cookie = n(1, 0, IV2_NOTIFY_COOKIE, &[], &[7; 40]);
+        assert_eq!(
+            cookie,
+            format!(
+                "(n: prot_id=#0 type=16390(cookie) data=({}...{}))",
+                "07".repeat(10),
+                "07".repeat(20)
+            )
+        );
+        // Unknown types are named by their range and show their SPI.
+        for (code, name) in [
+            (8191, "error"),
+            (8192, "private-error"),
+            (16383, "private-error"),
+            (40959, "status"),
+            (40960, "private-status"),
+        ] {
+            assert_eq!(
+                n(1, 2, code, &[5], &[]),
+                format!("(n: prot_id=ipsec-ah type={code}({name}) spi=05)")
+            );
+        }
+    }
+
+    #[test]
+    fn other_ikev2_payloads_print_their_length() {
+        let cert = payload(0, &[1, 2]);
+        assert_eq!(v2_payloads(1, 37, &cert), "(v2cert: len=2)");
+        assert_eq!(v2_payloads(3, 37, &cert), "(v2cert: len=2 0102)");
+        assert_eq!(v2_payloads(1, 44, &cert), "(v2TSi: len=2)");
+        assert_eq!(v2_payloads(1, 48, &cert), "(v2eap: len=2)");
+        // The encrypted payload ends the chain whatever its next type.
+        let mut e = payload(40, &[1, 2, 3, 4, 5]);
+        e.extend(payload(0, &[0xab]));
+        assert_eq!(v2_payloads(1, 46, &e), "(v2e: len=5)");
+        assert_eq!(v2_payloads(3, 46, &e), "(v2e: len=5 0102030405)");
+        // An IKEv1 message names the encrypted payload only.
+        assert_eq!(payloads(1, 46, &[1, 2]), "(v2e)");
+        // Payloads of IKEv1 have their own printers in IKEv2 messages.
+        assert_eq!(v2_payloads(1, 10, &payload(0, &[0xab])), "(nonce: n len=1)");
+    }
+
     #[test]
     fn damaged_messages_do_not_panic() {
         let mut seed = 0x1234_5678_u32;
@@ -1936,13 +2937,14 @@ mod tests {
         for round in 0..3000 {
             let size = 28 + usize::from(next()) % 120;
             let mut m: Vec<u8> = (0..size).map(|_| next()).collect();
-            m[VERS] = 0x10;
+            m[VERS] = if round % 3 == 0 { 0x20 } else { 0x10 };
             m[FLAGS] &= !ISAKMP_FLAG_E;
-            m[NP] %= 16;
-            // Payload types and short lengths that lead into the printers.
+            m[NP] %= 50;
+            // Payload types of both versions and short lengths that lead
+            // into the printers.
             for at in (28..m.len()).step_by(4) {
                 if next() % 2 == 0 {
-                    m[at] = next() % 14;
+                    m[at] = next() % 50;
                 }
                 if let Some(len) = m.get_mut(at + 2) {
                     *len = 0;

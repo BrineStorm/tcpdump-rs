@@ -99,6 +99,13 @@ icmpv6_nodeinfo_replyipv4 icmpv6_nodeinfo_replyipv4.out
 icmpv6_nodeinfo_replyipv6 icmpv6_nodeinfo_replyipv6.out
 icmpv6_opt24-v icmpv6_opt24-v.out
 ikev1_id_ipv6_addr_subnet-oobr ikev1_id_ipv6_addr_subnet-oobr.out
+ikev2-id-normal ikev2-id-normal.out
+ikev2-id-short ikev2-id-short.out
+ikev2four ikev2four.out
+ikev2fourv ikev2fourv.out
+ikev2fourv4 ikev2fourv4.out
+ikev2pI2-segfault ikev2pI2-segfault.out
+ikev2pI2-segfault-v ikev2pI2-segfault-v.out
 ip6_frag_asan ip6_frag_asan.out
 ip6_frag_asan-v ip6_frag_asan-v.out
 ip_printroute_asan ip_printroute_asan.out
@@ -130,8 +137,10 @@ ipv6_mobility_1-v ipv6_mobility_1-v.out
 ipv6hdr-heapoverflow ipv6hdr-heapoverflow.out
 ipv6hdr-heapoverflow-v ipv6hdr-heapoverflow-v.out
 isakmp-3948-oobr-2 isakmp-3948-oobr-2.out
+isakmp-ikev1_n_print-oobr isakmp-ikev1_n_print-oobr.out
 isakmp-no-none-np isakmp-no-none-np.out
 isakmp-rfc3948-oobr isakmp-rfc3948-oobr.out
+isakmp-various-oobr isakmp-various-oobr.out
 isakmp1 isakmp1.out
 isakmp2 isakmp2.out
 isakmp3 isakmp3.out

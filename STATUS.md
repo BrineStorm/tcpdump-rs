@@ -3,7 +3,7 @@
 Upstream: tcpdump 4.99.7, tag `tcpdump-4.99.7`. Capture files are read the way libpcap 1.10.7
 reads them.
 
-Original test suite: 225 of 634 tests pass, 19 more are skipped by the build settings.
+Original test suite: 234 of 634 tests pass, 19 more are skipped by the build settings.
 
 ## Done
 
@@ -80,10 +80,12 @@ Original test suite: 225 of 634 tests pass, 19 more are skipped by the build set
   FRF.15 and FRF.16 fragments, multilink control frames and the LMI messages of Q.933.
 - Stage 2, ISAKMP, first part. The header, the sides of an exchange told apart by their
   cookies, every IKEv1 payload with its attributes and the NAT traversal port of RFC 3948.
+- Stage 2, ISAKMP, IKEv2. SA proposals and transforms with their attributes, key exchange,
+  identities, authentication, nonces, notifications, vendor IDs and encrypted payloads.
 
 ## Next
 
-- Stage 2. The IKEv2 payloads of ISAKMP, then BOOTP and MPLS.
+- Stage 2. BOOTP, then MPLS.
 
 ## Known gaps
 
