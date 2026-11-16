@@ -30,6 +30,7 @@ use crate::llc::*;
 use crate::netdissect::{LladdrInfo, Netdissect, Stop, nd_print};
 use crate::oui::*;
 use crate::print::{nd_default_print, not_implemented};
+use crate::print_dtp::dtp_print;
 use crate::print_ether::{ETHERTYPE_VALUES, ether_print, ethertype_print};
 use crate::print_ip::ip_print;
 use crate::print_isoclns::isoclns_print;
@@ -422,7 +423,10 @@ pub fn snap_print(
             }
         }
         (OUI_CISCO, PID_CISCO_CDP) => return missing(ndo, "cdp_print"),
-        (OUI_CISCO, PID_CISCO_DTP) => return missing(ndo, "dtp_print"),
+        (OUI_CISCO, PID_CISCO_DTP) => {
+            dtp_print(ndo, p, length)?;
+            return Ok(true);
+        }
         (OUI_CISCO, PID_CISCO_UDLD) => return missing(ndo, "udld_print"),
         (OUI_CISCO, PID_CISCO_VTP) => return missing(ndo, "vtp_print"),
         (OUI_CISCO, PID_CISCO_PVST | PID_CISCO_VLANBRIDGE) | (OUI_RFC2684, PID_RFC2684_BPDU) => {

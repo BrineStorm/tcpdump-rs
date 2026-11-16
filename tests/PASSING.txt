@@ -90,6 +90,7 @@ dns_udp-vvv dns_udp-vvv.out
 dns_udp_8053 dns_udp_8053.out
 dns_udp_8053-T dns_udp_8053-T.out
 dnssec-vv dnssec-vv.out
+dtp-v dtp-v.out
 dvmrp dvmrp.out
 edns-opts edns-opts.out
 edns-opts-v edns-opts-v.out
