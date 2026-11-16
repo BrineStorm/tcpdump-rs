@@ -35,6 +35,27 @@ pub fn c_defines(source: &str) -> BTreeMap<&str, u64> {
         .collect()
 }
 
+/// The members `NAME = NUMBER` of the enums of a C source, which tables
+/// name like defines.
+pub fn c_enums(source: &str) -> BTreeMap<&str, u64> {
+    let mut members = BTreeMap::new();
+    let mut in_enum = false;
+    for line in source.lines() {
+        let line = line.split("/*").next().unwrap_or("").trim();
+        if line.starts_with("enum ") && line.ends_with('{') {
+            in_enum = true;
+        } else if line.starts_with('}') {
+            in_enum = false;
+        } else if in_enum && let Some((name, value)) = line.split_once('=') {
+            let value = value.trim().trim_end_matches(',').trim();
+            if let Some(value) = number(value) {
+                members.insert(name.trim(), value);
+            }
+        }
+    }
+    members
+}
+
 /// The `pub const NAME: TYPE = NUMBER;` lines of a Rust source.
 pub fn rust_constants(source: &str) -> BTreeMap<&str, u64> {
     source

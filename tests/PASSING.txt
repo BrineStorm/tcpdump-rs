@@ -3,7 +3,11 @@ arp-too-long-tha arp-too-long-tha.out
 bad-ipv4-version-pgm-heapoverflow bad-ipv4-version-pgm-heapoverflow.out
 beep-oobr beep-oobr.out
 bigtcp-ipv4 bigtcp-ipv4.out
+dao01 rpl-14-daovvv.out
+daoack01 rpl-26-senddaovv.out
 decnet-oobr decnet-oobr.out
+dio02 rpl-19-pickdag.out
+dio03 rpl-19-pickdagvvv.out
 dns_tcp_8053 dns_tcp_8053.out
 dns_udp_8053 dns_udp_8053.out
 empty-pcap empty.out
@@ -18,8 +22,15 @@ heapoverflow-tcp_print heapoverflow-tcp_print.out
 icmp-cksum-oobr-1 icmp-cksum-oobr-1.out
 icmp-length-zero icmp-length-zero.out
 icmp6_mobileprefix_asan icmp6_mobileprefix_asan.out
+icmpv6-RFC2894-RR icmpv6-RFC2894-RR.out
+icmpv6-RFC2894-RR-v icmpv6-RFC2894-RR-v.out
 icmpv6-length-zero icmpv6-length-zero.out
+icmpv6-ni-flags icmpv6-ni-flags.out
 icmpv6-rfc7112 icmpv6-rfc7112.out
+icmpv6_nodeinfo_queryipv4 icmpv6_nodeinfo_queryipv4.out
+icmpv6_nodeinfo_queryipv6 icmpv6_nodeinfo_queryipv6.out
+icmpv6_nodeinfo_replyipv4 icmpv6_nodeinfo_replyipv4.out
+icmpv6_nodeinfo_replyipv6 icmpv6_nodeinfo_replyipv6.out
 ip6_frag_asan ip6_frag_asan.out
 ip6_frag_asan-v ip6_frag_asan-v.out
 ip_printroute_asan ip_printroute_asan.out
@@ -33,6 +44,7 @@ ipv6_frag6_negative_len ipv6_frag6_negative_len.out
 ipv6_invalid_length ipv6_invalid_length.out
 kday1 kday1.out
 nbns-valgrind-nosmb nbns-valgrind-nosmb.out
+rpl-dao-oobr rpl-dao-oobr.out
 scps_invalid scps_invalid.out
 smb_data_print-oobr-nosmb smb_data_print-oobr-nosmb.out
 smb_data_print-segv-nosmb smb_data_print-segv-nosmb.out

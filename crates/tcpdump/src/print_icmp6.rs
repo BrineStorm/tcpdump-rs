@@ -22,7 +22,7 @@
 
 #![deny(clippy::indexing_slicing)]
 
-use crate::addrtoname::{get_ip6addr_string, tcpport_string, udpport_string};
+use crate::addrtoname::{get_ip6addr_string, get_ipaddr_string, tcpport_string, udpport_string};
 use crate::extract::{after, get_be_u16, get_be_u32, get_bytes, get_u8, tcheck_len};
 use crate::in_cksum::in_cksum_shouldbe;
 use crate::ipproto::{
@@ -31,10 +31,12 @@ use crate::ipproto::{
 };
 use crate::netdissect::{Netdissect, PrintResult, Stop, Truncated, nd_print};
 use crate::print::not_implemented;
+use crate::print_ascii::hex_print;
 use crate::print_frag6::IP6F_OFF_MASK;
 use crate::print_ip6::{IP6_DST, IP6_FRAG_LEN, IP6_HDRLEN, IP6_NXT, IP6_SRC, nextproto6_cksum};
 use crate::util_print::{
-    bittok2str, nd_print_invalid, nd_print_trunc, print_unknown_data, tok2str,
+    bittok2str, bittok2str_nosep, fn_print_char, nd_print_invalid, nd_print_trunc,
+    print_unknown_data, tok2str,
 };
 
 /// Message types.
@@ -234,6 +236,19 @@ impl From<Stop> for Goto {
 impl From<Truncated> for Goto {
     fn from(_: Truncated) -> Self {
         Goto::Stop(Stop::Truncated)
+    }
+}
+
+/// Marks a cut message where a printer of the original has its own label
+/// `trunc` and returns to its caller.
+fn trunc_here(
+    ndo: &mut Netdissect,
+    print: impl FnOnce(&mut Netdissect) -> Result<(), Goto>,
+) -> PrintResult {
+    match print(ndo) {
+        Ok(()) => Ok(()),
+        Err(Goto::Trunc) => nd_print_trunc(ndo),
+        Err(Goto::Stop(stop)) => Err(stop),
     }
 }
 
@@ -726,9 +741,10 @@ fn message_print(
                 options_print(ndo, bp, length, REDIRECTLEN)?;
             }
         }
-        ICMP6_ROUTER_RENUMBERING => return Ok(not_implemented(ndo, "icmp6_rrenum_print")?),
+        // These printers mark a cut message themselves and go on.
+        ICMP6_ROUTER_RENUMBERING => trunc_here(ndo, |ndo| icmp6_rrenum_print(ndo, bp))?,
         ICMP6_NI_QUERY | ICMP6_NI_REPLY => {
-            return Ok(not_implemented(ndo, "icmp6_nodeinfo_print")?);
+            trunc_here(ndo, |ndo| icmp6_nodeinfo_print(ndo, length, bp))?;
         }
         IND_SOLICIT | IND_ADVERT => {}
         ICMP6_V2_MEMBERSHIP_REPORT => mldv2_report_print(ndo, bp, length)?,
@@ -762,7 +778,8 @@ fn message_print(
                 options_print(ndo, bp, length, MPADVLEN)?;
             }
         }
-        ND_RPL_MESSAGE => return Ok(not_implemented(ndo, "rpl_print")?),
+        // The data words of the header are the start of the message.
+        ND_RPL_MESSAGE => rpl_print(ndo, code, after(bp, ICMP6_DATA), length.wrapping_sub(4))?,
         _ => {
             nd_print!(ndo, ", length {length}")?;
             if ndo.vflag <= 1 {
@@ -777,12 +794,640 @@ fn message_print(
     Ok(())
 }
 
+/// Subjects of node information queries and codes of their replies.
+pub const ICMP6_NI_SUBJ_IPV6: u8 = 0;
+pub const ICMP6_NI_SUBJ_FQDN: u8 = 1;
+pub const ICMP6_NI_SUBJ_IPV4: u8 = 2;
+pub const ICMP6_NI_SUCCESS: u8 = 0;
+pub const ICMP6_NI_REFUSED: u8 = 1;
+pub const ICMP6_NI_UNKNOWN: u8 = 2;
+
+/// Query types and flags of node information messages.
+pub const NI_QTYPE_NOOP: u16 = 0;
+pub const NI_QTYPE_NODENAME: u16 = 2;
+pub const NI_QTYPE_NODEADDR: u16 = 3;
+pub const NI_QTYPE_IPV4ADDR: u16 = 4;
+pub const NI_NODEADDR_FLAG_TRUNCATE: u16 = 0x0001;
+pub const NI_NODEADDR_FLAG_ALL: u16 = 0x0002;
+pub const NI_NODEADDR_FLAG_COMPAT: u16 = 0x0004;
+pub const NI_NODEADDR_FLAG_LINKLOCAL: u16 = 0x0008;
+pub const NI_NODEADDR_FLAG_SITELOCAL: u16 = 0x0010;
+pub const NI_NODEADDR_FLAG_GLOBAL: u16 = 0x0020;
+
+/// The length of a node information message without its data.
+const NI_HDRLEN: usize = 16;
+
+/// print-icmp6.c, ni_nodeaddr_flag_values.
+pub const NI_NODEADDR_FLAG_VALUES: &[(u16, &str)] = &[
+    (NI_NODEADDR_FLAG_TRUNCATE, "T"),
+    (NI_NODEADDR_FLAG_ALL, "A"),
+    (NI_NODEADDR_FLAG_COMPAT, "C"),
+    (NI_NODEADDR_FLAG_LINKLOCAL, "L"),
+    (NI_NODEADDR_FLAG_SITELOCAL, "S"),
+    (NI_NODEADDR_FLAG_GLOBAL, "G"),
+];
+
+/// print-icmp6.c, ni_ipv4addr_flag_values.
+pub const NI_IPV4ADDR_FLAG_VALUES: &[(u16, &str)] = &[
+    (NI_NODEADDR_FLAG_TRUNCATE, "T"),
+    (NI_NODEADDR_FLAG_ALL, "A"),
+];
+
+/// Codes and flags of router renumbering messages.
+pub const ICMP6_ROUTER_RENUMBERING_COMMAND: u8 = 0;
+pub const ICMP6_ROUTER_RENUMBERING_RESULT: u8 = 1;
+pub const ICMP6_ROUTER_RENUMBERING_SEQNUM_RESET: u8 = 255;
+pub const ICMP6_RR_FLAGS_TEST: u8 = 0x80;
+pub const ICMP6_RR_FLAGS_REQRESULT: u8 = 0x40;
+pub const ICMP6_RR_FLAGS_FORCEAPPLY: u8 = 0x20;
+pub const ICMP6_RR_FLAGS_SPECSITE: u8 = 0x10;
+pub const ICMP6_RR_FLAGS_PREVDONE: u8 = 0x08;
+pub const RPM_PCO_ADD: u8 = 1;
+pub const RPM_PCO_CHANGE: u8 = 2;
+pub const RPM_PCO_SETGLOBAL: u8 = 3;
+
+/// The flags of a use-prefix part in the first byte of its flags field.
+/// The original tests the byte against `htonl` of the 32-bit flags, which
+/// on the little-endian machines of its test outputs is the top byte.
+const RR_PCOUSE_FLAGS_DECRVLTIME: u8 = 0x80;
+const RR_PCOUSE_FLAGS_DECRPLTIME: u8 = 0x40;
+
+/// The lengths of the router renumbering header and of its match-prefix
+/// and use-prefix parts.
+const RR_HDRLEN: usize = 16;
+const RR_PCO_MATCH_LEN: usize = 24;
+const RR_PCO_USE_LEN: usize = 32;
+
+/// print-icmp6.c, router_renum_flag_values.
+pub const ROUTER_RENUM_FLAG_VALUES: &[(u8, &str)] = &[
+    (ICMP6_RR_FLAGS_TEST, "T"),
+    (ICMP6_RR_FLAGS_REQRESULT, "R"),
+    (ICMP6_RR_FLAGS_FORCEAPPLY, "A"),
+    (ICMP6_RR_FLAGS_SPECSITE, "S"),
+    (ICMP6_RR_FLAGS_PREVDONE, "P"),
+];
+
+/// RPL codes, after `enum ND_RPL_CODE`. The top bit marks a secured
+/// message.
+pub const ND_RPL_DAG_IS: u8 = 0x00;
+pub const ND_RPL_DAG_IO: u8 = 0x01;
+pub const ND_RPL_DAO: u8 = 0x02;
+pub const ND_RPL_DAO_ACK: u8 = 0x03;
+
+/// Modes of operation of a DODAG, after `enum RPL_DIO_MOP`.
+pub const RPL_DIO_NONSTORING: u8 = 0x0;
+pub const RPL_DIO_STORING: u8 = 0x1;
+pub const RPL_DIO_NONSTORING_MULTICAST: u8 = 0x2;
+pub const RPL_DIO_STORING_MULTICAST: u8 = 0x3;
+
+/// RPL options, after `enum RPL_SUBOPT`.
+pub const RPL_OPT_PAD1: u8 = 0;
+pub const RPL_OPT_PADN: u8 = 1;
+pub const RPL_DIO_METRICS: u8 = 2;
+pub const RPL_DIO_ROUTINGINFO: u8 = 3;
+pub const RPL_DIO_CONFIG: u8 = 4;
+pub const RPL_DAO_RPLTARGET: u8 = 5;
+pub const RPL_DAO_TRANSITINFO: u8 = 6;
+pub const RPL_DIO_DESTPREFIX: u8 = 8;
+pub const RPL_DAO_RPLTARGET_DESC: u8 = 9;
+
+pub const DAGID_LEN: usize = 16;
+pub const RPL_GENOPTION_LEN: u32 = 2;
+pub const ND_RPL_DAO_MIN_LEN: u32 = 4;
+pub const ND_RPL_DAOACK_MIN_LEN: u32 = 4;
+pub const RPL_DIO_GROUND_FLAG: u8 = 0x80;
+
+/// The length of `struct nd_rpl_dio`, with the DODAG ID at 8.
+const RPL_DIO_LEN: u32 = 24;
+const RPL_DIO_DAGID: usize = 8;
+/// The K and D flags of a DAO and the D flag of its acknowledgment.
+const RPL_DAO_K_MASK: u8 = 0x80;
+const RPL_DAO_D_MASK: u8 = 0x40;
+const RPL_DAOACK_D_MASK: u8 = 0x80;
+
+/// print-icmp6.c, rpl_mop_values.
+pub const RPL_MOP_VALUES: &[(u8, &str)] = &[
+    (RPL_DIO_NONSTORING, "nonstoring"),
+    (RPL_DIO_STORING, "storing"),
+    (RPL_DIO_NONSTORING_MULTICAST, "nonstoring-multicast"),
+    (RPL_DIO_STORING_MULTICAST, "storing-multicast"),
+];
+
+/// print-icmp6.c, rpl_subopt_values.
+pub const RPL_SUBOPT_VALUES: &[(u8, &str)] = &[
+    (RPL_OPT_PAD1, "pad1"),
+    (RPL_OPT_PADN, "padN"),
+    (RPL_DIO_METRICS, "metrics"),
+    (RPL_DIO_ROUTINGINFO, "routinginfo"),
+    (RPL_DIO_CONFIG, "config"),
+    (RPL_DAO_RPLTARGET, "rpltarget"),
+    (RPL_DAO_TRANSITINFO, "transitinfo"),
+    (RPL_DIO_DESTPREFIX, "destprefix"),
+    (RPL_DAO_RPLTARGET_DESC, "rpltargetdesc"),
+];
+
+/// The options of an RPL message, which end with the message.
+/// print-icmp6.c, rpl_printopts.
+fn rpl_printopts(ndo: &mut Netdissect, opts: &[u8], mut length: u32) -> PrintResult {
+    let mut at = 0;
+    while length != 0 {
+        let dio_type = get_u8(opts, at)?;
+        let optlen = if dio_type == RPL_OPT_PAD1 {
+            nd_print!(ndo, " opt:pad1")?;
+            1
+        } else {
+            if length < RPL_GENOPTION_LEN {
+                return nd_print_trunc(ndo);
+            }
+            let optlen = u32::from(get_u8(opts, at + 1)?) + RPL_GENOPTION_LEN;
+            match tok2str(RPL_SUBOPT_VALUES, dio_type) {
+                Some(name) => nd_print!(ndo, " opt:{name} len:{optlen} ")?,
+                None => nd_print!(ndo, " opt:subopt:{dio_type} len:{optlen} ")?,
+            }
+            if tcheck_len(opts, at, optlen as usize).is_err() || length < optlen {
+                return nd_print_trunc(ndo);
+            }
+            if ndo.vflag > 2 {
+                let content = after(opts, at + RPL_GENOPTION_LEN as usize);
+                hex_print(ndo, " ", content, optlen - RPL_GENOPTION_LEN)?;
+            }
+            optlen
+        };
+        at += optlen as usize;
+        length -= optlen;
+    }
+    Ok(())
+}
+
+/// A DODAG information object. print-icmp6.c, rpl_dio_print.
+fn rpl_dio_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResult {
+    if length < RPL_DIO_LEN {
+        nd_print!(ndo, " [length {length} < {RPL_DIO_LEN}]")?;
+        return nd_print_invalid(ndo);
+    }
+    let dagid = get_ip6addr_string(ndo, bp, RPL_DIO_DAGID)?;
+    let dtsn = get_u8(bp, 5)?;
+    let instance = get_u8(bp, 0)?;
+    let rank = get_be_u16(bp, 2)?;
+    let mopprf = get_u8(bp, 4)?;
+    let grounded = if mopprf & RPL_DIO_GROUND_FLAG != 0 {
+        "grounded,"
+    } else {
+        ""
+    };
+    let mop = (mopprf >> 3) & 7;
+    let prf = mopprf & 7;
+    nd_print!(
+        ndo,
+        " [dagid:{dagid},seq:{dtsn},instance:{instance},rank:{rank},{grounded}"
+    )?;
+    match tok2str(RPL_MOP_VALUES, mop) {
+        Some(name) => nd_print!(ndo, "mop:{name},prf:{prf}]")?,
+        None => nd_print!(ndo, "mop:mop{mop},prf:{prf}]")?,
+    }
+    if ndo.vflag > 1 {
+        let opts = after(bp, RPL_DIO_LEN as usize);
+        rpl_printopts(ndo, opts, length - RPL_DIO_LEN)?;
+    }
+    Ok(())
+}
+
+/// The DODAG ID after the fixed part of 4 bytes of a DAO or of its
+/// acknowledgment when `present`.
+enum Dagid {
+    /// The ID or `<elided>`, then the offset and the length of the options.
+    Found(String, usize, u32),
+    /// The message is too short for the ID.
+    TooShort,
+    /// The ID is cut, a jump to the label `trunc` of the original.
+    Cut,
+}
+
+fn rpl_dagid(ndo: &Netdissect, bp: &[u8], length: u32, present: bool) -> Result<Dagid, Truncated> {
+    let start = ND_RPL_DAO_MIN_LEN as usize;
+    let length = length - ND_RPL_DAO_MIN_LEN;
+    if !present {
+        return Ok(Dagid::Found("<elided>".into(), start, length));
+    }
+    if tcheck_len(bp, start, DAGID_LEN).is_err() {
+        return Ok(Dagid::Cut);
+    }
+    if length < DAGID_LEN as u32 {
+        return Ok(Dagid::TooShort);
+    }
+    let dagid = get_ip6addr_string(ndo, bp, start)?;
+    Ok(Dagid::Found(
+        dagid,
+        start + DAGID_LEN,
+        length - DAGID_LEN as u32,
+    ))
+}
+
+/// A destination advertisement object. print-icmp6.c, rpl_dao_print.
+fn rpl_dao_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResult {
+    const TOO_SHORT: &str = " [|length too short]";
+    // The original checks the whole structure with the DODAG ID first.
+    if tcheck_len(bp, 0, ND_RPL_DAO_MIN_LEN as usize + DAGID_LEN).is_err() {
+        return nd_print_trunc(ndo);
+    }
+    if length < ND_RPL_DAO_MIN_LEN {
+        return nd_print!(ndo, "{TOO_SHORT}");
+    }
+    let flags = get_u8(bp, 1)?;
+    let (dagid, opts, length) = match rpl_dagid(ndo, bp, length, flags & RPL_DAO_D_MASK != 0)? {
+        Dagid::Found(dagid, opts, length) => (dagid, opts, length),
+        Dagid::TooShort => return nd_print!(ndo, "{TOO_SHORT}"),
+        Dagid::Cut => return nd_print_trunc(ndo),
+    };
+    let seq = get_u8(bp, 3)?;
+    let instance = get_u8(bp, 0)?;
+    let ack = if flags & RPL_DAO_K_MASK != 0 {
+        ",acK"
+    } else {
+        ""
+    };
+    let has_dagid = if flags & RPL_DAO_D_MASK != 0 {
+        ",Dagid"
+    } else {
+        ""
+    };
+    nd_print!(
+        ndo,
+        " [dagid:{dagid},seq:{seq},instance:{instance}{ack}{has_dagid},flags:{flags:02x}]"
+    )?;
+    if ndo.vflag > 1 {
+        rpl_printopts(ndo, after(bp, opts), length)?;
+    }
+    Ok(())
+}
+
+/// A DAO acknowledgment. print-icmp6.c, rpl_daoack_print.
+fn rpl_daoack_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResult {
+    const TOO_SHORT: &str = " [|dao-length too short]";
+    if tcheck_len(bp, 0, ND_RPL_DAOACK_MIN_LEN as usize).is_err() {
+        return nd_print_trunc(ndo);
+    }
+    if length < ND_RPL_DAOACK_MIN_LEN {
+        return nd_print!(ndo, "{TOO_SHORT}");
+    }
+    let flags = get_u8(bp, 1)?;
+    let (dagid, opts, length) = match rpl_dagid(ndo, bp, length, flags & RPL_DAOACK_D_MASK != 0)? {
+        Dagid::Found(dagid, opts, length) => (dagid, opts, length),
+        Dagid::TooShort => return nd_print!(ndo, "{TOO_SHORT}"),
+        Dagid::Cut => return nd_print_trunc(ndo),
+    };
+    let seq = get_u8(bp, 2)?;
+    let instance = get_u8(bp, 0)?;
+    let status = get_u8(bp, 3)?;
+    nd_print!(
+        ndo,
+        " [dagid:{dagid},seq:{seq},instance:{instance},status:{status}]"
+    )?;
+    // No options are defined for it, but the original prints any.
+    if ndo.vflag > 1 {
+        rpl_printopts(ndo, after(bp, opts), length)?;
+    }
+    Ok(())
+}
+
+/// An RPL message after the first 4 bytes of the ICMPv6 header.
+/// print-icmp6.c, rpl_print.
+fn rpl_print(ndo: &mut Netdissect, code: u8, bp: &[u8], length: u32) -> PrintResult {
+    if code & 0x80 != 0 {
+        // The original does not decode the security part.
+        return nd_print!(ndo, ", (SEC) [worktodo]");
+    }
+    nd_print!(ndo, ", (CLR)")?;
+    match code & 0x7f {
+        ND_RPL_DAG_IS => nd_print!(ndo, "DODAG Information Solicitation"),
+        ND_RPL_DAG_IO => {
+            nd_print!(ndo, "DODAG Information Object")?;
+            if ndo.vflag != 0 {
+                rpl_dio_print(ndo, bp, length)?;
+            }
+            Ok(())
+        }
+        ND_RPL_DAO => {
+            nd_print!(ndo, "Destination Advertisement Object")?;
+            if ndo.vflag != 0 {
+                rpl_dao_print(ndo, bp, length)?;
+            }
+            Ok(())
+        }
+        ND_RPL_DAO_ACK => {
+            nd_print!(ndo, "Destination Advertisement Object Ack")?;
+            if ndo.vflag != 0 {
+                rpl_daoack_print(ndo, bp, length)?;
+            }
+            Ok(())
+        }
+        _ => nd_print!(ndo, "RPL message, unknown code {code}"),
+    }
+}
+
+/// A DNS name without compression from `cp` to the end of `bp`.
+/// print-icmp6.c, dnsname_print.
+fn dnsname_print(ndo: &mut Netdissect, bp: &[u8], mut cp: usize) -> PrintResult {
+    let ep = bp.len();
+    nd_print!(ndo, ", \"")?;
+    while cp < ep {
+        let label = usize::from(get_u8(bp, cp)?);
+        cp += 1;
+        if label == 0 {
+            if cp == ep {
+                // A fully qualified name.
+                nd_print!(ndo, ".")?;
+            } else if !(cp + 1 == ep && get_u8(bp, cp)? == 0) {
+                // A cut name ends with a second zero, anything else is
+                // invalid.
+                nd_print!(ndo, "???")?;
+            }
+            break;
+        }
+        if label > ep - cp {
+            nd_print!(ndo, "???")?;
+            break;
+        }
+        for &c in get_bytes(bp, cp, label)? {
+            fn_print_char(ndo, c)?;
+        }
+        cp += label;
+        if cp + 1 < ep && get_u8(bp, cp)? != 0 {
+            nd_print!(ndo, ".")?;
+        }
+    }
+    nd_print!(ndo, "\"")
+}
+
+/// The flags of a node information message in brackets, when any is set.
+fn ni_flags_print(ndo: &mut Netdissect, table: &[(u16, &str)], flags: u16) -> PrintResult {
+    if flags != 0 {
+        let names = bittok2str_nosep(table, flags.into());
+        nd_print!(ndo, " [{}]", names.as_deref().unwrap_or("none"))?;
+    }
+    Ok(())
+}
+
+/// A node information query.
+fn ni_query_print(ndo: &mut Netdissect, bp: &[u8]) -> Result<(), Goto> {
+    let siz = bp.len();
+    if siz == ICMP6_HDRLEN + 4 {
+        // The who-are-you request of KAME.
+        nd_print!(ndo, " who-are-you request")?;
+        return Ok(());
+    }
+    tcheck(bp, 0, NI_HDRLEN)?;
+    nd_print!(ndo, " (")?;
+    let qtype = get_be_u16(bp, ICMP6_DATA)?;
+    match qtype {
+        NI_QTYPE_NOOP => nd_print!(ndo, "noop")?,
+        NI_QTYPE_NODENAME => nd_print!(ndo, "node name")?,
+        NI_QTYPE_NODEADDR | NI_QTYPE_IPV4ADDR => {
+            let (name, table) = if qtype == NI_QTYPE_NODEADDR {
+                ("node addresses", NI_NODEADDR_FLAG_VALUES)
+            } else {
+                ("ipv4 addresses", NI_IPV4ADDR_FLAG_VALUES)
+            };
+            nd_print!(ndo, "{name}")?;
+            let flags = get_be_u16(bp, ICMP6_DATA16_1)?;
+            ni_flags_print(ndo, table, flags)?;
+            if flags & NI_NODEADDR_FLAG_TRUNCATE != 0 {
+                nd_print!(ndo, " [invalid flag Truncate present]")?;
+            }
+        }
+        _ => nd_print!(ndo, "unknown")?,
+    }
+    if qtype == NI_QTYPE_NOOP {
+        if siz != NI_HDRLEN && ndo.vflag != 0 {
+            nd_print!(ndo, ", invalid len")?;
+        }
+        nd_print!(ndo, ")")?;
+        return Ok(());
+    }
+    match get_u8(bp, 1)? {
+        ICMP6_NI_SUBJ_IPV6 => subject_print(ndo, bp, 16, get_ip6addr_string)?,
+        ICMP6_NI_SUBJ_FQDN => {
+            nd_print!(ndo, ", subject=DNS name")?;
+            dnsname_print(ndo, bp, NI_HDRLEN)?;
+        }
+        ICMP6_NI_SUBJ_IPV4 => subject_print(ndo, bp, 4, get_ipaddr_string)?,
+        _ => nd_print!(ndo, ", unknown subject")?,
+    }
+    nd_print!(ndo, ")")?;
+    Ok(())
+}
+
+/// The address of `len` bytes that a node information query asks about.
+fn subject_print(
+    ndo: &mut Netdissect,
+    bp: &[u8],
+    len: usize,
+    to_string: fn(&Netdissect, &[u8], usize) -> Result<String, Truncated>,
+) -> PrintResult {
+    // A cut subject is left out.
+    if tcheck_len(bp, 0, NI_HDRLEN + len).is_err() {
+        return Ok(());
+    }
+    if bp.len() != NI_HDRLEN + len {
+        if ndo.vflag != 0 {
+            nd_print!(ndo, ", invalid subject len")?;
+        }
+        return Ok(());
+    }
+    nd_print!(ndo, ", subject={}", to_string(ndo, bp, NI_HDRLEN)?)
+}
+
+/// A node information reply, of `icmp6len` bytes in the IPv6 header.
+fn ni_reply_print(ndo: &mut Netdissect, bp: &[u8], icmp6len: u32) -> Result<(), Goto> {
+    let siz = bp.len();
+    if icmp6len as usize > siz {
+        return Err(Goto::Trunc);
+    }
+    tcheck(bp, 0, NI_HDRLEN)?;
+    nd_print!(ndo, " (")?;
+    let code = get_u8(bp, 1)?;
+    let mut needcomma = false;
+    match code {
+        ICMP6_NI_SUCCESS => {
+            if ndo.vflag != 0 {
+                nd_print!(ndo, "success")?;
+                needcomma = true;
+            }
+        }
+        ICMP6_NI_REFUSED | ICMP6_NI_UNKNOWN => {
+            let name = if code == ICMP6_NI_REFUSED {
+                "refused"
+            } else {
+                "unknown"
+            };
+            nd_print!(ndo, "{name}")?;
+            needcomma = true;
+            if siz != NI_HDRLEN && ndo.vflag != 0 {
+                nd_print!(ndo, ", invalid length")?;
+            }
+        }
+        _ => {}
+    }
+    if code != ICMP6_NI_SUCCESS {
+        nd_print!(ndo, ")")?;
+        return Ok(());
+    }
+    if needcomma {
+        nd_print!(ndo, ", ")?;
+    }
+    match get_be_u16(bp, ICMP6_DATA)? {
+        NI_QTYPE_NOOP => {
+            nd_print!(ndo, "noop")?;
+            if siz != NI_HDRLEN && ndo.vflag != 0 {
+                nd_print!(ndo, ", invalid length")?;
+            }
+        }
+        NI_QTYPE_NODENAME => {
+            nd_print!(ndo, "node name")?;
+            // The name follows a TTL of 4 bytes.
+            dnsname_print(ndo, bp, NI_HDRLEN + 4)?;
+            if get_be_u16(bp, ICMP6_DATA16_1)? & 0x01 != 0 {
+                nd_print!(ndo, " [TTL={}]", get_be_u32(bp, NI_HDRLEN)?)?;
+            }
+        }
+        NI_QTYPE_NODEADDR => {
+            nd_print!(ndo, "node addresses")?;
+            let flags = get_be_u16(bp, ICMP6_DATA16_1)?;
+            ni_flags_print(ndo, NI_NODEADDR_FLAG_VALUES, flags)?;
+            // Each address after its TTL, as long as both fit.
+            let mut i = NI_HDRLEN;
+            while i + 4 + 16 <= siz {
+                let addr = get_ip6addr_string(ndo, bp, i + 4)?;
+                nd_print!(ndo, " {addr}({})", get_be_u32(bp, i)?)?;
+                i += 4 + 16;
+            }
+        }
+        NI_QTYPE_IPV4ADDR => {
+            nd_print!(ndo, "ipv4 addresses")?;
+            // The original names these flags from the table of node
+            // addresses.
+            let flags = get_be_u16(bp, ICMP6_DATA16_1)?;
+            ni_flags_print(ndo, NI_NODEADDR_FLAG_VALUES, flags)?;
+            let mut cp = NI_HDRLEN;
+            while cp < siz {
+                let ttl = get_be_u32(bp, cp)?;
+                let addr = get_ipaddr_string(ndo, bp, cp + 4)?;
+                nd_print!(ndo, " {addr}({ttl})")?;
+                cp += 8;
+            }
+        }
+        _ => nd_print!(ndo, "unknown")?,
+    }
+    nd_print!(ndo, ")")?;
+    Ok(())
+}
+
+/// A node information query or reply. print-icmp6.c,
+/// icmp6_nodeinfo_print.
+fn icmp6_nodeinfo_print(ndo: &mut Netdissect, icmp6len: u32, bp: &[u8]) -> Result<(), Goto> {
+    match get_u8(bp, 0)? {
+        ICMP6_NI_QUERY => ni_query_print(ndo, bp),
+        ICMP6_NI_REPLY => ni_reply_print(ndo, bp, icmp6len),
+        _ => Ok(()),
+    }
+}
+
+/// A router renumbering message. print-icmp6.c, icmp6_rrenum_print.
+fn icmp6_rrenum_print(ndo: &mut Netdissect, bp: &[u8]) -> Result<(), Goto> {
+    tcheck(bp, 12, 4)?;
+    let code = get_u8(bp, 1)?;
+    match code {
+        ICMP6_ROUTER_RENUMBERING_COMMAND => nd_print!(ndo, ", command")?,
+        ICMP6_ROUTER_RENUMBERING_RESULT => nd_print!(ndo, ", result")?,
+        ICMP6_ROUTER_RENUMBERING_SEQNUM_RESET => nd_print!(ndo, ", sequence number reset")?,
+        _ => nd_print!(ndo, ", code-#{code}")?,
+    }
+    nd_print!(ndo, ", seq={}", get_be_u32(bp, ICMP6_DATA)?)?;
+    if ndo.vflag != 0 {
+        let flags = get_u8(bp, 9)?;
+        nd_print!(ndo, "[")?;
+        if flags != 0 {
+            let names = bittok2str_nosep(ROUTER_RENUM_FLAG_VALUES, flags.into());
+            nd_print!(ndo, "{},", names.as_deref().unwrap_or("none"))?;
+        }
+        nd_print!(ndo, "seg={},", get_u8(bp, 8)?)?;
+        nd_print!(ndo, "maxdelay={}", get_be_u16(bp, 10)?)?;
+        let reserved = get_be_u32(bp, 12)?;
+        if reserved != 0 {
+            nd_print!(ndo, "rsvd=0x{reserved:x}")?;
+        }
+        nd_print!(ndo, "]")?;
+    }
+    if code != ICMP6_ROUTER_RENUMBERING_COMMAND {
+        return Ok(());
+    }
+    let separator = if ndo.vflag > 1 { "\n\t" } else { " " };
+    let pco = RR_HDRLEN;
+    tcheck(bp, pco + 8, 16)?;
+    nd_print!(ndo, "{separator}match(")?;
+    let pco_code = get_u8(bp, pco)?;
+    match pco_code {
+        RPM_PCO_ADD => nd_print!(ndo, "add")?,
+        RPM_PCO_CHANGE => nd_print!(ndo, "change")?,
+        RPM_PCO_SETGLOBAL => nd_print!(ndo, "setglobal")?,
+        _ => nd_print!(ndo, "#{pco_code}")?,
+    }
+    if ndo.vflag != 0 {
+        nd_print!(ndo, ",ord={}", get_u8(bp, pco + 2)?)?;
+        nd_print!(ndo, ",min={}", get_u8(bp, pco + 4)?)?;
+        nd_print!(ndo, ",max={}", get_u8(bp, pco + 5)?)?;
+    }
+    let prefix = get_ip6addr_string(ndo, bp, pco + 8)?;
+    nd_print!(ndo, ",{prefix}/{})", get_u8(bp, pco + 3)?)?;
+    // The length counts units of 8 bytes, 3 of them for the match part
+    // and 4 for each use part.
+    let units = i32::from(get_u8(bp, pco + 1)?) - 3;
+    if units % 4 != 0 {
+        return Err(Goto::Trunc);
+    }
+    let mut at = pco + RR_PCO_MATCH_LEN;
+    for _ in 0..units / 4 {
+        tcheck(bp, at + 16, 16)?;
+        nd_print!(ndo, "{separator}use(")?;
+        let flags = get_u8(bp, at + 12)?;
+        if flags != 0 {
+            let decr_valid = if flags & RR_PCOUSE_FLAGS_DECRVLTIME != 0 {
+                "V"
+            } else {
+                ""
+            };
+            let decr_preferred = if flags & RR_PCOUSE_FLAGS_DECRPLTIME != 0 {
+                "P"
+            } else {
+                ""
+            };
+            nd_print!(ndo, "{decr_valid}{decr_preferred},")?;
+        }
+        if ndo.vflag != 0 {
+            nd_print!(ndo, "mask=0x{:x},", get_u8(bp, at + 2)?)?;
+            nd_print!(ndo, "raflags=0x{:x},", get_u8(bp, at + 3)?)?;
+            for (name, offset) in [("vltime", 4), ("pltime", 8)] {
+                match get_be_u32(bp, at + offset)? {
+                    u32::MAX => nd_print!(ndo, "{name}=infty,")?,
+                    time => nd_print!(ndo, "{name}={time},")?,
+                }
+            }
+        }
+        let prefix = get_ip6addr_string(ndo, bp, at + 16)?;
+        let uselen = get_u8(bp, at)?;
+        let keeplen = get_u8(bp, at + 1)?;
+        nd_print!(ndo, "{prefix}/{uselen}/{keeplen})")?;
+        at += RR_PCO_USE_LEN;
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 #[allow(clippy::indexing_slicing)]
 mod tests {
     use super::*;
     use crate::in_cksum::in_cksum;
-    use crate::upstream_test::{c_defines, c_table_values, read, rust_constants, values};
+    use crate::upstream_test::{c_defines, c_enums, c_table_values, read, rust_constants, values};
 
     const SRC: [u8; 16] = [0xfe, 0x80, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1];
     const DST: [u8; 16] = [0xff, 0x02, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1];
@@ -832,9 +1477,266 @@ mod tests {
     }
 
     #[test]
+    fn rpl_messages() {
+        // rpl-14-daovvv.out.
+        let rest = [&[1, 0x40, 0, 1][..], b"pandora is fun\nl"].concat();
+        let p = message(ND_RPL_MESSAGE, ND_RPL_DAO, &rest);
+        assert_eq!(
+            print(&p, 3),
+            "[icmp6 sum ok] ICMP6, RPL, (CLR)Destination Advertisement Object \
+             [dagid:7061:6e64:6f72:6120:6973:2066:756e:a6c,seq:1,instance:1,Dagid,flags:40]"
+        );
+        assert_eq!(
+            print(&p, 0),
+            "ICMP6, RPL, (CLR)Destination Advertisement Object, length 24"
+        );
+        // Options without a DODAG ID, with their contents from -vvv on.
+        let rest = [
+            &[42, 0x80, 0, 0][..],
+            &[13, 0, 0, 5, 3, 1, 2, 3],
+            &[1, 6, 0, 0, 0, 0, 0, 0],
+        ]
+        .concat();
+        let p = message(ND_RPL_MESSAGE, ND_RPL_DAO, &rest);
+        assert_eq!(
+            print(&p, 2),
+            "[icmp6 sum ok] ICMP6, RPL, (CLR)Destination Advertisement Object \
+             [dagid:<elided>,seq:0,instance:42,acK,flags:80] opt:subopt:13 len:2  opt:pad1 \
+             opt:rpltarget len:5  opt:padN len:8 "
+        );
+        assert!(print(&p, 3).ends_with(
+            " opt:rpltarget len:5  0x0000:  0102 03 opt:padN len:8  0x0000:  0000 0000 0000"
+        ));
+        // An option longer than the message is cut.
+        let mut cut = rest.clone();
+        cut[13] = 20;
+        let p = message(ND_RPL_MESSAGE, ND_RPL_DAO, &cut);
+        assert!(print(&p, 2).ends_with(" opt:padN len:22  [|icmp6]"));
+        // The original wants room for the DODAG ID even without it.
+        let p = message(ND_RPL_MESSAGE, ND_RPL_DAO, &rest[..12]);
+        assert!(print(&p, 1).ends_with("Destination Advertisement Object [|icmp6]"));
+
+        let rest = [&[1, 0, 1, 0, 0x88, 10, 0, 0][..], &addr("fd00::1")].concat();
+        let p = message(ND_RPL_MESSAGE, ND_RPL_DAG_IO, &rest);
+        assert_eq!(
+            print(&p, 1),
+            "[icmp6 sum ok] ICMP6, RPL, (CLR)DODAG Information Object \
+             [dagid:fd00::1,seq:10,instance:1,rank:256,grounded,mop:storing,prf:0]"
+        );
+        let p = message(ND_RPL_MESSAGE, ND_RPL_DAG_IO, &rest[..4]);
+        assert!(print(&p, 1).ends_with("Information Object [length 4 < 24] (invalid)"));
+
+        let rest = [&[3, 0x80, 7, 0][..], &addr("fd00::1")].concat();
+        let p = message(ND_RPL_MESSAGE, ND_RPL_DAO_ACK, &rest);
+        assert_eq!(
+            print(&p, 2),
+            "[icmp6 sum ok] ICMP6, RPL, (CLR)Destination Advertisement Object Ack \
+             [dagid:fd00::1,seq:7,instance:3,status:0]"
+        );
+        // The captured ID after a message that ends before it.
+        assert!(print_cut(&p, 12, 1).ends_with("Object Ack [|dao-length too short]"));
+        assert!(print(&p[..12], 1).ends_with("Object Ack [|icmp6]"));
+
+        let p = message(ND_RPL_MESSAGE, 0x81, &[0; 4]);
+        assert_eq!(print(&p, 0), "ICMP6, RPL, (SEC) [worktodo], length 8");
+        let p = message(ND_RPL_MESSAGE, 5, &[0; 4]);
+        assert_eq!(
+            print(&p, 0),
+            "ICMP6, RPL, (CLR)RPL message, unknown code 5, length 8"
+        );
+    }
+
+    /// A node information message with the given query type and flags,
+    /// a nonce and `data`.
+    fn nodeinfo(icmp6_type: u8, code: u8, qtype: u16, flags: u16, data: &[u8]) -> Vec<u8> {
+        let mut rest = [qtype.to_be_bytes(), flags.to_be_bytes()].concat();
+        rest.extend([0x5a; 8]);
+        rest.extend(data);
+        message(icmp6_type, code, &rest)
+    }
+
+    #[test]
+    fn node_information_queries() {
+        // icmpv6-ni-flags.out.
+        let subject = addr("fe80::5054:ff:fe2c:3629");
+        let p = nodeinfo(ICMP6_NI_QUERY, ICMP6_NI_SUBJ_IPV6, 3, 2, &subject);
+        assert_eq!(
+            print(&p, 0),
+            "ICMP6, node information query (node addresses [A], \
+             subject=fe80::5054:ff:fe2c:3629), length 32"
+        );
+        let p = nodeinfo(ICMP6_NI_QUERY, ICMP6_NI_SUBJ_IPV6, 4, 0x3f, &subject);
+        assert_eq!(
+            print(&p, 0),
+            "ICMP6, node information query (ipv4 addresses [TA] [invalid flag Truncate present], \
+             subject=fe80::5054:ff:fe2c:3629), length 32"
+        );
+        // A cut subject is left out, a longer one is invalid.
+        let p = nodeinfo(ICMP6_NI_QUERY, ICMP6_NI_SUBJ_IPV6, 3, 0, &subject[..8]);
+        assert_eq!(
+            print(&p, 1),
+            "[icmp6 sum ok] ICMP6, node information query (node addresses)"
+        );
+        let p = nodeinfo(ICMP6_NI_QUERY, ICMP6_NI_SUBJ_IPV6, 3, 0, &[0; 17]);
+        assert_eq!(
+            print(&p, 0),
+            "ICMP6, node information query (node addresses), length 33"
+        );
+        assert!(print(&p, 1).ends_with("(node addresses, invalid subject len)"));
+        let p = nodeinfo(ICMP6_NI_QUERY, ICMP6_NI_SUBJ_IPV4, 2, 0, &[192, 0, 2, 1]);
+        assert_eq!(
+            print(&p, 0),
+            "ICMP6, node information query (node name, subject=192.0.2.1), length 20"
+        );
+        let name = b"\x03www\x07example\x03com\x00";
+        let p = nodeinfo(ICMP6_NI_QUERY, ICMP6_NI_SUBJ_FQDN, 2, 0, name);
+        assert_eq!(
+            print(&p, 0),
+            "ICMP6, node information query (node name, subject=DNS name, \"www.example.com.\"), \
+             length 33"
+        );
+        let p = nodeinfo(ICMP6_NI_QUERY, ICMP6_NI_SUBJ_FQDN, 2, 0, b"\x03www\x00\x00");
+        assert!(print(&p, 0).ends_with("\"www\"), length 22"));
+        let p = nodeinfo(ICMP6_NI_QUERY, ICMP6_NI_SUBJ_FQDN, 2, 0, b"\x09www\x00");
+        assert!(print(&p, 0).ends_with("\"???\"), length 21"));
+        let p = nodeinfo(ICMP6_NI_QUERY, 7, 0, 0, &[1]);
+        assert_eq!(
+            print(&p, 1),
+            "[icmp6 sum ok] ICMP6, node information query (noop, invalid len)"
+        );
+        let p = nodeinfo(ICMP6_NI_QUERY, 7, 9, 0, &[]);
+        assert_eq!(
+            print(&p, 0),
+            "ICMP6, node information query (unknown, unknown subject), length 16"
+        );
+        let p = message(ICMP6_NI_QUERY, 0, &[0; 8]);
+        assert_eq!(
+            print(&p, 0),
+            "ICMP6, node information query who-are-you request, length 12"
+        );
+    }
+
+    #[test]
+    fn node_information_replies() {
+        // icmpv6_nodeinfo_replyipv6.out.
+        let data = [
+            &[0, 0, 0, 0][..],
+            &addr("::1"),
+            &[0, 0, 0, 0],
+            &addr("2001:db8::1"),
+        ]
+        .concat();
+        let p = nodeinfo(ICMP6_NI_REPLY, ICMP6_NI_SUCCESS, 3, 2, &data);
+        assert_eq!(
+            print(&p, 1),
+            "[icmp6 sum ok] ICMP6, node information reply \
+             (success, node addresses [A] ::1(0) 2001:db8::1(0))"
+        );
+        assert_eq!(
+            print(&p, 0),
+            "ICMP6, node information reply (node addresses [A] ::1(0) 2001:db8::1(0)), length 56"
+        );
+        let p = nodeinfo(
+            ICMP6_NI_REPLY,
+            ICMP6_NI_SUCCESS,
+            4,
+            0,
+            &[0, 0, 0, 5, 192, 0, 2, 1],
+        );
+        assert_eq!(
+            print(&p, 0),
+            "ICMP6, node information reply (ipv4 addresses 192.0.2.1(5)), length 24"
+        );
+        let data = b"\x00\x00\x00\x1e\x04host\x00";
+        let p = nodeinfo(ICMP6_NI_REPLY, ICMP6_NI_SUCCESS, 2, 1, data);
+        assert_eq!(
+            print(&p, 0),
+            "ICMP6, node information reply (node name, \"host.\" [TTL=30]), length 26"
+        );
+        let p = nodeinfo(ICMP6_NI_REPLY, ICMP6_NI_REFUSED, 3, 0, &[0]);
+        assert_eq!(
+            print(&p, 1),
+            "[icmp6 sum ok] ICMP6, node information reply (refused, invalid length)"
+        );
+        let p = nodeinfo(ICMP6_NI_REPLY, ICMP6_NI_SUCCESS, 9, 0, &[]);
+        assert!(print(&p, 1).ends_with("reply (success, unknown)"));
+        // A reply longer than the capture is marked as cut, and the
+        // message goes on.
+        assert_eq!(
+            print_cut(&p[..12], 40, 0),
+            "ICMP6, node information reply [|icmp6], length 40"
+        );
+    }
+
+    #[test]
+    fn router_renumbering() {
+        // icmpv6-RFC2894-RR.out.
+        let mut rest = vec![0, 0, 0, 0, 0, 0x10, 0, 0, 0, 0, 0, 0];
+        rest.extend([RPM_PCO_ADD, 7, 0, 48, 0, 128, 0, 0]);
+        rest.extend(addr("fec0::"));
+        rest.extend([48, 16, 0, 0, 0, 0x27, 0x8d, 0, 0, 9, 0x3a, 0x80, 0, 0, 0, 0]);
+        rest.extend(addr("3ffe:501:fffe::"));
+        let p = message(
+            ICMP6_ROUTER_RENUMBERING,
+            ICMP6_ROUTER_RENUMBERING_COMMAND,
+            &rest,
+        );
+        assert_eq!(
+            print(&p, 0),
+            "ICMP6, router renumbering, command, seq=0 match(add,fec0::/48) \
+             use(3ffe:501:fffe::/48/16), length 72"
+        );
+        assert_eq!(
+            print(&p, 1),
+            "[icmp6 sum ok] ICMP6, router renumbering, command, seq=0[S,seg=0,maxdelay=0] \
+             match(add,ord=0,min=0,max=128,fec0::/48) \
+             use(mask=0x0,raflags=0x0,vltime=2592000,pltime=604800,3ffe:501:fffe::/48/16)"
+        );
+        let mut both = rest.clone();
+        both[40..44].copy_from_slice(&[0xff; 4]);
+        both[48] = 0xc0;
+        let p = message(
+            ICMP6_ROUTER_RENUMBERING,
+            ICMP6_ROUTER_RENUMBERING_COMMAND,
+            &both,
+        );
+        assert!(print(&p, 2).ends_with(
+            "\n\tmatch(add,ord=0,min=0,max=128,fec0::/48)\n\t\
+             use(VP,mask=0x0,raflags=0x0,vltime=infty,pltime=604800,3ffe:501:fffe::/48/16)"
+        ));
+        let mut odd = rest.clone();
+        odd[13] = 6;
+        let p = message(
+            ICMP6_ROUTER_RENUMBERING,
+            ICMP6_ROUTER_RENUMBERING_COMMAND,
+            &odd,
+        );
+        assert_eq!(
+            print(&p, 0),
+            "ICMP6, router renumbering, command, seq=0 match(add,fec0::/48) [|icmp6], length 72"
+        );
+        let p = message(
+            ICMP6_ROUTER_RENUMBERING,
+            ICMP6_ROUTER_RENUMBERING_COMMAND,
+            &rest[..50],
+        );
+        assert!(print(&p, 0).ends_with("match(add,fec0::/48) [|icmp6], length 54"));
+        let p = message(
+            ICMP6_ROUTER_RENUMBERING,
+            9,
+            &[0, 0, 0, 5, 1, 0, 0, 2, 0, 0, 0, 1],
+        );
+        assert_eq!(
+            print(&p, 1),
+            "[icmp6 sum ok] ICMP6, router renumbering, code-#9, seq=5[seg=1,maxdelay=2rsvd=0x1]"
+        );
+    }
+
+    #[test]
     fn constants_and_tables_match_the_original() {
         let source = read("print-icmp6.c");
-        let defines = c_defines(&source);
+        let mut defines = c_defines(&source);
+        defines.extend(c_enums(&source));
         for (name, value) in rust_constants(include_str!("print_icmp6.rs")) {
             assert_eq!(defines.get(name), Some(&value), "{name}");
         }
@@ -849,6 +1751,11 @@ mod tests {
             (values(ICMP6_ND_NA_FLAG_VALUES), "icmp6_nd_na_flag_values"),
             (values(ICMP6_OPT_VALUES), "icmp6_opt_values"),
             (values(MLDV2REPORT2STR), "mldv2report2str"),
+            (values(NI_NODEADDR_FLAG_VALUES), "ni_nodeaddr_flag_values"),
+            (values(NI_IPV4ADDR_FLAG_VALUES), "ni_ipv4addr_flag_values"),
+            (values(ROUTER_RENUM_FLAG_VALUES), "router_renum_flag_values"),
+            (values(RPL_MOP_VALUES), "rpl_mop_values"),
+            (values(RPL_SUBOPT_VALUES), "rpl_subopt_values"),
         ] {
             assert_eq!(table, c_table_values(&source, name, &defines), "{name}");
         }
