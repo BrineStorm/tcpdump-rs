@@ -2,6 +2,17 @@ arp-oobr arp-oobr.out
 arp-too-long-tha arp-too-long-tha.out
 bad-ipv4-version-pgm-heapoverflow bad-ipv4-version-pgm-heapoverflow.out
 beep-oobr beep-oobr.out
+bfd-lag bfd-lag.out
+bfd-lag-v bfd-lag-v.out
+bfd-multihop bfd-multihop.out
+bfd-multihop-v bfd-multihop-v.out
+bfd-raw-auth-md5 bfd-raw-auth-md5.out
+bfd-raw-auth-md5-v bfd-raw-auth-md5-v.out
+bfd-raw-auth-sha1 bfd-raw-auth-sha1.out
+bfd-raw-auth-sha1-v bfd-raw-auth-sha1-v.out
+bfd-raw-auth-simple bfd-raw-auth-simple.out
+bfd-raw-auth-simple-v bfd-raw-auth-simple-v.out
+bfd_source_port_49152 bfd_source_port_49152.out
 bgp-4byte-asdot bgp-4byte-asdot.out
 bgp-4byte-asn bgp-4byte-asn.out
 bgp-addpath bgp-addpath.out
@@ -86,6 +97,7 @@ heapoverflow-in_checksum heapoverflow-in_checksum.out
 heapoverflow-ppp_hdlc_if_print heapoverflow-ppp_hdlc_if_print.out
 heapoverflow-q933_printq heapoverflow-q933_printq.out
 heapoverflow-tcp_print heapoverflow-tcp_print.out
+hoobr_bfd_print hoobr_bfd_print.out
 hoobr_lookup_nsap hoobr_lookup_nsap.out
 hoobr_rt6_print hoobr_rt6_print.out
 icmp-cksum-oobr-1 icmp-cksum-oobr-1.out

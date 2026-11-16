@@ -27,6 +27,7 @@ use crate::in_cksum::in_cksum_shouldbe;
 use crate::ipproto::IPPROTO_UDP;
 use crate::netdissect::{Netdissect, PacketType, PrintResult, nd_print};
 use crate::print::not_implemented;
+use crate::print_bfd::bfd_print;
 use crate::print_bootp::bootp_print;
 use crate::print_domain::domain_print;
 use crate::print_ip::{IP_DST, IP_SRC, nextproto4_cksum};
@@ -381,6 +382,7 @@ pub fn udp_print(
         }
         Some("bootp_print") => bootp_print(ndo, cp, length),
         Some("mpls_print") => mpls_print(ndo, cp, length),
+        Some("bfd_print") => bfd_print(ndo, cp, length, dport),
         Some("cisco_autorp_print") => cisco_autorp_print(ndo, cp, length),
         Some("isakmp_print") => isakmp_print(ndo, cp, length, bp2),
         Some("isakmp_rfc3948_print") => isakmp_rfc3948_print(ndo, cp, length, bp2),
