@@ -49,7 +49,8 @@ pub fn c_enums(source: &str) -> BTreeMap<&str, u64> {
     let mut in_enum = false;
     for line in source.lines() {
         let line = line.split("/*").next().unwrap_or("").trim();
-        if line.starts_with("enum ") && line.ends_with('{') {
+        let enum_start = line.starts_with("enum ") || line.starts_with("typedef enum ");
+        if enum_start && line.ends_with('{') {
             in_enum = true;
         } else if line.starts_with('}') {
             in_enum = false;

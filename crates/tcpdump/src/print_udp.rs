@@ -36,6 +36,7 @@ use crate::print_ip6::{IP6_DST, IP6_SRC, ip_next_proto, nextproto6_cksum};
 use crate::print_isakmp::{isakmp_print, isakmp_rfc3948_print};
 use crate::print_mpls::mpls_print;
 use crate::print_ntp::ntp_print;
+use crate::print_pgm::pgm_print;
 use crate::print_pim::cisco_autorp_print;
 use crate::print_radius::radius_print;
 use crate::print_sip::sip_print;
@@ -124,7 +125,10 @@ fn packettype_print(
             return radius_print(ndo, cp, length);
         }
         PacketType::Vxlan => "vxlan_print",
-        PacketType::Pgm | PacketType::PgmZmtp1 => "pgm_print",
+        PacketType::Pgm | PacketType::PgmZmtp1 => {
+            udpipaddr_print(ndo, ip, Some(ports))?;
+            return pgm_print(ndo, cp, length, ip);
+        }
         PacketType::Lmp => "lmp_print",
         PacketType::Ptp => "ptp_print",
         PacketType::Someip => "someip_print",

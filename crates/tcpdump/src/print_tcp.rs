@@ -45,6 +45,7 @@ use crate::print_rtsp::rtsp_print;
 use crate::print_smtp::smtp_print;
 use crate::print_udp::{SUNRPC_CALL, SUNRPC_REPLY};
 use crate::print_whois::whois_print;
+use crate::print_zeromq::zmtp1_print;
 use crate::tcp::*;
 use crate::util_print::{
     bittok2str_internal, fn_print_char, nd_print_invalid, nd_print_trunc, tok2str,
@@ -340,7 +341,7 @@ fn segment_print(
 
     if let Some(packettype) = ndo.packettype {
         let name = match packettype {
-            PacketType::Zmtp1 => "zmtp1_print",
+            PacketType::Zmtp1 => return Ok(zmtp1_print(ndo, bp, length)?),
             PacketType::Resp => "resp_print",
             PacketType::Domain => return Ok(domain_print(ndo, bp, length, true, false)?),
             _ => return Ok(()),

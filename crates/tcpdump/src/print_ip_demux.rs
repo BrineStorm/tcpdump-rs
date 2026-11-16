@@ -31,6 +31,7 @@ use crate::print_icmp6::icmp6_print;
 use crate::print_igmp::igmp_print;
 use crate::print_ip::ip_print;
 use crate::print_ip6::ip6_print;
+use crate::print_pgm::pgm_print;
 use crate::print_pim::pim_print;
 use crate::print_tcp::tcp_print;
 use crate::print_udp::udp_print;
@@ -99,7 +100,7 @@ pub fn ip_demux_print(
             not_implemented(ndo, "carp_print")
         }
         IPPROTO_VRRP => not_implemented(ndo, "vrrp_print"),
-        IPPROTO_PGM => not_implemented(ndo, "pgm_print"),
+        IPPROTO_PGM => pgm_print(ndo, bp, length, iph),
         IPPROTO_ETHERNET if ver == 6 => {
             let caplen = u32::try_from(bp.len()).unwrap_or(u32::MAX);
             ether_print(ndo, bp, length, caplen).map(|_| ())
