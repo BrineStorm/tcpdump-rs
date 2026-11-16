@@ -34,7 +34,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::extract::{after, get_be_u16, get_be_u32, get_u8, tcheck_len};
-use crate::netdissect::{Netdissect, PrintResult, nd_print};
+use crate::netdissect::{Invalid, Netdissect, PrintResult, nd_print};
 use crate::oui::OUI_VALUES;
 use crate::print_ascii::hex_and_ascii_print;
 use crate::print_openflow_1_0::of10_identify_msgtype;
@@ -111,6 +111,36 @@ pub(crate) struct MsgTypeInfo {
     /// `None` where the original does not print the body.
     pub decoder: Option<Decoder>,
     pub req: Req,
+}
+
+/// The name of `value` in `table`, or the value formatted by `fallback`.
+/// The `tok2str` calls of the printers with a format of their own.
+pub(crate) fn name_or(
+    table: &[(u32, &'static str)],
+    value: u32,
+    fallback: fn(u32) -> String,
+) -> String {
+    tok2str(table, value).map_or_else(|| fallback(value), str::to_owned)
+}
+
+/// Runs the part of a printer of `len` bytes at the start of `cp` up to
+/// its label `invalid`. The label prints the mark of invalid data and
+/// checks that the rest of the `len` bytes are there. The printers move
+/// `cp` and `len` together, so the rest always ends at `len`.
+pub(crate) fn skip_invalid(
+    ndo: &mut Netdissect,
+    cp: &[u8],
+    len: u32,
+    part: impl FnOnce(&mut Netdissect) -> Result<(), Invalid>,
+) -> PrintResult {
+    match part(ndo) {
+        Ok(()) => Ok(()),
+        Err(Invalid::Jump) => {
+            nd_print_invalid(ndo)?;
+            Ok(tcheck_len(cp, 0, len as usize)?)
+        }
+        Err(Invalid::Stop(stop)) => Err(stop),
+    }
 }
 
 /// The name of an OUI, or of an ONF experimenter ID when the top byte is
@@ -351,6 +381,58 @@ pub(crate) mod tests {
             }
         }
         String::from_utf8(out).expect("text")
+    }
+
+    /// One message of `version` of the type `name` of `table` with `body`.
+    pub(crate) fn message_of(
+        version: u8,
+        table: &[MsgTypeInfo],
+        name: &str,
+        body: &[u8],
+    ) -> Vec<u8> {
+        let msg_type = table.iter().position(|m| m.name == name).expect(name);
+        let length = u16::try_from(8 + body.len()).expect("short");
+        let mut data = vec![version, u8::try_from(msg_type).expect(name)];
+        data.extend(length.to_be_bytes());
+        data.extend([0, 0, 0, 7]);
+        data.extend(body);
+        data
+    }
+
+    /// The output of a message of `message_of` after its header.
+    pub(crate) fn body_of(
+        version: u8,
+        table: &[MsgTypeInfo],
+        name: &str,
+        body: &[u8],
+        vflag: u32,
+    ) -> String {
+        let data = message_of(version, table, name, body);
+        let out = print_with(&data, u32::try_from(data.len()).expect("short"), vflag);
+        let (_, rest) = out.split_once(", xid 0x00000007").expect("header");
+        rest.to_string()
+    }
+
+    /// Prints each message of `messages` cut at every length and damaged at
+    /// every byte, which must not panic.
+    pub(crate) fn print_damaged(messages: &[Vec<u8>]) {
+        for data in messages {
+            let full = u32::try_from(data.len()).expect("short");
+            for vflag in 0..5 {
+                for cut in 0..=data.len() {
+                    print_with(&data[..cut], full, vflag);
+                    print_with(data, u32::try_from(cut).expect("short"), vflag);
+                }
+                let mut damaged = data.clone();
+                for at in 0..damaged.len() {
+                    for byte in [0, 3, 0x7f, 0xff] {
+                        damaged[at] = byte;
+                        print_with(&damaged, full, vflag);
+                        damaged[at] = data[at];
+                    }
+                }
+            }
+        }
     }
 
     #[test]

@@ -281,6 +281,16 @@ pub fn nd_printn(ndo: &mut Netdissect, data: &[u8], offset: usize, n: u32) -> Re
     Ok(rest.len() >= n)
 }
 
+/// nd_printn with no end pointer, which reads each byte with `GET_U_1` and
+/// so stops the printer at the end of the data.
+pub fn nd_printn_get(ndo: &mut Netdissect, data: &[u8], offset: usize, n: u32) -> PrintResult {
+    if nd_printn(ndo, data, offset, n)? {
+        Ok(())
+    } else {
+        Err(Stop::Truncated)
+    }
+}
+
 /// Prints a NUL-terminated string of a field of `n` bytes from `offset` on
 /// like fn_print_char. Returns the count of bytes with the NUL, or 0 when
 /// the field or the data ends before a NUL. util-print.c, nd_printztn.

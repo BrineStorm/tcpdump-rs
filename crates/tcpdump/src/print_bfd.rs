@@ -20,7 +20,7 @@
 use crate::extract::{get_be_u32, get_u8, tcheck_len};
 use crate::netdissect::{Netdissect, PrintResult, nd_print};
 use crate::udp::{BFD_CONTROL_PORT, BFD_ECHO_PORT, BFD_LAG_PORT, BFD_MULTIHOP_PORT};
-use crate::util_print::{bittok2str, nd_printn, print_unknown_data, tok2str};
+use crate::util_print::{bittok2str, nd_printn_get, print_unknown_data, tok2str};
 
 /// The size of the control packet header, struct bfd_header_t.
 const BFD_HEADER_LEN: usize = 24;
@@ -113,7 +113,7 @@ fn auth_print(ndo: &mut Netdissect, bp: &[u8]) -> PrintResult {
             }
             nd_print!(ndo, ", Password: ")?;
             // The field has the password and three bytes before it.
-            nd_printn(ndo, bp, auth + 3, u32::from(auth_len - 3))?;
+            nd_printn_get(ndo, bp, auth + 3, u32::from(auth_len - 3))?;
             return Ok(());
         }
         AUTH_MD5 | AUTH_MET_MD5 => (AUTH_MD5_FIELD_LEN, AUTH_MD5_HASH_LEN, "Digest"),
@@ -419,10 +419,12 @@ mod tests {
             auth(&[1, 7, 9, b'a', b'b', b'c', b'd']),
             "\n\tAuthentication: Simple Password (1), length: 7\n\t  Auth Key ID: 9, Password: abcd"
         );
-        // A password longer than the capture prints what is there.
+        // A password longer than the capture prints what is there and
+        // stops at the cut, since the original reads it with GET_U_1.
         assert_eq!(
             auth(&[1, 19, 9, b'a', b'b']),
-            "\n\tAuthentication: Simple Password (1), length: 19\n\t  Auth Key ID: 9, Password: ab"
+            "\n\tAuthentication: Simple Password (1), length: 19\
+             \n\t  Auth Key ID: 9, Password: ab [Truncated]"
         );
         for bad in [3, 20] {
             assert_eq!(

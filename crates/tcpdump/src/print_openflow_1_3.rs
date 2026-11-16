@@ -38,9 +38,10 @@ use crate::addrtoname::get_etheraddr_string;
 use crate::extract::{after, get_be_u16, get_be_u32, get_be_u64, get_u8, tcheck_len};
 use crate::netdissect::{Cmp, Invalid, Netdissect, PrintResult, nd_icheckmsg_u, nd_print};
 use crate::print_openflow::{
-    Decoder, MsgTypeInfo, Req, of_bitmap_print, of_data_print, of_vendor_name,
+    Decoder, MsgTypeInfo, Req, name_or, of_bitmap_print, of_data_print, of_vendor_name,
+    skip_invalid,
 };
-use crate::util_print::{nd_print_invalid, nd_printjnp, tok2str};
+use crate::util_print::nd_printjnp;
 
 /// print-openflow-1.3.c, the last message type.
 const OFPT_MAX: u8 = 29;
@@ -588,11 +589,6 @@ fn ofpet_codes(error_type: u32) -> Option<&'static [(u32, &'static str)]> {
     })
 }
 
-/// The name of `value` in `table`, or the value formatted by `fallback`.
-fn name_or(table: &[(u32, &'static str)], value: u32, fallback: fn(u32) -> String) -> String {
-    tok2str(table, value).map_or_else(|| fallback(value), str::to_owned)
-}
-
 /// The name of a port number, or the number.
 fn port_name(port: u32) -> String {
     name_or(OFPP_STR, port, |v| v.to_string())
@@ -732,42 +728,24 @@ fn of13_port_status_print(ndo: &mut Netdissect, cp: &[u8], _len: u32) -> PrintRe
 /// Prints the elements of a HELLO message. [OF13] Section 7.5.1.
 /// print-openflow-1.3.c, of13_hello_elements_print.
 fn of13_hello_elements_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintResult {
-    let mut at = 0;
-    let mut len = len;
-    match hello_elements(ndo, cp, &mut at, &mut len) {
-        Ok(()) => Ok(()),
-        Err(Invalid::Jump) => {
-            nd_print_invalid(ndo)?;
-            Ok(tcheck_len(cp, at, len as usize)?)
-        }
-        Err(Invalid::Stop(stop)) => Err(stop),
-    }
+    skip_invalid(ndo, cp, len, |ndo| hello_elements(ndo, cp, len))
 }
 
 /// The loop of of13_hello_elements_print up to its label `invalid`.
-fn hello_elements(
-    ndo: &mut Netdissect,
-    cp: &[u8],
-    at: &mut usize,
-    len: &mut u32,
-) -> Result<(), Invalid> {
-    while *len != 0 {
+fn hello_elements(ndo: &mut Netdissect, cp: &[u8], len: u32) -> Result<(), Invalid> {
+    let mut at = 0;
+    let mut len = len;
+    while len != 0 {
         nd_print!(ndo, "\n\t")?;
-        nd_icheckmsg_u(
-            ndo,
-            "remaining length",
-            *len,
-            Cmp::Lt,
-            OF_HELLO_ELEM_MINSIZE,
-        )?;
-        let elem_type = u32::from(get_be_u16(cp, *at)?);
-        *at += 2;
-        *len -= 2;
+        nd_icheckmsg_u(ndo, "remaining length", len, Cmp::Lt, OF_HELLO_ELEM_MINSIZE)?;
+        let elem_type = u32::from(get_be_u16(cp, at)?);
+        at += 2;
+        len -= 2;
         let name = name_or(OFPHET_STR, elem_type, |v| format!("unknown (0x{v:04x})"));
         nd_print!(ndo, " type {name}")?;
-        let bmlen = u32::from(get_be_u16(cp, *at)?);
-        *at += 2;
-        *len -= 2;
+        let bmlen = u32::from(get_be_u16(cp, at)?);
+        at += 2;
+        len -= 2;
         nd_print!(ndo, ", length {bmlen}")?;
         nd_icheckmsg_u(ndo, "bitmap length", bmlen, Cmp::Lt, OF_HELLO_ELEM_MINSIZE)?;
         nd_icheckmsg_u(
@@ -775,22 +753,22 @@ fn hello_elements(
             "bitmap length",
             bmlen,
             Cmp::Gt,
-            OF_HELLO_ELEM_MINSIZE + *len,
+            OF_HELLO_ELEM_MINSIZE + len,
         )?;
         let data_len = bmlen - OF_HELLO_ELEM_MINSIZE;
         // The original reads one version bitmap without padding only.
         if elem_type == OFPHET_VERSIONBITMAP && data_len == 4 {
-            let bitmap = get_be_u32(cp, *at)?;
+            let bitmap = get_be_u32(cp, at)?;
             nd_print!(ndo, ", bitmap 0x{bitmap:08x}")?;
             of_bitmap_print(ndo, OFVERBM_STR, bitmap, OF_BIT_VER_U)?;
         } else {
             if elem_type == OFPHET_VERSIONBITMAP {
                 nd_print!(ndo, " (bogus)")?;
             }
-            tcheck_len(cp, *at, data_len as usize)?;
+            tcheck_len(cp, at, data_len as usize)?;
         }
-        *at += data_len as usize;
-        *len -= data_len;
+        at += data_len as usize;
+        len -= data_len;
     }
     Ok(())
 }
@@ -949,7 +927,7 @@ pub(crate) fn of13_identify_msgtype(msg_type: u8) -> Option<MsgTypeInfo> {
 #[allow(clippy::indexing_slicing)]
 mod tests {
     use super::*;
-    use crate::print_openflow::tests::{check_msgtypeinfo, print_with};
+    use crate::print_openflow::tests::{body_of, check_msgtypeinfo, message_of, print_damaged};
     use crate::upstream_test::{c_constants, c_table_values, module_constants, read, values};
 
     #[test]
@@ -1022,28 +1000,9 @@ mod tests {
         );
     }
 
-    /// The number of the message type `name`.
-    fn msg_type(name: &str) -> u8 {
-        let at = OF13_MSGTYPEINFO.iter().position(|m| m.name == name);
-        u8::try_from(at.expect(name)).expect(name)
-    }
-
-    /// One message of version 1.3 of the type `name` with `body`.
-    fn message(name: &str, body: &[u8]) -> Vec<u8> {
-        let length = u16::try_from(8 + body.len()).expect("short");
-        let mut data = vec![4, msg_type(name)];
-        data.extend(length.to_be_bytes());
-        data.extend([0, 0, 0, 7]);
-        data.extend(body);
-        data
-    }
-
-    /// The output of a message after its header.
+    /// The output of a message of version 1.3 after its header.
     fn body_with(name: &str, body: &[u8], vflag: u32) -> String {
-        let data = message(name, body);
-        let out = print_with(&data, u32::try_from(data.len()).expect("short"), vflag);
-        let (_, rest) = out.split_once(", xid 0x00000007").expect("header");
-        rest.to_string()
+        body_of(4, &OF13_MSGTYPEINFO, name, body, vflag)
     }
 
     #[test]
@@ -1223,23 +1182,7 @@ mod tests {
             ("ROLE_REQUEST", vec![1; 16]),
             ("SET_ASYNC", vec![0xff; 24]),
         ];
-        for (name, body) in bodies {
-            let data = message(name, &body);
-            let full = u32::try_from(data.len()).expect("short");
-            for vflag in 0..3 {
-                for cut in 0..=data.len() {
-                    print_with(&data[..cut], full, vflag);
-                    print_with(&data, u32::try_from(cut).expect("short"), vflag);
-                }
-                let mut damaged = data.clone();
-                for at in 0..damaged.len() {
-                    for byte in [0, 3, 0x7f, 0xff] {
-                        damaged[at] = byte;
-                        print_with(&damaged, full, vflag);
-                        damaged[at] = data[at];
-                    }
-                }
-            }
-        }
+        let messages = bodies.map(|(name, body)| message_of(4, &OF13_MSGTYPEINFO, name, &body));
+        print_damaged(&messages);
     }
 }

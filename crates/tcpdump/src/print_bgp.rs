@@ -47,7 +47,7 @@ use crate::netdissect::{
 };
 use crate::print_ascii::hex_print;
 use crate::util_print::{
-    bittok2str, nd_print_invalid, nd_print_trunc, nd_printn, print_unknown_data, printf_fixed,
+    bittok2str, nd_print_invalid, nd_print_trunc, nd_printn_get, print_unknown_data, printf_fixed,
     tok2str,
 };
 
@@ -2387,9 +2387,7 @@ fn bgp_notification_print(ndo: &mut Netdissect, dat: &[u8], length: u32) -> Resu
                 ndo,
                 ", Shutdown Communication (length: {shutdown_comm_length}): \""
             )?;
-            if !nd_printn(ndo, dat, tptr + 1, shutdown_comm_length.into())? {
-                return Err(Stop::Truncated.into());
-            }
+            nd_printn_get(ndo, dat, tptr + 1, shutdown_comm_length.into())?;
             nd_print!(ndo, "\"")?;
             remainder_offset = shutdown_comm_length.wrapping_add(1);
         }
