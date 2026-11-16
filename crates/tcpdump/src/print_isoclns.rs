@@ -33,6 +33,8 @@
 
 #![deny(clippy::indexing_slicing)]
 
+mod isis;
+
 use crate::addrtoname::{LinkAddr, get_etheraddr_string, get_isonsap_string, get_linkaddr_string};
 use crate::checksum::create_osi_cksum;
 use crate::extract::{after, get_be_u16, get_bytes, get_u8};
@@ -268,7 +270,12 @@ pub fn isoclns_print(ndo: &mut Netdissect, p: &[u8], length: u32) -> PrintResult
             Ok(())
         }
         NLPID_ESIS => esis_print(ndo, p, length),
-        NLPID_ISIS => not_implemented(ndo, "isis_print"),
+        NLPID_ISIS => {
+            if !isis::isis_print(ndo, p, length)? {
+                print_unknown_data(ndo, p, 0, "\n\t", length)?;
+            }
+            Ok(())
+        }
         NLPID_NULLNS => nd_print!(ndo, "{sep}length: {length}"),
         NLPID_Q933 => not_implemented(ndo, "q933_print"),
         NLPID_IP => ip_print(ndo, after(p, 1), length.wrapping_sub(1)),
@@ -581,7 +588,9 @@ fn clnp_option_print(
             )?;
         }
         CLNP_OPTION_PADDING => nd_print!(ndo, "padding data")?,
-        _ => print_unknown_data(ndo, pptr, tptr, "\n\t  ", opli.into())?,
+        _ => {
+            print_unknown_data(ndo, pptr, tptr, "\n\t  ", opli.into())?;
+        }
     }
     Ok(true)
 }
@@ -808,7 +817,9 @@ fn esis_body(ndo: &mut Netdissect, pptr: &[u8], length: u32) -> Result<(), Goto>
             }
             // QoS maintenance, security, priority and the masks have no
             // decoder in the original either.
-            _ => print_unknown_data(ndo, pptr, off, "\n\t  ", opli.into())?,
+            _ => {
+                print_unknown_data(ndo, pptr, off, "\n\t  ", opli.into())?;
+            }
         }
         if ndo.vflag > 1 {
             print_unknown_data(ndo, pptr, off, "\n\t  ", opli.into())?;

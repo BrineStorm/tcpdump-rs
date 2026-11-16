@@ -61,6 +61,7 @@ edns-opts-vv edns-opts-vv.out
 empty-pcap empty.out
 empty-pcapng empty.out
 extract_read2_asan extract_read2_asan.out
+fletcher-checksum-negative-shift fletcher-checksum-negative-shift.out
 getname_2_read4_asan getname_2_read4_asan.out
 gre-heapoverflow-1 gre-heapoverflow-1.out
 gso-ipv4 gso-ipv4.out
@@ -113,6 +114,19 @@ ipv6_mobility_1 ipv6_mobility_1.out
 ipv6_mobility_1-v ipv6_mobility_1-v.out
 ipv6hdr-heapoverflow ipv6hdr-heapoverflow.out
 ipv6hdr-heapoverflow-v ipv6hdr-heapoverflow-v.out
+isis-areaaddr-oobr-1 isis-areaaddr-oobr-1.out
+isis-areaaddr-oobr-2 isis-areaaddr-oobr-2.out
+isis-extd-ipreach-oobr isis-extd-ipreach-oobr.out
+isis-seg-fault-1-v isis-seg-fault-1-v.out
+isis-seg-fault-2-v isis-seg-fault-2-v.out
+isis_1 isis_1.out
+isis_1-v isis_1-v.out
+isis_2-v isis_2-v.out
+isis_3-v isis_3-v.out
+isis_cap_tlv isis_cap_tlv.out
+isis_iid-v isis_iid_tlv.out
+isis_sid isis_sid.out
+isis_sr-v isis_sr.out
 isoclns-heapoverflow isoclns-heapoverflow.out
 isoclns-heapoverflow-2 isoclns-heapoverflow-2.out
 isoclns-heapoverflow-3 isoclns-heapoverflow-3.out
@@ -132,6 +146,7 @@ scps_invalid scps_invalid.out
 smb_data_print-oobr-nosmb smb_data_print-oobr-nosmb.out
 smb_data_print-segv-nosmb smb_data_print-segv-nosmb.out
 smb_print_trans-oobr2-nosmb smb_print_trans-oobr2-nosmb.out
+spb spb.out
 tcp-auth-heapoverflow tcp-auth-heapoverflow.out
 tcp_header_heapoverflow tcp_header_heapoverflow.out
 tcp_rst_data tcp_rst_data-v.out

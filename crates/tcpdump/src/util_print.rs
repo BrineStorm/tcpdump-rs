@@ -35,6 +35,7 @@
 
 #![deny(clippy::indexing_slicing)]
 
+use crate::extract::get_u8;
 use crate::netdissect::{Netdissect, PrintResult, Stop, nd_print};
 use crate::pcap::{Timeval, TstampPrecision};
 use crate::print_ascii::hex_print;
@@ -279,22 +280,49 @@ pub fn nd_print_invalid(ndo: &mut Netdissect) -> PrintResult {
 
 /// Dumps up to `len` bytes from `offset` on in hexadecimal, each line
 /// after `indent`, for data that no printer knows. util-print.c,
-/// print_unknown_data.
+/// print_unknown_data. Returns false when `offset` is past the end of the
+/// data.
 pub fn print_unknown_data(
     ndo: &mut Netdissect,
     data: &[u8],
     offset: usize,
     indent: &str,
     len: u32,
-) -> PrintResult {
+) -> Result<bool, Stop> {
     let Some(rest) = data.get(offset..) else {
-        return nd_print!(
+        nd_print!(
             ndo,
             "{indent}Dissector error: print_unknown_data() called with pointer past end of packet"
-        );
+        )?;
+        return Ok(false);
     };
     let available = u32::try_from(rest.len()).unwrap_or(u32::MAX);
-    hex_print(ndo, indent, rest, len.min(available))
+    hex_print(ndo, indent, rest, len.min(available))?;
+    Ok(true)
+}
+
+/// Prints up to `n` bytes from `offset` on like fn_print_char, and stops
+/// at a NUL byte. A byte past the end of the data stops the packet.
+/// util-print.c, nd_printjnp.
+pub fn nd_printjnp(ndo: &mut Netdissect, data: &[u8], offset: usize, n: u32) -> PrintResult {
+    for i in 0..usize::try_from(n).unwrap_or(usize::MAX) {
+        let c = get_u8(data, offset.saturating_add(i))?;
+        if c == 0 {
+            break;
+        }
+        fn_print_char(ndo, c)?;
+    }
+    Ok(())
+}
+
+/// The prefix length of an IPv4 netmask, or -1 when its ones are not
+/// contiguous from the top. util-print.c, mask2plen.
+pub fn mask2plen(mask: u32) -> i32 {
+    match mask.leading_ones() {
+        32 => 32,
+        ones if mask == !(u32::MAX >> ones) => ones as i32,
+        _ => -1,
+    }
 }
 
 /// The name of a value in a table of the original, or `None` where the
@@ -375,6 +403,33 @@ mod tests {
         assert_eq!(printf_fixed(-f64::NAN, 3), "-nan");
         assert_eq!(printf_fixed(f64::INFINITY, 3), "inf");
         assert_eq!(printf_fixed(f64::NEG_INFINITY, 3), "-inf");
+    }
+
+    #[test]
+    fn netmasks_give_their_prefix_length() {
+        // The table of util-print.c, mask2plen, has the 33 contiguous masks.
+        for len in 0..=32u32 {
+            let mask = u32::MAX.checked_shl(32 - len).unwrap_or(0);
+            assert_eq!(mask2plen(mask), len as i32, "{mask:08x}");
+        }
+        assert_eq!(mask2plen(0xff00_ff00), -1);
+        assert_eq!(mask2plen(0x0000_00ff), -1);
+        assert_eq!(mask2plen(0x7fff_ffff), -1);
+    }
+
+    #[test]
+    fn strings_stop_at_a_nul_byte_or_the_end_of_the_data() {
+        fn printjnp(data: &[u8], offset: usize, n: u32) -> (String, bool) {
+            let mut out = Vec::new();
+            let cut = {
+                let mut ndo = Netdissect::new(&mut out);
+                matches!(nd_printjnp(&mut ndo, data, offset, n), Err(Stop::Truncated))
+            };
+            (String::from_utf8(out).expect("text"), cut)
+        }
+        assert_eq!(printjnp(b"ab\x01\0cd", 0, 9), ("ab^A".into(), false));
+        assert_eq!(printjnp(b"abc", 1, 2), ("bc".into(), false));
+        assert_eq!(printjnp(b"abc", 1, 3), ("bc".into(), true));
     }
 
     #[test]
