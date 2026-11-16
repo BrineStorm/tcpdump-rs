@@ -54,6 +54,7 @@ pub enum LinkAddr {
     Ether,
     Frelay,
     Atm,
+    Other,
 }
 
 /// The link-layer address of `len` bytes at `offset` as text. A MAC

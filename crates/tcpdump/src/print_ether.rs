@@ -34,6 +34,7 @@ use crate::print::{nd_default_print, not_implemented};
 use crate::print_arp::arp_print;
 use crate::print_ip::ip_print;
 use crate::print_ip6::ip6_print;
+use crate::print_isoclns::isoclns_print;
 use crate::print_llc::llc_print;
 use crate::util_print::{nd_print_invalid, nd_print_trunc, tok2str};
 
@@ -380,7 +381,8 @@ pub fn ethertype_print(
             }
             // The original skips one byte here without saying why.
             tcheck_len(p, 0, 1)?;
-            "isoclns_print"
+            isoclns_print(ndo, after(p, 1), length - 1)?;
+            return Ok(true);
         }
         ETHERTYPE_PPPOED | ETHERTYPE_PPPOES | ETHERTYPE_PPPOED2 | ETHERTYPE_PPPOES2 => {
             "pppoe_print"

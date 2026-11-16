@@ -32,6 +32,7 @@ use crate::oui::*;
 use crate::print::{nd_default_print, not_implemented};
 use crate::print_ether::{ETHERTYPE_VALUES, ether_print, ethertype_print};
 use crate::print_ip::ip_print;
+use crate::print_isoclns::isoclns_print;
 use crate::util_print::{nd_print_trunc, tok2str};
 
 const LLC_VALUES: &[(u8, &str)] = &[
@@ -274,7 +275,7 @@ pub fn llc_print(
             // NetBEUI goes to the SMB printer only with ENABLE_SMB, which
             // the build of the test suite leaves out.
             LLCSAP_ISONS => {
-                not_implemented(ndo, "isoclns_print")?;
+                isoclns_print(ndo, p, length)?;
                 return Ok(LlcHeader::printed(hdrlen));
             }
             _ => {}

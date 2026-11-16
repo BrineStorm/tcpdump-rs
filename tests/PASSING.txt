@@ -67,6 +67,7 @@ gso-ipv4 gso-ipv4.out
 gso-ipv6 gso-ipv6.out
 heap-overflow-1 heap-overflow-1.out
 heapoverflow-tcp_print heapoverflow-tcp_print.out
+hoobr_lookup_nsap hoobr_lookup_nsap.out
 hoobr_rt6_print hoobr_rt6_print.out
 icmp-cksum-oobr-1 icmp-cksum-oobr-1.out
 icmp-length-zero icmp-length-zero.out
@@ -112,6 +113,9 @@ ipv6_mobility_1 ipv6_mobility_1.out
 ipv6_mobility_1-v ipv6_mobility_1-v.out
 ipv6hdr-heapoverflow ipv6hdr-heapoverflow.out
 ipv6hdr-heapoverflow-v ipv6hdr-heapoverflow-v.out
+isoclns-heapoverflow isoclns-heapoverflow.out
+isoclns-heapoverflow-2 isoclns-heapoverflow-2.out
+isoclns-heapoverflow-3 isoclns-heapoverflow-3.out
 kday1 kday1.out
 mobility_opt_asan mobility_opt_asan.out
 mobility_opt_asan_2 mobility_opt_asan_2.out

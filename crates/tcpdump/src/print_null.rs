@@ -29,6 +29,7 @@ use crate::pcap::PacketHeader;
 use crate::print::{nd_default_print, not_implemented};
 use crate::print_ip::ip_print;
 use crate::print_ip6::ip6_print;
+use crate::print_isoclns::isoclns_print;
 use crate::util_print::tok2str;
 
 /// The length of the header.
@@ -71,7 +72,7 @@ pub fn null_if_print(ndo: &mut Netdissect, h: &PacketHeader, p: &[u8]) -> PrintR
         BSD_AFNUM_INET6_BSD | BSD_AFNUM_INET6_FREEBSD | BSD_AFNUM_INET6_DARWIN => {
             ip6_print(ndo, p, length)
         }
-        BSD_AFNUM_ISO => not_implemented(ndo, "isoclns_print"),
+        BSD_AFNUM_ISO => isoclns_print(ndo, p, length),
         BSD_AFNUM_APPLETALK => not_implemented(ndo, "atalk_print"),
         BSD_AFNUM_IPX => not_implemented(ndo, "ipx_print"),
         _ => {

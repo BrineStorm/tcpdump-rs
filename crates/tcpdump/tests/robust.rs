@@ -23,12 +23,18 @@ fn ether_pcap(ethertype: u16, payload: &[u8]) -> Vec<u8> {
 /// Runs the program on `file` with `-n` and returns its exit status and
 /// output.
 fn run(name: &str, file: &[u8]) -> (Option<i32>, String) {
+    run_with(name, file, &[])
+}
+
+/// Runs the program on `file` with `-n` and the options in `args`.
+fn run_with(name: &str, file: &[u8], args: &[&str]) -> (Option<i32>, String) {
     let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join("robust");
     std::fs::create_dir_all(&dir).expect("a directory for the test files");
     let path = dir.join(name);
     std::fs::write(&path, file).expect("the test file");
     let output = Command::new(env!("CARGO_BIN_EXE_tcpdump"))
         .arg("-n")
+        .args(args)
         .arg("-r")
         .arg(&path)
         .output()
@@ -88,4 +94,22 @@ fn deeply_nested_ip6_packets_do_not_overflow_the_stack() {
         assert_eq!(status, Some(0), "{name}");
         assert_eq!(out.matches("::1 > ::2").count(), levels, "{name}");
     }
+}
+
+#[test]
+fn deeply_nested_clnp_error_reports_do_not_overflow_the_stack() {
+    // An Error Report prints the CLNP packet in its data, which can be
+    // another Error Report, print-isoclns.c, clnp_print. The Ethernet
+    // printer skips one byte before the OSI packet.
+    let levels = 20_000;
+    let header = [0x81, 11, 1, 0, 1, 0, 0, 0, 0, 0, 0];
+    let mut payload = vec![0];
+    payload.extend(header.repeat(levels));
+    let (status, out) = run_with("nested-clnp.pcap", &ether_pcap(0xfefe, &payload), &["-v"]);
+    assert_eq!(status, Some(0));
+    assert_eq!(out.matches("-----original packet-----").count(), levels - 1);
+    assert_eq!(
+        out.lines().last(),
+        Some("\tdest   address (length 0): isonsap_string: illegal length [|clnp]")
+    );
 }

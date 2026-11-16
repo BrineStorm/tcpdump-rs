@@ -7,6 +7,7 @@
 
 pub mod addrtoname;
 pub mod af;
+pub mod checksum;
 pub mod ethertype;
 pub mod extract;
 pub mod getopt;
@@ -16,6 +17,7 @@ pub mod l2vpn;
 pub mod llc;
 pub mod mpls;
 pub mod netdissect;
+pub mod nlpid;
 pub mod oui;
 pub mod pcap;
 pub mod print;
@@ -31,6 +33,7 @@ pub mod print_ip;
 pub mod print_ip6;
 pub mod print_ip6opts;
 pub mod print_ip_demux;
+pub mod print_isoclns;
 pub mod print_llc;
 pub mod print_mobility;
 pub mod print_null;

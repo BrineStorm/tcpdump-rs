@@ -3,7 +3,7 @@
 Upstream: tcpdump 4.99.7, tag `tcpdump-4.99.7`. Capture files are read the way libpcap 1.10.7
 reads them.
 
-Original test suite: 153 of 634 tests pass, 19 more are skipped by the build settings.
+Original test suite: 157 of 634 tests pass, 19 more are skipped by the build settings.
 
 ## Done
 
@@ -66,11 +66,14 @@ Original test suite: 153 of 634 tests pass, 19 more are skipped by the build set
   layer 2 VPN and NSAP prefixes.
 - Stage 2, BGP, last part. Extended communities with link bandwidth, OSPF and layer 2
   details, PMSI tunnels and AIGP metrics.
+- Stage 2, OSI, first part. The NLPID of OSI packets after Ethernet, LLC and NULL, CLNP with
+  its options and the original packet of error reports, ES-IS hellos and redirects, and the
+  check of the OSI checksum.
 
 ## Next
 
-- Stage 2. Printers by the count of tests they open, the OSI printer next, then PPP, PIM and
-  Frame Relay.
+- Stage 2. Printers by the count of tests they open, IS-IS next, then PPP, PIM and Frame
+  Relay.
 
 ## Known gaps
 
@@ -81,8 +84,8 @@ Original test suite: 153 of 634 tests pass, 19 more are skipped by the build set
 - Without `-n` the names of IP addresses, protocols and ports print a `** Not implemented` line.
 - The printers of IP payloads other than IPv4, IPv6, ICMP, UDP and TCP are still missing, and so
   are the printers behind UDP and TCP ports.
-- The printers behind LLC and SNAP, such as STP, IPX, OSI and the Cisco protocols, are
-  still missing.
+- The printers behind LLC and SNAP, such as STP, IPX and the Cisco protocols, are still
+  missing. IS-IS inside OSI packets is still missing.
 - TCP-MD5 signatures are printed without a check, like in a build of the original without
   libcrypto.
 - SLL2 names the interface `?`. The original asks the machine that reads the file for the
