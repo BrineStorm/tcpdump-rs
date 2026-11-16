@@ -42,6 +42,8 @@ bigtcp-ipv4 bigtcp-ipv4.out
 bigtcp-ipv6-hbh bigtcp-ipv6-hbh.out
 bootp_asan bootp_asan.out
 bootp_asan-2 bootp_asan-2.out
+cve2015-0261_01 cve2015-0261-ipv6.out
+cve2015-0261_02 cve2015-0261-crash.out
 dao01 rpl-14-daovvv.out
 daoack01 rpl-26-senddaovv.out
 dcb_ets dcb_ets.out
@@ -125,6 +127,7 @@ heap-overflow-1 heap-overflow-1.out
 heapoverflow-in_checksum heapoverflow-in_checksum.out
 heapoverflow-ppp_hdlc_if_print heapoverflow-ppp_hdlc_if_print.out
 heapoverflow-q933_printq heapoverflow-q933_printq.out
+heapoverflow-sl_if_print heapoverflow-sl_if_print.out
 heapoverflow-tcp_print heapoverflow-tcp_print.out
 hoobr_bfd_print hoobr_bfd_print.out
 hoobr_chdlc_print hoobr_chdlc_print.out
@@ -138,6 +141,7 @@ icmp-cksum-oobr-4 icmp-cksum-oobr-4.out
 icmp-icmp_print-oobr-2 icmp-icmp_print-oobr-2.out
 icmp-length-zero icmp-length-zero.out
 icmp6_mobileprefix_asan icmp6_mobileprefix_asan.out
+icmp6_nodeinfo_oobr icmp6_nodeinfo_oobr.out
 icmpv6 icmpv6.out
 icmpv6-RFC2894-RR icmpv6-RFC2894-RR.out
 icmpv6-RFC2894-RR-v icmpv6-RFC2894-RR-v.out
@@ -338,6 +342,9 @@ relts-0x80000000 relts-0x80000000.out
 rpl-dao-oobr rpl-dao-oobr.out
 rstp-v rstp-v.out
 scps_invalid scps_invalid.out
+slip-bad-direction slip-bad-direction.out
+slip-compressed_sl_print-oobr slip-compressed_sl_print-oobr.out
+slip-sliplink_print-oobr slip-sliplink_print-oobr.out
 smb_data_print-oobr-nosmb smb_data_print-oobr-nosmb.out
 smb_data_print-segv-nosmb smb_data_print-segv-nosmb.out
 smb_print_trans-oobr2-nosmb smb_print_trans-oobr2-nosmb.out

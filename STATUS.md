@@ -3,7 +3,7 @@
 Upstream: tcpdump 4.99.7, tag `tcpdump-4.99.7`. Capture files are read the way libpcap 1.10.7
 reads them.
 
-Original test suite: 381 of 634 tests pass, 19 more are skipped by the build settings.
+Original test suite: 388 of 634 tests pass, 19 more are skipped by the build settings.
 
 ## Done
 
@@ -113,10 +113,11 @@ Original test suite: 381 of 634 tests pass, 19 more are skipped by the build set
   and PGM.
 - Stage 2, LSP ping. FEC stacks, downstream maps, BFD discriminators and vendor codes.
 - Stage 2, MPTCP. Every option subtype inside TCP options.
+- Stage 3, SLIP. Both link types and the compressed TCP headers with the lengths of each connection.
 
 ## Next
 
-- Stage 2. The printers that open the most tests.
+- Stage 3. The remaining printers, the ones that open the most tests first.
 
 ## Known gaps
 

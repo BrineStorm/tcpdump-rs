@@ -39,6 +39,7 @@ use crate::print_fr::{fr_if_print, mfr_if_print};
 use crate::print_null::null_if_print;
 use crate::print_ppp::{ppp_bsdos_if_print, ppp_hdlc_if_print, ppp_if_print};
 use crate::print_raw::raw_if_print;
+use crate::print_sl::{sl_bsdos_if_print, sl_if_print};
 use crate::print_sll::{sll_if_print, sll2_if_print};
 use crate::print_unsupported::unsupported_if_print;
 use crate::util_print::{nd_print_trunc, ts_print};
@@ -147,6 +148,8 @@ const PORTED: &[(&str, IfPrintFn)] = &[
     ("ppp_hdlc_if_print", ppp_hdlc_if_print),
     ("ppp_if_print", ppp_if_print),
     ("raw_if_print", raw_if_print),
+    ("sl_bsdos_if_print", sl_bsdos_if_print),
+    ("sl_if_print", sl_if_print),
     ("sll_if_print", sll_if_print),
     ("sll2_if_print", sll2_if_print),
 ];
@@ -433,8 +436,11 @@ mod tests {
 
     #[test]
     fn missing_printers_are_reported() {
-        let printed = pretty(get_if_printer(8), &header(4, 4), b"abcd", |_| {});
-        assert_eq!(printed, format!("{STAMP}** Not implemented: sl_if_print\n"));
+        let printed = pretty(get_if_printer(6), &header(4, 4), b"abcd", |_| {});
+        assert_eq!(
+            printed,
+            format!("{STAMP}** Not implemented: token_if_print\n")
+        );
         assert!(matches!(
             get_if_printer(DLT_USER2),
             IfPrinter::Missing("pktap_if_print")
