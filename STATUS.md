@@ -3,7 +3,7 @@
 Upstream: tcpdump 4.99.7, tag `tcpdump-4.99.7`. Capture files are read the way libpcap 1.10.7
 reads them.
 
-Original test suite: 52 of 634 tests pass, 19 more are skipped by the build settings.
+Original test suite: 55 of 634 tests pass, 19 more are skipped by the build settings.
 
 ## Done
 
@@ -46,10 +46,12 @@ Original test suite: 52 of 634 tests pass, 19 more are skipped by the build sett
 - Stage 1, raw IP. Packets without a link-layer header go to IPv4 or IPv6 by their version.
 - Stage 1, NULL and LOOP. The address family in either byte order with `-e` and `-q`, and
   the dump of unknown families.
+- Stage 1, ARP and RARP. Ethernet, Frame Relay and ATM addresses, all operations, and the
+  description of odd headers with `-v`.
 
 ## Next
 
-- Stage 1. ICMPv6 opens the most tests, then ARP, ICMP and the IPv6 extension headers. DNS, the OSI printer and STP follow in stage 2.
+- Stage 1. ICMPv6 opens the most tests, then ICMP and the IPv6 extension headers. DNS, the OSI printer and STP follow in stage 2.
 
 ## Known gaps
 

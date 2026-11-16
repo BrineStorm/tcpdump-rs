@@ -31,6 +31,7 @@ use crate::extract::{after, get_be_u16, tcheck_len};
 use crate::netdissect::{LladdrInfo, MAC_ADDR_LEN, Netdissect, PrintResult, Stop, nd_print};
 use crate::pcap::PacketHeader;
 use crate::print::{nd_default_print, not_implemented};
+use crate::print_arp::arp_print;
 use crate::print_ip::ip_print;
 use crate::print_ip6::ip6_print;
 use crate::print_llc::llc_print;
@@ -355,7 +356,10 @@ pub fn ethertype_print(
             ip6_print(ndo, p, length)?;
             return Ok(true);
         }
-        ETHERTYPE_ARP | ETHERTYPE_REVARP => "arp_print",
+        ETHERTYPE_ARP | ETHERTYPE_REVARP => {
+            arp_print(ndo, p, length, caplen)?;
+            return Ok(true);
+        }
         ETHERTYPE_DN => "decnet_print",
         ETHERTYPE_ATALK => {
             if ndo.vflag != 0 {

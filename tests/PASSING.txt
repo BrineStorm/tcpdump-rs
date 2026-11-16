@@ -1,3 +1,5 @@
+arp-oobr arp-oobr.out
+arp-too-long-tha arp-too-long-tha.out
 bad-ipv4-version-pgm-heapoverflow bad-ipv4-version-pgm-heapoverflow.out
 beep-oobr beep-oobr.out
 bigtcp-ipv4 bigtcp-ipv4.out
@@ -6,6 +8,7 @@ dns_tcp_8053 dns_tcp_8053.out
 dns_udp_8053 dns_udp_8053.out
 empty-pcap empty.out
 empty-pcapng empty.out
+getname_2_read4_asan getname_2_read4_asan.out
 gre-heapoverflow-1 gre-heapoverflow-1.out
 gso-ipv4 gso-ipv4.out
 gso-ipv6 gso-ipv6.out

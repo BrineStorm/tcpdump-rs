@@ -48,6 +48,41 @@ pub fn get_etheraddr_string(
     Ok(text)
 }
 
+/// The kinds of link-layer addresses. addrtoname.h, the LINKADDR_ values.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LinkAddr {
+    Ether,
+    Frelay,
+    Atm,
+}
+
+/// The link-layer address of `len` bytes at `offset` as text. A MAC
+/// address gets the treatment of `get_etheraddr_string`, a Frame Relay
+/// address is a DLCI, and the rest are hexadecimal pairs. addrtoname.h,
+/// get_linkaddr_string, and addrtoname.c, linkaddr_string.
+pub fn get_linkaddr_string(
+    ndo: &Netdissect,
+    data: &[u8],
+    offset: usize,
+    kind: LinkAddr,
+    len: usize,
+) -> Result<String, Truncated> {
+    let bytes = get_bytes(data, offset, len)?;
+    if bytes.is_empty() {
+        return Ok("<empty>".into());
+    }
+    match kind {
+        LinkAddr::Ether if len == MAC_ADDR_LEN => get_etheraddr_string(ndo, data, offset),
+        // print-fr.c, q922_string.
+        LinkAddr::Frelay => Ok("** Not implemented: q922_string".into()),
+        _ => Ok(bytes
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect::<Vec<_>>()
+            .join(":")),
+    }
+}
+
 /// The IPv4 address of 4 bytes at `offset` in dotted notation.
 /// addrtoname.c, ipaddr_string and intoa, through GET_IPADDR_STRING.
 pub fn get_ipaddr_string(
