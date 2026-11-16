@@ -3,7 +3,7 @@
 Upstream: tcpdump 4.99.7, tag `tcpdump-4.99.7`. Capture files are read the way libpcap 1.10.7
 reads them.
 
-Original test suite: 317 of 634 tests pass, 19 more are skipped by the build settings.
+Original test suite: 323 of 634 tests pass, 19 more are skipped by the build settings.
 
 ## Done
 
@@ -97,10 +97,12 @@ Original test suite: 317 of 634 tests pass, 19 more are skipped by the build set
 - Stage 2, Cisco HDLC. Frames of `DLT_C_HDLC`, `DLT_HDLC` and PPP serial links, and SLARP.
 - Stage 2, text protocols. HTTP, RTSP and SIP requests and responses, and FTP, SMTP and
   WHOIS lines, with every line from `-v` on.
+- Stage 2, IGMP. Queries and reports of every version, leaves, multicast traceroutes and the
+  checksum.
 
 ## Next
 
-- Stage 2. IGMP, DTP and NTP, then OpenFlow and RADIUS.
+- Stage 2. DVMRP, DTP and NTP, then OpenFlow and RADIUS.
 
 ## Known gaps
 

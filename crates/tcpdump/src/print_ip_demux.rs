@@ -28,6 +28,7 @@ use crate::print::not_implemented;
 use crate::print_ether::ether_print;
 use crate::print_icmp::icmp_print;
 use crate::print_icmp6::icmp6_print;
+use crate::print_igmp::igmp_print;
 use crate::print_ip::ip_print;
 use crate::print_ip6::ip6_print;
 use crate::print_pim::pim_print;
@@ -86,7 +87,7 @@ pub fn ip_demux_print(
         IPPROTO_EGP => not_implemented(ndo, "egp_print"),
         IPPROTO_OSPF if ver == 6 => not_implemented(ndo, "ospf6_print"),
         IPPROTO_OSPF => not_implemented(ndo, "ospf_print"),
-        IPPROTO_IGMP if ver == 4 => not_implemented(ndo, "igmp_print"),
+        IPPROTO_IGMP if ver == 4 => igmp_print(ndo, bp, length),
         IPPROTO_IGMP => requires(ndo, nh, "IPv4"),
         IPPROTO_IPV4 => ip_print(ndo, bp, length),
         IPPROTO_IPV6 => ip6_print(ndo, bp, length),

@@ -122,6 +122,7 @@ heapoverflow-tcp_print heapoverflow-tcp_print.out
 hoobr_bfd_print hoobr_bfd_print.out
 hoobr_chdlc_print hoobr_chdlc_print.out
 hoobr_lookup_nsap hoobr_lookup_nsap.out
+hoobr_pimv1 hoobr_pimv1.out
 hoobr_rt6_print hoobr_rt6_print.out
 hoobr_safeputs hoobr_safeputs.out
 icmp-cksum-oobr-1 icmp-cksum-oobr-1.out
@@ -141,6 +142,9 @@ icmpv6_nodeinfo_queryipv6 icmpv6_nodeinfo_queryipv6.out
 icmpv6_nodeinfo_replyipv4 icmpv6_nodeinfo_replyipv4.out
 icmpv6_nodeinfo_replyipv6 icmpv6_nodeinfo_replyipv6.out
 icmpv6_opt24-v icmpv6_opt24-v.out
+igmpv1 igmpv1.out
+igmpv2 igmpv2.out
+igmpv3-queries igmpv3-queries.out
 ikev1_id_ipv6_addr_subnet-oobr ikev1_id_ipv6_addr_subnet-oobr.out
 ikev2-id-normal ikev2-id-normal.out
 ikev2-id-short ikev2-id-short.out
@@ -244,6 +248,7 @@ mpls-over-udp-v mpls-over-udp-v.out
 mpls-traceroute mpls-traceroute.out
 mpls-traceroute-v mpls-traceroute-v.out
 mstp-v mstp-v.out
+mtrace mtrace.out
 nbns-valgrind-nosmb nbns-valgrind-nosmb.out
 of10_inv_QUEUE_GET_CONFIG_REPLY-vv of10_inv_QUEUE_GET_CONFIG_REPLY-vv.out
 pim-packet-assortment pim-packet-assortment.out
@@ -261,6 +266,7 @@ pimv2_bootstrap-v pimv2_bootstrap-v.out
 pimv2_dm-v pimv2_dm-v.out
 pimv2_hellos-v pimv2_hellos-v.out
 pimv2_register-v pimv2_register-v.out
+pimv2_sm-v pimv2_sm-v.out
 ppp-invalid-lengths ppp-invalid-lengths.out
 ppp_ccp_config_deflate_option_asan ppp_ccp_config_deflate_option_asan.out
 ppp_error_hexdump ppp_error_hexdump.out
