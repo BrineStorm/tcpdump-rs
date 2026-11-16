@@ -35,7 +35,7 @@
 
 #![deny(clippy::indexing_slicing)]
 
-use crate::extract::get_u8;
+use crate::extract::{get_bytes, get_u8};
 use crate::netdissect::{Netdissect, PrintResult, Stop, nd_print};
 use crate::pcap::{Timeval, TstampPrecision};
 use crate::print_ascii::hex_print;
@@ -419,6 +419,153 @@ pub fn nd_print_protocol_caps(ndo: &mut Netdissect) -> PrintResult {
     nd_print!(ndo, "{}", ndo.protocol.to_ascii_uppercase())
 }
 
+/// The response code is the second token of a response line.
+/// netdissect.h, RESP_CODE_SECOND_TOKEN.
+pub const RESP_CODE_SECOND_TOKEN: u32 = 0x0000_0001;
+
+/// The size of the buffer of a token with its terminating NUL is one more.
+/// util-print.c, MAX_TOKEN.
+const MAX_TOKEN: usize = 128;
+
+/// util-print.c, ND_ASCII_ISPRINT.
+fn nd_ascii_isprint(c: u8) -> bool {
+    (0x20..=0x7e).contains(&c)
+}
+
+/// Reads the token at `idx` of `pptr` into `token` and gives the index
+/// past it and past the spaces after it, or 0 when there is no token.
+/// util-print.c, fetch_token.
+fn fetch_token(pptr: &[u8], mut idx: u32, len: u32, token: &mut Vec<u8>) -> u32 {
+    token.clear();
+    while idx < len {
+        // A token cut by the capture is no token.
+        let Ok(c) = get_u8(pptr, idx as usize) else {
+            return 0;
+        };
+        if !c.is_ascii() {
+            return 0;
+        }
+        if matches!(c, b' ' | b'\t' | b'\r' | b'\n') {
+            break;
+        }
+        if !nd_ascii_isprint(c) {
+            return 0;
+        }
+        // The original has no room for this character and the NUL.
+        if token.len() + 2 > MAX_TOKEN + 1 {
+            return 0;
+        }
+        token.push(c);
+        idx += 1;
+    }
+    if token.is_empty() {
+        return 0;
+    }
+    while idx < len {
+        // A tab is not printable, so only spaces are skipped up to the end
+        // of the line or the next token.
+        match get_u8(pptr, idx as usize) {
+            Ok(b' ') => idx += 1,
+            _ => break,
+        }
+    }
+    idx
+}
+
+/// Prints the line at `idx` of `pptr` after `prefix` and gives the index
+/// after its line ending, or 0 when the line has no ending or the bytes
+/// look binary. util-print.c, print_txt_line.
+fn print_txt_line(
+    ndo: &mut Netdissect,
+    prefix: &str,
+    pptr: &[u8],
+    mut idx: u32,
+    len: u32,
+) -> Result<u32, Stop> {
+    let start = idx;
+    let (linelen, next) = loop {
+        if idx >= len {
+            // All printable, but the line ends with the packet.
+            break (idx - start, 0);
+        }
+        let c = get_u8(pptr, idx as usize)?;
+        if c == b'\n' {
+            break (idx - start, idx + 1);
+        } else if c == b'\r' {
+            // The LF after a CR may be in the next packet.
+            if idx + 1 >= len {
+                return Ok(0);
+            }
+            if get_u8(pptr, idx as usize + 1)? == b'\n' {
+                break (idx - start, idx + 2);
+            }
+            return Ok(0);
+        } else if !nd_ascii_isprint(c) && c != b'\t' {
+            return Ok(0);
+        }
+        idx += 1;
+    };
+    let line = get_bytes(pptr, start as usize, linelen as usize)?;
+    let line: String = line.iter().map(|&c| char::from(c)).collect();
+    nd_print!(ndo, "{prefix}{line}")?;
+    Ok(next)
+}
+
+/// Prints a text protocol named by `ndo.protocol`. With `cmds`, only a
+/// request with one of these commands or a response with a code of three
+/// digits prints its lines, and `flags` tells where the code is.
+/// util-print.c, txtproto_print.
+pub fn txtproto_print(
+    ndo: &mut Netdissect,
+    pptr: &[u8],
+    len: u32,
+    cmds: Option<&[&str]>,
+    flags: u32,
+) -> PrintResult {
+    let print_this = match cmds {
+        // The protocol has only request and response lines, or is just
+        // text.
+        None => true,
+        // Continuations of request or response bodies are not printed.
+        Some(cmds) => {
+            let mut token = Vec::new();
+            let mut idx = fetch_token(pptr, 0, len, &mut token);
+            let mut found = false;
+            if idx != 0 {
+                found = cmds
+                    .iter()
+                    .any(|cmd| token.eq_ignore_ascii_case(cmd.as_bytes()));
+                if flags & RESP_CODE_SECOND_TOKEN != 0 {
+                    idx = fetch_token(pptr, idx, len, &mut token);
+                }
+                if idx != 0 && token.len() == 3 && token.iter().all(u8::is_ascii_digit) {
+                    found = true;
+                }
+            }
+            found
+        }
+    };
+    nd_print_protocol_caps(ndo)?;
+    if !print_this {
+        return Ok(());
+    }
+    if ndo.vflag != 0 {
+        // Every text line, with the length on the first line.
+        nd_print!(ndo, ", length: {len}")?;
+        let mut idx = 0;
+        while idx < len {
+            let eol = print_txt_line(ndo, "\n\t", pptr, idx, len)?;
+            if eol == 0 {
+                break;
+            }
+            idx = eol;
+        }
+    } else {
+        print_txt_line(ndo, ": ", pptr, 0, len)?;
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -642,5 +789,111 @@ mod tests {
         nd_print_protocol_caps(&mut ndo).expect("output");
         nd_print_trunc(&mut ndo).expect("output");
         assert_eq!(out, b"UNSUPPORTED [|unsupported]");
+    }
+
+    const CMDS: &[&str] = &["GET", "PUT"];
+
+    /// The output of txtproto_print as "proto" for `data` of `len` bytes,
+    /// with the marker of the original for a cut packet.
+    fn txt_with(data: &[u8], len: u32, cmds: Option<&[&str]>, flags: u32, vflag: u32) -> String {
+        let mut out = Vec::new();
+        {
+            let mut ndo = Netdissect::new(&mut out);
+            ndo.vflag = vflag;
+            ndo.protocol = "proto";
+            if let Err(Stop::Truncated) = txtproto_print(&mut ndo, data, len, cmds, flags) {
+                nd_print_trunc(&mut ndo).expect("output");
+            }
+        }
+        String::from_utf8(out).expect("text")
+    }
+
+    fn txt(data: &[u8], vflag: u32) -> String {
+        let len = u32::try_from(data.len()).expect("small");
+        txt_with(data, len, Some(CMDS), RESP_CODE_SECOND_TOKEN, vflag)
+    }
+
+    #[test]
+    fn text_requests_and_responses() {
+        let request = b"GET / HTTP/1.1\r\nHost: a\tb\n\r\nbody";
+        assert_eq!(txt(request, 0), "PROTO: GET / HTTP/1.1");
+        assert_eq!(
+            txt(request, 1),
+            "PROTO, length: 32\n\tGET / HTTP/1.1\n\tHost: a\tb\n\t\n\tbody"
+        );
+        // Commands match in any case.
+        assert_eq!(txt(b"put  x", 0), "PROTO: put  x");
+        assert_eq!(txt(b"HTTP/1.1 200 OK\r\n", 0), "PROTO: HTTP/1.1 200 OK");
+        assert_eq!(txt(b"HTTP/1.1 2000 OK\r\n", 0), "PROTO");
+        assert_eq!(txt(b"HTTP/1.1 20 OK\r\n", 0), "PROTO");
+        // A tab ends a token, and the white space after it ends the skip.
+        assert_eq!(txt(b"HTTP/1.1\t200 OK", 0), "PROTO");
+        assert_eq!(txt(b"HTTP/1.1  200\r\n", 0), "PROTO: HTTP/1.1  200");
+        // A continuation of a body, a line that starts with a space and
+        // tokens with bytes outside printable ASCII.
+        assert_eq!(txt(b"some data\r\n", 1), "PROTO");
+        assert_eq!(txt(b" GET /\r\n", 0), "PROTO");
+        assert_eq!(txt(b"G\xc5T /\r\n", 0), "PROTO");
+        assert_eq!(txt(b"GE\x01 /\r\n", 0), "PROTO");
+        assert_eq!(txt(b"", 0), "PROTO");
+        // The code is the first token without RESP_CODE_SECOND_TOKEN.
+        assert_eq!(txt_with(b"200 OK", 6, Some(CMDS), 0, 0), "PROTO: 200 OK");
+        assert_eq!(txt_with(b"x 200", 5, Some(CMDS), 0, 0), "PROTO");
+        // Without commands every payload is text.
+        assert_eq!(txt_with(b"220 hi\r\n", 8, None, 0, 0), "PROTO: 220 hi");
+        assert_eq!(txt_with(b" \x01", 2, None, 0, 1), "PROTO, length: 2");
+    }
+
+    #[test]
+    fn tokens_have_room_for_128_characters() {
+        let long = |n| [&b"a".repeat(n)[..], b" 200\n"].concat();
+        assert_eq!(
+            txt(&long(128), 0),
+            format!("PROTO: {} 200", "a".repeat(128))
+        );
+        assert_eq!(txt(&long(129), 0), "PROTO");
+    }
+
+    #[test]
+    fn lines_end_with_lf_or_cr_lf() {
+        // A CR without LF stops the lines and is not printed, and so is a
+        // CR at the end of the packet.
+        assert_eq!(txt(b"GET x\ry", 0), "PROTO");
+        assert_eq!(txt(b"GET x\r", 1), "PROTO, length: 6");
+        assert_eq!(txt(b"GET x\nab\x7fc\nd", 1), "PROTO, length: 12\n\tGET x");
+        assert_eq!(txt(b"GET x\nlast", 1), "PROTO, length: 10\n\tGET x\n\tlast");
+    }
+
+    #[test]
+    fn cut_text() {
+        // A cut token is no token, a cut line stops the packet.
+        assert_eq!(
+            txt_with(b"GET / HTTP/1.1", 30, Some(CMDS), RESP_CODE_SECOND_TOKEN, 0),
+            "PROTO [|proto]"
+        );
+        assert_eq!(
+            txt_with(b"HTTP/1.1 20", 30, Some(CMDS), RESP_CODE_SECOND_TOKEN, 0),
+            "PROTO"
+        );
+        assert_eq!(
+            txt_with(b"GET x\r", 30, Some(CMDS), RESP_CODE_SECOND_TOKEN, 1),
+            "PROTO, length: 30 [|proto]"
+        );
+    }
+
+    #[test]
+    fn damaged_text_does_not_panic() {
+        let data = b"GET / x\r\nA: b\r\r\n\n \t\x80\xff200 \r";
+        for cut in 0..=data.len() {
+            let part = data.get(..cut).expect("in range");
+            for len in [0, 1, 5, 20, u32::MAX] {
+                for vflag in 0..2 {
+                    for cmds in [None, Some(CMDS)] {
+                        txt_with(part, len, cmds, RESP_CODE_SECOND_TOKEN, vflag);
+                        txt_with(part, len, cmds, 0, vflag);
+                    }
+                }
+            }
+        }
     }
 }

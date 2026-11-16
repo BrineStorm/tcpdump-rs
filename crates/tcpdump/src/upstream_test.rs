@@ -73,6 +73,18 @@ pub fn rust_constants(source: &str) -> BTreeMap<&str, u64> {
         .collect()
 }
 
+/// The strings of the array `name` of a C source, up to its closing NULL.
+pub fn c_strings<'a>(source: &'a str, name: &str) -> Vec<&'a str> {
+    let start = format!("*{name}[] = {{");
+    let at = source.find(&start).expect(name) + start.len();
+    let body = source.get(at..).expect(name);
+    body.lines()
+        .map(str::trim)
+        .take_while(|line| *line != "NULL")
+        .filter_map(|line| line.strip_prefix('"')?.strip_suffix("\","))
+        .collect()
+}
+
 /// The rows `{ VALUE, "text" }` of the `struct tok` table `table` in a C
 /// source. The closing row with NULL has no text and is left out.
 pub fn c_table<'a>(source: &'a str, table: &str) -> Vec<(&'a str, &'a str)> {

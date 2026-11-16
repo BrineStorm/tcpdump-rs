@@ -36,6 +36,7 @@ use crate::print_ip6::{IP6_DST, IP6_SRC, ip_next_proto, nextproto6_cksum};
 use crate::print_isakmp::{isakmp_print, isakmp_rfc3948_print};
 use crate::print_mpls::mpls_print;
 use crate::print_pim::cisco_autorp_print;
+use crate::print_sip::sip_print;
 use crate::udp::*;
 use crate::util_print::nd_print_trunc;
 
@@ -388,6 +389,7 @@ pub fn udp_print(
         Some("cisco_autorp_print") => cisco_autorp_print(ndo, cp, length),
         Some("isakmp_print") => isakmp_print(ndo, cp, length, bp2),
         Some("isakmp_rfc3948_print") => isakmp_rfc3948_print(ndo, cp, length, bp2),
+        Some("sip_print") => sip_print(ndo, cp, length),
         Some(name) => not_implemented(ndo, name),
         None => length_print(ndo, ulen, length, fragmented),
     }

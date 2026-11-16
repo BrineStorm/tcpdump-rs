@@ -1,3 +1,4 @@
+accecn_handshake accecn_handshake.out
 arp-oobr arp-oobr.out
 arp-too-long-tha arp-too-long-tha.out
 bad-ipv4-version-pgm-heapoverflow bad-ipv4-version-pgm-heapoverflow.out
@@ -156,6 +157,8 @@ ipv4_invalid_hdr_length ipv4_invalid_hdr_length.out
 ipv4_invalid_length ipv4_invalid_length.out
 ipv4_invalid_total_length ipv4_invalid_total_length.out
 ipv4_invalid_total_length_2 ipv4_invalid_total_length_2.out
+ipv4_tcp_http_xml ipv4_tcp_http_xml.out
+ipv4_tcp_http_xml_tso ipv4_tcp_http_xml_tso.out
 ipv6-bad-version ipv6-bad-version.out
 ipv6-mobility-header-oobr ipv6-mobility-header-oobr.out
 ipv6-next-header-oobr-1 ipv6-next-header-oobr-1.out
@@ -262,6 +265,12 @@ ppp-invalid-lengths ppp-invalid-lengths.out
 ppp_ccp_config_deflate_option_asan ppp_ccp_config_deflate_option_asan.out
 ppp_error_hexdump ppp_error_hexdump.out
 ppp_ip_udp_dns-vv ppp_ip_udp_dns.out
+print-A print-A.out
+print-AA print-AA.out
+print-X print-capX.out
+print-XX print-capXX.out
+print-x print-x.out
+print-xx print-xx.out
 q933-heapoverflow-2 q933-heapoverflow-2.out
 qinq QinQpacket.out
 qinqv QinQpacketv.out
@@ -304,3 +313,5 @@ truncated_aack trunc_aack.out
 udp-length-heapoverflow udp-length-heapoverflow.out
 unsupported-link-type-160 unsupported-link-type-160.out
 unsupported-link-type-dbus unsupported-link-type-dbus.out
+whois whois.out
+whois-v whois-v.out

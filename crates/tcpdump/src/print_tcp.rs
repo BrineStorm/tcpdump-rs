@@ -36,9 +36,14 @@ use crate::netdissect::{Netdissect, PacketType, PrintResult, Stop, Truncated, nd
 use crate::print::not_implemented;
 use crate::print_bgp::bgp_print;
 use crate::print_domain::domain_print;
+use crate::print_ftp::ftp_print;
+use crate::print_http::http_print;
 use crate::print_ip::{IP_DST, IP_SRC, nextproto4_cksum};
 use crate::print_ip6::{IP6_DST, IP6_SRC, ip_next_proto, nextproto6_cksum};
+use crate::print_rtsp::rtsp_print;
+use crate::print_smtp::smtp_print;
 use crate::print_udp::{SUNRPC_CALL, SUNRPC_REPLY};
+use crate::print_whois::whois_print;
 use crate::tcp::*;
 use crate::util_print::{
     bittok2str_internal, fn_print_char, nd_print_invalid, nd_print_trunc, tok2str,
@@ -352,7 +357,15 @@ fn segment_print(
         if colon {
             nd_print!(ndo, ": ")?;
         }
-        return Ok(not_implemented(ndo, name)?);
+        match name {
+            "ftp_print" => ftp_print(ndo, bp, length)?,
+            "smtp_print" => smtp_print(ndo, bp, length)?,
+            "whois_print" => whois_print(ndo, bp, length)?,
+            "http_print" => http_print(ndo, bp, length)?,
+            "rtsp_print" => rtsp_print(ndo, bp, length)?,
+            _ => not_implemented(ndo, name)?,
+        }
+        return Ok(());
     }
     Ok(nfs_print(ndo, bp, length, sport, dport)?)
 }
@@ -1233,8 +1246,9 @@ mod tests {
             .bytes();
             tail(&packet, |_| {})
         };
-        assert!(with(80, 9, b"x").ends_with("length 1: ** Not implemented: http_print"));
-        assert!(with(21, 80, b"x").ends_with("length 1: ** Not implemented: ftp_print"));
+        assert!(with(80, 9, b"x").ends_with("length 1: HTTP"));
+        assert!(with(21, 80, b"x").ends_with("length 1: FTP: x"));
+        assert!(with(9, 8080, b"GET").ends_with("length 3: HTTP: GET"));
         assert!(with(9, 22, b"x").ends_with("length 1** Not implemented: ssh_print"));
         assert!(with(6653, 9, b"x").ends_with("length 1** Not implemented: openflow_print"));
         assert!(with(80, 9, b"").ends_with("length 0"));
