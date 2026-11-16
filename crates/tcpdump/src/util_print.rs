@@ -257,6 +257,21 @@ pub fn nd_print_trunc(ndo: &mut Netdissect) -> PrintResult {
     nd_print!(ndo, " [|{protocol}]")
 }
 
+/// A number as `printf` of glibc formats it with `%.<precision>f`, which
+/// names a NaN `nan` or `-nan` by its sign and an infinity `inf`.
+pub fn printf_fixed(value: f64, precision: usize) -> String {
+    if value.is_nan() {
+        let sign = if value.is_sign_negative() { "-" } else { "" };
+        return format!("{sign}nan");
+    }
+    if value.is_infinite() {
+        let sign = if value < 0.0 { "-" } else { "" };
+        return format!("{sign}inf");
+    }
+    // Rust rounds the exact binary value like glibc does.
+    format!("{value:.precision$}")
+}
+
 /// Prints the marker of a bad value. util-print.c, nd_print_invalid.
 pub fn nd_print_invalid(ndo: &mut Netdissect) -> PrintResult {
     nd_print!(ndo, " (invalid)")
@@ -351,6 +366,16 @@ pub fn nd_print_protocol_caps(ndo: &mut Netdissect) -> PrintResult {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn fixed_point_numbers_are_formatted_like_glibc() {
+        assert_eq!(printf_fixed(8.0, 3), "8.000");
+        assert_eq!(printf_fixed(1.0625, 3), "1.062");
+        assert_eq!(printf_fixed(f64::NAN, 3), "nan");
+        assert_eq!(printf_fixed(-f64::NAN, 3), "-nan");
+        assert_eq!(printf_fixed(f64::INFINITY, 3), "inf");
+        assert_eq!(printf_fixed(f64::NEG_INFINITY, 3), "-inf");
+    }
 
     #[test]
     fn bits_are_named_in_the_order_of_the_table() {

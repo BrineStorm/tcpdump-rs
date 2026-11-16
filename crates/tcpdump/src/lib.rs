@@ -12,6 +12,7 @@ pub mod extract;
 pub mod getopt;
 pub mod in_cksum;
 pub mod ipproto;
+pub mod l2vpn;
 pub mod llc;
 pub mod mpls;
 pub mod netdissect;

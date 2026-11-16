@@ -86,6 +86,12 @@ pub fn get_be_u32(data: &[u8], offset: usize) -> Result<u32, Truncated> {
         .ok_or(Truncated)
 }
 
+/// `GET_BE_U_8`.
+pub fn get_be_u64(data: &[u8], offset: usize) -> Result<u64, Truncated> {
+    let bytes = get_bytes(data, offset, 8)?;
+    Ok(bytes.iter().fold(0, |all, &b| all << 8 | u64::from(b)))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -99,6 +105,9 @@ mod tests {
         assert_eq!(get_le_u16(DATA, 2), Ok(0x0403));
         assert_eq!(get_be_u24(DATA, 1), Ok(0x020304));
         assert_eq!(get_be_u24(DATA, 2), Err(Truncated));
+        let eight = [1, 2, 3, 4, 5, 6, 7, 8];
+        assert_eq!(get_be_u64(&eight, 0), Ok(0x0102_0304_0506_0708));
+        assert_eq!(get_be_u64(&eight, 1), Err(Truncated));
         assert_eq!(get_be_u16(DATA, 2), Ok(0x0304));
         assert_eq!(get_be_u32(DATA, 0), Ok(0x01020304));
         assert_eq!(get_bytes(DATA, 1, 3), Ok(&[2, 3, 4][..]));

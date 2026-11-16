@@ -38,13 +38,18 @@ use crate::addrtoname::{
     get_ip6addr_string, get_ipaddr_string, get_isonsap_string, isonsap_string,
 };
 use crate::af::{AF_VALUES, AFNUM_INET, AFNUM_INET6, AFNUM_L2VPN, AFNUM_NSAP, AFNUM_VPLS};
-use crate::extract::{after, get_be_u16, get_be_u24, get_be_u32, get_bytes, get_u8, tcheck_len};
+use crate::extract::{
+    after, get_be_u16, get_be_u24, get_be_u32, get_be_u64, get_bytes, get_u8, tcheck_len,
+};
+use crate::l2vpn::L2VPN_ENCAPS_VALUES;
 use crate::netdissect::{
     Goto, Netdissect, PrintResult, Stop, Truncated, nd_print, tcheck, trunc_here,
 };
-use crate::print::not_implemented;
 use crate::print_ascii::hex_print;
-use crate::util_print::{nd_print_invalid, nd_print_trunc, nd_printn, print_unknown_data, tok2str};
+use crate::util_print::{
+    bittok2str, nd_print_invalid, nd_print_trunc, nd_printn, print_unknown_data, printf_fixed,
+    tok2str,
+};
 
 /// The common header of the messages, struct bgp.
 pub const BGP_SIZE: usize = 19;
@@ -332,6 +337,168 @@ pub const BGP_VPN_RD_LEN: usize = 8;
 pub const BGP_EXT_COM_RT_0: u16 = 0x0002;
 pub const BGP_EXT_COM_RT_1: u16 = 0x0102;
 pub const BGP_EXT_COM_RT_2: u16 = 0x0202;
+
+pub const BGP_PMSI_TUNNEL_RSVP_P2MP: u8 = 1;
+pub const BGP_PMSI_TUNNEL_LDP_P2MP: u8 = 2;
+pub const BGP_PMSI_TUNNEL_PIM_SSM: u8 = 3;
+pub const BGP_PMSI_TUNNEL_PIM_SM: u8 = 4;
+pub const BGP_PMSI_TUNNEL_PIM_BIDIR: u8 = 5;
+pub const BGP_PMSI_TUNNEL_INGRESS: u8 = 6;
+pub const BGP_PMSI_TUNNEL_LDP_MP2MP: u8 = 7;
+pub const BGP_AIGP_TLV: u8 = 1;
+pub const BGP_EXT_COM_RO_0: u16 = 0x0003;
+pub const BGP_EXT_COM_RO_1: u16 = 0x0103;
+pub const BGP_EXT_COM_RO_2: u16 = 0x0203;
+pub const BGP_EXT_COM_LINKBAND: u16 = 0x4004;
+pub const BGP_EXT_COM_VPN_ORIGIN: u16 = 0x0005;
+pub const BGP_EXT_COM_VPN_ORIGIN2: u16 = 0x0105;
+pub const BGP_EXT_COM_VPN_ORIGIN3: u16 = 0x0205;
+pub const BGP_EXT_COM_VPN_ORIGIN4: u16 = 0x8005;
+pub const BGP_EXT_COM_OSPF_RTYPE: u16 = 0x0306;
+pub const BGP_EXT_COM_OSPF_RTYPE2: u16 = 0x8000;
+pub const BGP_EXT_COM_ENCAP: u16 = 0x030c;
+pub const BGP_EXT_COM_OSPF_RID: u16 = 0x0107;
+pub const BGP_EXT_COM_OSPF_RID2: u16 = 0x8001;
+pub const BGP_EXT_COM_L2INFO: u16 = 0x800a;
+pub const BGP_EXT_COM_SOURCE_AS: u16 = 0x0009;
+pub const BGP_EXT_COM_VRF_RT_IMP: u16 = 0x010b;
+pub const BGP_EXT_COM_EIGRP_GEN: u16 = 0x8800;
+pub const BGP_EXT_COM_EIGRP_METRIC_AS_DELAY: u16 = 0x8801;
+pub const BGP_EXT_COM_EIGRP_METRIC_REL_NH_BW: u16 = 0x8802;
+pub const BGP_EXT_COM_EIGRP_METRIC_LOAD_MTU: u16 = 0x8803;
+pub const BGP_EXT_COM_EIGRP_EXT_REMAS_REMID: u16 = 0x8804;
+pub const BGP_EXT_COM_EIGRP_EXT_REMPROTO_REMMETRIC: u16 = 0x8805;
+pub const BGP_ENCAP_TUNNEL_L2TPV3_IP: u16 = 1;
+pub const BGP_ENCAP_TUNNEL_GRE: u16 = 2;
+pub const BGP_ENCAP_TUNNEL_TRANSMIT: u16 = 3;
+pub const BGP_ENCAP_TUNNEL_IPSEC: u16 = 4;
+pub const BGP_ENCAP_TUNNEL_IP_IPSEC: u16 = 5;
+pub const BGP_ENCAP_TUNNEL_MPLS_IP: u16 = 6;
+pub const BGP_ENCAP_TUNNEL_IP_IP: u16 = 7;
+pub const BGP_ENCAP_TUNNEL_VXLAN: u16 = 8;
+pub const BGP_ENCAP_TUNNEL_NVGRE: u16 = 9;
+pub const BGP_ENCAP_TUNNEL_MPLS: u16 = 10;
+pub const BGP_ENCAP_TUNNEL_MPLS_GRE: u16 = 11;
+pub const BGP_ENCAP_TUNNEL_VXLAN_GPE: u16 = 12;
+pub const BGP_ENCAP_TUNNEL_MPLS_UDP: u16 = 13;
+pub const BGP_ENCAP_TUNNEL_IPV6: u16 = 14;
+pub const BGP_ENCAP_TUNNEL_SR_TE: u16 = 15;
+pub const BGP_ENCAP_TUNNEL_BARE: u16 = 16;
+pub const BGP_ENCAP_TUNNEL_SR: u16 = 17;
+pub const BGP_OSPF_RTYPE_RTR: u8 = 1;
+pub const BGP_OSPF_RTYPE_NET: u8 = 2;
+pub const BGP_OSPF_RTYPE_SUM: u8 = 3;
+pub const BGP_OSPF_RTYPE_EXT: u8 = 5;
+pub const BGP_OSPF_RTYPE_NSSA: u8 = 7;
+pub const BGP_OSPF_RTYPE_SHAM: u8 = 129;
+pub const BGP_OSPF_RTYPE_METRIC_TYPE: u8 = 0x1;
+pub const BGP_EXT_COM_L2VPN_RT_0: u16 = 0x000a;
+pub const BGP_EXT_COM_L2VPN_RT_1: u16 = 0xf10a;
+
+/// The tunnel types of a PMSI tunnel attribute, RFC 6514. print-bgp.c,
+/// bgp_pmsi_tunnel_values.
+pub const BGP_PMSI_TUNNEL_VALUES: &[(u8, &str)] = &[
+    (BGP_PMSI_TUNNEL_RSVP_P2MP, "RSVP-TE P2MP LSP"),
+    (BGP_PMSI_TUNNEL_LDP_P2MP, "LDP P2MP LSP"),
+    (BGP_PMSI_TUNNEL_PIM_SSM, "PIM-SSM Tree"),
+    (BGP_PMSI_TUNNEL_PIM_SM, "PIM-SM Tree"),
+    (BGP_PMSI_TUNNEL_PIM_BIDIR, "PIM-Bidir Tree"),
+    (BGP_PMSI_TUNNEL_INGRESS, "Ingress Replication"),
+    (BGP_PMSI_TUNNEL_LDP_MP2MP, "LDP MP2MP LSP"),
+];
+
+/// The flags of a PMSI tunnel attribute. print-bgp.c,
+/// bgp_pmsi_flag_values.
+pub const BGP_PMSI_FLAG_VALUES: &[(u8, &str)] = &[(0x01, "Leaf Information required")];
+
+/// The TLV types of an AIGP attribute, RFC 7311. print-bgp.c,
+/// bgp_aigp_values.
+pub const BGP_AIGP_VALUES: &[(u8, &str)] = &[(BGP_AIGP_TLV, "AIGP")];
+
+/// The flags in the type of an extended community. print-bgp.c,
+/// bgp_extd_comm_flag_values.
+pub const BGP_EXTD_COMM_FLAG_VALUES: &[(u16, &str)] =
+    &[(0x8000, "vendor-specific"), (0x4000, "non-transitive")];
+
+/// The types of extended communities, RFC 4360. print-bgp.c,
+/// bgp_extd_comm_subtype_values.
+pub const BGP_EXTD_COMM_SUBTYPE_VALUES: &[(u16, &str)] = &[
+    (BGP_EXT_COM_RT_0, "target"),
+    (BGP_EXT_COM_RT_1, "target"),
+    (BGP_EXT_COM_RT_2, "target"),
+    (BGP_EXT_COM_RO_0, "origin"),
+    (BGP_EXT_COM_RO_1, "origin"),
+    (BGP_EXT_COM_RO_2, "origin"),
+    (BGP_EXT_COM_LINKBAND, "link-BW"),
+    (BGP_EXT_COM_VPN_ORIGIN, "ospf-domain"),
+    (BGP_EXT_COM_VPN_ORIGIN2, "ospf-domain"),
+    (BGP_EXT_COM_VPN_ORIGIN3, "ospf-domain"),
+    (BGP_EXT_COM_VPN_ORIGIN4, "ospf-domain"),
+    (BGP_EXT_COM_OSPF_RTYPE, "ospf-route-type"),
+    (BGP_EXT_COM_OSPF_RTYPE2, "ospf-route-type"),
+    (BGP_EXT_COM_ENCAP, "encapsulation"),
+    (BGP_EXT_COM_OSPF_RID, "ospf-router-id"),
+    (BGP_EXT_COM_OSPF_RID2, "ospf-router-id"),
+    (BGP_EXT_COM_L2INFO, "layer2-info"),
+    (BGP_EXT_COM_EIGRP_GEN, "eigrp-general-route (flag, tag)"),
+    (
+        BGP_EXT_COM_EIGRP_METRIC_AS_DELAY,
+        "eigrp-route-metric (AS, delay)",
+    ),
+    (
+        BGP_EXT_COM_EIGRP_METRIC_REL_NH_BW,
+        "eigrp-route-metric (reliability, nexthop, bandwidth)",
+    ),
+    (
+        BGP_EXT_COM_EIGRP_METRIC_LOAD_MTU,
+        "eigrp-route-metric (load, MTU)",
+    ),
+    (
+        BGP_EXT_COM_EIGRP_EXT_REMAS_REMID,
+        "eigrp-external-route (remote-AS, remote-ID)",
+    ),
+    (
+        BGP_EXT_COM_EIGRP_EXT_REMPROTO_REMMETRIC,
+        "eigrp-external-route (remote-proto, remote-metric)",
+    ),
+    (BGP_EXT_COM_SOURCE_AS, "source-AS"),
+    (BGP_EXT_COM_VRF_RT_IMP, "vrf-route-import"),
+    (BGP_EXT_COM_L2VPN_RT_0, "l2vpn-id"),
+    (BGP_EXT_COM_L2VPN_RT_1, "l2vpn-id"),
+];
+
+/// The tunnel types of an encapsulation extended community, RFC 5512. print-bgp.c,
+/// bgp_extd_comm_encap_tunnel_values.
+pub const BGP_EXTD_COMM_ENCAP_TUNNEL_VALUES: &[(u16, &str)] = &[
+    (BGP_ENCAP_TUNNEL_L2TPV3_IP, "L2TPv3 over IP"),
+    (BGP_ENCAP_TUNNEL_GRE, "GRE"),
+    (BGP_ENCAP_TUNNEL_TRANSMIT, "Transmit Tunnel"),
+    (BGP_ENCAP_TUNNEL_IPSEC, "IPsec"),
+    (BGP_ENCAP_TUNNEL_IP_IPSEC, "IP in IP with IPsec"),
+    (BGP_ENCAP_TUNNEL_MPLS_IP, "MPLS in IP with IPsec"),
+    (BGP_ENCAP_TUNNEL_IP_IP, "IP in IP"),
+    (BGP_ENCAP_TUNNEL_VXLAN, "VXLAN"),
+    (BGP_ENCAP_TUNNEL_NVGRE, "NVGRE"),
+    (BGP_ENCAP_TUNNEL_MPLS, "MPLS"),
+    (BGP_ENCAP_TUNNEL_MPLS_GRE, "MPLS in GRE"),
+    (BGP_ENCAP_TUNNEL_VXLAN_GPE, "VXLAN GPE"),
+    (BGP_ENCAP_TUNNEL_MPLS_UDP, "MPLS in UDP"),
+    (BGP_ENCAP_TUNNEL_IPV6, "IPv6"),
+    (BGP_ENCAP_TUNNEL_SR_TE, "SR TE"),
+    (BGP_ENCAP_TUNNEL_BARE, "Bare"),
+    (BGP_ENCAP_TUNNEL_SR, "SR"),
+];
+
+/// The OSPF route types of an extended community. print-bgp.c,
+/// bgp_extd_comm_ospf_rtype_values.
+pub const BGP_EXTD_COMM_OSPF_RTYPE_VALUES: &[(u8, &str)] = &[
+    (BGP_OSPF_RTYPE_RTR, "Router"),
+    (BGP_OSPF_RTYPE_NET, "Network"),
+    (BGP_OSPF_RTYPE_SUM, "Summary"),
+    (BGP_OSPF_RTYPE_EXT, "External"),
+    (BGP_OSPF_RTYPE_NSSA, "NSSA External"),
+    (BGP_OSPF_RTYPE_SHAM, "MPLS-VPN Sham"),
+];
 
 /// The length of a multicast distribution tree route, without its length.
 pub const MDT_VPN_NLRI_LEN: usize = 16;
@@ -1376,6 +1543,197 @@ fn mp_unreach_print(ndo: &mut Netdissect, pptr: &[u8], len: u32) -> Result<(), G
     mp_nlri_print(ndo, family, pptr, BGP_MP_NLRI_MINSIZE, len)
 }
 
+/// Prints the value of an extended community of RFC 4360, the 6 bytes
+/// after its type. print-bgp.c, bgp_extended_community_print.
+fn bgp_extended_community_print(ndo: &mut Netdissect, pptr: &[u8]) -> PrintResult {
+    match get_be_u16(pptr, 0)? {
+        BGP_EXT_COM_RT_0 | BGP_EXT_COM_RO_0 | BGP_EXT_COM_L2VPN_RT_0 => {
+            let asn = get_be_u16(pptr, 2)?;
+            let number = get_be_u32(pptr, 4)?;
+            let ip = get_ipaddr_string(ndo, pptr, 4)?;
+            nd_print!(ndo, "{asn}:{number} (= {ip})")
+        }
+        BGP_EXT_COM_RT_1 | BGP_EXT_COM_RO_1 | BGP_EXT_COM_L2VPN_RT_1 | BGP_EXT_COM_VRF_RT_IMP => {
+            let ip = get_ipaddr_string(ndo, pptr, 2)?;
+            nd_print!(ndo, "{ip}:{}", get_be_u16(pptr, 6)?)
+        }
+        BGP_EXT_COM_RT_2 | BGP_EXT_COM_RO_2 => {
+            let asn = as_printf(ndo, get_be_u32(pptr, 2)?);
+            nd_print!(ndo, "{asn}:{}", get_be_u16(pptr, 6)?)
+        }
+        BGP_EXT_COM_LINKBAND => {
+            // The original reads the bytes as a float and computes in
+            // single precision.
+            let bw = f32::from_bits(get_be_u32(pptr, 4)?) * 8.0 / 1_000_000.0;
+            nd_print!(ndo, "bandwidth: {} Mbps", printf_fixed(f64::from(bw), 3))
+        }
+        BGP_EXT_COM_VPN_ORIGIN
+        | BGP_EXT_COM_VPN_ORIGIN2
+        | BGP_EXT_COM_VPN_ORIGIN3
+        | BGP_EXT_COM_VPN_ORIGIN4
+        | BGP_EXT_COM_OSPF_RID
+        | BGP_EXT_COM_OSPF_RID2 => {
+            let ip = get_ipaddr_string(ndo, pptr, 2)?;
+            nd_print!(ndo, "{ip}")
+        }
+        BGP_EXT_COM_OSPF_RTYPE | BGP_EXT_COM_OSPF_RTYPE2 => {
+            let area = get_ipaddr_string(ndo, pptr, 2)?;
+            let rtype = get_u8(pptr, 6)?;
+            let options = get_u8(pptr, 7)?;
+            let rtype_name = tok2str(BGP_EXTD_COMM_OSPF_RTYPE_VALUES, rtype)
+                .map_or_else(|| format!("unknown (0x{rtype:02x})"), str::to_owned);
+            nd_print!(
+                ndo,
+                "area:{area}, router-type:{rtype_name}, metric-type:{}{}",
+                if options & BGP_OSPF_RTYPE_METRIC_TYPE != 0 {
+                    "E2"
+                } else {
+                    ""
+                },
+                if rtype == BGP_OSPF_RTYPE_EXT || rtype == BGP_OSPF_RTYPE_NSSA {
+                    "E1"
+                } else {
+                    ""
+                }
+            )
+        }
+        BGP_EXT_COM_L2INFO => {
+            let encaps = tok2str(L2VPN_ENCAPS_VALUES, get_u8(pptr, 2)?).unwrap_or("unknown encaps");
+            let flags = get_u8(pptr, 3)?;
+            let mtu = get_be_u16(pptr, 4)?;
+            nd_print!(ndo, "{encaps} Control Flags [0x{flags:02x}]:MTU {mtu}")
+        }
+        BGP_EXT_COM_SOURCE_AS => nd_print!(ndo, "AS {}", get_be_u16(pptr, 2)?),
+        BGP_EXT_COM_ENCAP => {
+            let tunnel = tok2str(BGP_EXTD_COMM_ENCAP_TUNNEL_VALUES, get_be_u16(pptr, 6)?);
+            nd_print!(ndo, "Tunnel type: {}", tunnel.unwrap_or("unknown encaps"))
+        }
+        _ => {
+            let hex: String = get_bytes(pptr, 2, 6)?
+                .iter()
+                .map(|b| format!("{b:02x}"))
+                .collect();
+            nd_print!(ndo, "{hex}")
+        }
+    }
+}
+
+/// The value of an EXTD_COMMUNITIES attribute, `len` bytes in communities
+/// of 8. print-bgp.c, bgp_attr_print.
+fn extd_communities_print(ndo: &mut Netdissect, pptr: &[u8], len: u32) -> Result<(), Goto> {
+    let mut tptr = 0;
+    let mut tlen = len;
+    // The original also checks that 2 and then 8 bytes are left, which
+    // they always are with a length that 8 divides.
+    while tlen != 0 {
+        tcheck(pptr, tptr, 2)?;
+        let extd_comm = get_be_u16(pptr, tptr)?;
+        let name = tok2str(BGP_EXTD_COMM_SUBTYPE_VALUES, extd_comm)
+            .unwrap_or("unknown extd community typecode");
+        let flags = bittok2str(BGP_EXTD_COMM_FLAG_VALUES, extd_comm.into());
+        nd_print!(
+            ndo,
+            "\n\t    {name} (0x{extd_comm:04x}), Flags [{}]",
+            flags.as_deref().unwrap_or("none")
+        )?;
+        tcheck(pptr, tptr, 8)?;
+        nd_print!(ndo, ": ")?;
+        bgp_extended_community_print(ndo, after(pptr, tptr))?;
+        tlen -= 8;
+        tptr += 8;
+    }
+    Ok(())
+}
+
+/// The value of a PMSI_TUNNEL attribute of `len` bytes, RFC 6514.
+/// print-bgp.c, bgp_attr_print.
+fn pmsi_tunnel_print(ndo: &mut Netdissect, pptr: &[u8], len: u32) -> Result<(), Goto> {
+    tcheck(pptr, 0, 5)?;
+    if len < 5 {
+        return Err(Goto::Trunc);
+    }
+    let flags = get_u8(pptr, 0)?;
+    let tunnel_type = get_u8(pptr, 1)?;
+    let flag_names = bittok2str(BGP_PMSI_FLAG_VALUES, flags.into());
+    nd_print!(
+        ndo,
+        "\n\t    Tunnel-type {} ({tunnel_type}), Flags [{}], MPLS Label {}",
+        tok2str(BGP_PMSI_TUNNEL_VALUES, tunnel_type).unwrap_or("Unknown"),
+        flag_names.as_deref().unwrap_or("none"),
+        get_be_u24(pptr, 2)? >> 4
+    )?;
+    let tptr = after(pptr, 5);
+    let tlen = len - 5;
+    match tunnel_type {
+        BGP_PMSI_TUNNEL_PIM_SM | BGP_PMSI_TUNNEL_PIM_BIDIR => {
+            let sender = get_ipaddr_string(ndo, tptr, 0)?;
+            let group = get_ipaddr_string(ndo, tptr, 4)?;
+            nd_print!(ndo, "\n\t      Sender {sender}, P-Group {group}")?;
+        }
+        BGP_PMSI_TUNNEL_PIM_SSM => {
+            let root = get_ipaddr_string(ndo, tptr, 0)?;
+            let group = get_ipaddr_string(ndo, tptr, 4)?;
+            nd_print!(ndo, "\n\t      Root-Node {root}, P-Group {group}")?;
+        }
+        BGP_PMSI_TUNNEL_INGRESS => {
+            let endpoint = get_ipaddr_string(ndo, tptr, 0)?;
+            nd_print!(ndo, "\n\t      Tunnel-Endpoint {endpoint}")?;
+        }
+        BGP_PMSI_TUNNEL_LDP_P2MP | BGP_PMSI_TUNNEL_LDP_MP2MP => {
+            let root = get_ipaddr_string(ndo, tptr, 0)?;
+            let lsp_id = get_be_u32(tptr, 4)?;
+            nd_print!(ndo, "\n\t      Root-Node {root}, LSP-ID 0x{lsp_id:08x}")?;
+        }
+        BGP_PMSI_TUNNEL_RSVP_P2MP => {
+            let tunnel_id = get_ipaddr_string(ndo, tptr, 0)?;
+            let p2mp_id = get_be_u32(tptr, 4)?;
+            nd_print!(
+                ndo,
+                "\n\t      Extended-Tunnel-ID {tunnel_id}, P2MP-ID 0x{p2mp_id:08x}"
+            )?;
+        }
+        _ => {
+            if ndo.vflag <= 1 {
+                print_unknown_data(ndo, tptr, 0, "\n\t      ", tlen)?;
+            }
+        }
+    }
+    Ok(())
+}
+
+/// The TLVs of an AIGP attribute of `len` bytes, RFC 7311. A TLV that is
+/// too short ends the attribute as cut. print-bgp.c, bgp_attr_print.
+fn aigp_print(ndo: &mut Netdissect, pptr: &[u8], len: u32) -> Result<(), Goto> {
+    let mut tptr = 0;
+    let mut tlen = len;
+    while tlen >= 3 {
+        let tlv_type = get_u8(pptr, tptr)?;
+        let length = get_be_u16(pptr, tptr + 1)?;
+        tptr += 3;
+        tlen -= 3;
+        let name = tok2str(BGP_AIGP_VALUES, tlv_type).unwrap_or("Unknown");
+        nd_print!(ndo, "\n\t    {name} TLV ({tlv_type}), length {length}")?;
+        // The length counts the header of the TLV.
+        let Some(length) = length.checked_sub(3).map(u32::from) else {
+            return Err(Goto::Trunc);
+        };
+        if tlen < length {
+            return Err(Goto::Trunc);
+        }
+        if tlv_type == BGP_AIGP_TLV {
+            if length < 8 {
+                return Err(Goto::Trunc);
+            }
+            nd_print!(ndo, ", metric {}", get_be_u64(pptr, tptr)?)?;
+        } else if ndo.vflag <= 1 {
+            print_unknown_data(ndo, pptr, tptr, "\n\t      ", length)?;
+        }
+        tptr += length as usize;
+        tlen -= length;
+    }
+    Ok(())
+}
+
 /// Prints the flags of an attribute as letters, and the low bits in
 /// hexadecimal. print-bgp.c, bgp_update_print and bgp_attr_print.
 fn attr_flags_print(ndo: &mut Netdissect, aflags: u8) -> PrintResult {
@@ -1510,14 +1868,14 @@ fn attr_print(
         BGPTYPE_MP_REACH_NLRI => mp_reach_print(ndo, pptr, len)?,
         BGPTYPE_MP_UNREACH_NLRI => mp_unreach_print(ndo, pptr, len)?,
         BGPTYPE_EXTD_COMMUNITIES => {
-            return Ok(not_implemented(ndo, "bgp_extended_community_print")?);
+            if !len.is_multiple_of(8) {
+                invalid(ndo)?;
+            } else {
+                extd_communities_print(ndo, pptr, len)?;
+            }
         }
-        BGPTYPE_PMSI_TUNNEL => {
-            return Ok(not_implemented(ndo, "bgp_attr_print pmsi_tunnel")?);
-        }
-        BGPTYPE_AIGP => {
-            return Ok(not_implemented(ndo, "bgp_attr_print aigp")?);
-        }
+        BGPTYPE_PMSI_TUNNEL => pmsi_tunnel_print(ndo, pptr, len)?,
+        BGPTYPE_AIGP => aigp_print(ndo, pptr, len)?,
         BGPTYPE_ATTR_SET => {
             tcheck(pptr, 0, 4)?;
             if len < 4 {
@@ -2202,6 +2560,25 @@ mod tests {
                 values(BGP_MULTICAST_VPN_ROUTE_TYPE_VALUES),
                 "bgp_multicast_vpn_route_type_values",
             ),
+            (values(BGP_PMSI_TUNNEL_VALUES), "bgp_pmsi_tunnel_values"),
+            (values(BGP_PMSI_FLAG_VALUES), "bgp_pmsi_flag_values"),
+            (values(BGP_AIGP_VALUES), "bgp_aigp_values"),
+            (
+                values(BGP_EXTD_COMM_FLAG_VALUES),
+                "bgp_extd_comm_flag_values",
+            ),
+            (
+                values(BGP_EXTD_COMM_SUBTYPE_VALUES),
+                "bgp_extd_comm_subtype_values",
+            ),
+            (
+                values(BGP_EXTD_COMM_ENCAP_TUNNEL_VALUES),
+                "bgp_extd_comm_encap_tunnel_values",
+            ),
+            (
+                values(BGP_EXTD_COMM_OSPF_RTYPE_VALUES),
+                "bgp_extd_comm_ospf_rtype_values",
+            ),
         ] {
             assert_eq!(table, c_table_values(&source, name, &defines), "{name}");
         }
@@ -2658,6 +3035,141 @@ mod tests {
         assert_eq!(
             mvpn(&[9, 0]).unwrap(),
             ("Route-Type: Unknown (9), length: 0".to_string(), 2)
+        );
+    }
+
+    /// The output of bgp_attr_print with -n for `len` bytes of an attribute
+    /// in `value`, with ` [cut]` where the attribute is cut and the reason
+    /// where the whole packet stops.
+    fn attr(atype: u8, value: &[u8], len: u32, vflag: u32) -> String {
+        let mut out = Vec::new();
+        {
+            let mut ndo = Netdissect::new(&mut out);
+            ndo.nflag = 1;
+            ndo.vflag = vflag;
+            match bgp_attr_print(&mut ndo, atype, value, len, 0) {
+                Ok(true) => {}
+                Ok(false) => nd_print!(ndo, " [cut]").expect("printed"),
+                Err(stop) => nd_print!(ndo, " [{stop:?}]").expect("printed"),
+            }
+        }
+        String::from_utf8(out).expect("text")
+    }
+
+    #[test]
+    fn extended_communities() {
+        let value = [
+            &[0x00, 0x02, 0, 100, 192, 0, 2, 1][..],
+            &[0x01, 0x02, 192, 0, 2, 1, 0, 7],
+            &[0x02, 0x02, 0, 1, 0, 0, 0, 5],
+            // 1000000.0 in single precision.
+            &[0x40, 0x04, 0, 0, 0x49, 0x74, 0x24, 0x00],
+            &[0x03, 0x06, 0, 0, 0, 1, BGP_OSPF_RTYPE_EXT, 1],
+            &[0x03, 0x06, 0, 0, 0, 1, 9, 0],
+            &[0x80, 0x0a, 4, 1, 0x05, 0xdc, 0, 0],
+            &[0x03, 0x0c, 0, 0, 0, 0, 0, 8],
+            &[0x00, 0x09, 0xfd, 0xe8, 0, 0, 0, 0],
+            &[0x00, 0xff, 1, 2, 3, 4, 5, 6],
+        ]
+        .concat();
+        assert_eq!(
+            attr(BGPTYPE_EXTD_COMMUNITIES, &value, value.len() as u32, 1),
+            "\n\t    target (0x0002), Flags [none]: 100:3221225985 (= 192.0.2.1)\
+             \n\t    target (0x0102), Flags [none]: 192.0.2.1:7\
+             \n\t    target (0x0202), Flags [none]: 65536:5\
+             \n\t    link-BW (0x4004), Flags [non-transitive]: bandwidth: 8.000 Mbps\
+             \n\t    ospf-route-type (0x0306), Flags [none]: area:0.0.0.1, router-type:External, metric-type:E2E1\
+             \n\t    ospf-route-type (0x0306), Flags [none]: area:0.0.0.1, router-type:unknown (0x09), metric-type:\
+             \n\t    layer2-info (0x800a), Flags [vendor-specific]: Ethernet (VLAN) Tagged Mode Control Flags [0x01]:MTU 1500\
+             \n\t    encapsulation (0x030c), Flags [none]: Tunnel type: VXLAN\
+             \n\t    source-AS (0x0009), Flags [none]: AS 65000\
+             \n\t    unknown extd community typecode (0x00ff), Flags [none]: 010203040506"
+        );
+        assert_eq!(attr(BGPTYPE_EXTD_COMMUNITIES, &[0; 7], 7, 1), "invalid len");
+        assert_eq!(
+            attr(BGPTYPE_EXTD_COMMUNITIES, &value[..5], 8, 1),
+            "\n\t    target (0x0002), Flags [none] [cut]"
+        );
+    }
+
+    #[test]
+    fn pmsi_tunnels() {
+        let pim_sm = [
+            1,
+            BGP_PMSI_TUNNEL_PIM_SM,
+            0,
+            6,
+            0x41,
+            192,
+            0,
+            2,
+            1,
+            232,
+            0,
+            0,
+            1,
+        ];
+        assert_eq!(
+            attr(BGPTYPE_PMSI_TUNNEL, &pim_sm, 13, 1),
+            "\n\t    Tunnel-type PIM-SM Tree (4), Flags [Leaf Information required], MPLS Label 100\
+             \n\t      Sender 192.0.2.1, P-Group 232.0.0.1"
+        );
+        let ldp = [
+            0,
+            BGP_PMSI_TUNNEL_LDP_P2MP,
+            0,
+            0,
+            0x10,
+            192,
+            0,
+            2,
+            1,
+            0,
+            0,
+            0,
+            42,
+        ];
+        assert_eq!(
+            attr(BGPTYPE_PMSI_TUNNEL, &ldp, 13, 1),
+            "\n\t    Tunnel-type LDP P2MP LSP (2), Flags [none], MPLS Label 1\
+             \n\t      Root-Node 192.0.2.1, LSP-ID 0x0000002a"
+        );
+        let unknown = [0, 9, 0, 0, 0, 0xab, 0xcd];
+        assert_eq!(
+            attr(BGPTYPE_PMSI_TUNNEL, &unknown, 7, 1),
+            "\n\t    Tunnel-type Unknown (9), Flags [none], MPLS Label 0\n\t      0x0000:  abcd"
+        );
+        assert_eq!(attr(BGPTYPE_PMSI_TUNNEL, &unknown, 4, 1), " [cut]");
+        assert_eq!(attr(BGPTYPE_PMSI_TUNNEL, &unknown[..4], 7, 1), " [cut]");
+        // A cut address stops the packet, like the GET macros of the original.
+        assert_eq!(
+            attr(BGPTYPE_PMSI_TUNNEL, &pim_sm[..11], 13, 1),
+            "\n\t    Tunnel-type PIM-SM Tree (4), Flags [Leaf Information required], MPLS Label 100 [Truncated]"
+        );
+    }
+
+    #[test]
+    fn aigp_tlvs() {
+        let metric = [1, 0, 11, 0, 0, 0, 0, 0, 0, 1, 0];
+        // Fewer than 3 bytes after the TLVs are left out.
+        let value = [&metric[..], &[2, 0, 5, 0xab, 0xcd], &[0xff, 0xff]].concat();
+        assert_eq!(
+            attr(BGPTYPE_AIGP, &value, value.len() as u32, 1),
+            "\n\t    AIGP TLV (1), length 11, metric 256\
+             \n\t    Unknown TLV (2), length 5\n\t      0x0000:  abcd"
+        );
+        assert_eq!(
+            attr(BGPTYPE_AIGP, &[1, 0, 2], 3, 1),
+            "\n\t    AIGP TLV (1), length 2 [cut]"
+        );
+        assert_eq!(
+            attr(BGPTYPE_AIGP, &metric, 10, 1),
+            "\n\t    AIGP TLV (1), length 11 [cut]"
+        );
+        let short = [1, 0, 10, 0, 0, 0, 0, 0, 0, 1];
+        assert_eq!(
+            attr(BGPTYPE_AIGP, &short, 10, 1),
+            "\n\t    AIGP TLV (1), length 10 [cut]"
         );
     }
 

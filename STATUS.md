@@ -3,7 +3,7 @@
 Upstream: tcpdump 4.99.7, tag `tcpdump-4.99.7`. Capture files are read the way libpcap 1.10.7
 reads them.
 
-Original test suite: 146 of 634 tests pass, 19 more are skipped by the build settings.
+Original test suite: 153 of 634 tests pass, 19 more are skipped by the build settings.
 
 ## Done
 
@@ -64,10 +64,11 @@ Original test suite: 146 of 634 tests pass, 19 more are skipped by the build set
 - Stage 2, BGP, multiprotocol routes. Next hops and routes of every address family the
   original decodes, with labels, route distinguishers, route targets, multicast VPN, MDT,
   layer 2 VPN and NSAP prefixes.
+- Stage 2, BGP, last part. Extended communities with link bandwidth, OSPF and layer 2
+  details, PMSI tunnels and AIGP metrics.
 
 ## Next
 
-- Stage 2, BGP. Extended communities, PMSI tunnels and AIGP.
 - Stage 2. Printers by the count of tests they open, the OSI printer next, then PPP, PIM and
   Frame Relay.
 

@@ -1,0 +1,62 @@
+// Redistribution and use in source and binary forms, with or without
+// modification, are permitted provided that: (1) source code
+// distributions retain the above copyright notice and this paragraph
+// in its entirety, and (2) distributions including binary code include
+// the above copyright notice and this paragraph in its entirety in
+// the documentation or other materials provided with the distribution.
+// THIS SOFTWARE IS PROVIDED ``AS IS'' AND
+// WITHOUT ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, WITHOUT
+// LIMITATION, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+// FOR A PARTICULAR PURPOSE.
+//
+// Original code by Hannes Gredler (hannes@gredler.at)
+
+//! Values shared by the printers of layer 2 VPNs, after l2vpn.c.
+
+/// The layer 2 encapsulation types of BGP, RFC 6624. l2vpn.c,
+/// l2vpn_encaps_values.
+pub const L2VPN_ENCAPS_VALUES: &[(u8, &str)] = &[
+    (0, "Reserved"),
+    (1, "Frame Relay"),
+    (2, "ATM AAL5 SDU VCC transport"),
+    (3, "ATM transparent cell transport"),
+    (4, "Ethernet (VLAN) Tagged Mode"),
+    (5, "Ethernet Raw Mode"),
+    (6, "Cisco HDLC"),
+    (7, "PPP"),
+    (8, "SONET/SDH Circuit Emulation Service over MPLS"),
+    (9, "ATM n-to-one VCC cell transport"),
+    (10, "ATM n-to-one VPC cell transport"),
+    (11, "IP layer 2 transport"),
+    (15, "Frame Relay Port mode"),
+    (17, "Structure-agnostic E1 over packet"),
+    (18, "Structure-agnostic T1 (DS1) over packet"),
+    (19, "VPLS"),
+    (20, "Structure-agnostic T3 (DS3) over packet"),
+    (21, "Nx64kbit/s Basic Service using Structure-aware"),
+    (25, "Frame Relay DLCI"),
+    (40, "Structure-agnostic E3 over packet"),
+    (
+        41,
+        "Octet-aligned playload for Structure-agnostic DS1 circuits",
+    ),
+    (42, "E1 Nx64kbit/s with CAS using Structure-aware"),
+    (43, "DS1 (ESF) Nx64kbit/s with CAS using Structure-aware"),
+    (44, "DS1 (SF) Nx64kbit/s with CAS using Structure-aware"),
+];
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::upstream_test::{c_table_values, read, values};
+    use std::collections::BTreeMap;
+
+    #[test]
+    fn tables_match_the_original() {
+        let source = read("l2vpn.c");
+        assert_eq!(
+            values(L2VPN_ENCAPS_VALUES),
+            c_table_values(&source, "l2vpn_encaps_values", &BTreeMap::new())
+        );
+    }
+}
