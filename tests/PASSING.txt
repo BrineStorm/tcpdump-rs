@@ -43,6 +43,9 @@ bootp_asan bootp_asan.out
 bootp_asan-2 bootp_asan-2.out
 dao01 rpl-14-daovvv.out
 daoack01 rpl-26-senddaovv.out
+dcb_ets dcb_ets.out
+dcb_pfc dcb_pfc.out
+dcb_qcn dcb_qcn.out
 decnet-oobr decnet-oobr.out
 dhcp-mud dhcp-mud.out
 dhcp-option-33 dhcp-option-33.out
@@ -100,6 +103,7 @@ heapoverflow-tcp_print heapoverflow-tcp_print.out
 hoobr_bfd_print hoobr_bfd_print.out
 hoobr_lookup_nsap hoobr_lookup_nsap.out
 hoobr_rt6_print hoobr_rt6_print.out
+hoobr_safeputs hoobr_safeputs.out
 icmp-cksum-oobr-1 icmp-cksum-oobr-1.out
 icmp-cksum-oobr-2 icmp-cksum-oobr-2.out
 icmp-cksum-oobr-4 icmp-cksum-oobr-4.out
@@ -189,6 +193,16 @@ isoclns-heapoverflow-3 isoclns-heapoverflow-3.out
 isoclns-oobr isoclns-oobr.out
 kday1 kday1.out
 kday6 kday6.out
+lldp-app-priority lldp-app-priority.out
+lldp-infinite-loop-1 lldp-infinite-loop-1.out
+lldp-infinite-loop-2 lldp-infinite-loop-2.out
+lldp_8021_linkagg-v lldp_8021_linkagg-v.out
+lldp_8021_linkagg-vv lldp_8021_linkagg-vv.out
+lldp_8023_mtu-oobr lldp_8023_mtu-oobr.out
+lldp_asan lldp_asan.out
+lldp_mgmt_addr_tlv_asan lldp_mgmt_addr_tlv_asan.out
+lldp_mud-v lldp_mudurl-v.out
+lldp_mud-vv lldp_mudurl-vv.out
 mlppp-oobr mlppp-oobr.out
 mobility_opt_asan mobility_opt_asan.out
 mobility_opt_asan_2 mobility_opt_asan_2.out

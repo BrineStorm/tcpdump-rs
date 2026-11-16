@@ -42,6 +42,7 @@ pub mod print_ip_demux;
 pub mod print_isakmp;
 pub mod print_isoclns;
 pub mod print_llc;
+pub mod print_lldp;
 pub mod print_mobility;
 pub mod print_mpls;
 pub mod print_null;

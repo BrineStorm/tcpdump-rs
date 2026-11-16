@@ -36,6 +36,7 @@ use crate::print_ip::ip_print;
 use crate::print_ip6::ip6_print;
 use crate::print_isoclns::isoclns_print;
 use crate::print_llc::llc_print;
+use crate::print_lldp::lldp_print;
 use crate::print_mpls::mpls_print;
 use crate::print_ppp::ppp_print;
 use crate::util_print::{nd_print_invalid, nd_print_trunc, tok2str};
@@ -402,7 +403,10 @@ pub fn ethertype_print(
         ETHERTYPE_MPCP => "mpcp_print",
         ETHERTYPE_SLOW => "slow_print",
         ETHERTYPE_CFM | ETHERTYPE_CFM_OLD => "cfm_print",
-        ETHERTYPE_LLDP => "lldp_print",
+        ETHERTYPE_LLDP => {
+            lldp_print(ndo, p, length)?;
+            return Ok(true);
+        }
         ETHERTYPE_NSH => "nsh_print",
         ETHERTYPE_LOOPBACK => "loopback_print",
         ETHERTYPE_MPLS | ETHERTYPE_MPLS_MULTI => {

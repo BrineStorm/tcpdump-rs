@@ -21,8 +21,8 @@ pub fn number(text: &str) -> Option<u64> {
     }
 }
 
-/// The `#define NAME NUMBER` lines of a C source. Function-like macros and
-/// other values are left out.
+/// The `#define NAME NUMBER` and `#define NAME (1 << NUMBER)` lines of a C
+/// source. Function-like macros and other values are left out.
 pub fn c_defines(source: &str) -> BTreeMap<&str, u64> {
     source
         .lines()
@@ -30,7 +30,12 @@ pub fn c_defines(source: &str) -> BTreeMap<&str, u64> {
             let line = line.trim_start().strip_prefix('#')?.trim_start();
             let mut words = line.strip_prefix("define")?.split_whitespace();
             let name = words.next()?;
-            Some((name, number(words.next()?)?))
+            let value = words.next()?;
+            if value == "(1" && words.next() == Some("<<") {
+                let shift = number(words.next()?.strip_suffix(')')?)?;
+                return Some((name, 1u64.checked_shl(u32::try_from(shift).ok()?)?));
+            }
+            Some((name, number(value)?))
         })
         .collect()
 }
@@ -71,8 +76,16 @@ pub fn rust_constants(source: &str) -> BTreeMap<&str, u64> {
 /// The rows `{ VALUE, "text" }` of the `struct tok` table `table` in a C
 /// source. The closing row with NULL has no text and is left out.
 pub fn c_table<'a>(source: &'a str, table: &str) -> Vec<(&'a str, &'a str)> {
-    let start = format!("{table}[] = {{");
-    let (_, body) = source.split_once(&start).expect(table);
+    // The spaces around `=` vary between the tables of the original.
+    let start = format!("{table}[]");
+    let body = source
+        .match_indices(&start)
+        .find_map(|(at, _)| {
+            let rest = source.get(at + start.len()..)?;
+            let (between, body) = rest.split_once('{')?;
+            (between.trim() == "=").then_some(body)
+        })
+        .expect(table);
     body.lines()
         .map(str::trim)
         .take_while(|line| !line.starts_with("};"))
