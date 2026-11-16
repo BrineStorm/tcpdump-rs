@@ -1,6 +1,10 @@
 accecn_handshake accecn_handshake.out
 arp-oobr arp-oobr.out
 arp-too-long-tha arp-too-long-tha.out
+babel_auth babel_auth.out
+babel_pad1 babel_pad1.out
+babel_rfc6126bis babel_rfc6126bis.out
+babel_rtt babel_rtt.out
 bad-ipv4-version-pgm-heapoverflow bad-ipv4-version-pgm-heapoverflow.out
 beep-oobr beep-oobr.out
 bfd-lag bfd-lag.out
