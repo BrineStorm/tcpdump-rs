@@ -3,7 +3,7 @@
 Upstream: tcpdump 4.99.7, tag `tcpdump-4.99.7`. Capture files are read the way libpcap 1.10.7
 reads them.
 
-Original test suite: 399 of 634 tests pass, 19 more are skipped by the build settings.
+Original test suite: 402 of 634 tests pass, 19 more are skipped by the build settings.
 
 ## Done
 
@@ -116,6 +116,7 @@ Original test suite: 399 of 634 tests pass, 19 more are skipped by the build set
 - Stage 3, SLIP. Both link types and the compressed TCP headers with the lengths of each connection.
 - Stage 3, MACsec. The SecTAG inside Ethernet, with encrypted payloads dumped and clear ones printed without the ICV.
 - Stage 3, Babel. Version 2 packets with every TLV, sub-TLVs, the running prefixes of updates and the trailer.
+- Stage 3, AHCP. Version 1 messages with the header, the body and every option.
 
 ## Next
 

@@ -27,6 +27,7 @@ use crate::in_cksum::in_cksum_shouldbe;
 use crate::ipproto::IPPROTO_UDP;
 use crate::netdissect::{Netdissect, PacketType, PrintResult, nd_print};
 use crate::print::not_implemented;
+use crate::print_ahcp::ahcp_print;
 use crate::print_babel::babel_print;
 use crate::print_bfd::bfd_print;
 use crate::print_bootp::bootp_print;
@@ -404,6 +405,7 @@ pub fn udp_print(
         Some("radius_print") => radius_print(ndo, cp, length),
         Some("lspping_print") => lspping_print(ndo, cp, length),
         Some("babel_print") => babel_print(ndo, cp, length),
+        Some("ahcp_print") => ahcp_print(ndo, cp, length),
         Some("sip_print") => sip_print(ndo, cp, length),
         Some(name) => not_implemented(ndo, name),
         None => length_print(ndo, ulen, length, fragmented),

@@ -25,6 +25,7 @@ pub mod oui;
 pub mod pcap;
 pub mod ppp;
 pub mod print;
+pub mod print_ahcp;
 pub mod print_arp;
 pub mod print_ascii;
 pub mod print_babel;

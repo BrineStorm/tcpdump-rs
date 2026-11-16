@@ -1,6 +1,9 @@
 accecn_handshake accecn_handshake.out
+ahcp-vv ahcp-vv.out
 arp-oobr arp-oobr.out
 arp-too-long-tha arp-too-long-tha.out
+babel1 babel1.out
+babel1v babel1v.out
 babel_auth babel_auth.out
 babel_pad1 babel_pad1.out
 babel_rfc6126bis babel_rfc6126bis.out
