@@ -3,7 +3,7 @@
 Upstream: tcpdump 4.99.7, tag `tcpdump-4.99.7`. Capture files are read the way libpcap 1.10.7
 reads them.
 
-Original test suite: 274 of 634 tests pass, 19 more are skipped by the build settings.
+Original test suite: 286 of 634 tests pass, 19 more are skipped by the build settings.
 
 ## Done
 
@@ -91,10 +91,12 @@ Original test suite: 274 of 634 tests pass, 19 more are skipped by the build set
   authentication sections, and echo packets.
 - Stage 2, LLDP. Every TLV with every `-v` level, management addresses, and the extensions
   of IEEE 802.1, IEEE 802.3, LLDP-MED, IANA and DCBX.
+- Stage 2, DHCPv6. Client, server and relay messages with every option the original
+  decodes, including nested options and relayed messages.
 
 ## Next
 
-- Stage 2. DHCPv6, then STP and OpenFlow.
+- Stage 2. STP, then OpenFlow and RADIUS.
 
 ## Known gaps
 

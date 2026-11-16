@@ -29,6 +29,7 @@ use crate::netdissect::{Netdissect, PacketType, PrintResult, nd_print};
 use crate::print::not_implemented;
 use crate::print_bfd::bfd_print;
 use crate::print_bootp::bootp_print;
+use crate::print_dhcp6::dhcp6_print;
 use crate::print_domain::domain_print;
 use crate::print_ip::{IP_DST, IP_SRC, nextproto4_cksum};
 use crate::print_ip6::{IP6_DST, IP6_SRC, ip_next_proto, nextproto6_cksum};
@@ -381,6 +382,7 @@ pub fn udp_print(
             domain_print(ndo, cp, length, false, is_mdns)
         }
         Some("bootp_print") => bootp_print(ndo, cp, length),
+        Some("dhcp6_print") => dhcp6_print(ndo, cp, length),
         Some("mpls_print") => mpls_print(ndo, cp, length),
         Some("bfd_print") => bfd_print(ndo, cp, length, dport),
         Some("cisco_autorp_print") => cisco_autorp_print(ndo, cp, length),
