@@ -98,6 +98,7 @@ icmpv6_nodeinfo_queryipv6 icmpv6_nodeinfo_queryipv6.out
 icmpv6_nodeinfo_replyipv4 icmpv6_nodeinfo_replyipv4.out
 icmpv6_nodeinfo_replyipv6 icmpv6_nodeinfo_replyipv6.out
 icmpv6_opt24-v icmpv6_opt24-v.out
+ikev1_id_ipv6_addr_subnet-oobr ikev1_id_ipv6_addr_subnet-oobr.out
 ip6_frag_asan ip6_frag_asan.out
 ip6_frag_asan-v ip6_frag_asan-v.out
 ip_printroute_asan ip_printroute_asan.out
@@ -128,6 +129,14 @@ ipv6_mobility_1 ipv6_mobility_1.out
 ipv6_mobility_1-v ipv6_mobility_1-v.out
 ipv6hdr-heapoverflow ipv6hdr-heapoverflow.out
 ipv6hdr-heapoverflow-v ipv6hdr-heapoverflow-v.out
+isakmp-3948-oobr-2 isakmp-3948-oobr-2.out
+isakmp-no-none-np isakmp-no-none-np.out
+isakmp-rfc3948-oobr isakmp-rfc3948-oobr.out
+isakmp1 isakmp1.out
+isakmp2 isakmp2.out
+isakmp3 isakmp3.out
+isakmp5-v isakmp5-v.out
+isakmpv1-attr-oobr isakmpv1-attr-oobr.out
 isis-areaaddr-oobr-1 isis-areaaddr-oobr-1.out
 isis-areaaddr-oobr-2 isis-areaaddr-oobr-2.out
 isis-extd-ipreach-oobr isis-extd-ipreach-oobr.out

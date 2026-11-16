@@ -26,6 +26,7 @@ use std::fmt;
 use std::io::{self, Write};
 
 use crate::pcap::{Timeval, TstampPrecision};
+use crate::print_isakmp::CookieCache;
 use crate::print_tcp::TcpSeqHash;
 
 /// The length of a MAC-48 address.
@@ -261,6 +262,8 @@ pub struct Netdissect<'a> {
     pub(crate) tv_ref: Timeval,
     /// The TCP conversations for the relative sequence numbers.
     pub(crate) tcp_seq_hash: TcpSeqHash,
+    /// The initiators of ISAKMP exchanges, which tell the sides apart.
+    pub(crate) isakmp_cookies: CookieCache,
 }
 
 impl<'a> Netdissect<'a> {
@@ -291,6 +294,7 @@ impl<'a> Netdissect<'a> {
             ll_hdr_len: 0,
             tv_ref: Timeval { sec: 0, usec: 0 },
             tcp_seq_hash: TcpSeqHash::new(),
+            isakmp_cookies: CookieCache::new(),
         }
     }
 
