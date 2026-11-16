@@ -191,7 +191,17 @@ pub fn load_cases(tests_dir: &Path) -> Vec<TestCase> {
 enum Outcome {
     Passed,
     Failed(String),
+    /// The program panicked or the system stopped it, which no input may
+    /// cause.
+    Crashed(String),
     Skipped,
+}
+
+/// Whether an exit status comes from a panic, which exits with 101, or
+/// from the system, such as a stack overflow. The original exits with 0, 1
+/// or 2.
+fn crashed(code: Option<i32>) -> bool {
+    !matches!(code, Some(0..=100))
 }
 
 /// Describes the first line that differs, with the column of the first
@@ -311,6 +321,9 @@ fn run_case(bin: &Path, tests_dir: &Path, new_dir: &Path, case: &TestCase) -> Ou
             }
         }
     };
+    if crashed(status.code()) {
+        return Outcome::Crashed(format!("crashed with {status}"));
+    }
     let mut actual = fs::read(&out_path).expect("output of a test");
     if let Some(line) = exit_line(status.code().unwrap_or(-1)) {
         actual.extend(line.bytes());
@@ -370,6 +383,7 @@ fn original_test_suite() {
 
     let mut passed = BTreeSet::new();
     let mut failed = Vec::new();
+    let mut crashes = Vec::new();
     let mut skipped = 0;
     for (case, outcome) in cases.iter().zip(&outcomes) {
         match outcome {
@@ -377,13 +391,14 @@ fn original_test_suite() {
                 passed.insert(case.id());
             }
             Outcome::Failed(why) => failed.push((case, why)),
+            Outcome::Crashed(why) => crashes.push(format!("{}: {why}", case.id())),
             Outcome::Skipped => skipped += 1,
         }
     }
     println!(
         "original test suite: {} passed, {} failed, {skipped} skipped",
         passed.len(),
-        failed.len()
+        failed.len() + crashes.len()
     );
     for (case, why) in failed.iter().take(5) {
         println!("  {}: {why}", case.id());
@@ -392,6 +407,26 @@ fn original_test_suite() {
     if let Err(e) = update_record(&root.join("tests/PASSING.txt"), &passed) {
         panic!("{e}");
     }
+    assert!(
+        crashes.is_empty(),
+        "crashes:
+{}",
+        crashes.join(
+            "
+"
+        )
+    );
+}
+
+#[test]
+fn panics_and_system_stops_are_crashes() {
+    assert!(!crashed(Some(0)));
+    assert!(!crashed(Some(1)));
+    assert!(crashed(Some(101)));
+    // A stack overflow on Windows.
+    assert!(crashed(Some(0xC00000FDu32 as i32)));
+    // A signal on Unix.
+    assert!(crashed(None));
 }
 
 #[test]

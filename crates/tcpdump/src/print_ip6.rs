@@ -28,7 +28,7 @@ use crate::addrtoname::get_ip6addr_string;
 use crate::extract::{after, get_be_u16, get_be_u32, get_bytes, get_u8, tcheck_len};
 use crate::in_cksum::in_cksum;
 use crate::ipproto::*;
-use crate::netdissect::{Netdissect, PrintResult, Stop, Truncated, nd_print};
+use crate::netdissect::{End, Netdissect, PrintResult, Stop, Truncated, nd_print};
 use crate::print_frag6::frag6_print;
 use crate::print_ip_demux::ip_demux_print;
 use crate::print_ip6opts::{Jumbo, dstopt_process, hbhopt_process};
@@ -176,13 +176,6 @@ pub(crate) fn ip6_addresses_print(ndo: &mut Netdissect, ip6: &[u8], sep: &str) -
     let src = get_ip6addr_string(ndo, ip6, IP6_SRC)?;
     let dst = get_ip6addr_string(ndo, ip6, IP6_DST)?;
     nd_print!(ndo, "{src} > {dst}{sep}")
-}
-
-/// How ip6_print ends.
-enum End {
-    Done,
-    Trunc,
-    Invalid,
 }
 
 /// Prints an IPv6 datagram. print-ip6.c, ip6_print.
@@ -340,7 +333,11 @@ fn ip6_print_body(ndo: &mut Netdissect, bp: &[u8], length: u32) -> Result<End, S
                 return Ok(End::Done);
             }
             IPPROTO_ROUTING => {
-                get_u8(bp, cp)?;
+                // print-ip6.c, ip6_print, checks the byte with ND_TCHECK_1
+                // and so ends at its own trunc label.
+                if get_u8(bp, cp).is_err() {
+                    return Ok(End::Trunc);
+                }
                 let Some(rt6) = rt6_print(ndo, after(bp, cp))? else {
                     return Ok(End::Done);
                 };
@@ -520,6 +517,18 @@ mod tests {
             format!(
                 "IP6 [header+payload length 140 > length 40] (invalid) {ADDRS}: no next header"
             )
+        );
+    }
+
+    #[test]
+    fn a_routing_header_cut_at_its_start_is_truncated_by_ip6() {
+        // ND_TCHECK_1 in ip6_print jumps to its own trunc label, so the
+        // printer returns normally and the dumps keep the link header.
+        let h = header(IPPROTO_ROUTING, 8);
+        let (text, stopped, _) = print(&h, 48, |_| {});
+        assert_eq!(
+            (text.as_str(), stopped),
+            (format!("IP6 {ADDRS}:  [|ip6]").as_str(), false)
         );
     }
 

@@ -53,3 +53,39 @@ fn deeply_nested_ip_packets_do_not_overflow_the_stack() {
     assert_eq!(status, Some(0));
     assert_eq!(out.matches("10.0.0.1 > 10.0.0.2").count(), levels);
 }
+
+/// An IPv6 header from ::1 to ::2 with a hop-by-hop header whose Jumbo
+/// Payload option claims far more than the file has, before the header
+/// `next`.
+fn jumbo_ip6(next: u8) -> Vec<u8> {
+    let mut unit = vec![0x60, 0, 0, 0, 0, 0, 0, 64];
+    unit.extend_from_slice(&[0; 15]);
+    unit.push(1);
+    unit.extend_from_slice(&[0; 15]);
+    unit.push(2);
+    unit.extend_from_slice(&[next, 0, 0xc2, 4, 0x7f, 0xff, 0, 0]);
+    unit
+}
+
+#[test]
+fn deeply_nested_ip6_packets_do_not_overflow_the_stack() {
+    // The Jumbo Payload option lifts the limit of the payload length, so
+    // the nesting ends only with the snapshot length of the file, 262144.
+    // print-ip6.c, ip6_print.
+    let room = 262_144 - 14;
+    for (name, next, tail) in [
+        ("nested-ip6.pcap", 41, &[][..]),
+        // Ethernet in IPv6, RFC 8986.
+        (
+            "nested-ether-ip6.pcap",
+            143,
+            &[0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 2, 0x86, 0xdd],
+        ),
+    ] {
+        let unit = [jumbo_ip6(next), tail.to_vec()].concat();
+        let levels = room / unit.len();
+        let (status, out) = run(name, &ether_pcap(0x86dd, &unit.repeat(levels)));
+        assert_eq!(status, Some(0), "{name}");
+        assert_eq!(out.matches("::1 > ::2").count(), levels, "{name}");
+    }
+}

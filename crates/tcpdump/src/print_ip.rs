@@ -29,7 +29,7 @@ use crate::addrtoname::get_ipaddr_string;
 use crate::extract::{after, get_be_u16, get_be_u32, get_bytes, get_u8, tcheck_len};
 use crate::in_cksum::{in_cksum, in_cksum_shouldbe};
 use crate::ipproto::*;
-use crate::netdissect::{Netdissect, PrintResult, Stop, Truncated, nd_print};
+use crate::netdissect::{End, Netdissect, PrintResult, Stop, Truncated, nd_print};
 use crate::print::not_implemented;
 use crate::print_ip_demux::ip_demux_print;
 use crate::print_ip6::ip6_print;
@@ -89,15 +89,6 @@ const IP_OPTION_VALUES: &[(u8, &str)] = &[
 
 /// print-ip.c, ip_frag_values.
 const IP_FRAG_VALUES: &[(u16, &str)] = &[(IP_MF, "+"), (IP_DF, "DF"), (IP_RES, "rsvd")];
-
-/// The end of a printer that the original reaches with `goto`.
-enum End {
-    Done,
-    /// The `trunc:` label.
-    Trunc,
-    /// The `invalid:` label.
-    Invalid,
-}
 
 /// Prints the addresses of a route option. Returns false where the
 /// original returns -1 for a truncated option. `cp` goes on past the

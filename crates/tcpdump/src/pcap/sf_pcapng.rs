@@ -345,9 +345,7 @@ pub(super) fn check_header(
     }
     let mut byte_order_magic = [0u8; 4];
     if read_full(input, &mut byte_order_magic).map_err(read_error)? < byte_order_magic.len() {
-        // The original fails here without a message and leaves whatever
-        // its caller had in the error buffer.
-        return Err(String::new());
+        return Ok(None);
     }
     let swapped = match u32::from_le_bytes(byte_order_magic) {
         BYTE_ORDER_MAGIC => false,
@@ -907,8 +905,11 @@ mod tests {
             not_pcapng(&[&shb[..], &[28, 0, 0, 0, 1, 2, 3, 4]].concat()),
             "unknown file format"
         );
-        // The byte-order magic is cut, which leaves no message.
-        assert_eq!(not_pcapng(&[&shb[..], &[28, 0, 0, 0, 0x4d]].concat()), "");
+        // The byte-order magic is cut.
+        assert_eq!(
+            not_pcapng(&[&shb[..], &[28, 0, 0, 0, 0x4d]].concat()),
+            "unknown file format"
+        );
     }
 
     #[test]

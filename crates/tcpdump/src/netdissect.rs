@@ -79,6 +79,16 @@ impl From<Truncated> for Invalid {
     }
 }
 
+/// The end of a printer that the original reaches with `goto`, as in
+/// ip_print and ip6_print.
+pub enum End {
+    Done,
+    /// The `trunc:` label.
+    Trunc,
+    /// The `invalid:` label.
+    Invalid,
+}
+
 /// A jump to the label `trunc` of a printer of the original, or a stop.
 #[derive(Debug)]
 pub enum Goto {
