@@ -34,6 +34,7 @@ use crate::in_cksum::in_cksum_shouldbe;
 use crate::ipproto::IPPROTO_TCP;
 use crate::netdissect::{Netdissect, PacketType, PrintResult, Stop, Truncated, nd_print};
 use crate::print::not_implemented;
+use crate::print_domain::domain_print;
 use crate::print_ip::{IP_DST, IP_SRC, nextproto4_cksum};
 use crate::print_ip6::{IP6_DST, IP6_SRC, ip_next_proto, nextproto6_cksum};
 use crate::print_udp::{SUNRPC_CALL, SUNRPC_REPLY};
@@ -334,13 +335,16 @@ fn segment_print(
         let name = match packettype {
             PacketType::Zmtp1 => "zmtp1_print",
             PacketType::Resp => "resp_print",
-            PacketType::Domain => "domain_print",
+            PacketType::Domain => return Ok(domain_print(ndo, bp, length, true, false)?),
             _ => return Ok(()),
         };
         return Ok(not_implemented(ndo, name)?);
     }
 
     if let Some((colon, name)) = port_printer(sport, dport) {
+        if name == "domain_print" {
+            return Ok(domain_print(ndo, bp, length, true, false)?);
+        }
         if colon {
             nd_print!(ndo, ": ")?;
         }

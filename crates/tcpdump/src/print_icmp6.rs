@@ -30,8 +30,8 @@ use crate::ipproto::{
     IPPROTO_ROUTING, IPPROTO_TCP, IPPROTO_UDP,
 };
 use crate::netdissect::{Netdissect, PrintResult, Stop, Truncated, nd_print};
-use crate::print::not_implemented;
 use crate::print_ascii::hex_print;
+use crate::print_domain::fqdn_print;
 use crate::print_frag6::IP6F_OFF_MASK;
 use crate::print_ip6::{IP6_DST, IP6_FRAG_LEN, IP6_HDRLEN, IP6_NXT, IP6_SRC, nextproto6_cksum};
 use crate::util_print::{
@@ -385,8 +385,12 @@ fn icmp6_opt_print(ndo: &mut Netdissect, opts: &[u8], mut resid: i32) -> Result<
             ND_OPT_DNSSL => {
                 let lifetime = get_be_u32(opts, cp + 4)?;
                 nd_print!(ndo, " lifetime {lifetime}s, domain(s):")?;
-                if cp + 8 < cp + len && get_u8(opts, cp + 8)? != 0 {
-                    not_implemented(ndo, "fqdn_print")?;
+                // RFC 1035 names follow each other, the base of their
+                // pointers is the start of the options.
+                let mut domp = cp + 8;
+                while domp < cp + len && get_u8(opts, domp)? != 0 {
+                    nd_print!(ndo, " ")?;
+                    domp = fqdn_print(ndo, opts, domp, 0)?.ok_or(Goto::Trunc)?;
                 }
             }
             ND_OPT_ADVINTERVAL => {

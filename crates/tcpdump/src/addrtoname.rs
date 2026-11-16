@@ -90,17 +90,21 @@ pub fn get_ipaddr_string(
     data: &[u8],
     offset: usize,
 ) -> Result<String, Truncated> {
-    let bytes = get_bytes(data, offset, 4)?;
-    let text = bytes
-        .iter()
-        .map(|b| b.to_string())
-        .collect::<Vec<_>>()
-        .join(".");
+    let mut addr = [0; 4];
+    addr.copy_from_slice(get_bytes(data, offset, 4)?);
+    let text = addrtostr(addr);
     // Without -n the original looks up the names of local addresses.
     if ndo.nflag == 0 {
         return Ok(format!("{text} ** Not implemented: names of IP addresses"));
     }
     Ok(text)
+}
+
+/// An IPv4 address in dotted notation. addrtostr.c, addrtostr, and
+/// addrtoname.c, intoa.
+pub fn addrtostr(addr: [u8; 4]) -> String {
+    let [a, b, c, d] = addr;
+    format!("{a}.{b}.{c}.{d}")
 }
 
 /// The IPv6 address of 16 bytes at `offset` as text. addrtoname.c,

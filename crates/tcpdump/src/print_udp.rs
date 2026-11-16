@@ -27,6 +27,7 @@ use crate::in_cksum::in_cksum_shouldbe;
 use crate::ipproto::IPPROTO_UDP;
 use crate::netdissect::{Netdissect, PacketType, PrintResult, nd_print};
 use crate::print::not_implemented;
+use crate::print_domain::domain_print;
 use crate::print_ip::{IP_DST, IP_SRC, nextproto4_cksum};
 use crate::print_ip6::{IP6_DST, IP6_SRC, ip_next_proto, nextproto6_cksum};
 use crate::udp::*;
@@ -86,6 +87,7 @@ fn packettype_print(
     ndo: &mut Netdissect,
     packettype: PacketType,
     cp: &[u8],
+    length: u32,
     ip: &[u8],
     ports: (u16, u16),
 ) -> PrintResult {
@@ -114,7 +116,10 @@ fn packettype_print(
         PacketType::Lmp => "lmp_print",
         PacketType::Ptp => "ptp_print",
         PacketType::Someip => "someip_print",
-        PacketType::Domain => "domain_print",
+        PacketType::Domain => {
+            udpipaddr_print(ndo, ip, Some(ports))?;
+            return domain_print(ndo, cp, length, false, false);
+        }
         PacketType::Carp | PacketType::Zmtp1 | PacketType::Resp => return Ok(()),
     };
     udpipaddr_print(ndo, ip, Some(ports))?;
@@ -307,7 +312,7 @@ pub fn udp_print(
     let cp = after(bp, UDP_HDRLEN);
 
     if let Some(packettype) = ndo.packettype {
-        return packettype_print(ndo, packettype, cp, bp2, (sport, dport));
+        return packettype_print(ndo, packettype, cp, length, bp2, (sport, dport));
     }
 
     udpipaddr_print(ndo, bp2, ports)?;
@@ -364,6 +369,11 @@ pub fn udp_print(
                 nd_print!(ndo, "kip ")?;
             }
             not_implemented(ndo, "llap_print")
+        }
+        // The port of multicast DNS comes later in the checks.
+        Some("domain_print") => {
+            let is_mdns = sport != NAMESERVER_PORT && dport != NAMESERVER_PORT;
+            domain_print(ndo, cp, length, false, is_mdns)
         }
         Some(name) => not_implemented(ndo, name),
         None => length_print(ndo, ulen, length, fragmented),
@@ -535,8 +545,9 @@ mod tests {
             let packet = datagram(IPPROTO_UDP, &udp(sport, dport, ulen, 0, payload));
             print(&packet, 8 + payload.len() as u32, |_| {})
         };
-        assert!(name(53, 9, b"").ends_with("** Not implemented: domain_print"));
-        assert!(name(9, 5353, b"").ends_with("** Not implemented: domain_print"));
+        // domain [length 0 < 12] (invalid), as in dns_udp.out for short data.
+        assert!(name(53, 9, b"").ends_with(": domain [length 0 < 12] (invalid)"));
+        assert!(name(9, 5353, b"").ends_with(": domain [length 0 < 12] (invalid)"));
         assert!(name(7005, 9, b"").ends_with("** Not implemented: rx_print"));
         assert!(name(3456, 9, b"").starts_with("10.0.0.1.3456 > 10.0.0.2.9: UDP"));
         assert!(name(9, 3456, b"").ends_with("** Not implemented: vat_print"));

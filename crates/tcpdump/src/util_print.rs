@@ -35,7 +35,7 @@
 
 #![deny(clippy::indexing_slicing)]
 
-use crate::netdissect::{Netdissect, PrintResult, nd_print};
+use crate::netdissect::{Netdissect, PrintResult, Stop, nd_print};
 use crate::pcap::{Timeval, TstampPrecision};
 use crate::print_ascii::hex_print;
 
@@ -213,6 +213,42 @@ pub fn fn_print_char(ndo: &mut Netdissect, c: u8) -> PrintResult {
         nd_print!(ndo, "^")?;
     }
     nd_print!(ndo, "{}", char::from(c))
+}
+
+/// Prints up to `n` bytes from `offset` on like fn_print_char, and stops
+/// at the end of the data. Returns whether all `n` bytes were there.
+/// util-print.c, nd_printn.
+pub fn nd_printn(ndo: &mut Netdissect, data: &[u8], offset: usize, n: u32) -> Result<bool, Stop> {
+    let rest = data.get(offset..).unwrap_or_default();
+    let n = usize::try_from(n).unwrap_or(usize::MAX);
+    for &c in rest.iter().take(n) {
+        fn_print_char(ndo, c)?;
+    }
+    Ok(rest.len() >= n)
+}
+
+/// Prints a number of seconds in the form 1y2w3d4h5m6s. util-print.c,
+/// unsigned_relts_print.
+pub fn unsigned_relts_print(ndo: &mut Netdissect, secs: u32) -> PrintResult {
+    const UNITS: [(u32, &str); 6] = [
+        (31_536_000, "y"),
+        (604_800, "w"),
+        (86_400, "d"),
+        (3600, "h"),
+        (60, "m"),
+        (1, "s"),
+    ];
+    if secs == 0 {
+        return nd_print!(ndo, "0s");
+    }
+    let mut secs = secs;
+    for (unit, name) in UNITS {
+        if secs >= unit {
+            nd_print!(ndo, "{}{name}", secs / unit)?;
+            secs %= unit;
+        }
+    }
+    Ok(())
 }
 
 /// Prints the marker of a truncated packet. util-print.c, nd_print_trunc.
