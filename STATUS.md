@@ -3,7 +3,7 @@
 Upstream: tcpdump 4.99.7, tag `tcpdump-4.99.7`. Capture files are read the way libpcap 1.10.7
 reads them.
 
-Original test suite: 326 of 634 tests pass, 19 more are skipped by the build settings.
+Original test suite: 334 of 634 tests pass, 19 more are skipped by the build settings.
 
 ## Done
 
@@ -101,10 +101,12 @@ Original test suite: 326 of 634 tests pass, 19 more are skipped by the build set
   checksum.
 - Stage 2, DVMRP. Probes, route reports, neighbor lists of both formats, prunes and grafts.
 - Stage 2, DTP. Domain, status, type and neighbor TLVs after Cisco SNAP.
+- Stage 2, NTP. Time messages with keys and digests, control messages and the shared
+  time stamp printing.
 
 ## Next
 
-- Stage 2. NTP, then OpenFlow and RADIUS.
+- Stage 2. RADIUS, then OpenFlow.
 
 ## Known gaps
 

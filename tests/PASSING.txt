@@ -252,6 +252,14 @@ mpls-traceroute-v mpls-traceroute-v.out
 mstp-v mstp-v.out
 mtrace mtrace.out
 nbns-valgrind-nosmb nbns-valgrind-nosmb.out
+ntp ntp.out
+ntp-control ntp-control.out
+ntp-control--v ntp-control--v.out
+ntp-mode7 ntp-mode7.out
+ntp-mode7--v ntp-mode7--v.out
+ntp-time ntp-time.out
+ntp-time--v ntp-time--v.out
+ntp-v ntp-v.out
 of10_inv_QUEUE_GET_CONFIG_REPLY-vv of10_inv_QUEUE_GET_CONFIG_REPLY-vv.out
 pim-packet-assortment pim-packet-assortment.out
 pim-packet-assortment-v pim-packet-assortment-v.out

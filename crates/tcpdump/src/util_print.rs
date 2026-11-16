@@ -45,7 +45,7 @@ const ND_NANO_PER_SEC: i64 = 1_000_000_000;
 
 /// The parts of a `struct tm` that the time stamps print.
 #[derive(Debug, PartialEq, Eq)]
-struct Tm {
+pub(crate) struct Tm {
     year: i64,
     month: u32,
     day: u32,
@@ -54,9 +54,9 @@ struct Tm {
     sec: i64,
 }
 
-/// `gmtime` for a time that is not negative. `None` when the year does not
+/// `gmtime`, for times before 1970 too. `None` when the year does not
 /// fit in the `int` of `struct tm`, like in glibc.
-fn gmtime(t: i64) -> Option<Tm> {
+pub(crate) fn gmtime(t: i64) -> Option<Tm> {
     let days = t.div_euclid(86400);
     let secs = t.rem_euclid(86400);
     // Days to a civil date, after the algorithm of Howard Hinnant.
@@ -111,19 +111,43 @@ fn ts_date_hmsfrac_print(ndo: &mut Netdissect, tv: Timeval, with_date: bool) -> 
     if tv.sec < 0 {
         return nd_print!(ndo, "[timestamp overflow]");
     }
-    match gmtime(tv.sec) {
-        Some(tm) => {
-            if with_date {
-                nd_print!(ndo, "{}-{:02}-{:02} ", tm.year, tm.month, tm.day)?;
-            }
-            nd_print!(ndo, "{:02}:{:02}:{:02}", tm.hour, tm.min, tm.sec)?;
-        }
-        None => nd_print!(
-            ndo,
-            "[localtime() or gmtime() couldn't convert the date and time]"
-        )?,
-    }
+    let format = if with_date {
+        "%Y-%m-%d %H:%M:%S"
+    } else {
+        "%H:%M:%S"
+    };
+    let text = nd_format_time(format, gmtime(tv.sec).as_ref());
+    nd_print!(ndo, "{text}")?;
     ts_frac_print(ndo, tv)
+}
+
+/// Formats `tm` like `strftime` with the conversions `%Y`, `%m`, `%d`,
+/// `%H`, `%M` and `%S` that the printers use, or tells that the time did
+/// not convert. util-print.c, nd_format_time.
+pub(crate) fn nd_format_time(format: &str, tm: Option<&Tm>) -> String {
+    let Some(tm) = tm else {
+        return "[localtime() or gmtime() couldn't convert the date and time]".to_owned();
+    };
+    let mut text = String::new();
+    let mut chars = format.chars();
+    while let Some(c) = chars.next() {
+        if c != '%' {
+            text.push(c);
+            continue;
+        }
+        let part = match chars.next() {
+            Some('Y') => tm.year.to_string(),
+            Some('m') => format!("{:02}", tm.month),
+            Some('d') => format!("{:02}", tm.day),
+            Some('H') => format!("{:02}", tm.hour),
+            Some('M') => format!("{:02}", tm.min),
+            Some('S') => format!("{:02}", tm.sec),
+            Some(other) => format!("%{other}"),
+            None => "%".to_owned(),
+        };
+        text.push_str(&part);
+    }
+    text
 }
 
 /// Prints the time as seconds and a fraction. util-print.c, ts_unix_print.
@@ -672,6 +696,20 @@ mod tests {
         );
         assert_eq!(gmtime(67_768_036_191_676_800), None);
         assert_eq!(gmtime(i64::MAX), None);
+    }
+
+    #[test]
+    fn format_time_pads_like_strftime() {
+        let tm = gmtime(946_684_800).expect("converts");
+        assert_eq!(
+            nd_format_time("%Y-%m-%dT%H:%M:%SZ", Some(&tm)),
+            "2000-01-01T00:00:00Z"
+        );
+        assert_eq!(nd_format_time("%H %q%", Some(&tm)), "00 %q%");
+        assert_eq!(
+            nd_format_time("%Y", None),
+            "[localtime() or gmtime() couldn't convert the date and time]"
+        );
     }
 
     #[test]
