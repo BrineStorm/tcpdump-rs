@@ -32,6 +32,7 @@ use crate::ipproto::*;
 use crate::netdissect::{Netdissect, PrintResult, Stop, Truncated, nd_print};
 use crate::print::not_implemented;
 use crate::print_ip_demux::ip_demux_print;
+use crate::print_ip6::ip6_print;
 use crate::util_print::{
     bittok2str, nd_print_invalid, nd_print_protocol_caps, nd_print_trunc, tok2str,
 };
@@ -506,7 +507,7 @@ pub fn ipn_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResult {
     }
     match get_u8(bp, 0)? & 0xf0 {
         0x40 => ip_print(ndo, bp, length),
-        0x60 => not_implemented(ndo, "ip6_print"),
+        0x60 => ip6_print(ndo, bp, length),
         other => nd_print!(ndo, "unknown ip {}", other >> 4),
     }
 }
@@ -790,7 +791,7 @@ mod tests {
         }
         assert_eq!(
             String::from_utf8(out).expect("text"),
-            "truncated-ip 0unknown ip 5** Not implemented: ip6_print"
+            "truncated-ip 0unknown ip 5IP6  [length 1 < 40] (invalid)"
         );
     }
 

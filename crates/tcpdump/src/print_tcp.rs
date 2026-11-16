@@ -28,13 +28,14 @@
 
 use std::collections::HashMap;
 
-use crate::addrtoname::{get_ipaddr_string, tcpport_string};
+use crate::addrtoname::{get_ip6addr_string, get_ipaddr_string, tcpport_string};
 use crate::extract::{after, get_be_u16, get_be_u32, get_bytes, get_u8, tcheck_len};
 use crate::in_cksum::in_cksum_shouldbe;
 use crate::ipproto::IPPROTO_TCP;
 use crate::netdissect::{Netdissect, PacketType, PrintResult, Stop, Truncated, nd_print};
 use crate::print::not_implemented;
-use crate::print_ip::{IP_DST, IP_P, IP_SRC, nextproto4_cksum};
+use crate::print_ip::{IP_DST, IP_SRC, nextproto4_cksum};
+use crate::print_ip6::{IP6_DST, IP6_SRC, ip_next_proto, nextproto6_cksum};
 use crate::print_udp::{SUNRPC_CALL, SUNRPC_REPLY};
 use crate::tcp::*;
 use crate::util_print::{
@@ -144,9 +145,6 @@ pub fn tcp_print(
     fragmented: bool,
 ) -> PrintResult {
     ndo.protocol = "tcp";
-    if get_u8(bp2, 0)? >> 4 == 6 {
-        return not_implemented(ndo, "tcp_print over IPv6");
-    }
     // The original prints a comma before each option after the first one,
     // and the labels close the list only after that point.
     let mut comma = false;
@@ -170,7 +168,18 @@ pub fn tcp_print(
     }
 }
 
-/// The body of tcp_print for IPv4.
+/// The source and destination addresses of the IPv4 or IPv6 header `ip`.
+fn addr_strings(ndo: &Netdissect, ip: &[u8], ip6: bool) -> Result<(String, String), Truncated> {
+    if ip6 {
+        let src = get_ip6addr_string(ndo, ip, IP6_SRC)?;
+        Ok((src, get_ip6addr_string(ndo, ip, IP6_DST)?))
+    } else {
+        let src = get_ipaddr_string(ndo, ip, IP_SRC)?;
+        Ok((src, get_ipaddr_string(ndo, ip, IP_DST)?))
+    }
+}
+
+/// The body of tcp_print.
 fn segment_print(
     ndo: &mut Netdissect,
     bp: &[u8],
@@ -179,9 +188,9 @@ fn segment_print(
     fragmented: bool,
     comma: &mut bool,
 ) -> Result<(), Goto> {
+    let ip6 = get_u8(ip, 0)? >> 4 == 6;
     let (Ok(sport), Ok(dport)) = (get_be_u16(bp, TH_SPORT), get_be_u16(bp, TH_DPORT)) else {
-        let src = get_ipaddr_string(ndo, ip, IP_SRC)?;
-        let dst = get_ipaddr_string(ndo, ip, IP_DST)?;
+        let (src, dst) = addr_strings(ndo, ip, ip6)?;
         nd_print!(ndo, "{src} > {dst}:")?;
         nd_print_trunc(ndo)?;
         return Ok(());
@@ -189,9 +198,8 @@ fn segment_print(
 
     let (sname, dname) = (tcpport_string(ndo, sport), tcpport_string(ndo, dport));
     // TCP that ICMP quotes shows only the ports.
-    if get_u8(ip, IP_P)? == IPPROTO_TCP {
-        let src = get_ipaddr_string(ndo, ip, IP_SRC)?;
-        let dst = get_ipaddr_string(ndo, ip, IP_DST)?;
+    if ip_next_proto(ip)? == IPPROTO_TCP {
+        let (src, dst) = addr_strings(ndo, ip, ip6)?;
         nd_print!(ndo, "{src}.{sname} > {dst}.{dname}: ")?;
     } else {
         nd_print!(ndo, "{sname} > {dname}: ")?;
@@ -227,8 +235,11 @@ fn segment_print(
     nd_print!(ndo, "Flags [{}]", names.as_deref().unwrap_or("none"))?;
 
     let (rev, thseq, thack) = if ndo.big_sflag == 0 && flags & TH_ACK != 0 {
-        let src = get_bytes(ip, IP_SRC, 4)?;
-        let dst = get_bytes(ip, IP_DST, 4)?;
+        let (src, dst) = if ip6 {
+            (get_bytes(ip, IP6_SRC, 16)?, get_bytes(ip, IP6_DST, 16)?)
+        } else {
+            (get_bytes(ip, IP_SRC, 4)?, get_bytes(ip, IP_DST, 4)?)
+        };
         let ports = (sport, dport);
         relative_seq(
             ndo,
@@ -253,7 +264,11 @@ fn segment_print(
         && !fragmented
         && tcheck_len(bp, 0, length as usize).is_ok()
     {
-        let sum = nextproto4_cksum(ip, bp, length, length as usize, IPPROTO_TCP)?;
+        let sum = if ip6 {
+            nextproto6_cksum(ip, bp, length, length as usize, IPPROTO_TCP)?
+        } else {
+            nextproto4_cksum(ip, bp, length, length as usize, IPPROTO_TCP)?
+        };
         let tcp_sum = get_be_u16(bp, TH_SUM)?;
         nd_print!(ndo, ", cksum 0x{tcp_sum:04x}")?;
         if sum != 0 {

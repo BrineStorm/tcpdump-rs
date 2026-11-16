@@ -3,7 +3,7 @@
 Upstream: tcpdump 4.99.7, tag `tcpdump-4.99.7`. Capture files are read the way libpcap 1.10.7
 reads them.
 
-Original test suite: 41 of 634 tests pass, 19 more are skipped by the build settings.
+Original test suite: 47 of 634 tests pass, 19 more are skipped by the build settings.
 
 ## Done
 
@@ -35,11 +35,14 @@ Original test suite: 41 of 634 tests pass, 19 more are skipped by the build sett
   the printer by port.
 - Stage 1, TCP over IPv4. Flags, relative sequence numbers, every option, the checksum from
   `-v` on, the data of resets and the choice of the payload printer by port.
+- Stage 1, IPv6. The header with `-v`, the length checks, fragments, the final destination
+  of routing headers for checksums, and UDP and TCP over IPv6. Addresses are printed in the
+  compressed form.
 
 ## Next
 
-- Stage 1. IPv6 opens the most tests, then LLC, Linux cooked capture, DNS and RAW. After
-  them PPP, NULL, LOOP, ARP, ICMP and ICMPv6.
+- Stage 1. LLC opens the most tests, then Linux cooked capture, DNS and RAW. After them
+  PPP, NULL, LOOP, ARP, ICMP, ICMPv6 and the IPv6 extension headers.
 
 ## Known gaps
 
@@ -48,8 +51,10 @@ Original test suite: 41 of 634 tests pass, 19 more are skipped by the build sett
 - MAC addresses are printed as numbers only, like with `-n`. Without it the original looks
   up host names and vendors.
 - Without `-n` the names of IP addresses, protocols and ports print a `** Not implemented` line.
-- The printers of IP payloads other than IPv4, UDP and TCP are still missing, and so are
-  the printers behind UDP and TCP ports. UDP and TCP over IPv6 wait for the IPv6 printer.
+- The printers of IP payloads other than IPv4, IPv6, UDP and TCP are still missing, and so
+  are the printers behind UDP and TCP ports.
+- IPv6 hop-by-hop and destination options, routing headers and mobility headers print a
+  `** Not implemented` line.
 - TCP-MD5 signatures are printed without a check, like in a build of the original without
   libcrypto.
 - Ethernet switch tags and the encapsulation header of other printers are still missing.

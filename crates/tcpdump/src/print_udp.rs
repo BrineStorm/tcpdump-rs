@@ -21,13 +21,14 @@
 
 #![deny(clippy::indexing_slicing)]
 
-use crate::addrtoname::{get_ipaddr_string, udpport_string};
+use crate::addrtoname::{get_ip6addr_string, get_ipaddr_string, udpport_string};
 use crate::extract::{after, get_be_u16, get_be_u32, get_u8, tcheck_len};
 use crate::in_cksum::in_cksum_shouldbe;
 use crate::ipproto::IPPROTO_UDP;
 use crate::netdissect::{Netdissect, PacketType, PrintResult, nd_print};
 use crate::print::not_implemented;
-use crate::print_ip::{IP_DST, IP_P, IP_SRC, nextproto4_cksum};
+use crate::print_ip::{IP_DST, IP_SRC, nextproto4_cksum};
+use crate::print_ip6::{IP6_DST, IP6_SRC, ip_next_proto, nextproto6_cksum};
 use crate::udp::*;
 use crate::util_print::nd_print_trunc;
 
@@ -54,9 +55,14 @@ fn atalk_port(port: u16) -> bool {
 /// `ip` may be the one of another protocol around UDP, and then only the
 /// ports are printed. print-udp.c, udpipaddr_print.
 fn udpipaddr_print(ndo: &mut Netdissect, ip: &[u8], ports: Option<(u16, u16)>) -> PrintResult {
-    if get_u8(ip, IP_P)? == IPPROTO_UDP {
-        let src = get_ipaddr_string(ndo, ip, IP_SRC)?;
-        let dst = get_ipaddr_string(ndo, ip, IP_DST)?;
+    if ip_next_proto(ip)? == IPPROTO_UDP {
+        let (src, dst) = if get_u8(ip, 0)? >> 4 == 6 {
+            let src = get_ip6addr_string(ndo, ip, IP6_SRC)?;
+            (src, get_ip6addr_string(ndo, ip, IP6_DST)?)
+        } else {
+            let src = get_ipaddr_string(ndo, ip, IP_SRC)?;
+            (src, get_ipaddr_string(ndo, ip, IP_DST)?)
+        };
         match ports {
             None => nd_print!(ndo, "{src} > {dst}: "),
             Some((sport, dport)) => {
@@ -268,9 +274,6 @@ pub fn udp_print(
     _ttl_hl: u8,
 ) -> PrintResult {
     ndo.protocol = "udp";
-    if get_u8(bp2, 0)? >> 4 == 6 {
-        return not_implemented(ndo, "udp_print over IPv6");
-    }
     let (Ok(sport), Ok(dport)) = (get_be_u16(bp, UH_SPORT), get_be_u16(bp, UH_DPORT)) else {
         udpipaddr_print(ndo, bp2, None)?;
         return nd_print_trunc(ndo);
@@ -321,8 +324,22 @@ pub fn udp_print(
         }
     }
 
-    // The original checks the checksum of IPv4 only from -vv on.
-    if ndo.vflag > 1 && ndo.big_kflag == 0 && !fragmented {
+    // The original checks the checksum of IPv4 only from -vv on. IPv6
+    // needs the checksum, so it is checked from -v on, also when it is 0.
+    let ip6 = get_u8(bp2, 0)? >> 4 == 6;
+    if ndo.vflag != 0 && ndo.big_kflag == 0 && !fragmented && ip6 {
+        if tcheck_len(cp, 0, length as usize).is_ok() {
+            let len = length + UDP_HDRLEN as u32;
+            let sum = nextproto6_cksum(bp2, bp, len, len as usize, IPPROTO_UDP)?;
+            let udp_sum = get_be_u16(bp, UH_SUM)?;
+            if sum != 0 {
+                let shouldbe = in_cksum_shouldbe(udp_sum, sum);
+                nd_print!(ndo, "[bad udp cksum 0x{udp_sum:04x} -> 0x{shouldbe:04x}!] ")?;
+            } else {
+                nd_print!(ndo, "[udp sum ok] ")?;
+            }
+        }
+    } else if ndo.vflag > 1 && ndo.big_kflag == 0 && !fragmented {
         let udp_sum = get_be_u16(bp, UH_SUM)?;
         if udp_sum == 0 {
             nd_print!(ndo, "[no cksum] ")?;

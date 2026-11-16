@@ -32,6 +32,7 @@ use crate::netdissect::{MAC_ADDR_LEN, Netdissect, PrintResult, Stop, nd_print};
 use crate::pcap::PacketHeader;
 use crate::print::{nd_default_print, not_implemented};
 use crate::print_ip::ip_print;
+use crate::print_ip6::ip6_print;
 use crate::util_print::{nd_print_invalid, nd_print_trunc, tok2str};
 
 /// The length of an Ethernet header.
@@ -327,7 +328,10 @@ pub fn ethertype_print(
             ip_print(ndo, p, length)?;
             return Ok(true);
         }
-        ETHERTYPE_IPV6 => "ip6_print",
+        ETHERTYPE_IPV6 => {
+            ip6_print(ndo, p, length)?;
+            return Ok(true);
+        }
         ETHERTYPE_ARP | ETHERTYPE_REVARP => "arp_print",
         ETHERTYPE_DN => "decnet_print",
         ETHERTYPE_ATALK => {

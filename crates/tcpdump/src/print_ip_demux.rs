@@ -27,6 +27,7 @@ use crate::netdissect::{Netdissect, PacketType, PrintResult, nd_print};
 use crate::print::not_implemented;
 use crate::print_ether::ether_print;
 use crate::print_ip::ip_print;
+use crate::print_ip6::ip6_print;
 use crate::print_tcp::tcp_print;
 use crate::print_udp::udp_print;
 use crate::util_print::{nd_print_invalid, nd_print_trunc, tok2str};
@@ -85,7 +86,7 @@ pub fn ip_demux_print(
         IPPROTO_IGMP if ver == 4 => not_implemented(ndo, "igmp_print"),
         IPPROTO_IGMP => requires(ndo, nh, "IPv4"),
         IPPROTO_IPV4 => ip_print(ndo, bp, length),
-        IPPROTO_IPV6 => not_implemented(ndo, "ip6_print"),
+        IPPROTO_IPV6 => ip6_print(ndo, bp, length),
         IPPROTO_RSVP => not_implemented(ndo, "rsvp_print"),
         IPPROTO_GRE => not_implemented(ndo, "gre_print"),
         IPPROTO_MOBILE => not_implemented(ndo, "mobile_print"),
