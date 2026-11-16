@@ -688,7 +688,7 @@ fn bgp_vpn_sg_print(ndo: &Netdissect, pptr: &[u8], buf: &mut String) -> Result<u
 }
 
 /// A route distinguisher of RFC 4364. print-bgp.c, bgp_vpn_rd_print.
-fn bgp_vpn_rd_print(ndo: &Netdissect, pptr: &[u8]) -> Result<String, Truncated> {
+pub fn bgp_vpn_rd_print(ndo: &Netdissect, pptr: &[u8]) -> Result<String, Truncated> {
     let byte = |offset| get_u8(pptr, offset);
     Ok(match get_be_u16(pptr, 0)? {
         // An AS number of 2 bytes and a number.

@@ -239,6 +239,13 @@ lldp_asan lldp_asan.out
 lldp_mgmt_addr_tlv_asan lldp_mgmt_addr_tlv_asan.out
 lldp_mud-v lldp_mudurl-v.out
 lldp_mud-vv lldp_mudurl-vv.out
+lsp-ping-timestamp lsp-ping-timestamp.out
+lspping-fec-ldp lspping-fec-ldp.out
+lspping-fec-ldp-v lspping-fec-ldp-v.out
+lspping-fec-ldp-vv lspping-fec-ldp-vv.out
+lspping-fec-rsvp lspping-fec-rsvp.out
+lspping-fec-rsvp-v lspping-fec-rsvp-v.out
+lspping-fec-rsvp-vv lspping-fec-rsvp-vv.out
 mlppp-oobr mlppp-oobr.out
 mobility_opt_asan mobility_opt_asan.out
 mobility_opt_asan_2 mobility_opt_asan_2.out
@@ -357,6 +364,7 @@ time_2107-tt time_2107-tt.out
 timestamp_invalid_micro timestamp_invalid_micro.out
 timestamp_invalid_nano timestamp_invalid_nano.out
 tok2str-oobr-1 tok2str-oobr-1.out
+tok2str-oobr-2 tok2str-oobr-2.out
 truncated_aack trunc_aack.out
 udp-length-heapoverflow udp-length-heapoverflow.out
 unsupported-link-type-160 unsupported-link-type-160.out
