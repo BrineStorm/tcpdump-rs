@@ -32,6 +32,7 @@ use crate::print_domain::domain_print;
 use crate::print_ip::{IP_DST, IP_SRC, nextproto4_cksum};
 use crate::print_ip6::{IP6_DST, IP6_SRC, ip_next_proto, nextproto6_cksum};
 use crate::print_isakmp::{isakmp_print, isakmp_rfc3948_print};
+use crate::print_mpls::mpls_print;
 use crate::print_pim::cisco_autorp_print;
 use crate::udp::*;
 use crate::util_print::nd_print_trunc;
@@ -379,6 +380,7 @@ pub fn udp_print(
             domain_print(ndo, cp, length, false, is_mdns)
         }
         Some("bootp_print") => bootp_print(ndo, cp, length),
+        Some("mpls_print") => mpls_print(ndo, cp, length),
         Some("cisco_autorp_print") => cisco_autorp_print(ndo, cp, length),
         Some("isakmp_print") => isakmp_print(ndo, cp, length, bp2),
         Some("isakmp_rfc3948_print") => isakmp_rfc3948_print(ndo, cp, length, bp2),

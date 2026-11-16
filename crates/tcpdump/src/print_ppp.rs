@@ -37,6 +37,7 @@ use crate::print::not_implemented;
 use crate::print_ip::ip_print;
 use crate::print_ip6::ip6_print;
 use crate::print_isoclns::isoclns_print;
+use crate::print_mpls::mpls_print;
 use crate::util_print::{
     bittok2str, fn_print_char, nd_print_invalid, nd_print_trunc, nd_printn, print_unknown_data,
     tok2str,
@@ -1156,7 +1157,7 @@ fn handle_ppp(ndo: &mut Netdissect, proto: u16, data: &[u8], p: usize, length: u
         ETHERTYPE_IPV6 | PPP_IPV6 => ip6_print(ndo, after(data, p), length),
         ETHERTYPE_IPX | PPP_IPX => not_implemented(ndo, "ipx_print"),
         PPP_OSI => isoclns_print(ndo, after(data, p), length),
-        PPP_MPLS_UCAST | PPP_MPLS_MCAST => not_implemented(ndo, "mpls_print"),
+        PPP_MPLS_UCAST | PPP_MPLS_MCAST => mpls_print(ndo, after(data, p), length),
         PPP_COMP => nd_print!(ndo, "compressed PPP data"),
         _ => {
             match tok2str(PPPTYPE2STR, proto) {

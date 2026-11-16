@@ -3,7 +3,7 @@
 Upstream: tcpdump 4.99.7, tag `tcpdump-4.99.7`. Capture files are read the way libpcap 1.10.7
 reads them.
 
-Original test suite: 243 of 634 tests pass, 19 more are skipped by the build settings.
+Original test suite: 248 of 634 tests pass, 19 more are skipped by the build settings.
 
 ## Done
 
@@ -85,10 +85,12 @@ Original test suite: 243 of 634 tests pass, 19 more are skipped by the build set
 - Stage 2, BOOTP. The header with every `-v` level, server and file names, the CMU vendor
   area and every DHCP option the original decodes, such as client IDs, FQDN, relay agent
   information, classless static routes, user classes and SZTP redirects.
+- Stage 2, MPLS. Label stacks after Ethernet, PPP and UDP with the names of reserved labels,
+  and the payload found by its label or first byte.
 
 ## Next
 
-- Stage 2. MPLS, then DHCPv6.
+- Stage 2. BFD, then LLDP and DHCPv6.
 
 ## Known gaps
 

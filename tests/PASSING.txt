@@ -187,6 +187,11 @@ mobility_opt_asan_6 mobility_opt_asan_6.out
 mobility_opt_asan_7 mobility_opt_asan_7.out
 mobility_opt_asan_8 mobility_opt_asan_8.out
 mpbgp-linklocal-nexthop mpbgp-linklocal-nexthop.out
+mpls-label-heapoverflow mpls-label-heapoverflow.out
+mpls-over-udp mpls-over-udp.out
+mpls-over-udp-v mpls-over-udp-v.out
+mpls-traceroute mpls-traceroute.out
+mpls-traceroute-v mpls-traceroute-v.out
 nbns-valgrind-nosmb nbns-valgrind-nosmb.out
 of10_inv_QUEUE_GET_CONFIG_REPLY-vv of10_inv_QUEUE_GET_CONFIG_REPLY-vv.out
 pim-packet-assortment pim-packet-assortment.out
