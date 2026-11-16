@@ -35,6 +35,7 @@ use crate::print_pgm::pgm_print;
 use crate::print_pim::pim_print;
 use crate::print_tcp::tcp_print;
 use crate::print_udp::udp_print;
+use crate::print_vrrp::vrrp_print;
 use crate::util_print::{nd_print_invalid, nd_print_trunc, tok2str};
 
 /// Prints that the protocol `nh` needs the other IP version.
@@ -99,7 +100,7 @@ pub fn ip_demux_print(
         IPPROTO_VRRP if ndo.packettype == Some(PacketType::Carp) => {
             not_implemented(ndo, "carp_print")
         }
-        IPPROTO_VRRP => not_implemented(ndo, "vrrp_print"),
+        IPPROTO_VRRP => vrrp_print(ndo, bp, length, iph, ttl_hl, ver),
         IPPROTO_PGM => pgm_print(ndo, bp, length, iph),
         IPPROTO_ETHERNET if ver == 6 => {
             let caplen = u32::try_from(bp.len()).unwrap_or(u32::MAX);

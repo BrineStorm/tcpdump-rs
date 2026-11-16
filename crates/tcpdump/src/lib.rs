@@ -79,6 +79,7 @@ pub mod print_stp;
 pub mod print_tcp;
 pub mod print_udp;
 pub mod print_unsupported;
+pub mod print_vrrp;
 pub mod print_whois;
 pub mod print_zeromq;
 pub mod signature;

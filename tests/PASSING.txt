@@ -145,6 +145,7 @@ hoobr_safeputs hoobr_safeputs.out
 icmp-cksum-oobr-1 icmp-cksum-oobr-1.out
 icmp-cksum-oobr-2 icmp-cksum-oobr-2.out
 icmp-cksum-oobr-4 icmp-cksum-oobr-4.out
+icmp-icmp_print-oobr-1 icmp-icmp_print-oobr-1.out
 icmp-icmp_print-oobr-2 icmp-icmp_print-oobr-2.out
 icmp-length-zero icmp-length-zero.out
 icmp6_mobileprefix_asan icmp6_mobileprefix_asan.out
@@ -396,6 +397,10 @@ truncated_aack trunc_aack.out
 udp-length-heapoverflow udp-length-heapoverflow.out
 unsupported-link-type-160 unsupported-link-type-160.out
 unsupported-link-type-dbus unsupported-link-type-dbus.out
+vrrp vrrp.out
+vrrp-v vrrp-v.out
+vrrp-vrrp_print-oobr vrrp-vrrp_print-oobr.out
+vrrp-vrrp_print-oobr-2 vrrp-vrrp_print-oobr-2.out
 whois whois.out
 whois-v whois-v.out
 zmtp1-inf-loop-1 zmtp1-inf-loop-1.out
