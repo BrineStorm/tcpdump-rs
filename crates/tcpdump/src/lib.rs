@@ -23,6 +23,7 @@ pub mod print_ip;
 pub mod print_ip6;
 pub mod print_ip_demux;
 pub mod print_llc;
+pub mod print_raw;
 pub mod print_sll;
 pub mod print_tcp;
 pub mod print_udp;

@@ -1,4 +1,5 @@
 bad-ipv4-version-pgm-heapoverflow bad-ipv4-version-pgm-heapoverflow.out
+beep-oobr beep-oobr.out
 bigtcp-ipv4 bigtcp-ipv4.out
 decnet-oobr decnet-oobr.out
 dns_tcp_8053 dns_tcp_8053.out
@@ -8,6 +9,7 @@ empty-pcapng empty.out
 gre-heapoverflow-1 gre-heapoverflow-1.out
 gso-ipv4 gso-ipv4.out
 gso-ipv6 gso-ipv6.out
+heap-overflow-1 heap-overflow-1.out
 heapoverflow-tcp_print heapoverflow-tcp_print.out
 icmp-length-zero icmp-length-zero.out
 ip6_frag_asan ip6_frag_asan.out
@@ -22,6 +24,7 @@ ipv6_frag6_negative_len ipv6_frag6_negative_len.out
 ipv6_invalid_length ipv6_invalid_length.out
 kday1 kday1.out
 nbns-valgrind-nosmb nbns-valgrind-nosmb.out
+scps_invalid scps_invalid.out
 smb_data_print-oobr-nosmb smb_data_print-oobr-nosmb.out
 smb_data_print-segv-nosmb smb_data_print-segv-nosmb.out
 smb_print_trans-oobr2-nosmb smb_print_trans-oobr2-nosmb.out

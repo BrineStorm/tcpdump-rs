@@ -34,6 +34,7 @@ use crate::netdissect::{Netdissect, PrintResult, Stop, nd_print};
 use crate::pcap::PacketHeader;
 use crate::print_ascii::{ascii_print, hex_and_ascii_print, hex_print};
 use crate::print_ether::{ether_if_print, netanalyzer_if_print, netanalyzer_transparent_if_print};
+use crate::print_raw::raw_if_print;
 use crate::print_sll::{sll_if_print, sll2_if_print};
 use crate::print_unsupported::unsupported_if_print;
 use crate::util_print::{nd_print_trunc, ts_print};
@@ -134,6 +135,7 @@ const PORTED: &[(&str, IfPrintFn)] = &[
         "netanalyzer_transparent_if_print",
         netanalyzer_transparent_if_print,
     ),
+    ("raw_if_print", raw_if_print),
     ("sll_if_print", sll_if_print),
     ("sll2_if_print", sll2_if_print),
 ];

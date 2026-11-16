@@ -3,7 +3,7 @@
 Upstream: tcpdump 4.99.7, tag `tcpdump-4.99.7`. Capture files are read the way libpcap 1.10.7
 reads them.
 
-Original test suite: 49 of 634 tests pass, 19 more are skipped by the build settings.
+Original test suite: 52 of 634 tests pass, 19 more are skipped by the build settings.
 
 ## Done
 
@@ -43,11 +43,11 @@ Original test suite: 49 of 634 tests pass, 19 more are skipped by the build sett
   Jumbo frames.
 - Stage 1, Linux cooked capture. The SLL and SLL2 headers with `-e` and `-q`, 802.1Q tags,
   LLC frames and the dump of unknown types.
+- Stage 1, raw IP. Packets without a link-layer header go to IPv4 or IPv6 by their version.
 
 ## Next
 
-- Stage 1. RAW opens the most tests, then NULL, LOOP, ARP, ICMP, ICMPv6 and the IPv6
-  extension headers. DNS, the OSI printer and STP follow in stage 2.
+- Stage 1. NULL and LOOP, then ICMPv6, ARP, ICMP and the IPv6 extension headers. DNS, the OSI printer and STP follow in stage 2.
 
 ## Known gaps
 
