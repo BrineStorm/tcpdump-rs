@@ -48,6 +48,7 @@ use crate::nlpid::{
 use crate::print::not_implemented;
 use crate::print_ip::ip_print;
 use crate::print_ip6::ip6_print;
+use crate::print_ppp::ppp_print;
 use crate::util_print::{
     bittok2str, nd_print_protocol_caps, nd_print_trunc, print_unknown_data, tok2str,
 };
@@ -280,7 +281,10 @@ pub fn isoclns_print(ndo: &mut Netdissect, p: &[u8], length: u32) -> PrintResult
         NLPID_Q933 => not_implemented(ndo, "q933_print"),
         NLPID_IP => ip_print(ndo, after(p, 1), length.wrapping_sub(1)),
         NLPID_IP6 => ip6_print(ndo, after(p, 1), length.wrapping_sub(1)),
-        NLPID_PPP => not_implemented(ndo, "ppp_print"),
+        NLPID_PPP => {
+            ppp_print(ndo, after(p, 1), length.wrapping_sub(1))?;
+            Ok(())
+        }
         _ => {
             if ndo.eflag == 0 {
                 nd_print!(ndo, "OSI NLPID 0x{nlpid:02x} unknown")?;

@@ -36,6 +36,7 @@ use crate::print_ip::ip_print;
 use crate::print_ip6::ip6_print;
 use crate::print_isoclns::isoclns_print;
 use crate::print_llc::llc_print;
+use crate::print_ppp::ppp_print;
 use crate::util_print::{nd_print_invalid, nd_print_trunc, tok2str};
 
 /// The length of an Ethernet header.
@@ -394,7 +395,8 @@ pub fn ethertype_print(
                 return Ok(true);
             }
             nd_print!(ndo, ": ")?;
-            "ppp_print"
+            ppp_print(ndo, p, length)?;
+            return Ok(true);
         }
         ETHERTYPE_MPCP => "mpcp_print",
         ETHERTYPE_SLOW => "slow_print",

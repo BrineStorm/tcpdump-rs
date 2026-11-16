@@ -7,6 +7,7 @@
 
 pub mod addrtoname;
 pub mod af;
+pub mod chdlc;
 pub mod checksum;
 pub mod ethertype;
 pub mod extract;
@@ -21,6 +22,7 @@ pub mod netdissect;
 pub mod nlpid;
 pub mod oui;
 pub mod pcap;
+pub mod ppp;
 pub mod print;
 pub mod print_arp;
 pub mod print_ascii;
@@ -38,6 +40,7 @@ pub mod print_isoclns;
 pub mod print_llc;
 pub mod print_mobility;
 pub mod print_null;
+pub mod print_ppp;
 pub mod print_raw;
 pub mod print_rt6;
 pub mod print_sll;

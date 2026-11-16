@@ -35,6 +35,7 @@ use crate::pcap::PacketHeader;
 use crate::print_ascii::{ascii_print, hex_and_ascii_print, hex_print};
 use crate::print_ether::{ether_if_print, netanalyzer_if_print, netanalyzer_transparent_if_print};
 use crate::print_null::null_if_print;
+use crate::print_ppp::{ppp_bsdos_if_print, ppp_hdlc_if_print, ppp_if_print};
 use crate::print_raw::raw_if_print;
 use crate::print_sll::{sll_if_print, sll2_if_print};
 use crate::print_unsupported::unsupported_if_print;
@@ -137,6 +138,9 @@ const PORTED: &[(&str, IfPrintFn)] = &[
         netanalyzer_transparent_if_print,
     ),
     ("null_if_print", null_if_print),
+    ("ppp_bsdos_if_print", ppp_bsdos_if_print),
+    ("ppp_hdlc_if_print", ppp_hdlc_if_print),
+    ("ppp_if_print", ppp_if_print),
     ("raw_if_print", raw_if_print),
     ("sll_if_print", sll_if_print),
     ("sll2_if_print", sll2_if_print),
@@ -424,11 +428,8 @@ mod tests {
 
     #[test]
     fn missing_printers_are_reported() {
-        let printed = pretty(get_if_printer(9), &header(4, 4), b"abcd", |_| {});
-        assert_eq!(
-            printed,
-            format!("{STAMP}** Not implemented: ppp_if_print\n")
-        );
+        let printed = pretty(get_if_printer(8), &header(4, 4), b"abcd", |_| {});
+        assert_eq!(printed, format!("{STAMP}** Not implemented: sl_if_print\n"));
         assert!(matches!(
             get_if_printer(DLT_USER2),
             IfPrinter::Missing("pktap_if_print")

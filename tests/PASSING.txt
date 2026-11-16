@@ -24,6 +24,7 @@ bgp_infloop-v bgp_infloop-v.out
 bgp_mp_reach_nlri-oobr bgp_mp_reach_nlri-oobr.out
 bgp_mvpn_6_and_7_oobr bgp_mvpn_6_and_7_oobr.out
 bgp_pmsi_tunnel-oobr bgp_pmsi_tunnel-oobr.out
+bgp_vpn_attrset bgp_vpn_attrset.out
 bgp_vpn_rt-oobr bgp_vpn_rt-oobr.out
 bigtcp-ipv4 bigtcp-ipv4.out
 bigtcp-ipv6-hbh bigtcp-ipv6-hbh.out
@@ -67,10 +68,13 @@ gre-heapoverflow-1 gre-heapoverflow-1.out
 gso-ipv4 gso-ipv4.out
 gso-ipv6 gso-ipv6.out
 heap-overflow-1 heap-overflow-1.out
+heapoverflow-ppp_hdlc_if_print heapoverflow-ppp_hdlc_if_print.out
 heapoverflow-tcp_print heapoverflow-tcp_print.out
 hoobr_lookup_nsap hoobr_lookup_nsap.out
 hoobr_rt6_print hoobr_rt6_print.out
 icmp-cksum-oobr-1 icmp-cksum-oobr-1.out
+icmp-cksum-oobr-2 icmp-cksum-oobr-2.out
+icmp-cksum-oobr-4 icmp-cksum-oobr-4.out
 icmp-length-zero icmp-length-zero.out
 icmp6_mobileprefix_asan icmp6_mobileprefix_asan.out
 icmpv6 icmpv6.out
@@ -130,7 +134,9 @@ isis_sr-v isis_sr.out
 isoclns-heapoverflow isoclns-heapoverflow.out
 isoclns-heapoverflow-2 isoclns-heapoverflow-2.out
 isoclns-heapoverflow-3 isoclns-heapoverflow-3.out
+isoclns-oobr isoclns-oobr.out
 kday1 kday1.out
+mlppp-oobr mlppp-oobr.out
 mobility_opt_asan mobility_opt_asan.out
 mobility_opt_asan_2 mobility_opt_asan_2.out
 mobility_opt_asan_3 mobility_opt_asan_3.out
@@ -141,6 +147,11 @@ mobility_opt_asan_7 mobility_opt_asan_7.out
 mobility_opt_asan_8 mobility_opt_asan_8.out
 mpbgp-linklocal-nexthop mpbgp-linklocal-nexthop.out
 nbns-valgrind-nosmb nbns-valgrind-nosmb.out
+of10_inv_QUEUE_GET_CONFIG_REPLY-vv of10_inv_QUEUE_GET_CONFIG_REPLY-vv.out
+ppp-invalid-lengths ppp-invalid-lengths.out
+ppp_ccp_config_deflate_option_asan ppp_ccp_config_deflate_option_asan.out
+ppp_error_hexdump ppp_error_hexdump.out
+ppp_ip_udp_dns-vv ppp_ip_udp_dns.out
 rpl-dao-oobr rpl-dao-oobr.out
 scps_invalid scps_invalid.out
 smb_data_print-oobr-nosmb smb_data_print-oobr-nosmb.out
@@ -167,6 +178,7 @@ time_2107-tt time_2107-tt.out
 timestamp_invalid_micro timestamp_invalid_micro.out
 timestamp_invalid_nano timestamp_invalid_nano.out
 tok2str-oobr-1 tok2str-oobr-1.out
+truncated_aack trunc_aack.out
 udp-length-heapoverflow udp-length-heapoverflow.out
 unsupported-link-type-160 unsupported-link-type-160.out
 unsupported-link-type-dbus unsupported-link-type-dbus.out

@@ -3,7 +3,7 @@
 Upstream: tcpdump 4.99.7, tag `tcpdump-4.99.7`. Capture files are read the way libpcap 1.10.7
 reads them.
 
-Original test suite: 172 of 634 tests pass, 19 more are skipped by the build settings.
+Original test suite: 184 of 634 tests pass, 19 more are skipped by the build settings.
 
 ## Done
 
@@ -72,11 +72,13 @@ Original test suite: 172 of 634 tests pass, 19 more are skipped by the build set
 - Stage 2, IS-IS. Hellos, link state PDUs and sequence number PDUs with every TLV the
   original decodes, such as reachability with its subTLVs, multi-topology, traffic
   engineering, segment routing, SPB and authentication.
+- Stage 2, PPP. Frames of every PPP link type and after Ethernet and OSI, escaped frames,
+  LCP, IPCP, IP6CP, CCP and BACP with their options, CHAP, PAP and multilink fragments.
 
 ## Next
 
-- Stage 2. Printers by the count of tests they open, PPP next, then PIM, Frame Relay and
-  ISAKMP.
+- Stage 2. Printers by the count of tests they open, PIM next, then Frame Relay, ISAKMP and
+  BOOTP.
 
 ## Known gaps
 
@@ -89,8 +91,8 @@ Original test suite: 172 of 634 tests pass, 19 more are skipped by the build set
   are the printers behind UDP and TCP ports.
 - The printers behind LLC and SNAP, such as STP, IPX and the Cisco protocols, are still
   missing.
-- TCP-MD5 and IS-IS HMAC-MD5 signatures are printed without a check, like in a build of the original without
-  libcrypto.
+- TCP-MD5 and IS-IS HMAC-MD5 signatures are printed without a check, like in a build of the
+  original without libcrypto.
 - SLL2 names the interface `?`. The original asks the machine that reads the file for the
   name of the interface index.
 - Ethernet switch tags and the encapsulation header of other printers are still missing.
