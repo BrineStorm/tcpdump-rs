@@ -29,9 +29,11 @@ use crate::extract::{after, get_be_u16, get_be_u32, get_bytes, get_u8, tcheck_le
 use crate::in_cksum::in_cksum;
 use crate::ipproto::*;
 use crate::netdissect::{Netdissect, PrintResult, Stop, Truncated, nd_print};
-use crate::print::not_implemented;
 use crate::print_frag6::frag6_print;
 use crate::print_ip_demux::ip_demux_print;
+use crate::print_ip6opts::{Jumbo, dstopt_process, hbhopt_process};
+use crate::print_mobility::mobility_print;
+use crate::print_rt6::rt6_print;
 use crate::util_print::{nd_print_invalid, nd_print_protocol_caps, nd_print_trunc, tok2str};
 
 /// The length of the IPv6 header, `sizeof(struct ip6_hdr)`.
@@ -209,7 +211,7 @@ fn ip6_print_body(ndo: &mut Netdissect, bp: &[u8], length: u32) -> Result<End, S
         return Ok(End::Invalid);
     }
 
-    let payload_len = u32::from(get_be_u16(bp, IP6_PLEN)?);
+    let mut payload_len = u32::from(get_be_u16(bp, IP6_PLEN)?);
     // A payload length of 0 announces a Jumbo Payload option, RFC 2675.
     // Until the option is found, the length is what is left of the packet.
     let mut len = if payload_len != 0 {
@@ -258,8 +260,8 @@ fn ip6_print_body(ndo: &mut Netdissect, bp: &[u8], length: u32) -> Result<End, S
     let mut total_advance: u32 = 0;
     let mut fragmented = false;
     let mut found_extension_header = false;
-    let found_jumbo = false;
-    let found_hbh = false;
+    let mut found_jumbo = false;
+    let mut found_hbh = false;
     while cp < bp.len() && advance > 0 {
         if len < advance {
             return Ok(End::Trunc);
@@ -291,12 +293,33 @@ fn ip6_print_body(ndo: &mut Netdissect, bp: &[u8], length: u32) -> Result<End, S
                     nd_print_invalid(ndo)?;
                     return Ok(End::Done);
                 }
-                not_implemented(ndo, "hbhopt_process")?;
-                return Ok(End::Done);
+                let jumbo = Jumbo {
+                    found: &mut found_jumbo,
+                    payload_len: &mut payload_len,
+                };
+                let hbh = hbhopt_process(ndo, after(bp, cp), jumbo)?;
+                // The original checks the Jumbo Payload option before the
+                // result of the header.
+                if payload_len == 0 && !found_jumbo {
+                    nd_print!(ndo, "[No valid Jumbo Payload Hop-by-Hop option found]")?;
+                    nd_print_invalid(ndo)?;
+                    return Ok(End::Done);
+                }
+                let Some(hbh) = hbh else {
+                    return Ok(End::Done);
+                };
+                advance = hbh;
+                found_extension_header = true;
+                found_hbh = true;
+                nh = get_u8(bp, cp)?;
             }
             IPPROTO_DSTOPTS => {
-                not_implemented(ndo, "dstopt_process")?;
-                return Ok(End::Done);
+                let Some(dstopt) = dstopt_process(ndo, after(bp, cp))? else {
+                    return Ok(End::Done);
+                };
+                advance = dstopt;
+                found_extension_header = true;
+                nh = get_u8(bp, cp)?;
             }
             IPPROTO_FRAGMENT => {
                 let Some(frag) = frag6_print(ndo, after(bp, cp), bp, cp)? else {
@@ -311,14 +334,19 @@ fn ip6_print_body(ndo: &mut Netdissect, bp: &[u8], length: u32) -> Result<End, S
                 fragmented = true;
             }
             IPPROTO_MOBILITY_OLD | IPPROTO_MOBILITY => {
-                // The original stops after the mobility header.
-                not_implemented(ndo, "mobility_print")?;
+                // The original stops after the mobility header, whose
+                // next header should be IPPROTO_NONE.
+                mobility_print(ndo, after(bp, cp))?;
                 return Ok(End::Done);
             }
             IPPROTO_ROUTING => {
                 get_u8(bp, cp)?;
-                not_implemented(ndo, "rt6_print")?;
-                return Ok(End::Done);
+                let Some(rt6) = rt6_print(ndo, after(bp, cp))? else {
+                    return Ok(End::Done);
+                };
+                advance = rt6;
+                found_extension_header = true;
+                nh = get_u8(bp, cp)?;
             }
             _ => {
                 // Not an extension header, the payload goes to the

@@ -60,6 +60,52 @@ impl From<io::Error> for Stop {
 
 pub type PrintResult = Result<(), Stop>;
 
+/// A jump to the label `invalid` of a printer of the original, or a stop.
+#[derive(Debug)]
+pub enum Invalid {
+    Jump,
+    Stop(Stop),
+}
+
+impl From<Stop> for Invalid {
+    fn from(stop: Stop) -> Self {
+        Invalid::Stop(stop)
+    }
+}
+
+impl From<Truncated> for Invalid {
+    fn from(_: Truncated) -> Self {
+        Invalid::Stop(Stop::Truncated)
+    }
+}
+
+/// The comparisons that `ND_ICHECKMSG_U` makes in the printers.
+#[derive(Debug, Clone, Copy)]
+pub enum Cmp {
+    Lt,
+    Ne,
+}
+
+/// Prints ` [message value op bound]` and jumps to the label `invalid`
+/// when `value op bound` holds. netdissect.h, ND_ICHECKMSG_U.
+pub fn nd_icheckmsg_u(
+    ndo: &mut Netdissect,
+    message: &str,
+    value: u32,
+    op: Cmp,
+    bound: u32,
+) -> Result<(), Invalid> {
+    let (bad, symbol) = match op {
+        Cmp::Lt => (value < bound, "<"),
+        Cmp::Ne => (value != bound, "!="),
+    };
+    if bad {
+        ndo.print(format_args!(" [{message} {value} {symbol} {bound}]"))?;
+        return Err(Invalid::Jump);
+    }
+    Ok(())
+}
+
 /// Prints formatted text, `ND_PRINT` of the original.
 macro_rules! nd_print {
     ($ndo:expr, $($arg:tt)*) => {

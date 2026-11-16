@@ -300,6 +300,12 @@ pub fn bittok2str_nosep<T: Copy + Into<u32>>(table: &[(T, &str)], value: u32) ->
     bittok2str_internal(table, value, "")
 }
 
+/// Prints the name of the protocol. util-print.c, nd_print_protocol.
+pub fn nd_print_protocol(ndo: &mut Netdissect) -> PrintResult {
+    let protocol = ndo.protocol;
+    nd_print!(ndo, "{protocol}")
+}
+
 /// Prints the name of the protocol in capitals.
 /// util-print.c, nd_print_protocol_caps.
 pub fn nd_print_protocol_caps(ndo: &mut Netdissect) -> PrintResult {

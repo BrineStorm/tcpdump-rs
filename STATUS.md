@@ -3,7 +3,7 @@
 Upstream: tcpdump 4.99.7, tag `tcpdump-4.99.7`. Capture files are read the way libpcap 1.10.7
 reads them.
 
-Original test suite: 73 of 634 tests pass, 19 more are skipped by the build settings.
+Original test suite: 100 of 634 tests pass, 19 more are skipped by the build settings.
 
 ## Done
 
@@ -53,11 +53,13 @@ Original test suite: 73 of 634 tests pass, 19 more are skipped by the build sett
 - Stage 1, ICMPv6. Errors with the original destination, echo, neighbor discovery with its
   options, home agent and mobile prefix messages, multicast listener messages of both
   versions, RPL, node information and router renumbering.
+- Stage 1, IPv6 extension headers. Hop-by-hop and destination options with Jumbo Payloads,
+  routing headers of types 0, 2 and 4, and mobility messages with their options.
 
 ## Next
 
-- Stage 1. The IPv6 extension headers close the stage. DNS, BGP and the OSI printer follow
-  in stage 2.
+- Stage 2. Printers by the count of tests they open, DNS first, then BGP and the OSI
+  printer.
 
 ## Known gaps
 
@@ -70,8 +72,6 @@ Original test suite: 73 of 634 tests pass, 19 more are skipped by the build sett
   are the printers behind UDP and TCP ports.
 - The printers behind LLC and SNAP, such as STP, IPX, OSI and the Cisco protocols, are
   still missing.
-- IPv6 hop-by-hop and destination options, routing headers and mobility headers print a
-  `** Not implemented` line.
 - The DNSSL option of ICMPv6 waits for the DNS printer.
 - TCP-MD5 signatures are printed without a check, like in a build of the original without
   libcrypto.
