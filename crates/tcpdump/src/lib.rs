@@ -23,6 +23,7 @@ pub mod print_ascii;
 pub mod print_ether;
 pub mod print_frag6;
 pub mod print_icmp;
+pub mod print_icmp6;
 pub mod print_ip;
 pub mod print_ip6;
 pub mod print_ip_demux;

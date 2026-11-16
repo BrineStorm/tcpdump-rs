@@ -517,10 +517,10 @@ mod tests {
     #[test]
     fn the_payload_goes_to_the_printer_of_its_protocol() {
         let mut h = header(IPPROTO_ICMPV6, 8);
-        h.extend_from_slice(&[0; 8]);
+        h.extend_from_slice(&[128, 0, 0, 0, 0, 1, 0, 2]);
         assert_eq!(
             plain(&h),
-            format!("IP6 {ADDRS}: ** Not implemented: icmp6_print")
+            format!("IP6 {ADDRS}: ICMP6, echo request, id 1, seq 2, length 8")
         );
         // Padding after the payload does not count.
         let (mut padded, _) = udp(&[1, 2, 3, 4]);

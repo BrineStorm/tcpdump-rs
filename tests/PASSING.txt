@@ -17,6 +17,9 @@ heap-overflow-1 heap-overflow-1.out
 heapoverflow-tcp_print heapoverflow-tcp_print.out
 icmp-cksum-oobr-1 icmp-cksum-oobr-1.out
 icmp-length-zero icmp-length-zero.out
+icmp6_mobileprefix_asan icmp6_mobileprefix_asan.out
+icmpv6-length-zero icmpv6-length-zero.out
+icmpv6-rfc7112 icmpv6-rfc7112.out
 ip6_frag_asan ip6_frag_asan.out
 ip6_frag_asan-v ip6_frag_asan-v.out
 ip_printroute_asan ip_printroute_asan.out
@@ -24,6 +27,7 @@ ip_ts_opts_asan ip_ts_opts_asan.out
 ipv4_invalid_hdr_length ipv4_invalid_hdr_length.out
 ipv4_invalid_length ipv4_invalid_length.out
 ipv4_invalid_total_length_2 ipv4_invalid_total_length_2.out
+ipv6-bad-version ipv6-bad-version.out
 ipv6_39_byte_header ipv6_39_byte_header.out
 ipv6_frag6_negative_len ipv6_frag6_negative_len.out
 ipv6_invalid_length ipv6_invalid_length.out

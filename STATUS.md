@@ -3,7 +3,7 @@
 Upstream: tcpdump 4.99.7, tag `tcpdump-4.99.7`. Capture files are read the way libpcap 1.10.7
 reads them.
 
-Original test suite: 57 of 634 tests pass, 19 more are skipped by the build settings.
+Original test suite: 61 of 634 tests pass, 19 more are skipped by the build settings.
 
 ## Done
 
@@ -50,10 +50,14 @@ Original test suite: 57 of 634 tests pass, 19 more are skipped by the build sett
   description of odd headers with `-v`.
 - Stage 1, ICMP. Every message type, the checksum and the original datagram with `-v`, and
   the MPLS objects of the multi-part extensions.
+- Stage 1, ICMPv6. Errors with the original destination, echo, neighbor discovery with its
+  options, home agent and mobile prefix messages and multicast listener messages of both
+  versions.
 
 ## Next
 
-- Stage 1. ICMPv6 and the IPv6 extension headers close the stage. DNS, BGP and the OSI
+- Stage 1. RPL, node information and router renumbering messages of ICMPv6 and the IPv6
+  extension headers close the stage. DNS, BGP and the OSI
   printer follow in stage 2.
 
 ## Known gaps
