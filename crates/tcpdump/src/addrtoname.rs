@@ -24,8 +24,9 @@
 
 #![deny(clippy::indexing_slicing)]
 
-use crate::extract::get_bytes;
+use crate::extract::{after, get_bytes};
 use crate::netdissect::{MAC_ADDR_LEN, Netdissect, Truncated};
+use crate::print_fr::q922_string;
 
 /// The MAC address at `offset` as six hexadecimal pairs.
 /// addrtoname.h, get_etheraddr_string, and addrtoname.c, etheraddr_string.
@@ -74,8 +75,10 @@ pub fn get_linkaddr_string(
     }
     match kind {
         LinkAddr::Ether if len == MAC_ADDR_LEN => get_etheraddr_string(ndo, data, offset),
-        // print-fr.c, q922_string.
-        LinkAddr::Frelay => Ok("** Not implemented: q922_string".into()),
+        LinkAddr::Frelay => Ok(q922_string(
+            after(data, offset),
+            u32::try_from(len).unwrap_or(u32::MAX),
+        )),
         _ => Ok(bytes
             .iter()
             .map(|b| format!("{b:02x}"))

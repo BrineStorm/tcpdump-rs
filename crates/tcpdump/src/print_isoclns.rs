@@ -45,7 +45,7 @@ use crate::nlpid::{
     NLPID_CLNP, NLPID_ESIS, NLPID_IP, NLPID_IP6, NLPID_ISIS, NLPID_NULLNS, NLPID_PPP, NLPID_Q933,
     NLPID_VALUES,
 };
-use crate::print::not_implemented;
+use crate::print_fr::q933_print;
 use crate::print_ip::ip_print;
 use crate::print_ip6::ip6_print;
 use crate::print_ppp::ppp_print;
@@ -278,7 +278,7 @@ pub fn isoclns_print(ndo: &mut Netdissect, p: &[u8], length: u32) -> PrintResult
             Ok(())
         }
         NLPID_NULLNS => nd_print!(ndo, "{sep}length: {length}"),
-        NLPID_Q933 => not_implemented(ndo, "q933_print"),
+        NLPID_Q933 => q933_print(ndo, after(p, 1), length.wrapping_sub(1)),
         NLPID_IP => ip_print(ndo, after(p, 1), length.wrapping_sub(1)),
         NLPID_IP6 => ip6_print(ndo, after(p, 1), length.wrapping_sub(1)),
         NLPID_PPP => {

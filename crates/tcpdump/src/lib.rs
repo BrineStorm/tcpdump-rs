@@ -29,6 +29,7 @@ pub mod print_ascii;
 pub mod print_bgp;
 pub mod print_domain;
 pub mod print_ether;
+pub mod print_fr;
 pub mod print_frag6;
 pub mod print_icmp;
 pub mod print_icmp6;

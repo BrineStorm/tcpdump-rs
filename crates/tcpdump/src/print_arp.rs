@@ -423,15 +423,21 @@ mod tests {
     }
 
     #[test]
-    fn frame_relay_addresses_need_their_printer() {
+    fn frame_relay_addresses_are_dlcis() {
         let mut p = ether_arp(2, SHA, SPA, [0; 6], TPA);
         p[1] = ARPHRD_FRELAY as u8;
         p[4] = 2;
         p.drain(10..14);
         p.drain(16..20);
+        // The address 0x001f has the DLCI 1 and ends with its EA bit.
         assert_eq!(
             print(&p, |_| {}),
-            "ARP, Reply 192.168.1.104 is-at ** Not implemented: q922_string, length 20"
+            "ARP, Reply 192.168.1.104 is-at DLCI 1, length 20"
+        );
+        p[8] = 0x01;
+        assert_eq!(
+            print(&p, |_| {}),
+            "ARP, Reply 192.168.1.104 is-at <Invalid DLCI>, length 20"
         );
     }
 
