@@ -415,6 +415,7 @@ pub fn ethertype_print(
 mod tests {
     use super::*;
     use crate::pcap::Timeval;
+    use crate::upstream_test::{c_defines, c_table_values, read, values};
 
     /// Prints a frame with `ether_if_print` and the given options. Returns
     /// the output and the length of the link-layer headers.
@@ -607,50 +608,11 @@ mod tests {
         );
     }
 
-    /// The `{ ETHERTYPE_..., "..." }` rows of ethertype_values in
-    /// print-ether.c.
-    fn c_rows(source: &str) -> Vec<(String, String)> {
-        let table = source
-            .split_once("ethertype_values[] = {")
-            .expect("table")
-            .1
-            .split_once("{ 0, NULL}")
-            .expect("end")
-            .0;
-        table
-            .lines()
-            .filter_map(|line| {
-                let row = line.trim().strip_prefix('{')?.strip_suffix("},")?;
-                let (name, text) = row.split_once(',')?;
-                let text = text.trim().strip_prefix('"')?.strip_suffix('"')?;
-                Some((name.trim().to_owned(), text.to_owned()))
-            })
-            .collect()
-    }
-
-    /// The rows of `ETHERTYPE_VALUES` in this file.
-    fn rust_rows(source: &str) -> Vec<(String, String)> {
-        source
-            .lines()
-            .filter_map(|line| {
-                let row = line
-                    .trim()
-                    .strip_prefix("(ETHERTYPE_")?
-                    .strip_suffix("\"),")?;
-                let (name, text) = row.split_once(", \"")?;
-                Some((format!("ETHERTYPE_{name}"), text.to_owned()))
-            })
-            .collect()
-    }
-
     #[test]
     fn names_match_the_table_of_the_original() {
-        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let source =
-            std::fs::read_to_string(root.join("upstream/print-ether.c")).expect("print-ether.c");
-        let expected = c_rows(&source);
+        let (header, source) = (read("ethertype.h"), read("print-ether.c"));
+        let expected = c_table_values(&source, "ethertype_values", &c_defines(&header));
         assert_eq!(expected.len(), 54);
-        assert_eq!(rust_rows(include_str!("print_ether.rs")), expected);
-        assert_eq!(ETHERTYPE_VALUES.len(), 54);
+        assert_eq!(values(ETHERTYPE_VALUES), expected);
     }
 }

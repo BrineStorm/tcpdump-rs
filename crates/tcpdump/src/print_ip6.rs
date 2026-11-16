@@ -372,8 +372,7 @@ fn change_snaplen<'a>(whole: &'a [u8], current: &'a [u8], newlen: u32) -> &'a [u
 #[allow(clippy::indexing_slicing)]
 mod tests {
     use super::*;
-    use std::fs;
-    use std::path::Path;
+    use crate::upstream_test::{c_defines, read};
 
     const SRC: [u8; 16] = [0x20, 0x01, 0x0d, 0xb8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1];
     const DST: [u8; 16] = [0x20, 0x01, 0x0d, 0xb8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2];
@@ -668,22 +667,16 @@ mod tests {
 
     #[test]
     fn constants_match_the_header_of_the_original() {
-        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream/ip6.h");
-        let header = fs::read_to_string(path).expect("ip6.h");
-        let define = |name: &str| {
-            header.lines().find_map(|line| {
-                let mut words = line.strip_prefix("#define")?.split_whitespace();
-                (words.next()? == name).then(|| words.next().map(str::to_owned))?
-            })
-        };
+        let header = read("ip6.h");
+        let defines = c_defines(&header);
         for (name, value) in [
             ("IPV6_RTHDR_TYPE_0", IPV6_RTHDR_TYPE_0),
             ("IPV6_RTHDR_TYPE_2", IPV6_RTHDR_TYPE_2),
             ("IPV6_RTHDR_TYPE_4", IPV6_RTHDR_TYPE_4),
         ] {
-            assert_eq!(define(name), Some(value.to_string()), "{name}");
+            assert_eq!(defines.get(name), Some(&u64::from(value)), "{name}");
         }
-        let mask = format!("0x{:x}", crate::print_frag6::IP6F_OFF_MASK);
-        assert_eq!(define("IP6F_OFF_MASK"), Some(mask));
+        let mask = u64::from(crate::print_frag6::IP6F_OFF_MASK);
+        assert_eq!(defines.get("IP6F_OFF_MASK"), Some(&mask));
     }
 }

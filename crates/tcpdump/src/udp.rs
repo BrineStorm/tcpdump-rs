@@ -116,39 +116,17 @@ pub const BCM_LI_PORT: u16 = 49152;
 
 #[cfg(test)]
 mod tests {
-    use std::collections::BTreeMap;
-    use std::fs;
-    use std::path::Path;
-
-    /// The `pub const ...: u16` lines of this file as name and value.
-    fn rust_constants(source: &str) -> BTreeMap<&str, u32> {
-        source
-            .lines()
-            .filter_map(|line| {
-                let (name, value) = line.strip_prefix("pub const ")?.split_once(": u16 = ")?;
-                Some((name, value.strip_suffix(';')?.parse().expect("a number")))
-            })
-            .collect()
-    }
-
-    /// The `#define ..._PORT...` lines of udp.h as name and value.
-    fn c_constants(header: &str) -> BTreeMap<&str, u32> {
-        header
-            .lines()
-            .filter_map(|line| {
-                let mut words = line.strip_prefix("#define")?.split_whitespace();
-                let name = words.next().filter(|n| n.contains("_PORT"))?;
-                Some((name, words.next()?.parse().expect("a number")))
-            })
-            .collect()
-    }
+    use crate::upstream_test::{c_defines, read, rust_constants};
 
     #[test]
     fn ports_match_the_header_of_the_original() {
-        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream/udp.h");
-        let header = fs::read_to_string(path).expect("udp.h");
-        let expected = c_constants(&header);
+        let header = read("udp.h");
+        let mut expected = c_defines(&header);
+        expected.retain(|name, _| name.contains("_PORT"));
         assert_eq!(expected.len(), 68);
-        assert_eq!(rust_constants(include_str!("udp.rs")), expected);
+        let mut ported = rust_constants(include_str!("udp.rs"));
+        // The offsets of the header fields are not in the header of the original.
+        ported.retain(|name, _| name.contains("_PORT"));
+        assert_eq!(ported, expected);
     }
 }

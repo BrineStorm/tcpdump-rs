@@ -516,7 +516,7 @@ pub fn ipn_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResult {
 #[allow(clippy::indexing_slicing)]
 mod tests {
     use super::*;
-    use std::collections::BTreeMap;
+    use crate::upstream_test::{c_defines, c_table_values, read, values};
 
     /// A header of 20 bytes from 1.2.3.4 to 5.6.7.8 with the given protocol
     /// and total length, TTL 64 and id 0x1234.
@@ -831,55 +831,12 @@ mod tests {
         assert_eq!(nextproto4_cksum(&route, &data, 3, 4, 17), Err(Truncated));
     }
 
-    /// The `#define NAME VALUE` lines of a C source with a number as value.
-    fn c_defines(source: &str) -> BTreeMap<String, u32> {
-        source
-            .lines()
-            .filter_map(|line| {
-                let mut words = line.strip_prefix("#define")?.split_whitespace();
-                let name = words.next()?;
-                let value = words.next()?;
-                let value = match value.strip_prefix("0x") {
-                    Some(hex) => u32::from_str_radix(hex, 16).ok()?,
-                    None => value.parse().ok()?,
-                };
-                Some((name.to_owned(), value))
-            })
-            .collect()
-    }
-
-    /// The rows of the table `name` in a C source as value and text.
-    fn c_table(source: &str, name: &str, defines: &BTreeMap<String, u32>) -> Vec<(u32, String)> {
-        let table = source
-            .split_once(&format!("{name}[] = {{"))
-            .expect("table")
-            .1
-            .split_once("{ 0, NULL }")
-            .expect("end")
-            .0;
-        table
-            .lines()
-            .filter_map(|line| {
-                let row = line.trim().strip_prefix('{')?.split_once('}')?.0;
-                let (name, text) = row.split_once(',')?;
-                let text = text.trim().strip_prefix('"')?.strip_suffix('"')?;
-                Some((defines[name.trim()], text.to_owned()))
-            })
-            .collect()
-    }
-
-    fn sources() -> (String, BTreeMap<String, u32>) {
-        let upstream = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream");
-        let read = |name: &str| std::fs::read_to_string(upstream.join(name)).expect(name);
-        let source = read("print-ip.c");
-        let defines = c_defines(&(read("ip.h") + &source));
-        (source, defines)
-    }
-
     #[test]
     fn constants_match_the_sources_of_the_original() {
-        let (_, defines) = sources();
-        let ported: [(&str, u32); 16] = [
+        let (header, source) = (read("ip.h"), read("print-ip.c"));
+        let mut defines = c_defines(&header);
+        defines.extend(c_defines(&source));
+        let ported: [(&str, u64); 16] = [
             ("IP_RES", IP_RES.into()),
             ("IP_DF", IP_DF.into()),
             ("IP_MF", IP_MF.into()),
@@ -904,22 +861,11 @@ mod tests {
 
     #[test]
     fn tables_match_the_sources_of_the_original() {
-        let (source, defines) = sources();
-        let rows = |table: &[(u32, &str)]| -> Vec<(u32, String)> {
-            table.iter().map(|&(v, t)| (v, t.to_owned())).collect()
-        };
-        let options: Vec<_> = IP_OPTION_VALUES
-            .iter()
-            .map(|&(v, t)| (u32::from(v), t))
-            .collect();
-        let frag: Vec<_> = IP_FRAG_VALUES
-            .iter()
-            .map(|&(v, t)| (u32::from(v), t))
-            .collect();
-        assert_eq!(
-            c_table(&source, "ip_option_values", &defines),
-            rows(&options)
-        );
-        assert_eq!(c_table(&source, "ip_frag_values", &defines), rows(&frag));
+        let (header, source) = (read("ip.h"), read("print-ip.c"));
+        let mut defines = c_defines(&header);
+        defines.extend(c_defines(&source));
+        let table = |name| c_table_values(&source, name, &defines);
+        assert_eq!(values(IP_OPTION_VALUES), table("ip_option_values"));
+        assert_eq!(values(IP_FRAG_VALUES), table("ip_frag_values"));
     }
 }

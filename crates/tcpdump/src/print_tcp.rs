@@ -756,8 +756,7 @@ mod tests {
     use super::*;
     use crate::in_cksum::in_cksum;
     use crate::ipproto::IPPROTO_ICMP;
-    use std::fs;
-    use std::path::Path;
+    use crate::upstream_test::{c_defines, c_table_values, read, values};
 
     const A: [u8; 4] = [10, 0, 0, 1];
     const B: [u8; 4] = [10, 0, 0, 2];
@@ -1262,36 +1261,15 @@ mod tests {
         assert!(tail(&packet, |ndo| ndo.packettype = Some(PacketType::Carp)).ends_with("length 1"));
     }
 
-    /// The rows `{ NAME, "text" }` of a table of print-tcp.c, or the rows
-    /// `(NAME, "text"),` of this file, after the line that starts it.
-    fn rows<'a>(source: &'a str, start: &str, open: char, close: char) -> Vec<(&'a str, &'a str)> {
-        source
-            .lines()
-            .skip_while(|line| !line.contains(start))
-            .skip(1)
-            .map_while(|line| {
-                let row = line.trim().strip_prefix(open)?.split_once(close)?.0;
-                let (name, text) = row.split_once(',')?;
-                Some((
-                    name.trim(),
-                    text.trim().strip_prefix('"')?.strip_suffix('"')?,
-                ))
-            })
-            .collect()
-    }
-
     #[test]
     fn tables_match_the_original() {
-        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream/print-tcp.c");
-        let c = fs::read_to_string(path).expect("print-tcp.c");
-        let rust = include_str!("print_tcp.rs");
-        for (c_start, rust_start, count) in [
-            ("tcp_flag_values[] = {", "TCP_FLAG_VALUES: &[", 9),
-            ("tcp_option_values[] = {", "TCP_OPTION_VALUES: &[", 19),
-        ] {
-            let expected = rows(&c, c_start, '{', '}');
-            assert_eq!(expected.len(), count);
-            assert_eq!(rows(rust, rust_start, '(', ')'), expected);
-        }
+        let (header, source) = (read("tcp.h"), read("print-tcp.c"));
+        let defines = c_defines(&header);
+        let flags = c_table_values(&source, "tcp_flag_values", &defines);
+        assert_eq!(flags.len(), 9);
+        assert_eq!(values(TCP_FLAG_VALUES), flags);
+        let options = c_table_values(&source, "tcp_option_values", &defines);
+        assert_eq!(options.len(), 19);
+        assert_eq!(values(TCP_OPTION_VALUES), options);
     }
 }

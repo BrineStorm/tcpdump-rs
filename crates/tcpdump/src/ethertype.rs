@@ -88,50 +88,13 @@ pub const ETHERTYPE_ARISTA: u16 = 0xd28b;
 
 #[cfg(test)]
 mod tests {
-    use std::collections::BTreeMap;
-    use std::fs;
-    use std::path::Path;
-
-    /// The `pub const` lines of a Rust source as name and value.
-    fn rust_constants(source: &str) -> BTreeMap<&str, u32> {
-        source
-            .lines()
-            .filter_map(|line| {
-                let (name, value) = line.strip_prefix("pub const ")?.split_once(": u16 = ")?;
-                let value = value.strip_suffix(';')?;
-                let value = match value.strip_prefix("0x") {
-                    Some(hex) => u32::from_str_radix(hex, 16),
-                    None => value.parse(),
-                };
-                Some((name, value.expect("a number")))
-            })
-            .collect()
-    }
-
-    /// The `#define` lines of ethertype.h as name and value.
-    fn c_constants(header: &str) -> BTreeMap<&str, u32> {
-        header
-            .lines()
-            .filter_map(|line| {
-                let mut words = line.strip_prefix("#define")?.split_whitespace();
-                let name = words.next()?;
-                let value = words.next()?;
-                let value = match value.strip_prefix("0x") {
-                    Some(hex) => u32::from_str_radix(hex, 16),
-                    None => value.parse(),
-                };
-                Some((name, value.expect("a number")))
-            })
-            .collect()
-    }
+    use crate::upstream_test::{c_defines, read, rust_constants};
 
     #[test]
     fn constants_match_the_header_of_the_original() {
-        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let header = fs::read_to_string(root.join("upstream/ethertype.h")).expect("ethertype.h");
-        let expected = c_constants(&header);
+        let header = read("ethertype.h");
         let ported = rust_constants(include_str!("ethertype.rs"));
         assert_eq!(ported.len(), 58);
-        assert_eq!(ported, expected);
+        assert_eq!(ported, c_defines(&header));
     }
 }

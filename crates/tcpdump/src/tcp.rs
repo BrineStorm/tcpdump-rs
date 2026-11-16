@@ -110,53 +110,16 @@ pub const BEEP_PORT: u16 = 10288;
 
 #[cfg(test)]
 mod tests {
-    use std::collections::BTreeMap;
-    use std::fs;
-    use std::path::Path;
-
-    /// A decimal or hexadecimal number of C.
-    fn number(text: &str) -> Option<u32> {
-        match text.strip_prefix("0x") {
-            Some(hex) => u32::from_str_radix(hex, 16).ok(),
-            None => text.parse().ok(),
-        }
-    }
-
-    /// The `pub const NAME: TYPE = VALUE;` lines of this file after the
-    /// marker of the defines.
-    fn rust_constants(source: &str) -> BTreeMap<&str, u32> {
-        source
-            .lines()
-            .skip_while(|line| !line.contains("the numeric defines of tcp.h"))
-            .filter_map(|line| {
-                let (name, rest) = line.strip_prefix("pub const ")?.split_once(": ")?;
-                let value = rest.split_once(" = ")?.1.strip_suffix(';')?;
-                Some((name, number(value).expect("a number")))
-            })
-            .collect()
-    }
-
-    /// The `#define NAME NUMBER` lines of tcp.h.
-    fn c_constants(header: &str) -> BTreeMap<&str, u32> {
-        header
-            .lines()
-            .filter_map(|line| {
-                let mut words = line
-                    .trim_start()
-                    .strip_prefix("#define")?
-                    .split_whitespace();
-                let name = words.next()?;
-                Some((name, number(words.next()?)?))
-            })
-            .collect()
-    }
+    use crate::upstream_test::{c_defines, read, rust_constants};
 
     #[test]
     fn constants_match_the_header_of_the_original() {
-        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream/tcp.h");
-        let header = fs::read_to_string(path).expect("tcp.h");
-        let expected = c_constants(&header);
+        let header = read("tcp.h");
+        let expected = c_defines(&header);
         assert_eq!(expected.len(), 55);
-        assert_eq!(rust_constants(include_str!("tcp.rs")), expected);
+        let (_, defines) = include_str!("tcp.rs")
+            .split_once("the numeric defines of tcp.h")
+            .expect("marker");
+        assert_eq!(rust_constants(defines), expected);
     }
 }

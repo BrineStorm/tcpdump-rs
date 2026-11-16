@@ -82,82 +82,23 @@ pub const IPPROTO_VALUES: &[(u8, &str)] = &[
 
 #[cfg(test)]
 mod tests {
-    use std::collections::BTreeMap;
-    use std::fs;
-    use std::path::{Path, PathBuf};
-
-    fn upstream() -> PathBuf {
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream")
-    }
-
-    /// The `pub const ...: u8` lines of this file as name and value.
-    fn rust_constants(source: &str) -> BTreeMap<&str, u32> {
-        source
-            .lines()
-            .filter_map(|line| {
-                let (name, value) = line.strip_prefix("pub const ")?.split_once(": u8 = ")?;
-                Some((name, value.strip_suffix(';')?.parse().expect("a number")))
-            })
-            .collect()
-    }
-
-    /// The `#define IPPROTO_...` lines of ipproto.h as name and value.
-    fn c_constants(header: &str) -> BTreeMap<&str, u32> {
-        header
-            .lines()
-            .filter_map(|line| {
-                let mut words = line.strip_prefix("#define")?.split_whitespace();
-                let name = words.next().filter(|n| n.starts_with("IPPROTO_"))?;
-                Some((name, words.next()?.parse().expect("a number")))
-            })
-            .collect()
-    }
-
-    /// The `(IPPROTO_..., "...")` rows of this file.
-    fn rust_rows(source: &str) -> Vec<(&str, &str)> {
-        source
-            .lines()
-            .filter_map(|line| {
-                let row = line.trim().strip_prefix('(')?.strip_suffix("\"),")?;
-                row.split_once(", \"")
-            })
-            .collect()
-    }
-
-    /// The `{ IPPROTO_..., "..." }` rows of ipproto_values in ipproto.c.
-    fn c_rows(source: &str) -> Vec<(&str, &str)> {
-        let table = source
-            .split_once("ipproto_values[] = {")
-            .expect("table")
-            .1
-            .split_once("{ 0, NULL }")
-            .expect("end")
-            .0;
-        table
-            .lines()
-            .filter_map(|line| {
-                let row = line.trim().strip_prefix('{')?.split_once('}')?.0;
-                let (name, text) = row.split_once(',')?;
-                let text = text.trim().strip_prefix('"')?.strip_suffix('"')?;
-                Some((name.trim(), text))
-            })
-            .collect()
-    }
+    use crate::upstream_test::{c_defines, c_table_values, read, rust_constants, values};
 
     #[test]
     fn constants_match_the_header_of_the_original() {
-        let header = fs::read_to_string(upstream().join("ipproto.h")).expect("ipproto.h");
+        let header = read("ipproto.h");
+        let mut expected = c_defines(&header);
+        expected.retain(|name, _| name.starts_with("IPPROTO_"));
         let ported = rust_constants(include_str!("ipproto.rs"));
         assert_eq!(ported.len(), 32);
-        assert_eq!(ported, c_constants(&header));
+        assert_eq!(ported, expected);
     }
 
     #[test]
     fn names_match_the_table_of_the_original() {
-        let source = fs::read_to_string(upstream().join("ipproto.c")).expect("ipproto.c");
-        let expected = c_rows(&source);
+        let (header, source) = (read("ipproto.h"), read("ipproto.c"));
+        let expected = c_table_values(&source, "ipproto_values", &c_defines(&header));
         assert_eq!(expected.len(), 29);
-        assert_eq!(rust_rows(include_str!("ipproto.rs")), expected);
-        assert_eq!(super::IPPROTO_VALUES.len(), 29);
+        assert_eq!(values(super::IPPROTO_VALUES), expected);
     }
 }
