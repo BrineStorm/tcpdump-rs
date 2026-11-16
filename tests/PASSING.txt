@@ -42,6 +42,8 @@ time_2106_overflow time_2106_overflow.out
 time_2106_overflow-tt time_2106_overflow-tt.out
 time_2107 time_2107.out
 time_2107-tt time_2107-tt.out
+timestamp_invalid_micro timestamp_invalid_micro.out
+timestamp_invalid_nano timestamp_invalid_nano.out
 udp-length-heapoverflow udp-length-heapoverflow.out
 unsupported-link-type-160 unsupported-link-type-160.out
 unsupported-link-type-dbus unsupported-link-type-dbus.out
