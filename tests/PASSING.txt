@@ -142,6 +142,10 @@ hoobr_lookup_nsap hoobr_lookup_nsap.out
 hoobr_pimv1 hoobr_pimv1.out
 hoobr_rt6_print hoobr_rt6_print.out
 hoobr_safeputs hoobr_safeputs.out
+hsrp_1 hsrp_1.out
+hsrp_1-v hsrp_1-v.out
+hsrp_2-v hsrp_2-v.out
+hsrp_3-v hsrp_3-v.out
 icmp-cksum-oobr-1 icmp-cksum-oobr-1.out
 icmp-cksum-oobr-2 icmp-cksum-oobr-2.out
 icmp-cksum-oobr-4 icmp-cksum-oobr-4.out

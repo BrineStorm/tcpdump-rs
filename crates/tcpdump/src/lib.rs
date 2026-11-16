@@ -42,6 +42,7 @@ pub mod print_ether;
 pub mod print_fr;
 pub mod print_frag6;
 pub mod print_ftp;
+pub mod print_hsrp;
 pub mod print_http;
 pub mod print_icmp;
 pub mod print_icmp6;

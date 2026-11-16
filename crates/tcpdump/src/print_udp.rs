@@ -33,6 +33,7 @@ use crate::print_bfd::bfd_print;
 use crate::print_bootp::bootp_print;
 use crate::print_dhcp6::dhcp6_print;
 use crate::print_domain::domain_print;
+use crate::print_hsrp::hsrp_print;
 use crate::print_ip::{IP_DST, IP_SRC, nextproto4_cksum};
 use crate::print_ip6::{IP6_DST, IP6_SRC, ip_next_proto, nextproto6_cksum};
 use crate::print_isakmp::{isakmp_print, isakmp_rfc3948_print};
@@ -406,6 +407,7 @@ pub fn udp_print(
         Some("lspping_print") => lspping_print(ndo, cp, length),
         Some("babel_print") => babel_print(ndo, cp, length),
         Some("ahcp_print") => ahcp_print(ndo, cp, length),
+        Some("hsrp_print") => hsrp_print(ndo, cp, length),
         Some("sip_print") => sip_print(ndo, cp, length),
         Some(name) => not_implemented(ndo, name),
         None => length_print(ndo, ulen, length, fragmented),

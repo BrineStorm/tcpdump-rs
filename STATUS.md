@@ -3,7 +3,7 @@
 Upstream: tcpdump 4.99.7, tag `tcpdump-4.99.7`. Capture files are read the way libpcap 1.10.7
 reads them.
 
-Original test suite: 407 of 634 tests pass, 19 more are skipped by the build settings.
+Original test suite: 411 of 634 tests pass, 19 more are skipped by the build settings.
 
 ## Done
 
@@ -118,6 +118,7 @@ Original test suite: 407 of 634 tests pass, 19 more are skipped by the build set
 - Stage 3, Babel. Version 2 packets with every TLV, sub-TLVs, the running prefixes of updates and the trailer.
 - Stage 3, AHCP. Version 1 messages with the header, the body and every option.
 - Stage 3, VRRP. Versions 2 and 3 with checksums over IPv4 and IPv6, addresses and the simple password.
+- Stage 3, HSRP. Version 0 messages with the state, the timers and the password.
 
 ## Next
 
