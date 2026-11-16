@@ -264,6 +264,9 @@ ntp-time ntp-time.out
 ntp-time--v ntp-time--v.out
 ntp-v ntp-v.out
 of10_inv_QUEUE_GET_CONFIG_REPLY-vv of10_inv_QUEUE_GET_CONFIG_REPLY-vv.out
+of13_ericsson of13_ericsson.out
+of13_ericsson-v of13_ericsson-v.out
+of13_ericsson-vv of13_ericsson-vv.out
 pim-packet-assortment pim-packet-assortment.out
 pim-packet-assortment-v pim-packet-assortment-v.out
 pim-packet-assortment-vv pim-packet-assortment-vv.out

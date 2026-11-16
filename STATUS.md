@@ -3,7 +3,7 @@
 Upstream: tcpdump 4.99.7, tag `tcpdump-4.99.7`. Capture files are read the way libpcap 1.10.7
 reads them.
 
-Original test suite: 346 of 634 tests pass, 19 more are skipped by the build settings.
+Original test suite: 349 of 634 tests pass, 19 more are skipped by the build settings.
 
 ## Done
 
@@ -105,10 +105,13 @@ Original test suite: 346 of 634 tests pass, 19 more are skipped by the build set
   time stamp printing.
 - Stage 2, RADIUS. Every attribute of the original with its standard values, vendor
   attributes, EAP and EAP over LAN.
+- Stage 2, OpenFlow, first part. The message headers of every version, and every message of
+  version 1.3 the original decodes. The bodies of version 1.0 print a `** Not implemented`
+  line.
 
 ## Next
 
-- Stage 2. OpenFlow, then PGM and LSP ping.
+- Stage 2. The message bodies of OpenFlow 1.0, then PGM and LSP ping.
 
 ## Known gaps
 

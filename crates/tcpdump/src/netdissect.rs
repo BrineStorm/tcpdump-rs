@@ -135,6 +135,7 @@ pub fn trunc_here(
 #[derive(Debug, Clone, Copy)]
 pub enum Cmp {
     Lt,
+    Gt,
     Ne,
 }
 
@@ -149,6 +150,7 @@ pub fn nd_icheckmsg_u(
 ) -> Result<(), Invalid> {
     let (bad, symbol) = match op {
         Cmp::Lt => (value < bound, "<"),
+        Cmp::Gt => (value > bound, ">"),
         Cmp::Ne => (value != bound, "!="),
     };
     if bad {

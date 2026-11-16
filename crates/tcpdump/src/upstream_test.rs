@@ -146,3 +146,180 @@ pub fn values<T: Copy + Into<u64>>(table: &[(T, &'static str)]) -> Vec<(u64, &'s
         .map(|&(value, text)| (value.into(), text))
         .collect()
 }
+
+/// The value of a constant expression of C or Rust with numbers, names of
+/// `defines`, parentheses and the operators `~ << - + |`. `~` flips 32
+/// bits like for the `unsigned int` of the original. `None` for anything
+/// else, such as a name that `defines` lacks.
+pub fn c_eval(expression: &str, defines: &BTreeMap<&str, u64>) -> Option<u64> {
+    let mut tokens = Vec::new();
+    let mut rest = expression.trim();
+    while !rest.is_empty() {
+        let len = if rest.starts_with("<<") {
+            2
+        } else if rest.starts_with(|c: char| c.is_ascii_alphanumeric() || c == '_') {
+            rest.find(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+                .unwrap_or(rest.len())
+        } else {
+            1
+        };
+        let (token, after) = rest.split_at(len);
+        tokens.push(token);
+        rest = after.trim_start();
+    }
+    let mut parser = Expr {
+        tokens: &tokens,
+        at: 0,
+        defines,
+    };
+    let value = parser.or()?;
+    (parser.at == tokens.len()).then_some(value)
+}
+
+/// A parser of `c_eval` with the precedence of C.
+struct Expr<'a> {
+    tokens: &'a [&'a str],
+    at: usize,
+    defines: &'a BTreeMap<&'a str, u64>,
+}
+
+impl Expr<'_> {
+    fn next_if(&mut self, token: &str) -> bool {
+        let found = self.tokens.get(self.at) == Some(&token);
+        self.at += usize::from(found);
+        found
+    }
+
+    fn or(&mut self) -> Option<u64> {
+        let mut value = self.shift()?;
+        while self.next_if("|") {
+            value |= self.shift()?;
+        }
+        Some(value)
+    }
+
+    fn shift(&mut self) -> Option<u64> {
+        let mut value = self.sum()?;
+        while self.next_if("<<") {
+            value = value.checked_shl(u32::try_from(self.sum()?).ok()?)?;
+        }
+        Some(value)
+    }
+
+    fn sum(&mut self) -> Option<u64> {
+        let mut value = self.unary()?;
+        loop {
+            if self.next_if("+") {
+                value = value.checked_add(self.unary()?)?;
+            } else if self.next_if("-") {
+                value = value.checked_sub(self.unary()?)?;
+            } else {
+                return Some(value);
+            }
+        }
+    }
+
+    fn unary(&mut self) -> Option<u64> {
+        if self.next_if("~") {
+            return Some(!self.unary()? & 0xffff_ffff);
+        }
+        if self.next_if("(") {
+            let value = self.or()?;
+            return self.next_if(")").then_some(value);
+        }
+        let token = *self.tokens.get(self.at)?;
+        self.at += 1;
+        let digits = token.trim_end_matches(['u', 'U', 'l', 'L']);
+        number(digits).or_else(|| self.defines.get(token).copied())
+    }
+}
+
+/// The object-like `#define` lines of the C sources in order whose value
+/// `c_eval` knows, with the lines that end with a backslash joined. A
+/// later source may use the names of an earlier one.
+pub fn c_constants<'a>(sources: &[&'a str]) -> BTreeMap<&'a str, u64> {
+    let mut defines = BTreeMap::new();
+    for source in sources {
+        let mut lines = source.lines();
+        while let Some(line) = lines.next() {
+            let Some(line) = line.trim_start().strip_prefix('#') else {
+                continue;
+            };
+            let Some(line) = line.trim_start().strip_prefix("define") else {
+                continue;
+            };
+            let line = line.trim_start();
+            let name_end = line
+                .find(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+                .unwrap_or(line.len());
+            let (name, value) = line.split_at(name_end);
+            if value.starts_with('(') {
+                // A function-like macro.
+                continue;
+            }
+            let mut value = value.to_string();
+            while value.ends_with('\\') {
+                value.pop();
+                value.push_str(lines.next().unwrap_or(""));
+            }
+            if let Some((code, _)) = value.split_once("/*") {
+                value.truncate(code.len());
+            }
+            if let Some(number) = c_eval(&value, &defines) {
+                defines.insert(name, number);
+            }
+        }
+    }
+    defines
+}
+
+/// The top-level `const NAME: TYPE = VALUE;` lines of a Rust source, public
+/// or not, with a value that `c_eval` knows without names.
+pub fn module_constants(source: &str) -> BTreeMap<&str, u64> {
+    let none = BTreeMap::new();
+    source
+        .lines()
+        .filter_map(|line| {
+            let line = line.strip_prefix("pub ").unwrap_or(line);
+            let (name, rest) = line.strip_prefix("const ")?.split_once(": ")?;
+            let value = rest.split_once(" = ")?.1.strip_suffix(';')?;
+            Some((name, c_eval(value, &none)?))
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn c_eval_follows_the_precedence_of_c() {
+        let mut defines = BTreeMap::new();
+        defines.insert("A", 1);
+        defines.insert("B", 4);
+        assert_eq!(c_eval("(1U << (B - A))", &defines), Some(8));
+        assert_eq!(c_eval("(~(A | 1U <<1 | \\x))", &defines), None);
+        assert_eq!(c_eval("(~(A | 1U <<1))", &defines), Some(0xffff_fffc));
+        assert_eq!(c_eval("(((1U <<4) - 1) << 8)", &defines), Some(0xf00));
+        assert_eq!(c_eval("0xffU", &defines), Some(0xff));
+        assert_eq!(c_eval("C", &defines), None);
+        assert_eq!(c_eval("(1 << 2", &defines), None);
+        assert_eq!(c_eval("1 2", &defines), None);
+    }
+
+    #[test]
+    fn c_constants_join_lines_and_skip_macros() {
+        let header = "#define X 2U\n#define F(a) (a)\n";
+        let source = "#define Y (1U << X) /* bit */\n#define Z (Y | \\\n  1)\n#define S \"s\"\n";
+        let defines = c_constants(&[header, source]);
+        assert_eq!(
+            defines.into_iter().collect::<Vec<_>>(),
+            [("X", 2), ("Y", 4), ("Z", 5)]
+        );
+        let rust = "const A: u32 = 1 << 3;\npub const B: u16 = 0x10;\n    const C: u8 = 1;\n";
+        assert_eq!(
+            module_constants(rust).into_iter().collect::<Vec<_>>(),
+            [("A", 8), ("B", 16)]
+        );
+    }
+}
