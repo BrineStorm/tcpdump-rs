@@ -3,7 +3,7 @@
 Upstream: tcpdump 4.99.7, tag `tcpdump-4.99.7`. Capture files are read the way libpcap 1.10.7
 reads them.
 
-Original test suite: 184 of 634 tests pass, 19 more are skipped by the build settings.
+Original test suite: 200 of 634 tests pass, 19 more are skipped by the build settings.
 
 ## Done
 
@@ -74,11 +74,13 @@ Original test suite: 184 of 634 tests pass, 19 more are skipped by the build set
   engineering, segment routing, SPB and authentication.
 - Stage 2, PPP. Frames of every PPP link type and after Ethernet and OSI, escaped frames,
   LCP, IPCP, IP6CP, CCP and BACP with their options, CHAP, PAP and multilink fragments.
+- Stage 2, PIM. Both versions with every message type, the checksum, hello options, encoded
+  addresses of both encodings and the packet inside a Register, and Cisco Auto-RP messages.
 
 ## Next
 
-- Stage 2. Printers by the count of tests they open, PIM next, then Frame Relay, ISAKMP and
-  BOOTP.
+- Stage 2. Printers by the count of tests they open, Frame Relay next, then ISAKMP, BOOTP and
+  MPLS.
 
 ## Known gaps
 

@@ -30,6 +30,7 @@ use crate::print_icmp::icmp_print;
 use crate::print_icmp6::icmp6_print;
 use crate::print_ip::ip_print;
 use crate::print_ip6::ip6_print;
+use crate::print_pim::pim_print;
 use crate::print_tcp::tcp_print;
 use crate::print_udp::udp_print;
 use crate::util_print::{nd_print_invalid, nd_print_trunc, tok2str};
@@ -92,7 +93,7 @@ pub fn ip_demux_print(
         IPPROTO_RSVP => not_implemented(ndo, "rsvp_print"),
         IPPROTO_GRE => not_implemented(ndo, "gre_print"),
         IPPROTO_MOBILE => not_implemented(ndo, "mobile_print"),
-        IPPROTO_PIM => not_implemented(ndo, "pim_print"),
+        IPPROTO_PIM => pim_print(ndo, bp, length, iph),
         IPPROTO_VRRP if ndo.packettype == Some(PacketType::Carp) => {
             not_implemented(ndo, "carp_print")
         }

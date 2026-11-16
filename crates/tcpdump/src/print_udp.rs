@@ -30,6 +30,7 @@ use crate::print::not_implemented;
 use crate::print_domain::domain_print;
 use crate::print_ip::{IP_DST, IP_SRC, nextproto4_cksum};
 use crate::print_ip6::{IP6_DST, IP6_SRC, ip_next_proto, nextproto6_cksum};
+use crate::print_pim::cisco_autorp_print;
 use crate::udp::*;
 use crate::util_print::nd_print_trunc;
 
@@ -375,6 +376,7 @@ pub fn udp_print(
             let is_mdns = sport != NAMESERVER_PORT && dport != NAMESERVER_PORT;
             domain_print(ndo, cp, length, false, is_mdns)
         }
+        Some("cisco_autorp_print") => cisco_autorp_print(ndo, cp, length),
         Some(name) => not_implemented(ndo, name),
         None => length_print(ndo, ulen, length, fragmented),
     }
