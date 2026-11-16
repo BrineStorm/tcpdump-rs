@@ -28,9 +28,16 @@ bgp_vpn_attrset bgp_vpn_attrset.out
 bgp_vpn_rt-oobr bgp_vpn_rt-oobr.out
 bigtcp-ipv4 bigtcp-ipv4.out
 bigtcp-ipv6-hbh bigtcp-ipv6-hbh.out
+bootp_asan bootp_asan.out
+bootp_asan-2 bootp_asan-2.out
 dao01 rpl-14-daovvv.out
 daoack01 rpl-26-senddaovv.out
 decnet-oobr decnet-oobr.out
+dhcp-mud dhcp-mud.out
+dhcp-option-33 dhcp-option-33.out
+dhcp-rfc3004 dhcp-rfc3004-v.out
+dhcp-rfc4388 dhcp-rfc4388.out
+dhcp-rfc5859 dhcp-rfc5859-v.out
 dio02 rpl-19-pickdag.out
 dio03 rpl-19-pickdagvvv.out
 dns-badcookie dns-badcookie.out
@@ -202,6 +209,8 @@ ppp_ccp_config_deflate_option_asan ppp_ccp_config_deflate_option_asan.out
 ppp_error_hexdump ppp_error_hexdump.out
 ppp_ip_udp_dns-vv ppp_ip_udp_dns.out
 q933-heapoverflow-2 q933-heapoverflow-2.out
+qinq QinQpacket.out
+qinqv QinQpacketv.out
 rpl-dao-oobr rpl-dao-oobr.out
 scps_invalid scps_invalid.out
 smb_data_print-oobr-nosmb smb_data_print-oobr-nosmb.out

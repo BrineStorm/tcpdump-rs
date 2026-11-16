@@ -27,6 +27,7 @@ pub mod print;
 pub mod print_arp;
 pub mod print_ascii;
 pub mod print_bgp;
+pub mod print_bootp;
 pub mod print_domain;
 pub mod print_ether;
 pub mod print_fr;

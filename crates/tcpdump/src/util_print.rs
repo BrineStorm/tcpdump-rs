@@ -228,6 +228,34 @@ pub fn nd_printn(ndo: &mut Netdissect, data: &[u8], offset: usize, n: u32) -> Re
     Ok(rest.len() >= n)
 }
 
+/// Prints a NUL-terminated string of a field of `n` bytes from `offset` on
+/// like fn_print_char. Returns the count of bytes with the NUL, or 0 when
+/// the field or the data ends before a NUL. util-print.c, nd_printztn.
+pub fn nd_printztn(ndo: &mut Netdissect, data: &[u8], offset: usize, n: u32) -> Result<u32, Stop> {
+    let mut bytes = 0;
+    loop {
+        let at = offset.saturating_add(usize::try_from(bytes).unwrap_or(usize::MAX));
+        if bytes == n || at >= data.len() {
+            return Ok(0);
+        }
+        let c = get_u8(data, at)?;
+        bytes += 1;
+        if c == 0 {
+            return Ok(bytes);
+        }
+        fn_print_char(ndo, c)?;
+    }
+}
+
+/// Prints `n` bytes from `offset` on like fn_print_char. A byte past the
+/// end of the data stops the packet. util-print.c, nd_printjn.
+pub fn nd_printjn(ndo: &mut Netdissect, data: &[u8], offset: usize, n: u32) -> PrintResult {
+    for i in 0..usize::try_from(n).unwrap_or(usize::MAX) {
+        fn_print_char(ndo, get_u8(data, offset.saturating_add(i))?)?;
+    }
+    Ok(())
+}
+
 /// Prints a number of seconds in the form 1y2w3d4h5m6s. util-print.c,
 /// unsigned_relts_print.
 pub fn unsigned_relts_print(ndo: &mut Netdissect, secs: u32) -> PrintResult {
