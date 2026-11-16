@@ -32,6 +32,7 @@ pub mod print_bootp;
 pub mod print_chdlc;
 pub mod print_dhcp6;
 pub mod print_domain;
+pub mod print_dvmrp;
 pub mod print_ether;
 pub mod print_fr;
 pub mod print_frag6;

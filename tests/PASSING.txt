@@ -90,6 +90,7 @@ dns_udp-vvv dns_udp-vvv.out
 dns_udp_8053 dns_udp_8053.out
 dns_udp_8053-T dns_udp_8053-T.out
 dnssec-vv dnssec-vv.out
+dvmrp dvmrp.out
 edns-opts edns-opts.out
 edns-opts-v edns-opts-v.out
 edns-opts-vv edns-opts-vv.out
@@ -280,6 +281,7 @@ print-xx print-xx.out
 q933-heapoverflow-2 q933-heapoverflow-2.out
 qinq QinQpacket.out
 qinqv QinQpacketv.out
+relts-0x80000000 relts-0x80000000.out
 rpl-dao-oobr rpl-dao-oobr.out
 rstp-v rstp-v.out
 scps_invalid scps_invalid.out

@@ -32,7 +32,7 @@ use crate::addrtoname::get_ipaddr_string;
 use crate::extract::{get_be_u16, get_be_u24, get_be_u32, get_bytes, get_u8};
 use crate::in_cksum::in_cksum;
 use crate::netdissect::{Netdissect, PrintResult, nd_print};
-use crate::print::not_implemented;
+use crate::print_dvmrp::dvmrp_print;
 use crate::print_pim::pimv1_print;
 use crate::util_print::{printf_fixed, tok2str, unsigned_relts_print};
 
@@ -220,7 +220,7 @@ pub fn igmp_print(ndo: &mut Netdissect, bp: &[u8], len: u32) -> PrintResult {
             if len < 8 {
                 nd_print!(ndo, " [len {len}]")?;
             } else {
-                not_implemented(ndo, "dvmrp_print")?;
+                dvmrp_print(ndo, bp, len)?;
             }
         }
         0x14 => {
