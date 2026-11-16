@@ -77,12 +77,11 @@ pub fn c_table<'a>(source: &'a str, table: &str) -> Vec<(&'a str, &'a str)> {
         .map(str::trim)
         .take_while(|line| !line.starts_with("};"))
         .filter_map(|line| {
-            let row = line.strip_prefix('{')?.split_once('}')?.0;
-            let (value, text) = row.split_once(',')?;
-            Some((
-                value.trim(),
-                text.trim().strip_prefix('"')?.strip_suffix('"')?,
-            ))
+            // The text may have braces, as in the AS path segments of
+            // print-bgp.c.
+            let (value, text) = line.strip_prefix('{')?.split_once(',')?;
+            let text = text.trim_start().strip_prefix('"')?.split_once('"')?.0;
+            Some((value.trim(), text))
         })
         .collect()
 }

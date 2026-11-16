@@ -23,13 +23,13 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::{get_ipaddr_string, tcpport_string, udpport_string};
-use crate::extract::{after, get_be_u16, get_be_u32, get_bytes, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u16, get_be_u32, get_bytes, get_u8};
 use crate::in_cksum::{in_cksum, in_cksum_shouldbe};
 use crate::ipproto::{IPPROTO_TCP, IPPROTO_UDP};
 use crate::mpls::{mpls_label, mpls_stack, mpls_tc, mpls_ttl};
-use crate::netdissect::{Netdissect, PrintResult, Stop, Truncated, nd_print};
+use crate::netdissect::{Goto, Netdissect, PrintResult, Truncated, nd_print, tcheck, trunc_here};
 use crate::print_ip::ip_print;
-use crate::util_print::{nd_print_trunc, print_unknown_data, tok2str};
+use crate::util_print::{print_unknown_data, tok2str};
 
 /// Message types and their codes.
 pub const ICMP_ECHOREPLY: u8 = 0;
@@ -148,33 +148,6 @@ const REDIRECT_TEXTS: &[(u8, &str, &str)] = &[
     (ICMP_REDIRECT_TOSNET, "redirect-tos", "net"),
     (ICMP_REDIRECT_TOSHOST, "redirect-tos", "host"),
 ];
-
-/// Where icmp_print of the original leaves the function.
-enum Goto {
-    /// `goto trunc`, a failed `ND_TCHECK`. The printer marks the cut and
-    /// returns normally.
-    Trunc,
-    /// A failed `GET_` macro, which leaves the printer with longjmp, or an
-    /// error of the output.
-    Stop(Stop),
-}
-
-impl From<Stop> for Goto {
-    fn from(stop: Stop) -> Self {
-        Goto::Stop(stop)
-    }
-}
-
-impl From<Truncated> for Goto {
-    fn from(_: Truncated) -> Self {
-        Goto::Stop(Stop::Truncated)
-    }
-}
-
-/// `ND_TCHECK_LEN`, which jumps to the label `trunc`.
-fn tcheck(data: &[u8], offset: usize, len: usize) -> Result<(), Goto> {
-    tcheck_len(data, offset, len).map_err(|_| Goto::Trunc)
-}
 
 /// Milliseconds since midnight UTC as a time of day. The hours go past 23
 /// for values the sender should not have used. print-icmp.c,
@@ -402,11 +375,7 @@ fn multipart_print(ndo: &mut Netdissect, bp: &[u8], plen: u32) -> Result<(), Got
 /// original also takes the IP header, which it does not use.
 /// print-icmp.c, icmp_print.
 pub fn icmp_print(ndo: &mut Netdissect, bp: &[u8], plen: u32, fragmented: bool) -> PrintResult {
-    match message_print(ndo, bp, plen, fragmented) {
-        Ok(()) => Ok(()),
-        Err(Goto::Trunc) => nd_print_trunc(ndo),
-        Err(Goto::Stop(stop)) => Err(stop),
-    }
+    trunc_here(ndo, |ndo| message_print(ndo, bp, plen, fragmented))
 }
 
 fn message_print(ndo: &mut Netdissect, bp: &[u8], plen: u32, fragmented: bool) -> Result<(), Goto> {
@@ -451,7 +420,9 @@ fn message_print(ndo: &mut Netdissect, bp: &[u8], plen: u32, fragmented: bool) -
 #[allow(clippy::indexing_slicing)]
 mod tests {
     use super::*;
+    use crate::netdissect::Stop;
     use crate::upstream_test::{c_defines, c_table_values, read, rust_constants, values};
+    use crate::util_print::nd_print_trunc;
 
     /// Prints a message with -n and the given options.
     fn print(p: &[u8], options: impl Fn(&mut Netdissect)) -> String {

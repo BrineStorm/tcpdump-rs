@@ -34,6 +34,7 @@ use crate::in_cksum::in_cksum_shouldbe;
 use crate::ipproto::IPPROTO_TCP;
 use crate::netdissect::{Netdissect, PacketType, PrintResult, Stop, Truncated, nd_print};
 use crate::print::not_implemented;
+use crate::print_bgp::bgp_print;
 use crate::print_domain::domain_print;
 use crate::print_ip::{IP_DST, IP_SRC, nextproto4_cksum};
 use crate::print_ip6::{IP6_DST, IP6_SRC, ip_next_proto, nextproto6_cksum};
@@ -344,6 +345,9 @@ fn segment_print(
     if let Some((colon, name)) = port_printer(sport, dport) {
         if name == "domain_print" {
             return Ok(domain_print(ndo, bp, length, true, false)?);
+        }
+        if name == "bgp_print" {
+            return Ok(bgp_print(ndo, bp, length)?);
         }
         if colon {
             nd_print!(ndo, ": ")?;

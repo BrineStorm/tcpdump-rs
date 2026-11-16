@@ -29,7 +29,7 @@ use crate::ipproto::{
     IPPROTO_AH, IPPROTO_DSTOPTS, IPPROTO_FRAGMENT, IPPROTO_HOPOPTS, IPPROTO_ICMPV6,
     IPPROTO_ROUTING, IPPROTO_TCP, IPPROTO_UDP,
 };
-use crate::netdissect::{Netdissect, PrintResult, Stop, Truncated, nd_print};
+use crate::netdissect::{Goto, Netdissect, PrintResult, Truncated, nd_print, tcheck, trunc_here};
 use crate::print_ascii::hex_print;
 use crate::print_domain::fqdn_print;
 use crate::print_frag6::IP6F_OFF_MASK;
@@ -216,46 +216,6 @@ pub const MLDV2REPORT2STR: &[(u8, &str)] = &[
     (5, "allow"),
     (6, "block"),
 ];
-
-/// Where icmp6_print of the original leaves the function.
-enum Goto {
-    /// `goto trunc`, a failed `ND_TCHECK` or a cut option. The printer
-    /// marks the cut and returns normally.
-    Trunc,
-    /// A failed `GET_` macro, which leaves the printer with longjmp, or an
-    /// error of the output.
-    Stop(Stop),
-}
-
-impl From<Stop> for Goto {
-    fn from(stop: Stop) -> Self {
-        Goto::Stop(stop)
-    }
-}
-
-impl From<Truncated> for Goto {
-    fn from(_: Truncated) -> Self {
-        Goto::Stop(Stop::Truncated)
-    }
-}
-
-/// Marks a cut message where a printer of the original has its own label
-/// `trunc` and returns to its caller.
-fn trunc_here(
-    ndo: &mut Netdissect,
-    print: impl FnOnce(&mut Netdissect) -> Result<(), Goto>,
-) -> PrintResult {
-    match print(ndo) {
-        Ok(()) => Ok(()),
-        Err(Goto::Trunc) => nd_print_trunc(ndo),
-        Err(Goto::Stop(stop)) => Err(stop),
-    }
-}
-
-/// `ND_TCHECK_LEN`, which jumps to the label `trunc`.
-fn tcheck(data: &[u8], offset: usize, len: usize) -> Result<(), Goto> {
-    tcheck_len(data, offset, len).map_err(|_| Goto::Trunc)
-}
 
 /// The router preference in the flags of a router advertisement or a
 /// route information option. print-icmp6.c, get_rtpref.
@@ -1431,6 +1391,7 @@ fn icmp6_rrenum_print(ndo: &mut Netdissect, bp: &[u8]) -> Result<(), Goto> {
 mod tests {
     use super::*;
     use crate::in_cksum::in_cksum;
+    use crate::netdissect::Stop;
     use crate::upstream_test::{c_defines, c_enums, c_table_values, read, rust_constants, values};
 
     const SRC: [u8; 16] = [0xfe, 0x80, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1];

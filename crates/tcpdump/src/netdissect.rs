@@ -79,6 +79,47 @@ impl From<Truncated> for Invalid {
     }
 }
 
+/// A jump to the label `trunc` of a printer of the original, or a stop.
+#[derive(Debug)]
+pub enum Goto {
+    /// `goto trunc`, a failed `ND_TCHECK`. The printer marks the cut and
+    /// returns normally.
+    Trunc,
+    /// A failed `GET_` macro, which leaves the printer with longjmp, or an
+    /// error of the output.
+    Stop(Stop),
+}
+
+impl From<Stop> for Goto {
+    fn from(stop: Stop) -> Self {
+        Goto::Stop(stop)
+    }
+}
+
+impl From<Truncated> for Goto {
+    fn from(_: Truncated) -> Self {
+        Goto::Stop(Stop::Truncated)
+    }
+}
+
+/// `ND_TCHECK_LEN`, which jumps to the label `trunc`.
+pub fn tcheck(data: &[u8], offset: usize, len: usize) -> Result<(), Goto> {
+    crate::extract::tcheck_len(data, offset, len).map_err(|_| Goto::Trunc)
+}
+
+/// Runs a printer whose label `trunc` marks the cut with
+/// `nd_print_trunc` and returns to its caller.
+pub fn trunc_here(
+    ndo: &mut Netdissect,
+    print: impl FnOnce(&mut Netdissect) -> Result<(), Goto>,
+) -> PrintResult {
+    match print(ndo) {
+        Ok(()) => Ok(()),
+        Err(Goto::Trunc) => crate::util_print::nd_print_trunc(ndo),
+        Err(Goto::Stop(stop)) => Err(stop),
+    }
+}
+
 /// The comparisons that `ND_ICHECKMSG_U` makes in the printers.
 #[derive(Debug, Clone, Copy)]
 pub enum Cmp {
