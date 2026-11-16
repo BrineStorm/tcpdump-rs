@@ -67,7 +67,6 @@ use crate::netdissect::{
     Cmp, Invalid, MAC_ADDR_LEN, Netdissect, PrintResult, nd_icheckmsg_u, nd_print,
 };
 use crate::oui::OUI_BSN;
-use crate::print::not_implemented;
 use crate::print_ether::ether_print;
 use crate::print_openflow::{
     Decoder, MsgTypeInfo, Req, name_or, of_bitmap_print, of_data_print, of_vendor_name,
@@ -100,6 +99,18 @@ const OF_QUEUE_PROP_MINLEN: u32 = 8;
 const OF_QUEUE_PROP_MIN_RATE_FIXLEN: u32 = 16;
 const OF_PACKET_QUEUE_MINLEN: u32 = 8;
 const OFP_MAX_PORT_NAME_LEN: u32 = 16;
+const OF_DESC_STATS_REPLY_FIXLEN: u32 = 1056;
+const OF_FLOW_STATS_REQUEST_FIXLEN: u32 = 44;
+const OF_FLOW_STATS_REPLY_MINLEN: u32 = 88;
+const OF_AGGREGATE_STATS_REPLY_FIXLEN: u32 = 24;
+const OF_TABLE_STATS_REPLY_FIXLEN: u32 = 64;
+const OF_PORT_STATS_REQUEST_FIXLEN: u32 = 8;
+const OF_PORT_STATS_REPLY_FIXLEN: u32 = 104;
+const OF_QUEUE_STATS_REQUEST_FIXLEN: u32 = 8;
+const OF_QUEUE_STATS_REPLY_FIXLEN: u32 = 32;
+const OFP_MAX_TABLE_NAME_LEN: u32 = 32;
+const DESC_STR_LEN: u32 = 256;
+const SERIAL_NUM_LEN: u32 = 32;
 const OFP_VLAN_NONE: u16 = 0xffff;
 const OFPPS_LINK_DOWN: u32 = 1;
 const OFPPS_STP_MASK: u32 = 3 << 8;
@@ -219,7 +230,15 @@ const OFPFC_DELETE_STRICT: u32 = 0x0004;
 const OFPFF_SEND_FLOW_REM: u32 = 1;
 const OFPFF_CHECK_OVERLAP: u32 = 1 << 1;
 const OFPFF_EMERG: u32 = 1 << 2;
+const OFPST_DESC: u32 = 0x0000;
+const OFPST_FLOW: u32 = 0x0001;
+const OFPST_AGGREGATE: u32 = 0x0002;
+const OFPST_TABLE: u32 = 0x0003;
+const OFPST_PORT: u32 = 0x0004;
+const OFPST_QUEUE: u32 = 0x0005;
+const OFPST_VENDOR: u32 = 0xffff;
 const OFPQ_ALL: u32 = 0xffffffff;
+const OFPSF_REPLY_MORE: u32 = 0x0001;
 const OFPR_NO_MATCH: u32 = 0x00;
 const OFPR_ACTION: u32 = 0x01;
 const OFPRR_IDLE_TIMEOUT: u32 = 0x00;
@@ -280,6 +299,8 @@ const OFPAT_U: u32 = 0xfffff000;
 const OFPCAP_U: u32 = 0xffffff10;
 /// The bits that print-openflow-1.0.c leaves unassigned.
 const OFPFF_U: u32 = 0xfffffff8;
+/// The bits that print-openflow-1.0.c leaves unassigned.
+const OFPSF_REPLY_U: u32 = 0xfffffffe;
 
 /// print-openflow-1.0.c, ofppc_bm.
 const OFPPC_BM: &[(u32, &str)] = &[
@@ -331,6 +352,20 @@ const OFPPF_BM: &[(u32, &str)] = &[
 
 /// print-openflow-1.0.c, ofpqt_str.
 const OFPQT_STR: &[(u32, &str)] = &[(OFPQT_NONE, "NONE"), (OFPQT_MIN_RATE, "MIN_RATE")];
+
+/// print-openflow-1.0.c, ofpfw_bm.
+const OFPFW_BM: &[(u32, &str)] = &[
+    (OFPFW_IN_PORT, "IN_PORT"),
+    (OFPFW_DL_VLAN, "DL_VLAN"),
+    (OFPFW_DL_SRC, "DL_SRC"),
+    (OFPFW_DL_DST, "DL_DST"),
+    (OFPFW_DL_TYPE, "DL_TYPE"),
+    (OFPFW_NW_PROTO, "NW_PROTO"),
+    (OFPFW_TP_SRC, "TP_SRC"),
+    (OFPFW_TP_DST, "TP_DST"),
+    (OFPFW_DL_VLAN_PCP, "DL_VLAN_PCP"),
+    (OFPFW_NW_TOS, "NW_TOS"),
+];
 
 /// print-openflow-1.0.c, ofpat_str.
 const OFPAT_STR: &[(u32, &str)] = &[
@@ -403,8 +438,25 @@ const OFPFF_BM: &[(u32, &str)] = &[
     (OFPFF_EMERG, "EMERG"),
 ];
 
+/// print-openflow-1.0.c, ofpst_str.
+const OFPST_STR: &[(u32, &str)] = &[
+    (OFPST_DESC, "DESC"),
+    (OFPST_FLOW, "FLOW"),
+    (OFPST_AGGREGATE, "AGGREGATE"),
+    (OFPST_TABLE, "TABLE"),
+    (OFPST_PORT, "PORT"),
+    (OFPST_QUEUE, "QUEUE"),
+    (OFPST_VENDOR, "VENDOR"),
+];
+
+/// print-openflow-1.0.c, tableid_str.
+const TABLEID_STR: &[(u32, &str)] = &[(0xfe, "EMERG"), (0xff, "ALL")];
+
 /// print-openflow-1.0.c, ofpq_str.
 const OFPQ_STR: &[(u32, &str)] = &[(OFPQ_ALL, "ALL")];
+
+/// print-openflow-1.0.c, ofpsf_reply_bm.
+const OFPSF_REPLY_BM: &[(u32, &str)] = &[(OFPSF_REPLY_MORE, "MORE")];
 
 /// print-openflow-1.0.c, ofpr_str.
 const OFPR_STR: &[(u32, &str)] = &[(OFPR_NO_MATCH, "NO_MATCH"), (OFPR_ACTION, "ACTION")];
@@ -629,6 +681,18 @@ fn of10_vendor_message_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> Print
     };
     // The type of the message requires at least the vendor.
     decoder(ndo, after(cp, 4), len.saturating_sub(4))
+}
+
+/// Prints the vendor and the data of a vendor statistics body. The
+/// vendor is mandatory, the data is optional. print-openflow-1.0.c,
+/// of10_vendor_data_print.
+fn of10_vendor_data_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintResult {
+    skip_invalid(ndo, cp, len, |ndo| {
+        nd_icheckmsg_u(ndo, "len", len, Cmp::Lt, 4)?;
+        let vendor = get_be_u32(cp, 0)?;
+        nd_print!(ndo, ", vendor 0x{vendor:08x} ({})", of_vendor_name(vendor))?;
+        Ok(of_data_print(ndo, after(cp, 4), len - 4)?)
+    })
 }
 
 /// The name of a port number. The original prints other numbers with
@@ -1152,6 +1216,259 @@ fn of10_queue_get_config_reply_print(ndo: &mut Netdissect, cp: &[u8], len: u32) 
     of10_queues_print(ndo, after(cp, fixlen as usize), len - fixlen)
 }
 
+/// The name of a table ID. The original prints other IDs with "%u".
+fn table_name(table_id: u8) -> String {
+    name_or(TABLEID_STR, u32::from(table_id), |v| v.to_string())
+}
+
+/// [OF10] Section 5.3.5. print-openflow-1.0.c, of10_stats_request_print.
+fn of10_stats_request_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintResult {
+    let stats_type = u32::from(get_be_u16(cp, 0)?);
+    let name = name_or(OFPST_STR, stats_type, |v| format!("invalid (0x{v:04x})"));
+    nd_print!(ndo, "\n\t type {name}")?;
+    let flags = get_be_u16(cp, 2)?;
+    nd_print!(ndo, ", flags 0x{flags:04x}")?;
+    if flags != 0 {
+        nd_print!(ndo, " (bogus)")?;
+    }
+    // The type of the message requires the type and the flags.
+    let (cp, len) = (after(cp, 4), len - OF_STATS_REQUEST_MINLEN);
+    skip_invalid(ndo, cp, len, |ndo| stats_request(ndo, stats_type, cp, len))
+}
+
+/// The body of a statistics request of `stats_type`, of10_stats_request_print
+/// up to its label `invalid`.
+fn stats_request(
+    ndo: &mut Netdissect,
+    stats_type: u32,
+    cp: &[u8],
+    len: u32,
+) -> Result<(), Invalid> {
+    match stats_type {
+        OFPST_DESC | OFPST_TABLE => nd_icheckmsg_u(ndo, "len", len, Cmp::Ne, 0)?,
+        OFPST_FLOW | OFPST_AGGREGATE => {
+            nd_icheckmsg_u(ndo, "len", len, Cmp::Ne, OF_FLOW_STATS_REQUEST_FIXLEN)?;
+            of10_match_print(ndo, "\n\t ", cp)?;
+            let at = OF_MATCH_FIXLEN as usize;
+            nd_print!(ndo, "\n\t table_id {}", table_name(get_u8(cp, at)?))?;
+            // pad
+            nd_print!(ndo, ", out_port {}", port_name(get_be_u16(cp, at + 2)?))?;
+        }
+        OFPST_PORT => {
+            nd_icheckmsg_u(ndo, "len", len, Cmp::Ne, OF_PORT_STATS_REQUEST_FIXLEN)?;
+            nd_print!(ndo, "\n\t port_no {}", port_name(get_be_u16(cp, 0)?))?;
+            // pad, the last field
+            tcheck_len(cp, 2, 6)?;
+        }
+        OFPST_QUEUE => {
+            nd_icheckmsg_u(ndo, "len", len, Cmp::Ne, OF_QUEUE_STATS_REQUEST_FIXLEN)?;
+            nd_print!(ndo, "\n\t port_no {}", port_name(get_be_u16(cp, 0)?))?;
+            // pad
+            let queue = name_or(OFPQ_STR, get_be_u32(cp, 4)?, |v| v.to_string());
+            nd_print!(ndo, ", queue_id {queue}")?;
+        }
+        OFPST_VENDOR => of10_vendor_data_print(ndo, cp, len)?,
+        _ => {}
+    }
+    Ok(())
+}
+
+/// print-openflow-1.0.c, of10_desc_stats_reply_print.
+fn of10_desc_stats_reply_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintResult {
+    nd_print!(ndo, "\n\t ")?;
+    skip_invalid(ndo, cp, len, |ndo| {
+        nd_icheckmsg_u(ndo, "len", len, Cmp::Ne, OF_DESC_STATS_REPLY_FIXLEN)?;
+        let mut at = 0;
+        for (pfx, name, size) in [
+            (" ", "mfr_desc", DESC_STR_LEN),
+            ("\n\t  ", "hw_desc", DESC_STR_LEN),
+            ("\n\t  ", "sw_desc", DESC_STR_LEN),
+            ("\n\t  ", "serial_num", SERIAL_NUM_LEN),
+            ("\n\t  ", "dp_desc", DESC_STR_LEN),
+        ] {
+            nd_print!(ndo, "{pfx}{name} '")?;
+            nd_printjnp(ndo, cp, at, size)?;
+            nd_print!(ndo, "'")?;
+            at += size as usize;
+        }
+        Ok(())
+    })
+}
+
+/// print-openflow-1.0.c, of10_flow_stats_reply_print.
+fn of10_flow_stats_reply_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintResult {
+    skip_invalid(ndo, cp, len, |ndo| flow_stats(ndo, cp, len))
+}
+
+/// of10_flow_stats_reply_print up to its label `invalid`.
+fn flow_stats(ndo: &mut Netdissect, cp: &[u8], len: u32) -> Result<(), Invalid> {
+    let mut at = 0;
+    let mut len = len;
+    while len != 0 {
+        nd_print!(ndo, "\n\t")?;
+        let minlen = OF_FLOW_STATS_REPLY_MINLEN;
+        nd_icheckmsg_u(ndo, "remaining length", len, Cmp::Lt, minlen)?;
+        let entry_len = u32::from(get_be_u16(cp, at)?);
+        nd_print!(ndo, " length {entry_len}")?;
+        nd_icheckmsg_u(ndo, "entry_len", entry_len, Cmp::Lt, minlen)?;
+        nd_icheckmsg_u(ndo, "entry_len", entry_len, Cmp::Gt, len)?;
+        nd_print!(ndo, ", table_id {}", table_name(get_u8(cp, at + 2)?))?;
+        // pad
+        of10_match_print(ndo, "\n\t  ", after(cp, at + 4))?;
+        let fields = at + 4 + OF_MATCH_FIXLEN as usize;
+        nd_print!(ndo, "\n\t  duration_sec {}", get_be_u32(cp, fields)?)?;
+        nd_print!(ndo, ", duration_nsec {}", get_be_u32(cp, fields + 4)?)?;
+        nd_print!(ndo, ", priority {}", get_be_u16(cp, fields + 8)?)?;
+        nd_print!(ndo, ", idle_timeout {}", get_be_u16(cp, fields + 10)?)?;
+        nd_print!(ndo, ", hard_timeout {}", get_be_u16(cp, fields + 12)?)?;
+        // 6 octets of pad2
+        nd_print!(ndo, ", cookie 0x{:016x}", get_be_u64(cp, fields + 20)?)?;
+        nd_print!(ndo, ", packet_count {}", get_be_u64(cp, fields + 28)?)?;
+        nd_print!(ndo, ", byte_count {}", get_be_u64(cp, fields + 36)?)?;
+        at += minlen as usize;
+        // The checks above keep `entry_len` between `minlen` and `len`.
+        let actions = entry_len - minlen;
+        of10_actions_print(ndo, "\n\t  ", after(cp, at), actions)?;
+        at += actions as usize;
+        len -= entry_len;
+    }
+    Ok(())
+}
+
+/// print-openflow-1.0.c, of10_aggregate_stats_reply_print.
+fn of10_aggregate_stats_reply_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintResult {
+    nd_print!(ndo, "\n\t")?;
+    skip_invalid(ndo, cp, len, |ndo| {
+        let fixlen = OF_AGGREGATE_STATS_REPLY_FIXLEN;
+        nd_icheckmsg_u(ndo, "remaining length", len, Cmp::Ne, fixlen)?;
+        nd_print!(ndo, " packet_count {}", get_be_u64(cp, 0)?)?;
+        nd_print!(ndo, ", byte_count {}", get_be_u64(cp, 8)?)?;
+        nd_print!(ndo, ", flow_count {}", get_be_u32(cp, 16)?)?;
+        // pad, the last field
+        Ok(tcheck_len(cp, 20, 4)?)
+    })
+}
+
+/// print-openflow-1.0.c, of10_table_stats_reply_print.
+fn of10_table_stats_reply_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintResult {
+    skip_invalid(ndo, cp, len, |ndo| {
+        let mut at = 0;
+        let mut len = len;
+        while len != 0 {
+            nd_print!(ndo, "\n\t")?;
+            let fixlen = OF_TABLE_STATS_REPLY_FIXLEN;
+            nd_icheckmsg_u(ndo, "remaining length", len, Cmp::Lt, fixlen)?;
+            nd_print!(ndo, " table_id {}", table_name(get_u8(cp, at)?))?;
+            // 3 octets of pad
+            nd_print!(ndo, ", name '")?;
+            nd_printjnp(ndo, cp, at + 4, OFP_MAX_TABLE_NAME_LEN)?;
+            nd_print!(ndo, "'")?;
+            let fields = at + 4 + OFP_MAX_TABLE_NAME_LEN as usize;
+            let wildcards = get_be_u32(cp, fields)?;
+            nd_print!(ndo, "\n\t  wildcards 0x{wildcards:08x}")?;
+            of_bitmap_print(ndo, OFPFW_BM, wildcards, OFPFW_U)?;
+            nd_print!(ndo, "\n\t  max_entries {}", get_be_u32(cp, fields + 4)?)?;
+            nd_print!(ndo, ", active_count {}", get_be_u32(cp, fields + 8)?)?;
+            nd_print!(ndo, ", lookup_count {}", get_be_u64(cp, fields + 12)?)?;
+            nd_print!(ndo, ", matched_count {}", get_be_u64(cp, fields + 20)?)?;
+            at += fixlen as usize;
+            len -= fixlen;
+        }
+        Ok(())
+    })
+}
+
+/// The counters of a port statistics entry, each 8 octets.
+const PORT_COUNTERS: [&str; 12] = [
+    "rx_packets",
+    "tx_packets",
+    "rx_bytes",
+    "tx_bytes",
+    "rx_dropped",
+    "tx_dropped",
+    "rx_errors",
+    "tx_errors",
+    "rx_frame_err",
+    "rx_over_err",
+    "rx_crc_err",
+    "collisions",
+];
+
+/// print-openflow-1.0.c, of10_port_stats_reply_print.
+fn of10_port_stats_reply_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintResult {
+    skip_invalid(ndo, cp, len, |ndo| {
+        let mut at = 0;
+        let mut len = len;
+        while len != 0 {
+            nd_print!(ndo, "\n\t ")?;
+            let fixlen = OF_PORT_STATS_REPLY_FIXLEN;
+            nd_icheckmsg_u(ndo, "remaining length", len, Cmp::Lt, fixlen)?;
+            nd_print!(ndo, " port_no {}", port_name(get_be_u16(cp, at)?))?;
+            if ndo.vflag < 2 {
+                tcheck_len(cp, at + 2, fixlen as usize - 2)?;
+            } else {
+                // 6 octets of pad
+                for (i, name) in PORT_COUNTERS.into_iter().enumerate() {
+                    nd_print!(ndo, ", {name} {}", get_be_u64(cp, at + 8 + 8 * i)?)?;
+                }
+            }
+            at += fixlen as usize;
+            len -= fixlen;
+        }
+        Ok(())
+    })
+}
+
+/// print-openflow-1.0.c, of10_queue_stats_reply_print.
+fn of10_queue_stats_reply_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintResult {
+    skip_invalid(ndo, cp, len, |ndo| {
+        let mut at = 0;
+        let mut len = len;
+        while len != 0 {
+            nd_print!(ndo, "\n\t ")?;
+            let fixlen = OF_QUEUE_STATS_REPLY_FIXLEN;
+            nd_icheckmsg_u(ndo, "remaining length", len, Cmp::Lt, fixlen)?;
+            nd_print!(ndo, " port_no {}", port_name(get_be_u16(cp, at)?))?;
+            // pad
+            nd_print!(ndo, ", queue_id {}", get_be_u32(cp, at + 4)?)?;
+            nd_print!(ndo, ", tx_bytes {}", get_be_u64(cp, at + 8)?)?;
+            nd_print!(ndo, ", tx_packets {}", get_be_u64(cp, at + 16)?)?;
+            nd_print!(ndo, ", tx_errors {}", get_be_u64(cp, at + 24)?)?;
+            at += fixlen as usize;
+            len -= fixlen;
+        }
+        Ok(())
+    })
+}
+
+/// [OF10] Section 5.3.5. print-openflow-1.0.c, of10_stats_reply_print.
+fn of10_stats_reply_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintResult {
+    let stats_type = u32::from(get_be_u16(cp, 0)?);
+    let name = name_or(OFPST_STR, stats_type, |v| format!("invalid (0x{v:04x})"));
+    nd_print!(ndo, "\n\t type {name}")?;
+    let flags = u32::from(get_be_u16(cp, 2)?);
+    nd_print!(ndo, ", flags 0x{flags:04x}")?;
+    of_bitmap_print(ndo, OFPSF_REPLY_BM, flags, OFPSF_REPLY_U)?;
+    // The type of the message requires the type and the flags.
+    let (cp, len) = (after(cp, 4), len - OF_STATS_REPLY_MINLEN);
+    if ndo.vflag > 0 {
+        let decoder: Option<Decoder> = match stats_type {
+            OFPST_DESC => Some(of10_desc_stats_reply_print),
+            OFPST_FLOW => Some(of10_flow_stats_reply_print),
+            OFPST_AGGREGATE => Some(of10_aggregate_stats_reply_print),
+            OFPST_TABLE => Some(of10_table_stats_reply_print),
+            OFPST_PORT => Some(of10_port_stats_reply_print),
+            OFPST_QUEUE => Some(of10_queue_stats_reply_print),
+            OFPST_VENDOR => Some(of10_vendor_data_print),
+            _ => None,
+        };
+        if let Some(decoder) = decoder {
+            return decoder(ndo, cp, len);
+        }
+    }
+    Ok(tcheck_len(cp, 0, len as usize)?)
+}
+
 /// [OF10] Section 5.3.6. print-openflow-1.0.c, of10_packet_out_print.
 fn of10_packet_out_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintResult {
     nd_print!(ndo, "\n\t buffer_id 0x{:08x}", get_be_u32(cp, 0)?)?;
@@ -1236,19 +1553,6 @@ fn of10_error_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintResult {
     // The type of the message requires the type and the code.
     of_data_print(ndo, after(cp, 4), len - OF_ERROR_MSG_MINLEN)
 }
-
-/// Defines printers of message bodies that the port does not have yet.
-macro_rules! not_yet {
-    ($($name:ident),* $(,)?) => {
-        $(
-            fn $name(ndo: &mut Netdissect, _cp: &[u8], _len: u32) -> PrintResult {
-                not_implemented(ndo, stringify!($name))
-            }
-        )*
-    };
-}
-
-not_yet!(of10_stats_request_print, of10_stats_reply_print);
 
 /// A row of the table of message types.
 const fn msg(name: &'static str, decoder: Option<Decoder>, req: Req) -> MsgTypeInfo {
@@ -1398,7 +1702,11 @@ mod tests {
             ("ofpfc_str", OFPFC_STR),
             ("bufferid_str", BUFFERID_STR),
             ("ofpff_bm", OFPFF_BM),
+            ("ofpfw_bm", OFPFW_BM),
+            ("ofpst_str", OFPST_STR),
+            ("tableid_str", TABLEID_STR),
             ("ofpq_str", OFPQ_STR),
+            ("ofpsf_reply_bm", OFPSF_REPLY_BM),
             ("ofpr_str", OFPR_STR),
             ("ofprr_str", OFPRR_STR),
             ("ofppr_str", OFPPR_STR),
@@ -2072,5 +2380,263 @@ mod tests {
             ("VENDOR", vec![0, 0xaa, 0xbb, 0xcc, 1, 2]),
         ];
         print_damaged(&bodies.map(|(name, body)| message_of(1, &OF10_MSGTYPEINFO, name, &body)));
+    }
+
+    /// The body of a statistics message of `stats_type` with `flags`.
+    fn stats(stats_type: u16, flags: u16, body: &[u8]) -> Vec<u8> {
+        [&stats_type.to_be_bytes()[..], &flags.to_be_bytes(), body].concat()
+    }
+
+    #[test]
+    fn stats_requests() {
+        let flow = [match_of(0x3f_ffff, 0), vec![0xff, 0, 0xff, 0xff]].concat();
+        let mut aggregate = flow.clone();
+        aggregate[40] = 0xfe;
+        aggregate[42..44].copy_from_slice(&[0, 3]);
+        let mut queue = vec![0, 1, 0, 0, 0xff, 0xff, 0xff, 0xff];
+        for (stats_type, flags, body, fields) in [
+            (0, 0, &[][..], "DESC, flags 0x0000"),
+            (
+                3,
+                1,
+                &[1, 2, 3, 4],
+                "TABLE, flags 0x0001 (bogus) [len 4 != 0] (invalid)",
+            ),
+            (
+                1,
+                0,
+                &flow,
+                "FLOW, flags 0x0000\n\t table_id ALL, out_port NONE",
+            ),
+            (
+                2,
+                0,
+                &aggregate,
+                "AGGREGATE, flags 0x0000\n\t table_id EMERG, out_port 3",
+            ),
+            (
+                2,
+                0,
+                &flow[..40],
+                "AGGREGATE, flags 0x0000 [len 40 != 44] (invalid)",
+            ),
+            (
+                4,
+                0,
+                &[0xff, 0xfe, 0, 0, 0, 0, 0, 0],
+                "PORT, flags 0x0000\n\t port_no LOCAL",
+            ),
+            (
+                4,
+                0,
+                &[0xff, 0xfe],
+                "PORT, flags 0x0000 [len 2 != 8] (invalid)",
+            ),
+            (
+                5,
+                0,
+                &queue,
+                "QUEUE, flags 0x0000\n\t port_no 1, queue_id ALL",
+            ),
+            (
+                0xffff,
+                0,
+                &[0, 0xaa, 0xbb, 0xcc, 1, 2],
+                "VENDOR, flags 0x0000, vendor 0x00aabbcc (unknown)\n\t data (2 octets)",
+            ),
+            (
+                0xffff,
+                0,
+                &[1, 2],
+                "VENDOR, flags 0x0000 [len 2 < 4] (invalid)",
+            ),
+            // The original leaves the body of other types alone.
+            (9, 0, &[1, 2, 3], "invalid (0x0009), flags 0x0000"),
+        ] {
+            assert_eq!(
+                body_with("STATS_REQUEST", &stats(stats_type, flags, body), 1),
+                format!("\n\t type {fields}")
+            );
+        }
+        queue[4..8].copy_from_slice(&[0, 0, 0, 7]);
+        assert!(body_with("STATS_REQUEST", &stats(5, 0, &queue), 1).ends_with(", queue_id 7"));
+    }
+
+    /// The output of a STATS_REPLY message of `stats_type` with `body`.
+    fn reply_with(stats_type: u16, body: &[u8], vflag: u32) -> String {
+        let out = body_with("STATS_REPLY", &stats(stats_type, 0, body), vflag);
+        out.split_once(", flags 0x0000")
+            .expect("flags")
+            .1
+            .to_string()
+    }
+
+    /// A string field of `size` octets.
+    fn field(text: &str, size: usize) -> Vec<u8> {
+        let mut field = text.as_bytes().to_vec();
+        field.resize(size, 0);
+        field
+    }
+
+    #[test]
+    fn stats_reply_headers() {
+        for (flags, fields) in [(1, "0x0001 (MORE)"), (3, "0x0003 (MORE) (bogus)")] {
+            assert_eq!(
+                body_with("STATS_REPLY", &stats(9, flags, &[1, 2]), 1),
+                format!("\n\t type invalid (0x0009), flags {fields}")
+            );
+        }
+        assert_eq!(
+            reply_with(0xffff, &[0, 0xaa, 0xbb, 0xcc], 1),
+            ", vendor 0x00aabbcc (unknown)"
+        );
+    }
+
+    #[test]
+    fn desc_and_aggregate_stats() {
+        let desc = [
+            field("mfr", 256),
+            field("hw", 256),
+            field("sw", 256),
+            field("42", 32),
+            field("dp", 256),
+        ]
+        .concat();
+        assert_eq!(
+            reply_with(0, &desc, 1),
+            "\n\t  mfr_desc 'mfr'\n\t  hw_desc 'hw'\n\t  sw_desc 'sw'\
+             \n\t  serial_num '42'\n\t  dp_desc 'dp'"
+        );
+        assert_eq!(
+            reply_with(0, &desc[..8], 1),
+            "\n\t  [len 8 != 1056] (invalid)"
+        );
+        let mut aggregate = 1_u64.to_be_bytes().to_vec();
+        aggregate.extend(2_u64.to_be_bytes());
+        aggregate.extend([0, 0, 0, 3, 0, 0, 0, 0]);
+        assert_eq!(
+            reply_with(2, &aggregate, 1),
+            "\n\t packet_count 1, byte_count 2, flow_count 3"
+        );
+        assert_eq!(
+            reply_with(2, &aggregate[..20], 1),
+            "\n\t [remaining length 20 != 24] (invalid)"
+        );
+    }
+
+    /// A flow statistics entry of `entry_len` octets with an OUTPUT action.
+    fn flow_entry(entry_len: u16) -> Vec<u8> {
+        let mut entry = entry_len.to_be_bytes().to_vec();
+        entry.extend([0, 0]);
+        entry.extend(match_of(0x3f_ffff, 0));
+        entry.extend([0, 0, 0, 1, 0, 0, 0, 2, 0, 3, 0, 4, 0, 5, 0, 0, 0, 0, 0, 0]);
+        for counter in [6_u64, 7, 8] {
+            entry.extend(counter.to_be_bytes());
+        }
+        entry.extend([0, 0, 0, 8, 0, 2, 0, 0]);
+        entry
+    }
+
+    #[test]
+    fn flow_stats() {
+        let entry = "\n\t length 96, table_id 0\
+            \n\t  duration_sec 1, duration_nsec 2, priority 3, idle_timeout 4, hard_timeout 5, \
+            cookie 0x0000000000000006, packet_count 7, byte_count 8\
+            \n\t  action type OUTPUT, len 8, port 2";
+        let body = [flow_entry(96), flow_entry(96)].concat();
+        assert_eq!(reply_with(1, &body, 1), format!("{entry}{entry}"));
+        for (body, fields) in [
+            (
+                flow_entry(80),
+                "\n\t length 80 [entry_len 80 < 88] (invalid)",
+            ),
+            (
+                flow_entry(200),
+                "\n\t length 200 [entry_len 200 > 96] (invalid)",
+            ),
+            (
+                [&flow_entry(96)[..], &[0; 4]].concat(),
+                "\n\t [remaining length 4 < 88] (invalid)",
+            ),
+        ] {
+            let out = reply_with(1, &body, 1);
+            assert!(out.ends_with(fields), "{out}");
+        }
+    }
+
+    #[test]
+    fn table_port_and_queue_stats() {
+        let mut table = vec![0xfe, 0, 0, 0];
+        table.extend(field("t0", 32));
+        for value in [0x0040_0f01_u32, 10, 2, 0, 3, 0, 4] {
+            table.extend(value.to_be_bytes());
+        }
+        // The prefix lengths of the wildcards have no names.
+        assert_eq!(
+            reply_with(3, &table, 1),
+            "\n\t table_id EMERG, name 't0'\n\t  wildcards 0x00400f01 (IN_PORT) (bogus)\
+             \n\t  max_entries 10, active_count 2, lookup_count 3, matched_count 4"
+        );
+        let mut port = vec![0, 1, 0, 0, 0, 0, 0, 0];
+        for counter in 1..=12_u64 {
+            port.extend(counter.to_be_bytes());
+        }
+        let body = [&port[..], &port, &[0; 4]].concat();
+        let invalid = "\n\t  [remaining length 4 < 104] (invalid)";
+        assert_eq!(
+            reply_with(4, &body, 1),
+            format!("\n\t  port_no 1\n\t  port_no 1{invalid}")
+        );
+        let counters = "\n\t  port_no 1, rx_packets 1, tx_packets 2, rx_bytes 3, tx_bytes 4, \
+            rx_dropped 5, tx_dropped 6, rx_errors 7, tx_errors 8, rx_frame_err 9, \
+            rx_over_err 10, rx_crc_err 11, collisions 12";
+        assert_eq!(
+            reply_with(4, &body, 2),
+            format!("{counters}{counters}{invalid}")
+        );
+        let mut queue = vec![0xff, 0xfd, 0, 0, 0, 0, 0, 7];
+        for counter in 1..=3_u64 {
+            queue.extend(counter.to_be_bytes());
+        }
+        assert_eq!(
+            reply_with(5, &queue, 1),
+            "\n\t  port_no CONTROLLER, queue_id 7, tx_bytes 1, tx_packets 2, tx_errors 3"
+        );
+        assert_eq!(
+            reply_with(5, &queue[..8], 1),
+            "\n\t  [remaining length 8 < 32] (invalid)"
+        );
+    }
+
+    #[test]
+    fn damaged_stats_do_not_panic() {
+        let flow = [match_of(0, 0x0800), vec![0xff, 0, 0xff, 0xff]].concat();
+        let mut table = vec![0xfe, 0, 0, 0];
+        table.extend(field("t0", 32));
+        table.extend([0; 28]);
+        let requests = [
+            stats(1, 0, &flow),
+            stats(4, 0, &[0xff, 0xfe, 0, 0, 0, 0, 0, 0]),
+            stats(5, 0, &[0, 1, 0, 0, 0, 0, 0, 7]),
+            stats(0xffff, 0, &[0, 0xaa, 0xbb, 0xcc, 1, 2]),
+        ];
+        let replies = [
+            stats(0, 0, &[field("mfr", 1024), field("42", 32)].concat()),
+            stats(1, 0, &flow_entry(96)),
+            stats(2, 0, &[0; 24]),
+            stats(3, 0, &table),
+            stats(4, 0, &[0; 104]),
+            stats(5, 0, &[0; 32]),
+        ];
+        let messages = requests
+            .iter()
+            .map(|body| message_of(1, &OF10_MSGTYPEINFO, "STATS_REQUEST", body))
+            .chain(
+                replies
+                    .iter()
+                    .map(|body| message_of(1, &OF10_MSGTYPEINFO, "STATS_REPLY", body)),
+            )
+            .collect::<Vec<_>>();
+        print_damaged(&messages);
     }
 }

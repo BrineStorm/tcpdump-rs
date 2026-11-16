@@ -265,7 +265,12 @@ ntp-time--v ntp-time--v.out
 ntp-v ntp-v.out
 of10_7050q-v of10_7050q-v.out
 of10_7050sx_bsn-oobr of10_7050sx_bsn-oobr.out
+of10_7050sx_bsn-vv of10_7050sx_bsn-vv.out
+of10_inv_OFPST_FLOW-v of10_inv_OFPST_FLOW-v.out
 of10_inv_QUEUE_GET_CONFIG_REPLY-vv of10_inv_QUEUE_GET_CONFIG_REPLY-vv.out
+of10_p3295-vv of10_p3295-vv.out
+of10_pf5240-vv of10_pf5240-vv.out
+of10_s4810-vvvv of10_s4810-vvvv.out
 of13_ericsson of13_ericsson.out
 of13_ericsson-v of13_ericsson-v.out
 of13_ericsson-vv of13_ericsson-vv.out

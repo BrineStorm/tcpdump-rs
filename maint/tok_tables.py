@@ -101,7 +101,10 @@ def table_rows(name, body):
     found = []
     for key, text in re.findall(r'\{\s*([^,{}"]+?)\s*,\s*"([^"]*)"\s*\}', body):
         shift = re.fullmatch(r'1[uU]?\s*<<\s*(\w+)', key)
-        if shift:
+        number = re.fullmatch(r'(0x[0-9a-fA-F]+|\d+)[uU]?', key)
+        if number:
+            found.append((number.group(1).lower(), None, text))
+        elif shift:
             found.append((f'1 << {shift.group(1)}', shift.group(1), text))
         elif re.fullmatch(r'\w+', key):
             found.append((key, key, text))
@@ -118,7 +121,7 @@ rows = {name: table_rows(name, body) for name, body in tables}
 
 wanted = option('--const')
 for _, table in rows.items():
-    wanted += [constant for _, constant, _ in table]
+    wanted += [constant for _, constant, _ in table if constant]
 masks = []
 if '--masks' in sys.argv:
     masks = [name for name, text in defines(code) if name.endswith('_U') and text.startswith('(~')]
