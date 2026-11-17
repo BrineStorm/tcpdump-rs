@@ -44,6 +44,7 @@ use crate::print_pgm::pgm_print;
 use crate::print_pim::cisco_autorp_print;
 use crate::print_radius::radius_print;
 use crate::print_sip::sip_print;
+use crate::print_vxlan_gpe::vxlan_gpe_print;
 use crate::udp::*;
 use crate::util_print::nd_print_trunc;
 
@@ -409,6 +410,7 @@ pub fn udp_print(
         Some("ahcp_print") => ahcp_print(ndo, cp, length),
         Some("hsrp_print") => hsrp_print(ndo, cp, length),
         Some("sip_print") => sip_print(ndo, cp, length),
+        Some("vxlan_gpe_print") => vxlan_gpe_print(ndo, cp, length),
         Some(name) => not_implemented(ndo, name),
         None => length_print(ndo, ulen, length, fragmented),
     }

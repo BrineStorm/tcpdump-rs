@@ -91,12 +91,17 @@ pub fn c_strings<'a>(source: &'a str, name: &str) -> Vec<&'a str> {
 /// The rows `{ VALUE, "text" }` of the `struct tok` table `table` in a C
 /// source. The closing row with NULL has no text and is left out.
 pub fn c_table<'a>(source: &'a str, table: &str) -> Vec<(&'a str, &'a str)> {
-    // The spaces around `=` vary between the tables of the original.
-    let start = format!("{table}[]");
+    // The spaces around `[]` and `=` vary between the tables of the
+    // original, as in `nsh_flags [] =` of print-nsh.c.
     let body = source
-        .match_indices(&start)
+        .match_indices(table)
         .find_map(|(at, _)| {
-            let rest = source.get(at + start.len()..)?;
+            let before = source.get(..at)?.chars().next_back();
+            if before.is_some_and(|c| c.is_ascii_alphanumeric() || c == '_') {
+                return None;
+            }
+            let rest = source.get(at + table.len()..)?;
+            let rest = rest.trim_start().strip_prefix("[]")?;
             let (between, body) = rest.split_once('{')?;
             (between.trim() == "=").then_some(body)
         })

@@ -293,6 +293,12 @@ mptcp-v1 mptcp-v1.out
 mstp-v mstp-v.out
 mtrace mtrace.out
 nbns-valgrind-nosmb nbns-valgrind-nosmb.out
+nsh nsh.out
+nsh-over-vxlan-gpe nsh-over-vxlan-gpe.out
+nsh-over-vxlan-gpe-v nsh-over-vxlan-gpe-v.out
+nsh-over-vxlan-gpe-vv nsh-over-vxlan-gpe-vv.out
+nsh-over-vxlan-gpe-vvv nsh-over-vxlan-gpe-vvv.out
+nsh-vvv nsh-vvv.out
 ntp ntp.out
 ntp-control ntp-control.out
 ntp-control--v ntp-control--v.out
