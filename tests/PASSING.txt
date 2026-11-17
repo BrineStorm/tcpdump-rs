@@ -99,6 +99,10 @@ dns_udp-vvv dns_udp-vvv.out
 dns_udp_8053 dns_udp_8053.out
 dns_udp_8053-T dns_udp_8053-T.out
 dnssec-vv dnssec-vv.out
+dsa dsa.out
+dsa-e dsa-e.out
+dsa-high-vid dsa-high-vid.out
+dsa-high-vid-e dsa-high-vid-e.out
 dtp-v dtp-v.out
 dvmrp dvmrp.out
 eap_extract_read2_asan eap_extract_read2_asan.out
@@ -107,6 +111,10 @@ eapon1-v-nosmb eapon1-v-nosmb.out
 edns-opts edns-opts.out
 edns-opts-v edns-opts-v.out
 edns-opts-vv edns-opts-vv.out
+edsa edsa.out
+edsa-e edsa-e.out
+edsa-high-vid edsa-high-vid.out
+edsa-high-vid-e edsa-high-vid-e.out
 eigrp-tlv-oobr eigrp-tlv-oobr.out
 eigrp1-v eigrp1-v.out
 eigrp2-v eigrp2-v.out

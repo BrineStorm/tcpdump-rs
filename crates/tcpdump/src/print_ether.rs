@@ -132,21 +132,27 @@ fn ether_type_print(ndo: &mut Netdissect, ether_type: u16) -> PrintResult {
     }
 }
 
+/// A printer of the switch tag between the addresses and the type, and the
+/// length of the tag.
+pub type SwitchTag = (fn(&mut Netdissect, &[u8]) -> PrintResult, u32);
+
 /// Prints the Ethernet header and what it contains. Returns the length of
 /// the link-layer headers. print-ether.c, ether_common_print, still
-/// without the switch tags and the encapsulation header.
+/// without the encapsulation header.
 fn ether_common_print(
     ndo: &mut Netdissect,
     mut p: &[u8],
     mut length: u32,
     mut caplen: u32,
+    switch_tag: Option<SwitchTag>,
 ) -> Result<u32, Stop> {
     if length < caplen {
         nd_print!(ndo, "[length {length} < caplen {caplen}]")?;
         nd_print_invalid(ndo)?;
         return Ok(length);
     }
-    if caplen < ETHER_HDRLEN {
+    let switch_tag_len = switch_tag.map_or(0, |(_, len)| len);
+    if caplen < ETHER_HDRLEN + switch_tag_len {
         nd_print_trunc(ndo)?;
         return Ok(caplen);
     }
@@ -161,6 +167,14 @@ fn ether_common_print(
     if ndo.eflag != 0 {
         ether_addresses_print(ndo, header)?;
     }
+
+    if let Some((print_switch_tag, _)) = switch_tag {
+        print_switch_tag(ndo, after(p, off))?;
+    }
+    length = length.wrapping_sub(switch_tag_len);
+    caplen = caplen.wrapping_sub(switch_tag_len);
+    off += switch_tag_len as usize;
+    hdrlen = hdrlen.wrapping_add(switch_tag_len);
 
     let mut length_type = get_be_u16(p, off)?;
     length = length.wrapping_sub(2);
@@ -341,7 +355,20 @@ fn llc_and_payload_print(
 /// print-ether.c, ether_print, still without the encapsulation header.
 pub fn ether_print(ndo: &mut Netdissect, p: &[u8], length: u32, caplen: u32) -> Result<u32, Stop> {
     ndo.protocol = "ether";
-    ether_common_print(ndo, p, length, caplen)
+    ether_common_print(ndo, p, length, caplen, None)
+}
+
+/// Prints an Ethernet frame with a switch tag after the addresses and
+/// returns the length of the link-layer headers. print-ether.c,
+/// ether_switch_tag_print.
+pub fn ether_switch_tag_print(
+    ndo: &mut Netdissect,
+    p: &[u8],
+    length: u32,
+    caplen: u32,
+    switch_tag: SwitchTag,
+) -> Result<u32, Stop> {
+    ether_common_print(ndo, p, length, caplen, Some(switch_tag))
 }
 
 /// The printer for `DLT_EN10MB`. print-ether.c, ether_if_print.

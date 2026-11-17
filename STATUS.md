@@ -3,7 +3,7 @@
 Upstream: tcpdump 4.99.7, tag `tcpdump-4.99.7`. Capture files are read the way libpcap 1.10.7
 reads them.
 
-Original test suite: 429 of 634 tests pass, 19 more are skipped by the build settings.
+Original test suite: 437 of 634 tests pass, 19 more are skipped by the build settings.
 
 ## Done
 
@@ -122,6 +122,7 @@ Original test suite: 429 of 634 tests pass, 19 more are skipped by the build set
 - Stage 3, VXLAN-GPE and NSH. The GPE header with its next protocol, NSH headers with the context headers and the TLVs.
 - Stage 3, LISP. Map-Register and Map-Notify messages with every record, locator, xTR-ID and Site-ID.
 - Stage 3, EIGRP. Every message type with every `-v` level, parameters, versions, and IP and AppleTalk routes.
+- Stage 3, DSA and EDSA. Marvell switch tags of every mode inside Ethernet, with `-e` and without.
 
 ## Next
 
@@ -141,7 +142,7 @@ Original test suite: 429 of 634 tests pass, 19 more are skipped by the build set
   original without libcrypto.
 - SLL2 names the interface `?`. The original asks the machine that reads the file for the
   name of the interface index.
-- Ethernet switch tags and the encapsulation header of other printers are still missing.
+- The encapsulation header that other printers put before Ethernet is still missing.
 - The standard error names the link type by its number. libpcap prints its name and
   description.
 - Time stamps are printed in UTC. The original prints local time, which matches only in the
