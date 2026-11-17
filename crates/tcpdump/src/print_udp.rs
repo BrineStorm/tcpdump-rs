@@ -43,6 +43,7 @@ use crate::print_mpls::mpls_print;
 use crate::print_ntp::ntp_print;
 use crate::print_pgm::pgm_print;
 use crate::print_pim::cisco_autorp_print;
+use crate::print_ptp::ptp_print;
 use crate::print_radius::radius_print;
 use crate::print_sip::sip_print;
 use crate::print_vxlan_gpe::vxlan_gpe_print;
@@ -136,7 +137,10 @@ fn packettype_print(
             return pgm_print(ndo, cp, length, ip);
         }
         PacketType::Lmp => "lmp_print",
-        PacketType::Ptp => "ptp_print",
+        PacketType::Ptp => {
+            udpipaddr_print(ndo, ip, Some(ports))?;
+            return ptp_print(ndo, cp, length);
+        }
         PacketType::Someip => "someip_print",
         PacketType::Domain => {
             udpipaddr_print(ndo, ip, Some(ports))?;
@@ -412,6 +416,7 @@ pub fn udp_print(
         Some("hsrp_print") => hsrp_print(ndo, cp, length),
         Some("sip_print") => sip_print(ndo, cp, length),
         Some("lisp_print") => lisp_print(ndo, cp, length),
+        Some("ptp_print") => ptp_print(ndo, cp, length),
         Some("vxlan_gpe_print") => vxlan_gpe_print(ndo, cp, length),
         Some(name) => not_implemented(ndo, name),
         None => length_print(ndo, ulen, length, fragmented),

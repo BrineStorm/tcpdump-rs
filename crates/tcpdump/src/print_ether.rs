@@ -44,6 +44,7 @@ use crate::print_macsec::{Macsec, macsec_print};
 use crate::print_mpls::mpls_print;
 use crate::print_nsh::nsh_print;
 use crate::print_ppp::ppp_print;
+use crate::print_ptp::ptp_print;
 use crate::util_print::{nd_print_invalid, nd_print_trunc, tok2str};
 
 /// The length of an Ethernet header.
@@ -496,7 +497,10 @@ pub fn ethertype_print(
         ETHERTYPE_GEONET_OLD | ETHERTYPE_GEONET => "geonet_print",
         ETHERTYPE_CALM_FAST => "calm_fast_print",
         ETHERTYPE_AOE => "aoe_print",
-        ETHERTYPE_PTP => "ptp_print",
+        ETHERTYPE_PTP => {
+            ptp_print(ndo, p, length)?;
+            return Ok(true);
+        }
         // LAT, SCA, MOPRC, MOPDL and IEEE 1905.1 get the default print,
         // like any other type.
         _ => return Ok(false),

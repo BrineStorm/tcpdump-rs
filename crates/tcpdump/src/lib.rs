@@ -72,6 +72,7 @@ pub mod print_openflow_1_3;
 pub mod print_pgm;
 pub mod print_pim;
 pub mod print_ppp;
+pub mod print_ptp;
 pub mod print_radius;
 pub mod print_raw;
 pub mod print_rt6;

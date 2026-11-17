@@ -371,6 +371,11 @@ print-X print-capX.out
 print-XX print-capXX.out
 print-x print-x.out
 print-xx print-xx.out
+ptp ptp.out
+ptp_corrections ptp_corrections.out
+ptp_ethernet ptp_ethernet.out
+ptp_management ptp_management.out
+ptp_v2_1 ptp_v2_1.out
 q933-heapoverflow-2 q933-heapoverflow-2.out
 qinq QinQpacket.out
 qinqv QinQpacketv.out

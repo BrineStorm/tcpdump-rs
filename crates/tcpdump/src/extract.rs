@@ -86,6 +86,12 @@ pub fn get_be_u32(data: &[u8], offset: usize) -> Result<u32, Truncated> {
         .ok_or(Truncated)
 }
 
+/// `GET_BE_U_6`.
+pub fn get_be_u48(data: &[u8], offset: usize) -> Result<u64, Truncated> {
+    let bytes = get_bytes(data, offset, 6)?;
+    Ok(bytes.iter().fold(0, |all, &b| all << 8 | u64::from(b)))
+}
+
 /// `GET_BE_U_8`.
 pub fn get_be_u64(data: &[u8], offset: usize) -> Result<u64, Truncated> {
     let bytes = get_bytes(data, offset, 8)?;

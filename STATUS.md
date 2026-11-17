@@ -3,7 +3,7 @@
 Upstream: tcpdump 4.99.7, tag `tcpdump-4.99.7`. Capture files are read the way libpcap 1.10.7
 reads them.
 
-Original test suite: 437 of 634 tests pass, 19 more are skipped by the build settings.
+Original test suite: 442 of 634 tests pass, 19 more are skipped by the build settings.
 
 ## Done
 
@@ -123,6 +123,7 @@ Original test suite: 437 of 634 tests pass, 19 more are skipped by the build set
 - Stage 3, LISP. Map-Register and Map-Notify messages with every record, locator, xTR-ID and Site-ID.
 - Stage 3, EIGRP. Every message type with every `-v` level, parameters, versions, and IP and AppleTalk routes.
 - Stage 3, DSA and EDSA. Marvell switch tags of every mode inside Ethernet, with `-e` and without.
+- Stage 3, PTP. Version 2 headers and every message type over UDP and Ethernet.
 
 ## Next
 
