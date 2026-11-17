@@ -25,6 +25,7 @@
 use crate::ipproto::*;
 use crate::netdissect::{Netdissect, PacketType, PrintResult, nd_print};
 use crate::print::not_implemented;
+use crate::print_eigrp::eigrp_print;
 use crate::print_ether::ether_print;
 use crate::print_icmp::icmp_print;
 use crate::print_icmp6::icmp6_print;
@@ -84,7 +85,7 @@ pub fn ip_demux_print(
         // Cisco uses the number of any private interior gateway protocol
         // for IGRP.
         IPPROTO_PIGP => not_implemented(ndo, "igrp_print"),
-        IPPROTO_EIGRP => not_implemented(ndo, "eigrp_print"),
+        IPPROTO_EIGRP => eigrp_print(ndo, bp, length),
         IPPROTO_ND => nd_print!(ndo, " nd {length}"),
         IPPROTO_EGP => not_implemented(ndo, "egp_print"),
         IPPROTO_OSPF if ver == 6 => not_implemented(ndo, "ospf6_print"),

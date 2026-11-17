@@ -107,6 +107,12 @@ eapon1-v-nosmb eapon1-v-nosmb.out
 edns-opts edns-opts.out
 edns-opts-v edns-opts-v.out
 edns-opts-vv edns-opts-vv.out
+eigrp-tlv-oobr eigrp-tlv-oobr.out
+eigrp1-v eigrp1-v.out
+eigrp2-v eigrp2-v.out
+eigrp3-v eigrp3-v.out
+eigrp4-v eigrp4-v.out
+eigrp5 eigrp5.out
 empty-pcap empty.out
 empty-pcapng empty.out
 epgm_zmtp1v epgm_zmtp1v.out
