@@ -245,6 +245,12 @@ isoclns-heapoverflow-3 isoclns-heapoverflow-3.out
 isoclns-oobr isoclns-oobr.out
 kday1 kday1.out
 kday6 kday6.out
+lisp_eid_notify lisp_eid_notify.out
+lisp_eid_notify-v lisp_eid_notify-v.out
+lisp_eid_register lisp_eid_register.out
+lisp_eid_register-v lisp_eid_register-v.out
+lisp_ipv6_eid lisp_ipv6.out
+lisp_ipv6_eid-v lisp_ipv6-v.out
 lldp-app-priority lldp-app-priority.out
 lldp-infinite-loop-1 lldp-infinite-loop-1.out
 lldp-infinite-loop-2 lldp-infinite-loop-2.out

@@ -3,7 +3,7 @@
 Upstream: tcpdump 4.99.7, tag `tcpdump-4.99.7`. Capture files are read the way libpcap 1.10.7
 reads them.
 
-Original test suite: 417 of 634 tests pass, 19 more are skipped by the build settings.
+Original test suite: 423 of 634 tests pass, 19 more are skipped by the build settings.
 
 ## Done
 
@@ -120,6 +120,7 @@ Original test suite: 417 of 634 tests pass, 19 more are skipped by the build set
 - Stage 3, VRRP. Versions 2 and 3 with checksums over IPv4 and IPv6, addresses and the simple password.
 - Stage 3, HSRP. Version 0 messages with the state, the timers and the password.
 - Stage 3, VXLAN-GPE and NSH. The GPE header with its next protocol, NSH headers with the context headers and the TLVs.
+- Stage 3, LISP. Map-Register and Map-Notify messages with every record, locator, xTR-ID and Site-ID.
 
 ## Next
 

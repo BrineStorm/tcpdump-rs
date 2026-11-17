@@ -37,6 +37,7 @@ use crate::print_hsrp::hsrp_print;
 use crate::print_ip::{IP_DST, IP_SRC, nextproto4_cksum};
 use crate::print_ip6::{IP6_DST, IP6_SRC, ip_next_proto, nextproto6_cksum};
 use crate::print_isakmp::{isakmp_print, isakmp_rfc3948_print};
+use crate::print_lisp::lisp_print;
 use crate::print_lspping::lspping_print;
 use crate::print_mpls::mpls_print;
 use crate::print_ntp::ntp_print;
@@ -410,6 +411,7 @@ pub fn udp_print(
         Some("ahcp_print") => ahcp_print(ndo, cp, length),
         Some("hsrp_print") => hsrp_print(ndo, cp, length),
         Some("sip_print") => sip_print(ndo, cp, length),
+        Some("lisp_print") => lisp_print(ndo, cp, length),
         Some("vxlan_gpe_print") => vxlan_gpe_print(ndo, cp, length),
         Some(name) => not_implemented(ndo, name),
         None => length_print(ndo, ulen, length, fragmented),
