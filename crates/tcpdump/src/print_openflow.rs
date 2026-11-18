@@ -113,16 +113,6 @@ pub(crate) struct MsgTypeInfo {
     pub req: Req,
 }
 
-/// The name of `value` in `table`, or the value formatted by `fallback`.
-/// The `tok2str` calls of the printers with a format of their own.
-pub(crate) fn name_or(
-    table: &[(u32, &'static str)],
-    value: u32,
-    fallback: fn(u32) -> String,
-) -> String {
-    tok2str(table, value).map_or_else(|| fallback(value), str::to_owned)
-}
-
 /// Runs the part of a printer of `len` bytes at the start of `cp` up to
 /// its label `invalid`. The label prints the mark of invalid data and
 /// checks that the rest of the `len` bytes are there. The printers move

@@ -35,7 +35,7 @@ use crate::print_isoclns::isoclns_print;
 use crate::print_llc::snap_print;
 use crate::print_ppp::ppp_print;
 use crate::util_print::{
-    bittok2str, fn_print_char, nd_print_invalid, nd_print_trunc, print_unknown_data, tok2str,
+    bittok2str_or, fn_print_char, nd_print_invalid, nd_print_trunc, print_unknown_data, tok2str,
 };
 
 // The Q.922 address has two to four bytes. The EA bit marks the last one.
@@ -166,7 +166,7 @@ fn fr_hdr_print(
     if ndo.qflag != 0 {
         return nd_print!(ndo, "Q.922, DLCI {dlci}, length {length}: ");
     }
-    let flags = bittok2str(FR_HEADER_FLAG_VALUES, flags).unwrap_or_else(|| "none".into());
+    let flags = bittok2str_or(FR_HEADER_FLAG_VALUES, flags, "none");
     match u8::try_from(nlpid) {
         Ok(nlpid) => nd_print!(
             ndo,
@@ -388,7 +388,7 @@ fn mfr_frame(ndo: &mut Netdissect, p: &[u8], length: u32) -> Result<u32, Goto> {
     tcheck(p, 0, 4)?;
     let first = get_u8(p, 0)?;
     let bec = first & MFR_BEC_MASK;
-    let flags = bittok2str(FRF_FLAG_VALUES, bec.into()).unwrap_or_else(|| "none".into());
+    let flags = bittok2str_or(FRF_FLAG_VALUES, bec.into(), "none");
 
     // A Link Integrity Control frame.
     //
@@ -525,7 +525,7 @@ fn frf15_print(ndo: &mut Netdissect, p: &[u8], length: u32) -> PrintResult {
     nd_print!(
         ndo,
         "FRF.15, seq 0x{sequence_num:03x}, Flags [{}],{} Fragmentation, length {length}",
-        bittok2str(FRF_FLAG_VALUES, flags.into()).unwrap_or_else(|| "none".into()),
+        bittok2str_or(FRF_FLAG_VALUES, flags.into(), "none"),
         if first & FR_FRF15_FRAGTYPE != 0 {
             "Interface"
         } else {

@@ -261,7 +261,7 @@ pub fn fn_print_char(ndo: &mut Netdissect, c: u8) -> PrintResult {
         c &= 0x7f;
         nd_print!(ndo, "M-")?;
     }
-    if !(0x20..=0x7e).contains(&c) {
+    if !nd_ascii_isprint(c) {
         // DEL becomes `?`, the others letters.
         c ^= 0x40;
         nd_print!(ndo, "^")?;
@@ -426,6 +426,16 @@ pub fn tok2str<T: PartialEq>(table: &[(T, &'static str)], value: T) -> Option<&'
         .map(|&(_, name)| name)
 }
 
+/// The name of `value` in `table`, or the text that `fallback` makes of
+/// the value. The format argument of tok2str in util-print.c.
+pub fn tok2str_or_else<T: PartialEq + Copy>(
+    table: &[(T, &'static str)],
+    value: T,
+    fallback: impl FnOnce(T) -> String,
+) -> String {
+    tok2str(table, value).map_or_else(|| fallback(value), str::to_owned)
+}
+
 /// The names of the bits of `value` that a table lists, joined with
 /// `sep`, or `None` where the original formats the value with the fallback
 /// text of the caller. A row with the value 0 never matches. The text ends
@@ -464,6 +474,12 @@ pub fn bittok2str<T: Copy + Into<u32>>(table: &[(T, &str)], value: u32) -> Optio
     bittok2str_internal(table, value, ", ")
 }
 
+/// `bittok2str` with the text `none` where no bit matches, the plain
+/// string format that callers of the original pass.
+pub fn bittok2str_or<T: Copy + Into<u32>>(table: &[(T, &str)], value: u32, none: &str) -> String {
+    bittok2str(table, value).unwrap_or_else(|| none.to_owned())
+}
+
 /// `bittok2str_internal` with the names run together. util-print.c,
 /// bittok2str_nosep.
 pub fn bittok2str_nosep<T: Copy + Into<u32>>(table: &[(T, &str)], value: u32) -> Option<String> {
@@ -491,8 +507,18 @@ pub const RESP_CODE_SECOND_TOKEN: u32 = 0x0000_0001;
 const MAX_TOKEN: usize = 128;
 
 /// util-print.c, ND_ASCII_ISPRINT.
-fn nd_ascii_isprint(c: u8) -> bool {
+pub fn nd_ascii_isprint(c: u8) -> bool {
     (0x20..=0x7e).contains(&c)
+}
+
+/// The character `c`, or a dot when it is not printable. The loops of the
+/// printers that print text with ND_ASCII_ISPRINT.
+pub fn ascii_or_dot(c: u8) -> char {
+    if nd_ascii_isprint(c) {
+        char::from(c)
+    } else {
+        '.'
+    }
 }
 
 /// Reads the token at `idx` of `pptr` into `token` and gives the index
@@ -678,6 +704,14 @@ mod tests {
         assert_eq!(bittok2str(table, 0x10), None);
         assert_eq!(bittok2str(table, 0), None);
         assert_eq!(bittok2str_internal(table, 3, "").as_deref(), Some("onetwo"));
+        assert_eq!(bittok2str_or(table, 3, "none"), "one, two");
+        assert_eq!(bittok2str_or(table, 0x10, "none"), "none");
+        assert_eq!(tok2str_or_else(table, 6, |v| format!("#{v}")), "two-four");
+        assert_eq!(tok2str_or_else(table, 5, |v| format!("#{v}")), "#5");
+        assert_eq!(
+            [b'a', b' ', b'~', 0x1f, 0x7f, 0xff].map(ascii_or_dot),
+            ['a', ' ', '~', '.', '.', '.']
+        );
         let long = [
             (1u32, "x".repeat(600).leak() as &str),
             (2, "y".repeat(600).leak()),

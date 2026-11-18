@@ -33,7 +33,7 @@ use crate::oui::{
     OUI_DCBX, OUI_IANA, OUI_IEEE_8021_PRIVATE, OUI_IEEE_8023_PRIVATE, OUI_TIA, OUI_VALUES,
 };
 use crate::util_print::{
-    bittok2str, nd_printjnp, nd_printn, print_unknown_data, printf_fixed, tok2str,
+    bittok2str_or, nd_printjnp, nd_printn, print_unknown_data, printf_fixed, tok2str,
 };
 
 const LLDP_CHASSIS_ID_TLV: u32 = 1;
@@ -373,20 +373,6 @@ const LLDP_EVB_MODE_VALUES: &[(u32, &str)] = &[
 
 const LLDP_IANA_SUBTYPE_VALUES: &[(u32, &str)] = &[(1, "MUD-URL")];
 
-/// The name of `value` in `table`, or `unknown`.
-fn name(
-    table: &[(u32, &'static str)],
-    value: impl Into<u32>,
-    unknown: &'static str,
-) -> &'static str {
-    tok2str(table, value.into()).unwrap_or(unknown)
-}
-
-/// The names of the bits of `value` in `table`, or `none`.
-fn bits(table: &[(u32, &str)], value: impl Into<u32>, none: &str) -> String {
-    bittok2str(table, value.into()).unwrap_or_else(|| none.to_string())
-}
-
 /// Prints the line with the subtype of an organization specific TLV and
 /// returns the subtype.
 fn subtype_print(
@@ -398,7 +384,7 @@ fn subtype_print(
     nd_print!(
         ndo,
         "\n\t  {} Subtype ({subtype})",
-        name(table, subtype, "unknown")
+        tok2str(table, subtype).unwrap_or("unknown")
     )?;
     Ok(subtype)
 }
@@ -491,7 +477,7 @@ fn lldp_private_8021_print(ndo: &mut Netdissect, t: &[u8], tlv_len: u16) -> Resu
             nd_print!(
                 ndo,
                 "\n\t    port and protocol vlan id (PPVID): {ppvid}, flags [{}] (0x{flags:02x})",
-                bits(LLDP_8021_PORT_PROTOCOL_ID_VALUES, flags, "none")
+                bittok2str_or(LLDP_8021_PORT_PROTOCOL_ID_VALUES, u32::from(flags), "none")
             )?;
         }
         LLDP_PRIVATE_8021_SUBTYPE_VLAN_NAME => {
@@ -649,7 +635,7 @@ fn linkaggr_print(ndo: &mut Netdissect, t: &[u8]) -> PrintResult {
     nd_print!(
         ndo,
         "\n\t    aggregation status [{}], aggregation port ID {port_id}",
-        bits(LLDP_AGGREGATION_VALUES, status, "none")
+        bittok2str_or(LLDP_AGGREGATION_VALUES, u32::from(status), "none")
     )
 }
 
@@ -681,7 +667,7 @@ fn evb_print(ndo: &mut Netdissect, t: &[u8]) -> PrintResult {
     nd_print!(
         ndo,
         "EVB Mode: {} [{}]",
-        name(LLDP_EVB_MODE_VALUES, tval >> 6, "unknown"),
+        tok2str(LLDP_EVB_MODE_VALUES, u32::from(tval >> 6)).unwrap_or("unknown"),
         tval >> 6
     )?;
     nd_print!(
@@ -715,19 +701,19 @@ fn lldp_private_8023_print(ndo: &mut Netdissect, t: &[u8], tlv_len: u16) -> Resu
             nd_print!(
                 ndo,
                 "\n\t    autonegotiation [{}] (0x{autoneg:02x})",
-                bits(LLDP_8023_AUTONEGOTIATION_VALUES, autoneg, "none")
+                bittok2str_or(LLDP_8023_AUTONEGOTIATION_VALUES, u32::from(autoneg), "none")
             )?;
             let pmd = get_be_u16(t, 5)?;
             nd_print!(
                 ndo,
                 "\n\t    PMD autoneg capability [{}] (0x{pmd:04x})",
-                bits(LLDP_PMD_CAPABILITY_VALUES, pmd, "unknown")
+                bittok2str_or(LLDP_PMD_CAPABILITY_VALUES, u32::from(pmd), "unknown")
             )?;
             let mau = get_be_u16(t, 7)?;
             nd_print!(
                 ndo,
                 "\n\t    MAU type {} (0x{mau:04x})",
-                name(LLDP_MAU_TYPES_VALUES, mau, "unknown")
+                tok2str(LLDP_MAU_TYPES_VALUES, u32::from(mau)).unwrap_or("unknown")
             )?;
         }
         LLDP_PRIVATE_8023_SUBTYPE_MDIPOWER => {
@@ -740,9 +726,9 @@ fn lldp_private_8023_print(ndo: &mut Netdissect, t: &[u8], tlv_len: u16) -> Resu
             nd_print!(
                 ndo,
                 "\n\t    MDI power support [{}], power pair {}, power class {}",
-                bits(LLDP_MDI_VALUES, support, "none"),
-                name(LLDP_MDI_POWER_PAIRS_VALUES, pairs, "unknown"),
-                name(LLDP_MDI_POWER_CLASS_VALUES, class, "unknown")
+                bittok2str_or(LLDP_MDI_VALUES, u32::from(support), "none"),
+                tok2str(LLDP_MDI_POWER_PAIRS_VALUES, u32::from(pairs)).unwrap_or("unknown"),
+                tok2str(LLDP_MDI_POWER_CLASS_VALUES, u32::from(class)).unwrap_or("unknown")
             )?;
         }
         LLDP_PRIVATE_8023_SUBTYPE_LINKAGGR => {
@@ -796,11 +782,11 @@ fn tia_location_print(ndo: &mut Netdissect, t: &[u8], tlv_len: u16) -> Result<bo
     nd_print!(
         ndo,
         "\n\t    Location data format {} (0x{location_format:02x})",
-        name(
+        tok2str(
             LLDP_TIA_LOCATION_DATA_FORMAT_VALUES,
-            location_format,
-            "unknown"
+            u32::from(location_format)
         )
+        .unwrap_or("unknown")
     )?;
     match u32::from(location_format) {
         LLDP_TIA_LOCATION_DATA_FORMAT_COORDINATE_BASED => {
@@ -821,11 +807,11 @@ fn tia_location_print(ndo: &mut Netdissect, t: &[u8], tlv_len: u16) -> Result<bo
             nd_print!(
                 ndo,
                 "\n\t    Altitude type {} ({altitude_type})",
-                name(
+                tok2str(
                     LLDP_TIA_LOCATION_ALTITUDE_TYPE_VALUES,
-                    altitude_type,
-                    "unknown"
+                    u32::from(altitude_type)
                 )
+                .unwrap_or("unknown")
             )?;
             let resolution = (get_be_u16(t, 15)? >> 6) & 0x3f;
             let altitude = get_be_u32(t, 16)? & 0x3fff_ffff;
@@ -837,7 +823,7 @@ fn tia_location_print(ndo: &mut Netdissect, t: &[u8], tlv_len: u16) -> Result<bo
             nd_print!(
                 ndo,
                 "\n\t    Datum {} (0x{datum:02x})",
-                name(LLDP_TIA_LOCATION_DATUM_TYPE_VALUES, datum, "unknown")
+                tok2str(LLDP_TIA_LOCATION_DATUM_TYPE_VALUES, u32::from(datum)).unwrap_or("unknown")
             )?;
         }
         LLDP_TIA_LOCATION_DATA_FORMAT_CIVIC_ADDRESS => {
@@ -852,7 +838,7 @@ fn tia_location_print(ndo: &mut Netdissect, t: &[u8], tlv_len: u16) -> Result<bo
             nd_print!(
                 ndo,
                 "\n\t    LCI length {lci_len}, LCI what {} (0x{what:02x}), Country-code ",
-                name(LLDP_TIA_LOCATION_LCI_WHAT_VALUES, what, "unknown")
+                tok2str(LLDP_TIA_LOCATION_LCI_WHAT_VALUES, u32::from(what)).unwrap_or("unknown")
             )?;
             nd_printjnp(ndo, t, 7, 2)?;
 
@@ -870,7 +856,8 @@ fn tia_location_print(ndo: &mut Netdissect, t: &[u8], tlv_len: u16) -> Result<bo
                 nd_print!(
                     ndo,
                     "\n\t      CA type '{}' ({ca_type}), length {ca_len}: ",
-                    name(LLDP_TIA_LOCATION_LCI_CATYPE_VALUES, ca_type, "unknown")
+                    tok2str(LLDP_TIA_LOCATION_LCI_CATYPE_VALUES, u32::from(ca_type))
+                        .unwrap_or("unknown")
                 )?;
                 if ca_type == 0 || ca_len == 0 || lci_len < ca_len {
                     return Ok(false);
@@ -907,13 +894,17 @@ fn lldp_private_tia_print(ndo: &mut Netdissect, t: &[u8], tlv_len: u16) -> Resul
             nd_print!(
                 ndo,
                 "\n\t    Media capabilities [{}] (0x{capabilities:04x})",
-                bits(LLDP_TIA_CAPABILITIES_VALUES, capabilities, "none")
+                bittok2str_or(
+                    LLDP_TIA_CAPABILITIES_VALUES,
+                    u32::from(capabilities),
+                    "none"
+                )
             )?;
             let device_type = get_u8(t, 6)?;
             nd_print!(
                 ndo,
                 "\n\t    Device type [{}] (0x{device_type:02x})",
-                name(LLDP_TIA_DEVICE_TYPE_VALUES, device_type, "unknown")
+                tok2str(LLDP_TIA_DEVICE_TYPE_VALUES, u32::from(device_type)).unwrap_or("unknown")
             )?;
         }
         LLDP_PRIVATE_TIA_SUBTYPE_NETWORK_POLICY => {
@@ -924,13 +915,17 @@ fn lldp_private_tia_print(ndo: &mut Netdissect, t: &[u8], tlv_len: u16) -> Resul
             nd_print!(
                 ndo,
                 "\n\t    Application type [{}] (0x{application:02x})",
-                name(LLDP_TIA_APPLICATION_TYPE_VALUES, application, "none")
+                tok2str(LLDP_TIA_APPLICATION_TYPE_VALUES, u32::from(application)).unwrap_or("none")
             )?;
             let flags = get_u8(t, 5)?;
             nd_print!(
                 ndo,
                 ", Flags [{}]",
-                bits(LLDP_TIA_NETWORK_POLICY_BITS_VALUES, flags, "none")
+                bittok2str_or(
+                    LLDP_TIA_NETWORK_POLICY_BITS_VALUES,
+                    u32::from(flags),
+                    "none"
+                )
             )?;
             nd_print!(ndo, "\n\t    Vlan id {}", (get_be_u16(t, 5)? & 0x1ffe) >> 1)?;
             let priority = get_be_u16(t, 6)?;
@@ -956,12 +951,13 @@ fn lldp_private_tia_print(ndo: &mut Netdissect, t: &[u8], tlv_len: u16) -> Resul
             nd_print!(
                 ndo,
                 ", Power source [{}]",
-                name(LLDP_TIA_POWER_SOURCE_VALUES, (power & 0x30) >> 4, "none")
+                tok2str(LLDP_TIA_POWER_SOURCE_VALUES, u32::from((power & 0x30) >> 4))
+                    .unwrap_or("none")
             )?;
             nd_print!(
                 ndo,
                 "\n\t    Power priority [{}] (0x{:02x})",
-                name(LLDP_TIA_POWER_PRIORITY_VALUES, power & 0x0f, "none"),
+                tok2str(LLDP_TIA_POWER_PRIORITY_VALUES, u32::from(power & 0x0f)).unwrap_or("none"),
                 power & 0x0f
             )?;
             let power_val = get_be_u16(t, 5)?;
@@ -978,7 +974,7 @@ fn lldp_private_tia_print(ndo: &mut Netdissect, t: &[u8], tlv_len: u16) -> Resul
             nd_print!(
                 ndo,
                 "\n\t  {} ",
-                name(LLDP_TIA_INVENTORY_VALUES, subtype, "unknown")
+                tok2str(LLDP_TIA_INVENTORY_VALUES, subtype).unwrap_or("unknown")
             )?;
             nd_printjnp(ndo, t, 4, u32::from(tlv_len - 4))?;
         }
@@ -1229,7 +1225,7 @@ fn lldp_mgmt_addr_tlv_print(ndo: &mut Netdissect, t: &[u8], len: u16) -> Result<
     nd_print!(
         ndo,
         "\n\t  {} Interface Numbering ({intf_num_subtype}): {intf_num}",
-        name(LLDP_INTF_NUMB_SUBTYPE_VALUES, intf_num_subtype, "Unknown")
+        tok2str(LLDP_INTF_NUMB_SUBTYPE_VALUES, u32::from(intf_num_subtype)).unwrap_or("Unknown")
     )?;
     tptr += usize::from(LLDP_INTF_NUM_LEN);
     tlen -= LLDP_INTF_NUM_LEN;
@@ -1266,7 +1262,7 @@ fn id_print(
     nd_print!(
         ndo,
         "\n\t  Subtype {} ({subtype}): ",
-        name(table, subtype, "Unknown")
+        tok2str(table, subtype).unwrap_or("Unknown")
     )?;
     if subtype == mac {
         if tlv_len < 1 + 6 {
@@ -1345,12 +1341,12 @@ fn lldp_tlv_print(
             nd_print!(
                 ndo,
                 "\n\t  System  Capabilities [{}] (0x{cap:04x})",
-                bits(LLDP_CAP_VALUES, cap, "none")
+                bittok2str_or(LLDP_CAP_VALUES, u32::from(cap), "none")
             )?;
             nd_print!(
                 ndo,
                 "\n\t  Enabled Capabilities [{}] (0x{ena_cap:04x})",
-                bits(LLDP_CAP_VALUES, ena_cap, "none")
+                bittok2str_or(LLDP_CAP_VALUES, u32::from(ena_cap), "none")
             )?;
             Ok(false)
         }
@@ -1409,7 +1405,7 @@ pub fn lldp_print(ndo: &mut Netdissect, bp: &[u8], len: u32) -> PrintResult {
             nd_print!(
                 ndo,
                 "\n\t{} TLV ({tlv_type}), length {tlv_len}",
-                name(LLDP_TLV_VALUES, tlv_type, "Unknown")
+                tok2str(LLDP_TLV_VALUES, tlv_type).unwrap_or("Unknown")
             )?;
         }
         // The check against an endless loop.

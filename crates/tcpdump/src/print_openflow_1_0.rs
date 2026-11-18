@@ -69,10 +69,9 @@ use crate::netdissect::{
 use crate::oui::OUI_BSN;
 use crate::print_ether::ether_print;
 use crate::print_openflow::{
-    Decoder, MsgTypeInfo, Req, name_or, of_bitmap_print, of_data_print, of_vendor_name,
-    skip_invalid,
+    Decoder, MsgTypeInfo, Req, of_bitmap_print, of_data_print, of_vendor_name, skip_invalid,
 };
-use crate::util_print::{nd_printjnp, nd_printn_get, tok2str};
+use crate::util_print::{nd_printjnp, nd_printn_get, tok2str, tok2str_or_else};
 
 /// print-openflow-1.0.c, the last message type.
 const OFPT_MAX: u8 = 0x15;
@@ -615,7 +614,7 @@ fn bsn_message(ndo: &mut Netdissect, cp: &[u8], len: u32) -> Result<(), Invalid>
     nd_icheckmsg_u(ndo, "len", len, Cmp::Lt, 4)?;
     let subtype = get_be_u32(cp, 0)?;
     let (cp, len) = (after(cp, 4), len - 4);
-    let name = name_or(BSN_SUBTYPE_STR, subtype, |v| format!("unknown (0x{v:08x})"));
+    let name = tok2str_or_else(BSN_SUBTYPE_STR, subtype, |v| format!("unknown (0x{v:08x})"));
     nd_print!(ndo, " subtype {name}")?;
     match subtype {
         BSN_GET_IP_MASK_REQUEST => {
@@ -633,7 +632,7 @@ fn bsn_message(ndo: &mut Netdissect, cp: &[u8], len: u32) -> Result<(), Invalid>
         BSN_SET_MIRRORING | BSN_GET_MIRRORING_REQUEST | BSN_GET_MIRRORING_REPLY => {
             nd_icheckmsg_u(ndo, "len", len, Cmp::Ne, 4)?;
             let report = u32::from(get_u8(cp, 0)?);
-            let report = name_or(BSN_ONOFF_STR, report, |v| format!("bogus ({v})"));
+            let report = tok2str_or_else(BSN_ONOFF_STR, report, |v| format!("bogus ({v})"));
             nd_print!(ndo, ", report_mirror_ports {report}")?;
             // pad, the last field
             tcheck_len(cp, 1, 3)?;
@@ -698,7 +697,7 @@ fn of10_vendor_data_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintRes
 /// The name of a port number. The original prints other numbers with
 /// "%u".
 fn port_name(port: u16) -> String {
-    name_or(OFPP_STR, u32::from(port), |v| v.to_string())
+    tok2str_or_else(OFPP_STR, u32::from(port), |v| v.to_string())
 }
 
 /// A VLAN ID of a match or an action. print-openflow-1.0.c, vlan_str.
@@ -732,7 +731,7 @@ fn bsn_action(ndo: &mut Netdissect, cp: &[u8], len: u32) -> Result<(), Invalid> 
     nd_icheckmsg_u(ndo, "len", len, Cmp::Lt, 4)?;
     let subtype = get_be_u32(cp, 0)?;
     let (cp, len) = (after(cp, 4), len - 4);
-    let name = name_or(BSN_ACTION_SUBTYPE_STR, subtype, |v| {
+    let name = tok2str_or_else(BSN_ACTION_SUBTYPE_STR, subtype, |v| {
         format!("unknown (0x{v:08x})")
     });
     nd_print!(ndo, " subtype {name}")?;
@@ -753,7 +752,7 @@ fn bsn_action(ndo: &mut Netdissect, cp: &[u8], len: u32) -> Result<(), Invalid> 
         _ => nd_print!(ndo, ", vlan_tag unknown (0x{tpid:04x})")?,
     }
     let stage = u32::from(get_u8(cp, 8)?);
-    let stage = name_or(BSN_MIRROR_COPY_STAGE_STR, stage, |v| {
+    let stage = tok2str_or_else(BSN_MIRROR_COPY_STAGE_STR, stage, |v| {
         format!("unknown ({v})")
     });
     nd_print!(ndo, ", copy_stage {stage}")?;
@@ -847,7 +846,7 @@ fn queue_props(ndo: &mut Netdissect, cp: &[u8], len: u32) -> Result<(), Invalid>
         nd_print!(ndo, "\n\t  ")?;
         nd_icheckmsg_u(ndo, "remaining length", len, Cmp::Lt, OF_QUEUE_PROP_MINLEN)?;
         let property = u32::from(get_be_u16(cp, at)?);
-        let name = name_or(OFPQT_STR, property, |v| format!("invalid (0x{v:04x})"));
+        let name = tok2str_or_else(OFPQT_STR, property, |v| format!("invalid (0x{v:04x})"));
         nd_print!(ndo, " property {name}")?;
         let plen = u32::from(get_be_u16(cp, at + 2)?);
         nd_print!(ndo, ", len {plen}")?;
@@ -1014,7 +1013,7 @@ fn actions(ndo: &mut Netdissect, pfx: &str, cp: &[u8], len: u32) -> Result<(), I
         nd_print!(ndo, "{pfx}action")?;
         nd_icheckmsg_u(ndo, "remaining length", len, Cmp::Lt, OF_ACTION_MINLEN)?;
         let action_type = u32::from(get_be_u16(cp, at)?);
-        let name = name_or(OFPAT_STR, action_type, |v| format!("invalid (0x{v:04x})"));
+        let name = tok2str_or_else(OFPAT_STR, action_type, |v| format!("invalid (0x{v:04x})"));
         nd_print!(ndo, " type {name}")?;
         let alen = u32::from(get_be_u16(cp, at + 2)?);
         nd_print!(ndo, ", len {alen}")?;
@@ -1093,7 +1092,7 @@ fn action(ndo: &mut Netdissect, action_type: u32, cp: &[u8], len: u32) -> PrintR
             nd_print!(ndo, ", port {}", port_name(get_be_u16(cp, 0)?))?;
             // 6 octets of pad
             let queue = get_be_u32(cp, 8)?;
-            let queue = name_or(OFPQ_STR, queue, |v| v.to_string());
+            let queue = tok2str_or_else(OFPQ_STR, queue, |v| v.to_string());
             nd_print!(ndo, ", queue_id {queue}")?;
         }
         OFPAT_VENDOR => of10_vendor_action_print(ndo, cp, len)?,
@@ -1136,7 +1135,7 @@ fn of10_features_reply_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> Print
 /// [OF10] Section 5.3.2. print-openflow-1.0.c, of10_switch_config_msg_print.
 fn of10_switch_config_msg_print(ndo: &mut Netdissect, cp: &[u8], _len: u32) -> PrintResult {
     let flags = u32::from(get_be_u16(cp, 0)?);
-    let flags = name_or(OFP_CONFIG_STR, flags, |v| format!("invalid (0x{v:04x})"));
+    let flags = tok2str_or_else(OFP_CONFIG_STR, flags, |v| format!("invalid (0x{v:04x})"));
     nd_print!(ndo, "\n\t flags {flags}")?;
     nd_print!(ndo, ", miss_send_len {}", get_be_u16(cp, 2)?)
 }
@@ -1156,14 +1155,14 @@ fn of10_flow_mod_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintResult
     let at = OF_MATCH_FIXLEN as usize;
     nd_print!(ndo, "\n\t cookie 0x{:016x}", get_be_u64(cp, at)?)?;
     let command = u32::from(get_be_u16(cp, at + 8)?);
-    let name = name_or(OFPFC_STR, command, |v| format!("invalid (0x{v:04x})"));
+    let name = tok2str_or_else(OFPFC_STR, command, |v| format!("invalid (0x{v:04x})"));
     nd_print!(ndo, ", command {name}")?;
     nonzero_u16(ndo, "idle_timeout", cp, at + 10)?;
     nonzero_u16(ndo, "hard_timeout", cp, at + 12)?;
     nonzero_u16(ndo, "priority", cp, at + 14)?;
     if matches!(command, OFPFC_ADD | OFPFC_MODIFY | OFPFC_MODIFY_STRICT) {
         let buffer = get_be_u32(cp, at + 16)?;
-        let buffer = name_or(BUFFERID_STR, buffer, |v| format!("0x{v:08x}"));
+        let buffer = tok2str_or_else(BUFFERID_STR, buffer, |v| format!("0x{v:08x}"));
         nd_print!(ndo, ", buffer_id {buffer}")?;
     }
     if matches!(command, OFPFC_DELETE | OFPFC_DELETE_STRICT) {
@@ -1218,13 +1217,13 @@ fn of10_queue_get_config_reply_print(ndo: &mut Netdissect, cp: &[u8], len: u32) 
 
 /// The name of a table ID. The original prints other IDs with "%u".
 fn table_name(table_id: u8) -> String {
-    name_or(TABLEID_STR, u32::from(table_id), |v| v.to_string())
+    tok2str_or_else(TABLEID_STR, u32::from(table_id), |v| v.to_string())
 }
 
 /// [OF10] Section 5.3.5. print-openflow-1.0.c, of10_stats_request_print.
 fn of10_stats_request_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintResult {
     let stats_type = u32::from(get_be_u16(cp, 0)?);
-    let name = name_or(OFPST_STR, stats_type, |v| format!("invalid (0x{v:04x})"));
+    let name = tok2str_or_else(OFPST_STR, stats_type, |v| format!("invalid (0x{v:04x})"));
     nd_print!(ndo, "\n\t type {name}")?;
     let flags = get_be_u16(cp, 2)?;
     nd_print!(ndo, ", flags 0x{flags:04x}")?;
@@ -1264,7 +1263,7 @@ fn stats_request(
             nd_icheckmsg_u(ndo, "len", len, Cmp::Ne, OF_QUEUE_STATS_REQUEST_FIXLEN)?;
             nd_print!(ndo, "\n\t port_no {}", port_name(get_be_u16(cp, 0)?))?;
             // pad
-            let queue = name_or(OFPQ_STR, get_be_u32(cp, 4)?, |v| v.to_string());
+            let queue = tok2str_or_else(OFPQ_STR, get_be_u32(cp, 4)?, |v| v.to_string());
             nd_print!(ndo, ", queue_id {queue}")?;
         }
         OFPST_VENDOR => of10_vendor_data_print(ndo, cp, len)?,
@@ -1444,7 +1443,7 @@ fn of10_queue_stats_reply_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> Pr
 /// [OF10] Section 5.3.5. print-openflow-1.0.c, of10_stats_reply_print.
 fn of10_stats_reply_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintResult {
     let stats_type = u32::from(get_be_u16(cp, 0)?);
-    let name = name_or(OFPST_STR, stats_type, |v| format!("invalid (0x{v:04x})"));
+    let name = tok2str_or_else(OFPST_STR, stats_type, |v| format!("invalid (0x{v:04x})"));
     nd_print!(ndo, "\n\t type {name}")?;
     let flags = u32::from(get_be_u16(cp, 2)?);
     nd_print!(ndo, ", flags 0x{flags:04x}")?;
@@ -1488,12 +1487,12 @@ fn of10_packet_out_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintResu
 /// [OF10] Section 5.4.1. print-openflow-1.0.c, of10_packet_in_print.
 fn of10_packet_in_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintResult {
     let buffer = get_be_u32(cp, 0)?;
-    let buffer = name_or(BUFFERID_STR, buffer, |v| format!("0x{v:08x}"));
+    let buffer = tok2str_or_else(BUFFERID_STR, buffer, |v| format!("0x{v:08x}"));
     nd_print!(ndo, "\n\t buffer_id {buffer}")?;
     nd_print!(ndo, ", total_len {}", get_be_u16(cp, 4)?)?;
     nd_print!(ndo, ", in_port {}", port_name(get_be_u16(cp, 6)?))?;
     let reason = u32::from(get_u8(cp, 8)?);
-    let reason = name_or(OFPR_STR, reason, |v| format!("invalid (0x{v:02x})"));
+    let reason = tok2str_or_else(OFPR_STR, reason, |v| format!("invalid (0x{v:02x})"));
     nd_print!(ndo, ", reason {reason}")?;
     // pad, sometimes the last field
     tcheck_len(cp, 9, 1)?;
@@ -1508,7 +1507,7 @@ fn of10_flow_removed_print(ndo: &mut Netdissect, cp: &[u8], _len: u32) -> PrintR
     nd_print!(ndo, "\n\t cookie 0x{:016x}", get_be_u64(cp, at)?)?;
     nonzero_u16(ndo, "priority", cp, at + 8)?;
     let reason = u32::from(get_u8(cp, at + 10)?);
-    let reason = name_or(OFPRR_STR, reason, |v| format!("unknown (0x{v:02x})"));
+    let reason = tok2str_or_else(OFPRR_STR, reason, |v| format!("unknown (0x{v:02x})"));
     nd_print!(ndo, ", reason {reason}")?;
     // pad
     nd_print!(ndo, ", duration_sec {}", get_be_u32(cp, at + 12)?)?;
@@ -1522,7 +1521,7 @@ fn of10_flow_removed_print(ndo: &mut Netdissect, cp: &[u8], _len: u32) -> PrintR
 /// [OF10] Section 5.4.3. print-openflow-1.0.c, of10_port_status_print.
 fn of10_port_status_print(ndo: &mut Netdissect, cp: &[u8], _len: u32) -> PrintResult {
     let reason = u32::from(get_u8(cp, 0)?);
-    let reason = name_or(OFPPR_STR, reason, |v| format!("invalid (0x{v:02x})"));
+    let reason = tok2str_or_else(OFPPR_STR, reason, |v| format!("invalid (0x{v:02x})"));
     nd_print!(ndo, "\n\t reason {reason}")?;
     // 7 octets of pad
     of10_phy_port_print(ndo, after(cp, 8))
@@ -1544,11 +1543,11 @@ fn ofpet_codes(error_type: u32) -> Option<&'static [(u32, &'static str)]> {
 /// [OF10] Section 5.4.4. print-openflow-1.0.c, of10_error_print.
 fn of10_error_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintResult {
     let error_type = u32::from(get_be_u16(cp, 0)?);
-    let name = name_or(OFPET_STR, error_type, |v| format!("invalid (0x{v:04x})"));
+    let name = tok2str_or_else(OFPET_STR, error_type, |v| format!("invalid (0x{v:04x})"));
     nd_print!(ndo, "\n\t type {name}")?;
     let code = u32::from(get_be_u16(cp, 2)?);
     let codes = ofpet_codes(error_type).unwrap_or(&[]);
-    let name = name_or(codes, code, |v| format!("invalid (0x{v:04x})"));
+    let name = tok2str_or_else(codes, code, |v| format!("invalid (0x{v:04x})"));
     nd_print!(ndo, ", code {name}")?;
     // The type of the message requires the type and the code.
     of_data_print(ndo, after(cp, 4), len - OF_ERROR_MSG_MINLEN)

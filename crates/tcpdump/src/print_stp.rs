@@ -13,7 +13,7 @@
 
 use crate::extract::{get_be_u16, get_be_u32, get_u8};
 use crate::netdissect::{Netdissect, PrintResult, Truncated, nd_print};
-use crate::util_print::{bittok2str, nd_print_invalid, nd_printjnp, printf_fixed, tok2str};
+use crate::util_print::{bittok2str_or, nd_print_invalid, nd_printjnp, printf_fixed, tok2str};
 
 /// The times of a BPDU count 1/256 of a second.
 const STP_TIME_BASE: u16 = 256;
@@ -107,7 +107,7 @@ fn port_role(flags: u8) -> &'static str {
 }
 
 fn flags(flags: u8) -> String {
-    bittok2str(STP_BPDU_FLAG_VALUES, u32::from(flags)).unwrap_or_else(|| "none".to_string())
+    bittok2str_or(STP_BPDU_FLAG_VALUES, u32::from(flags), "none")
 }
 
 /// A bridge ID as priority and MAC address. print-stp.c,

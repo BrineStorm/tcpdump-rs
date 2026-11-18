@@ -43,6 +43,7 @@ use crate::netdissect::{
 };
 use crate::util_print::{
     bittok2str, nd_print_invalid, nd_printjn, nd_printn, nd_printztn, print_unknown_data, tok2str,
+    tok2str_or_else,
 };
 
 // The offsets of the fields of struct bootp.
@@ -384,11 +385,6 @@ fn n32(len: usize) -> u32 {
     u32::try_from(len).unwrap_or(u32::MAX)
 }
 
-/// tok2str with the fallback text `#value` of a NULL format.
-fn tok_or_number(table: &[(u8, &'static str)], value: u8) -> String {
-    tok2str(table, value).map_or_else(|| format!("#{value}"), String::from)
-}
-
 /// Prints a BOOTP or DHCP message. print-bootp.c, bootp_print.
 pub fn bootp_print(ndo: &mut Netdissect, cp: &[u8], length: u32) -> PrintResult {
     ndo.protocol = "bootp";
@@ -679,7 +675,11 @@ fn special_print(
             } else {
                 OO2STR
             };
-            nd_print!(ndo, "{}", tok_or_number(table, value))?;
+            nd_print!(
+                ndo,
+                "{}",
+                tok2str_or_else(table, value, |v| format!("#{v}"))
+            )?;
         }
         TAG_CLIENT_FQDN => {
             if *len < 3 {

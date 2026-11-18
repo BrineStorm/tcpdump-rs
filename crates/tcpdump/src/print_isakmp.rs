@@ -41,7 +41,7 @@ use crate::addrtoname::{get_ip6addr_string, get_ipaddr_string};
 use crate::extract::{get_be_u16, get_be_u32, get_bytes, get_u8};
 use crate::netdissect::{Goto, Netdissect, PrintResult, Stop, nd_print, tcheck};
 use crate::print::not_implemented;
-use crate::util_print::{fn_print_char, nd_print_trunc};
+use crate::util_print::{ascii_or_dot, fn_print_char, nd_print_trunc};
 
 pub const ISAKMP_VERS_MAJOR: u8 = 0xf0;
 pub const ISAKMP_VERS_MAJOR_SHIFT: u8 = 4;
@@ -1391,11 +1391,7 @@ fn ikev2_pay_print(ndo: &mut Netdissect, payname: &str, bp: &[u8], ext: usize) -
 /// loops of ikev2_ID_print and ikev2_vid_print.
 fn ascii_print(ndo: &mut Netdissect, bytes: &[u8]) -> PrintResult {
     for &b in bytes {
-        if (0x20..=0x7e).contains(&b) {
-            nd_print!(ndo, "{}", char::from(b))?;
-        } else {
-            nd_print!(ndo, ".")?;
-        }
+        nd_print!(ndo, "{}", ascii_or_dot(b))?;
     }
     Ok(())
 }

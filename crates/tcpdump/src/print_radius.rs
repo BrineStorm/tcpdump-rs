@@ -93,7 +93,8 @@ use crate::oui::SMI_VALUES;
 use crate::print_ascii::hex_and_ascii_print;
 use crate::print_eap::eap_print;
 use crate::util_print::{
-    bittok2str, ctime, nd_print_trunc, nd_printn, print_unknown_data, tok2str,
+    ascii_or_dot, bittok2str, ctime, nd_print_trunc, nd_printn, print_unknown_data, tok2str,
+    tok2str_or_else,
 };
 
 const RADCMD_ACCESS_REQ: u8 = 1;
@@ -774,19 +775,9 @@ fn print_chars(ndo: &mut Netdissect, data: &[u8], offset: usize, length: u32) ->
         if c == 0 {
             break;
         }
-        nd_print!(ndo, "{}", printable(c))?;
+        nd_print!(ndo, "{}", ascii_or_dot(c))?;
     }
     Ok(())
-}
-
-/// The character `c`, or a dot when it is not printable. print-radius.c
-/// after ND_ASCII_ISPRINT.
-fn printable(c: u8) -> char {
-    if (0x20..=0x7e).contains(&c) {
-        char::from(c)
-    } else {
-        '.'
-    }
 }
 
 /// Prints a text attribute, after the tag, salt or EAP message that some
@@ -887,7 +878,7 @@ fn print_vendor_attr(ndo: &mut Netdissect, data: &[u8], length: u32) -> PrintRes
             "\n\t    Vendor Attribute: {vendor_type}, Length: {value_length}, Value: "
         )?;
         for _ in 0..value_length {
-            nd_print!(ndo, "{}", printable(get_u8(data, offset)?))?;
+            nd_print!(ndo, "{}", ascii_or_dot(get_u8(data, offset)?))?;
             offset += 1;
         }
         length -= u32::from(value_length);
@@ -1049,11 +1040,6 @@ fn print_attr_operator_name(ndo: &mut Netdissect, data: &[u8], length: u32) -> P
     Ok(())
 }
 
-/// The name of `value` in `table`, or "Unknown (value)".
-fn name_or_unknown(table: &[(u8, &'static str)], value: u8) -> String {
-    tok2str(table, value).map_or_else(|| format!("Unknown ({value})"), str::to_owned)
-}
-
 /// Prints the location information of RFC 5580. print-radius.c,
 /// print_attr_location_information.
 fn print_attr_location_information(ndo: &mut Netdissect, data: &[u8], length: u32) -> PrintResult {
@@ -1067,8 +1053,16 @@ fn print_attr_location_information(ndo: &mut Netdissect, data: &[u8], length: u3
         ndo,
         "index {}, code {}, entity {}, ",
         get_be_u16(data, 0)?,
-        name_or_unknown(LOCATION_INFORMATION_CODE_VECTOR, get_u8(data, 2)?),
-        name_or_unknown(LOCATION_INFORMATION_ENTITY_VECTOR, get_u8(data, 3)?)
+        tok2str_or_else(
+            LOCATION_INFORMATION_CODE_VECTOR,
+            get_u8(data, 2)?,
+            |v| format!("Unknown ({v})")
+        ),
+        tok2str_or_else(
+            LOCATION_INFORMATION_ENTITY_VECTOR,
+            get_u8(data, 3)?,
+            |v| format!("Unknown ({v})")
+        )
     )?;
     nd_print!(ndo, "sighting time ")?;
     p_ntp_time(ndo, data, 4)?;

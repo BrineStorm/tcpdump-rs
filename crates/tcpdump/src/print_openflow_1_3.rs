@@ -38,10 +38,9 @@ use crate::addrtoname::get_etheraddr_string;
 use crate::extract::{after, get_be_u16, get_be_u32, get_be_u64, get_u8, tcheck_len};
 use crate::netdissect::{Cmp, Invalid, Netdissect, PrintResult, nd_icheckmsg_u, nd_print};
 use crate::print_openflow::{
-    Decoder, MsgTypeInfo, Req, name_or, of_bitmap_print, of_data_print, of_vendor_name,
-    skip_invalid,
+    Decoder, MsgTypeInfo, Req, of_bitmap_print, of_data_print, of_vendor_name, skip_invalid,
 };
-use crate::util_print::nd_printjnp;
+use crate::util_print::{nd_printjnp, tok2str_or_else};
 
 /// print-openflow-1.3.c, the last message type.
 const OFPT_MAX: u8 = 29;
@@ -591,7 +590,7 @@ fn ofpet_codes(error_type: u32) -> Option<&'static [(u32, &'static str)]> {
 
 /// The name of a port number, or the number.
 fn port_name(port: u32) -> String {
-    name_or(OFPP_STR, port, |v| v.to_string())
+    tok2str_or_else(OFPP_STR, port, |v| v.to_string())
 }
 
 /// Prints the configuration and features of a port from -vv on.
@@ -643,17 +642,17 @@ fn of13_features_reply_print(ndo: &mut Netdissect, cp: &[u8], _len: u32) -> Prin
 
 /// [OF13] Section 7.3.2. print-openflow-1.3.c, of13_switch_config_msg_print.
 fn of13_switch_config_msg_print(ndo: &mut Netdissect, cp: &[u8], _len: u32) -> PrintResult {
-    let flags = name_or(OFP_CONFIG_STR, get_be_u16(cp, 0)?.into(), |v| {
+    let flags = tok2str_or_else(OFP_CONFIG_STR, get_be_u16(cp, 0)?.into(), |v| {
         format!("invalid (0x{v:04x})")
     });
     nd_print!(ndo, "\n\t flags {flags}")?;
-    let miss_send_len = name_or(OFPCML_STR, get_be_u16(cp, 2)?.into(), |v| v.to_string());
+    let miss_send_len = tok2str_or_else(OFPCML_STR, get_be_u16(cp, 2)?.into(), |v| v.to_string());
     nd_print!(ndo, ", miss_send_len {miss_send_len}")
 }
 
 /// [OF13] Section 7.3.3. print-openflow-1.3.c, of13_table_mod_print.
 fn of13_table_mod_print(ndo: &mut Netdissect, cp: &[u8], _len: u32) -> PrintResult {
-    let table_id = name_or(OFPTT_STR, get_u8(cp, 0)?.into(), |v| v.to_string());
+    let table_id = tok2str_or_else(OFPTT_STR, get_u8(cp, 0)?.into(), |v| v.to_string());
     nd_print!(ndo, "\n\t table_id {table_id}")?;
     // pad
     nd_print!(ndo, ", config 0x{:08x}", get_be_u32(cp, 4)?)
@@ -661,7 +660,7 @@ fn of13_table_mod_print(ndo: &mut Netdissect, cp: &[u8], _len: u32) -> PrintResu
 
 /// [OF13] Section 7.3.9. print-openflow-1.3.c, of13_role_msg_print.
 fn of13_role_msg_print(ndo: &mut Netdissect, cp: &[u8], _len: u32) -> PrintResult {
-    let role = name_or(OFPCR_STR, get_be_u32(cp, 0)?, |v| {
+    let role = tok2str_or_else(OFPCR_STR, get_be_u32(cp, 0)?, |v| {
         format!("invalid (0x{v:08x})")
     });
     nd_print!(ndo, "\n\t role {role}")?;
@@ -717,7 +716,7 @@ fn of13_port_mod_print(ndo: &mut Netdissect, cp: &[u8], _len: u32) -> PrintResul
 fn of13_port_status_print(ndo: &mut Netdissect, cp: &[u8], _len: u32) -> PrintResult {
     // The original misses the % of the format, so the text of an unknown
     // reason is the same for every value.
-    let reason = name_or(OFPPR_STR, get_u8(cp, 0)?.into(), |_| {
+    let reason = tok2str_or_else(OFPPR_STR, get_u8(cp, 0)?.into(), |_| {
         "invalid (0x02x)".to_owned()
     });
     nd_print!(ndo, "\n\t reason {reason}")?;
@@ -741,7 +740,7 @@ fn hello_elements(ndo: &mut Netdissect, cp: &[u8], len: u32) -> Result<(), Inval
         let elem_type = u32::from(get_be_u16(cp, at)?);
         at += 2;
         len -= 2;
-        let name = name_or(OFPHET_STR, elem_type, |v| format!("unknown (0x{v:04x})"));
+        let name = tok2str_or_else(OFPHET_STR, elem_type, |v| format!("unknown (0x{v:04x})"));
         nd_print!(ndo, " type {name}")?;
         let bmlen = u32::from(get_be_u16(cp, at)?);
         at += 2;
@@ -797,11 +796,11 @@ fn of13_queue_get_config_request_print(ndo: &mut Netdissect, cp: &[u8], _len: u3
 /// [OF13] Section 7.4.4. print-openflow-1.3.c, of13_error_print.
 fn of13_error_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintResult {
     let error_type = u32::from(get_be_u16(cp, 0)?);
-    let name = name_or(OFPET_STR, error_type, |v| format!("invalid (0x{v:04x})"));
+    let name = tok2str_or_else(OFPET_STR, error_type, |v| format!("invalid (0x{v:04x})"));
     nd_print!(ndo, "\n\t type {name}")?;
     let code = u32::from(get_be_u16(cp, 2)?);
     let code_name = match ofpet_codes(error_type) {
-        Some(table) => name_or(table, code, |v| format!("invalid (0x{v:04x})")),
+        Some(table) => tok2str_or_else(table, code, |v| format!("invalid (0x{v:04x})")),
         None => format!("invalid (0x{code:04x})"),
     };
     nd_print!(ndo, ", code {code_name}")?;

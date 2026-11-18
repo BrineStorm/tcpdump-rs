@@ -20,7 +20,7 @@
 
 use crate::extract::{get_be_u16, get_be_u32, get_be_u48, get_be_u64, get_u8};
 use crate::netdissect::{Cmp, Invalid, Netdissect, PrintResult, nd_icheckmsg_u, nd_print};
-use crate::util_print::{bittok2str, nd_print_invalid, tok2str};
+use crate::util_print::{bittok2str_or, nd_print_invalid, tok2str};
 
 const M_SYNC: u8 = 0x0;
 const M_DELAY_REQ: u8 = 0x1;
@@ -130,7 +130,7 @@ fn ptp_print_2(ndo: &mut Netdissect, bp: &[u8]) -> PrintResult {
     nd_print!(ndo, ", domain: {}", get_be_u16(bp, 4)? >> 8)?;
     nd_print!(ndo, ", reserved1: {}", get_be_u16(bp, 4)? & 0xff)?;
     let flags = u32::from(get_be_u16(bp, 6)?);
-    let flags = bittok2str(PTP_FLAG_VALUES, flags).unwrap_or_else(|| "none".into());
+    let flags = bittok2str_or(PTP_FLAG_VALUES, flags, "none");
     nd_print!(ndo, ", Flags [{flags}]")?;
     nd_print!(ndo, ", NS correction: {}", get_be_u48(bp, 8)?)?;
     nd_print!(ndo, ", sub NS correction: {}", get_be_u16(bp, 14)?)?;
