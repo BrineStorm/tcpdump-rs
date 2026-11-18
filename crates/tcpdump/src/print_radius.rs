@@ -1134,13 +1134,16 @@ fn print_attr_vector64(ndo: &mut Netdissect, data: &[u8], length: u32) -> PrintR
     if length != 8 {
         return nd_print!(ndo, "ERROR: length {length} != 8");
     }
+    // The bracket comes before the value is read, so a cut value leaves it
+    // open.
+    nd_print!(ndo, "[")?;
     let value = get_be_u64(data, 0)?;
     let names: Vec<&str> = MIP6_FEATURE_VECTOR
         .iter()
         .filter(|(bit, _)| value & bit != 0)
         .map(|(_, name)| *name)
         .collect();
-    nd_print!(ndo, "[{}]", names.join(", "))
+    nd_print!(ndo, "{}]", names.join(", "))
 }
 
 /// Prints the ARAP attributes in hexadecimal and the error causes.
@@ -1603,6 +1606,16 @@ mod tests {
             "[MIP6_INTEGRATED, LOCAL_HOME_AGENT_ASSIGNMENT, IP4_HOA_ONLY_SUPPORTED]"
         );
         assert_eq!(value(124, &[0; 8]), "[]");
+        // A value that the capture cuts leaves the bracket open.
+        let data = message(&[124, 10, 0, 0, 0, 0, 0, 0, 0, 3]);
+        let mut out = Vec::new();
+        let mut ndo = Netdissect::new(&mut out);
+        ndo.vflag = 1;
+        if let Err(Stop::Truncated) = radius_print(&mut ndo, &data[..26], 30) {
+            nd_print_trunc(&mut ndo).expect("printed");
+        }
+        let text = String::from_utf8(out).expect("text");
+        assert!(text.ends_with(", Value: [ [|radius]"), "{text}");
     }
 
     #[test]
