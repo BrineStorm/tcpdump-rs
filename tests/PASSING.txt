@@ -362,6 +362,8 @@ lspping-fec-ldp-vv lspping-fec-ldp-vv.out
 lspping-fec-rsvp lspping-fec-rsvp.out
 lspping-fec-rsvp-v lspping-fec-rsvp-v.out
 lspping-fec-rsvp-vv lspping-fec-rsvp-vv.out
+lwres-pointer-arithmetic-ub lwres-pointer-arithmetic-ub.out
+lwres_with_extra lwres_with_extra.out
 m3ua isup.out
 m3ua-vv isupvv.out
 macsec-changed macsec-changed.out

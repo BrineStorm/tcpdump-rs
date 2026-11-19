@@ -86,6 +86,7 @@ pub mod print_lldp;
 pub mod print_lmp;
 pub mod print_loopback;
 pub mod print_lspping;
+pub mod print_lwres;
 pub mod print_m3ua;
 pub mod print_macsec;
 pub mod print_mobility;
