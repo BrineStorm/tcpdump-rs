@@ -304,6 +304,7 @@ lldp_asan lldp_asan.out
 lldp_mgmt_addr_tlv_asan lldp_mgmt_addr_tlv_asan.out
 lldp_mud-v lldp_mudurl-v.out
 lldp_mud-vv lldp_mudurl-vv.out
+loopback loopback.out
 lsp-ping-timestamp lsp-ping-timestamp.out
 lspping-fec-ldp lspping-fec-ldp.out
 lspping-fec-ldp-v lspping-fec-ldp-v.out
@@ -442,6 +443,7 @@ resp_4_infiniteloop resp_4_infiniteloop.out
 rpki-rtr-oobr rpki-rtr-oobr.out
 rpki-rtr-oobr-vv rpki-rtr-oobr-vv.out
 rpl-dao-oobr rpl-dao-oobr.out
+rpvst-v rpvst-v.out
 rstp-v rstp-v.out
 rsvp-inf-loop-2-v rsvp-inf-loop-2-v.out
 rsvp_cap rsvp_cap.out

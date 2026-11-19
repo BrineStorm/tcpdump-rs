@@ -42,6 +42,7 @@ use crate::print_ipx::ipx_print;
 use crate::print_isoclns::isoclns_print;
 use crate::print_llc::llc_print;
 use crate::print_lldp::lldp_print;
+use crate::print_loopback::loopback_print;
 use crate::print_macsec::{Macsec, macsec_print};
 use crate::print_mpls::mpls_print;
 use crate::print_nsh::nsh_print;
@@ -513,7 +514,10 @@ pub fn ethertype_print(
             nsh_print(ndo, p, length)?;
             return Ok(true);
         }
-        ETHERTYPE_LOOPBACK => "loopback_print",
+        ETHERTYPE_LOOPBACK => {
+            loopback_print(ndo, p, length)?;
+            return Ok(true);
+        }
         ETHERTYPE_MPLS | ETHERTYPE_MPLS_MULTI => {
             mpls_print(ndo, p, length)?;
             return Ok(true);
