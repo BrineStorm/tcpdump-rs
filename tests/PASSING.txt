@@ -13,6 +13,7 @@ babel_rfc6126bis babel_rfc6126bis.out
 babel_rtt babel_rtt.out
 bad-ipv4-version-pgm-heapoverflow bad-ipv4-version-pgm-heapoverflow.out
 bcm-li bcm-li.out
+bcm-li-v bcm-li-v.out
 beep-oobr beep-oobr.out
 bfd-lag bfd-lag.out
 bfd-lag-v bfd-lag-v.out
@@ -402,6 +403,8 @@ ppp-invalid-lengths ppp-invalid-lengths.out
 ppp_ccp_config_deflate_option_asan ppp_ccp_config_deflate_option_asan.out
 ppp_error_hexdump ppp_error_hexdump.out
 ppp_ip_udp_dns-vv ppp_ip_udp_dns.out
+pppoe pppoe.out
+pppoes pppoes.out
 print-A print-A.out
 print-AA print-AA.out
 print-X print-capX.out

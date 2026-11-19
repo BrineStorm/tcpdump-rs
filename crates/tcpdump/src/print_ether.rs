@@ -45,6 +45,7 @@ use crate::print_macsec::{Macsec, macsec_print};
 use crate::print_mpls::mpls_print;
 use crate::print_nsh::nsh_print;
 use crate::print_ppp::ppp_print;
+use crate::print_pppoe::pppoe_print;
 use crate::print_ptp::ptp_print;
 use crate::util_print::{nd_print_invalid, nd_print_trunc, tok2str};
 
@@ -483,7 +484,8 @@ pub fn ethertype_print(
             return Ok(true);
         }
         ETHERTYPE_PPPOED | ETHERTYPE_PPPOES | ETHERTYPE_PPPOED2 | ETHERTYPE_PPPOES2 => {
-            "pppoe_print"
+            pppoe_print(ndo, p, length)?;
+            return Ok(true);
         }
         ETHERTYPE_EAPOL => {
             eapol_print(ndo, p)?;

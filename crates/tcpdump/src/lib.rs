@@ -82,6 +82,7 @@ pub mod print_ospf6;
 pub mod print_pgm;
 pub mod print_pim;
 pub mod print_ppp;
+pub mod print_pppoe;
 pub mod print_ptp;
 pub mod print_radius;
 pub mod print_raw;
