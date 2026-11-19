@@ -101,6 +101,7 @@ pub mod print_timed;
 pub mod print_udp;
 pub mod print_unsupported;
 pub mod print_vrrp;
+pub mod print_vtp;
 pub mod print_vxlan_gpe;
 pub mod print_whois;
 pub mod print_zeromq;

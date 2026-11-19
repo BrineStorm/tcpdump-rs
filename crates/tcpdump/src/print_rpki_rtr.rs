@@ -20,7 +20,7 @@
 
 use crate::addrtoname::{get_ip6addr_string, get_ipaddr_string};
 use crate::extract::{after, get_be_u16, get_be_u32, get_u8, tcheck_len};
-use crate::netdissect::{Netdissect, PrintResult, Stop, nd_print};
+use crate::netdissect::{Invalid, Netdissect, PrintResult, Stop, nd_print};
 use crate::util_print::{nd_print_invalid, nd_printn, print_unknown_data, tok2str};
 
 const RPKI_RTR_SERIAL_NOTIFY_PDU: u8 = 0;
@@ -76,25 +76,6 @@ fn indent_string(indent: u32) -> String {
     text
 }
 
-/// Why a PDU ends early. `Invalid` is the label `invalid` of the
-/// original.
-enum Fail {
-    Invalid,
-    Stop(Stop),
-}
-
-impl From<Stop> for Fail {
-    fn from(stop: Stop) -> Self {
-        Fail::Stop(stop)
-    }
-}
-
-impl From<crate::netdissect::Truncated> for Fail {
-    fn from(truncated: crate::netdissect::Truncated) -> Self {
-        Fail::Stop(truncated.into())
-    }
-}
-
 /// `ND_TCHECK_LEN` for a length of the PDU, which stops the packet.
 fn tcheck(tptr: &[u8], len: u32) -> Result<(), Stop> {
     Ok(tcheck_len(
@@ -115,12 +96,12 @@ fn rpki_rtr_pdu_print(
 ) -> Result<u32, Stop> {
     match pdu_print(ndo, tptr, len, recurse, indent) {
         Ok(pdu_len) => Ok(pdu_len),
-        Err(Fail::Invalid) => {
+        Err(Invalid::Jump) => {
             nd_print_invalid(ndo)?;
             tcheck(tptr, len)?;
             Ok(len)
         }
-        Err(Fail::Stop(stop)) => Err(stop),
+        Err(Invalid::Stop(stop)) => Err(stop),
     }
 }
 
@@ -130,10 +111,10 @@ fn pdu_print(
     len: u32,
     recurse: bool,
     indent: u32,
-) -> Result<u32, Fail> {
+) -> Result<u32, Invalid> {
     if len < PDU_HEADER_LEN {
         nd_print!(ndo, "({len} bytes is too few to decode)")?;
-        return Err(Fail::Invalid);
+        return Err(Invalid::Jump);
     }
     let pdu_ver = get_u8(tptr, 0)?;
     if pdu_ver != 0 {
@@ -153,13 +134,13 @@ fn pdu_print(
         tok2str(RPKI_RTR_PDU_VALUES, pdu_type).unwrap_or("Unknown")
     )?;
     if pdu_len < PDU_HEADER_LEN || pdu_len > len {
-        return Err(Fail::Invalid);
+        return Err(Invalid::Jump);
     }
     let mut hexdump = false;
     match pdu_type {
         RPKI_RTR_SERIAL_NOTIFY_PDU | RPKI_RTR_SERIAL_QUERY_PDU | RPKI_RTR_END_OF_DATA_PDU => {
             if pdu_len != PDU_HEADER_LEN + 4 {
-                return Err(Fail::Invalid);
+                return Err(Invalid::Jump);
             }
             let session_id = get_be_u16(tptr, 2)?;
             let serial = get_be_u32(tptr, 8)?;
@@ -171,12 +152,12 @@ fn pdu_print(
         }
         RPKI_RTR_RESET_QUERY_PDU | RPKI_RTR_CACHE_RESET_PDU => {
             if pdu_len != PDU_HEADER_LEN {
-                return Err(Fail::Invalid);
+                return Err(Invalid::Jump);
             }
         }
         RPKI_RTR_CACHE_RESPONSE_PDU => {
             if pdu_len != PDU_HEADER_LEN {
-                return Err(Fail::Invalid);
+                return Err(Invalid::Jump);
             }
             let session_id = get_be_u16(tptr, 2)?;
             nd_print!(
@@ -200,7 +181,7 @@ fn pdu_print(
                 )
             };
             if pdu_len != want {
-                return Err(Fail::Invalid);
+                return Err(Invalid::Jump);
             }
             let prefix = prefix?;
             let prefix_length = get_u8(tptr, 9)?;
@@ -234,11 +215,11 @@ fn error_report_print(
     pdu_len: u32,
     recurse: bool,
     indent: u32,
-) -> Result<(), Fail> {
+) -> Result<(), Invalid> {
     // The lengths add up in unsigned arithmetic like in the original.
     let mut tlen = PDU_HEADER_LEN;
     if pdu_len < tlen + 4 {
-        return Err(Fail::Invalid);
+        return Err(Invalid::Jump);
     }
     let encapsulated_pdu_length = get_be_u32(tptr, 8)?;
     tlen += 4;
@@ -252,7 +233,7 @@ fn error_report_print(
     if encapsulated_pdu_length != 0 {
         // Error reports may nest, and only the two outermost layers print.
         if pdu_len < tlen.wrapping_add(encapsulated_pdu_length) {
-            return Err(Fail::Invalid);
+            return Err(Invalid::Jump);
         }
         if !recurse {
             tcheck(tptr, tlen.wrapping_add(encapsulated_pdu_length))?;
@@ -273,13 +254,13 @@ fn error_report_print(
         tlen = tlen.wrapping_add(encapsulated_pdu_length);
     }
     if pdu_len < tlen.wrapping_add(4) {
-        return Err(Fail::Invalid);
+        return Err(Invalid::Jump);
     }
     let text_length = get_be_u32(tptr, tlen as usize)?;
     tlen = tlen.wrapping_add(4);
     if text_length != 0 {
         if pdu_len < tlen.wrapping_add(text_length) {
-            return Err(Fail::Invalid);
+            return Err(Invalid::Jump);
         }
         nd_print!(ndo, "{}Error text: ", indent_string(indent + 2))?;
         nd_printn(ndo, tptr, tlen as usize, text_length)?;

@@ -489,6 +489,9 @@ vrrp vrrp.out
 vrrp-v vrrp-v.out
 vrrp-vrrp_print-oobr vrrp-vrrp_print-oobr.out
 vrrp-vrrp_print-oobr-2 vrrp-vrrp_print-oobr-2.out
+vtp_asan vtp_asan.out
+vtp_asan-2 vtp_asan-2.out
+vtp_asan-3 vtp_asan-3.out
 whois whois.out
 whois-v whois-v.out
 zmtp1-inf-loop-1 zmtp1-inf-loop-1.out

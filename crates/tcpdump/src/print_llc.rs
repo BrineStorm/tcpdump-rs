@@ -35,6 +35,7 @@ use crate::print_ether::{ETHERTYPE_VALUES, ether_print, ethertype_print};
 use crate::print_ip::ip_print;
 use crate::print_isoclns::isoclns_print;
 use crate::print_stp::stp_print;
+use crate::print_vtp::vtp_print;
 use crate::util_print::{nd_print_trunc, tok2str};
 
 const LLC_VALUES: &[(u8, &str)] = &[
@@ -428,7 +429,10 @@ pub fn snap_print(
             return Ok(true);
         }
         (OUI_CISCO, PID_CISCO_UDLD) => return missing(ndo, "udld_print"),
-        (OUI_CISCO, PID_CISCO_VTP) => return missing(ndo, "vtp_print"),
+        (OUI_CISCO, PID_CISCO_VTP) => {
+            vtp_print(ndo, p, length)?;
+            return Ok(true);
+        }
         (OUI_CISCO, PID_CISCO_PVST | PID_CISCO_VLANBRIDGE) | (OUI_RFC2684, PID_RFC2684_BPDU) => {
             stp_print(ndo, p, length)?;
             return Ok(true);
