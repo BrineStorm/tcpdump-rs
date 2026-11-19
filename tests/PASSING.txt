@@ -66,6 +66,7 @@ brcmtag-e brcm-tag-e.out
 brcmtagprepend brcm-tag-prepend.out
 calm-fast-mac-lookup-heapoverflow calm-fast-mac-lookup-heapoverflow.out
 cdp-v cdp-v.out
+cfm_sender_id-oobr cfm_sender_id-oobr.out
 cve-2014-8767-OLSR cve-2014-8767-OLSR.out
 cve-2014-8768-Geonet cve-2014-8768-Geonet.out
 cve2015-0261_01 cve2015-0261-ipv6.out
@@ -298,10 +299,13 @@ isoclns-heapoverflow-2 isoclns-heapoverflow-2.out
 isoclns-heapoverflow-3 isoclns-heapoverflow-3.out
 isoclns-oobr isoclns-oobr.out
 kday1 kday1.out
+kday2 kday2.out
 kday3 kday3.out
 kday4 kday4.out
+kday5 kday5.out
 kday6 kday6.out
 kday7 kday7.out
+kday8 kday8.out
 kh-timed-001-oobr kh-timed-001-oobr.out
 kh-timed-002-oobr kh-timed-002-oobr.out
 kh-timed-004-oobr kh-timed-004-oobr.out

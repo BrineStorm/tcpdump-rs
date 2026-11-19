@@ -38,6 +38,7 @@ use crate::print_arista::arista_ethertype_print;
 use crate::print_arp::arp_print;
 use crate::print_atalk::{aarp_print, atalk_print};
 use crate::print_calm_fast::calm_fast_print;
+use crate::print_cfm::cfm_print;
 use crate::print_eap::eapol_print;
 use crate::print_geonet::geonet_print;
 use crate::print_ip::ip_print;
@@ -527,7 +528,10 @@ pub fn ethertype_print(
         }
         ETHERTYPE_MPCP => "mpcp_print",
         ETHERTYPE_SLOW => "slow_print",
-        ETHERTYPE_CFM | ETHERTYPE_CFM_OLD => "cfm_print",
+        ETHERTYPE_CFM | ETHERTYPE_CFM_OLD => {
+            cfm_print(ndo, p, length)?;
+            return Ok(true);
+        }
         ETHERTYPE_LLDP => {
             lldp_print(ndo, p, length)?;
             return Ok(true);
