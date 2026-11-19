@@ -475,6 +475,8 @@ ppp_error_hexdump ppp_error_hexdump.out
 ppp_ip_udp_dns-vv ppp_ip_udp_dns.out
 pppoe pppoe.out
 pppoes pppoes.out
+pptp pptp.out
+pptp-v pptp-v.out
 print-A print-A.out
 print-AA print-AA.out
 print-X print-capX.out

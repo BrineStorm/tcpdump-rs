@@ -76,15 +76,16 @@ pub fn rust_constants(source: &str) -> BTreeMap<&str, u64> {
         .collect()
 }
 
-/// The strings of the array `name` of a C source, up to its closing NULL.
+/// The strings of the array `name` of a C source, up to its closing NULL
+/// or brace.
 pub fn c_strings<'a>(source: &'a str, name: &str) -> Vec<&'a str> {
     let start = format!("*{name}[] = {{");
     let at = source.find(&start).expect(name) + start.len();
     let body = source.get(at..).expect(name);
     body.lines()
         .map(str::trim)
-        .take_while(|line| *line != "NULL")
-        .filter_map(|line| line.strip_prefix('"')?.strip_suffix("\","))
+        .take_while(|line| *line != "NULL" && *line != "};")
+        .filter_map(|line| Some(line.strip_prefix('"')?.split_once('"')?.0))
         .collect()
 }
 
@@ -304,9 +305,9 @@ pub fn c_struct_size(source: &str, name: &str) -> u32 {
         .skip(1)
         .map(|line| {
             let field = line.trim();
-            let count = field
-                .split_once('[')
-                .map_or(1, |(_, n)| n.trim_end_matches("];").parse().expect("count"));
+            let count = field.split_once('[').map_or(1, |(_, n)| {
+                n.split_once(']').expect("count").0.parse().expect("count")
+            });
             let size = match field.split_whitespace().next() {
                 Some("nd_uint8_t" | "nd_byte") => 1,
                 Some("nd_uint16_t") => 2,

@@ -44,6 +44,7 @@ use crate::print_ldp::ldp_print;
 use crate::print_mptcp::mptcp_print;
 use crate::print_nfs::{nfsreply_noaddr_print, nfsreq_noaddr_print};
 use crate::print_openflow::openflow_print;
+use crate::print_pptp::pptp_print;
 use crate::print_resp::resp_print;
 use crate::print_rpki_rtr::rpki_rtr_print;
 use crate::print_rtsp::rtsp_print;
@@ -376,6 +377,7 @@ fn segment_print(
             "openflow_print" => openflow_print(ndo, bp, length)?,
             "ldp_print" => ldp_print(ndo, bp, length)?,
             "resp_print" => resp_print(ndo, bp, length)?,
+            "pptp_print" => pptp_print(ndo, bp)?,
             _ => not_implemented(ndo, name)?,
         }
         return Ok(());
