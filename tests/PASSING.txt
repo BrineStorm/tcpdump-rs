@@ -56,6 +56,11 @@ daoack01 rpl-26-senddaovv.out
 dcb_ets dcb_ets.out
 dcb_pfc dcb_pfc.out
 dcb_qcn dcb_qcn.out
+dccp_options-oobr dccp_options-oobr.out
+dccp_partial_csum_v4_longer dccp_partial_csum_v4_longer.out
+dccp_partial_csum_v4_simple dccp_partial_csum_v4_simple.out
+dccp_partial_csum_v6_longer dccp_partial_csum_v6_longer.out
+dccp_partial_csum_v6_simple dccp_partial_csum_v6_simple.out
 decnet-oobr decnet-oobr.out
 dhcp-mud dhcp-mud.out
 dhcp-option-33 dhcp-option-33.out

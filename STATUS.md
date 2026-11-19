@@ -3,7 +3,7 @@
 Upstream: tcpdump 4.99.7, tag `tcpdump-4.99.7`. Capture files are read the way libpcap 1.10.7
 reads them.
 
-Original test suite: 450 of 634 tests pass, 19 more are skipped by the build settings.
+Original test suite: 455 of 634 tests pass, 19 more are skipped by the build settings.
 
 ## Done
 
@@ -126,6 +126,7 @@ Original test suite: 450 of 634 tests pass, 19 more are skipped by the build set
 - Stage 3, PTP. Version 2 headers and every message type over UDP and Ethernet.
 - Stage 3, NFS. Calls and replies of versions 2 and 3 over UDP and TCP with their arguments,
   results, attributes and errors.
+- Stage 3, DCCP. Every packet type over IPv4 and IPv6 with partial checksums and every option.
 
 ## Next
 

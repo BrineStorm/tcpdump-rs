@@ -35,6 +35,7 @@ pub mod print_bfd;
 pub mod print_bgp;
 pub mod print_bootp;
 pub mod print_chdlc;
+pub mod print_dccp;
 pub mod print_dhcp6;
 pub mod print_domain;
 pub mod print_dsa;
