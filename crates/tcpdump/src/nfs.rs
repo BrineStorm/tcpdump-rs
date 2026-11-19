@@ -42,6 +42,13 @@ pub const NFSX_V2FH: u32 = 32;
 /// The largest file handle of version 3.
 pub const NFSX_V3FHMAX: u32 = 64;
 
+// The sizes of the attributes of a file and of a file system.
+pub const NFSX_V2FATTR: usize = 68;
+pub const NFSX_V2STATFS: usize = 20;
+pub const NFSX_V3FATTR: usize = 84;
+pub const NFSX_V3STATFS: usize = 52;
+pub const NFSX_V3FSINFO: usize = 48;
+
 // The procedures with the numbers of version 3. Version 2 maps its own
 // numbers on these.
 pub const NFSPROC_NULL: u32 = 0;

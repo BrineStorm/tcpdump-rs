@@ -37,6 +37,14 @@ pub const SUNRPC_REPLY: u32 = 1;
 pub const SUNRPC_MSG_ACCEPTED: u32 = 0;
 pub const SUNRPC_MSG_DENIED: u32 = 1;
 
+// `enum sunrpc_accept_stat`.
+pub const SUNRPC_SUCCESS: u32 = 0;
+pub const SUNRPC_PROG_UNAVAIL: u32 = 1;
+pub const SUNRPC_PROG_MISMATCH: u32 = 2;
+pub const SUNRPC_PROC_UNAVAIL: u32 = 3;
+pub const SUNRPC_GARBAGE_ARGS: u32 = 4;
+pub const SUNRPC_SYSTEM_ERR: u32 = 5;
+
 // `enum sunrpc_reject_stat`.
 pub const SUNRPC_RPC_MISMATCH: u32 = 0;
 pub const SUNRPC_AUTH_ERROR: u32 = 1;
@@ -62,6 +70,8 @@ pub const CB_PROC: usize = 20;
 pub const CB_CRED: usize = 24;
 /// `rm_reply.rp_stat`.
 pub const RP_STAT: usize = 8;
+/// The verifier of an accepted reply, right after `rp_stat` on the wire.
+pub const AR_VERF: usize = 12;
 /// `rm_reply.rp_reject.rj_stat`.
 pub const RJ_STAT: usize = 12;
 /// `rm_reply.rp_reject.rj_vers.low`, which shares its place with `rj_why`.

@@ -3,7 +3,7 @@
 Upstream: tcpdump 4.99.7, tag `tcpdump-4.99.7`. Capture files are read the way libpcap 1.10.7
 reads them.
 
-Original test suite: 448 of 634 tests pass, 19 more are skipped by the build settings.
+Original test suite: 450 of 634 tests pass, 19 more are skipped by the build settings.
 
 ## Done
 
@@ -124,8 +124,8 @@ Original test suite: 448 of 634 tests pass, 19 more are skipped by the build set
 - Stage 3, EIGRP. Every message type with every `-v` level, parameters, versions, and IP and AppleTalk routes.
 - Stage 3, DSA and EDSA. Marvell switch tags of every mode inside Ethernet, with `-e` and without.
 - Stage 3, PTP. Version 2 headers and every message type over UDP and Ethernet.
-- Stage 3, NFS requests. Calls of versions 2 and 3 over UDP and TCP with their arguments,
-  and the rejected replies. Accepted replies print a `** Not implemented` line for now.
+- Stage 3, NFS. Calls and replies of versions 2 and 3 over UDP and TCP with their arguments,
+  results, attributes and errors.
 
 ## Next
 

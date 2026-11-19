@@ -26,12 +26,15 @@
 
 use crate::addrtoname::{get_ip6addr_string, get_ipaddr_string};
 use crate::extract::{after, get_be_u32, get_be_u64, get_bytes, get_u8, tcheck_len};
-use crate::netdissect::{Goto, Netdissect, PrintResult, Truncated, nd_print, tcheck, trunc_here};
+use crate::netdissect::{
+    Goto, Netdissect, PrintResult, Stop, Truncated, nd_print, tcheck, trunc_here,
+};
 use crate::nfs::*;
 use crate::parsenfsfh::parse_fh;
-use crate::print::not_implemented;
 use crate::rpc_msg::*;
-use crate::util_print::{fn_print_str, nd_print_invalid, nd_printn, tok2str_or_else};
+use crate::util_print::{
+    fn_print_str, nd_print_invalid, nd_print_trunc, nd_printn, tok2str_or_else,
+};
 
 /// The procedures of version 2 with the numbers of version 3.
 const NFSV3_PROCID: [u32; NFS_NPROCS as usize] = [
@@ -89,6 +92,45 @@ const NFSPROC_STR: &[(u32, &str)] = &[
     (NFSPROC_COMMIT, "commit"),
 ];
 
+/// The errors of the servers, by the numbers of SunOS. print-nfs.c,
+/// status2str.
+const STATUS2STR: &[(u32, &str)] = &[
+    (1, "Operation not permitted"),
+    (2, "No such file or directory"),
+    (5, "Input/output error"),
+    (6, "Device not configured"),
+    (11, "Resource deadlock avoided"),
+    (12, "Cannot allocate memory"),
+    (13, "Permission denied"),
+    (17, "File exists"),
+    (18, "Cross-device link"),
+    (19, "Operation not supported by device"),
+    (20, "Not a directory"),
+    (21, "Is a directory"),
+    (22, "Invalid argument"),
+    (26, "Text file busy"),
+    (27, "File too large"),
+    (28, "No space left on device"),
+    (30, "Read-only file system"),
+    (31, "Too many links"),
+    (45, "Operation not supported"),
+    (62, "Too many levels of symbolic links"),
+    (63, "File name too long"),
+    (66, "Directory not empty"),
+    (69, "Disc quota exceeded"),
+    (70, "Stale NFS file handle"),
+    (71, "Too many levels of remote in path"),
+    (99, "Write cache flushed to disk"),
+    (10001, "Illegal NFS file handle"),
+    (10002, "Update synchronization mismatch"),
+    (10003, "READDIR/READDIRPLUS cookie is stale"),
+    (10004, "Operation not supported"),
+    (10005, "Buffer or request is too small"),
+    (10006, "Unspecified error on server"),
+    (10007, "Object of that type not supported"),
+    (10008, "Request couldn't be completed in time"),
+];
+
 const NFSV3_WRITEMODES: &[(u32, &str)] = &[(0, "unstable"), (1, "datasync"), (2, "filesync")];
 
 const TYPE2STR: &[(u32, &str)] = &[
@@ -113,6 +155,14 @@ const SUNRPC_AUTH_STR: &[(u32, &str)] = &[
     (SUNRPC_AUTH_TOOWEAK, "Credentials are too weak"),
     (SUNRPC_AUTH_INVALIDRESP, "Bogus response verifier"),
     (SUNRPC_AUTH_FAILED, "Unknown failure"),
+];
+
+const SUNRPC_STR: &[(u32, &str)] = &[
+    (SUNRPC_PROG_UNAVAIL, "PROG_UNAVAIL"),
+    (SUNRPC_PROG_MISMATCH, "PROG_MISMATCH"),
+    (SUNRPC_PROC_UNAVAIL, "PROC_UNAVAIL"),
+    (SUNRPC_GARBAGE_ARGS, "GARBAGE_ARGS"),
+    (SUNRPC_SYSTEM_ERR, "SYSTEM_ERR"),
 ];
 
 /// The count of requests that the map of XIDs remembers.
@@ -359,8 +409,8 @@ pub fn nfsreply_noaddr_print(
         match get_be_u32(bp, RP_STAT)? {
             SUNRPC_MSG_ACCEPTED => {
                 nd_print!(ndo, "reply ok {length}")?;
-                if xid_map_find(ndo, bp, ip)?.is_some() {
-                    not_implemented(ndo, "interp_reply")?;
+                if let Some((proc, vers)) = xid_map_find(ndo, bp, ip)? {
+                    interp_reply(ndo, bp, proc, vers, length)?;
                 }
             }
             SUNRPC_MSG_DENIED => {
@@ -387,6 +437,522 @@ pub fn nfsreply_noaddr_print(
         }
         Ok(())
     })
+}
+
+/// Prints the results of the procedure `proc` of version `vers` in the
+/// accepted reply `rp` of `length` bytes. print-nfs.c, interp_reply.
+fn interp_reply(ndo: &mut Netdissect, rp: &[u8], proc: u32, vers: u32, length: u32) -> PrintResult {
+    let (proc, v3) = procedure_print(ndo, proc, vers)?;
+    // An error that the reply reports ends it with no mark of a cut.
+    let mut nfserr = false;
+    match results_print(ndo, rp, proc, v3, length, &mut nfserr) {
+        Ok(()) => Ok(()),
+        Err(Goto::Trunc) if nfserr => Ok(()),
+        Err(Goto::Trunc) => nd_print_trunc(ndo),
+        Err(Goto::Stop(stop)) => Err(stop),
+    }
+}
+
+/// The switch of print-nfs.c, interp_reply.
+fn results_print(
+    ndo: &mut Netdissect,
+    rp: &[u8],
+    proc: u32,
+    v3: bool,
+    length: u32,
+    nfserr: &mut bool,
+) -> Result<(), Goto> {
+    if !(NFSPROC_GETATTR..=NFSPROC_COMMIT).contains(&proc) {
+        return Ok(());
+    }
+    let dp = parserep(ndo, rp, length, nfserr)?;
+    let vflag = ndo.vflag;
+    let not_quiet = u32::from(ndo.qflag == 0);
+    match proc {
+        NFSPROC_GETATTR => parseattrstat(ndo, rp, dp, not_quiet, v3, nfserr),
+        NFSPROC_SETATTR if v3 => parsewccres(ndo, rp, dp, vflag, nfserr).map(drop),
+        NFSPROC_SETATTR => parseattrstat(ndo, rp, dp, not_quiet, false, nfserr),
+        NFSPROC_LOOKUP if v3 => {
+            let (mut dp, er) = parsestatus(ndo, rp, dp, nfserr)?;
+            if !er {
+                dp = parsefh(ndo, rp, dp, v3)?;
+                dp = parse_post_op_attr(ndo, rp, dp, vflag)?;
+            }
+            if vflag > 1 {
+                nd_print!(ndo, " post dattr:")?;
+                parse_post_op_attr(ndo, rp, dp, vflag)?;
+            }
+            Ok(())
+        }
+        NFSPROC_LOOKUP => parsediropres(ndo, rp, dp, nfserr),
+        NFSPROC_ACCESS => {
+            let (dp, er) = parsestatus(ndo, rp, dp, nfserr)?;
+            if vflag != 0 {
+                nd_print!(ndo, " attr:")?;
+            }
+            let dp = parse_post_op_attr(ndo, rp, dp, vflag)?;
+            if !er {
+                nd_print!(ndo, " c {:04x}", get_be_u32(rp, dp)?)?;
+            }
+            Ok(())
+        }
+        NFSPROC_READLINK => parselinkres(ndo, rp, dp, v3, nfserr),
+        NFSPROC_READ if v3 => {
+            let (dp, er) = parsestatus(ndo, rp, dp, nfserr)?;
+            let dp = parse_post_op_attr(ndo, rp, dp, vflag)?;
+            if !er && vflag != 0 {
+                nd_print!(ndo, " {} bytes", get_be_u32(rp, dp)?)?;
+                if get_be_u32(rp, dp + 4)? != 0 {
+                    nd_print!(ndo, " EOF")?;
+                }
+            }
+            Ok(())
+        }
+        NFSPROC_READ => parseattrstat(ndo, rp, dp, vflag, false, nfserr),
+        NFSPROC_WRITE if v3 => {
+            let (dp, er) = parsestatus(ndo, rp, dp, nfserr)?;
+            let dp = parse_wcc_data(ndo, rp, dp, vflag)?;
+            if !er && vflag != 0 {
+                nd_print!(ndo, " {} bytes", get_be_u32(rp, dp)?)?;
+                if vflag > 1 {
+                    let mode = get_be_u32(rp, dp + 4)?;
+                    // tok2str prints an unknown value with "#%d".
+                    let mode =
+                        tok2str_or_else(NFSV3_WRITEMODES, mode, |v| format!("#{}", v as i32));
+                    nd_print!(ndo, " <{mode}>")?;
+                    nd_print!(ndo, " verf {:x}", get_be_u64(rp, dp + 8)?)?;
+                }
+            }
+            Ok(())
+        }
+        NFSPROC_WRITE => parseattrstat(ndo, rp, dp, vflag, false, nfserr),
+        NFSPROC_CREATE | NFSPROC_MKDIR if v3 => {
+            parsecreateopres(ndo, rp, dp, vflag, nfserr).map(drop)
+        }
+        NFSPROC_CREATE | NFSPROC_MKDIR => parsediropres(ndo, rp, dp, nfserr),
+        NFSPROC_SYMLINK if v3 => parsecreateopres(ndo, rp, dp, vflag, nfserr).map(drop),
+        NFSPROC_MKNOD => parsecreateopres(ndo, rp, dp, vflag, nfserr).map(drop),
+        NFSPROC_REMOVE | NFSPROC_RMDIR if v3 => parsewccres(ndo, rp, dp, vflag, nfserr).map(drop),
+        NFSPROC_RENAME if v3 => {
+            let (dp, _) = parsestatus(ndo, rp, dp, nfserr)?;
+            if vflag != 0 {
+                nd_print!(ndo, " from:")?;
+                let dp = parse_wcc_data(ndo, rp, dp, vflag)?;
+                nd_print!(ndo, " to:")?;
+                parse_wcc_data(ndo, rp, dp, vflag)?;
+            }
+            Ok(())
+        }
+        NFSPROC_LINK if v3 => {
+            let (dp, _) = parsestatus(ndo, rp, dp, nfserr)?;
+            if vflag != 0 {
+                nd_print!(ndo, " file POST:")?;
+                let dp = parse_post_op_attr(ndo, rp, dp, vflag)?;
+                nd_print!(ndo, " dir:")?;
+                parse_wcc_data(ndo, rp, dp, vflag)?;
+            }
+            Ok(())
+        }
+        NFSPROC_SYMLINK | NFSPROC_REMOVE | NFSPROC_RMDIR | NFSPROC_RENAME | NFSPROC_LINK => {
+            parsestatus(ndo, rp, dp, nfserr).map(drop)
+        }
+        NFSPROC_READDIR if !v3 => parserddires(ndo, rp, dp, nfserr),
+        NFSPROC_READDIR | NFSPROC_READDIRPLUS => {
+            parsev3rddirres(ndo, rp, dp, vflag, nfserr).map(drop)
+        }
+        NFSPROC_FSSTAT => parsestatfs(ndo, rp, dp, v3, nfserr),
+        NFSPROC_FSINFO => parsefsinfo(ndo, rp, dp, nfserr),
+        NFSPROC_PATHCONF => parsepathconf(ndo, rp, dp, nfserr),
+        _ => {
+            // The original goes on after a cut here without a mark. With
+            // -vv it then reads the verifier at a null pointer, and the
+            // port marks the cut instead.
+            let dp = match parsewccres(ndo, rp, dp, vflag, nfserr) {
+                Err(Goto::Trunc) if vflag <= 1 => return Ok(()),
+                dp => dp?,
+            };
+            if vflag > 1 {
+                nd_print!(ndo, " verf {:x}", get_be_u64(rp, dp)?)?;
+            }
+            Ok(())
+        }
+    }
+}
+
+/// The offset of the results of the accepted reply `rp` of `length`
+/// bytes, after the verifier and the status of RPC. print-nfs.c, parserep.
+fn parserep(
+    ndo: &mut Netdissect,
+    rp: &[u8],
+    length: u32,
+    nfserr: &mut bool,
+) -> Result<usize, Goto> {
+    let len = get_be_u32(rp, AR_VERF + 4)?;
+    if len >= length {
+        return Err(Goto::Trunc);
+    }
+    let dp = skip_opaque(AR_VERF, len);
+    let astat = get_be_u32(rp, dp)?;
+    if astat != SUNRPC_SUCCESS {
+        let name = tok2str_or_else(SUNRPC_STR, astat, |v| format!("ar_stat {v}"));
+        nd_print!(ndo, " {name}")?;
+        *nfserr = true;
+        return Err(Goto::Trunc);
+    }
+    Ok(dp + 4)
+}
+
+/// Prints the error of the server at `dp`, if any. Returns the offset
+/// after the status and whether it is an error. print-nfs.c, parsestatus.
+fn parsestatus(
+    ndo: &mut Netdissect,
+    rp: &[u8],
+    dp: usize,
+    nfserr: &mut bool,
+) -> Result<(usize, bool), Goto> {
+    let errnum = get_be_u32(rp, dp)?;
+    if errnum != 0 {
+        if ndo.qflag == 0 {
+            let name = tok2str_or_else(STATUS2STR, errnum, |v| format!("unk {v}"));
+            nd_print!(ndo, " ERROR: {name}")?;
+        }
+        *nfserr = true;
+    }
+    Ok((dp + 4, errnum != 0))
+}
+
+/// Prints the attributes of a file at `dp` and returns the offset after
+/// them. print-nfs.c, parsefattr.
+fn parsefattr(
+    ndo: &mut Netdissect,
+    rp: &[u8],
+    dp: usize,
+    verbose: u32,
+    v3: bool,
+) -> Result<usize, Goto> {
+    let at = |offset: usize| dp.saturating_add(offset);
+    let word = |offset: usize| get_be_u32(rp, at(offset));
+    // The fields up to fa_gid.
+    tcheck(rp, at(16), 4)?;
+    if verbose != 0 {
+        let ty = tok2str_or_else(TYPE2STR, word(0)?, |v| format!("unk-ft {v} "));
+        let (mode, uid, gid) = (word(4)?, word(12)? as i32, word(16)? as i32);
+        nd_print!(ndo, " {ty} {mode:o} ids {uid}/{gid}")?;
+        if v3 {
+            nd_print!(ndo, " sz {}", get_be_u64(rp, at(20))?)?;
+        } else {
+            nd_print!(ndo, " sz {}", word(20)?)?;
+        }
+    }
+    if verbose > 1 {
+        if v3 {
+            tcheck(rp, at(76), 8)?;
+            nd_print!(ndo, " nlink {} rdev {}/{}", word(8)?, word(36)?, word(40)?)?;
+            nd_print!(ndo, " fsid {:x}", get_be_u64(rp, at(44))?)?;
+            nd_print!(ndo, " fileid {:x}", get_be_u64(rp, at(52))?)?;
+            nd_print!(ndo, " a/m/ctime {}.{:06}", word(60)?, word(64)?)?;
+            nd_print!(ndo, " {}.{:06}", word(68)?, word(72)?)?;
+            nd_print!(ndo, " {}.{:06}", word(76)?, word(80)?)?;
+        } else {
+            tcheck(rp, at(60), 8)?;
+            let (nlink, rdev, fsid, fileid) = (word(8)?, word(28)?, word(36)?, word(40)?);
+            nd_print!(
+                ndo,
+                " nlink {nlink} rdev 0x{rdev:x} fsid 0x{fsid:x} nodeid 0x{fileid:x} a/m/ctime"
+            )?;
+            nd_print!(ndo, " {}.{:06}", word(44)?, word(48)?)?;
+            nd_print!(ndo, " {}.{:06}", word(52)?, word(56)?)?;
+            nd_print!(ndo, " {}.{:06}", word(60)?, word(64)?)?;
+        }
+    }
+    Ok(at(if v3 { NFSX_V3FATTR } else { NFSX_V2FATTR }))
+}
+
+/// print-nfs.c, parseattrstat.
+fn parseattrstat(
+    ndo: &mut Netdissect,
+    rp: &[u8],
+    dp: usize,
+    verbose: u32,
+    v3: bool,
+    nfserr: &mut bool,
+) -> Result<(), Goto> {
+    let (dp, er) = parsestatus(ndo, rp, dp, nfserr)?;
+    if !er {
+        parsefattr(ndo, rp, dp, verbose, v3)?;
+    }
+    Ok(())
+}
+
+/// print-nfs.c, parsediropres.
+fn parsediropres(
+    ndo: &mut Netdissect,
+    rp: &[u8],
+    dp: usize,
+    nfserr: &mut bool,
+) -> Result<(), Goto> {
+    let (dp, er) = parsestatus(ndo, rp, dp, nfserr)?;
+    if !er {
+        let dp = parsefh(ndo, rp, dp, false)?;
+        parsefattr(ndo, rp, dp, ndo.vflag, false)?;
+    }
+    Ok(())
+}
+
+/// print-nfs.c, parselinkres.
+fn parselinkres(
+    ndo: &mut Netdissect,
+    rp: &[u8],
+    dp: usize,
+    v3: bool,
+    nfserr: &mut bool,
+) -> Result<(), Goto> {
+    let (mut dp, er) = parsestatus(ndo, rp, dp, nfserr)?;
+    if er {
+        return Ok(());
+    }
+    if v3 {
+        dp = parse_post_op_attr(ndo, rp, dp, ndo.vflag)?;
+    }
+    nd_print!(ndo, " ")?;
+    parsefn(ndo, rp, dp).map(drop)
+}
+
+/// print-nfs.c, parsestatfs.
+fn parsestatfs(
+    ndo: &mut Netdissect,
+    rp: &[u8],
+    dp: usize,
+    v3: bool,
+    nfserr: &mut bool,
+) -> Result<(), Goto> {
+    let (mut dp, er) = parsestatus(ndo, rp, dp, nfserr)?;
+    if (!v3 && er) || ndo.qflag != 0 {
+        return Ok(());
+    }
+    if v3 {
+        if ndo.vflag != 0 {
+            nd_print!(ndo, " POST:")?;
+        }
+        dp = parse_post_op_attr(ndo, rp, dp, ndo.vflag)?;
+    }
+    tcheck(rp, dp, if v3 { NFSX_V3STATFS } else { NFSX_V2STATFS })?;
+    let word = |offset: usize| get_be_u32(rp, dp + offset);
+    let dword = |offset: usize| get_be_u64(rp, dp + offset);
+    if v3 {
+        let (tbytes, fbytes, abytes) = (dword(0)?, dword(8)?, dword(16)?);
+        nd_print!(ndo, " tbytes {tbytes} fbytes {fbytes} abytes {abytes}")?;
+        if ndo.vflag != 0 {
+            let (tfiles, ffiles, afiles, invar) = (dword(24)?, dword(32)?, dword(40)?, word(48)?);
+            nd_print!(
+                ndo,
+                " tfiles {tfiles} ffiles {ffiles} afiles {afiles} invar {invar}"
+            )?;
+        }
+    } else {
+        let (tsize, bsize, blocks) = (word(0)?, word(4)?, word(8)?);
+        let (bfree, bavail) = (word(12)?, word(16)?);
+        nd_print!(
+            ndo,
+            " tsize {tsize} bsize {bsize} blocks {blocks} bfree {bfree} bavail {bavail}"
+        )?;
+    }
+    Ok(())
+}
+
+/// print-nfs.c, parserddires.
+fn parserddires(ndo: &mut Netdissect, rp: &[u8], dp: usize, nfserr: &mut bool) -> Result<(), Goto> {
+    let (dp, er) = parsestatus(ndo, rp, dp, nfserr)?;
+    if er || ndo.qflag != 0 {
+        return Ok(());
+    }
+    let (offset, size) = (get_be_u32(rp, dp)?, get_be_u32(rp, dp + 4)?);
+    nd_print!(ndo, " offset 0x{offset:x} size {size} ")?;
+    if get_be_u32(rp, dp + 8)? != 0 {
+        nd_print!(ndo, " eof")?;
+    }
+    Ok(())
+}
+
+/// print-nfs.c, parse_wcc_attr.
+fn parse_wcc_attr(ndo: &mut Netdissect, rp: &[u8], dp: usize) -> Result<usize, Goto> {
+    let word = |offset: usize| get_be_u32(rp, dp + offset);
+    nd_print!(ndo, " sz {}", get_be_u64(rp, dp)?)?;
+    let (msec, mnsec, csec, cnsec) = (word(8)?, word(12)?, word(16)?, word(20)?);
+    nd_print!(ndo, " mtime {msec}.{mnsec:06} ctime {csec}.{cnsec:06}")?;
+    Ok(dp + 24)
+}
+
+/// print-nfs.c, parse_pre_op_attr.
+fn parse_pre_op_attr(
+    ndo: &mut Netdissect,
+    rp: &[u8],
+    dp: usize,
+    verbose: u32,
+) -> Result<usize, Goto> {
+    if get_be_u32(rp, dp)? == 0 {
+        return Ok(dp + 4);
+    }
+    let dp = dp + 4;
+    tcheck(rp, dp, 24)?;
+    if verbose > 1 {
+        parse_wcc_attr(ndo, rp, dp)
+    } else {
+        Ok(dp + 24)
+    }
+}
+
+/// print-nfs.c, parse_post_op_attr.
+fn parse_post_op_attr(
+    ndo: &mut Netdissect,
+    rp: &[u8],
+    dp: usize,
+    verbose: u32,
+) -> Result<usize, Goto> {
+    if get_be_u32(rp, dp)? == 0 {
+        return Ok(dp + 4);
+    }
+    let dp = dp + 4;
+    if verbose != 0 {
+        parsefattr(ndo, rp, dp, verbose, true)
+    } else {
+        Ok(dp + NFSX_V3FATTR)
+    }
+}
+
+/// print-nfs.c, parse_wcc_data.
+fn parse_wcc_data(ndo: &mut Netdissect, rp: &[u8], dp: usize, verbose: u32) -> Result<usize, Goto> {
+    if verbose > 1 {
+        nd_print!(ndo, " PRE:")?;
+    }
+    let dp = parse_pre_op_attr(ndo, rp, dp, verbose)?;
+    if verbose != 0 {
+        nd_print!(ndo, " POST:")?;
+    }
+    parse_post_op_attr(ndo, rp, dp, verbose)
+}
+
+/// print-nfs.c, parsecreateopres.
+fn parsecreateopres(
+    ndo: &mut Netdissect,
+    rp: &[u8],
+    dp: usize,
+    verbose: u32,
+    nfserr: &mut bool,
+) -> Result<usize, Goto> {
+    let (dp, er) = parsestatus(ndo, rp, dp, nfserr)?;
+    if er {
+        return parse_wcc_data(ndo, rp, dp, verbose);
+    }
+    if get_be_u32(rp, dp)? == 0 {
+        return Ok(dp + 4);
+    }
+    let mut dp = parsefh(ndo, rp, dp + 4, true)?;
+    if verbose != 0 {
+        dp = parse_post_op_attr(ndo, rp, dp, verbose)?;
+        if ndo.vflag > 1 {
+            nd_print!(ndo, " dir attr:")?;
+            dp = parse_wcc_data(ndo, rp, dp, verbose)?;
+        }
+    }
+    Ok(dp)
+}
+
+/// print-nfs.c, parsewccres.
+fn parsewccres(
+    ndo: &mut Netdissect,
+    rp: &[u8],
+    dp: usize,
+    verbose: u32,
+    nfserr: &mut bool,
+) -> Result<usize, Goto> {
+    let (dp, _) = parsestatus(ndo, rp, dp, nfserr)?;
+    parse_wcc_data(ndo, rp, dp, verbose)
+}
+
+/// print-nfs.c, parsev3rddirres.
+fn parsev3rddirres(
+    ndo: &mut Netdissect,
+    rp: &[u8],
+    dp: usize,
+    verbose: u32,
+    nfserr: &mut bool,
+) -> Result<usize, Goto> {
+    let (dp, er) = parsestatus(ndo, rp, dp, nfserr)?;
+    if ndo.vflag != 0 {
+        nd_print!(ndo, " POST:")?;
+    }
+    let dp = parse_post_op_attr(ndo, rp, dp, verbose)?;
+    if er || ndo.vflag == 0 {
+        return Ok(dp);
+    }
+    let (high, low) = (get_be_u32(rp, dp)?, get_be_u32(rp, dp + 4)?);
+    nd_print!(ndo, " verf {high:08x}{low:08x}")?;
+    Ok(dp + 8)
+}
+
+/// print-nfs.c, parsefsinfo.
+fn parsefsinfo(ndo: &mut Netdissect, rp: &[u8], dp: usize, nfserr: &mut bool) -> Result<(), Goto> {
+    let Some(dp) = post_op_results(ndo, rp, dp, nfserr)? else {
+        return Ok(());
+    };
+    tcheck(rp, dp, NFSX_V3FSINFO)?;
+    let word = |offset: usize| get_be_u32(rp, dp + offset);
+    let (rtmax, rtpref, wtmax) = (word(0)?, word(4)?, word(12)?);
+    let (wtpref, dtpref) = (word(16)?, word(24)?);
+    nd_print!(
+        ndo,
+        " rtmax {rtmax} rtpref {rtpref} wtmax {wtmax} wtpref {wtpref} dtpref {dtpref}"
+    )?;
+    if ndo.vflag != 0 {
+        let (rtmult, wtmult, maxfsz) = (word(8)?, word(20)?, get_be_u64(rp, dp + 28)?);
+        nd_print!(ndo, " rtmult {rtmult} wtmult {wtmult} maxfsz {maxfsz}")?;
+        nd_print!(ndo, " delta {}.{:06} ", word(36)?, word(40)?)?;
+    }
+    Ok(())
+}
+
+/// print-nfs.c, parsepathconf.
+fn parsepathconf(
+    ndo: &mut Netdissect,
+    rp: &[u8],
+    dp: usize,
+    nfserr: &mut bool,
+) -> Result<(), Goto> {
+    let Some(dp) = post_op_results(ndo, rp, dp, nfserr)? else {
+        return Ok(());
+    };
+    // The size of `struct nfsv3_pathconf`.
+    tcheck(rp, dp, 24)?;
+    let word = |offset: usize| get_be_u32(rp, dp + offset);
+    let flag = |offset: usize, name: &'static str| {
+        Ok::<_, Truncated>(if word(offset)? != 0 { name } else { "" })
+    };
+    let (linkmax, namemax) = (word(0)?, word(4)?);
+    let (notrunc, chownres) = (flag(8, "notrunc")?, flag(12, "chownres")?);
+    let (igncase, keepcase) = (flag(16, "igncase")?, flag(20, "keepcase")?);
+    nd_print!(
+        ndo,
+        " linkmax {linkmax} namemax {namemax} {notrunc} {chownres} {igncase} {keepcase}"
+    )?;
+    Ok(())
+}
+
+/// The status and the attributes in front of the results of FSINFO and
+/// PATHCONF. Returns the offset of the results, or nothing after an
+/// error.
+fn post_op_results(
+    ndo: &mut Netdissect,
+    rp: &[u8],
+    dp: usize,
+    nfserr: &mut bool,
+) -> Result<Option<usize>, Goto> {
+    let (dp, er) = parsestatus(ndo, rp, dp, nfserr)?;
+    if ndo.vflag != 0 {
+        nd_print!(ndo, " POST:")?;
+    }
+    let dp = parse_post_op_attr(ndo, rp, dp, ndo.vflag)?;
+    Ok((!er).then_some(dp))
 }
 
 /// The offset after `len` bytes of opaque data and the flavor and length
@@ -505,15 +1071,24 @@ pub fn nfsreq_noaddr_print(ndo: &mut Netdissect, bp: &[u8], length: u32, ip: &[u
         if !xid_map_enter(ndo, bp, ip)? {
             return Err(Goto::Trunc);
         }
-        let v3 = get_be_u32(bp, CB_VERS)? == NFS_VER3;
-        let mut proc = get_be_u32(bp, CB_PROC)?;
-        if !v3 && let Some(&v3_proc) = NFSV3_PROCID.get(proc as usize) {
-            proc = v3_proc;
-        }
-        let name = tok2str_or_else(NFSPROC_STR, proc, |v| format!("proc-{v}"));
-        nd_print!(ndo, " {name}")?;
+        let vers = get_be_u32(bp, CB_VERS)?;
+        let (proc, v3) = procedure_print(ndo, get_be_u32(bp, CB_PROC)?, vers)?;
         request_print(ndo, bp, length, proc, v3)
     })
+}
+
+/// Prints the name of the procedure `proc` of version `vers`, which is
+/// the number of version 3 for every version. Returns that number and
+/// whether the version is 3.
+fn procedure_print(ndo: &mut Netdissect, proc: u32, vers: u32) -> Result<(u32, bool), Stop> {
+    let v3 = vers == NFS_VER3;
+    let proc = match NFSV3_PROCID.get(proc as usize) {
+        Some(&v3_proc) if !v3 => v3_proc,
+        _ => proc,
+    };
+    let name = tok2str_or_else(NFSPROC_STR, proc, |v| format!("proc-{v}"));
+    nd_print!(ndo, " {name}")?;
+    Ok((proc, v3))
 }
 
 /// The arguments of the procedure `proc`. The switch of
@@ -716,11 +1291,9 @@ fn nfs_printfh(ndo: &mut Netdissect, fh: &[u8], len: u32) -> PrintResult {
 #[allow(clippy::indexing_slicing)]
 mod tests {
     use super::*;
-    use crate::netdissect::Stop;
     use crate::upstream_test::{
         c_constants, c_enums, c_table_values, module_constants, read, values,
     };
-    use crate::util_print::nd_print_trunc;
 
     /// An IPv4 header from 10.0.0.1 to 10.0.0.2, and the other way.
     fn ip4(reply: bool) -> Vec<u8> {
@@ -834,6 +1407,8 @@ mod tests {
             ("nfsv3_writemodes", NFSV3_WRITEMODES),
             ("type2str", TYPE2STR),
             ("sunrpc_auth_str", SUNRPC_AUTH_STR),
+            ("status2str", STATUS2STR),
+            ("sunrpc_str", SUNRPC_STR),
         ] {
             let mut all = names.clone();
             all.extend([("NFNON", 0), ("NFREG", 1), ("NFDIR", 2), ("NFBLK", 3)]);
@@ -1069,8 +1644,263 @@ mod tests {
         nfsreply_noaddr_print(&mut ndo, &reply, 24, &back).expect("print");
         assert_eq!(
             String::from_utf8(out).expect("text"),
-            "reply ok 24|40 null|reply ok 24|reply ok 24** Not implemented: interp_reply"
+            "reply ok 24|40 null|reply ok 24|reply ok 24 null"
         );
+    }
+
+    /// The reply to a call of `proc` of version `vers`, with `tail` after
+    /// the reply status, printed with -v `vflag` times and -q `qflag`
+    /// times. Returns what follows `reply ok <length>`.
+    fn reply_raw(vers: u32, proc: u32, tail: &[u8], vflag: u32, qflag: u32) -> String {
+        let ip = ip4(false);
+        let back = ip4(true);
+        let mut rp = be(&[7, SUNRPC_REPLY, SUNRPC_MSG_ACCEPTED]);
+        rp.extend_from_slice(tail);
+        let out = with(
+            |ndo| {
+                // The call has no arguments, and only its XID matters.
+                match nfsreq_noaddr_print(ndo, &call(vers, proc, 0, &[]), 40, &ip) {
+                    Ok(()) | Err(Stop::Truncated) => {}
+                    Err(stop) => return Err(stop),
+                }
+                nd_print!(ndo, "\n")?;
+                nfsreply_noaddr_print(ndo, &rp, rp.len() as u32, &back)
+            },
+            |ndo| (ndo.vflag, ndo.qflag) = (vflag, qflag),
+        );
+        let out = out.split_once('\n').expect("reply").1;
+        out.strip_prefix(&format!("reply ok {}", rp.len()))
+            .expect("prefix")
+            .to_owned()
+    }
+
+    /// The same with an empty verifier, a successful call and `results`.
+    fn reply(vers: u32, proc: u32, results: &[u8], vflag: u32) -> String {
+        let mut tail = be(&[0, 0, SUNRPC_SUCCESS]);
+        tail.extend_from_slice(results);
+        reply_raw(vers, proc, &tail, vflag, 0)
+    }
+
+    /// The attributes of a regular file of version 3, after a status.
+    fn fattr3() -> Vec<u8> {
+        be(&[
+            0,
+            1,
+            0o644,
+            2,
+            0xFFFF_FFFE,
+            10,
+            1,
+            0,
+            0,
+            0,
+            3,
+            4,
+            0,
+            0xabc,
+            0,
+            0x1234,
+            1,
+            5,
+            2,
+            6,
+            3,
+            7,
+        ])
+    }
+
+    /// The attributes of a directory of version 2.
+    fn fattr2() -> Vec<u8> {
+        be(&[
+            2, 0o755, 3, 1, 2, 512, 4096, 0x10, 1, 0x20, 0x30, 4, 8, 5, 9, 6, 10,
+        ])
+    }
+
+    #[test]
+    fn replies_print_attributes_by_the_verbosity() {
+        let v3 = " getattr REG 644 ids -2/10 sz 4294967296";
+        // GETATTR prints the attributes once for every -v.
+        assert_eq!(reply(3, NFSPROC_GETATTR, &fattr3(), 0), v3);
+        assert_eq!(reply(3, NFSPROC_GETATTR, &fattr3(), 2), v3);
+        let mut access = be(&[0, 1]);
+        access.extend(&fattr3()[4..]);
+        access.extend(be(&[0x1f]));
+        assert_eq!(
+            reply(3, NFSPROC_ACCESS, &access, 2),
+            " access attr: REG 644 ids -2/10 sz 4294967296 nlink 2 rdev 3/4 fsid abc fileid 1234 \
+             a/m/ctime 1.000005 2.000006 3.000007 c 001f"
+        );
+        // -q leaves the attributes out.
+        let mut tail = be(&[0, 0, SUNRPC_SUCCESS]);
+        tail.extend(fattr3());
+        assert_eq!(reply_raw(3, NFSPROC_GETATTR, &tail, 0, 1), " getattr");
+        let mut v2 = be(&[0]);
+        v2.extend(fattr2());
+        assert_eq!(
+            reply(2, 6, &v2, 2),
+            " read DIR 755 ids 1/2 sz 512 nlink 3 rdev 0x10 fsid 0x20 nodeid 0x30 a/m/ctime 4.000008 5.000009 6.000010"
+        );
+        // A type outside the table leaves two spaces.
+        v2[7] = 9;
+        assert_eq!(reply(2, 1, &v2, 0), " getattr unk-ft 9  755 ids 1/2 sz 512");
+        // Version 2 numbers LOOKUP 4 and keeps the attributes for -v.
+        let mut lookup = be(&[0]);
+        lookup.extend(fh2());
+        lookup.extend(fattr2());
+        assert_eq!(reply(2, 4, &lookup, 0), " lookup fh 2,3/9");
+        assert_eq!(
+            reply(2, 4, &lookup, 1),
+            " lookup fh 2,3/9 DIR 755 ids 1/2 sz 512"
+        );
+    }
+
+    #[test]
+    fn replies_print_the_results_of_every_procedure() {
+        let write = be(&[0, 1, 0, 100, 1, 2, 3, 4, 0, 512, 2, 0xdead_beef, 1]);
+        let pre = " PRE: sz 100 mtime 1.000002 ctime 3.000004";
+        assert_eq!(
+            reply(3, NFSPROC_WRITE, &write, 2),
+            format!(" write{pre} POST: 512 bytes <filesync> verf deadbeef00000001")
+        );
+        assert_eq!(reply(3, NFSPROC_WRITE, &write, 1), " write POST: 512 bytes");
+        assert_eq!(reply(3, NFSPROC_WRITE, &write, 0), " write");
+        // tok2str prints an unknown mode as a signed number.
+        let write = be(&[0, 0, 0, 1, u32::MAX, 0, 0]);
+        assert_eq!(
+            reply(3, NFSPROC_WRITE, &write, 2),
+            " write PRE: POST: 1 bytes <#-1> verf 0"
+        );
+        let mut create = be(&[0, 1]);
+        create.extend(fh3());
+        create.extend(be(&[0, 0, 0]));
+        assert_eq!(
+            reply(3, NFSPROC_CREATE, &create, 2),
+            " create fh 2,3/9 dir attr: PRE: POST:"
+        );
+        let cases: &[(u32, u32, &[u32], u32, &str)] = &[
+            (3, NFSPROC_READ, &[0, 0, 300, 1], 1, " read 300 bytes EOF"),
+            (3, NFSPROC_ACCESS, &[0, 0, 0x1f], 1, " access attr: c 001f"),
+            (
+                3,
+                NFSPROC_READLINK,
+                &[0, 0, 3, 0x6162_6300],
+                0,
+                " readlink \"abc\"",
+            ),
+            (3, NFSPROC_MKNOD, &[0, 0], 2, " mknod"),
+            (
+                3,
+                NFSPROC_RENAME,
+                &[0, 0, 0, 0, 0],
+                1,
+                " rename from: POST: to: POST:",
+            ),
+            (
+                3,
+                NFSPROC_LINK,
+                &[0, 0, 0, 0],
+                1,
+                " link file POST: dir: POST:",
+            ),
+            (
+                3,
+                NFSPROC_READDIRPLUS,
+                &[0, 0, 0xab, 0xcd],
+                1,
+                " readdirplus POST: verf 000000ab000000cd",
+            ),
+            // Version 2 numbers READDIR 16 and STATFS 17.
+            (
+                2,
+                16,
+                &[0, 0x10, 20, 1],
+                0,
+                " readdir offset 0x10 size 20  eof",
+            ),
+            (
+                2,
+                17,
+                &[0, 1, 2, 3, 4, 5],
+                0,
+                " fsstat tsize 1 bsize 2 blocks 3 bfree 4 bavail 5",
+            ),
+            (
+                3,
+                NFSPROC_FSSTAT,
+                &[0, 0, 0, 1, 0, 2, 0, 3, 0, 4, 0, 5, 0, 6, 7],
+                1,
+                " fsstat POST: tbytes 1 fbytes 2 abytes 3 tfiles 4 ffiles 5 afiles 6 invar 7",
+            ),
+            (
+                3,
+                NFSPROC_FSINFO,
+                &[0, 0, 1, 2, 3, 4, 5, 6, 7, 0, 8, 9, 10, 0],
+                1,
+                " fsinfo POST: rtmax 1 rtpref 2 wtmax 4 wtpref 5 dtpref 7 rtmult 3 wtmult 6 maxfsz 8 delta 9.000010 ",
+            ),
+            (
+                3,
+                NFSPROC_PATHCONF,
+                &[0, 0, 255, 14, 1, 0, 1, 0],
+                0,
+                " pathconf linkmax 255 namemax 14 notrunc  igncase ",
+            ),
+            (
+                3,
+                NFSPROC_COMMIT,
+                &[0, 0, 0, 0x12, 0x34],
+                2,
+                " commit PRE: POST: verf 1200000034",
+            ),
+            (3, 30, &[], 2, " proc-30"),
+        ];
+        for &(vers, proc, results, vflag, want) in cases {
+            assert_eq!(reply(vers, proc, &be(results), vflag), want, "{proc}");
+        }
+    }
+
+    #[test]
+    fn errors_of_the_reply_hide_the_mark_of_a_cut() {
+        let cases: &[(u32, &[u32], u32, &str)] = &[
+            (
+                NFSPROC_GETATTR,
+                &[2],
+                0,
+                " getattr ERROR: No such file or directory",
+            ),
+            (NFSPROC_GETATTR, &[12345], 0, " getattr ERROR: unk 12345"),
+            (
+                NFSPROC_LOOKUP,
+                &[2, 1],
+                2,
+                " lookup ERROR: No such file or directory post dattr:",
+            ),
+            // The same cut after a success is marked.
+            (NFSPROC_READ, &[0, 1], 1, " read [|nfs]"),
+            // A read past the packet is always marked.
+            (
+                NFSPROC_ACCESS,
+                &[13],
+                0,
+                " access ERROR: Permission denied [|nfs]",
+            ),
+            // The original leaves a cut of COMMIT unmarked for -v.
+            (NFSPROC_COMMIT, &[0, 1], 1, " commit"),
+            (NFSPROC_COMMIT, &[0, 1], 2, " commit PRE: [|nfs]"),
+        ];
+        for &(proc, results, vflag, want) in cases {
+            assert_eq!(reply(3, proc, &be(results), vflag), want, "{proc}");
+        }
+        assert_eq!(
+            reply_raw(3, NFSPROC_GETATTR, &be(&[0, 0, 0, 2]), 0, 1),
+            " getattr"
+        );
+        let rpc = |tail: &[u32]| reply_raw(3, NFSPROC_GETATTR, &be(tail), 0, 0);
+        assert_eq!(rpc(&[0, 0, SUNRPC_PROG_UNAVAIL]), " getattr PROG_UNAVAIL");
+        assert_eq!(rpc(&[0, 0, 9]), " getattr ar_stat 9");
+        // A verifier as long as the reply.
+        assert_eq!(rpc(&[0, 24, 0]), " getattr [|nfs]");
+        assert_eq!(rpc(&[0, 4, 0, SUNRPC_SYSTEM_ERR]), " getattr SYSTEM_ERR");
     }
 
     #[test]
