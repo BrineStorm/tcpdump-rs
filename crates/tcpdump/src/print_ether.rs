@@ -45,6 +45,7 @@ use crate::print_lldp::lldp_print;
 use crate::print_loopback::loopback_print;
 use crate::print_macsec::{Macsec, macsec_print};
 use crate::print_mpls::mpls_print;
+use crate::print_msnlb::msnlb_print;
 use crate::print_nsh::nsh_print;
 use crate::print_ppp::ppp_print;
 use crate::print_pppoe::pppoe_print;
@@ -523,7 +524,10 @@ pub fn ethertype_print(
             return Ok(true);
         }
         ETHERTYPE_TIPC => "tipc_print",
-        ETHERTYPE_MS_NLB_HB => "msnlb_print",
+        ETHERTYPE_MS_NLB_HB => {
+            msnlb_print(ndo, p)?;
+            return Ok(true);
+        }
         ETHERTYPE_GEONET_OLD | ETHERTYPE_GEONET => "geonet_print",
         ETHERTYPE_CALM_FAST => "calm_fast_print",
         ETHERTYPE_AOE => "aoe_print",

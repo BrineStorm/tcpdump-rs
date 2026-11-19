@@ -342,6 +342,8 @@ mptcp-fclose mptcp-fclose.out
 mptcp-tcprst mptcp-tcprst.out
 mptcp-v0 mptcp-v0.out
 mptcp-v1 mptcp-v1.out
+msnlb msnlb.out
+msnlb2 msnlb2.out
 mstp-v mstp-v.out
 mtrace mtrace.out
 nbns-valgrind-nosmb nbns-valgrind-nosmb.out

@@ -3,7 +3,7 @@
 Upstream: tcpdump 4.99.7, tag `tcpdump-4.99.7`. Capture files are read the way libpcap 1.10.7
 reads them.
 
-Original test suite: 514 of 634 tests pass, 19 more are skipped by the build settings.
+Original test suite: 516 of 634 tests pass, 19 more are skipped by the build settings.
 
 ## Done
 
@@ -143,7 +143,7 @@ Original test suite: 514 of 634 tests pass, 19 more are skipped by the build set
 - Stage 3, PPPoE. Discovery tags and session data over Ethernet and its own link type.
 - Stage 3, IPX. SAP and RIP messages, the other sockets by name, and IPX service names without -n.
 - Stage 3, Solaris IPnet and IP over InfiniBand link types.
-- Stage 3, Ethernet Loopback.
+- Stage 3, Ethernet Loopback and MS NLB heartbeats.
 
 ## Next
 

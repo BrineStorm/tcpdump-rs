@@ -75,6 +75,7 @@ pub mod print_macsec;
 pub mod print_mobility;
 pub mod print_mpls;
 pub mod print_mptcp;
+pub mod print_msnlb;
 pub mod print_nfs;
 pub mod print_nsh;
 pub mod print_ntp;
