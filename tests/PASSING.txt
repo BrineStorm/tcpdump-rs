@@ -1,5 +1,8 @@
 accecn_handshake accecn_handshake.out
 ahcp-vv ahcp-vv.out
+arista-ether arista_ether.out
+arista-ether-e arista_ether-e.out
+arista-ether-ev arista_ether-ev.out
 arp-oobr arp-oobr.out
 arp-too-long-tha arp-too-long-tha.out
 babel1 babel1.out

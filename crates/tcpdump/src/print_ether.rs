@@ -33,6 +33,7 @@ use crate::netdissect::{
 };
 use crate::pcap::PacketHeader;
 use crate::print::{nd_default_print, not_implemented};
+use crate::print_arista::arista_ethertype_print;
 use crate::print_arp::arp_print;
 use crate::print_eap::eapol_print;
 use crate::print_ip::ip_print;
@@ -177,150 +178,169 @@ fn ether_common_print(
     off += switch_tag_len as usize;
     hdrlen = hdrlen.wrapping_add(switch_tag_len);
 
-    let mut length_type = get_be_u16(p, off)?;
-    length = length.wrapping_sub(2);
-    caplen = caplen.wrapping_sub(2);
-    off += 2;
-    hdrlen = hdrlen.wrapping_add(2);
+    // An Arista header goes back here for the type after it, the jump to
+    // `recurse` in the original.
+    loop {
+        let mut length_type = get_be_u16(p, off)?;
+        length = length.wrapping_sub(2);
+        caplen = caplen.wrapping_sub(2);
+        off += 2;
+        hdrlen = hdrlen.wrapping_add(2);
 
-    let mut printed_length = false;
-    if length_type == ETHERTYPE_MACSEC {
-        if ndo.eflag != 0 {
-            ether_type_print(ndo, length_type)?;
-            nd_print!(ndo, ", length {orig_length}: ")?;
-            printed_length = true;
-        }
-        let (src, dst) = ether_lladdrs(header);
-        let mut rest = after(p, off);
-        let macsec = macsec_print(
-            ndo,
-            &mut rest,
-            &mut length,
-            &mut caplen,
-            &mut hdrlen,
-            Some(&src),
-            Some(&dst),
-        )?;
-        match macsec {
-            Macsec::Encrypted => {
-                if ndo.suppress_default_print == 0 {
-                    nd_default_print(ndo, rest, caplen)?;
-                }
-                return Ok(hdrlen);
-            }
-            Macsec::Done(hdrlen) => return Ok(hdrlen),
-            Macsec::Payload => {
-                // The frame goes on after the header, and its end lost the
-                // ICV.
-                p = rest;
-                off = 0;
-                length_type = get_be_u16(p, off)?;
-                if let Err(Invalid::Jump) = nd_icheckmsg_u(ndo, "caplen", caplen, Cmp::Lt, 2) {
-                    return Ok(hdrlen);
-                }
-                length = length.wrapping_sub(2);
-                caplen = caplen.wrapping_sub(2);
-                off += 2;
-                hdrlen = hdrlen.wrapping_add(2);
-            }
-        }
-    }
-
-    let vlan_types = [
-        ETHERTYPE_8021Q,
-        ETHERTYPE_8021Q9100,
-        ETHERTYPE_8021Q9200,
-        ETHERTYPE_8021QinQ,
-    ];
-    while vlan_types.contains(&length_type) {
-        if caplen < 4 {
-            ndo.protocol = "vlan";
-            nd_print_trunc(ndo)?;
-            return Ok(hdrlen.wrapping_add(caplen));
-        }
-        if length < 4 {
-            ndo.protocol = "vlan";
-            nd_print_trunc(ndo)?;
-            return Ok(hdrlen.wrapping_add(length));
-        }
-        if ndo.eflag != 0 {
-            let tag = get_be_u16(p, off)?;
-            ether_type_print(ndo, length_type)?;
-            if !printed_length {
+        let mut printed_length = false;
+        if length_type == ETHERTYPE_MACSEC {
+            if ndo.eflag != 0 {
+                ether_type_print(ndo, length_type)?;
                 nd_print!(ndo, ", length {orig_length}: ")?;
                 printed_length = true;
-            } else {
-                nd_print!(ndo, ", ")?;
             }
-            nd_print!(ndo, "{}, ", ieee8021q_tci_string(tag))?;
+            let (src, dst) = ether_lladdrs(header);
+            let mut rest = after(p, off);
+            let macsec = macsec_print(
+                ndo,
+                &mut rest,
+                &mut length,
+                &mut caplen,
+                &mut hdrlen,
+                Some(&src),
+                Some(&dst),
+            )?;
+            match macsec {
+                Macsec::Encrypted => {
+                    if ndo.suppress_default_print == 0 {
+                        nd_default_print(ndo, rest, caplen)?;
+                    }
+                    return Ok(hdrlen);
+                }
+                Macsec::Done(hdrlen) => return Ok(hdrlen),
+                Macsec::Payload => {
+                    // The frame goes on after the header, and its end lost the
+                    // ICV.
+                    p = rest;
+                    off = 0;
+                    length_type = get_be_u16(p, off)?;
+                    if let Err(Invalid::Jump) = nd_icheckmsg_u(ndo, "caplen", caplen, Cmp::Lt, 2) {
+                        return Ok(hdrlen);
+                    }
+                    length = length.wrapping_sub(2);
+                    caplen = caplen.wrapping_sub(2);
+                    off += 2;
+                    hdrlen = hdrlen.wrapping_add(2);
+                }
+            }
         }
-        length_type = get_be_u16(p, off + 2)?;
-        off += 4;
-        length = length.wrapping_sub(4);
-        caplen = caplen.wrapping_sub(4);
-        hdrlen = hdrlen.wrapping_add(4);
-    }
 
-    if length_type <= MAX_ETHERNET_LENGTH_VAL {
-        // The field is the length of the payload. A shorter payload limits
-        // what the printers inside may read, nd_push_snaplen in the
-        // original.
-        if u32::from(length_type) < length {
-            length = u32::from(length_type);
-            if caplen > length {
-                caplen = length;
+        let vlan_types = [
+            ETHERTYPE_8021Q,
+            ETHERTYPE_8021Q9100,
+            ETHERTYPE_8021Q9200,
+            ETHERTYPE_8021QinQ,
+        ];
+        while vlan_types.contains(&length_type) {
+            if caplen < 4 {
+                ndo.protocol = "vlan";
+                nd_print_trunc(ndo)?;
+                return Ok(hdrlen.wrapping_add(caplen));
             }
-        }
-        if ndo.eflag != 0 {
-            nd_print!(ndo, "802.3")?;
-            if !printed_length {
-                nd_print!(ndo, ", length {length}: ")?;
+            if length < 4 {
+                ndo.protocol = "vlan";
+                nd_print_trunc(ndo)?;
+                return Ok(hdrlen.wrapping_add(length));
             }
+            if ndo.eflag != 0 {
+                let tag = get_be_u16(p, off)?;
+                ether_type_print(ndo, length_type)?;
+                if !printed_length {
+                    nd_print!(ndo, ", length {orig_length}: ")?;
+                    printed_length = true;
+                } else {
+                    nd_print!(ndo, ", ")?;
+                }
+                nd_print!(ndo, "{}, ", ieee8021q_tci_string(tag))?;
+            }
+            length_type = get_be_u16(p, off + 2)?;
+            off += 4;
+            length = length.wrapping_sub(4);
+            caplen = caplen.wrapping_sub(4);
+            hdrlen = hdrlen.wrapping_add(4);
         }
-        let rest = after(p, off);
-        let rest = rest.get(..length as usize).unwrap_or(rest);
-        ndo.push_snaplen(p);
-        let llc_hdrlen = llc_and_payload_print(ndo, header, rest, length, caplen);
-        ndo.pop_packet_info();
-        hdrlen = hdrlen.wrapping_add(llc_hdrlen?);
-    } else if length_type == ETHERTYPE_JUMBO {
-        let llc_hdrlen = llc_and_payload_print(ndo, header, after(p, off), length, caplen)?;
-        hdrlen = hdrlen.wrapping_add(llc_hdrlen);
-    } else if length_type == ETHERTYPE_ARISTA {
-        if caplen < 2 {
-            nd_print!(ndo, "[|arista]")?;
-            return Ok(hdrlen.wrapping_add(caplen));
-        }
-        if length < 2 {
-            nd_print!(ndo, "[|arista]")?;
-            return Ok(hdrlen.wrapping_add(length));
-        }
-        ether_type_print(ndo, length_type)?;
-        nd_print!(ndo, ", length {orig_length}: ")?;
-        not_implemented(ndo, "arista_ethertype_print")?;
-    } else {
-        if ndo.eflag != 0 {
+
+        if length_type <= MAX_ETHERNET_LENGTH_VAL {
+            // The field is the length of the payload. A shorter payload limits
+            // what the printers inside may read, nd_push_snaplen in the
+            // original.
+            if u32::from(length_type) < length {
+                length = u32::from(length_type);
+                if caplen > length {
+                    caplen = length;
+                }
+            }
+            if ndo.eflag != 0 {
+                nd_print!(ndo, "802.3")?;
+                if !printed_length {
+                    nd_print!(ndo, ", length {length}: ")?;
+                }
+            }
+            let rest = after(p, off);
+            let rest = rest.get(..length as usize).unwrap_or(rest);
+            ndo.push_snaplen(p);
+            let llc_hdrlen = llc_and_payload_print(ndo, header, rest, length, caplen);
+            ndo.pop_packet_info();
+            hdrlen = hdrlen.wrapping_add(llc_hdrlen?);
+        } else if length_type == ETHERTYPE_JUMBO {
+            let llc_hdrlen = llc_and_payload_print(ndo, header, after(p, off), length, caplen)?;
+            hdrlen = hdrlen.wrapping_add(llc_hdrlen);
+        } else if length_type == ETHERTYPE_ARISTA {
+            if caplen < 2 {
+                nd_print!(ndo, "[|arista]")?;
+                return Ok(hdrlen.wrapping_add(caplen));
+            }
+            if length < 2 {
+                nd_print!(ndo, "[|arista]")?;
+                return Ok(hdrlen.wrapping_add(length));
+            }
             ether_type_print(ndo, length_type)?;
-            if !printed_length {
-                nd_print!(ndo, ", length {orig_length}: ")?;
-            } else {
-                nd_print!(ndo, ", ")?;
+            nd_print!(ndo, ", length {orig_length}: ")?;
+            if let Some(consumed) = arista_ethertype_print(ndo, after(p, off))? {
+                off += consumed as usize;
+                length = length.wrapping_sub(consumed);
+                caplen = caplen.wrapping_sub(consumed);
+                hdrlen = hdrlen.wrapping_add(consumed);
+                continue;
             }
-        }
-        let rest = after(p, off);
-        if !ethertype_print(ndo, length_type, rest, length, caplen)? {
-            // An unknown type gets the header and a dump of the rest.
-            if ndo.eflag == 0 {
+            // A subtype or a version the original does not know gets a dump.
+            if ndo.eflag == 0 && length_type > MAX_ETHERNET_LENGTH_VAL {
                 ether_addresses_print(ndo, header)?;
                 ether_type_print(ndo, length_type)?;
                 nd_print!(ndo, ", length {orig_length}: ")?;
             }
             if ndo.suppress_default_print == 0 {
-                nd_default_print(ndo, rest, caplen)?;
+                nd_default_print(ndo, after(p, off), caplen)?;
+            }
+        } else {
+            if ndo.eflag != 0 {
+                ether_type_print(ndo, length_type)?;
+                if !printed_length {
+                    nd_print!(ndo, ", length {orig_length}: ")?;
+                } else {
+                    nd_print!(ndo, ", ")?;
+                }
+            }
+            let rest = after(p, off);
+            if !ethertype_print(ndo, length_type, rest, length, caplen)? {
+                // An unknown type gets the header and a dump of the rest.
+                if ndo.eflag == 0 {
+                    ether_addresses_print(ndo, header)?;
+                    ether_type_print(ndo, length_type)?;
+                    nd_print!(ndo, ", length {orig_length}: ")?;
+                }
+                if ndo.suppress_default_print == 0 {
+                    nd_default_print(ndo, rest, caplen)?;
+                }
             }
         }
+        return Ok(hdrlen);
     }
-    Ok(hdrlen)
 }
 
 /// The source and destination of the Ethernet header at the start of
