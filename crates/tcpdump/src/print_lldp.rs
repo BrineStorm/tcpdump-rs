@@ -28,7 +28,9 @@
 use crate::addrtoname::{get_etheraddr_string, get_ip6addr_string, get_ipaddr_string};
 use crate::af::{AF_VALUES, AFNUM_802, AFNUM_INET, AFNUM_INET6};
 use crate::extract::{after, get_be_u16, get_be_u24, get_be_u32, get_u8, tcheck_len};
-use crate::netdissect::{MAC_ADDR_LEN, Netdissect, PrintResult, Stop, nd_print};
+use crate::netdissect::{
+    Goto, MAC_ADDR_LEN, Netdissect, PrintResult, Stop, nd_print, tcheck, trunc_here,
+};
 use crate::oui::{
     OUI_DCBX, OUI_IANA, OUI_IEEE_8021_PRIVATE, OUI_IEEE_8023_PRIVATE, OUI_TIA, OUI_VALUES,
 };
@@ -1254,9 +1256,9 @@ fn id_print(
     table: &[(u32, &'static str)],
     mac: u32,
     network: u32,
-) -> Result<bool, Stop> {
+) -> Result<bool, Goto> {
     if tlv_len < 2 {
-        return Err(Stop::Truncated);
+        return Err(Goto::Trunc);
     }
     let subtype = u32::from(get_u8(t, 0)?);
     nd_print!(
@@ -1266,13 +1268,13 @@ fn id_print(
     )?;
     if subtype == mac {
         if tlv_len < 1 + 6 {
-            return Err(Stop::Truncated);
+            return Err(Goto::Trunc);
         }
         let address = get_etheraddr_string(ndo, t, 1)?;
         nd_print!(ndo, "{address}")?;
     } else if subtype == network {
         let Some(address) = lldp_network_addr_print(ndo, after(t, 1), tlv_len - 1)? else {
-            return Err(Stop::Truncated);
+            return Err(Goto::Trunc);
         };
         nd_print!(ndo, "{address}")?;
     } else if tok2str(table, subtype).is_some() {
@@ -1290,7 +1292,7 @@ fn lldp_tlv_print(
     t: &[u8],
     tlv_type: u32,
     tlv_len: u16,
-) -> Result<bool, Stop> {
+) -> Result<bool, Goto> {
     let verbose = ndo.vflag != 0;
     match tlv_type {
         LLDP_CHASSIS_ID_TLV if verbose => id_print(
@@ -1311,7 +1313,7 @@ fn lldp_tlv_print(
         ),
         LLDP_TTL_TLV if verbose => {
             if tlv_len < 2 {
-                return Err(Stop::Truncated);
+                return Err(Goto::Trunc);
             }
             nd_print!(ndo, ": TTL {}s", get_be_u16(t, 0)?)?;
             Ok(false)
@@ -1334,7 +1336,7 @@ fn lldp_tlv_print(
         }
         LLDP_SYSTEM_CAP_TLV if verbose => {
             if tlv_len < 4 {
-                return Err(Stop::Truncated);
+                return Err(Goto::Trunc);
             }
             let cap = get_be_u16(t, 0)?;
             let ena_cap = get_be_u16(t, 2)?;
@@ -1352,13 +1354,13 @@ fn lldp_tlv_print(
         }
         LLDP_MGMT_ADDR_TLV if verbose => {
             if !lldp_mgmt_addr_tlv_print(ndo, t, tlv_len)? {
-                return Err(Stop::Truncated);
+                return Err(Goto::Trunc);
             }
             Ok(false)
         }
         LLDP_PRIVATE_TLV if verbose => {
             if tlv_len < 3 {
-                return Err(Stop::Truncated);
+                return Err(Goto::Trunc);
             }
             let oui = get_be_u24(t, 0)?;
             nd_print!(
@@ -1367,11 +1369,11 @@ fn lldp_tlv_print(
                 tok2str(OUI_VALUES, oui).unwrap_or("Unknown")
             )?;
             match oui {
-                OUI_IEEE_8021_PRIVATE => lldp_private_8021_print(ndo, t, tlv_len),
-                OUI_IEEE_8023_PRIVATE => lldp_private_8023_print(ndo, t, tlv_len),
-                OUI_IANA => lldp_private_iana_print(ndo, t, tlv_len),
-                OUI_TIA => lldp_private_tia_print(ndo, t, tlv_len),
-                OUI_DCBX => lldp_private_dcbx_print(ndo, t, tlv_len),
+                OUI_IEEE_8021_PRIVATE => Ok(lldp_private_8021_print(ndo, t, tlv_len)?),
+                OUI_IEEE_8023_PRIVATE => Ok(lldp_private_8023_print(ndo, t, tlv_len)?),
+                OUI_IANA => Ok(lldp_private_iana_print(ndo, t, tlv_len)?),
+                OUI_TIA => Ok(lldp_private_tia_print(ndo, t, tlv_len)?),
+                OUI_DCBX => Ok(lldp_private_dcbx_print(ndo, t, tlv_len)?),
                 _ => Ok(true),
             }
         }
@@ -1393,38 +1395,41 @@ pub fn lldp_print(ndo: &mut Netdissect, bp: &[u8], len: u32) -> PrintResult {
     let mut tptr = 0;
     let mut tlen = len;
     nd_print!(ndo, "LLDP, length {len}")?;
+    // A short TLV or a TLV past the capture ends the frame with the
+    // marker, and the printer that called this one goes on.
+    trunc_here(ndo, |ndo| {
+        while tlen >= 2 {
+            let tlv = get_be_u16(bp, tptr)?;
+            let tlv_type = u32::from(tlv >> 9);
+            let tlv_len = tlv & 0x01ff;
+            tlen -= 2;
+            tptr += 2;
 
-    while tlen >= 2 {
-        let tlv = get_be_u16(bp, tptr)?;
-        let tlv_type = u32::from(tlv >> 9);
-        let tlv_len = tlv & 0x01ff;
-        tlen -= 2;
-        tptr += 2;
+            if ndo.vflag != 0 {
+                nd_print!(
+                    ndo,
+                    "\n\t{} TLV ({tlv_type}), length {tlv_len}",
+                    tok2str(LLDP_TLV_VALUES, tlv_type).unwrap_or("Unknown")
+                )?;
+            }
+            // The check against an endless loop.
+            if tlv_type == 0 || tlv_len == 0 {
+                break;
+            }
+            tcheck(bp, tptr, tlv_len.into())?;
+            if tlen < u32::from(tlv_len) {
+                return Err(Goto::Trunc);
+            }
 
-        if ndo.vflag != 0 {
-            nd_print!(
-                ndo,
-                "\n\t{} TLV ({tlv_type}), length {tlv_len}",
-                tok2str(LLDP_TLV_VALUES, tlv_type).unwrap_or("Unknown")
-            )?;
+            let hexdump = lldp_tlv_print(ndo, after(bp, tptr), tlv_type, tlv_len)?;
+            if ndo.vflag > 1 || (ndo.vflag != 0 && hexdump) {
+                print_unknown_data(ndo, bp, tptr, "\n\t  ", tlv_len.into())?;
+            }
+            tlen -= u32::from(tlv_len);
+            tptr += usize::from(tlv_len);
         }
-        // The check against an endless loop.
-        if tlv_type == 0 || tlv_len == 0 {
-            break;
-        }
-        tcheck_len(bp, tptr, tlv_len.into())?;
-        if tlen < u32::from(tlv_len) {
-            return Err(Stop::Truncated);
-        }
-
-        let hexdump = lldp_tlv_print(ndo, after(bp, tptr), tlv_type, tlv_len)?;
-        if ndo.vflag > 1 || (ndo.vflag != 0 && hexdump) {
-            print_unknown_data(ndo, bp, tptr, "\n\t  ", tlv_len.into())?;
-        }
-        tlen -= u32::from(tlv_len);
-        tptr += usize::from(tlv_len);
-    }
-    Ok(())
+        Ok(())
+    })
 }
 
 #[cfg(test)]
@@ -1959,6 +1964,34 @@ mod tests {
             "\n\t  DCB Capability Exchange Protocol Rev 1 Subtype (1)\
              \n\t  0x0000:  001b 2101 09"
         );
+    }
+
+    #[test]
+    fn a_short_tlv_ends_only_the_frame() {
+        // The jumps to `trunc` in lldp_print print the marker and return to
+        // the caller, which goes on with what follows the frame.
+        let cases: [(&[u8], u32, u32, &str); 3] = [
+            (
+                &[0x06, 0x01, 0x78],
+                3,
+                1,
+                "\n\tTime to Live TLV (3), length 1",
+            ),
+            (&[0x0c, 50, b'a'], 3, 0, ""),
+            (&[0x06, 0x02, 0, 0x78], 3, 0, ""),
+        ];
+        for (data, len, vflag, tlvs) in cases {
+            let mut out = Vec::new();
+            let result;
+            {
+                let mut ndo = Netdissect::new(&mut out);
+                ndo.vflag = vflag;
+                result = lldp_print(&mut ndo, data, len);
+            }
+            assert!(result.is_ok(), "{data:?}");
+            let text = String::from_utf8(out).expect("text");
+            assert_eq!(text, format!("LLDP, length {len}{tlvs} [|lldp]"), "{vflag}");
+        }
     }
 
     #[test]
