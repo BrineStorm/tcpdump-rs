@@ -267,6 +267,9 @@ isoclns-heapoverflow-3 isoclns-heapoverflow-3.out
 isoclns-oobr isoclns-oobr.out
 kday1 kday1.out
 kday6 kday6.out
+kh-timed-001-oobr kh-timed-001-oobr.out
+kh-timed-002-oobr kh-timed-002-oobr.out
+kh-timed-004-oobr kh-timed-004-oobr.out
 ldp-common-session ldp-common-session.out
 ldp-ldp_tlv_print-oobr ldp-ldp_tlv_print-oobr.out
 ldp_infloop ldp_infloop.out

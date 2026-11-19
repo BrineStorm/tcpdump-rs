@@ -49,6 +49,7 @@ use crate::print_pim::cisco_autorp_print;
 use crate::print_ptp::ptp_print;
 use crate::print_radius::radius_print;
 use crate::print_sip::sip_print;
+use crate::print_timed::timed_print;
 use crate::print_vxlan_gpe::vxlan_gpe_print;
 use crate::rpc_msg::{RM_DIRECTION, RM_XID, SUNRPC_CALL, SUNRPC_REPLY};
 use crate::udp::*;
@@ -407,6 +408,7 @@ pub fn udp_print(
         Some("ntp_print") => ntp_print(ndo, cp, length),
         Some("radius_print") => radius_print(ndo, cp, length),
         Some("ldp_print") => ldp_print(ndo, cp, length),
+        Some("timed_print") => timed_print(ndo, cp),
         Some("lspping_print") => lspping_print(ndo, cp, length),
         Some("babel_print") => babel_print(ndo, cp, length),
         Some("ahcp_print") => ahcp_print(ndo, cp, length),
