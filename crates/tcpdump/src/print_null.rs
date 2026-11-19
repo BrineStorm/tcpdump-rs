@@ -29,6 +29,7 @@ use crate::pcap::PacketHeader;
 use crate::print::{nd_default_print, not_implemented};
 use crate::print_ip::ip_print;
 use crate::print_ip6::ip6_print;
+use crate::print_ipx::ipx_print;
 use crate::print_isoclns::isoclns_print;
 use crate::util_print::tok2str;
 
@@ -74,7 +75,7 @@ pub fn null_if_print(ndo: &mut Netdissect, h: &PacketHeader, p: &[u8]) -> PrintR
         }
         BSD_AFNUM_ISO => isoclns_print(ndo, p, length),
         BSD_AFNUM_APPLETALK => not_implemented(ndo, "atalk_print"),
-        BSD_AFNUM_IPX => not_implemented(ndo, "ipx_print"),
+        BSD_AFNUM_IPX => ipx_print(ndo, p, length),
         _ => {
             if ndo.eflag == 0 {
                 null_hdr_print(ndo, family, length.wrapping_add(NULL_HDRLEN))?;

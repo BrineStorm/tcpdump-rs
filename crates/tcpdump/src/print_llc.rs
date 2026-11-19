@@ -33,6 +33,7 @@ use crate::print::{nd_default_print, not_implemented};
 use crate::print_dtp::dtp_print;
 use crate::print_ether::{ETHERTYPE_VALUES, ether_print, ethertype_print};
 use crate::print_ip::ip_print;
+use crate::print_ipx::ipx_print;
 use crate::print_isoclns::isoclns_print;
 use crate::print_stp::stp_print;
 use crate::print_vtp::vtp_print;
@@ -220,7 +221,7 @@ pub fn llc_print(
         if ndo.eflag != 0 {
             nd_print!(ndo, "IPX 802.3: ")?;
         }
-        not_implemented(ndo, "ipx_print")?;
+        ipx_print(ndo, p, length)?;
         return Ok(LlcHeader::printed(0));
     }
 
@@ -272,7 +273,7 @@ pub fn llc_print(
                 if ndo.eflag != 0 {
                     nd_print!(ndo, "IPX 802.2: ")?;
                 }
-                not_implemented(ndo, "ipx_print")?;
+                ipx_print(ndo, p, length)?;
                 return Ok(LlcHeader::printed(hdrlen));
             }
             // NetBEUI goes to the SMB printer only with ENABLE_SMB, which
@@ -601,8 +602,16 @@ mod tests {
 
     #[test]
     fn global_saps_are_ipx_without_llc() {
-        let (out, header) = print(&[0xff, 0xff, 0x00, 0x30], 4, 1, true);
-        assert_eq!(out, "IPX 802.3: ** Not implemented: ipx_print");
+        let mut ipx = vec![0xff, 0xff, 0, 30];
+        ipx.extend([0; 12]);
+        ipx.extend([0x04, 0x51]);
+        ipx.extend([0; 12]);
+        let (out, header) = print(&ipx, 30, 1, true);
+        assert_eq!(
+            out,
+            "IPX 802.3: 00000000.00:00:00:00:00:00.0000 > \
+             00000000.00:00:00:00:00:00.0451: ipx-ncp 0"
+        );
         assert_eq!(header, LlcHeader::printed(0));
     }
 

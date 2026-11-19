@@ -235,6 +235,8 @@ ipv6_mobility_1 ipv6_mobility_1.out
 ipv6_mobility_1-v ipv6_mobility_1-v.out
 ipv6hdr-heapoverflow ipv6hdr-heapoverflow.out
 ipv6hdr-heapoverflow-v ipv6hdr-heapoverflow-v.out
+ipx-invalid-length ipx-invalid-length.out
+ipx-nosmb ipx-nosmb.out
 isakmp-3948-oobr-2 isakmp-3948-oobr-2.out
 isakmp-ikev1_n_print-oobr isakmp-ikev1_n_print-oobr.out
 isakmp-no-none-np isakmp-no-none-np.out
@@ -449,6 +451,7 @@ slip-compressed_sl_print-oobr slip-compressed_sl_print-oobr.out
 slip-sliplink_print-oobr slip-sliplink_print-oobr.out
 smb_data_print-oobr-nosmb smb_data_print-oobr-nosmb.out
 smb_data_print-segv-nosmb smb_data_print-segv-nosmb.out
+smb_print_trans-oobr1-nosmb smb_print_trans-oobr1-nosmb.out
 smb_print_trans-oobr2-nosmb smb_print_trans-oobr2-nosmb.out
 spb spb.out
 spb_bpduv4 spb_bpduv4.out

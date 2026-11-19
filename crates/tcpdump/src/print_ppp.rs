@@ -33,10 +33,10 @@ use crate::netdissect::{Goto, Netdissect, PrintResult, Stop, nd_print, tcheck};
 use crate::oui::OUI_VALUES;
 use crate::pcap::PacketHeader;
 use crate::ppp::*;
-use crate::print::not_implemented;
 use crate::print_chdlc::chdlc_if_print;
 use crate::print_ip::ip_print;
 use crate::print_ip6::ip6_print;
+use crate::print_ipx::ipx_print;
 use crate::print_isoclns::isoclns_print;
 use crate::print_mpls::mpls_print;
 use crate::util_print::{
@@ -1164,7 +1164,7 @@ fn handle_ppp(ndo: &mut Netdissect, proto: u16, data: &[u8], p: usize, length: u
         PPP_BAP => Ok(()),
         ETHERTYPE_IP | PPP_VJNC | PPP_IP => ip_print(ndo, after(data, p), length),
         ETHERTYPE_IPV6 | PPP_IPV6 => ip6_print(ndo, after(data, p), length),
-        ETHERTYPE_IPX | PPP_IPX => not_implemented(ndo, "ipx_print"),
+        ETHERTYPE_IPX | PPP_IPX => ipx_print(ndo, after(data, p), length),
         PPP_OSI => isoclns_print(ndo, after(data, p), length),
         PPP_MPLS_UCAST | PPP_MPLS_MCAST => mpls_print(ndo, after(data, p), length),
         PPP_COMP => nd_print!(ndo, "compressed PPP data"),

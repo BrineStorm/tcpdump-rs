@@ -38,6 +38,7 @@ use crate::print_arp::arp_print;
 use crate::print_eap::eapol_print;
 use crate::print_ip::ip_print;
 use crate::print_ip6::ip6_print;
+use crate::print_ipx::ipx_print;
 use crate::print_isoclns::isoclns_print;
 use crate::print_llc::llc_print;
 use crate::print_lldp::lldp_print;
@@ -470,7 +471,8 @@ pub fn ethertype_print(
         ETHERTYPE_AARP => "aarp_print",
         ETHERTYPE_IPX => {
             nd_print!(ndo, "(NOV-ETHII) ")?;
-            "ipx_print"
+            ipx_print(ndo, p, length)?;
+            return Ok(true);
         }
         ETHERTYPE_ISO => {
             if length == 0 || caplen == 0 {
@@ -722,11 +724,14 @@ mod tests {
         ));
         ndo.vflag = 1;
         assert!(ethertype_print(&mut ndo, ETHERTYPE_ATALK, &[], 0, 0).expect("printed"));
-        assert!(ethertype_print(&mut ndo, ETHERTYPE_IPX, &[], 0, 0).expect("printed"));
+        assert!(matches!(
+            ethertype_print(&mut ndo, ETHERTYPE_IPX, &[], 0, 0),
+            Err(Stop::Truncated)
+        ));
         assert_eq!(
             String::from_utf8(out).expect("text"),
             " [|isoclns]et1 ** Not implemented: atalk_print\
-             (NOV-ETHII) ** Not implemented: ipx_print"
+             (NOV-ETHII) IPX "
         );
     }
 

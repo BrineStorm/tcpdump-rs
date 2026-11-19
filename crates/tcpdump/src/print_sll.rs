@@ -29,6 +29,7 @@ use crate::netdissect::{MAC_ADDR_LEN, Netdissect, PrintResult, nd_print};
 use crate::pcap::PacketHeader;
 use crate::print::{nd_default_print, not_implemented};
 use crate::print_ether::{ETHERTYPE_VALUES, ethertype_print};
+use crate::print_ipx::ipx_print;
 use crate::print_llc::llc_print;
 use crate::util_print::{nd_print_trunc, tok2str};
 
@@ -196,7 +197,7 @@ fn cooked_payload_print(
         if ether_type <= MAX_ETHERNET_LENGTH_VAL {
             let mut known = true;
             match ether_type {
-                LINUX_SLL_P_802_3 => not_implemented(ndo, "ipx_print")?,
+                LINUX_SLL_P_802_3 => ipx_print(ndo, p, length)?,
                 LINUX_SLL_P_802_2 => {
                     let llc = llc_print(ndo, p, length, caplen, None, None)?;
                     // The length of an LLC header that no printer followed
@@ -359,10 +360,7 @@ mod tests {
     #[test]
     fn non_ethernet_protocols() {
         let (out, _) = print(sll_if_print, &sll(0x0001, &[]), |ndo| ndo.eflag = 1);
-        assert_eq!(
-            out,
-            "Out 00:01:02:03:04:05 802.3, length 16: ** Not implemented: ipx_print"
-        );
+        assert_eq!(out, "Out 00:01:02:03:04:05 802.3, length 16:  [|ipx]");
         // An unknown protocol is dumped without the header.
         let (out, hdrlen) = print(sll_if_print, &sll(0x0005, &[0x41]), |_| {});
         assert_eq!(out, format!("\n\t0x0000: {:<40}  A", " 41"));

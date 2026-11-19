@@ -60,6 +60,7 @@ pub mod print_ip;
 pub mod print_ip6;
 pub mod print_ip6opts;
 pub mod print_ip_demux;
+pub mod print_ipx;
 pub mod print_isakmp;
 pub mod print_isoclns;
 pub mod print_ldp;
