@@ -151,6 +151,7 @@ hdlc3 hdlc3.out
 hdlc4 hdlc4.out
 heap-overflow-1 heap-overflow-1.out
 heapoverflow-in_checksum heapoverflow-in_checksum.out
+heapoverflow-ip_demux_print heapoverflow-ip_demux_print.out
 heapoverflow-ppp_hdlc_if_print heapoverflow-ppp_hdlc_if_print.out
 heapoverflow-q933_printq heapoverflow-q933_printq.out
 heapoverflow-sl_if_print heapoverflow-sl_if_print.out
@@ -355,6 +356,8 @@ of10_s4810-vvvv of10_s4810-vvvv.out
 of13_ericsson of13_ericsson.out
 of13_ericsson-v of13_ericsson-v.out
 of13_ericsson-vv of13_ericsson-vv.out
+ospf-signed-integer-ubsan ospf-signed-integer-ubsan.out
+ospf3_ah-vv ospf3_ah-vv.out
 ospf3_auth-vv ospf3_auth-vv.out
 ospf3_bc-vv ospf3_bc-vv.out
 ospf3_mp-vv ospf3_mp-vv.out

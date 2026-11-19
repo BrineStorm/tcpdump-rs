@@ -22,9 +22,11 @@
 
 #![deny(clippy::indexing_slicing)]
 
+use crate::extract::{after, get_u8};
 use crate::ipproto::*;
 use crate::netdissect::{Netdissect, PacketType, PrintResult, nd_print};
 use crate::print::not_implemented;
+use crate::print_ah::ah_print;
 use crate::print_dccp::dccp_print;
 use crate::print_eigrp::eigrp_print;
 use crate::print_ether::ether_print;
@@ -66,15 +68,20 @@ pub fn ip_demux_print(
     nh: u8,
     iph: &[u8],
 ) -> PrintResult {
-    match nh {
-        IPPROTO_AH => {
-            if bp.is_empty() {
-                ndo.protocol = "ah";
-                return nd_print_trunc(ndo);
-            }
-            // The original goes on with the header after AH.
-            not_implemented(ndo, "ah_print")
+    let (mut bp, mut length, mut nh) = (bp, length, nh);
+    // The header after AH is printed next, the jump back to `again` in
+    // the original. The length is unsigned there and wraps.
+    while nh == IPPROTO_AH {
+        if bp.is_empty() {
+            ndo.protocol = "ah";
+            return nd_print_trunc(ndo);
         }
+        nh = get_u8(bp, 0)?;
+        let advance = ah_print(ndo, bp)?;
+        bp = after(bp, advance as usize);
+        length = length.wrapping_sub(advance);
+    }
+    match nh {
         IPPROTO_ESP => not_implemented(ndo, "esp_print"),
         IPPROTO_IPCOMP => not_implemented(ndo, "ipcomp_print"),
         IPPROTO_SCTP => not_implemented(ndo, "sctp_print"),
@@ -168,5 +175,17 @@ mod tests {
     #[test]
     fn an_empty_authentication_header_is_truncated() {
         assert_eq!(demux(&[], 4, IPPROTO_AH), " [|ah]");
+    }
+
+    #[test]
+    fn the_header_after_authentication_headers_is_printed() {
+        // Two headers of 12 bytes, then protocol 200. The headers are
+        // longer than the length of 7, which wraps.
+        let mut bp = vec![IPPROTO_AH, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 2];
+        bp.extend_from_slice(&[200, 1, 0, 0, 0, 0, 0, 3, 0, 0, 0, 4]);
+        assert_eq!(
+            demux(&bp, 4, IPPROTO_AH),
+            "AH(spi=0x00000001,seq=0x2,icv=0x): AH(spi=0x00000003,seq=0x4,icv=0x):  ip-proto-200 4294967279"
+        );
     }
 }
