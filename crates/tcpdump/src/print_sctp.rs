@@ -41,6 +41,7 @@ use crate::netdissect::{Netdissect, PrintResult, nd_print};
 use crate::print::{nd_default_print, not_implemented};
 use crate::print_ip::{IP_DST, IP_SRC};
 use crate::print_ip6::{IP6_DST, IP6_SRC};
+use crate::print_m3ua::m3ua_print;
 use crate::util_print::{nd_print_trunc, tok2str, tok2str_or_else};
 
 const SCTP_DATA: u8 = 0x00;
@@ -320,7 +321,7 @@ pub fn sctp_print(
                     ndo.protocol = "sctp";
                 } else if ndo.vflag >= 2 {
                     if ppid == SCTP_PPID_M3UA {
-                        not_implemented(ndo, "m3ua_print")?;
+                        m3ua_print(ndo, payload, u32::from(payload_size))?;
                         ndo.protocol = "sctp";
                     } else {
                         nd_print!(ndo, "[Payload")?;
@@ -489,12 +490,13 @@ mod tests {
             "10.0.0.1.2905 > 10.0.0.2.2905: sctp (1) [DATA] (B)(E) \
             [TSN: 1822994892] [SID: 6] [SSEQ 42] [PPID M3UA] "
         );
-        // With -vv an M3UA payload goes to its printer, and others to a dump.
+        // With -vv an M3UA payload goes to its printer, which finds one word
+        // too short, and others go to a dump.
         let vv = print(&p, len(&p), 2).0;
         assert!(
             vv.ends_with(
                 "sctp\n\t1) [DATA] (B)(E) [TSN: 1822994892] [SID: 6] [SSEQ 42] \
-                [PPID M3UA] ** Not implemented: m3ua_print"
+                [PPID M3UA]  (invalid)"
             ),
             "{vv}"
         );
