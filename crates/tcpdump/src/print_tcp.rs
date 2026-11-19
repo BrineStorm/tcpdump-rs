@@ -47,6 +47,7 @@ use crate::print_openflow::openflow_print;
 use crate::print_resp::resp_print;
 use crate::print_rtsp::rtsp_print;
 use crate::print_smtp::smtp_print;
+use crate::print_ssh::ssh_print;
 use crate::print_whois::whois_print;
 use crate::print_zeromq::zmtp1_print;
 use crate::rpc_msg::{RM_DIRECTION, RM_XID, SUNRPC_CALL, SUNRPC_REPLY};
@@ -366,6 +367,7 @@ fn segment_print(
         match name {
             "ftp_print" => ftp_print(ndo, bp, length)?,
             "smtp_print" => smtp_print(ndo, bp, length)?,
+            "ssh_print" => ssh_print(ndo, bp, length)?,
             "whois_print" => whois_print(ndo, bp, length)?,
             "http_print" => http_print(ndo, bp, length)?,
             "rtsp_print" => rtsp_print(ndo, bp, length)?,
@@ -1302,7 +1304,7 @@ mod tests {
         assert!(with(80, 9, b"x").ends_with("length 1: HTTP"));
         assert!(with(21, 80, b"x").ends_with("length 1: FTP: x"));
         assert!(with(9, 8080, b"GET").ends_with("length 3: HTTP: GET"));
-        assert!(with(9, 22, b"x").ends_with("length 1** Not implemented: ssh_print"));
+        assert!(with(9, 22, b"SSH-2\n").ends_with("length 6: SSH: SSH-2"));
         assert!(
             with(6653, 9, b"x")
                 .ends_with("length 1: OpenFlow\tversion unknown (0x78) (end of TCP payload)")

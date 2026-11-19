@@ -328,6 +328,7 @@ mptcp-aa-v1 mptcp-aa-v1.out
 mptcp-dss-oobr mptcp-dss-oobr.out
 mptcp-fclose mptcp-fclose.out
 mptcp-tcprst mptcp-tcprst.out
+mptcp-v0 mptcp-v0.out
 mptcp-v1 mptcp-v1.out
 mstp-v mstp-v.out
 mtrace mtrace.out
@@ -443,6 +444,7 @@ smb_print_trans-oobr2-nosmb smb_print_trans-oobr2-nosmb.out
 spb spb.out
 spb_bpduv4 spb_bpduv4.out
 spb_bpduv4-v spb_bpduv4-v.out
+ssh ssh.out
 stp-heapoverflow-1 stp-heapoverflow-1.out
 stp-heapoverflow-2 stp-heapoverflow-2.out
 stp-heapoverflow-3 stp-heapoverflow-3.out
