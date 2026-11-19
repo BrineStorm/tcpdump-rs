@@ -36,6 +36,7 @@ bfd_source_port_49152 bfd_source_port_49152.out
 bgp-4byte-asdot bgp-4byte-asdot.out
 bgp-4byte-asn bgp-4byte-asn.out
 bgp-addpath bgp-addpath.out
+bgp-aigp bgp-aigp.out
 bgp-aigp-2 bgp-aigp-2.out
 bgp-aigp-oobr-nossl bgp-aigp-oobr-nossl.out
 bgp-as-path-oobr-nossl bgp-as-path-oobr-nossl.out
@@ -185,6 +186,10 @@ heapoverflow-sl_if_print heapoverflow-sl_if_print.out
 heapoverflow-tcp_print heapoverflow-tcp_print.out
 hoobr_bfd_print hoobr_bfd_print.out
 hoobr_chdlc_print hoobr_chdlc_print.out
+hoobr_juniper hoobr_juniper.out
+hoobr_juniper2 hoobr_juniper2.out
+hoobr_juniper3 hoobr_juniper3.out
+hoobr_juniper4 hoobr_juniper4.out
 hoobr_lookup_nsap hoobr_lookup_nsap.out
 hoobr_nfs_printfh hoobr_nfs_printfh.out
 hoobr_nfs_xid_map_enter hoobr_nfs_xid_map_enter.out
@@ -290,6 +295,8 @@ isis_4-v isis_4-v.out
 isis_cap_tlv isis_cap_tlv.out
 isis_iid-v isis_iid_tlv.out
 isis_infloop-v isis_infloop-v.out
+isis_poi-v isis_poi.out
+isis_poi2-v isis_poi2.out
 isis_sid isis_sid.out
 isis_sr-v isis_sr.out
 isis_stlv_asan isis_stlv_asan.out
@@ -301,6 +308,9 @@ isoclns-heapoverflow isoclns-heapoverflow.out
 isoclns-heapoverflow-2 isoclns-heapoverflow-2.out
 isoclns-heapoverflow-3 isoclns-heapoverflow-3.out
 isoclns-oobr isoclns-oobr.out
+juniper_atm1_oobr juniper_atm1_oobr.out
+juniper_es_oobr juniper_es_oobr.out
+juniper_header-heapoverflow juniper_header-heapoverflow.out
 kday1 kday1.out
 kday2 kday2.out
 kday3 kday3.out

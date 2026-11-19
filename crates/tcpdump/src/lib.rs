@@ -76,6 +76,7 @@ pub mod print_ipoib;
 pub mod print_ipx;
 pub mod print_isakmp;
 pub mod print_isoclns;
+pub mod print_juniper;
 pub mod print_ldp;
 pub mod print_lisp;
 pub mod print_llc;

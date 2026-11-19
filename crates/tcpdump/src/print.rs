@@ -44,6 +44,12 @@ use crate::print_ether::{ether_if_print, netanalyzer_if_print, netanalyzer_trans
 use crate::print_fr::{fr_if_print, mfr_if_print};
 use crate::print_ipnet::ipnet_if_print;
 use crate::print_ipoib::ipoib_if_print;
+use crate::print_juniper::{
+    juniper_atm1_if_print, juniper_atm2_if_print, juniper_chdlc_if_print, juniper_es_if_print,
+    juniper_ether_if_print, juniper_frelay_if_print, juniper_ggsn_if_print, juniper_mfr_if_print,
+    juniper_mlfr_if_print, juniper_mlppp_if_print, juniper_monitor_if_print, juniper_ppp_if_print,
+    juniper_pppoe_atm_if_print, juniper_pppoe_if_print, juniper_services_if_print,
+};
 use crate::print_null::null_if_print;
 use crate::print_ppp::{ppp_bsdos_if_print, ppp_hdlc_if_print, ppp_if_print};
 use crate::print_pppoe::pppoe_if_print;
@@ -158,6 +164,21 @@ const PORTED: &[(&str, IfPrintFn)] = &[
     ("fr_if_print", fr_if_print),
     ("ipnet_if_print", ipnet_if_print),
     ("ipoib_if_print", ipoib_if_print),
+    ("juniper_atm1_if_print", juniper_atm1_if_print),
+    ("juniper_atm2_if_print", juniper_atm2_if_print),
+    ("juniper_chdlc_if_print", juniper_chdlc_if_print),
+    ("juniper_es_if_print", juniper_es_if_print),
+    ("juniper_ether_if_print", juniper_ether_if_print),
+    ("juniper_frelay_if_print", juniper_frelay_if_print),
+    ("juniper_ggsn_if_print", juniper_ggsn_if_print),
+    ("juniper_mfr_if_print", juniper_mfr_if_print),
+    ("juniper_mlfr_if_print", juniper_mlfr_if_print),
+    ("juniper_mlppp_if_print", juniper_mlppp_if_print),
+    ("juniper_monitor_if_print", juniper_monitor_if_print),
+    ("juniper_ppp_if_print", juniper_ppp_if_print),
+    ("juniper_pppoe_if_print", juniper_pppoe_if_print),
+    ("juniper_pppoe_atm_if_print", juniper_pppoe_atm_if_print),
+    ("juniper_services_if_print", juniper_services_if_print),
     ("mfr_if_print", mfr_if_print),
     ("netanalyzer_if_print", netanalyzer_if_print),
     (

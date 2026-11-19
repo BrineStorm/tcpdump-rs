@@ -37,7 +37,8 @@ use crate::util_print::tok2str;
 pub const ATM_UNKNOWN: u32 = 0;
 pub const ATM_LANE: u32 = 1;
 pub const ATM_LLC: u32 = 2;
-/// Some OAM captures, most notably those of Juniper, have no HEC byte.
+/// The OAM cells of Juniper captures have no HEC byte.
+pub const ATM_OAM_NOHEC: u32 = 0;
 pub const ATM_OAM_HEC: u32 = 1;
 const ATM_HDR_LEN_NOHEC: u32 = 4;
 
@@ -391,7 +392,7 @@ mod tests {
         let defines = c_constants(&[&source, &header]);
         let sizes = ["OAM_FM_LOOPBACK_LEN", "OAM_FM_AIS_RDI_LEN"];
         let constants = module_constants(include_str!("print_atm.rs"));
-        assert_eq!(constants.len(), 45);
+        assert_eq!(constants.len(), 46);
         for (name, value) in constants {
             if !sizes.contains(&name) {
                 assert_eq!(defines.get(name), Some(&value), "{name}");
