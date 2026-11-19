@@ -38,6 +38,8 @@ use crate::print_chdlc::chdlc_if_print;
 use crate::print_dsa::{dsa_if_print, edsa_if_print};
 use crate::print_ether::{ether_if_print, netanalyzer_if_print, netanalyzer_transparent_if_print};
 use crate::print_fr::{fr_if_print, mfr_if_print};
+use crate::print_ipnet::ipnet_if_print;
+use crate::print_ipoib::ipoib_if_print;
 use crate::print_null::null_if_print;
 use crate::print_ppp::{ppp_bsdos_if_print, ppp_hdlc_if_print, ppp_if_print};
 use crate::print_pppoe::pppoe_if_print;
@@ -143,6 +145,8 @@ const PORTED: &[(&str, IfPrintFn)] = &[
     ("edsa_if_print", edsa_if_print),
     ("ether_if_print", ether_if_print),
     ("fr_if_print", fr_if_print),
+    ("ipnet_if_print", ipnet_if_print),
+    ("ipoib_if_print", ipoib_if_print),
     ("mfr_if_print", mfr_if_print),
     ("netanalyzer_if_print", netanalyzer_if_print),
     (

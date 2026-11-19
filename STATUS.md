@@ -3,7 +3,7 @@
 Upstream: tcpdump 4.99.7, tag `tcpdump-4.99.7`. Capture files are read the way libpcap 1.10.7
 reads them.
 
-Original test suite: 508 of 634 tests pass, 19 more are skipped by the build settings.
+Original test suite: 512 of 634 tests pass, 19 more are skipped by the build settings.
 
 ## Done
 
@@ -142,6 +142,7 @@ Original test suite: 508 of 634 tests pass, 19 more are skipped by the build set
 - Stage 3, Broadcom LI. The shim over UDP with the packet inside it.
 - Stage 3, PPPoE. Discovery tags and session data over Ethernet and its own link type.
 - Stage 3, IPX. SAP and RIP messages, the other sockets by name, and IPX service names without -n.
+- Stage 3, Solaris IPnet and IP over InfiniBand link types.
 
 ## Next
 
@@ -156,7 +157,7 @@ Original test suite: 508 of 634 tests pass, 19 more are skipped by the build set
 - Without `-n` the names of IP addresses, protocols and ports print a `** Not implemented` line.
 - The printers of IP payloads other than IPv4, IPv6, ICMP, UDP and TCP are still missing, and so
   are the printers behind UDP and TCP ports.
-- The printers behind LLC and SNAP, such as IPX and the Cisco protocols, are still missing.
+- The printers behind LLC and SNAP, such as the Cisco protocols, are still missing.
 - TCP-MD5 and IS-IS HMAC-MD5 signatures are printed without a check, like in a build of the
   original without libcrypto.
 - SLL2 names the interface `?`. The original asks the machine that reads the file for the

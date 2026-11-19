@@ -115,6 +115,8 @@ dsa-high-vid dsa-high-vid.out
 dsa-high-vid-e dsa-high-vid-e.out
 dtp-v dtp-v.out
 dvmrp dvmrp.out
+e1000g e1000g.out
+e1000g-e e1000g-e.out
 eap_extract_read2_asan eap_extract_read2_asan.out
 eapon1-nosmb eapon1-nosmb.out
 eapon1-v-nosmb eapon1-v-nosmb.out
@@ -207,6 +209,8 @@ ip6_frag_asan ip6_frag_asan.out
 ip6_frag_asan-v ip6_frag_asan-v.out
 ip_printroute_asan ip_printroute_asan.out
 ip_ts_opts_asan ip_ts_opts_asan.out
+ipoib ipoib.out
+ipoib-e ipoib-e.out
 ipv4_invalid_hdr_length ipv4_invalid_hdr_length.out
 ipv4_invalid_length ipv4_invalid_length.out
 ipv4_invalid_total_length ipv4_invalid_total_length.out
