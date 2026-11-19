@@ -83,6 +83,7 @@ pub mod print_ppp;
 pub mod print_ptp;
 pub mod print_radius;
 pub mod print_raw;
+pub mod print_resp;
 pub mod print_rsvp;
 pub mod print_rt6;
 pub mod print_rtsp;

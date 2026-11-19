@@ -44,6 +44,7 @@ use crate::print_ldp::ldp_print;
 use crate::print_mptcp::mptcp_print;
 use crate::print_nfs::{nfsreply_noaddr_print, nfsreq_noaddr_print};
 use crate::print_openflow::openflow_print;
+use crate::print_resp::resp_print;
 use crate::print_rtsp::rtsp_print;
 use crate::print_smtp::smtp_print;
 use crate::print_whois::whois_print;
@@ -343,13 +344,13 @@ fn segment_print(
     }
 
     if let Some(packettype) = ndo.packettype {
-        let name = match packettype {
-            PacketType::Zmtp1 => return Ok(zmtp1_print(ndo, bp, length)?),
-            PacketType::Resp => "resp_print",
-            PacketType::Domain => return Ok(domain_print(ndo, bp, length, true, false)?),
-            _ => return Ok(()),
-        };
-        return Ok(not_implemented(ndo, name)?);
+        match packettype {
+            PacketType::Zmtp1 => zmtp1_print(ndo, bp, length)?,
+            PacketType::Resp => resp_print(ndo, bp, length)?,
+            PacketType::Domain => domain_print(ndo, bp, length, true, false)?,
+            _ => {}
+        }
+        return Ok(());
     }
 
     if let Some((colon, name)) = port_printer(sport, dport) {
@@ -370,6 +371,7 @@ fn segment_print(
             "rtsp_print" => rtsp_print(ndo, bp, length)?,
             "openflow_print" => openflow_print(ndo, bp, length)?,
             "ldp_print" => ldp_print(ndo, bp, length)?,
+            "resp_print" => resp_print(ndo, bp, length)?,
             _ => not_implemented(ndo, name)?,
         }
         return Ok(());
@@ -1330,7 +1332,7 @@ mod tests {
         .bytes();
         assert!(
             tail(&packet, |ndo| ndo.packettype = Some(PacketType::Resp))
-                .ends_with("length 1** Not implemented: resp_print")
+                .ends_with("length 1: RESP [|resp]")
         );
         assert!(tail(&packet, |ndo| ndo.packettype = Some(PacketType::Carp)).ends_with("length 1"));
     }

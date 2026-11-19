@@ -415,6 +415,10 @@ radius-v radius-v.out
 radius_attr_asan radius_attr_asan.out
 radius_rfc5447_invalid_length radius_rfc5447_invalid_length-v.out
 relts-0x80000000 relts-0x80000000.out
+resp_1 resp_1.out
+resp_2 resp_2.out
+resp_3 resp_3.out
+resp_4_infiniteloop resp_4_infiniteloop.out
 rpl-dao-oobr rpl-dao-oobr.out
 rstp-v rstp-v.out
 rsvp-inf-loop-2-v rsvp-inf-loop-2-v.out
