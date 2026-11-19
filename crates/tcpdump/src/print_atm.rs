@@ -30,6 +30,7 @@ use crate::pcap::PacketHeader;
 use crate::print::{nd_default_print, not_implemented};
 use crate::print_isoclns::isoclns_print;
 use crate::print_llc::llc_print;
+use crate::print_snmp::snmp_print;
 use crate::util_print::tok2str;
 
 // The traffic types and OAM header sizes of atm.h.
@@ -271,7 +272,7 @@ pub fn atm_print(
             VCI_METAC => return nd_print!(ndo, "meta: "),
             VCI_ILMIC => {
                 nd_print!(ndo, "ilmi: ")?;
-                return not_implemented(ndo, "snmp_print");
+                return snmp_print(ndo, p, length);
             }
             _ => {}
         }

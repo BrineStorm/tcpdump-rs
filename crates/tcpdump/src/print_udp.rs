@@ -54,6 +54,7 @@ use crate::print_ptp::ptp_print;
 use crate::print_radius::radius_print;
 use crate::print_rip::rip_print;
 use crate::print_sip::sip_print;
+use crate::print_snmp::snmp_print;
 use crate::print_someip::someip_print;
 use crate::print_syslog::syslog_print;
 use crate::print_tftp::tftp_print;
@@ -358,7 +359,10 @@ fn packettype_print(
             }
             return Ok(());
         }
-        PacketType::Snmp => "snmp_print",
+        PacketType::Snmp => {
+            udpipaddr_print(ndo, ip, Some(ports))?;
+            return snmp_print(ndo, cp, length);
+        }
         PacketType::Cnfp => "cnfp_print",
         PacketType::Tftp => {
             udpipaddr_print(ndo, ip, Some(ports))?;
@@ -664,6 +668,7 @@ pub fn udp_print(
         Some("vxlan_gpe_print") => vxlan_gpe_print(ndo, cp, length),
         Some("bcm_li_print") => bcm_li_print(ndo, cp, length),
         Some("wb_print") => wb_print(ndo, cp, length),
+        Some("snmp_print") => snmp_print(ndo, cp, length),
         Some("vat_print") => vat_print(ndo, cp, length),
         Some("olsr_print") => olsr_print(ndo, cp, length, get_u8(bp2, 0)? >> 4 == 6),
         Some(name) => not_implemented(ndo, name),

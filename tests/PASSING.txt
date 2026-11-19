@@ -198,6 +198,7 @@ hsrp_3-v hsrp_3-v.out
 huge-tipc-messages huge-tipc-messages.out
 icmp-cksum-oobr-1 icmp-cksum-oobr-1.out
 icmp-cksum-oobr-2 icmp-cksum-oobr-2.out
+icmp-cksum-oobr-3 icmp-cksum-oobr-3.out
 icmp-cksum-oobr-4 icmp-cksum-oobr-4.out
 icmp-icmp_print-oobr-1 icmp-icmp_print-oobr-1.out
 icmp-icmp_print-oobr-2 icmp-icmp_print-oobr-2.out
@@ -226,6 +227,8 @@ ikev2fourv ikev2fourv.out
 ikev2fourv4 ikev2fourv4.out
 ikev2pI2-segfault ikev2pI2-segfault.out
 ikev2pI2-segfault-v ikev2pI2-segfault-v.out
+ip-snmp-leftshift-unsigned ip-snmp-leftshift-unsigned.out
+ip6-snmp-oid-unsigned ip6-snmp-oid-unsigned.out
 ip6_frag_asan ip6_frag_asan.out
 ip6_frag_asan-v ip6_frag_asan-v.out
 ip_printroute_asan ip_printroute_asan.out
@@ -500,6 +503,8 @@ smb_data_print-oobr-nosmb smb_data_print-oobr-nosmb.out
 smb_data_print-segv-nosmb smb_data_print-segv-nosmb.out
 smb_print_trans-oobr1-nosmb smb_print_trans-oobr1-nosmb.out
 smb_print_trans-oobr2-nosmb smb_print_trans-oobr2-nosmb.out
+snmp-heapoverflow-1 snmp-heapoverflow-1.out
+snmp-heapoverflow-2 snmp-heapoverflow-2.out
 someip1 someip1.out
 someip2 someip2.out
 spb spb.out
