@@ -34,6 +34,7 @@ use std::rc::Rc;
 use crate::netdissect::{Netdissect, PrintResult, Stop, nd_print};
 use crate::pcap::PacketHeader;
 use crate::print_ascii::{ascii_print, hex_and_ascii_print, hex_print};
+use crate::print_atm::atm_if_print;
 use crate::print_brcmtag::{brcm_tag_if_print, brcm_tag_prepend_if_print};
 use crate::print_chdlc::chdlc_if_print;
 use crate::print_dsa::{dsa_if_print, edsa_if_print};
@@ -47,6 +48,7 @@ use crate::print_pppoe::pppoe_if_print;
 use crate::print_raw::raw_if_print;
 use crate::print_sl::{sl_bsdos_if_print, sl_if_print};
 use crate::print_sll::{sll_if_print, sll2_if_print};
+use crate::print_sunatm::sunatm_if_print;
 use crate::print_unsupported::unsupported_if_print;
 use crate::print_vsock::vsock_if_print;
 use crate::util_print::{nd_print_trunc, ts_print};
@@ -141,6 +143,7 @@ pub type IfPrintFn = fn(&mut Netdissect, &PacketHeader, &[u8]) -> PrintResult;
 
 /// The printers of the table that the port has, by name.
 const PORTED: &[(&str, IfPrintFn)] = &[
+    ("atm_if_print", atm_if_print),
     ("brcm_tag_if_print", brcm_tag_if_print),
     ("brcm_tag_prepend_if_print", brcm_tag_prepend_if_print),
     ("chdlc_if_print", chdlc_if_print),
@@ -166,6 +169,7 @@ const PORTED: &[(&str, IfPrintFn)] = &[
     ("sl_if_print", sl_if_print),
     ("sll_if_print", sll_if_print),
     ("sll2_if_print", sll2_if_print),
+    ("sunatm_if_print", sunatm_if_print),
     ("vsock_if_print", vsock_if_print),
 ];
 

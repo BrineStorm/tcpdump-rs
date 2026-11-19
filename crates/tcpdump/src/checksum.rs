@@ -47,9 +47,69 @@ pub fn create_osi_cksum(data: &[u8], checksum_offset: usize) -> u16 {
     ((x << 8) | (y & 0xff)) as u16
 }
 
+/// The CRC-10 table of the original, built with the Python snippet in its
+/// comment. checksum.c, crc10_table.
+const CRC10_TABLE: [u16; 256] = {
+    let mut table = [0u16; 256];
+    let mut i = 0;
+    while i < 256 {
+        let mut accum = (i as u16) << 2;
+        let mut j = 0;
+        while j < 8 {
+            accum <<= 1;
+            if accum & 0x400 != 0 {
+                accum ^= 0x633;
+            }
+            j += 1;
+        }
+        table[i] = accum;
+        i += 1;
+    }
+    table
+};
+
+/// The CRC-10 of ATM OAM cells over `data`, starting from `accum`. Zero
+/// over a whole cell means that it is correct. checksum.c,
+/// verify_crc10_cksum.
+pub fn verify_crc10_cksum(mut accum: u16, data: &[u8]) -> u16 {
+    for &byte in data {
+        let index = usize::from((accum >> 2) & 0xff);
+        let entry = CRC10_TABLE.get(index).copied().unwrap_or(0);
+        accum = ((accum << 8) & 0x3ff) ^ entry ^ u16::from(byte);
+    }
+    accum
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn crc10_table_matches_the_original() {
+        let source = crate::upstream_test::read("checksum.c");
+        let start = source.find("crc10_table[256] =").expect("table");
+        let end = start + source[start..].find("};").expect("end");
+        let table: Vec<u16> = source[start..end]
+            .split(|c: char| !c.is_ascii_alphanumeric())
+            .filter_map(|word| word.strip_prefix("0x"))
+            .map(|hex| u16::from_str_radix(hex, 16).expect("hex"))
+            .collect();
+        assert_eq!(table, CRC10_TABLE);
+    }
+
+    #[test]
+    fn crc10() {
+        // A cell with its CRC in the last ten bits checks to zero.
+        let mut cell = [0u8; 48];
+        cell[0] = 0x18;
+        cell[1] = 0x01;
+        let crc = verify_crc10_cksum(0, &cell);
+        cell[46] = (crc >> 8) as u8;
+        cell[47] = crc as u8;
+        assert_eq!(verify_crc10_cksum(0, &cell), 0);
+        cell[3] = 1;
+        assert_ne!(verify_crc10_cksum(0, &cell), 0);
+    }
 
     #[test]
     fn osi_checksums() {

@@ -8,6 +8,8 @@ arista-ether-e arista_ether-e.out
 arista-ether-ev arista_ether-ev.out
 arp-oobr arp-oobr.out
 arp-too-long-tha arp-too-long-tha.out
+atm-heapoverflow atm-heapoverflow.out
+atm-oam-heapoverflow atm-oam-heapoverflow.out
 babel1 babel1.out
 babel1v babel1v.out
 babel_auth babel_auth.out
@@ -304,6 +306,7 @@ lisp_eid_register lisp_eid_register.out
 lisp_eid_register-v lisp_eid_register-v.out
 lisp_ipv6_eid lisp_ipv6.out
 lisp_ipv6_eid-v lisp_ipv6-v.out
+llc-xid-heapoverflow llc-xid-heapoverflow.out
 lldp-app-priority lldp-app-priority.out
 lldp-infinite-loop-1 lldp-infinite-loop-1.out
 lldp-infinite-loop-2 lldp-infinite-loop-2.out
