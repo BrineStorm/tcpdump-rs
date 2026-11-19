@@ -49,6 +49,7 @@ use crate::print_pim::cisco_autorp_print;
 use crate::print_ptp::ptp_print;
 use crate::print_radius::radius_print;
 use crate::print_sip::sip_print;
+use crate::print_tftp::tftp_print;
 use crate::print_timed::timed_print;
 use crate::print_vxlan_gpe::vxlan_gpe_print;
 use crate::rpc_msg::{RM_DIRECTION, RM_XID, SUNRPC_CALL, SUNRPC_REPLY};
@@ -122,7 +123,10 @@ fn packettype_print(
         PacketType::Rtcp => "rtcp_print",
         PacketType::Snmp => "snmp_print",
         PacketType::Cnfp => "cnfp_print",
-        PacketType::Tftp => "tftp_print",
+        PacketType::Tftp => {
+            udpipaddr_print(ndo, ip, Some(ports))?;
+            return tftp_print(ndo, cp, length);
+        }
         PacketType::Aodv => "aodv_print",
         PacketType::Radius => {
             udpipaddr_print(ndo, ip, Some(ports))?;
@@ -409,6 +413,7 @@ pub fn udp_print(
         Some("radius_print") => radius_print(ndo, cp, length),
         Some("ldp_print") => ldp_print(ndo, cp, length),
         Some("timed_print") => timed_print(ndo, cp),
+        Some("tftp_print") => tftp_print(ndo, cp, length),
         Some("lspping_print") => lspping_print(ndo, cp, length),
         Some("babel_print") => babel_print(ndo, cp, length),
         Some("ahcp_print") => ahcp_print(ndo, cp, length),
@@ -633,7 +638,7 @@ mod tests {
         let packet = datagram(IPPROTO_UDP, &udp(1, 2, 16, 0, &[0, 0, 0, 7, 0, 0, 0, 0]));
         assert_eq!(
             print(&packet, 16, |ndo| ndo.packettype = Some(PacketType::Tftp)),
-            "10.0.0.1.1 > 10.0.0.2.2: ** Not implemented: tftp_print"
+            "10.0.0.1.1 > 10.0.0.2.2: TFTP, length 8, tftp-#0"
         );
         assert_eq!(
             print(&packet, 16, |ndo| ndo.packettype = Some(PacketType::Rpc)),

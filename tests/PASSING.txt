@@ -453,6 +453,9 @@ tcp_rst_data tcp_rst_data.out
 tcp_rst_data-trunc tcp_rst_data-trunc-v.out
 tcp_rst_data-trunc tcp_rst_data-trunc.out
 tfo tfo.out
+tftp tftp.out
+tftp-T tftp-T.out
+tftp-heapoverflow tftp-heapoverflow.out
 time_2038 time_2038.out
 time_2038_max time_2038_max.out
 time_2038_overflow time_2038_overflow.out

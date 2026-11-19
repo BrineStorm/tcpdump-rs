@@ -3,7 +3,7 @@
 Upstream: tcpdump 4.99.7, tag `tcpdump-4.99.7`. Capture files are read the way libpcap 1.10.7
 reads them.
 
-Original test suite: 482 of 634 tests pass, 19 more are skipped by the build settings.
+Original test suite: 485 of 634 tests pass, 19 more are skipped by the build settings.
 
 ## Done
 
@@ -133,6 +133,7 @@ Original test suite: 482 of 634 tests pass, 19 more are skipped by the build set
 - Stage 3, AH. The header with every `-v` level, and the header after it over IPv4 and IPv6.
 - Stage 3, RESP. Every message type with pipelining, nested arrays and inline commands, over the Redis port and with `-T resp`.
 - Stage 3, timed. Every message type with times of every sign and the host name.
+- Stage 3, TFTP. Every message type with options and error codes, over its port and with `-T tftp`.
 
 ## Next
 
