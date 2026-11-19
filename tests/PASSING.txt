@@ -153,6 +153,8 @@ heapoverflow-tcp_print heapoverflow-tcp_print.out
 hoobr_bfd_print hoobr_bfd_print.out
 hoobr_chdlc_print hoobr_chdlc_print.out
 hoobr_lookup_nsap hoobr_lookup_nsap.out
+hoobr_nfs_printfh hoobr_nfs_printfh.out
+hoobr_nfs_xid_map_enter hoobr_nfs_xid_map_enter.out
 hoobr_pimv1 hoobr_pimv1.out
 hoobr_rt6_print hoobr_rt6_print.out
 hoobr_safeputs hoobr_safeputs.out
@@ -313,6 +315,9 @@ mptcp-v1 mptcp-v1.out
 mstp-v mstp-v.out
 mtrace mtrace.out
 nbns-valgrind-nosmb nbns-valgrind-nosmb.out
+nfs-cannot-pad-32-bit nfs-cannot-pad-32-bit.out
+nfs-seg-fault-1 nfs-seg-fault-1.out
+nfs_large_credentials_length nfs_large_credentials_length.out
 nsh nsh.out
 nsh-over-vxlan-gpe nsh-over-vxlan-gpe.out
 nsh-over-vxlan-gpe-v nsh-over-vxlan-gpe-v.out
@@ -430,6 +435,7 @@ tok2str-oobr-1 tok2str-oobr-1.out
 tok2str-oobr-2 tok2str-oobr-2.out
 truncated_aack trunc_aack.out
 udp-length-heapoverflow udp-length-heapoverflow.out
+unaligned-nfs-1 unaligned-nfs-1.out
 unsupported-link-type-160 unsupported-link-type-160.out
 unsupported-link-type-dbus unsupported-link-type-dbus.out
 vrrp vrrp.out

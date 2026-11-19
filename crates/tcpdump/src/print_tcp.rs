@@ -41,12 +41,13 @@ use crate::print_http::http_print;
 use crate::print_ip::{IP_DST, IP_SRC, nextproto4_cksum};
 use crate::print_ip6::{IP6_DST, IP6_SRC, ip_next_proto, nextproto6_cksum};
 use crate::print_mptcp::mptcp_print;
+use crate::print_nfs::{nfsreply_noaddr_print, nfsreq_noaddr_print};
 use crate::print_openflow::openflow_print;
 use crate::print_rtsp::rtsp_print;
 use crate::print_smtp::smtp_print;
-use crate::print_udp::{SUNRPC_CALL, SUNRPC_REPLY};
 use crate::print_whois::whois_print;
 use crate::print_zeromq::zmtp1_print;
+use crate::rpc_msg::{RM_DIRECTION, RM_XID, SUNRPC_CALL, SUNRPC_REPLY};
 use crate::tcp::*;
 use crate::util_print::{
     bittok2str_internal, fn_print_char, nd_print_invalid, nd_print_trunc, tok2str,
@@ -371,7 +372,7 @@ fn segment_print(
         }
         return Ok(());
     }
-    Ok(nfs_print(ndo, bp, length, sport, dport)?)
+    Ok(nfs_print(ndo, bp, length, ip, (sport, dport))?)
 }
 
 /// Makes `seq` and `ack` count from the first numbers of their
@@ -731,22 +732,30 @@ fn port_printer(sport: u16, dport: u16) -> Option<(bool, &'static str)> {
 
 /// Prints an NFS message after the record mark of RPC over TCP, and
 /// nothing for other data. print-tcp.c, tcp_print.
-fn nfs_print(ndo: &mut Netdissect, bp: &[u8], length: u32, sport: u16, dport: u16) -> PrintResult {
+fn nfs_print(
+    ndo: &mut Netdissect,
+    bp: &[u8],
+    length: u32,
+    ip: &[u8],
+    ports: (u16, u16),
+) -> PrintResult {
+    let (sport, dport) = ports;
     if !(sport == NFS_PORT || dport == NFS_PORT) || length < 4 || tcheck_len(bp, 0, 4).is_err() {
         return Ok(());
     }
-    // The message after the mark of 4 bytes starts with the XID and the
-    // direction.
-    let Ok(direction) = get_be_u32(bp, 8) else {
+    // The record mark gives the length of the fragment in its low 31 bits.
+    let fraglen = (get_be_u32(bp, 0)? & 0x7FFF_FFFF).min(length - 4);
+    let rp = after(bp, 4);
+    let Ok(direction) = get_be_u32(rp, RM_DIRECTION) else {
         return Ok(());
     };
     if dport == NFS_PORT && direction == SUNRPC_CALL {
-        nd_print!(ndo, ": NFS request xid {} ", get_be_u32(bp, 4)?)?;
-        return not_implemented(ndo, "nfsreq_noaddr_print");
+        nd_print!(ndo, ": NFS request xid {} ", get_be_u32(rp, RM_XID)?)?;
+        return nfsreq_noaddr_print(ndo, rp, fraglen, ip);
     }
     if sport == NFS_PORT && direction == SUNRPC_REPLY {
-        nd_print!(ndo, ": NFS reply xid {} ", get_be_u32(bp, 4)?)?;
-        return not_implemented(ndo, "nfsreply_noaddr_print");
+        nd_print!(ndo, ": NFS reply xid {} ", get_be_u32(rp, RM_XID)?)?;
+        return nfsreply_noaddr_print(ndo, rp, fraglen, ip);
     }
     Ok(())
 }
@@ -1298,15 +1307,13 @@ mod tests {
         assert!(with(139, 9, b"x").ends_with("length 1"));
 
         let call = [0x80, 0, 0, 8, 0, 0, 0, 7, 0, 0, 0, 0];
-        assert!(
-            with(900, 2049, &call)
-                .ends_with("length 12: NFS request xid 7 ** Not implemented: nfsreq_noaddr_print")
-        );
+        assert!(with(900, 2049, &call).ends_with("length 12: NFS request xid 7 8 [|nfs]"));
         let reply = [0x80, 0, 0, 8, 0, 0, 0, 7, 0, 0, 0, 1];
-        assert!(
-            with(2049, 900, &reply)
-                .ends_with("length 12: NFS reply xid 7 ** Not implemented: nfsreply_noaddr_print")
-        );
+        assert!(with(2049, 900, &reply).ends_with("length 12: NFS reply xid 7  [|nfs]"));
+        // The record mark cuts the message to its fragment.
+        let mut long = call.to_vec();
+        long.extend([0; 8]);
+        assert!(with(900, 2049, &long).ends_with("length 20: NFS request xid 7 8 [|nfs]"));
         assert!(with(900, 2049, &reply).ends_with("length 12"));
         assert!(with(900, 2049, &call[..6]).ends_with("length 6"));
     }

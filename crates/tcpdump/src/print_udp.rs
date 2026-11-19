@@ -26,6 +26,7 @@ use crate::extract::{after, get_be_u16, get_be_u32, get_u8, tcheck_len};
 use crate::in_cksum::in_cksum_shouldbe;
 use crate::ipproto::IPPROTO_UDP;
 use crate::netdissect::{Netdissect, PacketType, PrintResult, nd_print};
+use crate::nfs::NFS_PORT;
 use crate::print::not_implemented;
 use crate::print_ahcp::ahcp_print;
 use crate::print_babel::babel_print;
@@ -40,6 +41,7 @@ use crate::print_isakmp::{isakmp_print, isakmp_rfc3948_print};
 use crate::print_lisp::lisp_print;
 use crate::print_lspping::lspping_print;
 use crate::print_mpls::mpls_print;
+use crate::print_nfs::{nfsreply_noaddr_print, nfsreply_print, nfsreq_noaddr_print};
 use crate::print_ntp::ntp_print;
 use crate::print_pgm::pgm_print;
 use crate::print_pim::cisco_autorp_print;
@@ -47,14 +49,10 @@ use crate::print_ptp::ptp_print;
 use crate::print_radius::radius_print;
 use crate::print_sip::sip_print;
 use crate::print_vxlan_gpe::vxlan_gpe_print;
+use crate::rpc_msg::{RM_DIRECTION, RM_XID, SUNRPC_CALL, SUNRPC_REPLY};
 use crate::udp::*;
 use crate::util_print::nd_print_trunc;
 
-/// The port of NFS, nfs.h.
-const NFS_PORT: u16 = 2049;
-/// The directions of an RPC message, rpc_msg.h.
-pub(crate) const SUNRPC_CALL: u32 = 0;
-pub(crate) const SUNRPC_REPLY: u32 = 1;
 /// The type of a DDP frame of AppleTalk, appletalk.h.
 const LAP_DDP: u8 = 2;
 /// The offset of the type in `struct LAP` of appletalk.h.
@@ -111,13 +109,10 @@ fn packettype_print(
     let name = match packettype {
         PacketType::Rpc => {
             // An RPC message prints its own addresses.
-            let direction = get_be_u32(cp, 4)?;
-            let name = if direction == SUNRPC_CALL {
-                "sunrpc_print"
-            } else {
-                "nfsreply_print"
-            };
-            return not_implemented(ndo, name);
+            if get_be_u32(cp, RM_DIRECTION)? == SUNRPC_CALL {
+                return not_implemented(ndo, "sunrpc_print");
+            }
+            return nfsreply_print(ndo, cp, length, ip);
         }
         PacketType::Vat => "vat_print",
         PacketType::Wb => "wb_print",
@@ -346,12 +341,12 @@ pub fn udp_print(
         && let Ok(direction) = get_be_u32(cp, 4)
     {
         if dport == NFS_PORT && direction == SUNRPC_CALL {
-            nd_print!(ndo, "NFS request xid {} ", get_be_u32(cp, 0)?)?;
-            return not_implemented(ndo, "nfsreq_noaddr_print");
+            nd_print!(ndo, "NFS request xid {} ", get_be_u32(cp, RM_XID)?)?;
+            return nfsreq_noaddr_print(ndo, cp, length, bp2);
         }
         if sport == NFS_PORT && direction == SUNRPC_REPLY {
-            nd_print!(ndo, "NFS reply xid {} ", get_be_u32(cp, 0)?)?;
-            return not_implemented(ndo, "nfsreply_noaddr_print");
+            nd_print!(ndo, "NFS reply xid {} ", get_be_u32(cp, RM_XID)?)?;
+            return nfsreply_noaddr_print(ndo, cp, length, bp2);
         }
     }
 
@@ -616,15 +611,11 @@ mod tests {
         let packet = datagram(IPPROTO_UDP, &udp(900, 2049, 16, 0, &call));
         assert_eq!(
             print(&packet, 16, |_| {}),
-            "10.0.0.1.900 > 10.0.0.2.2049: NFS request xid 7 \
-             ** Not implemented: nfsreq_noaddr_print"
+            "10.0.0.1.900 > 10.0.0.2.2049: NFS request xid 7 8 [|nfs]"
         );
         let reply = [0, 0, 0, 7, 0, 0, 0, 1];
         let packet = datagram(IPPROTO_UDP, &udp(2049, 900, 16, 0, &reply));
-        assert!(
-            print(&packet, 16, |_| {})
-                .ends_with("NFS reply xid 7 ** Not implemented: nfsreply_noaddr_print")
-        );
+        assert!(print(&packet, 16, |_| {}).ends_with("NFS reply xid 7  [|nfs]"));
         // A reply to the port of NFS is no NFS request.
         let packet = datagram(IPPROTO_UDP, &udp(900, 2049, 16, 0, &reply));
         assert_eq!(

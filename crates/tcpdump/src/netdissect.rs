@@ -27,6 +27,7 @@ use std::io::{self, Write};
 
 use crate::pcap::{Timeval, TstampPrecision};
 use crate::print_isakmp::CookieCache;
+use crate::print_nfs::XidMap;
 use crate::print_sl::SlipState;
 use crate::print_tcp::TcpSeqHash;
 
@@ -267,6 +268,8 @@ pub struct Netdissect<'a> {
     pub(crate) tcp_seq_hash: TcpSeqHash,
     /// The initiators of ISAKMP exchanges, which tell the sides apart.
     pub(crate) isakmp_cookies: CookieCache,
+    /// The recent NFS requests, which tell how to print their replies.
+    pub(crate) nfs_xid_map: XidMap,
     /// The compressed SLIP connections.
     pub(crate) sl: SlipState,
 }
@@ -300,6 +303,7 @@ impl<'a> Netdissect<'a> {
             tv_ref: Timeval { sec: 0, usec: 0 },
             tcp_seq_hash: TcpSeqHash::new(),
             isakmp_cookies: CookieCache::new(),
+            nfs_xid_map: XidMap::new(),
             sl: SlipState::new(),
         }
     }

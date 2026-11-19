@@ -269,6 +269,15 @@ pub fn fn_print_char(ndo: &mut Netdissect, c: u8) -> PrintResult {
     nd_print!(ndo, "{}", char::from(c))
 }
 
+/// Prints the bytes of `s` like fn_print_char up to a NUL. util-print.c,
+/// fn_print_str.
+pub fn fn_print_str(ndo: &mut Netdissect, s: &[u8]) -> PrintResult {
+    for &c in s.iter().take_while(|&&c| c != 0) {
+        fn_print_char(ndo, c)?;
+    }
+    Ok(())
+}
+
 /// Prints up to `n` bytes from `offset` on like fn_print_char, and stops
 /// at the end of the data. Returns whether all `n` bytes were there.
 /// util-print.c, nd_printn.
