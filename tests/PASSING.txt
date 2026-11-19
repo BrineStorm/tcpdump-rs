@@ -57,6 +57,8 @@ bootp_asan-2 bootp_asan-2.out
 brcmtag brcm-tag.out
 brcmtag-e brcm-tag-e.out
 brcmtagprepend brcm-tag-prepend.out
+calm-fast-mac-lookup-heapoverflow calm-fast-mac-lookup-heapoverflow.out
+cve-2014-8768-Geonet cve-2014-8768-Geonet.out
 cve2015-0261_01 cve2015-0261-ipv6.out
 cve2015-0261_02 cve2015-0261-crash.out
 dao01 rpl-14-daovvv.out
@@ -151,6 +153,8 @@ extract_read2_asan extract_read2_asan.out
 fletcher-checksum-negative-shift fletcher-checksum-negative-shift.out
 frf15-heapoverflow frf15-heapoverflow.out
 frf16_magic_ie-oobr frf16_magic_ie-oobr.out
+geonet-mac-lookup-heapoverflow geonet-mac-lookup-heapoverflow.out
+geonet_v0_and_calm_fast geonet_v0_and_calm_fast.out
 getname_2_read4_asan getname_2_read4_asan.out
 gre-heapoverflow-1 gre-heapoverflow-1.out
 gso-ipv4 gso-ipv4.out

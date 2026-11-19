@@ -239,7 +239,15 @@ fn fr_frame(ndo: &mut Netdissect, p: &[u8], length: u32) -> Result<u32, Goto> {
             }
             let payload = after(p, addr + 2);
             let caplen = u32::try_from(payload.len()).unwrap_or(u32::MAX);
-            if ethertype_print(ndo, ether_type, payload, length - addr_len - 2, caplen)? {
+            if ethertype_print(
+                ndo,
+                ether_type,
+                payload,
+                length - addr_len - 2,
+                caplen,
+                None,
+                None,
+            )? {
                 return Ok(addr_len + 2);
             }
             // Probably no Ethernet type after all.

@@ -70,7 +70,15 @@ pub fn ipoib_if_print(ndo: &mut Netdissect, h: &PacketHeader, p: &[u8]) -> Print
     let ether_type = get_be_u16(p, ETHER_TYPE)?;
     let payload = after(p, IPOIB_HDRLEN as usize);
     let caplen = caplen - IPOIB_HDRLEN;
-    if !ethertype_print(ndo, ether_type, payload, length - IPOIB_HDRLEN, caplen)? {
+    if !ethertype_print(
+        ndo,
+        ether_type,
+        payload,
+        length - IPOIB_HDRLEN,
+        caplen,
+        None,
+        None,
+    )? {
         // An unknown type is dumped raw.
         if ndo.eflag == 0 {
             ipoib_hdr_print(ndo, p, length)?;

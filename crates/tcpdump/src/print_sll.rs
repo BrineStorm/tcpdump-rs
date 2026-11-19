@@ -238,7 +238,7 @@ fn cooked_payload_print(
             caplen = caplen.wrapping_sub(4);
             hdrlen = hdrlen.wrapping_add(4);
             continue;
-        } else if !ethertype_print(ndo, ether_type, p, length, caplen)? {
+        } else if !ethertype_print(ndo, ether_type, p, length, caplen, None, None)? {
             // An unknown type gets the header, unless -e printed it, and a
             // dump of the rest.
             if ndo.eflag == 0 {

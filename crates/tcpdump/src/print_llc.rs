@@ -414,13 +414,13 @@ pub fn snap_print(
         // An encapsulated Ethernet packet, or one bridged by Cisco
         // hardware. The protocol ID is an Ethernet type.
         (OUI_ENCAP_ETHER | OUI_CISCO_90, _) => {
-            if ethertype_print(ndo, et, p, length, caplen)? {
+            if ethertype_print(ndo, et, p, length, caplen, src, dst)? {
                 return Ok(true);
             }
         }
         // Apple uses its own OUI for AppleTalk data and 0 for AARP.
         (OUI_APPLETALK, ETHERTYPE_ATALK) => {
-            if ethertype_print(ndo, et, p, length, caplen)? {
+            if ethertype_print(ndo, et, p, length, caplen, src, dst)? {
                 return Ok(true);
             }
         }

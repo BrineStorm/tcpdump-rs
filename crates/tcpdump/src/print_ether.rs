@@ -35,7 +35,9 @@ use crate::pcap::PacketHeader;
 use crate::print::{nd_default_print, not_implemented};
 use crate::print_arista::arista_ethertype_print;
 use crate::print_arp::arp_print;
+use crate::print_calm_fast::calm_fast_print;
 use crate::print_eap::eapol_print;
+use crate::print_geonet::geonet_print;
 use crate::print_ip::ip_print;
 use crate::print_ip6::ip6_print;
 use crate::print_ipx::ipx_print;
@@ -330,8 +332,17 @@ fn ether_common_print(
                     nd_print!(ndo, ", ")?;
                 }
             }
+            let (src, dst) = ether_lladdrs(header);
             let rest = after(p, off);
-            if !ethertype_print(ndo, length_type, rest, length, caplen)? {
+            if !ethertype_print(
+                ndo,
+                length_type,
+                rest,
+                length,
+                caplen,
+                Some(&src),
+                Some(&dst),
+            )? {
                 // An unknown type gets the header and a dump of the rest.
                 if ndo.eflag == 0 {
                     ether_addresses_print(ndo, header)?;
@@ -449,6 +460,9 @@ pub fn ethertype_print(
     p: &[u8],
     length: u32,
     caplen: u32,
+    src: Option<&LladdrInfo>,
+    // The original passes it on only to the Realtek printer.
+    _dst: Option<&LladdrInfo>,
 ) -> Result<bool, Stop> {
     let printer = match ether_type {
         ETHERTYPE_IP => {
@@ -528,8 +542,14 @@ pub fn ethertype_print(
             msnlb_print(ndo, p)?;
             return Ok(true);
         }
-        ETHERTYPE_GEONET_OLD | ETHERTYPE_GEONET => "geonet_print",
-        ETHERTYPE_CALM_FAST => "calm_fast_print",
+        ETHERTYPE_GEONET_OLD | ETHERTYPE_GEONET => {
+            geonet_print(ndo, p, length, src)?;
+            return Ok(true);
+        }
+        ETHERTYPE_CALM_FAST => {
+            calm_fast_print(ndo, p, length, src)?;
+            return Ok(true);
+        }
         ETHERTYPE_AOE => "aoe_print",
         ETHERTYPE_PTP => {
             ptp_print(ndo, p, length)?;
@@ -722,18 +742,20 @@ mod tests {
     fn known_types_go_to_their_printers() {
         let mut out = Vec::new();
         let mut ndo = Netdissect::new(&mut out);
-        assert!(!ethertype_print(&mut ndo, ETHERTYPE_LAT, &[], 0, 0).expect("printed"));
+        assert!(!ethertype_print(&mut ndo, ETHERTYPE_LAT, &[], 0, 0, None, None).expect("printed"));
         // PPP with no payload prints nothing.
-        assert!(ethertype_print(&mut ndo, ETHERTYPE_PPP, &[], 0, 0).expect("printed"));
-        assert!(ethertype_print(&mut ndo, ETHERTYPE_ISO, &[], 0, 0).expect("printed"));
+        assert!(ethertype_print(&mut ndo, ETHERTYPE_PPP, &[], 0, 0, None, None).expect("printed"));
+        assert!(ethertype_print(&mut ndo, ETHERTYPE_ISO, &[], 0, 0, None, None).expect("printed"));
         assert!(matches!(
-            ethertype_print(&mut ndo, ETHERTYPE_ISO, &[], 1, 1),
+            ethertype_print(&mut ndo, ETHERTYPE_ISO, &[], 1, 1, None, None),
             Err(Stop::Truncated)
         ));
         ndo.vflag = 1;
-        assert!(ethertype_print(&mut ndo, ETHERTYPE_ATALK, &[], 0, 0).expect("printed"));
+        assert!(
+            ethertype_print(&mut ndo, ETHERTYPE_ATALK, &[], 0, 0, None, None).expect("printed")
+        );
         assert!(matches!(
-            ethertype_print(&mut ndo, ETHERTYPE_IPX, &[], 0, 0),
+            ethertype_print(&mut ndo, ETHERTYPE_IPX, &[], 0, 0, None, None),
             Err(Stop::Truncated)
         ));
         assert_eq!(
