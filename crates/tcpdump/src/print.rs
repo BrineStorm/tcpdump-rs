@@ -44,6 +44,7 @@ use crate::print_raw::raw_if_print;
 use crate::print_sl::{sl_bsdos_if_print, sl_if_print};
 use crate::print_sll::{sll_if_print, sll2_if_print};
 use crate::print_unsupported::unsupported_if_print;
+use crate::print_vsock::vsock_if_print;
 use crate::util_print::{nd_print_trunc, ts_print};
 
 /// The largest snapshot length that a packet header may give, from
@@ -156,6 +157,7 @@ const PORTED: &[(&str, IfPrintFn)] = &[
     ("sl_if_print", sl_if_print),
     ("sll_if_print", sll_if_print),
     ("sll2_if_print", sll2_if_print),
+    ("vsock_if_print", vsock_if_print),
 ];
 
 /// The printer that `get_if_printer` chose.

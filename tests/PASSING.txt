@@ -489,6 +489,9 @@ vrrp vrrp.out
 vrrp-v vrrp-v.out
 vrrp-vrrp_print-oobr vrrp-vrrp_print-oobr.out
 vrrp-vrrp_print-oobr-2 vrrp-vrrp_print-oobr-2.out
+vsock-1 vsock-1.out
+vsock-1-v vsock-1-v.out
+vsock-1-vv vsock-1-vv.out
 vtp_asan vtp_asan.out
 vtp_asan-2 vtp_asan-2.out
 vtp_asan-3 vtp_asan-3.out
