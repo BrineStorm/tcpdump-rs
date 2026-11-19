@@ -15,6 +15,8 @@
 //! gmpls.c and gmpls.h. The tables of LMP come with the printer that uses
 //! them.
 
+use crate::util_print::printf_fixed;
+
 pub const GMPLS_PSC1: u8 = 1;
 pub const GMPLS_PSC2: u8 = 2;
 pub const GMPLS_PSC3: u8 = 3;
@@ -145,6 +147,13 @@ pub const DIFFSERV_TE_BC_VALUES: &[(u8, &str)] = &[
         "Maximum allocation with E-LSP support",
     ),
 ];
+
+/// A bandwidth in bytes per second, an IEEE single precision field, as
+/// megabits per second. `bw.f*8/1000000` in print-lmp.c and print-ospf.c
+/// computes in single precision, and the result depends on it.
+pub fn mbps(bits: u32) -> String {
+    printf_fixed(f64::from(f32::from_bits(bits) * 8.0 / 1_000_000.0), 3)
+}
 
 #[cfg(test)]
 mod tests {

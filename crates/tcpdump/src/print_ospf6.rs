@@ -31,7 +31,7 @@ use crate::addrtoname::{get_ip6addr_string, get_ipaddr_string};
 use crate::extract::{after, get_be_u16, get_be_u32, get_bytes, get_u8, tcheck_len};
 use crate::netdissect::{Netdissect, PrintResult, Stop, nd_print};
 use crate::ospf::*;
-use crate::print::not_implemented;
+use crate::print_ospf::{ospf_grace_lsa_print, ospf_te_lsa_print};
 use crate::util_print::{bittok2str_or, print_unknown_data, tok2str, tok2str_or_else};
 
 // The options, a field of 24 bits, RFC 5340 section A.2.
@@ -482,10 +482,14 @@ fn ospf6_print_lsa(ndo: &mut Netdissect, bp: &[u8], lsap: usize, dataend: usize)
             print_prefixes(ndo, bp, tptr + 12, lsa_length, Some(u32::from(prefixes)))?;
         }
         t if t == LS_TYPE_GRACE | LS_SCOPE_LINKLOCAL => {
-            return not_implemented(ndo, "ospf_grace_lsa_print");
+            if !ospf_grace_lsa_print(ndo, bp, tptr, lsa_length)? {
+                return Err(Stop::Truncated);
+            }
         }
         t if t == LS_TYPE_INTRA_ATE | LS_SCOPE_LINKLOCAL => {
-            return not_implemented(ndo, "ospf_te_lsa_print");
+            if !ospf_te_lsa_print(ndo, bp, tptr, lsa_length)? {
+                return Err(Stop::Truncated);
+            }
         }
         _ => {
             if !print_unknown_data(ndo, bp, tptr, "\n\t      ", lsa_length)? {

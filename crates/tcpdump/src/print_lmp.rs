@@ -24,10 +24,10 @@
 
 use crate::addrtoname::{get_ip6addr_string, get_ipaddr_string};
 use crate::extract::{get_be_u16, get_be_u32, get_u8, tcheck_len};
-use crate::gmpls::{GMPLS_ENCODING_VALUES, GMPLS_SWITCH_CAP_VALUES};
+use crate::gmpls::{GMPLS_ENCODING_VALUES, GMPLS_SWITCH_CAP_VALUES, mbps};
 use crate::netdissect::{Netdissect, PrintResult, Stop, nd_print};
 use crate::util_print::{
-    bittok2str_or, nd_print_invalid, print_unknown_data, printf_fixed, tok2str, tok2str_or_else,
+    bittok2str_or, nd_print_invalid, print_unknown_data, tok2str, tok2str_or_else,
 };
 
 /// The sizes of the structures of print-lmp.c.
@@ -397,13 +397,6 @@ const LMP_SD_SERVICE_CONFIG_CPSA_SIGNAL_TYPE_SONET_VALUES: &[(u8, &str)] = &[
     (11, "STM-192"),
     (12, "STM-768"),
 ];
-
-/// A bandwidth in bytes per second, an IEEE single precision field, as
-/// megabits per second. `bw.f*8/1000000` in print-lmp.c computes in single
-/// precision, and the result depends on it.
-fn mbps(bits: u32) -> String {
-    printf_fixed(f64::from(f32::from_bits(bits) * 8.0 / 1_000_000.0), 3)
-}
 
 /// Prints " (not correct for object)" when the length of an object is
 /// wrong, and tells whether it is right.

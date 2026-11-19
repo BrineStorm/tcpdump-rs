@@ -99,6 +99,7 @@ pub mod print_olsr;
 pub mod print_openflow;
 pub mod print_openflow_1_0;
 pub mod print_openflow_1_3;
+pub mod print_ospf;
 pub mod print_ospf6;
 pub mod print_pgm;
 pub mod print_pim;

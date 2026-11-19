@@ -430,7 +430,11 @@ of13_ericsson-vv of13_ericsson-vv.out
 olsr-oobr-1 olsr-oobr-1.out
 olsr-oobr-2 olsr-oobr-2.out
 olsrv1_1 OLSRv1_HNA_sgw_1.out
+ospf-ack ospf-ack.out
+ospf-gmpls ospf-gmpls.out
+ospf-nssa-bitnt ospf-nssa-bitnt.out
 ospf-signed-integer-ubsan ospf-signed-integer-ubsan.out
+ospf2-seg-fault-1-v ospf2-seg-fault-1-v.out
 ospf3_ah-vv ospf3_ah-vv.out
 ospf3_auth-vv ospf3_auth-vv.out
 ospf3_bc-vv ospf3_bc-vv.out
