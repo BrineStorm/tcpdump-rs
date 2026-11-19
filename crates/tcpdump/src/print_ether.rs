@@ -53,6 +53,7 @@ use crate::print_nsh::nsh_print;
 use crate::print_ppp::ppp_print;
 use crate::print_pppoe::pppoe_print;
 use crate::print_ptp::ptp_print;
+use crate::print_tipc::tipc_print;
 use crate::util_print::{nd_print_invalid, nd_print_trunc, tok2str};
 
 /// The length of an Ethernet header.
@@ -538,7 +539,10 @@ pub fn ethertype_print(
             mpls_print(ndo, p, length)?;
             return Ok(true);
         }
-        ETHERTYPE_TIPC => "tipc_print",
+        ETHERTYPE_TIPC => {
+            tipc_print(ndo, p)?;
+            return Ok(true);
+        }
         ETHERTYPE_MS_NLB_HB => {
             msnlb_print(ndo, p)?;
             return Ok(true);

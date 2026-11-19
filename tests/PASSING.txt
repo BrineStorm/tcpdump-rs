@@ -187,6 +187,7 @@ hsrp_1 hsrp_1.out
 hsrp_1-v hsrp_1-v.out
 hsrp_2-v hsrp_2-v.out
 hsrp_3-v hsrp_3-v.out
+huge-tipc-messages huge-tipc-messages.out
 icmp-cksum-oobr-1 icmp-cksum-oobr-1.out
 icmp-cksum-oobr-2 icmp-cksum-oobr-2.out
 icmp-cksum-oobr-4 icmp-cksum-oobr-4.out
@@ -464,6 +465,7 @@ rpl-dao-oobr rpl-dao-oobr.out
 rpvst-v rpvst-v.out
 rstp-v rstp-v.out
 rsvp-inf-loop-2-v rsvp-inf-loop-2-v.out
+rsvp-rsvp_obj_print-oobr rsvp-rsvp_obj_print-oobr.out
 rsvp_cap rsvp_cap.out
 rsvp_fast_reroute-oobr rsvp_fast_reroute-oobr.out
 rsvp_infloop-v rsvp_infloop-v.out
