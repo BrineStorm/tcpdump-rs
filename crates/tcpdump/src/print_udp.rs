@@ -47,6 +47,7 @@ use crate::print_lspping::lspping_print;
 use crate::print_mpls::mpls_print;
 use crate::print_nfs::{nfsreply_noaddr_print, nfsreply_print, nfsreq_noaddr_print};
 use crate::print_ntp::ntp_print;
+use crate::print_olsr::olsr_print;
 use crate::print_pgm::pgm_print;
 use crate::print_pim::cisco_autorp_print;
 use crate::print_ptp::ptp_print;
@@ -664,6 +665,7 @@ pub fn udp_print(
         Some("bcm_li_print") => bcm_li_print(ndo, cp, length),
         Some("wb_print") => wb_print(ndo, cp, length),
         Some("vat_print") => vat_print(ndo, cp, length),
+        Some("olsr_print") => olsr_print(ndo, cp, length, get_u8(bp2, 0)? >> 4 == 6),
         Some(name) => not_implemented(ndo, name),
         None => length_print(ndo, ulen, length, fragmented),
     }

@@ -465,6 +465,22 @@ pub fn mask2plen(mask: u32) -> i32 {
     }
 }
 
+/// The prefix length of an IPv6 netmask. It counts the ones up to the first
+/// byte that is not 0xff, and a byte with ones that are not contiguous from
+/// the top adds nothing. util-print.c, mask62plen.
+pub fn mask62plen(mask: &[u8]) -> u32 {
+    let mut cidr_len = 0;
+    for &byte in mask.iter().take(16) {
+        if byte.leading_ones() + byte.trailing_zeros() == 8 {
+            cidr_len += byte.leading_ones();
+        }
+        if byte != 0xff {
+            break;
+        }
+    }
+    cidr_len
+}
+
 /// The name of a value in a table of the original, or `None` where the
 /// original formats the value with the fallback text of the caller.
 /// util-print.c, tok2str.

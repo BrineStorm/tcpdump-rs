@@ -89,6 +89,7 @@ pub mod print_nfs;
 pub mod print_nsh;
 pub mod print_ntp;
 pub mod print_null;
+pub mod print_olsr;
 pub mod print_openflow;
 pub mod print_openflow_1_0;
 pub mod print_openflow_1_3;

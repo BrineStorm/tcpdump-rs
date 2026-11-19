@@ -66,6 +66,7 @@ brcmtag-e brcm-tag-e.out
 brcmtagprepend brcm-tag-prepend.out
 calm-fast-mac-lookup-heapoverflow calm-fast-mac-lookup-heapoverflow.out
 cdp-v cdp-v.out
+cve-2014-8767-OLSR cve-2014-8767-OLSR.out
 cve-2014-8768-Geonet cve-2014-8768-Geonet.out
 cve2015-0261_01 cve2015-0261-ipv6.out
 cve2015-0261_02 cve2015-0261-crash.out
@@ -399,6 +400,9 @@ of10_s4810-vvvv of10_s4810-vvvv.out
 of13_ericsson of13_ericsson.out
 of13_ericsson-v of13_ericsson-v.out
 of13_ericsson-vv of13_ericsson-vv.out
+olsr-oobr-1 olsr-oobr-1.out
+olsr-oobr-2 olsr-oobr-2.out
+olsrv1_1 OLSRv1_HNA_sgw_1.out
 ospf-signed-integer-ubsan ospf-signed-integer-ubsan.out
 ospf3_ah-vv ospf3_ah-vv.out
 ospf3_auth-vv ospf3_auth-vv.out
