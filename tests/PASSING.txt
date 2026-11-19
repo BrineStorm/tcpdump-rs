@@ -350,6 +350,12 @@ of10_s4810-vvvv of10_s4810-vvvv.out
 of13_ericsson of13_ericsson.out
 of13_ericsson-v of13_ericsson-v.out
 of13_ericsson-vv of13_ericsson-vv.out
+ospf3_auth-vv ospf3_auth-vv.out
+ospf3_bc-vv ospf3_bc-vv.out
+ospf3_mp-vv ospf3_mp-vv.out
+ospf3_nbma-vv ospf3_nbma-vv.out
+ospf6_decode_v3_asan ospf6_decode_v3_asan.out
+ospf6_print_lshdr-oobr ospf6_print_lshdr-oobr.out
 pgm_group_addr_asan pgm_group_addr_asan.out
 pgm_opts_asan pgm_opts_asan.out
 pgm_opts_asan_2 pgm_opts_asan_2.out
