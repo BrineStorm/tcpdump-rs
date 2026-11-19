@@ -35,6 +35,7 @@ use crate::netdissect::{Netdissect, PrintResult, Stop, nd_print};
 use crate::pcap::PacketHeader;
 use crate::print_arcnet::{arcnet_if_print, arcnet_linux_if_print};
 use crate::print_ascii::{ascii_print, hex_and_ascii_print, hex_print};
+use crate::print_atalk::ltalk_if_print;
 use crate::print_atm::atm_if_print;
 use crate::print_brcmtag::{brcm_tag_if_print, brcm_tag_prepend_if_print};
 use crate::print_chdlc::chdlc_if_print;
@@ -147,6 +148,7 @@ const PORTED: &[(&str, IfPrintFn)] = &[
     ("arcnet_if_print", arcnet_if_print),
     ("arcnet_linux_if_print", arcnet_linux_if_print),
     ("atm_if_print", atm_if_print),
+    ("ltalk_if_print", ltalk_if_print),
     ("brcm_tag_if_print", brcm_tag_if_print),
     ("brcm_tag_prepend_if_print", brcm_tag_prepend_if_print),
     ("chdlc_if_print", chdlc_if_print),

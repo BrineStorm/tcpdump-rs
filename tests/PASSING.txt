@@ -1,3 +1,5 @@
+aarp-heapoverflow-1 aarp-heapoverflow-1.out
+aarp-heapoverflow-2 aarp-heapoverflow-2.out
 accecn_handshake accecn_handshake.out
 ahcp-vv ahcp-vv.out
 aoe-oobr-1 aoe-oobr-1.out
@@ -169,6 +171,8 @@ hdlc2 hdlc2.out
 hdlc3 hdlc3.out
 hdlc4 hdlc4.out
 heap-overflow-1 heap-overflow-1.out
+heapoverflow-atalk_2 heapoverflow-atalk_2.out
+heapoverflow-atalk_print heapoverflow-atalk_print.out
 heapoverflow-in_checksum heapoverflow-in_checksum.out
 heapoverflow-ip_demux_print heapoverflow-ip_demux_print.out
 heapoverflow-ppp_hdlc_if_print heapoverflow-ppp_hdlc_if_print.out

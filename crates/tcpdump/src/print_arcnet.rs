@@ -26,8 +26,9 @@
 use crate::extract::{after, get_be_u16, get_u8};
 use crate::netdissect::{Netdissect, PrintResult, nd_print};
 use crate::pcap::PacketHeader;
-use crate::print::{nd_default_print, not_implemented};
+use crate::print::nd_default_print;
 use crate::print_arp::arp_print;
+use crate::print_atalk::atalk_print;
 use crate::print_ip::ip_print;
 use crate::print_ip6::ip6_print;
 use crate::print_ipx::ipx_print;
@@ -219,7 +220,7 @@ fn arcnet_encap_print(
             if ndo.vflag != 0 {
                 nd_print!(ndo, "et1 ")?;
             }
-            not_implemented(ndo, "atalk_print")?;
+            atalk_print(ndo, p, length)?;
         }
         ARCTYPE_IPX => ipx_print(ndo, p, length)?,
         _ => return Ok(false),

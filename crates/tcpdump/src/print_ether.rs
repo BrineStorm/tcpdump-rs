@@ -36,6 +36,7 @@ use crate::print::{nd_default_print, not_implemented};
 use crate::print_aoe::aoe_print;
 use crate::print_arista::arista_ethertype_print;
 use crate::print_arp::arp_print;
+use crate::print_atalk::{aarp_print, atalk_print};
 use crate::print_calm_fast::calm_fast_print;
 use crate::print_eap::eapol_print;
 use crate::print_geonet::geonet_print;
@@ -484,9 +485,13 @@ pub fn ethertype_print(
             if ndo.vflag != 0 {
                 nd_print!(ndo, "et1 ")?;
             }
-            "atalk_print"
+            atalk_print(ndo, p, length)?;
+            return Ok(true);
         }
-        ETHERTYPE_AARP => "aarp_print",
+        ETHERTYPE_AARP => {
+            aarp_print(ndo, p, length)?;
+            return Ok(true);
+        }
         ETHERTYPE_IPX => {
             nd_print!(ndo, "(NOV-ETHII) ")?;
             ipx_print(ndo, p, length)?;
@@ -768,7 +773,7 @@ mod tests {
         ));
         assert_eq!(
             String::from_utf8(out).expect("text"),
-            " [|isoclns]et1 ** Not implemented: atalk_print\
+            " [|isoclns]et1 AT  [|ddp 0]\
              (NOV-ETHII) IPX "
         );
     }

@@ -26,7 +26,8 @@ use crate::af::*;
 use crate::extract::{after, get_he_u32, tcheck_len};
 use crate::netdissect::{Netdissect, PrintResult, nd_print};
 use crate::pcap::PacketHeader;
-use crate::print::{nd_default_print, not_implemented};
+use crate::print::nd_default_print;
+use crate::print_atalk::atalk_print;
 use crate::print_ip::ip_print;
 use crate::print_ip6::ip6_print;
 use crate::print_ipx::ipx_print;
@@ -74,7 +75,7 @@ pub fn null_if_print(ndo: &mut Netdissect, h: &PacketHeader, p: &[u8]) -> PrintR
             ip6_print(ndo, p, length)
         }
         BSD_AFNUM_ISO => isoclns_print(ndo, p, length),
-        BSD_AFNUM_APPLETALK => not_implemented(ndo, "atalk_print"),
+        BSD_AFNUM_APPLETALK => atalk_print(ndo, p, length),
         BSD_AFNUM_IPX => ipx_print(ndo, p, length),
         _ => {
             if ndo.eflag == 0 {
@@ -158,7 +159,7 @@ mod tests {
                 ndo.qflag = 1;
             })
             .0,
-            "Appletalk, length 4: ** Not implemented: atalk_print"
+            "Appletalk, length 4:  [|ddp 0]"
         );
     }
 }

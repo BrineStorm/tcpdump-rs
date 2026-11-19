@@ -35,6 +35,7 @@ pub mod print_arcnet;
 pub mod print_arista;
 pub mod print_arp;
 pub mod print_ascii;
+pub mod print_atalk;
 pub mod print_atm;
 pub mod print_babel;
 pub mod print_bcm_li;

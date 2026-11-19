@@ -29,6 +29,7 @@ use crate::netdissect::{Netdissect, PacketType, PrintResult, nd_print};
 use crate::nfs::NFS_PORT;
 use crate::print::not_implemented;
 use crate::print_ahcp::ahcp_print;
+use crate::print_atalk::llap_print;
 use crate::print_babel::babel_print;
 use crate::print_bcm_li::bcm_li_print;
 use crate::print_bfd::bfd_print;
@@ -399,7 +400,8 @@ pub fn udp_print(
             if ndo.vflag != 0 {
                 nd_print!(ndo, "kip ")?;
             }
-            not_implemented(ndo, "llap_print")
+            llap_print(ndo, cp, length)?;
+            Ok(())
         }
         // The port of multicast DNS comes later in the checks.
         Some("domain_print") => {
@@ -608,7 +610,7 @@ mod tests {
         assert!(name(9, 3456, b"").ends_with("** Not implemented: vat_print"));
         assert!(name(49152, 9, b"").ends_with(" (length 0 < 4) (invalid)"));
         assert!(name(9, 49152, b"").contains("UDP"));
-        assert!(name(200, 9, &[0, 0, 2]).ends_with("** Not implemented: llap_print"));
+        assert!(name(200, 9, &[0, 0, 2]).ends_with(" [|ddp 0]"));
         assert!(name(200, 9, &[0, 0, 3]).contains("UDP"));
         assert!(name(199, 9, &[0, 0, 2]).contains("UDP"));
     }
@@ -618,7 +620,7 @@ mod tests {
         let packet = datagram(IPPROTO_UDP, &udp(16639, 9, 11, 0, &[0, 0, 2]));
         assert_eq!(
             print(&packet, 11, |ndo| ndo.vflag = 1),
-            "10.0.0.1.16639 > 10.0.0.2.9: kip ** Not implemented: llap_print"
+            "10.0.0.1.16639 > 10.0.0.2.9: kip  [|ddp 0]"
         );
     }
 
