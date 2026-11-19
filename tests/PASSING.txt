@@ -484,6 +484,7 @@ stp-heapoverflow-3 stp-heapoverflow-3.out
 stp-heapoverflow-4 stp-heapoverflow-4.out
 stp-v stp-v.out
 stp-v4-length-sigsegv stp-v4-length-sigsegv.out
+syslog-v syslog-v.out
 tcp-auth-heapoverflow tcp-auth-heapoverflow.out
 tcp_header_heapoverflow tcp_header_heapoverflow.out
 tcp_rst_data tcp_rst_data-v.out
@@ -525,5 +526,6 @@ vtp_asan-2 vtp_asan-2.out
 vtp_asan-3 vtp_asan-3.out
 whois whois.out
 whois-v whois-v.out
+zephyr-oobr zephyr-oobr.out
 zmtp1-inf-loop-1 zmtp1-inf-loop-1.out
 zmtp1v zmtp1.out

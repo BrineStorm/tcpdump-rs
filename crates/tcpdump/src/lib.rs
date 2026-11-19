@@ -107,6 +107,7 @@ pub mod print_sll;
 pub mod print_smtp;
 pub mod print_ssh;
 pub mod print_stp;
+pub mod print_syslog;
 pub mod print_tcp;
 pub mod print_tftp;
 pub mod print_timed;
