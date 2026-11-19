@@ -49,6 +49,7 @@ use crate::print_pgm::pgm_print;
 use crate::print_pim::cisco_autorp_print;
 use crate::print_ptp::ptp_print;
 use crate::print_radius::radius_print;
+use crate::print_rip::rip_print;
 use crate::print_sip::sip_print;
 use crate::print_tftp::tftp_print;
 use crate::print_timed::timed_print;
@@ -422,6 +423,7 @@ pub fn udp_print(
         Some("sip_print") => sip_print(ndo, cp, length),
         Some("lisp_print") => lisp_print(ndo, cp, length),
         Some("ptp_print") => ptp_print(ndo, cp, length),
+        Some("rip_print") => rip_print(ndo, cp, length),
         Some("vxlan_gpe_print") => vxlan_gpe_print(ndo, cp, length),
         Some("bcm_li_print") => bcm_li_print(ndo, cp, length),
         Some(name) => not_implemented(ndo, name),

@@ -452,6 +452,9 @@ resp_1 resp_1.out
 resp_2 resp_2.out
 resp_3 resp_3.out
 resp_4_infiniteloop resp_4_infiniteloop.out
+ripv1v2 ripv1v2.out
+ripv2-invalid-length ripv2-invalid-length.out
+ripv2_auth ripv2_auth.out
 rpki-rtr-oobr rpki-rtr-oobr.out
 rpki-rtr-oobr-vv rpki-rtr-oobr-vv.out
 rpl-dao-oobr rpl-dao-oobr.out
