@@ -409,6 +409,12 @@ radius_rfc5447_invalid_length radius_rfc5447_invalid_length-v.out
 relts-0x80000000 relts-0x80000000.out
 rpl-dao-oobr rpl-dao-oobr.out
 rstp-v rstp-v.out
+rsvp-inf-loop-2-v rsvp-inf-loop-2-v.out
+rsvp_cap rsvp_cap.out
+rsvp_fast_reroute-oobr rsvp_fast_reroute-oobr.out
+rsvp_infloop-v rsvp_infloop-v.out
+rsvp_uni-oobr-1 rsvp_uni-oobr-1.out
+rsvp_uni-oobr-2 rsvp_uni-oobr-2.out
 scps_invalid scps_invalid.out
 slip-bad-direction slip-bad-direction.out
 slip-compressed_sl_print-oobr slip-compressed_sl_print-oobr.out

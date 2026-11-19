@@ -36,6 +36,7 @@ use crate::print_ip6::ip6_print;
 use crate::print_ospf6::ospf6_print;
 use crate::print_pgm::pgm_print;
 use crate::print_pim::pim_print;
+use crate::print_rsvp::rsvp_print;
 use crate::print_tcp::tcp_print;
 use crate::print_udp::udp_print;
 use crate::print_vrrp::vrrp_print;
@@ -96,7 +97,7 @@ pub fn ip_demux_print(
         IPPROTO_IGMP => requires(ndo, nh, "IPv4"),
         IPPROTO_IPV4 => ip_print(ndo, bp, length),
         IPPROTO_IPV6 => ip6_print(ndo, bp, length),
-        IPPROTO_RSVP => not_implemented(ndo, "rsvp_print"),
+        IPPROTO_RSVP => rsvp_print(ndo, bp, length),
         IPPROTO_GRE => not_implemented(ndo, "gre_print"),
         IPPROTO_MOBILE => not_implemented(ndo, "mobile_print"),
         IPPROTO_PIM => pim_print(ndo, bp, length, iph),

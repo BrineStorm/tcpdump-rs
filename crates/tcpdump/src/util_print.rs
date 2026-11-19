@@ -358,6 +358,46 @@ pub fn nd_print_trunc(ndo: &mut Netdissect) -> PrintResult {
     nd_print!(ndo, " [|{protocol}]")
 }
 
+/// A number as `printf` of glibc formats it with `%.<precision>g`. The
+/// shorter of the fixed and the exponent form, without trailing zeros.
+pub fn printf_g(value: f64, precision: usize) -> String {
+    if !value.is_finite() {
+        return printf_fixed(value, 0);
+    }
+    let digits = precision.max(1);
+    // C takes the exponent after the rounding to `digits` places.
+    let scientific = format!("{value:.prec$e}", prec = digits - 1);
+    let (mantissa, exponent) = scientific.split_once('e').unwrap_or((&scientific, "0"));
+    let exponent: i64 = exponent.parse().unwrap_or(0);
+    let digits = i64::try_from(digits).unwrap_or(i64::MAX);
+    if exponent < -4 || exponent >= digits {
+        let sign = if exponent < 0 { '-' } else { '+' };
+        let mantissa = without_trailing_zeros(mantissa);
+        return format!("{mantissa}e{sign}{:02}", exponent.unsigned_abs());
+    }
+    let places = usize::try_from(digits - 1 - exponent).unwrap_or(0);
+    without_trailing_zeros(&format!("{value:.places$}")).to_owned()
+}
+
+/// The zeros at the end of a fraction and a bare point dropped.
+fn without_trailing_zeros(number: &str) -> &str {
+    if number.contains('.') {
+        number.trim_end_matches('0').trim_end_matches('.')
+    } else {
+        number
+    }
+}
+
+/// A number as `printf` formats it with `%#x`, which leaves out the prefix
+/// of zero.
+pub fn printf_alt_hex(value: u32) -> String {
+    if value == 0 {
+        "0".to_owned()
+    } else {
+        format!("{value:#x}")
+    }
+}
+
 /// A number as `printf` of glibc formats it with `%.<precision>f`, which
 /// names a NaN `nan` or `-nan` by its sign and an infinity `inf`.
 pub fn printf_fixed(value: f64, precision: usize) -> String {
@@ -676,6 +716,33 @@ mod tests {
         assert_eq!(printf_fixed(-f64::NAN, 3), "-nan");
         assert_eq!(printf_fixed(f64::INFINITY, 3), "inf");
         assert_eq!(printf_fixed(f64::NEG_INFINITY, 3), "-inf");
+    }
+
+    #[test]
+    fn shortest_numbers_are_formatted_like_glibc() {
+        // The results of `printf("%.10g")` and `printf("%#x")` of C.
+        let cases = [
+            (0.0, "0"),
+            (-0.0, "-0"),
+            (1.0, "1"),
+            (-2.5, "-2.5"),
+            (0.0001, "0.0001"),
+            (0.00001, "1e-05"),
+            (123_456.0, "123456"),
+            (1e10, "1e+10"),
+            (123_456_789_012.0, "1.23456789e+11"),
+            (9_999_999_999.5, "1e+10"),
+            (f64::from(0.1f32), "0.1000000015"),
+            (1e-300, "1e-300"),
+            (f64::NAN, "nan"),
+            (f64::NEG_INFINITY, "-inf"),
+        ];
+        for (value, text) in cases {
+            assert_eq!(printf_g(value, 10), text, "{value}");
+        }
+        assert_eq!(printf_g(0.5, 0), "0.5");
+        assert_eq!(printf_alt_hex(0), "0");
+        assert_eq!(printf_alt_hex(0x1f), "0x1f");
     }
 
     #[test]

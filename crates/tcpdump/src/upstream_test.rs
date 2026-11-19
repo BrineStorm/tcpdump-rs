@@ -147,7 +147,7 @@ pub fn values<T: Copy + Into<u64>>(table: &[(T, &'static str)]) -> Vec<(u64, &'s
 }
 
 /// The value of a constant expression of C or Rust with numbers, names of
-/// `defines`, parentheses and the operators `~ << - + |`. `~` flips 32
+/// `defines`, parentheses and the operators `~ * << - + |`. `~` flips 32
 /// bits like for the `unsigned int` of the original. `None` for anything
 /// else, such as a name that `defines` lacks.
 pub fn c_eval(expression: &str, defines: &BTreeMap<&str, u64>) -> Option<u64> {
@@ -206,16 +206,24 @@ impl Expr<'_> {
     }
 
     fn sum(&mut self) -> Option<u64> {
-        let mut value = self.unary()?;
+        let mut value = self.product()?;
         loop {
             if self.next_if("+") {
-                value = value.checked_add(self.unary()?)?;
+                value = value.checked_add(self.product()?)?;
             } else if self.next_if("-") {
-                value = value.checked_sub(self.unary()?)?;
+                value = value.checked_sub(self.product()?)?;
             } else {
                 return Some(value);
             }
         }
+    }
+
+    fn product(&mut self) -> Option<u64> {
+        let mut value = self.unary()?;
+        while self.next_if("*") {
+            value = value.checked_mul(self.unary()?)?;
+        }
+        Some(value)
     }
 
     fn unary(&mut self) -> Option<u64> {
