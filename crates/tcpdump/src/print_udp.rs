@@ -37,6 +37,7 @@ use crate::print_bfd::bfd_print;
 use crate::print_bootp::bootp_print;
 use crate::print_dhcp6::dhcp6_print;
 use crate::print_domain::domain_print;
+use crate::print_hncp::hncp_print;
 use crate::print_hsrp::hsrp_print;
 use crate::print_ip::{IP_DST, IP_SRC, nextproto4_cksum};
 use crate::print_ip6::{IP6_DST, IP6_SRC, ip_next_proto, nextproto6_cksum};
@@ -668,6 +669,7 @@ pub fn udp_print(
         Some("vxlan_gpe_print") => vxlan_gpe_print(ndo, cp, length),
         Some("bcm_li_print") => bcm_li_print(ndo, cp, length),
         Some("wb_print") => wb_print(ndo, cp, length),
+        Some("hncp_print") => hncp_print(ndo, cp, length),
         Some("snmp_print") => snmp_print(ndo, cp, length),
         Some("vat_print") => vat_print(ndo, cp, length),
         Some("olsr_print") => olsr_print(ndo, cp, length, get_u8(bp2, 0)? >> 4 == 6),

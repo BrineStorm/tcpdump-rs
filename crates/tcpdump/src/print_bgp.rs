@@ -598,7 +598,7 @@ fn prefix_len(plen: u32) -> usize {
 /// The bytes of a prefix of `plen` bits at `offset`, in an address of `N`
 /// bytes with the bits after the prefix cleared, as all the decoders of
 /// prefixes copy them.
-fn prefix_bytes<const N: usize>(
+pub(crate) fn prefix_bytes<const N: usize>(
     pptr: &[u8],
     offset: usize,
     plen: u32,

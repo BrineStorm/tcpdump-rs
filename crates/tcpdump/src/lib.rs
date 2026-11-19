@@ -62,6 +62,7 @@ pub mod print_frag6;
 pub mod print_ftp;
 pub mod print_geonet;
 pub mod print_gre;
+pub mod print_hncp;
 pub mod print_hsrp;
 pub mod print_http;
 pub mod print_icmp;

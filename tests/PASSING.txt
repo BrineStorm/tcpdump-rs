@@ -184,6 +184,10 @@ heapoverflow-ppp_hdlc_if_print heapoverflow-ppp_hdlc_if_print.out
 heapoverflow-q933_printq heapoverflow-q933_printq.out
 heapoverflow-sl_if_print heapoverflow-sl_if_print.out
 heapoverflow-tcp_print heapoverflow-tcp_print.out
+hncp hncp.out
+hncp_dhcpv4data-oobr hncp_dhcpv4data-oobr.out
+hncp_dhcpv6data-oobr hncp_dhcpv6data-oobr.out
+hncp_prefix-oobr hncp_prefix-oobr.out
 hoobr_bfd_print hoobr_bfd_print.out
 hoobr_chdlc_print hoobr_chdlc_print.out
 hoobr_juniper hoobr_juniper.out
