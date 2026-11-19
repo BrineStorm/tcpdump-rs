@@ -25,8 +25,9 @@ use crate::addrtoname::{get_ip6addr_string, get_ipaddr_string, udpport_string};
 use crate::extract::{after, get_be_u16, get_be_u32, get_u8, tcheck_len};
 use crate::in_cksum::in_cksum_shouldbe;
 use crate::ipproto::IPPROTO_UDP;
-use crate::netdissect::{Netdissect, PacketType, PrintResult, nd_print};
+use crate::netdissect::{Netdissect, PacketType, PrintResult, Stop, nd_print};
 use crate::nfs::NFS_PORT;
+use crate::ntp::FMAXINT;
 use crate::print::not_implemented;
 use crate::print_ahcp::ahcp_print;
 use crate::print_atalk::llap_print;
@@ -60,7 +61,7 @@ use crate::print_vxlan_gpe::vxlan_gpe_print;
 use crate::print_wb::wb_print;
 use crate::rpc_msg::{RM_DIRECTION, RM_XID, SUNRPC_CALL, SUNRPC_REPLY};
 use crate::udp::*;
-use crate::util_print::nd_print_trunc;
+use crate::util_print::{nd_print_trunc, printf_fixed};
 
 /// The type of a DDP frame of AppleTalk, appletalk.h.
 const LAP_DDP: u8 = 2;
@@ -73,6 +74,218 @@ fn atalk_port(port: u16) -> bool {
     [16512..16640, 200..328, 768..896]
         .iter()
         .any(|range| range.contains(&port))
+}
+
+/// The packet types of RTCP. print-udp.c.
+const RTCP_PT_SR: u16 = 200;
+const RTCP_PT_RR: u16 = 201;
+const RTCP_PT_SDES: u16 = 202;
+const RTCP_PT_BYE: u16 = 203;
+/// The sizes of `struct rtcphdr`, `struct rtcp_sr` and `struct rtcp_rr` of
+/// print-udp.c.
+const RTCPHDR_SIZE: usize = 8;
+const RTCP_SR_SIZE: usize = 20;
+const RTCP_RR_SIZE: usize = 24;
+
+/// Prints a datagram of the vat and vt audio tools. print-udp.c, vat_print.
+fn vat_print(ndo: &mut Netdissect, hdr: &[u8], length: u32) -> PrintResult {
+    ndo.protocol = "vat";
+    if length < 2 {
+        return nd_print!(ndo, "udp/va/vat, length {length} < 2");
+    }
+    let ts = get_be_u16(hdr, 0)?;
+    if ts & 0xf060 != 0 {
+        // Probably vt.
+        return nd_print!(ndo, "udp/vt {length} {} / {}", ts & 0x3ff, ts >> 10);
+    }
+    if length < 8 {
+        return nd_print!(ndo, "udp/vat, length {length} < 8");
+    }
+    let i0 = get_be_u32(hdr, 0)?;
+    let i1 = get_be_u32(hdr, 4)?;
+    let mark = if i0 & 0x80_0000 != 0 { "*" } else { "" };
+    nd_print!(ndo, "udp/vat {} c{} {i1}{mark}", length - 8, i0 & 0xffff)?;
+    // The audio format.
+    if i0 & 0x1f_0000 != 0 {
+        nd_print!(ndo, " f{}", (i0 >> 16) & 0x1f)?;
+    }
+    if i0 & 0x3f00_0000 != 0 {
+        nd_print!(ndo, " s{}", (i0 >> 24) & 0x3f)?;
+    }
+    Ok(())
+}
+
+/// Prints an RTP datagram of version 1 or 2. `ip` and `len` count 32-bit
+/// words like the pointer and the length of the original.
+/// print-udp.c, rtp_print.
+fn rtp_print(ndo: &mut Netdissect, hdr: &[u8], len: u32) -> PrintResult {
+    ndo.protocol = "rtp";
+    if len < 8 {
+        return nd_print!(ndo, "udp/rtp, length {len} < 8");
+    }
+    let i0 = get_be_u32(hdr, 0)?;
+    let i1 = get_be_u32(hdr, 4)?;
+    let mut dlen = len - 8;
+    let mut ip: usize = 2;
+    let mut len = (len >> 2) - 2;
+    let (hasopt, hasext, contype, hasmarker, ptype);
+    if i0 >> 30 == 1 {
+        // RTP version 1, draft-ietf-avt-rtp-04.
+        hasopt = i0 & 0x80_0000 != 0;
+        hasext = false;
+        contype = (i0 >> 16) & 0x3f;
+        hasmarker = i0 & 0x40_0000 != 0;
+        ptype = "rtpv1";
+    } else {
+        // RTP version 2, RFC 3550.
+        if dlen < 4 {
+            return nd_print!(ndo, "udp/rtp, length {} < 12", dlen + 8);
+        }
+        hasopt = false;
+        hasext = i0 & 0x1000_0000 != 0;
+        contype = (i0 >> 16) & 0x7f;
+        hasmarker = i0 & 0x80_0000 != 0;
+        dlen -= 4;
+        ptype = "rtp";
+        ip += 1;
+        len -= 1;
+    }
+    let plus = if hasopt || hasext { "+" } else { "" };
+    let mark = if hasmarker { "*" } else { "" };
+    nd_print!(
+        ndo,
+        "udp/{ptype} {dlen} c{contype} {plus}{mark} {} {i1}",
+        i0 & 0xffff
+    )?;
+    if ndo.vflag == 0 {
+        return Ok(());
+    }
+    nd_print!(ndo, " {}", get_be_u32(hdr, 8)?)?;
+    if hasopt {
+        loop {
+            let i2 = get_be_u32(hdr, ip * 4)?;
+            let optlen = (i2 >> 16) & 0xff;
+            if optlen == 0 || optlen > len {
+                return nd_print!(ndo, " !opt");
+            }
+            ip += optlen as usize;
+            len -= optlen;
+            // The high bit marks the last option.
+            if i2 & 0x8000_0000 != 0 {
+                break;
+            }
+        }
+    }
+    if hasext {
+        let i2 = get_be_u32(hdr, ip * 4)?;
+        let extlen = (i2 & 0xffff) + 1;
+        if extlen > len {
+            return nd_print!(ndo, " !ext");
+        }
+        ip += extlen as usize;
+    }
+    // H.261.
+    if contype == 0x1f {
+        nd_print!(ndo, " 0x{:04x}", get_be_u32(hdr, ip * 4)? >> 16)?;
+    }
+    Ok(())
+}
+
+/// Prints one RTCP report at the start of `hdr` and returns the offset of
+/// the next one, or `None` after the end of the capture.
+/// print-udp.c, rtcp_print.
+fn rtcp_print(ndo: &mut Netdissect, hdr: &[u8]) -> Result<Option<usize>, Stop> {
+    ndo.protocol = "rtcp";
+    if hdr.len() < RTCPHDR_SIZE {
+        nd_print_trunc(ndo)?;
+        return Ok(None);
+    }
+    let len = (u32::from(get_be_u16(hdr, 2)?) + 1) * 4;
+    let flags = get_be_u16(hdr, 0)?;
+    let ssrc = get_be_u32(hdr, 4)?;
+    let mut cnt = u32::from(flags >> 8) & 0x1f;
+    // The size of the records in the original.
+    let rr_size = RTCP_RR_SIZE as u32;
+    let hdr_size = RTCPHDR_SIZE as u32;
+    let mut rr = RTCPHDR_SIZE;
+    match flags & 0xff {
+        RTCP_PT_SR => {
+            nd_print!(ndo, " sr")?;
+            if len != cnt * rr_size + RTCP_SR_SIZE as u32 + hdr_size {
+                nd_print!(ndo, " [{len}]")?;
+            }
+            if ndo.vflag != 0 {
+                nd_print!(ndo, " {ssrc}")?;
+            }
+            let sr = RTCPHDR_SIZE;
+            if hdr.len() < sr + RTCP_SR_SIZE {
+                nd_print_trunc(ndo)?;
+                return Ok(None);
+            }
+            let ts =
+                f64::from(get_be_u32(hdr, sr)?) + f64::from(get_be_u32(hdr, sr + 4)?) / FMAXINT;
+            nd_print!(
+                ndo,
+                " @{} {} {}p {}b",
+                printf_fixed(ts, 2),
+                get_be_u32(hdr, sr + 8)?,
+                get_be_u32(hdr, sr + 12)?,
+                get_be_u32(hdr, sr + 16)?
+            )?;
+            rr = sr + RTCP_SR_SIZE;
+        }
+        RTCP_PT_RR => {
+            nd_print!(ndo, " rr")?;
+            if len != cnt * rr_size + hdr_size {
+                nd_print!(ndo, " [{len}]")?;
+            }
+            if ndo.vflag != 0 {
+                nd_print!(ndo, " {ssrc}")?;
+            }
+        }
+        RTCP_PT_SDES | RTCP_PT_BYE => {
+            let name = if flags & 0xff == RTCP_PT_SDES {
+                "sdes"
+            } else {
+                "bye"
+            };
+            nd_print!(ndo, " {name} {len}")?;
+            if ndo.vflag != 0 {
+                nd_print!(ndo, " {ssrc}")?;
+            }
+            cnt = 0;
+        }
+        other => {
+            nd_print!(ndo, " type-0x{other:x} {len}")?;
+            cnt = 0;
+        }
+    }
+    if cnt > 1 {
+        nd_print!(ndo, " c{cnt}")?;
+    }
+    while cnt != 0 {
+        if hdr.len() < rr + RTCP_RR_SIZE {
+            nd_print_trunc(ndo)?;
+            return Ok(None);
+        }
+        if ndo.vflag != 0 {
+            nd_print!(ndo, " {}", get_be_u32(hdr, rr)?)?;
+        }
+        let ts = f64::from(get_be_u32(hdr, rr + 16)?) / 65536.0;
+        let dts = f64::from(get_be_u32(hdr, rr + 20)?) / 65536.0;
+        nd_print!(
+            ndo,
+            " {}l {}s {}j @{}+{}",
+            get_be_u32(hdr, rr + 4)? & 0x00ff_ffff,
+            get_be_u32(hdr, rr + 8)?,
+            get_be_u32(hdr, rr + 12)?,
+            printf_fixed(ts, 2),
+            printf_fixed(dts, 2)
+        )?;
+        rr += RTCP_RR_SIZE;
+        cnt -= 1;
+    }
+    Ok(Some(len as usize))
 }
 
 /// Prints the addresses and the ports before the text of the datagram.
@@ -123,10 +336,27 @@ fn packettype_print(
             }
             return nfsreply_print(ndo, cp, length, ip);
         }
-        PacketType::Vat => "vat_print",
+        PacketType::Vat => {
+            udpipaddr_print(ndo, ip, Some(ports))?;
+            return vat_print(ndo, cp, length);
+        }
         PacketType::Wb => "wb_print",
-        PacketType::Rtp => "rtp_print",
-        PacketType::Rtcp => "rtcp_print",
+        PacketType::Rtp => {
+            udpipaddr_print(ndo, ip, Some(ports))?;
+            return rtp_print(ndo, cp, length);
+        }
+        PacketType::Rtcp => {
+            udpipaddr_print(ndo, ip, Some(ports))?;
+            // RTCP reports follow each other up to the end of the capture.
+            let mut rest = cp;
+            while !rest.is_empty() {
+                match rtcp_print(ndo, rest)? {
+                    Some(len) => rest = rest.get(len..).unwrap_or_default(),
+                    None => break,
+                }
+            }
+            return Ok(());
+        }
         PacketType::Snmp => "snmp_print",
         PacketType::Cnfp => "cnfp_print",
         PacketType::Tftp => {
@@ -158,10 +388,6 @@ fn packettype_print(
     udpipaddr_print(ndo, ip, Some(ports))?;
     if packettype == PacketType::Wb {
         return wb_print(ndo, cp, length);
-    }
-    // RTCP reports follow each other up to the end of the data.
-    if packettype == PacketType::Rtcp && cp.is_empty() {
-        return Ok(());
     }
     not_implemented(ndo, name)
 }
@@ -437,6 +663,7 @@ pub fn udp_print(
         Some("vxlan_gpe_print") => vxlan_gpe_print(ndo, cp, length),
         Some("bcm_li_print") => bcm_li_print(ndo, cp, length),
         Some("wb_print") => wb_print(ndo, cp, length),
+        Some("vat_print") => vat_print(ndo, cp, length),
         Some(name) => not_implemented(ndo, name),
         None => length_print(ndo, ulen, length, fragmented),
     }
@@ -612,7 +839,7 @@ mod tests {
         assert!(name(9, 5353, b"").ends_with(": domain [length 0 < 12] (invalid)"));
         assert!(name(7005, 9, b"").ends_with("** Not implemented: rx_print"));
         assert!(name(3456, 9, b"").starts_with("10.0.0.1.3456 > 10.0.0.2.9: UDP"));
-        assert!(name(9, 3456, b"").ends_with("** Not implemented: vat_print"));
+        assert!(name(9, 3456, b"").ends_with(": udp/va/vat, length 0 < 2"));
         assert!(name(49152, 9, b"").ends_with(" (length 0 < 4) (invalid)"));
         assert!(name(9, 49152, b"").contains("UDP"));
         assert!(name(200, 9, &[0, 0, 2]).ends_with(" [|ddp 0]"));
@@ -667,6 +894,122 @@ mod tests {
         assert_eq!(
             print(&empty, 8, |ndo| ndo.packettype = Some(PacketType::Rtcp)),
             "10.0.0.1.1 > 10.0.0.2.2: "
+        );
+    }
+
+    /// Prints `payload` from port 1 to port 2 with the forced type `pt`.
+    fn forced(payload: &[u8], pt: PacketType, vflag: u32) -> String {
+        let ulen = (UDP_HDRLEN + payload.len()) as u16;
+        let packet = datagram(IPPROTO_UDP, &udp(1, 2, ulen, 0, payload));
+        let out = print(&packet, u32::from(ulen), |ndo| {
+            ndo.packettype = Some(pt);
+            ndo.vflag = vflag;
+        });
+        out.strip_prefix("10.0.0.1.1 > 10.0.0.2.2: ")
+            .expect("addresses")
+            .to_owned()
+    }
+
+    #[test]
+    fn vat_tells_vt_from_vat() {
+        assert_eq!(forced(b"x", PacketType::Vat, 0), "udp/va/vat, length 1 < 2");
+        // 0x1005 has a bit of 0xf060, so it is vt with 5 and 4.
+        assert_eq!(forced(&[0x10, 0x05], PacketType::Vat, 0), "udp/vt 2 5 / 4");
+        assert_eq!(
+            forced(&[0, 1, 2], PacketType::Vat, 0),
+            "udp/vat, length 3 < 8"
+        );
+        let vat = [0x05, 0x83, 0x00, 0x07, 0, 0, 0, 9, 0xaa];
+        assert_eq!(forced(&vat, PacketType::Vat, 0), "udp/vat 1 c7 9* f3 s5");
+        let plain = [0, 0, 0, 7, 0, 0, 0, 9];
+        assert_eq!(forced(&plain, PacketType::Vat, 0), "udp/vat 0 c7 9");
+    }
+
+    #[test]
+    fn rtp_prints_both_versions() {
+        // rtp-seg-fault-2.out and rtp-seg-fault-1.out.
+        assert_eq!(forced(&[0; 4], PacketType::Rtp, 1), "udp/rtp, length 4 < 8");
+        let short = [0x80, 0, 0, 0, 0, 0, 0, 0, 0];
+        assert_eq!(forced(&short, PacketType::Rtp, 1), "udp/rtp, length 9 < 12");
+        let v2 = [0x80, 0x9f, 0, 5, 0, 0, 0, 6, 0, 0, 0, 7, 0x12, 0x34, 0, 0];
+        assert_eq!(forced(&v2, PacketType::Rtp, 0), "udp/rtp 4 c31 * 5 6");
+        assert_eq!(
+            forced(&v2, PacketType::Rtp, 1),
+            "udp/rtp 4 c31 * 5 6 7 0x1234"
+        );
+        // An extension of two words that fit and then the H.261 header.
+        let mut ext = vec![0x90, 0x1f, 0, 5, 0, 0, 0, 6, 0, 0, 0, 7, 0, 0, 0, 1];
+        ext.extend_from_slice(&[0; 4]);
+        ext.extend_from_slice(&[0xab, 0xcd, 0, 0]);
+        assert_eq!(
+            forced(&ext, PacketType::Rtp, 1),
+            "udp/rtp 12 c31 + 5 6 7 0xabcd"
+        );
+        let mut bad = ext.clone();
+        bad[15] = 3;
+        assert!(forced(&bad, PacketType::Rtp, 1).ends_with(" 7 !ext"));
+        // Version 1 with a last option of one word.
+        let v1 = [0x40, 0x80, 0, 5, 0, 0, 0, 6, 0x80, 1, 0, 0];
+        assert_eq!(forced(&v1, PacketType::Rtp, 0), "udp/rtpv1 4 c0 + 5 6");
+        assert_eq!(
+            forced(&v1, PacketType::Rtp, 1),
+            "udp/rtpv1 4 c0 + 5 6 2147549184"
+        );
+        let mut opt = v1;
+        opt[9] = 2;
+        assert!(forced(&opt, PacketType::Rtp, 1).ends_with(" !opt"));
+        // The 32 bits of the time stamp are missing, and the end of the
+        // capture stops the printer.
+        let cut = [0x80, 0, 0, 5, 0, 0, 0, 6];
+        let packet = datagram(IPPROTO_UDP, &udp(1, 2, 20, 0, &cut));
+        let mut out = Vec::new();
+        {
+            let mut ndo = Netdissect::new(&mut out);
+            ndo.nflag = 1;
+            ndo.vflag = 1;
+            ndo.packettype = Some(PacketType::Rtp);
+            let result = udp_print(&mut ndo, &packet[20..], 20, &packet, false, 64);
+            assert!(result.is_err());
+            assert_eq!(ndo.protocol, "rtp");
+        }
+        let out = String::from_utf8(out).expect("text");
+        assert!(out.ends_with("udp/rtp 0 c0  5 6"), "{out}");
+    }
+
+    #[test]
+    fn rtcp_prints_each_report() {
+        let mut sr = vec![0x81, 200, 0, 12, 0, 0, 0, 3];
+        // 5.5 as the NTP time, then the media time, packets and bytes.
+        sr.extend_from_slice(&[
+            0, 0, 0, 5, 0x80, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 9, 0, 0, 0, 10,
+        ]);
+        // One receiver report, 0.125 and 1.5 seconds, the first with a tie.
+        sr.extend_from_slice(&[0, 0, 0, 4, 0xff, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0, 4]);
+        sr.extend_from_slice(&[0, 0, 0x20, 0, 0, 1, 0x80, 0]);
+        assert_eq!(
+            forced(&sr, PacketType::Rtcp, 0),
+            " sr @5.50 8 9p 10b 2l 3s 4j @0.12+1.50"
+        );
+        assert_eq!(
+            forced(&sr, PacketType::Rtcp, 1),
+            " sr 3 @5.50 8 9p 10b 4 2l 3s 4j @0.12+1.50"
+        );
+        // A wrong length, then two more reports and a cut header.
+        let mut more = vec![0x80, 201, 0, 2, 0, 0, 0, 3, 0, 0, 0, 0];
+        more.extend_from_slice(&[0x80, 202, 0, 1, 0, 0, 0, 4]);
+        more.extend_from_slice(&[0x80, 203, 0, 1, 0, 0, 0, 5]);
+        more.extend_from_slice(&[0x80, 7, 0, 1, 0, 0, 0, 6, 0, 0]);
+        assert_eq!(
+            forced(&more, PacketType::Rtcp, 1),
+            " rr [12] 3 sdes 8 4 bye 8 5 type-0x7 8 [|rtcp]"
+        );
+        // Two receiver reports where the second one is cut.
+        let mut cut = vec![0x82, 201, 0, 12, 0, 0, 0, 3];
+        cut.extend_from_slice(&[0; 24]);
+        cut.extend_from_slice(&[0; 4]);
+        assert_eq!(
+            forced(&cut, PacketType::Rtcp, 0),
+            " rr [52] c2 0l 0s 0j @0.00+0.00 [|rtcp]"
         );
     }
 
