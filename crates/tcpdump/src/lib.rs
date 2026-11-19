@@ -125,6 +125,7 @@ pub mod print_vrrp;
 pub mod print_vsock;
 pub mod print_vtp;
 pub mod print_vxlan_gpe;
+pub mod print_wb;
 pub mod print_whois;
 pub mod print_zeromq;
 pub mod rpc_msg;

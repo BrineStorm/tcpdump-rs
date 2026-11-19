@@ -57,6 +57,7 @@ use crate::print_syslog::syslog_print;
 use crate::print_tftp::tftp_print;
 use crate::print_timed::timed_print;
 use crate::print_vxlan_gpe::vxlan_gpe_print;
+use crate::print_wb::wb_print;
 use crate::rpc_msg::{RM_DIRECTION, RM_XID, SUNRPC_CALL, SUNRPC_REPLY};
 use crate::udp::*;
 use crate::util_print::nd_print_trunc;
@@ -155,6 +156,9 @@ fn packettype_print(
         PacketType::Carp | PacketType::Zmtp1 | PacketType::Resp => return Ok(()),
     };
     udpipaddr_print(ndo, ip, Some(ports))?;
+    if packettype == PacketType::Wb {
+        return wb_print(ndo, cp, length);
+    }
     // RTCP reports follow each other up to the end of the data.
     if packettype == PacketType::Rtcp && cp.is_empty() {
         return Ok(());
@@ -432,6 +436,7 @@ pub fn udp_print(
         Some("someip_print") => someip_print(ndo, cp, length),
         Some("vxlan_gpe_print") => vxlan_gpe_print(ndo, cp, length),
         Some("bcm_li_print") => bcm_li_print(ndo, cp, length),
+        Some("wb_print") => wb_print(ndo, cp, length),
         Some(name) => not_implemented(ndo, name),
         None => length_print(ndo, ulen, length, fragmented),
     }

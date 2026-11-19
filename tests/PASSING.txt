@@ -477,6 +477,7 @@ rsvp_fast_reroute-oobr rsvp_fast_reroute-oobr.out
 rsvp_infloop-v rsvp_infloop-v.out
 rsvp_uni-oobr-1 rsvp_uni-oobr-1.out
 rsvp_uni-oobr-2 rsvp_uni-oobr-2.out
+rsvp_uni-oobr-3 rsvp_uni-oobr-3.out
 scps_invalid scps_invalid.out
 slip-bad-direction slip-bad-direction.out
 slip-compressed_sl_print-oobr slip-compressed_sl_print-oobr.out
@@ -539,6 +540,7 @@ vsock-1-vv vsock-1-vv.out
 vtp_asan vtp_asan.out
 vtp_asan-2 vtp_asan-2.out
 vtp_asan-3 vtp_asan-3.out
+wb-oobr wb-oobr.out
 whois whois.out
 whois-v whois-v.out
 zephyr-oobr zephyr-oobr.out
