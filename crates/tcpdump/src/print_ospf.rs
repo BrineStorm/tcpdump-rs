@@ -1303,7 +1303,7 @@ mod tests {
         for (name, value) in &constants {
             assert_eq!(defines.get(name), Some(value), "{name}");
         }
-        assert_eq!(constants.len(), 73);
+        assert_eq!(constants.len(), 77);
         assert_eq!(c_struct_size(&header, "tos_metric") as usize, Lsa::TOS);
         assert_eq!(c_struct_size(&header, "tos_link") as usize, Lsa::TOS);
         let tables = [

@@ -290,7 +290,7 @@ pub fn module_constants(source: &str) -> BTreeMap<&str, u64> {
             let line = line.strip_prefix("pub ").unwrap_or(line);
             let (name, rest) = line.strip_prefix("const ")?.split_once(": ")?;
             let value = rest.split_once(" = ")?.1.strip_suffix(';')?;
-            Some((name, c_eval(value, &none)?))
+            Some((name, c_eval(&value.replace('_', ""), &none)?))
         })
         .collect()
 }
