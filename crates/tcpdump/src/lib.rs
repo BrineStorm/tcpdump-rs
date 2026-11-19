@@ -44,6 +44,7 @@ pub mod print_bgp;
 pub mod print_bootp;
 pub mod print_brcmtag;
 pub mod print_calm_fast;
+pub mod print_cdp;
 pub mod print_chdlc;
 pub mod print_dccp;
 pub mod print_dhcp6;

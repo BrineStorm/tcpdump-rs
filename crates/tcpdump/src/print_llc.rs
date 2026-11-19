@@ -30,6 +30,7 @@ use crate::llc::*;
 use crate::netdissect::{LladdrInfo, Netdissect, Stop, nd_print};
 use crate::oui::*;
 use crate::print::{nd_default_print, not_implemented};
+use crate::print_cdp::cdp_print;
 use crate::print_dtp::dtp_print;
 use crate::print_ether::{ETHERTYPE_VALUES, ether_print, ethertype_print};
 use crate::print_ip::ip_print;
@@ -425,7 +426,10 @@ pub fn snap_print(
                 return Ok(true);
             }
         }
-        (OUI_CISCO, PID_CISCO_CDP) => return missing(ndo, "cdp_print"),
+        (OUI_CISCO, PID_CISCO_CDP) => {
+            cdp_print(ndo, p, length)?;
+            return Ok(true);
+        }
         (OUI_CISCO, PID_CISCO_DTP) => {
             dtp_print(ndo, p, length)?;
             return Ok(true);
@@ -489,12 +493,6 @@ pub fn snap_print(
         }
     }
     Ok(false)
-}
-
-/// Stands for a printer behind SNAP that the port does not have yet.
-fn missing(ndo: &mut Netdissect, name: &str) -> Result<bool, Stop> {
-    not_implemented(ndo, name)?;
-    Ok(true)
 }
 
 /// Skips `pad` bytes of padding before a bridged frame and prints it.
@@ -711,7 +709,7 @@ mod tests {
         assert_eq!(
             out,
             "LLC, dsap SNAP (0xaa) Individual, ssap SNAP (0xaa) Command, ctrl 0x03: \
-             oui Cisco (0x00000c), pid CDP (0x2000), length 0: ** Not implemented: cdp_print"
+             oui Cisco (0x00000c), pid CDP (0x2000), length 0:  (packet length 0 < 4) (invalid)"
         );
         assert_eq!(header, LlcHeader::printed(8));
     }

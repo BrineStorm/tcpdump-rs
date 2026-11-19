@@ -65,6 +65,7 @@ brcmtag brcm-tag.out
 brcmtag-e brcm-tag-e.out
 brcmtagprepend brcm-tag-prepend.out
 calm-fast-mac-lookup-heapoverflow calm-fast-mac-lookup-heapoverflow.out
+cdp-v cdp-v.out
 cve-2014-8768-Geonet cve-2014-8768-Geonet.out
 cve2015-0261_01 cve2015-0261-ipv6.out
 cve2015-0261_02 cve2015-0261-crash.out
@@ -321,6 +322,7 @@ lldp_8021_linkagg-v lldp_8021_linkagg-v.out
 lldp_8021_linkagg-vv lldp_8021_linkagg-vv.out
 lldp_8023_mtu-oobr lldp_8023_mtu-oobr.out
 lldp_asan lldp_asan.out
+lldp_cdp-ev lldp_cdp-ev.out
 lldp_mgmt_addr_tlv_asan lldp_mgmt_addr_tlv_asan.out
 lldp_mud-v lldp_mudurl-v.out
 lldp_mud-vv lldp_mudurl-vv.out
