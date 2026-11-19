@@ -151,7 +151,7 @@ Original test suite: 540 of 634 tests pass, 19 more are skipped by the build set
 - Stage 3, syslog.
 - Stage 3, SOME/IP.
 - Stage 3, ATM with OAM cells and the SunATM header. LANE and ILMI wait for their printers.
-- Stage 3, UDLD and TIPC.
+- Stage 3, UDLD, TIPC and ARCNET. The ARCNET tests wait for the AppleTalk printer.
 
 ## Next
 
