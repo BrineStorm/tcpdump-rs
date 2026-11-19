@@ -515,6 +515,8 @@ timestamp_invalid_nano timestamp_invalid_nano.out
 tok2str-oobr-1 tok2str-oobr-1.out
 tok2str-oobr-2 tok2str-oobr-2.out
 truncated_aack trunc_aack.out
+udld-inf-loop-1-v udld-inf-loop-1-v.out
+udld-v udld-v.out
 udp-length-heapoverflow udp-length-heapoverflow.out
 unaligned-nfs-1 unaligned-nfs-1.out
 unsupported-link-type-160 unsupported-link-type-160.out

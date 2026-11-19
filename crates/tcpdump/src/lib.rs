@@ -114,6 +114,7 @@ pub mod print_syslog;
 pub mod print_tcp;
 pub mod print_tftp;
 pub mod print_timed;
+pub mod print_udld;
 pub mod print_udp;
 pub mod print_unsupported;
 pub mod print_vrrp;

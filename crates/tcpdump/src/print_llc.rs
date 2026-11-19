@@ -36,6 +36,7 @@ use crate::print_ip::ip_print;
 use crate::print_ipx::ipx_print;
 use crate::print_isoclns::isoclns_print;
 use crate::print_stp::stp_print;
+use crate::print_udld::udld_print;
 use crate::print_vtp::vtp_print;
 use crate::util_print::{nd_print_trunc, tok2str};
 
@@ -429,7 +430,10 @@ pub fn snap_print(
             dtp_print(ndo, p, length)?;
             return Ok(true);
         }
-        (OUI_CISCO, PID_CISCO_UDLD) => return missing(ndo, "udld_print"),
+        (OUI_CISCO, PID_CISCO_UDLD) => {
+            udld_print(ndo, p, length)?;
+            return Ok(true);
+        }
         (OUI_CISCO, PID_CISCO_VTP) => {
             vtp_print(ndo, p, length)?;
             return Ok(true);
