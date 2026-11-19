@@ -29,6 +29,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use std::io;
+use std::rc::Rc;
 
 use crate::netdissect::{Netdissect, PrintResult, Stop, nd_print};
 use crate::pcap::PacketHeader;
@@ -265,7 +266,12 @@ pub fn pretty_print_packet(
 
     ndo.protocol = "";
     ndo.ll_hdr_len = 0;
-    match printer.print(ndo, h, sp) {
+    // The printers see a copy that a printer inside may reach again past
+    // the data it received.
+    let packet: Rc<[u8]> = Rc::from(sp);
+    ndo.packet = Rc::clone(&packet);
+    ndo.snapends.clear();
+    match printer.print(ndo, h, &packet) {
         Ok(()) => {}
         Err(Stop::Truncated) => {
             written(nd_print_trunc(ndo))?;

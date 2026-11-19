@@ -279,8 +279,10 @@ fn ether_common_print(
         }
         let rest = after(p, off);
         let rest = rest.get(..length as usize).unwrap_or(rest);
-        let llc_hdrlen = llc_and_payload_print(ndo, header, rest, length, caplen)?;
-        hdrlen = hdrlen.wrapping_add(llc_hdrlen);
+        ndo.push_snaplen(p);
+        let llc_hdrlen = llc_and_payload_print(ndo, header, rest, length, caplen);
+        ndo.pop_packet_info();
+        hdrlen = hdrlen.wrapping_add(llc_hdrlen?);
     } else if length_type == ETHERTYPE_JUMBO {
         let llc_hdrlen = llc_and_payload_print(ndo, header, after(p, off), length, caplen)?;
         hdrlen = hdrlen.wrapping_add(llc_hdrlen);

@@ -22,7 +22,9 @@
 
 #![deny(clippy::indexing_slicing)]
 
-use crate::addrtoname::{get_ip6addr_string, get_ipaddr_string, tcpport_string, udpport_string};
+use crate::addrtoname::{
+    addrtostr6, get_ip6addr_string, get_ipaddr_string, tcpport_string, udpport_string,
+};
 use crate::extract::{after, get_be_u16, get_be_u32, get_bytes, get_u8, tcheck_len};
 use crate::in_cksum::in_cksum_shouldbe;
 use crate::ipproto::{
@@ -1296,6 +1298,13 @@ fn icmp6_nodeinfo_print(ndo: &mut Netdissect, icmp6len: u32, bp: &[u8]) -> Resul
     }
 }
 
+/// The IPv6 address at `at` as numbers, addrtostr6 of a router
+/// renumbering prefix in print-icmp6.c, icmp6_rrenum_print.
+fn prefix_text(bp: &[u8], at: usize) -> Result<String, Truncated> {
+    let addr = get_bytes(bp, at, 16)?;
+    Ok(addrtostr6(addr.try_into().map_err(|_| Truncated)?))
+}
+
 /// A router renumbering message. print-icmp6.c, icmp6_rrenum_print.
 fn icmp6_rrenum_print(ndo: &mut Netdissect, bp: &[u8]) -> Result<(), Goto> {
     tcheck(bp, 12, 4)?;
@@ -1341,7 +1350,8 @@ fn icmp6_rrenum_print(ndo: &mut Netdissect, bp: &[u8]) -> Result<(), Goto> {
         nd_print!(ndo, ",min={}", get_u8(bp, pco + 4)?)?;
         nd_print!(ndo, ",max={}", get_u8(bp, pco + 5)?)?;
     }
-    let prefix = get_ip6addr_string(ndo, bp, pco + 8)?;
+    // The prefixes are printed as numbers, addrtostr6 in the original.
+    let prefix = prefix_text(bp, pco + 8)?;
     nd_print!(ndo, ",{prefix}/{})", get_u8(bp, pco + 3)?)?;
     // The length counts units of 8 bytes, 3 of them for the match part
     // and 4 for each use part.
@@ -1377,7 +1387,7 @@ fn icmp6_rrenum_print(ndo: &mut Netdissect, bp: &[u8]) -> Result<(), Goto> {
                 }
             }
         }
-        let prefix = get_ip6addr_string(ndo, bp, at + 16)?;
+        let prefix = prefix_text(bp, at + 16)?;
         let uselen = get_u8(bp, at)?;
         let keeplen = get_u8(bp, at + 1)?;
         nd_print!(ndo, "{prefix}/{uselen}/{keeplen})")?;

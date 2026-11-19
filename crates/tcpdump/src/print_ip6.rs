@@ -24,6 +24,8 @@
 
 #![deny(clippy::indexing_slicing)]
 
+use std::rc::Rc;
+
 use crate::addrtoname::get_ip6addr_string;
 use crate::extract::{after, get_be_u16, get_be_u32, get_bytes, get_u8, tcheck_len};
 use crate::in_cksum::in_cksum;
@@ -185,7 +187,10 @@ pub fn ip6_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResult {
         nd_print_protocol_caps(ndo)?;
         nd_print!(ndo, " ")?;
     }
-    match ip6_print_body(ndo, bp, length)? {
+    ndo.push_snaplen(bp);
+    let end = ip6_print_body(ndo, bp, length);
+    ndo.pop_packet_info();
+    match end? {
         End::Done => Ok(()),
         End::Trunc => nd_print_trunc(ndo),
         End::Invalid => nd_print_invalid(ndo),
@@ -243,9 +248,9 @@ fn ip6_print_body(ndo: &mut Netdissect, bp: &[u8], length: u32) -> Result<End, S
     }
 
     // The data ends with the datagram or with the data around it,
-    // nd_push_snaplen in the original. nd_change_snaplen below cuts the
-    // data around it again.
-    let whole = bp;
+    // nd_push_snaplen in the original. nd_change_snaplen below moves the
+    // end again, and the packet lets it reach past the received data.
+    let packet = Rc::clone(&ndo.packet);
     let mut bp = bp.get(..length.min(len) as usize).unwrap_or(bp);
 
     let mut cp = 0;
@@ -360,7 +365,7 @@ fn ip6_print_body(ndo: &mut Netdissect, bp: &[u8], length: u32) -> Result<End, S
                         nd_print_invalid(ndo)?;
                         nd_print!(ndo, " ")?;
                     }
-                    bp = change_snaplen(whole, bp, len);
+                    bp = change_snaplen(ndo, &packet, bp, len);
                     len -= total_advance;
                 } else if payload_len == 0 {
                     // No payload, so an extension header cannot fit.
@@ -368,7 +373,7 @@ fn ip6_print_body(ndo: &mut Netdissect, bp: &[u8], length: u32) -> Result<End, S
                         return Ok(End::Trunc);
                     }
                     len = IP6_HDRLEN;
-                    bp = change_snaplen(whole, bp, len);
+                    bp = change_snaplen(ndo, &packet, bp, len);
                     len -= total_advance;
                 }
                 let hlim = get_u8(bp, IP6_HLIM)?;
@@ -383,13 +388,33 @@ fn ip6_print_body(ndo: &mut Netdissect, bp: &[u8], length: u32) -> Result<End, S
     Ok(End::Done)
 }
 
-/// The data of the datagram `whole` cut to `newlen` bytes, unless the
-/// captured data is shorter. `current` stays otherwise. netdissect.c,
-/// nd_change_snaplen.
-fn change_snaplen<'a>(whole: &'a [u8], current: &'a [u8], newlen: u32) -> &'a [u8] {
-    match usize::try_from(newlen) {
-        Ok(newlen) if newlen <= whole.len() => whole.get(..newlen).unwrap_or(current),
-        _ => current,
+/// `current` with its end moved to `newlen` bytes from its start. The end
+/// may move past the received data up to the end before the cut under
+/// the one of this datagram. Without such a cut it may only come closer.
+/// `packet` is the packet of `ndo`. netdissect.c, nd_change_snaplen.
+fn change_snaplen<'a>(
+    ndo: &Netdissect,
+    packet: &'a [u8],
+    current: &'a [u8],
+    newlen: u32,
+) -> &'a [u8] {
+    let Ok(newlen) = usize::try_from(newlen) else {
+        return current;
+    };
+    let previous = ndo
+        .snapends
+        .len()
+        .checked_sub(2)
+        .and_then(|under| ndo.snapends.get(under).copied());
+    match previous {
+        None => current.get(..newlen).unwrap_or(current),
+        Some(end) => end
+            .zip(ndo.packet_offset(current))
+            .and_then(|(end, start)| {
+                let remaining = end.checked_sub(start)?;
+                (newlen <= remaining).then(|| packet.get(start..start + newlen))?
+            })
+            .unwrap_or(current),
     }
 }
 
@@ -715,5 +740,47 @@ mod tests {
         }
         let mask = u64::from(crate::print_frag6::IP6F_OFF_MASK);
         assert_eq!(defines.get("IP6F_OFF_MASK"), Some(&mask));
+    }
+
+    /// A jumbogram inside a shorter datagram may reach past the end of the
+    /// outer datagram up to the end of the captured data, which the outer
+    /// cut saved. nd_change_snaplen takes the end before the cut under the
+    /// one of the inner datagram. The UDP checksum is checked only when the
+    /// whole datagram is there, print-udp.c, udp_print.
+    #[test]
+    fn a_nested_jumbogram_reaches_past_the_outer_datagram() {
+        let payload = vec![0x5a; 65520];
+        let (udp_packet, _) = udp(&payload);
+        let segment = &udp_packet[40..];
+        let jumbo_len = (8 + segment.len()) as u32;
+        assert_eq!(jumbo_len, 65536);
+        let mut inner = header(0, 0);
+        inner.extend_from_slice(&[IPPROTO_UDP, 0, 0xc2, 4]);
+        inner.extend_from_slice(&jumbo_len.to_be_bytes());
+        inner.extend_from_slice(segment);
+        let mut outer = header(41, 100);
+        outer.extend_from_slice(&inner);
+
+        let print_packet = |bytes: &[u8]| {
+            let mut out = Vec::new();
+            {
+                let mut ndo = Netdissect::new(&mut out);
+                ndo.nflag = 1;
+                ndo.vflag = 1;
+                ndo.packet = Rc::from(bytes);
+                let packet = Rc::clone(&ndo.packet);
+                let result = ip6_print(&mut ndo, &packet, bytes.len() as u32);
+                assert!(result.is_ok());
+                assert!(ndo.snapends.is_empty());
+            }
+            String::from_utf8(out).expect("text")
+        };
+        let whole = print_packet(&outer);
+        assert!(whole.contains("[header+payload length 65576 > length 100] (invalid) "));
+        assert!(whole.ends_with("1000 > 2000: [udp sum ok] UDP, length 65520"));
+        // One byte short of the jumbogram, the end stays with the outer
+        // datagram and the checksum is not checked.
+        let cut = print_packet(&outer[..outer.len() - 1]);
+        assert!(cut.ends_with("1000 > 2000: UDP, length 65520"), "{cut}");
     }
 }

@@ -242,9 +242,8 @@ pub(super) fn next_packet(
     if caplen > snapshot {
         // The record is longer than the snapshot length of the file. The
         // caller gets the first snapshot-length bytes, the rest is skipped.
-        buffer.resize(snapshot as usize, 0);
-        let amt_read = read_full(input, buffer).map_err(read_error)?;
-        if amt_read != buffer.len() {
+        let amt_read = read_growing(input, buffer, snapshot)?;
+        if amt_read != snapshot as usize {
             return Err(truncated(snapshot, amt_read as u64));
         }
         let bytes_to_discard = u64::from(caplen - snapshot);
@@ -255,9 +254,8 @@ pub(super) fn next_packet(
         }
         caplen = snapshot;
     } else {
-        buffer.resize(caplen as usize, 0);
-        let amt_read = read_full(input, buffer).map_err(read_error)?;
-        if amt_read != buffer.len() {
+        let amt_read = read_growing(input, buffer, caplen)?;
+        if amt_read != caplen as usize {
             return Err(truncated(caplen, amt_read as u64));
         }
     }
@@ -267,6 +265,17 @@ pub(super) fn next_packet(
         usec: tv_usec,
     };
     Ok(Some(PacketHeader { ts, caplen, len }))
+}
+
+/// Reads up to `len` bytes into `buffer` in place of its contents. The
+/// buffer grows as the data comes in, so the length of a damaged record
+/// cannot ask for memory that the file does not fill.
+fn read_growing(input: &mut dyn Read, buffer: &mut Vec<u8>, len: u32) -> Result<usize, String> {
+    buffer.clear();
+    input
+        .take(u64::from(len))
+        .read_to_end(buffer)
+        .map_err(read_error)
 }
 
 #[cfg(test)]

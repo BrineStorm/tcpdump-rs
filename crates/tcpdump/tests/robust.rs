@@ -113,3 +113,24 @@ fn deeply_nested_clnp_error_reports_do_not_overflow_the_stack() {
         Some("\tdest   address (length 0): isonsap_string: illegal length [|clnp]")
     );
 }
+
+#[test]
+fn deeply_nested_bridged_ethernet_frames_do_not_overflow_the_stack() {
+    // An Alteon jumbo frame has an LLC header, and a SNAP header for a
+    // bridged 802.3 frame leads to another Ethernet frame after 2 bytes of
+    // padding. print-ether.c, ether_common_print, and print-llc.c,
+    // snap_print. With -e every Ethernet header prints its source and then
+    // its destination.
+    let unit = [
+        0xaa, 0xaa, 0x03, 0x00, 0x80, 0xc2, 0x00, 0x07, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 2,
+        0x88, 0x70,
+    ];
+    let levels = (262_144 - 14) / unit.len();
+    let file = ether_pcap(0x8870, &unit.repeat(levels));
+    let (status, out) = run_with("nested-bridged.pcap", &file, &["-e"]);
+    assert_eq!(status, Some(0));
+    assert_eq!(
+        out.matches("00:00:00:00:00:02 > 00:00:00:00:00:01").count(),
+        levels + 1
+    );
+}

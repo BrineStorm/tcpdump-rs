@@ -1108,22 +1108,30 @@ fn ppp_hdlc(ndo: &mut Netdissect, data: &[u8], p: usize, length: u32) -> PrintRe
     }
     // The original prints the frame from a buffer of its own, which ends
     // where the unescaped bytes end.
+    ndo.push_buffer();
+    let printed = ppp_hdlc_frame(ndo, &b);
+    ndo.pop_packet_info();
+    printed
+}
+
+/// Prints the unescaped frame `b` of `ppp_hdlc`.
+fn ppp_hdlc_frame(ndo: &mut Netdissect, b: &[u8]) -> PrintResult {
     let length = b.len() as u32;
-    let Ok(first) = get_u8(&b, 0) else {
+    let Ok(first) = get_u8(b, 0) else {
         return nd_print_trunc(ndo);
     };
     // A guess of a protocol field of one byte first.
     match u16::from(first) {
-        PPP_IP => return ip_print(ndo, after(&b, 1), length - 1),
-        PPP_IPV6 => return ip6_print(ndo, after(&b, 1), length - 1),
+        PPP_IP => return ip_print(ndo, after(b, 1), length - 1),
+        PPP_IPV6 => return ip6_print(ndo, after(b, 1), length - 1),
         _ => {}
     }
-    let Ok(proto) = get_be_u16(&b, 0) else {
+    let Ok(proto) = get_be_u16(b, 0) else {
         return nd_print_trunc(ndo);
     };
     let (proto, offset) = if proto == u16::from_be_bytes([PPP_ADDRESS, PPP_CONTROL]) {
         // A PPP frame with its address and control bytes.
-        let Ok(proto) = get_be_u16(&b, 2) else {
+        let Ok(proto) = get_be_u16(b, 2) else {
             return nd_print_trunc(ndo);
         };
         (proto, 4)
@@ -1134,7 +1142,7 @@ fn ppp_hdlc(ndo: &mut Netdissect, data: &[u8], p: usize, length: u32) -> PrintRe
     if proto & 0xff00 == 0x7e00 {
         return nd_print!(ndo, "(protocol 0x{proto:04x} invalid)");
     }
-    handle_ppp(ndo, proto, &b, offset, length - offset as u32)
+    handle_ppp(ndo, proto, b, offset, length - offset as u32)
 }
 
 /// Prints the payload of a PPP frame by its protocol. `data` has the

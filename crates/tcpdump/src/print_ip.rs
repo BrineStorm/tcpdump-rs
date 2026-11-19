@@ -322,7 +322,10 @@ pub fn ip_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResult {
         nd_print_protocol_caps(ndo)?;
         nd_print!(ndo, " ")?;
     }
-    match ip_print_body(ndo, bp, length)? {
+    ndo.push_snaplen(bp);
+    let end = ip_print_body(ndo, bp, length);
+    ndo.pop_packet_info();
+    match end? {
         End::Done => Ok(()),
         End::Trunc => nd_print_trunc(ndo),
         End::Invalid => nd_print_invalid(ndo),

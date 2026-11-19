@@ -24,6 +24,7 @@
 
 use std::fmt;
 use std::io::{self, Write};
+use std::rc::Rc;
 
 use crate::pcap::{Timeval, TstampPrecision};
 use crate::print_isakmp::CookieCache;
@@ -272,6 +273,14 @@ pub struct Netdissect<'a> {
     pub(crate) nfs_xid_map: XidMap,
     /// The compressed SLIP connections.
     pub(crate) sl: SlipState,
+    /// The captured packet that the printers see. A printer may reach
+    /// past the end of the data it received, up to an end saved in
+    /// `snapends`.
+    pub(crate) packet: Rc<[u8]>,
+    /// The end of the data before each cut of the snapshot, innermost
+    /// last, as an offset into `packet`. `None` stands for a buffer of its
+    /// own. ndo_packet_info_stack of the original.
+    pub(crate) snapends: Vec<Option<usize>>,
 }
 
 impl<'a> Netdissect<'a> {
@@ -305,7 +314,36 @@ impl<'a> Netdissect<'a> {
             isakmp_cookies: CookieCache::new(),
             nfs_xid_map: XidMap::new(),
             sl: SlipState::new(),
+            packet: Rc::from([]),
+            snapends: Vec::new(),
         }
+    }
+
+    /// The offset of `data` in `packet`, when it lies there.
+    pub fn packet_offset(&self, data: &[u8]) -> Option<usize> {
+        let start = data
+            .as_ptr()
+            .addr()
+            .checked_sub(self.packet.as_ptr().addr())?;
+        (start.checked_add(data.len())? <= self.packet.len()).then_some(start)
+    }
+
+    /// Saves the end of `data` before a printer cuts it. netdissect.c,
+    /// nd_push_snaplen.
+    pub fn push_snaplen(&mut self, data: &[u8]) {
+        let end = self.packet_offset(data).map(|start| start + data.len());
+        self.snapends.push(end);
+    }
+
+    /// Notes that the printers inside see a buffer of their own.
+    /// netdissect.c, nd_push_buffer.
+    pub fn push_buffer(&mut self) {
+        self.snapends.push(None);
+    }
+
+    /// netdissect.c, nd_pop_packet_info.
+    pub fn pop_packet_info(&mut self) {
+        self.snapends.pop();
     }
 
     pub fn print(&mut self, args: fmt::Arguments) -> PrintResult {

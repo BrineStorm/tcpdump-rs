@@ -10,10 +10,19 @@ use std::thread;
 /// nesting grows.
 const STACK_SIZE: usize = 256 << 20;
 
+/// The exit status of a panic.
+const PANIC_STATUS: u8 = 101;
+
 fn main() -> ExitCode {
     match thread::Builder::new().stack_size(STACK_SIZE).spawn(run) {
-        Ok(handle) => handle.join().unwrap_or(ExitCode::FAILURE),
-        Err(_) => run(),
+        // A panic exits with the status that Rust gives it on the main
+        // thread, so that it stands apart from the statuses of the
+        // original.
+        Ok(handle) => handle.join().unwrap_or(ExitCode::from(PANIC_STATUS)),
+        Err(e) => {
+            let _ = writeln!(io::stderr(), "tcpdump: running with the default stack: {e}");
+            run()
+        }
     }
 }
 

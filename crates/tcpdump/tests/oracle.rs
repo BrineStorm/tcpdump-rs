@@ -197,6 +197,9 @@ enum Outcome {
     Skipped,
 }
 
+/// The start of the message of a panic on stderr.
+const PANIC: &[u8] = b"panicked at";
+
 /// Whether an exit status comes from a panic, which exits with 101, or
 /// from the system, such as a stack overflow. The original exits with 0, 1
 /// or 2.
@@ -298,12 +301,13 @@ fn run_case(bin: &Path, tests_dir: &Path, new_dir: &Path, case: &TestCase) -> Ou
     let base = case.output_file();
     let out_path = new_dir.join(&base);
     let create = |path: &Path| File::create(path).expect("file for the output of a test");
+    let err_path = new_dir.join(format!("{base}.stderr"));
     let child = Command::new(bin)
         .args(case.command_args(tests_dir))
         .env("TZ", "GMT0")
         .stdin(Stdio::null())
         .stdout(create(&out_path))
-        .stderr(create(&new_dir.join(format!("{base}.stderr"))))
+        .stderr(create(&err_path))
         .spawn();
     let mut child = match child {
         Ok(child) => child,
@@ -323,6 +327,11 @@ fn run_case(bin: &Path, tests_dir: &Path, new_dir: &Path, case: &TestCase) -> Ou
     };
     if crashed(status.code()) {
         return Outcome::Crashed(format!("crashed with {status}"));
+    }
+    // A panic exits with 101, and its message goes to stderr in any case.
+    let errors = fs::read(&err_path).unwrap_or_default();
+    if errors.windows(PANIC.len()).any(|w| w == PANIC) {
+        return Outcome::Crashed(format!("panicked, exit {status}"));
     }
     let mut actual = fs::read(&out_path).expect("output of a test");
     if let Some(line) = exit_line(status.code().unwrap_or(-1)) {
