@@ -70,6 +70,7 @@ cdp-v cdp-v.out
 cfm_sender_id-oobr cfm_sender_id-oobr.out
 cve-2014-8767-OLSR cve-2014-8767-OLSR.out
 cve-2014-8768-Geonet cve-2014-8768-Geonet.out
+cve-2014-8769-AODV cve-2014-8769-AODV.out
 cve2015-0261_01 cve2015-0261-ipv6.out
 cve2015-0261_02 cve2015-0261-crash.out
 dao01 rpl-14-daovvv.out
@@ -188,6 +189,7 @@ hncp hncp.out
 hncp_dhcpv4data-oobr hncp_dhcpv4data-oobr.out
 hncp_dhcpv6data-oobr hncp_dhcpv6data-oobr.out
 hncp_prefix-oobr hncp_prefix-oobr.out
+hoobr_aodv_extension hoobr_aodv_extension.out
 hoobr_bfd_print hoobr_bfd_print.out
 hoobr_chdlc_print hoobr_chdlc_print.out
 hoobr_juniper hoobr_juniper.out

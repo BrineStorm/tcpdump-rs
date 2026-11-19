@@ -30,6 +30,7 @@ use crate::nfs::NFS_PORT;
 use crate::ntp::FMAXINT;
 use crate::print::not_implemented;
 use crate::print_ahcp::ahcp_print;
+use crate::print_aodv::aodv_print;
 use crate::print_atalk::llap_print;
 use crate::print_babel::babel_print;
 use crate::print_bcm_li::bcm_li_print;
@@ -371,7 +372,10 @@ fn packettype_print(
             udpipaddr_print(ndo, ip, Some(ports))?;
             return tftp_print(ndo, cp, length);
         }
-        PacketType::Aodv => "aodv_print",
+        PacketType::Aodv => {
+            udpipaddr_print(ndo, ip, Some(ports))?;
+            return aodv_print(ndo, cp, length, get_u8(ip, 0)? >> 4 == 6);
+        }
         PacketType::Radius => {
             udpipaddr_print(ndo, ip, Some(ports))?;
             return radius_print(ndo, cp, length);
@@ -679,6 +683,7 @@ pub fn udp_print(
         Some("hncp_print") => hncp_print(ndo, cp, length),
         Some("snmp_print") => snmp_print(ndo, cp, length),
         Some("vat_print") => vat_print(ndo, cp, length),
+        Some("aodv_print") => aodv_print(ndo, cp, length, get_u8(bp2, 0)? >> 4 == 6),
         Some("olsr_print") => olsr_print(ndo, cp, length, get_u8(bp2, 0)? >> 4 == 6),
         Some(name) => not_implemented(ndo, name),
         None => length_print(ndo, ulen, length, fragmented),
