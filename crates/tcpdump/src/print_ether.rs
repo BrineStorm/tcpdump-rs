@@ -33,6 +33,7 @@ use crate::netdissect::{
 };
 use crate::pcap::PacketHeader;
 use crate::print::{nd_default_print, not_implemented};
+use crate::print_aoe::aoe_print;
 use crate::print_arista::arista_ethertype_print;
 use crate::print_arp::arp_print;
 use crate::print_calm_fast::calm_fast_print;
@@ -550,7 +551,10 @@ pub fn ethertype_print(
             calm_fast_print(ndo, p, length, src)?;
             return Ok(true);
         }
-        ETHERTYPE_AOE => "aoe_print",
+        ETHERTYPE_AOE => {
+            aoe_print(ndo, p, length)?;
+            return Ok(true);
+        }
         ETHERTYPE_PTP => {
             ptp_print(ndo, p, length)?;
             return Ok(true);

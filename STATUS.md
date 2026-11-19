@@ -3,7 +3,7 @@
 Upstream: tcpdump 4.99.7, tag `tcpdump-4.99.7`. Capture files are read the way libpcap 1.10.7
 reads them.
 
-Original test suite: 523 of 634 tests pass, 19 more are skipped by the build settings.
+Original test suite: 526 of 634 tests pass, 19 more are skipped by the build settings.
 
 ## Done
 
@@ -146,6 +146,7 @@ Original test suite: 523 of 634 tests pass, 19 more are skipped by the build set
 - Stage 3, Ethernet Loopback and MS NLB heartbeats.
 - Stage 3, Broadcom switch tags, inside the frame and before it.
 - Stage 3, GeoNetworking and CALM FAST.
+- Stage 3, ATA over Ethernet.
 
 ## Next
 

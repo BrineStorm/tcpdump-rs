@@ -1,5 +1,8 @@
 accecn_handshake accecn_handshake.out
 ahcp-vv ahcp-vv.out
+aoe-oobr-1 aoe-oobr-1.out
+aoe_1 aoe_1.out
+aoe_1-v aoe_1-v.out
 arista-ether arista_ether.out
 arista-ether-e arista_ether-e.out
 arista-ether-ev arista_ether-ev.out
