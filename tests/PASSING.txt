@@ -54,6 +54,9 @@ bigtcp-ipv4 bigtcp-ipv4.out
 bigtcp-ipv6-hbh bigtcp-ipv6-hbh.out
 bootp_asan bootp_asan.out
 bootp_asan-2 bootp_asan-2.out
+brcmtag brcm-tag.out
+brcmtag-e brcm-tag-e.out
+brcmtagprepend brcm-tag-prepend.out
 cve2015-0261_01 cve2015-0261-ipv6.out
 cve2015-0261_02 cve2015-0261-crash.out
 dao01 rpl-14-daovvv.out

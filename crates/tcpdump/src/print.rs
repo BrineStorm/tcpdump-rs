@@ -34,6 +34,7 @@ use std::rc::Rc;
 use crate::netdissect::{Netdissect, PrintResult, Stop, nd_print};
 use crate::pcap::PacketHeader;
 use crate::print_ascii::{ascii_print, hex_and_ascii_print, hex_print};
+use crate::print_brcmtag::{brcm_tag_if_print, brcm_tag_prepend_if_print};
 use crate::print_chdlc::chdlc_if_print;
 use crate::print_dsa::{dsa_if_print, edsa_if_print};
 use crate::print_ether::{ether_if_print, netanalyzer_if_print, netanalyzer_transparent_if_print};
@@ -140,6 +141,8 @@ pub type IfPrintFn = fn(&mut Netdissect, &PacketHeader, &[u8]) -> PrintResult;
 
 /// The printers of the table that the port has, by name.
 const PORTED: &[(&str, IfPrintFn)] = &[
+    ("brcm_tag_if_print", brcm_tag_if_print),
+    ("brcm_tag_prepend_if_print", brcm_tag_prepend_if_print),
     ("chdlc_if_print", chdlc_if_print),
     ("dsa_if_print", dsa_if_print),
     ("edsa_if_print", edsa_if_print),
