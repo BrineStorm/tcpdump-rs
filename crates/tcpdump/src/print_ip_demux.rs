@@ -40,6 +40,7 @@ use crate::print_ospf6::ospf6_print;
 use crate::print_pgm::pgm_print;
 use crate::print_pim::pim_print;
 use crate::print_rsvp::rsvp_print;
+use crate::print_sctp::sctp_print;
 use crate::print_tcp::tcp_print;
 use crate::print_udp::udp_print;
 use crate::print_vrrp::vrrp_print;
@@ -85,7 +86,7 @@ pub fn ip_demux_print(
     match nh {
         IPPROTO_ESP => not_implemented(ndo, "esp_print"),
         IPPROTO_IPCOMP => not_implemented(ndo, "ipcomp_print"),
-        IPPROTO_SCTP => not_implemented(ndo, "sctp_print"),
+        IPPROTO_SCTP => sctp_print(ndo, bp, iph, length),
         IPPROTO_DCCP => dccp_print(ndo, bp, iph, length),
         IPPROTO_TCP => tcp_print(ndo, bp, length, iph, fragmented),
         IPPROTO_UDP => udp_print(ndo, bp, length, iph, fragmented, ttl_hl),

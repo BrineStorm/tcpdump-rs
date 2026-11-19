@@ -108,6 +108,7 @@ pub mod print_rpki_rtr;
 pub mod print_rsvp;
 pub mod print_rt6;
 pub mod print_rtsp;
+pub mod print_sctp;
 pub mod print_sip;
 pub mod print_sl;
 pub mod print_sll;

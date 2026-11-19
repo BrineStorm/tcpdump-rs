@@ -339,6 +339,7 @@ lspping-fec-ldp-vv lspping-fec-ldp-vv.out
 lspping-fec-rsvp lspping-fec-rsvp.out
 lspping-fec-rsvp-v lspping-fec-rsvp-v.out
 lspping-fec-rsvp-vv lspping-fec-rsvp-vv.out
+m3ua isup.out
 macsec-changed macsec-changed.out
 macsec-encrypted macsec-encrypted.out
 macsec-integonly macsec-integonly.out
