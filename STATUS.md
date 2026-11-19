@@ -3,7 +3,7 @@
 Upstream: tcpdump 4.99.7, tag `tcpdump-4.99.7`. Capture files are read the way libpcap 1.10.7
 reads them.
 
-Original test suite: 544 of 634 tests pass, 19 more are skipped by the build settings.
+Original test suite: 546 of 634 tests pass, 19 more are skipped by the build settings.
 
 ## Done
 
@@ -151,7 +151,7 @@ Original test suite: 544 of 634 tests pass, 19 more are skipped by the build set
 - Stage 3, syslog.
 - Stage 3, SOME/IP.
 - Stage 3, ATM with OAM cells and the SunATM header. LANE and ILMI wait for their printers.
-- Stage 3, UDLD, TIPC, ARCNET, AppleTalk and AARP.
+- Stage 3, UDLD, TIPC, ARCNET, AppleTalk, AARP and GRE.
 
 ## Next
 

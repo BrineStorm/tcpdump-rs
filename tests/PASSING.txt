@@ -164,6 +164,7 @@ geonet-mac-lookup-heapoverflow geonet-mac-lookup-heapoverflow.out
 geonet_v0_and_calm_fast geonet_v0_and_calm_fast.out
 getname_2_read4_asan getname_2_read4_asan.out
 gre-heapoverflow-1 gre-heapoverflow-1.out
+gre-heapoverflow-2 gre-heapoverflow-2.out
 gso-ipv4 gso-ipv4.out
 gso-ipv6 gso-ipv6.out
 hdlc1 hdlc1.out
@@ -282,6 +283,7 @@ isis_3-v isis_3-v.out
 isis_4-v isis_4-v.out
 isis_cap_tlv isis_cap_tlv.out
 isis_iid-v isis_iid_tlv.out
+isis_infloop-v isis_infloop-v.out
 isis_sid isis_sid.out
 isis_sr-v isis_sr.out
 isis_stlv_asan isis_stlv_asan.out

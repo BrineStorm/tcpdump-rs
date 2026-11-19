@@ -30,6 +30,7 @@ use crate::print_ah::ah_print;
 use crate::print_dccp::dccp_print;
 use crate::print_eigrp::eigrp_print;
 use crate::print_ether::ether_print;
+use crate::print_gre::gre_print;
 use crate::print_icmp::icmp_print;
 use crate::print_icmp6::icmp6_print;
 use crate::print_igmp::igmp_print;
@@ -105,7 +106,7 @@ pub fn ip_demux_print(
         IPPROTO_IPV4 => ip_print(ndo, bp, length),
         IPPROTO_IPV6 => ip6_print(ndo, bp, length),
         IPPROTO_RSVP => rsvp_print(ndo, bp, length),
-        IPPROTO_GRE => not_implemented(ndo, "gre_print"),
+        IPPROTO_GRE => gre_print(ndo, bp, length),
         IPPROTO_MOBILE => not_implemented(ndo, "mobile_print"),
         IPPROTO_PIM => pim_print(ndo, bp, length, iph),
         IPPROTO_VRRP if ndo.packettype == Some(PacketType::Carp) => {
