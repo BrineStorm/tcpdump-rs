@@ -348,6 +348,10 @@ lldp_cdp-ev lldp_cdp-ev.out
 lldp_mgmt_addr_tlv_asan lldp_mgmt_addr_tlv_asan.out
 lldp_mud-v lldp_mudurl-v.out
 lldp_mud-vv lldp_mudurl-vv.out
+lmp lmp.out
+lmp-lmp_print_data_link_subobjs-oobr lmp-lmp_print_data_link_subobjs-oobr.out
+lmp-v-fptype1 lmp-v-fptype1.out
+lmpv1_busyloop lmpv1_busyloop.out
 loopback loopback.out
 lsp-ping-timestamp lsp-ping-timestamp.out
 lspping-fec-ldp lspping-fec-ldp.out

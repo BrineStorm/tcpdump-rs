@@ -44,6 +44,7 @@ use crate::print_ip6::{IP6_DST, IP6_SRC, ip_next_proto, nextproto6_cksum};
 use crate::print_isakmp::{isakmp_print, isakmp_rfc3948_print};
 use crate::print_ldp::ldp_print;
 use crate::print_lisp::lisp_print;
+use crate::print_lmp::lmp_print;
 use crate::print_lspping::lspping_print;
 use crate::print_mpls::mpls_print;
 use crate::print_nfs::{nfsreply_noaddr_print, nfsreply_print, nfsreq_noaddr_print};
@@ -380,7 +381,10 @@ fn packettype_print(
             udpipaddr_print(ndo, ip, Some(ports))?;
             return pgm_print(ndo, cp, length, ip);
         }
-        PacketType::Lmp => "lmp_print",
+        PacketType::Lmp => {
+            udpipaddr_print(ndo, ip, Some(ports))?;
+            return lmp_print(ndo, cp, length);
+        }
         PacketType::Ptp => {
             udpipaddr_print(ndo, ip, Some(ports))?;
             return ptp_print(ndo, cp, length);
@@ -670,6 +674,7 @@ pub fn udp_print(
         Some("vxlan_gpe_print") => vxlan_gpe_print(ndo, cp, length),
         Some("bcm_li_print") => bcm_li_print(ndo, cp, length),
         Some("wb_print") => wb_print(ndo, cp, length),
+        Some("lmp_print") => lmp_print(ndo, cp, length),
         Some("sflow_print") => sflow_print(ndo, cp, length),
         Some("hncp_print") => hncp_print(ndo, cp, length),
         Some("snmp_print") => snmp_print(ndo, cp, length),
