@@ -602,7 +602,9 @@ pub fn cfm_print(ndo: &mut Netdissect, pptr: &[u8], length: u32) -> PrintResult 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::upstream_test::{c_constants, c_table_values, module_constants, read, values};
+    use crate::upstream_test::{
+        c_constants, c_struct_size, c_table_values, module_constants, read, values,
+    };
 
     fn print(data: &[u8], length: u32, vflag: u32) -> (String, bool) {
         let mut out = Vec::new();
@@ -865,32 +867,8 @@ mod tests {
             ("cfm_ltr_t", Size::LTR),
             ("cfm_tlv_header_t", Size::TLV_HEADER),
         ] {
-            assert_eq!(struct_size(&source, name), size, "{name}");
+            assert_eq!(c_struct_size(&source, name), size, "{name}");
         }
         assert!(source.contains("nd_byte     names[48];"));
-    }
-
-    /// The size of a struct of the original with fixed-size fields.
-    fn struct_size(source: &str, name: &str) -> u32 {
-        let start = source.find(&format!("struct {name} {{")).expect("struct");
-        let body = source.get(start..).expect("struct");
-        let body = body.get(..body.find("};").expect("end")).expect("end");
-        body.lines()
-            .skip(1)
-            .map(|line| {
-                let field = line.trim();
-                let count = field
-                    .split_once('[')
-                    .map_or(1, |(_, n)| n.trim_end_matches("];").parse().expect("count"));
-                let size = match field.split_whitespace().next() {
-                    Some("nd_uint8_t" | "nd_byte") => 1,
-                    Some("nd_uint16_t") => 2,
-                    Some("nd_uint32_t") => 4,
-                    Some("nd_mac_addr") => 6,
-                    _ => 0,
-                };
-                size * count
-            })
-            .sum()
     }
 }

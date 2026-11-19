@@ -295,6 +295,33 @@ pub fn module_constants(source: &str) -> BTreeMap<&str, u64> {
         .collect()
 }
 
+/// The size of a struct of the original with fixed-size fields.
+pub fn c_struct_size(source: &str, name: &str) -> u32 {
+    let start = source.find(&format!("struct {name} {{")).expect("struct");
+    let body = source.get(start..).expect("struct");
+    let body = body.get(..body.find("};").expect("end")).expect("end");
+    body.lines()
+        .skip(1)
+        .map(|line| {
+            let field = line.trim();
+            let count = field
+                .split_once('[')
+                .map_or(1, |(_, n)| n.trim_end_matches("];").parse().expect("count"));
+            let size = match field.split_whitespace().next() {
+                Some("nd_uint8_t" | "nd_byte") => 1,
+                Some("nd_uint16_t") => 2,
+                Some("nd_uint24_t") => 3,
+                Some("nd_uint32_t" | "nd_ipv4") => 4,
+                Some("nd_mac_addr") => 6,
+                Some("nd_uint64_t") => 8,
+                Some("nd_ipv6") => 16,
+                _ => 0,
+            };
+            size * count
+        })
+        .sum()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

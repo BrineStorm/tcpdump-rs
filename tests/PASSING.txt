@@ -510,6 +510,10 @@ rsvp_uni-oobr-3 rsvp_uni-oobr-3.out
 rtp-seg-fault-1 rtp-seg-fault-1.out
 rtp-seg-fault-2 rtp-seg-fault-2.out
 scps_invalid scps_invalid.out
+sflow-v6 sflow-print-v6.out
+sflow1 sflow_multiple_counter_30_pdus.out
+sflow2 sflow_multiple_counter_30_pdus-nv.out
+sflow_print-segv sflow_print-segv.out
 slip-bad-direction slip-bad-direction.out
 slip-compressed_sl_print-oobr slip-compressed_sl_print-oobr.out
 slip-sliplink_print-oobr slip-sliplink_print-oobr.out

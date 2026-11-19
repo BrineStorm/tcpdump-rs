@@ -54,6 +54,7 @@ use crate::print_pim::cisco_autorp_print;
 use crate::print_ptp::ptp_print;
 use crate::print_radius::radius_print;
 use crate::print_rip::rip_print;
+use crate::print_sflow::sflow_print;
 use crate::print_sip::sip_print;
 use crate::print_snmp::snmp_print;
 use crate::print_someip::someip_print;
@@ -669,6 +670,7 @@ pub fn udp_print(
         Some("vxlan_gpe_print") => vxlan_gpe_print(ndo, cp, length),
         Some("bcm_li_print") => bcm_li_print(ndo, cp, length),
         Some("wb_print") => wb_print(ndo, cp, length),
+        Some("sflow_print") => sflow_print(ndo, cp, length),
         Some("hncp_print") => hncp_print(ndo, cp, length),
         Some("snmp_print") => snmp_print(ndo, cp, length),
         Some("vat_print") => vat_print(ndo, cp, length),
