@@ -474,6 +474,8 @@ smb_data_print-oobr-nosmb smb_data_print-oobr-nosmb.out
 smb_data_print-segv-nosmb smb_data_print-segv-nosmb.out
 smb_print_trans-oobr1-nosmb smb_print_trans-oobr1-nosmb.out
 smb_print_trans-oobr2-nosmb smb_print_trans-oobr2-nosmb.out
+someip1 someip1.out
+someip2 someip2.out
 spb spb.out
 spb_bpduv4 spb_bpduv4.out
 spb_bpduv4-v spb_bpduv4-v.out
