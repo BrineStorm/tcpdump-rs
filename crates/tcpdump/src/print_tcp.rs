@@ -45,6 +45,7 @@ use crate::print_mptcp::mptcp_print;
 use crate::print_nfs::{nfsreply_noaddr_print, nfsreq_noaddr_print};
 use crate::print_openflow::openflow_print;
 use crate::print_resp::resp_print;
+use crate::print_rpki_rtr::rpki_rtr_print;
 use crate::print_rtsp::rtsp_print;
 use crate::print_smtp::smtp_print;
 use crate::print_ssh::ssh_print;
@@ -370,6 +371,7 @@ fn segment_print(
             "ssh_print" => ssh_print(ndo, bp, length)?,
             "whois_print" => whois_print(ndo, bp, length)?,
             "http_print" => http_print(ndo, bp, length)?,
+            "rpki_rtr_print" => rpki_rtr_print(ndo, bp, length)?,
             "rtsp_print" => rtsp_print(ndo, bp, length)?,
             "openflow_print" => openflow_print(ndo, bp, length)?,
             "ldp_print" => ldp_print(ndo, bp, length)?,

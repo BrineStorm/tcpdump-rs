@@ -269,7 +269,10 @@ isoclns-heapoverflow-2 isoclns-heapoverflow-2.out
 isoclns-heapoverflow-3 isoclns-heapoverflow-3.out
 isoclns-oobr isoclns-oobr.out
 kday1 kday1.out
+kday3 kday3.out
+kday4 kday4.out
 kday6 kday6.out
+kday7 kday7.out
 kh-timed-001-oobr kh-timed-001-oobr.out
 kh-timed-002-oobr kh-timed-002-oobr.out
 kh-timed-004-oobr kh-timed-004-oobr.out
@@ -426,6 +429,8 @@ resp_1 resp_1.out
 resp_2 resp_2.out
 resp_3 resp_3.out
 resp_4_infiniteloop resp_4_infiniteloop.out
+rpki-rtr-oobr rpki-rtr-oobr.out
+rpki-rtr-oobr-vv rpki-rtr-oobr-vv.out
 rpl-dao-oobr rpl-dao-oobr.out
 rstp-v rstp-v.out
 rsvp-inf-loop-2-v rsvp-inf-loop-2-v.out
