@@ -3,7 +3,7 @@
 Upstream: tcpdump 4.99.7, tag `tcpdump-4.99.7`. Capture files are read the way libpcap 1.10.7
 reads them.
 
-Original test suite: 467 of 634 tests pass, 19 more are skipped by the build settings.
+Original test suite: 472 of 634 tests pass, 19 more are skipped by the build settings.
 
 ## Done
 
@@ -129,6 +129,7 @@ Original test suite: 467 of 634 tests pass, 19 more are skipped by the build set
 - Stage 3, DCCP. Every packet type over IPv4 and IPv6 with partial checksums and every option.
 - Stage 3, OSPFv3. Every packet type with every `-v` level, the LSAs the original decodes, link-local signaling and the authentication trailer.
 - Stage 3, RSVP. Every message type with bundles, and every object the original decodes, such as routes, labels, integrated services, errors and GMPLS objects.
+- Stage 3, LDP. Every PDU over TCP and UDP with every `-v` level, the TLVs the original decodes and Martini VC FECs with their interface parameters.
 
 ## Next
 

@@ -266,6 +266,10 @@ isoclns-heapoverflow-3 isoclns-heapoverflow-3.out
 isoclns-oobr isoclns-oobr.out
 kday1 kday1.out
 kday6 kday6.out
+ldp-common-session ldp-common-session.out
+ldp-ldp_tlv_print-oobr ldp-ldp_tlv_print-oobr.out
+ldp_infloop ldp_infloop.out
+ldp_tlv_print-oobr ldp_tlv_print-oobr.out
 lisp_eid_notify lisp_eid_notify.out
 lisp_eid_notify-v lisp_eid_notify-v.out
 lisp_eid_register lisp_eid_register.out
@@ -307,6 +311,7 @@ mobility_opt_asan_7 mobility_opt_asan_7.out
 mobility_opt_asan_8 mobility_opt_asan_8.out
 mpbgp-linklocal-nexthop mpbgp-linklocal-nexthop.out
 mpls-label-heapoverflow mpls-label-heapoverflow.out
+mpls-ldp-hello mpls-ldp-hello.out
 mpls-over-udp mpls-over-udp.out
 mpls-over-udp-v mpls-over-udp-v.out
 mpls-traceroute mpls-traceroute.out

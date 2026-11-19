@@ -563,7 +563,7 @@ fn afi_safi(afi: u16, safi: u8) -> String {
 /// The outcome of the decoders of prefixes, which the original gives as a
 /// length or a negative number.
 #[derive(Debug, PartialEq)]
-enum Decoded {
+pub(crate) enum Decoded {
     /// The prefix as text and the number of bytes it takes.
     Prefix(String, usize),
     /// -1, a prefix length out of range.
@@ -574,7 +574,7 @@ enum Decoded {
 
 /// An IPv4 prefix of at most `itemlen` bytes, its length in bits first.
 /// The bits after the length are cleared. print-bgp.c, decode_prefix4.
-fn decode_prefix4(ndo: &Netdissect, pptr: &[u8], itemlen: u32) -> Result<Decoded, Stop> {
+pub(crate) fn decode_prefix4(ndo: &Netdissect, pptr: &[u8], itemlen: u32) -> Result<Decoded, Stop> {
     if itemlen < 1 {
         return Ok(Decoded::Short);
     }
@@ -986,7 +986,7 @@ fn decode_labeled_vpn_l2(ndo: &Netdissect, pptr: &[u8]) -> Result<(String, usize
 
 /// An IPv6 prefix of at most `itemlen` bytes. print-bgp.c,
 /// decode_prefix6.
-fn decode_prefix6(ndo: &Netdissect, pptr: &[u8], itemlen: u32) -> Result<Decoded, Stop> {
+pub(crate) fn decode_prefix6(ndo: &Netdissect, pptr: &[u8], itemlen: u32) -> Result<Decoded, Stop> {
     if itemlen < 1 {
         return Ok(Decoded::Short);
     }

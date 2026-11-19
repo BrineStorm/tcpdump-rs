@@ -40,6 +40,7 @@ use crate::print_ftp::ftp_print;
 use crate::print_http::http_print;
 use crate::print_ip::{IP_DST, IP_SRC, nextproto4_cksum};
 use crate::print_ip6::{IP6_DST, IP6_SRC, ip_next_proto, nextproto6_cksum};
+use crate::print_ldp::ldp_print;
 use crate::print_mptcp::mptcp_print;
 use crate::print_nfs::{nfsreply_noaddr_print, nfsreq_noaddr_print};
 use crate::print_openflow::openflow_print;
@@ -368,6 +369,7 @@ fn segment_print(
             "http_print" => http_print(ndo, bp, length)?,
             "rtsp_print" => rtsp_print(ndo, bp, length)?,
             "openflow_print" => openflow_print(ndo, bp, length)?,
+            "ldp_print" => ldp_print(ndo, bp, length)?,
             _ => not_implemented(ndo, name)?,
         }
         return Ok(());
