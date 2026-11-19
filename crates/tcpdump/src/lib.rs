@@ -34,6 +34,7 @@ pub mod print_arista;
 pub mod print_arp;
 pub mod print_ascii;
 pub mod print_babel;
+pub mod print_bcm_li;
 pub mod print_bfd;
 pub mod print_bgp;
 pub mod print_bootp;

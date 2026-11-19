@@ -30,6 +30,7 @@ use crate::nfs::NFS_PORT;
 use crate::print::not_implemented;
 use crate::print_ahcp::ahcp_print;
 use crate::print_babel::babel_print;
+use crate::print_bcm_li::bcm_li_print;
 use crate::print_bfd::bfd_print;
 use crate::print_bootp::bootp_print;
 use crate::print_dhcp6::dhcp6_print;
@@ -422,6 +423,7 @@ pub fn udp_print(
         Some("lisp_print") => lisp_print(ndo, cp, length),
         Some("ptp_print") => ptp_print(ndo, cp, length),
         Some("vxlan_gpe_print") => vxlan_gpe_print(ndo, cp, length),
+        Some("bcm_li_print") => bcm_li_print(ndo, cp, length),
         Some(name) => not_implemented(ndo, name),
         None => length_print(ndo, ulen, length, fragmented),
     }
@@ -598,7 +600,7 @@ mod tests {
         assert!(name(7005, 9, b"").ends_with("** Not implemented: rx_print"));
         assert!(name(3456, 9, b"").starts_with("10.0.0.1.3456 > 10.0.0.2.9: UDP"));
         assert!(name(9, 3456, b"").ends_with("** Not implemented: vat_print"));
-        assert!(name(49152, 9, b"").ends_with("** Not implemented: bcm_li_print"));
+        assert!(name(49152, 9, b"").ends_with(" (length 0 < 4) (invalid)"));
         assert!(name(9, 49152, b"").contains("UDP"));
         assert!(name(200, 9, &[0, 0, 2]).ends_with("** Not implemented: llap_print"));
         assert!(name(200, 9, &[0, 0, 3]).contains("UDP"));

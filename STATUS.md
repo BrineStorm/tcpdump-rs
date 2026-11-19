@@ -3,7 +3,7 @@
 Upstream: tcpdump 4.99.7, tag `tcpdump-4.99.7`. Capture files are read the way libpcap 1.10.7
 reads them.
 
-Original test suite: 501 of 634 tests pass, 19 more are skipped by the build settings.
+Original test suite: 502 of 634 tests pass, 19 more are skipped by the build settings.
 
 ## Done
 
@@ -139,6 +139,7 @@ Original test suite: 501 of 634 tests pass, 19 more are skipped by the build set
 - Stage 3, RPKI-RTR. Every PDU type with nested error reports, over its TCP port.
 - Stage 3, VTP. Summary and subset advertisements with VLAN TLVs, inside Cisco SNAP.
 - Stage 3, vsock. The Linux vsock monitor link type with virtio headers.
+- Stage 3, Broadcom LI. The shim over UDP with the packet inside it.
 
 ## Next
 

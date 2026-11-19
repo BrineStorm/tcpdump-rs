@@ -12,6 +12,7 @@ babel_pad1 babel_pad1.out
 babel_rfc6126bis babel_rfc6126bis.out
 babel_rtt babel_rtt.out
 bad-ipv4-version-pgm-heapoverflow bad-ipv4-version-pgm-heapoverflow.out
+bcm-li bcm-li.out
 beep-oobr beep-oobr.out
 bfd-lag bfd-lag.out
 bfd-lag-v bfd-lag-v.out
