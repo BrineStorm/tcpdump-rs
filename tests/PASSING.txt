@@ -171,6 +171,9 @@ esp0 esp0.out
 evb evb.out
 extract_read2_asan extract_read2_asan.out
 fletcher-checksum-negative-shift fletcher-checksum-negative-shift.out
+forces01 forces1.out
+forces01vvv forces1vvv.out
+forces01vvvv forces1vvvv.out
 frf15-heapoverflow frf15-heapoverflow.out
 frf16_magic_ie-oobr frf16_magic_ie-oobr.out
 geneve-vv geneve-vv.out

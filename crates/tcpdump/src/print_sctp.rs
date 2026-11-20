@@ -38,7 +38,8 @@
 use crate::addrtoname::{get_ip6addr_string, get_ipaddr_string};
 use crate::extract::{after, get_be_u16, get_be_u32, get_u8, tcheck_len};
 use crate::netdissect::{Netdissect, PrintResult, nd_print};
-use crate::print::{nd_default_print, not_implemented};
+use crate::print::nd_default_print;
+use crate::print_forces::forces_print;
 use crate::print_ip::{IP_DST, IP_SRC};
 use crate::print_ip6::{IP6_DST, IP6_SRC};
 use crate::print_m3ua::m3ua_print;
@@ -317,7 +318,7 @@ pub fn sctp_print(
                 }
                 let payload = after(bp, off);
                 if isforces {
-                    not_implemented(ndo, "forces_print")?;
+                    forces_print(ndo, payload, u32::from(payload_size))?;
                     ndo.protocol = "sctp";
                 } else if ndo.vflag >= 2 {
                     if ppid == SCTP_PPID_M3UA {
