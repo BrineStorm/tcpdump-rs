@@ -1614,9 +1614,6 @@ fn run(
             if dlt == DLT_LINUX_SLL2 {
                 let _ = writeln!(err, "Warning: interface names might be incorrect");
             }
-            if let Some(what) = file.missing_post_processing() {
-                return Err(not_implemented(ndo.out, what));
-            }
             let snaplen = file.snapshot();
             // A capture file has no network, so the netmask is 0.
             (Some(Source::File(file)), dlt, snaplen, 0, None)
@@ -1811,9 +1808,6 @@ fn run(
             Ok(file) => file,
             Err(message) => return Err(fail(&mut dumper, ndo.out, err, program, &message)),
         };
-        if let Some(what) = file.missing_post_processing() {
-            return Err(not_implemented(ndo.out, what));
-        }
         let new_dlt = file.datalink();
         if new_dlt != dlt {
             // A pcap file has one link-layer header type.
@@ -2278,14 +2272,7 @@ mod tests {
     #[test]
     fn the_list_of_v_gives_one_name_a_line() {
         let long = "y".repeat(PATH_MAX + 10);
-        let text = format!(
-            "a
-
-b c
-d e
-{long}
-last"
-        );
+        let text = format!("a\n\nb c\nd\0e\n{long}\nlast");
         let mut list = text.as_bytes();
         let mut names = Vec::new();
         while let Some(name) = get_next_file(&mut list) {

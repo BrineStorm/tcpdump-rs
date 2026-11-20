@@ -197,13 +197,9 @@ libpcap 1.10.7 pads an instruction without an operand. `tests/FILTER_DIFFERS.txt
 - SLL2 names the interface `?`. The original asks the machine that reads the file for the
   name of the interface index.
 - The encapsulation header that other printers put before Ethernet is still missing.
-- The standard error names the link type by its number. libpcap prints its name and
-  description.
 - Time stamps and the file names of `-G` use UTC. The original uses local time, which matches
   only in the GMT zone of the test suite. `strftime` in file names lacks flags, widths,
-  modifiers and the ISO 8601 week, and names them as missing. `-z` is missing.
-- libpcap swaps the pseudo-headers of some link types in a file of the other byte order and
-  fixes a length in memory-mapped USB captures. The reader names this work as missing.
+  modifiers and the ISO 8601 week, and names them as missing.
 - Tests that need ESP decryption or the SMB printer are skipped, like in a build of the
   original without them.
 - The test run takes the build settings from a constant. The original asks the program

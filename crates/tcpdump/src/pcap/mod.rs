@@ -12,6 +12,7 @@ pub mod grammar;
 mod headers;
 pub mod nametoaddr;
 mod optimize;
+mod pcap_util;
 pub mod scanner;
 mod sf_pcap;
 mod sf_pcapng;
@@ -173,22 +174,12 @@ impl Savefile {
                 &mut self.buffer,
             )?,
         };
-        Ok(header.map(|header| (header, self.buffer.as_slice())))
-    }
-
-    /// Names the work of `pcapint_post_process` in pcap-util.c that this file
-    /// needs and the port lacks.
-    pub fn missing_post_processing(&self) -> Option<&'static str> {
-        use dlt::*;
-        match self.linktype {
-            DLT_USB_LINUX_MMAPPED => Some("length fix of memory-mapped USB captures"),
-            DLT_PFLOG | DLT_LINUX_SLL | DLT_LINUX_SLL2 | DLT_USB_LINUX | DLT_NFLOG
-                if self.swapped =>
-            {
-                Some("pseudo-headers of a file in the other byte order")
-            }
-            _ => None,
-        }
+        let Some(mut header) = header else {
+            return Ok(None);
+        };
+        // sf-pcap.c, pcap_next_packet and sf-pcapng.c, pcap_ng_next_packet.
+        pcap_util::post_process(self.linktype, self.swapped, &mut header, &mut self.buffer);
+        Ok(Some((header, self.buffer.as_slice())))
     }
 }
 
