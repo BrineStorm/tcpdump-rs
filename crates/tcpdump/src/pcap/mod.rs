@@ -15,6 +15,7 @@ mod optimize;
 pub mod scanner;
 mod sf_pcap;
 mod sf_pcapng;
+pub mod tstamp;
 
 pub use sf_pcap::{DumpFormat, Dumper};
 

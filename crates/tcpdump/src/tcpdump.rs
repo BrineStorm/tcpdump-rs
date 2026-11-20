@@ -54,6 +54,9 @@ use crate::pcap::bpf_dump::bpf_dump;
 use crate::pcap::bpf_filter::{bpf_filter, validate_filter};
 use crate::pcap::dlt::{DLT_EN10MB, DLT_LINUX_SLL2, pcap_datalink_name_to_val};
 use crate::pcap::gencode::compile;
+use crate::pcap::tstamp::{
+    pcap_tstamp_type_name_to_val, pcap_tstamp_type_val_to_description, pcap_tstamp_type_val_to_name,
+};
 use crate::pcap::{
     DumpFormat, Dumper, PacketHeader, Savefile, Timeval, TstampPrecision, errno_text,
 };
@@ -193,6 +196,10 @@ struct Request {
     lflag: bool,
     /// `-L`, which lists the link-layer types of the interface.
     list_dlts: bool,
+    /// The time stamp type of `-j`. tcpdump.c, jflag.
+    jflag: Option<i32>,
+    /// `-J`, which lists the time stamp types of the interface.
+    list_tstamp_types: bool,
 }
 
 /// The name of the program in messages, the part of `argv[0]` after the
@@ -647,6 +654,8 @@ fn parse_options(
         timeout: 1000,
         lflag: false,
         list_dlts: false,
+        jflag: None,
+        list_tstamp_types: false,
     };
     for option in parsed.options {
         let (code, value) = match option {
@@ -716,6 +725,17 @@ fn parse_options(
             _ if flag('i') => request.device = Some(value),
             _ if flag('I') => request.monitor_mode = true,
             _ if flag('K') => ndo.big_kflag += 1,
+            _ if flag('j') => {
+                let name = value.to_string_lossy();
+                match pcap_tstamp_type_name_to_val(&name) {
+                    Some(tstamp_type) => request.jflag = Some(tstamp_type),
+                    None => {
+                        let message = format!("invalid time stamp type {name}");
+                        return Err(error(err, program, &message));
+                    }
+                }
+            }
+            _ if flag('J') => request.list_tstamp_types = true,
             _ if flag('l') => request.lflag = true,
             _ if flag('L') => request.list_dlts = true,
             _ if flag('n') => ndo.nflag += 1,
@@ -929,6 +949,51 @@ impl Source {
     }
 }
 
+/// The text of `-J` for the time stamp types of an interface. tcpdump.c,
+/// show_tstamp_types_and_exit.
+fn tstamp_types_text(device: &[u8], tstamp_types: &[i32]) -> Vec<u8> {
+    let mut text = b"Time stamp types for ".to_vec();
+    text.extend_from_slice(device);
+    text.extend_from_slice(b" (use option -j to set):\n");
+    for &tstamp_type in tstamp_types {
+        let line = match pcap_tstamp_type_val_to_name(tstamp_type) {
+            Some(type_name) => {
+                // A known type always has a description.
+                let description = pcap_tstamp_type_val_to_description(tstamp_type);
+                format!("  {type_name} ({})\n", description.unwrap_or_default())
+            }
+            None => format!("  {tstamp_type}\n"),
+        };
+        text.extend_from_slice(line.as_bytes());
+    }
+    text
+}
+
+/// tcpdump.c, show_tstamp_types_and_exit.
+fn show_tstamp_types_and_exit(
+    pc: &Capture,
+    device: &[u8],
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+    program: &str,
+) -> Exit {
+    let tstamp_types = match pc.list_tstamp_types() {
+        Ok(tstamp_types) => tstamp_types,
+        Err(message) => return error(err, program, &message),
+    };
+    if tstamp_types.is_empty() {
+        let mut text = b"Time stamp type cannot be set for ".to_vec();
+        text.extend_from_slice(device);
+        text.push(b'\n');
+        let _ = err.write_all(&text);
+        return Exit(S_SUCCESS);
+    }
+    match out.write_all(&tstamp_types_text(device, &tstamp_types)) {
+        Ok(()) => Exit(S_SUCCESS),
+        Err(_) => Exit(S_ERR_ND_WRITE_FILE),
+    }
+}
+
 /// The line of `-L` for a link-layer type, with its name and description
 /// when libpcap has them. tcpdump.c, show_dlts_and_exit.
 fn dlt_line(dlt: i32, names: Option<(String, Option<String>)>) -> String {
@@ -1087,7 +1152,7 @@ fn find_interface_by_number(devnum: i64) -> Result<Vec<u8>, String> {
 fn open_interface(
     device: &[u8],
     request: &Request,
-    ndo: &Netdissect,
+    ndo: &mut Netdissect,
     err: &mut dyn Write,
     program: &str,
 ) -> Result<Result<(Capture, bool), String>, Exit> {
@@ -1097,6 +1162,11 @@ fn open_interface(
         Err(ebuf) if ebuf.contains("No such device") => return Ok(Err(ebuf)),
         Err(ebuf) => return Err(error(err, program, &ebuf)),
     };
+    if request.list_tstamp_types {
+        return Err(show_tstamp_types_and_exit(
+            &pc, device, ndo.out, err, program,
+        ));
+    }
     let fail = |err: &mut dyn Write, what: &str, status: i32| {
         let message = format!("{name}: {what}: {}", pc.statustostr(status));
         error(err, program, &message)
@@ -1143,6 +1213,20 @@ fn open_interface(
         let status = pc.set_buffer_size(request.buffer_size);
         if status != 0 {
             return Err(fail(err, "Can't set buffer size", status));
+        }
+    }
+    if let Some(tstamp_type) = request.jflag {
+        let status = pc.set_tstamp_type(tstamp_type);
+        if status < 0 {
+            return Err(fail(err, "Can't set time stamp type", status));
+        } else if status > 0 {
+            // The name is known, since -j takes only names of the table.
+            let type_name = pcap_tstamp_type_val_to_name(tstamp_type).unwrap_or_default();
+            let message = format!(
+                "When trying to set timestamp type '{type_name}' on {name}: {}",
+                pc.statustostr(status)
+            );
+            warning(err, program, &message);
         }
     }
     let status = pc.activate();
@@ -1690,6 +1774,8 @@ mod tests {
             timeout: 1000,
             lflag: false,
             list_dlts: false,
+            jflag: None,
+            list_tstamp_types: false,
         };
         let format = DumpFormat::for_tests(1, 65535);
         let mut out = Vec::new();
@@ -1877,6 +1963,34 @@ mod tests {
 
     /// tcpdump.c, parse_interface_number takes the number after the host of
     /// a URL and refuses numbers below 1.
+    #[test]
+    fn j_takes_the_names_of_libpcap() {
+        let parse = |line: &[&str]| {
+            let args: Vec<OsString> = std::iter::once("tcpdump")
+                .chain(line.iter().copied())
+                .map(OsString::from)
+                .collect();
+            let mut out = Vec::new();
+            let mut err = Vec::new();
+            let mut ndo = Netdissect::new(&mut out);
+            let request = parse_options(&args, &mut ndo, &mut err, "tcpdump").ok();
+            (request, String::from_utf8(err).expect("UTF-8"))
+        };
+        let (request, _) = parse(&["-J", "-j", "Host_HiPrec"]);
+        let request = request.expect("parsed");
+        assert_eq!(request.jflag, Some(2));
+        assert!(request.list_tstamp_types);
+        let (request, err) = parse(&["-j", "hostx"]);
+        assert!(request.is_none());
+        assert_eq!(err, "tcpdump: invalid time stamp type hostx\n");
+        // tcpdump.c, show_tstamp_types_and_exit.
+        assert_eq!(
+            tstamp_types_text(b"eth0", &[0, 3, 9]),
+            b"Time stamp types for eth0 (use option -j to set):\n  host (Host)\n  \
+              adapter (Adapter)\n  9\n"
+        );
+    }
+
     #[test]
     fn l_lists_the_link_layer_types() {
         // tcpdump.c, show_dlts_and_exit, and print.c, lookup_printer.

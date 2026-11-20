@@ -134,6 +134,9 @@ functions! {
     pcap_can_set_rfmon: fn(*mut PcapT) -> c_int;
     pcap_list_datalinks: fn(*mut PcapT, *mut *mut c_int) -> c_int;
     pcap_free_datalinks: fn(*mut c_int);
+    pcap_set_tstamp_type: fn(*mut PcapT, c_int) -> c_int;
+    pcap_list_tstamp_types: fn(*mut PcapT, *mut *mut c_int) -> c_int;
+    pcap_free_tstamp_types: fn(*mut c_int);
 }
 
 impl Npcap {
@@ -260,20 +263,43 @@ impl Capture {
 
     /// pcap_list_datalinks. The error is the text of pcap_geterr.
     pub fn list_datalinks(&self) -> Result<Vec<i32>, String> {
+        self.list(self.api.pcap_list_datalinks, self.api.pcap_free_datalinks)
+    }
+
+    /// pcap_set_tstamp_type.
+    pub fn set_tstamp_type(&self, tstamp_type: i32) -> i32 {
+        self.set(self.api.pcap_set_tstamp_type, tstamp_type)
+    }
+
+    /// pcap_list_tstamp_types. The error is the text of pcap_geterr.
+    pub fn list_tstamp_types(&self) -> Result<Vec<i32>, String> {
+        self.list(
+            self.api.pcap_list_tstamp_types,
+            self.api.pcap_free_tstamp_types,
+        )
+    }
+
+    /// Calls a function of libpcap that gives an array of values and frees
+    /// the array with the matching function.
+    fn list(
+        &self,
+        list_fn: unsafe extern "C" fn(*mut PcapT, *mut *mut c_int) -> c_int,
+        free_fn: unsafe extern "C" fn(*mut c_int),
+    ) -> Result<Vec<i32>, String> {
         let mut list: *mut c_int = ptr::null_mut();
         // SAFETY: the handle is open and libpcap writes the array pointer.
-        let n = unsafe { (self.api.pcap_list_datalinks)(self.handle.as_ptr(), &mut list) };
+        let n = unsafe { list_fn(self.handle.as_ptr(), &mut list) };
         let Ok(len) = usize::try_from(n) else {
             return Err(self.geterr());
         };
         if list.is_null() {
             return Ok(Vec::new());
         }
-        // SAFETY: libpcap gives an array of n link-layer types.
-        let dlts = unsafe { std::slice::from_raw_parts(list, len) }.to_vec();
-        // SAFETY: the array came from pcap_list_datalinks and is freed once.
-        unsafe { (self.api.pcap_free_datalinks)(list) };
-        Ok(dlts)
+        // SAFETY: libpcap gives an array of n values.
+        let values = unsafe { std::slice::from_raw_parts(list, len) }.to_vec();
+        // SAFETY: the array came from the list function and is freed once.
+        unsafe { free_fn(list) };
+        Ok(values)
     }
 
     /// pcap_activate.
