@@ -183,6 +183,64 @@ fn time_stamps_follow_the_precision_of_the_run() {
     assert_eq!(written.get(28..32), Some(&999_999_000u32.to_ne_bytes()[..]));
 }
 
+/// The file header of `pcap` and `count` records of 100 bytes each.
+fn pcap_of_records(count: u32) -> (Vec<u8>, Vec<Vec<u8>>) {
+    let header = pcap(0xa1b2_c3d4, 1).get(..24).expect("a header").to_vec();
+    let records = (0..count)
+        .map(|n| {
+            let mut record = Vec::new();
+            for field in [n, 0, 100, 100] {
+                record.extend_from_slice(&field.to_ne_bytes());
+            }
+            record.extend(std::iter::repeat_n(n as u8, 100));
+            record
+        })
+        .collect();
+    (header, records)
+}
+
+#[test]
+fn files_rotate_by_size_like_in_the_original() {
+    let (header, records) = pcap_of_records(20);
+    let input = scratch("twenty.pcap");
+    std::fs::write(&input, [header.clone(), records.concat()].concat()).expect("the test file");
+    let file = |records: &[Vec<u8>]| [header.clone(), records.concat()].concat();
+    let read = |path: &Path| std::fs::read(path).expect("a written file");
+    let run = |name: &Path, extra: &[&str]| {
+        let mut args: Vec<&std::ffi::OsStr> = vec!["-r".as_ref(), input.as_os_str(), "-w".as_ref()];
+        args.push(name.as_os_str());
+        args.extend(extra.iter().map(std::ffi::OsStr::new));
+        let output = tcpdump(&args);
+        assert_eq!(output.status.code(), Some(0));
+    };
+
+    // A file takes packets until it is larger than 1024 bytes, so 9 packets
+    // of 116 bytes after the header of 24. The first file has no number.
+    // tcpdump.c, dump_packet_and_trunc and MakeFilename.
+    let name = scratch("size");
+    run(&name, &["-C", "1k"]);
+    assert_eq!(read(&name), file(&records[..9]));
+    assert_eq!(read(&scratch("size1")), file(&records[9..18]));
+    assert_eq!(read(&scratch("size2")), file(&records[18..]));
+
+    // -W numbers every file with its digits and writes over the first one.
+    let name = scratch("cycle");
+    run(&name, &["-C", "1k", "-W", "2"]);
+    assert_eq!(read(&scratch("cycle0")), file(&records[18..]));
+    assert_eq!(read(&scratch("cycle1")), file(&records[9..18]));
+    assert!(!name.exists());
+
+    // -W 1 keeps writing the same file.
+    let name = scratch("single");
+    run(&name, &["-C", "1k", "-W", "1"]);
+    assert_eq!(read(&name), file(&records[18..]));
+
+    // -W without -C changes nothing.
+    let name = scratch("plain");
+    run(&name, &["-W", "5"]);
+    assert_eq!(read(&name), file(&records));
+}
+
 #[test]
 fn errors_are_reported_like_in_the_original() {
     let input = scratch("errors.pcap");

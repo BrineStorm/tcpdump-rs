@@ -296,22 +296,46 @@ pub struct Dumper {
     output: Output,
     /// `ferror` of the stream. Once a write fails, nothing more is written.
     failed: bool,
+    /// `ftell` of the stream, the count of bytes taken by it.
+    position: u64,
+}
+
+/// What the file header of a dump file says, taken from the capture that
+/// the packets come from. The `pcap_t` that pcap_dump_open reads.
+#[derive(Clone, Copy)]
+pub struct DumpFormat {
+    dlt: u32,
+    dlt_ext: u32,
+    snapshot: u32,
+    precision: TstampPrecision,
+}
+
+impl DumpFormat {
+    /// The format for the packets of `source`, with time stamps of the
+    /// given precision.
+    pub fn new(source: &Savefile, precision: TstampPrecision) -> DumpFormat {
+        DumpFormat {
+            dlt: source.datalink(),
+            dlt_ext: source.datalink_ext(),
+            snapshot: source.snapshot(),
+            precision,
+        }
+    }
 }
 
 impl Dumper {
     /// Creates the file `name`, `-` being the standard output, and writes
-    /// the file header for the packets of `source`. An error has the text
-    /// that `pcap_dump_open` leaves in its error buffer.
+    /// its file header. An error has the text that `pcap_dump_open` leaves
+    /// in its error buffer.
     ///
     /// sf-pcap.c, pcap_dump_open, pcap_setup_dump and sf_write_header.
     pub fn open(
         name: &OsStr,
-        source: &Savefile,
-        precision: TstampPrecision,
+        format: &DumpFormat,
         stdout: &mut dyn Write,
     ) -> Result<Dumper, String> {
         let shown = name.to_string_lossy();
-        let dlt = source.datalink();
+        let dlt = format.dlt;
         let Some(linktype) = dlt_to_linktype(dlt) else {
             return Err(format!(
                 "{shown}: link-layer type {dlt} isn't supported in savefiles"
@@ -325,7 +349,7 @@ impl Dumper {
                 Err(e) => return Err(format!("{shown}: {}", errno_text(&e))),
             }
         };
-        let magic = match precision {
+        let magic = match format.precision {
             TstampPrecision::Micro => TCPDUMP_MAGIC,
             TstampPrecision::Nano => NSEC_TCPDUMP_MAGIC,
         };
@@ -335,16 +359,23 @@ impl Dumper {
         header.extend_from_slice(&PCAP_VERSION_MINOR.to_ne_bytes());
         // thiszone and sigfigs, which the format reserves.
         header.extend_from_slice(&[0; 8]);
-        header.extend_from_slice(&source.snapshot().to_ne_bytes());
-        header.extend_from_slice(&(linktype | source.datalink_ext()).to_ne_bytes());
+        header.extend_from_slice(&format.snapshot.to_ne_bytes());
+        header.extend_from_slice(&(linktype | format.dlt_ext).to_ne_bytes());
         let mut dumper = Dumper {
             output,
             failed: false,
+            position: 0,
         };
-        if let Err(e) = dumper.writer(stdout).write_all(&header) {
+        if let Err(e) = dumper.write(stdout, &header) {
             return Err(format!("Can't write to {shown}: {}", errno_text(&e)));
         }
         Ok(dumper)
+    }
+
+    fn write(&mut self, stdout: &mut dyn Write, bytes: &[u8]) -> io::Result<()> {
+        self.writer(stdout).write_all(bytes)?;
+        self.position += bytes.len() as u64;
+        Ok(())
     }
 
     fn writer<'a>(&'a mut self, stdout: &'a mut dyn Write) -> &'a mut dyn Write {
@@ -367,9 +398,17 @@ impl Dumper {
         record.extend_from_slice(&(h.ts.usec as u32).to_ne_bytes());
         record.extend_from_slice(&h.caplen.to_ne_bytes());
         record.extend_from_slice(&h.len.to_ne_bytes());
-        let out = self.writer(stdout);
-        let written = out.write_all(&record).and_then(|()| out.write_all(sp));
+        let written = self
+            .write(stdout, &record)
+            .and_then(|()| self.write(stdout, sp));
         self.failed = written.is_err();
+    }
+
+    /// The count of bytes written to the file so far, with the ones still
+    /// in the buffer. sf-pcap.c, pcap_dump_ftell64. For the standard output
+    /// the original asks the stream, which fails on a pipe.
+    pub fn position(&self) -> u64 {
+        self.position
     }
 
     /// Sends the buffered packets to the file. sf-pcap.c, pcap_dump_flush.
@@ -377,6 +416,12 @@ impl Dumper {
         if self.writer(stdout).flush().is_err() {
             self.failed = true;
         }
+    }
+
+    /// Flushes and closes the file, ignoring errors like the original.
+    /// sf-pcap.c, pcap_dump_close.
+    pub fn close(mut self, stdout: &mut dyn Write) {
+        self.flush(stdout);
     }
 }
 

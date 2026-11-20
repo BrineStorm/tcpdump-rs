@@ -36,7 +36,7 @@ use std::io::Write;
 
 use crate::getopt::{LongOption, Parsed, getopt_long};
 use crate::netdissect::{Netdissect, PacketType};
-use crate::pcap::{Dumper, Savefile, TstampPrecision, errno_text};
+use crate::pcap::{DumpFormat, Dumper, PacketHeader, Savefile, TstampPrecision, errno_text};
 use crate::print::{get_if_printer, pretty_print_packet};
 use crate::{S_ERR_HOST_PROGRAM, S_ERR_ND_WRITE_FILE, S_SUCCESS};
 
@@ -130,6 +130,10 @@ struct Request {
     wfile: Option<OsString>,
     /// `-U`, which flushes the dump file after every packet.
     uflag: bool,
+    /// `-C`, the size in bytes after which a new dump file starts.
+    cflag: i64,
+    /// `-W`, the number of dump files that `-C` cycles through.
+    wflag: i32,
     /// `--print`, which prints the packets that go to the dump file.
     print: bool,
     /// The words that make the filter expression.
@@ -174,6 +178,142 @@ fn atoi(text: &OsStr) -> i32 {
     value as i32
 }
 
+enum SizeError {
+    Invalid,
+    TooLarge,
+}
+
+/// The argument of `-C`, a number for `strtoll` in base 10 and an optional
+/// unit letter. Without the letter the unit is 1,000,000 bytes.
+/// tcpdump.c, main.
+fn file_size(text: &str) -> Result<i64, SizeError> {
+    let rest = text.trim_start_matches([' ', '\t', '\n', '\x0b', '\x0c', '\r']);
+    let (negative, rest) = match rest.as_bytes().first() {
+        Some(b'-') => (true, rest.get(1..).unwrap_or_default()),
+        Some(b'+') => (false, rest.get(1..).unwrap_or_default()),
+        _ => (false, rest),
+    };
+    let digits = rest.bytes().take_while(u8::is_ascii_digit).count();
+    let (number, unit) = rest.split_at(digits);
+    if number.is_empty() {
+        return Err(SizeError::Invalid);
+    }
+    // strtoll sets errno on overflow, and a negative or zero size is
+    // refused, so only a positive number in range goes on.
+    let size: i64 = match number.parse() {
+        Ok(size) if !negative && size > 0 => size,
+        _ => return Err(SizeError::Invalid),
+    };
+    let mult: i64 = match unit {
+        "" => 1_000_000,
+        "k" | "K" => 1024,
+        "m" | "M" => 1024 * 1024,
+        "g" | "G" => 1024 * 1024 * 1024,
+        _ => return Err(SizeError::Invalid),
+    };
+    size.checked_mul(mult).ok_or(SizeError::TooLarge)
+}
+
+/// The number of digits that the file numbers of `-W` take.
+/// tcpdump.c, getWflagChars.
+fn wflag_chars(wflag: i32) -> usize {
+    let mut x = wflag - 1;
+    let mut c = 0;
+    while x > 0 {
+        c += 1;
+        x /= 10;
+    }
+    c
+}
+
+/// PATH_MAX of Linux.
+const PATH_MAX: usize = 4096;
+
+/// The name of a dump file, the name of `-w` and, with a count or a width,
+/// the number of the file. tcpdump.c, MakeFilename.
+fn make_filename(name: &OsStr, cnt: i32, max_chars: usize) -> Result<OsString, String> {
+    if name.is_empty() {
+        return Err("an empty string is not a valid file name".into());
+    }
+    let mut buffer = name.to_owned();
+    if cnt != 0 || max_chars != 0 {
+        buffer.push(format!("{cnt:0max_chars$}"));
+        if buffer.as_encoded_bytes().len() > PATH_MAX {
+            return Err(format!(
+                "too many output files or filename is too long (> {PATH_MAX})"
+            ));
+        }
+    }
+    Ok(buffer)
+}
+
+/// The dump files of `-w` with the rotation of `-C` and `-W`, the
+/// `dump_info` of tcpdump.c.
+struct DumpFiles {
+    /// The name of `-w`.
+    name: OsString,
+    format: DumpFormat,
+    cflag: i64,
+    /// The number of the file being written.
+    cflag_count: i32,
+    wflag: i32,
+    /// `None` only while one file is closed and the next one opens.
+    dumper: Option<Dumper>,
+}
+
+impl DumpFiles {
+    /// Opens the first dump file. tcpdump.c, main.
+    fn open(request: &Request, format: DumpFormat, out: &mut dyn Write) -> Result<Self, String> {
+        let name = request.wfile.clone().unwrap_or_default();
+        // The files are numbered only with -C.
+        let width = if request.cflag != 0 {
+            wflag_chars(request.wflag)
+        } else {
+            0
+        };
+        let dumper = Dumper::open(&make_filename(&name, 0, width)?, &format, out)?;
+        Ok(DumpFiles {
+            name,
+            format,
+            cflag: request.cflag,
+            cflag_count: 0,
+            wflag: request.wflag,
+            dumper: Some(dumper),
+        })
+    }
+
+    /// Writes a packet, after starting the next file when the current one
+    /// has grown past the size of `-C`. The last packet of a file can take
+    /// it past that size. tcpdump.c, dump_packet_and_trunc.
+    fn dump(&mut self, out: &mut dyn Write, h: &PacketHeader, sp: &[u8]) -> Result<(), String> {
+        let full = self
+            .dumper
+            .as_ref()
+            .is_some_and(|dumper| self.cflag != 0 && dumper.position() > self.cflag as u64);
+        if full {
+            if let Some(dumper) = self.dumper.take() {
+                dumper.close(out);
+            }
+            self.cflag_count += 1;
+            if self.wflag > 0 && self.cflag_count >= self.wflag {
+                self.cflag_count = 0;
+            }
+            let name = make_filename(&self.name, self.cflag_count, wflag_chars(self.wflag))?;
+            self.dumper = Some(Dumper::open(&name, &self.format, out)?);
+        }
+        if let Some(dumper) = &mut self.dumper {
+            dumper.dump(out, h, sp);
+        }
+        Ok(())
+    }
+
+    fn flush(&mut self, out: &mut dyn Write) {
+        if let Some(dumper) = &mut self.dumper {
+            dumper.flush(out);
+        }
+    }
+}
+
 /// Writes a message after the name of the program and ends the run with
 /// status 1. tcpdump.c, error.
 fn error(err: &mut dyn Write, program: &str, message: &str) -> Exit {
@@ -204,6 +344,8 @@ fn parse_options(
         count_mode: false,
         wfile: None,
         uflag: false,
+        cflag: 0,
+        wflag: 0,
         print: false,
         expression: parsed.operands,
     };
@@ -234,6 +376,20 @@ fn parse_options(
                     let message = format!("invalid packet count {}", value.to_string_lossy());
                     return Err(error(err, program, &message));
                 }
+            }
+            _ if flag('C') => {
+                let text = value.to_string_lossy();
+                request.cflag = match file_size(&text) {
+                    Ok(size) => size,
+                    Err(SizeError::Invalid) => {
+                        let message = format!("invalid file size {text}");
+                        return Err(error(err, program, &message));
+                    }
+                    Err(SizeError::TooLarge) => {
+                        let message = format!("file size {text} is too large");
+                        return Err(error(err, program, &message));
+                    }
+                };
             }
             _ if flag('e') => ndo.eflag += 1,
             _ if flag('f') => ndo.fflag += 1,
@@ -266,6 +422,14 @@ fn parse_options(
             _ if flag('U') => request.uflag = true,
             _ if flag('v') => ndo.vflag += 1,
             _ if flag('w') => request.wfile = Some(value),
+            _ if flag('W') => {
+                request.wflag = atoi(&value);
+                if request.wflag <= 0 {
+                    let message =
+                        format!("invalid number of output files {}", value.to_string_lossy());
+                    return Err(error(err, program, &message));
+                }
+            }
             _ if flag('x') => {
                 ndo.xflag += 1;
                 ndo.suppress_default_print += 1;
@@ -318,6 +482,10 @@ fn parse_options(
             ndo.xflag != 0 && ndo.big_xflag != 0,
             "-x[x] and -X[X] are mutually exclusive.",
         ),
+        (
+            request.cflag != 0 && request.wfile.is_none(),
+            "-C cannot be used without -w.",
+        ),
         // -V is not ported, so -r is the only way here.
         (
             request.count_mode && request.rfile.is_none(),
@@ -354,7 +522,7 @@ fn read_file(
     program: &str,
 ) -> Result<u8, Exit> {
     let request = parse_options(args, ndo, err, program)?;
-    let Some(rfile) = request.rfile else {
+    let Some(rfile) = request.rfile.clone() else {
         return Err(not_implemented(ndo.out, "capture from an interface"));
     };
     let mut file = Savefile::open(&rfile, ndo.tstamp_precision)
@@ -379,16 +547,9 @@ fn read_file(
     }
 
     let mut dumper = match &request.wfile {
-        Some(name) => {
-            // tcpdump.c, MakeFilename.
-            if name.is_empty() {
-                return Err(error(
-                    err,
-                    program,
-                    "an empty string is not a valid file name",
-                ));
-            }
-            let mut dumper = Dumper::open(name, &file, ndo.tstamp_precision, ndo.out)
+        Some(_) => {
+            let format = DumpFormat::new(&file, ndo.tstamp_precision);
+            let mut dumper = DumpFiles::open(&request, format, ndo.out)
                 .map_err(|message| error(err, program, &message))?;
             if request.uflag {
                 dumper.flush(ndo.out);
@@ -415,7 +576,10 @@ fn read_file(
                 // tcpdump.c, dump_packet and print_packet.
                 let print = match &mut dumper {
                     Some(dumper) => {
-                        dumper.dump(ndo.out, &h, data);
+                        if let Err(message) = dumper.dump(ndo.out, &h, data) {
+                            let _ = ndo.out.flush();
+                            return Err(error(err, program, &message));
+                        }
                         if request.uflag {
                             dumper.flush(ndo.out);
                         }
@@ -515,10 +679,67 @@ mod tests {
             "only -t, -tt, -ttt, -tttt and -ttttt are supported",
         );
         failed(&["-f", "-r", "x"], "-f cannot be used with -V or -r.");
+        failed(&["-C", "0"], "invalid file size 0");
+        failed(&["-C", "1kb"], "invalid file size 1kb");
+        failed(
+            &["-C", "9999999999999"],
+            "file size 9999999999999 is too large",
+        );
+        failed(&["-W", "0"], "invalid number of output files 0");
+        failed(&["-W", "x"], "invalid number of output files x");
+        failed(&["-C", "1"], "-C cannot be used without -w.");
+        failed(&["-C", "1", "--count"], "-C cannot be used without -w.");
         // The checks after the options come in the order of the original.
         failed(&["-AxX", "-tttttt"], "-A and -x[x] are mutually exclusive.");
         // An option stops the run before the options that follow.
         failed(&["-c0", "-T", "nope"], "invalid packet count 0");
+    }
+
+    #[test]
+    fn file_sizes_follow_strtoll_and_the_unit_letter() {
+        let size = |text: &str| match file_size(text) {
+            Ok(size) => Ok(size),
+            Err(SizeError::Invalid) => Err("invalid"),
+            Err(SizeError::TooLarge) => Err("too large"),
+        };
+        assert_eq!(size("1"), Ok(1_000_000));
+        assert_eq!(size("+2"), Ok(2_000_000));
+        assert_eq!(size(" \t3k"), Ok(3 * 1024));
+        assert_eq!(size("1K"), Ok(1024));
+        assert_eq!(size("2m"), Ok(2 * 1024 * 1024));
+        assert_eq!(size("1G"), Ok(1024 * 1024 * 1024));
+        // INT64_MAX / 1000000 is the largest size without a letter.
+        assert_eq!(size("9223372036854"), Ok(9_223_372_036_854_000_000));
+        assert_eq!(size("9223372036855"), Err("too large"));
+        assert_eq!(size("9223372036854775807k"), Err("too large"));
+        // strtoll sets ERANGE past INT64_MAX.
+        assert_eq!(size("9223372036854775808"), Err("invalid"));
+        for invalid in ["", "k", "0", "-1", "-0", "1x", "1kk", "1 ", "0x10"] {
+            assert_eq!(size(invalid), Err("invalid"), "{invalid:?}");
+        }
+    }
+
+    #[test]
+    fn dump_files_are_numbered_with_the_digits_of_w() {
+        // tcpdump.c, getWflagChars.
+        for (wflag, chars) in [(0, 0), (1, 0), (2, 1), (10, 1), (11, 2), (100, 2), (101, 3)] {
+            assert_eq!(wflag_chars(wflag), chars, "{wflag}");
+        }
+        let name = |cnt, max_chars| make_filename("x".as_ref(), cnt, max_chars);
+        assert_eq!(name(0, 0), Ok("x".into()));
+        assert_eq!(name(0, 1), Ok("x0".into()));
+        assert_eq!(name(5, 0), Ok("x5".into()));
+        assert_eq!(name(12, 3), Ok("x012".into()));
+        let long = "y".repeat(PATH_MAX);
+        assert_eq!(make_filename(long.as_ref(), 0, 0), Ok(long.clone().into()));
+        assert_eq!(
+            make_filename(long.as_ref(), 1, 0),
+            Err("too many output files or filename is too long (> 4096)".into())
+        );
+        assert_eq!(
+            make_filename("".as_ref(), 1, 0),
+            Err("an empty string is not a valid file name".into())
+        );
     }
 
     #[test]
@@ -579,7 +800,7 @@ mod tests {
         };
         missing(&[], "capture from an interface");
         missing(&["-n"], "capture from an interface");
-        missing(&["-W", "2"], "option -W");
+        missing(&["-G", "2"], "option -G");
         missing(&["--version"], "option --version");
         missing(&["--imm"], "option --immediate-mode");
     }

@@ -5,7 +5,7 @@ pub mod dlt;
 mod sf_pcap;
 mod sf_pcapng;
 
-pub use sf_pcap::Dumper;
+pub use sf_pcap::{DumpFormat, Dumper};
 
 use std::ffi::OsStr;
 use std::fs::File;
