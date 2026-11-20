@@ -292,6 +292,10 @@ fn fix_linux_usb_mmapped_length(hdr: &mut PacketHeader, data: &[u8]) -> Option<(
         if len >= hdr.caplen {
             hdr.len = len;
         }
+        // The length is never below the captured length.
+        if hdr.caplen > hdr.len {
+            hdr.len = hdr.caplen;
+        }
     }
     Some(())
 }
@@ -522,6 +526,12 @@ mod tests {
         assert_eq!(fixed(127, old_len, &data), old_len);
         // The descriptors are not all captured.
         assert_eq!(fixed(95, old_len, &data), old_len);
+        // No descriptors and no URB data, with more captured data than the
+        // old length.
+        let mut empty = data.clone();
+        empty[USB_URB_LEN..USB_URB_LEN + 4].copy_from_slice(&0u32.to_ne_bytes());
+        empty[USB_NDESC..USB_NDESC + 4].copy_from_slice(&0u32.to_ne_bytes());
+        assert_eq!(fixed(80, 64, &empty), 80);
         // An outgoing transfer.
         let mut outgoing = data.clone();
         outgoing[USB_ENDPOINT_NUMBER] = 0x01;

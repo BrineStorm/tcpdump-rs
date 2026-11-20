@@ -29,9 +29,9 @@ fn main() -> ExitCode {
 fn run() -> ExitCode {
     let args: Vec<_> = std::env::args_os().collect();
     let stdout = io::stdout();
-    let stderr = io::stderr();
     let mut out = io::BufWriter::new(stdout.lock());
-    let mut err = stderr.lock();
+    // Unlocked, since the thread of `-v -w` writes to it during a capture.
+    let mut err = io::stderr();
     let status = tcpdump_rs::run(&args, &mut out, &mut err);
     // The original leaves the last flush of stdout to exit(), which ignores
     // its error. Failed writes during the run are the job of `run`, like

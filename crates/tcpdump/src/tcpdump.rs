@@ -34,9 +34,9 @@
 use std::ffi::{OsStr, OsString};
 use std::fs::File;
 use std::io::{self, BufRead, BufReader, IsTerminal, Read as _, Write};
-use std::process::Command;
-use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+use std::process::{Child, Command};
+use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::{Arc, mpsc};
 use std::thread;
 use std::time::Duration;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -567,6 +567,8 @@ struct DumpFiles {
     /// The name of the current file.
     current: OsString,
     zflag: Option<OsString>,
+    /// The commands of `-z` that may still run.
+    children: Vec<Child>,
 }
 
 impl DumpFiles {
@@ -590,6 +592,7 @@ impl DumpFiles {
             dumper: None,
             current: OsString::new(),
             zflag: request.zflag.clone(),
+            children: Vec::new(),
         };
         files.start(out)?;
         Ok(files)
@@ -623,8 +626,15 @@ impl DumpFiles {
         let Some(zflag) = &self.zflag else {
             return;
         };
-        if let Err(e) = Command::new(zflag).arg(&self.current).spawn() {
-            let _ = io::stderr().write_all(&compress_error(zflag, &self.current, &e));
+        // The original collects the ended commands on SIGCHLD in
+        // child_cleanup. The port collects them at the next rotation.
+        self.children
+            .retain_mut(|child| matches!(child.try_wait(), Ok(None)));
+        match Command::new(zflag).arg(&self.current).spawn() {
+            Ok(child) => self.children.push(child),
+            Err(e) => {
+                let _ = io::stderr().write_all(&compress_error(zflag, &self.current, &e));
+            }
         }
     }
 
@@ -774,10 +784,9 @@ fn show_devices_and_exit(out: &mut dyn Write, err: &mut dyn Write, program: &str
         Ok(devices) => devices,
         Err(message) => return error(err, program, &message),
     };
+    // printf of the original ignores errors.
     for (i, dev) in devices.iter().enumerate() {
-        if out.write_all(&device_line(i + 1, dev)).is_err() {
-            return Exit(S_ERR_ND_WRITE_FILE);
-        }
+        let _ = out.write_all(&device_line(i + 1, dev));
     }
     Exit(S_SUCCESS)
 }
@@ -931,8 +940,13 @@ fn parse_options(
                     }
                 });
             }
-            // The parser of the port has no debug output for pcap_set_parser_debug.
-            _ if flag('Y') => {}
+            // `case 'Y'` needs pcap_set_parser_debug, which libpcap has only
+            // when built with YYDEBUG, and that is off by default. The
+            // default case prints the usage.
+            _ if flag('Y') => {
+                let _ = err.write_all(usage_text(program).as_bytes());
+                return Err(Exit(S_ERR_HOST_PROGRAM));
+            }
             // The original drops privileges to the user of -Z only on
             // systems other than Windows.
             _ if flag('Z') => {}
@@ -1207,10 +1221,9 @@ fn show_tstamp_types_and_exit(
         let _ = err.write_all(&text);
         return Exit(S_SUCCESS);
     }
-    match out.write_all(&tstamp_types_text(device, &tstamp_types)) {
-        Ok(()) => Exit(S_SUCCESS),
-        Err(_) => Exit(S_ERR_ND_WRITE_FILE),
-    }
+    // printf of the original ignores errors.
+    let _ = out.write_all(&tstamp_types_text(device, &tstamp_types));
+    Exit(S_SUCCESS)
 }
 
 /// The line of `-L` for a link-layer type, with its name and description
@@ -1261,10 +1274,9 @@ fn show_dlts_and_exit(
             .map(|name| (name, pc.datalink_val_to_description(dlt)));
         text.extend_from_slice(dlt_line(dlt, names).as_bytes());
     }
-    match out.write_all(&text) {
-        Ok(()) => Exit(S_SUCCESS),
-        Err(_) => Exit(S_ERR_ND_WRITE_FILE),
-    }
+    // printf of the original ignores errors.
+    let _ = out.write_all(&text);
+    Exit(S_SUCCESS)
 }
 
 /// Writes the number of packets so far to the standard error once a second
@@ -1272,22 +1284,22 @@ fn show_dlts_and_exit(
 /// verbose_stats_dump when the packets of a capture only go to a file.
 struct StatsTimer {
     count: Arc<AtomicU32>,
-    stop: Arc<AtomicBool>,
+    /// Dropping it wakes the thread up to end.
+    stop: Option<mpsc::Sender<()>>,
+    thread: Option<thread::JoinHandle<()>>,
 }
 
 impl StatsTimer {
     fn start() -> StatsTimer {
         let count = Arc::new(AtomicU32::new(0));
-        let stop = Arc::new(AtomicBool::new(false));
-        let (shown, done) = (Arc::clone(&count), Arc::clone(&stop));
-        thread::spawn(move || {
+        let (stop, done) = mpsc::channel::<()>();
+        let shown = Arc::clone(&count);
+        let thread = thread::spawn(move || {
             // tcpdump.c, print_packets_captured.
             let mut prev = None;
-            loop {
-                thread::sleep(Duration::from_secs(1));
-                if done.load(Ordering::Relaxed) {
-                    break;
-                }
+            while let Err(mpsc::RecvTimeoutError::Timeout) =
+                done.recv_timeout(Duration::from_secs(1))
+            {
                 let n = shown.load(Ordering::Relaxed);
                 if prev != Some(n) {
                     let _ = write!(io::stderr(), "Got {n}\r");
@@ -1295,13 +1307,22 @@ impl StatsTimer {
                 }
             }
         });
-        StatsTimer { count, stop }
+        StatsTimer {
+            count,
+            stop: Some(stop),
+            thread: Some(thread),
+        }
     }
 }
 
 impl Drop for StatsTimer {
+    /// Ends the thread before the final statistics, like the original
+    /// deletes its timer.
     fn drop(&mut self) {
-        self.stop.store(true, Ordering::Relaxed);
+        drop(self.stop.take());
+        if let Some(thread) = self.thread.take() {
+            let _ = thread.join();
+        }
     }
 }
 
@@ -2229,6 +2250,15 @@ mod tests {
             err,
             "tcpdump: ignoring option '-m mib' (no libsmi support)\n"
         );
+        // -Y is in SHORTOPTS, but its case is built only with YYDEBUG.
+        assert_eq!(
+            run(&["-Y", "-h"]),
+            (
+                S_ERR_HOST_PROGRAM,
+                String::new(),
+                USAGE.replace("PROGRAM", "tcpdump")
+            )
+        );
     }
 
     #[test]
@@ -2257,7 +2287,7 @@ mod tests {
         let (status, _, err) = run(&["-Q", "up"]);
         assert_eq!(status, S_ERR_HOST_PROGRAM);
         assert_eq!(err, "tcpdump: unknown capture direction 'up'\n");
-        let args: Vec<OsString> = ["tcpdump", "-Q", "OUT", "-Y", "-Z", "nobody"]
+        let args: Vec<OsString> = ["tcpdump", "-Q", "OUT", "-Z", "nobody"]
             .into_iter()
             .map(OsString::from)
             .collect();
