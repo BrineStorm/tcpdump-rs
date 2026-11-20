@@ -2633,6 +2633,42 @@ impl Compiler {
         }
     }
 
+    /// An MTP2 signal unit of a type given by its length indicator, the
+    /// low 6 bits of a byte, or the low 9 bits of a halfword on high-speed
+    /// links. gencode.c, gen_mtp2type_abbrev.
+    fn gen_mtp2type_abbrev_internal(&mut self, ty: i32) -> R<usize> {
+        let (name, link) = match ty {
+            M_FISU => ("fisu", "MTP2"),
+            M_LSSU => ("lssu", "MTP2"),
+            M_MSU => ("msu", "MTP2"),
+            MH_FISU => ("hfisu", "MTP2_HSL"),
+            MH_LSSU => ("hlssu", "MTP2_HSL"),
+            MH_MSU => ("hmsu", "MTP2_HSL"),
+            _ => return self.abort(),
+        };
+        if !matches!(self.linktype, DLT_MTP2 | DLT_ERF | DLT_MTP2_WITH_PHDR) {
+            return Err(self.bpf_error(format!("'{name}' supported only on {link}")));
+        }
+        let (offset, size, mask, lssu_max) = if matches!(ty, M_FISU | M_LSSU | M_MSU) {
+            (self.off_li, BPF_B, 0x3f, 2)
+        } else {
+            (self.off_li_hsl, BPF_H, 0xff80, 0x0100)
+        };
+        match ty {
+            M_FISU | MH_FISU => {
+                self.gen_ncmp(OffRel::Packet, offset, size, mask, BPF_JEQ, false, 0)
+            }
+            M_LSSU | MH_LSSU => {
+                let b0 =
+                    self.gen_ncmp(OffRel::Packet, offset, size, mask, BPF_JGT, true, lssu_max)?;
+                let b1 = self.gen_ncmp(OffRel::Packet, offset, size, mask, BPF_JGT, false, 0)?;
+                self.and(b1, b0);
+                Ok(b0)
+            }
+            _ => self.gen_ncmp(OffRel::Packet, offset, size, mask, BPF_JGT, false, lssu_max),
+        }
+    }
+
     /// An LLC packet on SunATM. The rest of the filter looks at the
     /// link-layer type before the ATM header. gencode.c, gen_atmtype_llc.
     fn gen_atmtype_llc(&mut self) -> R<usize> {
@@ -3750,8 +3786,8 @@ impl Gen for Compiler {
         self.gen_atmmulti_abbrev_internal(ty).ok()
     }
 
-    fn gen_mtp2type_abbrev(&mut self, _ty: i32) -> Option<usize> {
-        self.not_ported("gen_mtp2type_abbrev").ok()
+    fn gen_mtp2type_abbrev(&mut self, ty: i32) -> Option<usize> {
+        self.gen_mtp2type_abbrev_internal(ty).ok()
     }
 
     fn gen_mtp3field_code(
