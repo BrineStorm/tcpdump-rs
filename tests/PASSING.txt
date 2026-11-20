@@ -161,6 +161,7 @@ esis_snpa_asan-2 esis_snpa_asan-2.out
 esis_snpa_asan-3 esis_snpa_asan-3.out
 esis_snpa_asan-4 esis_snpa_asan-4.out
 esis_snpa_asan-5 esis_snpa_asan-5.out
+esp0 esp0.out
 evb evb.out
 extract_read2_asan extract_read2_asan.out
 fletcher-checksum-negative-shift fletcher-checksum-negative-shift.out

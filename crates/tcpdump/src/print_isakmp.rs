@@ -40,7 +40,7 @@
 use crate::addrtoname::{get_ip6addr_string, get_ipaddr_string};
 use crate::extract::{get_be_u16, get_be_u32, get_bytes, get_u8};
 use crate::netdissect::{Goto, Netdissect, PrintResult, Stop, nd_print, tcheck};
-use crate::print::not_implemented;
+use crate::print_esp::esp_print;
 use crate::util_print::{ascii_or_dot, fn_print_char, nd_print_trunc};
 
 pub const ISAKMP_VERS_MAJOR: u8 = 0xf0;
@@ -2203,7 +2203,7 @@ pub fn isakmp_rfc3948_print(
         return isakmp_print(ndo, bp.get(4..).unwrap_or_default(), length - 4, bp2);
     }
     nd_print!(ndo, "UDP-encap: ")?;
-    not_implemented(ndo, "esp_print")
+    esp_print(ndo, bp, length)
 }
 
 #[cfg(test)]
@@ -2709,10 +2709,7 @@ mod tests {
         let mut m = vec![0; 4];
         m.extend(message(1, 0, 0, 2, 0, 0, &[]));
         assert_eq!(print(&m, 32), "NONESP-encap: isakmp: phase 1 I ident");
-        assert_eq!(
-            print(&[0, 0, 0, 1], 4),
-            "UDP-encap: ** Not implemented: esp_print"
-        );
+        assert_eq!(print(&[0, 0, 0, 1], 4), "UDP-encap:  [|esp]");
     }
 
     /// The payloads of an informational exchange of IKEv2 printed with `v`

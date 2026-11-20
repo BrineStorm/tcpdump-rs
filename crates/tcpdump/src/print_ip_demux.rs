@@ -29,6 +29,7 @@ use crate::print::not_implemented;
 use crate::print_ah::ah_print;
 use crate::print_dccp::dccp_print;
 use crate::print_eigrp::eigrp_print;
+use crate::print_esp::esp_print;
 use crate::print_ether::ether_print;
 use crate::print_gre::gre_print;
 use crate::print_icmp::icmp_print;
@@ -87,7 +88,7 @@ pub fn ip_demux_print(
         length = length.wrapping_sub(advance);
     }
     match nh {
-        IPPROTO_ESP => not_implemented(ndo, "esp_print"),
+        IPPROTO_ESP => esp_print(ndo, bp, length),
         IPPROTO_IPCOMP => ipcomp_print(ndo, bp),
         IPPROTO_SCTP => sctp_print(ndo, bp, iph, length),
         IPPROTO_DCCP => dccp_print(ndo, bp, iph, length),
