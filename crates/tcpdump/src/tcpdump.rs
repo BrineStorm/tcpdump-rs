@@ -33,6 +33,7 @@
 
 use std::ffi::{OsStr, OsString};
 use std::io::{self, IsTerminal, Write};
+use std::process::Command;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::thread;
@@ -203,6 +204,8 @@ struct Request {
     list_tstamp_types: bool,
     /// The direction of `-Q`, a `pcap_direction_t`. tcpdump.c, Qflag.
     direction: Option<i32>,
+    /// The command of `-z` for each dump file that rotation closes.
+    zflag: Option<OsString>,
 }
 
 /// The version of the original that the port follows. config.h,
@@ -464,6 +467,15 @@ fn make_filename(
     Ok(buffer)
 }
 
+/// The message when the command of `-z` cannot start. The original prints
+/// it from the child process. tcpdump.c, compress_savefile.
+fn compress_error(zflag: &OsStr, filename: &OsStr, e: &io::Error) -> Vec<u8> {
+    let zflag = zflag.to_string_lossy();
+    let filename = filename.to_string_lossy();
+    let text = errno_text(e);
+    format!("compress_savefile: execlp({zflag}, {filename}) failed: {text}\n").into_bytes()
+}
+
 /// The dump files of `-w` with the rotation of `-C`, `-G` and `-W`, the
 /// `dump_info` of tcpdump.c.
 struct DumpFiles {
@@ -483,6 +495,9 @@ struct DumpFiles {
     now: fn() -> i64,
     /// `None` only while one file is closed and the next one opens.
     dumper: Option<Dumper>,
+    /// The name of the current file.
+    current: OsString,
+    zflag: Option<OsString>,
 }
 
 impl DumpFiles {
@@ -504,6 +519,8 @@ impl DumpFiles {
             wflag: request.wflag,
             now,
             dumper: None,
+            current: OsString::new(),
+            zflag: request.zflag.clone(),
         };
         files.start(out)?;
         Ok(files)
@@ -520,12 +537,25 @@ impl DumpFiles {
         let gflag_time = (self.gflag != 0).then_some(self.gflag_time);
         let name = make_filename(&self.name, gflag_time, self.cflag_count, width)?;
         self.dumper = Some(Dumper::open(&name, &self.format, out)?);
+        self.current = name;
         Ok(())
     }
 
     fn close(&mut self, out: &mut dyn Write) {
         if let Some(dumper) = self.dumper.take() {
             dumper.close(out);
+        }
+    }
+
+    /// Closes the current file for rotation and starts the command of `-z`
+    /// on it without waiting for it. tcpdump.c, compress_savefile.
+    fn rotate_out(&mut self, out: &mut dyn Write) {
+        self.close(out);
+        let Some(zflag) = &self.zflag else {
+            return;
+        };
+        if let Err(e) = Command::new(zflag).arg(&self.current).spawn() {
+            let _ = io::stderr().write_all(&compress_error(zflag, &self.current, &e));
         }
     }
 
@@ -539,7 +569,7 @@ impl DumpFiles {
             if t.saturating_sub(self.gflag_time) >= i64::from(self.gflag) {
                 self.gflag_time = t;
                 self.gflag_count = self.gflag_count.wrapping_add(1);
-                self.close(out);
+                self.rotate_out(out);
                 if self.cflag == 0 && self.wflag > 0 && self.gflag_count >= self.wflag {
                     return Err(Stop::FileLimit);
                 }
@@ -552,7 +582,7 @@ impl DumpFiles {
             .as_ref()
             .is_some_and(|dumper| self.cflag != 0 && dumper.position() > self.cflag as u64);
         if full {
-            self.close(out);
+            self.rotate_out(out);
             self.cflag_count += 1;
             if self.wflag > 0 && self.cflag_count >= self.wflag {
                 self.cflag_count = 0;
@@ -704,6 +734,7 @@ fn parse_options(
         jflag: None,
         list_tstamp_types: false,
         direction: None,
+        zflag: None,
     };
     for option in parsed.options {
         let (code, value) = match option {
@@ -818,6 +849,7 @@ fn parse_options(
             // The original drops privileges to the user of -Z only on
             // systems other than Windows.
             _ if flag('Z') => {}
+            _ if flag('z') => request.zflag = Some(value),
             _ if flag('p') => request.pflag = true,
             _ if flag('q') => {
                 ndo.qflag += 1;
@@ -955,6 +987,11 @@ fn parse_options(
         (
             request.count_mode && request.rfile.is_none(),
             "--count cannot be used without -r or -V.",
+        ),
+        (
+            request.zflag.is_some()
+                && (request.wfile.is_none() || (request.cflag == 0 && request.gflag == 0)),
+            "-z cannot be used without -w and (-C or -G).",
         ),
     ];
     if let Some((_, message)) = checks.iter().find(|(failed, _)| *failed) {
@@ -1874,6 +1911,7 @@ mod tests {
             jflag: None,
             list_tstamp_types: false,
             direction: None,
+            zflag: None,
         };
         let format = DumpFormat::for_tests(1, 65535);
         let mut out = Vec::new();
@@ -2034,6 +2072,27 @@ mod tests {
     }
 
     #[test]
+    fn z_needs_rotated_dump_files() {
+        let message = "tcpdump: -z cannot be used without -w and (-C or -G).\n";
+        for line in [
+            &["-z", "gzip"][..],
+            &["-z", "gzip", "-w", "a.pcap"],
+            &["-z", "gzip", "-r", "a.pcap"],
+        ] {
+            let (status, out, err) = run(line);
+            assert_eq!(
+                (status, out.as_str(), err.as_str()),
+                (S_ERR_HOST_PROGRAM, "", message)
+            );
+        }
+        let e = io::Error::from(io::ErrorKind::NotFound);
+        assert_eq!(
+            compress_error(OsStr::new("gzip"), OsStr::new("a.pcap1"), &e),
+            b"compress_savefile: execlp(gzip, a.pcap1) failed: No such file or directory\n"
+        );
+    }
+
+    #[test]
     fn q_takes_a_capture_direction() {
         let (status, _, err) = run(&["-Q", "up"]);
         assert_eq!(status, S_ERR_HOST_PROGRAM);
@@ -2057,7 +2116,7 @@ mod tests {
             assert_eq!(out, format!("** Not implemented: {what}\n"), "{line:?}");
             assert_eq!(err, "", "{line:?}");
         };
-        missing(&["-z", "x"], "option -z");
+        missing(&["-V", "x"], "option -V");
     }
 
     #[test]

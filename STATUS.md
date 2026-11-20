@@ -185,7 +185,7 @@ libpcap 1.10.7 pads an instruction without an operand. `tests/FILTER_DIFFERS.txt
 
 ## Known gaps
 
-- `-z` prints a `** Not implemented` line.
+- `-V` prints a `** Not implemented` line.
 - MAC addresses are printed as numbers only, like with `-n`. Without it the original looks
   up host names and vendors.
 - Without `-n` the names of IP addresses, protocols and ports print a `** Not implemented` line.
