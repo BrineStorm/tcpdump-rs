@@ -197,9 +197,10 @@ libpcap 1.10.7 pads an instruction without an operand. `tests/FILTER_DIFFERS.txt
 - SLL2 names the interface `?`. The original asks the machine that reads the file for the
   name of the interface index.
 - The encapsulation header that other printers put before Ethernet is still missing.
-- Time stamps and the file names of `-G` use UTC. The original uses local time, which matches
-  only in the GMT zone of the test suite. `strftime` in file names lacks flags, widths,
-  modifiers and the ISO 8601 week, and names them as missing.
+- `strftime` in file names of `-G` lacks flags, widths, modifiers and the ISO 8601 week, and
+  names them as missing.
+- On Windows, local times before 1970 and after the year 3000 print in UTC, since the C library
+  refuses them.
 - Tests that need ESP decryption or the SMB printer are skipped, like in a build of the
   original without them.
 - The test run takes the build settings from a constant. The original asks the program

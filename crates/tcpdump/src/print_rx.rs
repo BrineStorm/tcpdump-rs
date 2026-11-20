@@ -36,7 +36,7 @@
 use crate::addrtoname::addrtostr;
 use crate::extract::{get_be_u16, get_be_u32, get_be_u64, get_bytes, get_u8, tcheck_len};
 use crate::netdissect::{Goto, Netdissect, PrintResult, Stop, nd_print, tcheck};
-use crate::util_print::{fn_print_str, gmtime, nd_format_time, nd_printn, tok2str_or_else};
+use crate::util_print::{fn_print_str, localtime, nd_format_time, nd_printn, tok2str_or_else};
 
 const FS_RX_PORT: u16 = 7000;
 const CB_RX_PORT: u16 = 7001;
@@ -558,11 +558,10 @@ impl Args<'_> {
         Ok(())
     }
 
-    /// DATEOUT. The original prints local time, and the test suite runs
-    /// in GMT.
+    /// DATEOUT, in local time.
     fn date(&mut self, ndo: &mut Netdissect, label: &str) -> Step {
         let time = i64::from(self.u32()? as i32);
-        let text = nd_format_time("%Y-%m-%d %H:%M:%S", gmtime(time).as_ref());
+        let text = nd_format_time("%Y-%m-%d %H:%M:%S", localtime(time).as_ref());
         nd_print!(ndo, "{label} {text}")?;
         Ok(())
     }

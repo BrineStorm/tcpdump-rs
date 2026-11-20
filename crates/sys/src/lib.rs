@@ -8,8 +8,8 @@ use std::ffi::c_int;
 use std::sync::OnceLock;
 
 /// The fields of `struct tm` that every C library has, with the values that
-/// the C library gives.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+/// the C library gives, and the name of the time zone.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Tm {
     pub sec: i32,
     pub min: i32,
@@ -25,11 +25,12 @@ pub struct Tm {
     /// The day of the year, from 0.
     pub yday: i32,
     pub isdst: i32,
+    /// What `%Z` of `strftime` prints, in the encoding of the C library.
+    pub zone: Vec<u8>,
 }
 
 /// `struct tm`. Every C library starts it with these fields in this order.
 #[repr(C)]
-#[derive(Default)]
 struct CTm {
     tm_sec: c_int,
     tm_min: c_int,
@@ -40,9 +41,42 @@ struct CTm {
     tm_wday: c_int,
     tm_yday: c_int,
     tm_isdst: c_int,
-    /// Room for the `tm_gmtoff` and `tm_zone` of glibc, musl, macOS and the
-    /// BSDs, which are not read.
-    _rest: [usize; 2],
+    /// glibc, musl, macOS and the BSDs.
+    #[cfg(unix)]
+    tm_gmtoff: std::ffi::c_long,
+    /// The name of the zone, which the C library keeps for as long as the
+    /// program runs.
+    #[cfg(unix)]
+    tm_zone: *const std::ffi::c_char,
+}
+
+impl CTm {
+    fn new() -> CTm {
+        CTm {
+            tm_sec: 0,
+            tm_min: 0,
+            tm_hour: 0,
+            tm_mday: 0,
+            tm_mon: 0,
+            tm_year: 0,
+            tm_wday: 0,
+            tm_yday: 0,
+            tm_isdst: 0,
+            #[cfg(unix)]
+            tm_gmtoff: 0,
+            #[cfg(unix)]
+            tm_zone: std::ptr::null(),
+        }
+    }
+}
+
+// The C runtime exports `_tzname` as data, so it is reached through the
+// import table.
+#[cfg(windows)]
+#[link(name = "msvcrt", kind = "dylib")]
+unsafe extern "C" {
+    /// The names of standard and daylight time.
+    static _tzname: [*const std::ffi::c_char; 2];
 }
 
 #[cfg(windows)]
@@ -69,24 +103,45 @@ pub fn tz_set() {
 /// `localtime`. `None` when the C library cannot convert the time. The C
 /// library of Windows refuses times before 1970 and after the year 3000.
 pub fn localtime(time: i64) -> Option<Tm> {
-    let mut tm = CTm::default();
+    let mut tm = CTm::new();
     #[cfg(windows)]
-    {
+    let zone = {
         // SAFETY: Both pointers come from references to live values of the
         // types that the function takes.
         if unsafe { _localtime64_s(&mut tm, &time) } != 0 {
             return None;
         }
-    }
+        let index = usize::from(tm.tm_isdst > 0);
+        // SAFETY: `_tzname` is an array of two pointers that the C runtime
+        // keeps for as long as the program runs, and _tzset fills it with
+        // strings that end with a NUL.
+        unsafe {
+            let name = _tzname.get(index).copied().unwrap_or(std::ptr::null());
+            if name.is_null() {
+                Vec::new()
+            } else {
+                std::ffi::CStr::from_ptr(name).to_bytes().to_vec()
+            }
+        }
+    };
     #[cfg(unix)]
-    {
+    let zone = {
         let time = std::ffi::c_long::try_from(time).ok()?;
         // SAFETY: Both pointers come from references to live values. `tm`
         // has room for the whole `struct tm` of the C library.
         if unsafe { localtime_r(&time, &mut tm) }.is_null() {
             return None;
         }
-    }
+        if tm.tm_zone.is_null() {
+            Vec::new()
+        } else {
+            // SAFETY: The C library points `tm_zone` at a string that ends
+            // with a NUL and stays for as long as the program runs.
+            unsafe { std::ffi::CStr::from_ptr(tm.tm_zone) }
+                .to_bytes()
+                .to_vec()
+        }
+    };
     #[cfg(not(any(windows, unix)))]
     {
         let _ = time;
@@ -103,6 +158,7 @@ pub fn localtime(time: i64) -> Option<Tm> {
         wday: tm.tm_wday,
         yday: tm.tm_yday,
         isdst: tm.tm_isdst,
+        zone,
     })
 }
 
@@ -213,6 +269,7 @@ mod tests {
             wday: 5,
             yday: 43,
             isdst: 0,
+            zone: b"GMT".to_vec(),
         };
         assert_eq!(tm, Some(expected));
     }

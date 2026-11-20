@@ -58,6 +58,10 @@ pub(crate) struct Tm {
     sec: i64,
     /// The seconds since 1970 that the date was made from, for `%s`.
     time: i64,
+    /// The seconds that the zone is ahead of UTC, for `%z`.
+    gmtoff: i64,
+    /// The name of the zone, for `%Z`.
+    zone: String,
 }
 
 /// The names that `ctime` and `%a` give the days of the week.
@@ -126,6 +130,52 @@ pub(crate) fn gmtime(t: i64) -> Option<Tm> {
         min: secs / 60 % 60,
         sec: secs % 60,
         time: t,
+        gmtoff: 0,
+        zone: "GMT".to_owned(),
+    })
+}
+
+/// The days from 1970 to a civil date, after the algorithm of Howard
+/// Hinnant, the inverse of the one in [`gmtime`].
+fn days_from_civil(year: i64, month: u32, day: u32) -> i64 {
+    let year = if month <= 2 { year - 1 } else { year };
+    let era = year.div_euclid(400);
+    let yoe = year.rem_euclid(400);
+    let month = i64::from(month);
+    let mp = if month > 2 { month - 3 } else { month + 9 };
+    let doy = (153 * mp + 2) / 5 + i64::from(day) - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    era * 146_097 + doe - 719_468
+}
+
+/// `localtime`, in the time zone of the machine or of the `TZ` variable,
+/// which the C library knows.
+///
+/// The C library of Windows refuses times before 1970 and after the year
+/// 3000, where the original prints that the time did not convert. The test
+/// suite comes from Linux, where glibc converts them, and in its GMT zone
+/// they are UTC. So the port takes UTC for them.
+pub(crate) fn localtime(t: i64) -> Option<Tm> {
+    let Some(c) = tcpdump_sys::localtime(t) else {
+        return gmtime(t);
+    };
+    let year = i64::from(c.year) + 1900;
+    let month = u32::try_from(c.mon + 1).ok()?;
+    let day = u32::try_from(c.mday).ok()?;
+    let (hour, min, sec) = (i64::from(c.hour), i64::from(c.min), i64::from(c.sec));
+    let local = days_from_civil(year, month, day) * 86400 + hour * 3600 + min * 60 + sec;
+    Some(Tm {
+        year,
+        month,
+        day,
+        wday: i64::from(c.wday),
+        yday: i64::from(c.yday),
+        hour,
+        min,
+        sec,
+        time: t,
+        gmtoff: local - t,
+        zone: String::from_utf8_lossy(&c.zone).into_owned(),
     })
 }
 
@@ -150,13 +200,16 @@ fn ts_frac_print(ndo: &mut Netdissect, tv: Timeval) -> PrintResult {
     Ok(())
 }
 
-/// Prints the time of day, after the date if `with_date` is set.
-///
-/// The original prints local time for most formats. The test suite runs
-/// with the time zone set to GMT, and the port prints UTC throughout.
+/// Prints the time of day, after the date if `with_date` is set, in local
+/// time if `local` is set and in UTC otherwise.
 ///
 /// util-print.c, ts_date_hmsfrac_print.
-fn ts_date_hmsfrac_print(ndo: &mut Netdissect, tv: Timeval, with_date: bool) -> PrintResult {
+fn ts_date_hmsfrac_print(
+    ndo: &mut Netdissect,
+    tv: Timeval,
+    with_date: bool,
+    local: bool,
+) -> PrintResult {
     if tv.sec < 0 {
         return nd_print!(ndo, "[timestamp overflow]");
     }
@@ -165,7 +218,12 @@ fn ts_date_hmsfrac_print(ndo: &mut Netdissect, tv: Timeval, with_date: bool) -> 
     } else {
         "%H:%M:%S"
     };
-    let text = nd_format_time(format, gmtime(tv.sec).as_ref());
+    let tm = if local {
+        localtime(tv.sec)
+    } else {
+        gmtime(tv.sec)
+    };
+    let text = nd_format_time(format, tm.as_ref());
     nd_print!(ndo, "{text}")?;
     ts_frac_print(ndo, tv)
 }
@@ -235,8 +293,12 @@ pub(crate) fn strftime(format: &str, tm: &Tm) -> Result<String, String> {
             'w' => tm.wday.to_string(),
             'y' => format!("{:02}", tm.year.rem_euclid(100)),
             'Y' => tm.year.to_string(),
-            'z' => "+0000".to_owned(),
-            'Z' => "GMT".to_owned(),
+            'z' => {
+                let sign = if tm.gmtoff < 0 { '-' } else { '+' };
+                let minutes = tm.gmtoff.abs() / 60;
+                format!("{sign}{:02}{:02}", minutes / 60, minutes % 60)
+            }
+            'Z' => tm.zone.clone(),
             '_' | '-' | '0' | '^' | '#' | 'E' | 'O' | 'g' | 'G' | 'V' | '1'..='9' => {
                 return Err(format!("%{conversion}"));
             }
@@ -256,9 +318,9 @@ fn name(names: &[&str], index: i64) -> String {
 }
 
 /// The time as `ctime` gives it without the line end, after the
-/// `%.24s` of the printers, in UTC like the test suite.
+/// `%.24s` of the printers, in local time.
 pub(crate) fn ctime(t: i64) -> String {
-    nd_format_time("%a %b %e %H:%M:%S %Y", gmtime(t).as_ref())
+    nd_format_time("%a %b %e %H:%M:%S %Y", localtime(t).as_ref())
 }
 
 /// Prints the time as seconds and a fraction. util-print.c, ts_unix_print.
@@ -299,7 +361,7 @@ fn timeval_sub(a: Timeval, b: Timeval, nano: bool) -> Timeval {
 pub fn ts_print(ndo: &mut Netdissect, tv: Timeval) -> PrintResult {
     match ndo.tflag {
         0 => {
-            ts_date_hmsfrac_print(ndo, tv, false)?;
+            ts_date_hmsfrac_print(ndo, tv, false, true)?;
             nd_print!(ndo, " ")
         }
         2 => {
@@ -319,7 +381,7 @@ pub fn ts_print(ndo: &mut Netdissect, tv: Timeval) -> PrintResult {
                 timeval_sub(tv, ndo.tv_ref, nano)
             };
             nd_print!(ndo, "{}", if negative_offset { "-" } else { " " })?;
-            ts_date_hmsfrac_print(ndo, result, false)?;
+            ts_date_hmsfrac_print(ndo, result, false, false)?;
             nd_print!(ndo, " ")?;
             if ndo.tflag == 3 {
                 ndo.tv_ref = tv;
@@ -327,7 +389,7 @@ pub fn ts_print(ndo: &mut Netdissect, tv: Timeval) -> PrintResult {
             Ok(())
         }
         4 => {
-            ts_date_hmsfrac_print(ndo, tv, true)?;
+            ts_date_hmsfrac_print(ndo, tv, true, true)?;
             nd_print!(ndo, " ")
         }
         // 1 prints no time stamp, and so does a count above 5.
@@ -931,6 +993,30 @@ mod tests {
     }
 
     #[test]
+    fn days_from_civil_inverts_gmtime() {
+        for t in [
+            -86_400 * 800_000,
+            -1,
+            0,
+            951_868_799,
+            951_868_800,
+            32_503_680_000,
+        ] {
+            let tm = gmtime(t).unwrap();
+            let secs = tm.hour * 3600 + tm.min * 60 + tm.sec;
+            assert_eq!(days_from_civil(tm.year, tm.month, tm.day) * 86400 + secs, t);
+        }
+    }
+
+    #[test]
+    fn localtime_in_gmt_has_no_offset() {
+        // The tests run with TZ set to GMT0.
+        let tm = localtime(1_234_567_890).unwrap();
+        assert_eq!((tm.hour, tm.min, tm.gmtoff), (23, 31, 0));
+        assert_eq!(nd_format_time("%z %Z", Some(&tm)), "+0000 GMT");
+    }
+
+    #[test]
     fn gmtime_finds_the_civil_date() {
         let tm = |t, year, month, day, wday, yday, hour, min, sec| {
             Some(Tm {
@@ -943,6 +1029,8 @@ mod tests {
                 min,
                 sec,
                 time: t,
+                gmtoff: 0,
+                zone: "GMT".to_owned(),
             })
         };
         assert_eq!(gmtime(0), tm(0, 1970, 1, 1, 4, 0, 0, 0, 0));

@@ -67,7 +67,7 @@ use crate::pcap::{
     errno_text,
 };
 use crate::print::{MAXIMUM_SNAPLEN, get_if_printer, lookup_printer, pretty_print_packet};
-use crate::util_print::{bittok2str_or, gmtime, strftime};
+use crate::util_print::{bittok2str_or, localtime, strftime};
 use crate::{S_ERR_HOST_PROGRAM, S_ERR_ND_WRITE_FILE, S_SUCCESS};
 
 /// The short options of a Linux build without libcrypto, which has no `-E`
@@ -511,9 +511,9 @@ fn make_filename(
         ));
     }
     let mut buffer: OsString = match gflag_time {
-        // localtime is UTC here, like the time stamps.
         Some(time) => {
-            let tm = gmtime(time).ok_or_else(|| Stop::Error("MakeFilename: localtime".into()))?;
+            let tm =
+                localtime(time).ok_or_else(|| Stop::Error("MakeFilename: localtime".into()))?;
             let text = strftime(&name.to_string_lossy(), &tm)
                 .map_err(|conversion| Stop::Missing(format!("strftime conversion {conversion}")))?;
             // strftime returns 0 when the text and its NUL do not fit in
@@ -1616,6 +1616,8 @@ fn run(
     err: &mut dyn Write,
     program: &str,
 ) -> Result<u8, Exit> {
+    // tcpdump.c, main reads the time zone before the options.
+    tcpdump_sys::tz_set();
     let mut request = parse_options(args, ndo, err, program)?;
     // tcpdump.c, main shortens the timeout when the packets go to a
     // terminal, so that they show up soon after they arrive.
