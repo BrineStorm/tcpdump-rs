@@ -5,9 +5,9 @@ reads them.
 
 Original test suite: 634 of 634 tests pass, 19 more are skipped by the build settings.
 
-Filter tests of libpcap master: 2412 of 3781 accept tests pass, 740 more are skipped. 932
-programs of master differ from those of libpcap 1.10.7, and `tests/FILTER_DIFFERS.txt`
-lists them with the changes.
+Filter tests of libpcap master: 2412 of 3781 accept tests pass, 740 more are skipped. 940
+programs of master differ from those of libpcap 1.10.7 and 137 filters of master are
+rejected by libpcap 1.10.7. `tests/FILTER_DIFFERS.txt` lists them with the changes.
 
 ## Done
 

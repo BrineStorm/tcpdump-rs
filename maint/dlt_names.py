@@ -1,4 +1,4 @@
-"""Prints the names of the link types of libpcap as Rust.
+"""Prints the names and the descriptions of the link types of libpcap as Rust.
 
 The table is dlt_choices[] in upstream-libpcap/pcap.c, in its order. The
 values come from upstream-libpcap/pcap/dlt.h. The last definition of a name
@@ -30,8 +30,8 @@ with open('upstream-libpcap/pcap.c', encoding='utf-8') as f:
 table = source[source.index('dlt_choices[] = {'):]
 table = table[:table.index('DLT_CHOICE_SENTINEL')]
 
-print('pub const DLT_NAMES: &[(u32, &str)] = &[')
-for m in re.finditer(r'DLT_CHOICE\((\w+),', table):
-    name = m.group(1)
-    print(f'    ({resolve("DLT_" + name)}, "{name}"),')
+print('pub const DLT_NAMES: &[(u32, &str, &str)] = &[')
+for m in re.finditer(r'DLT_CHOICE\((\w+), *"([^"]*)"\)', table):
+    name, description = m.group(1), m.group(2)
+    print(f'    ({resolve("DLT_" + name)}, "{name}", "{description}"),')
 print('];')

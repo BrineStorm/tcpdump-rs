@@ -398,6 +398,7 @@ fn filter_accept_tests() {
     let mut wrong = Vec::new();
     let mut stale = Vec::new();
     let mut reasons: BTreeMap<String, usize> = BTreeMap::new();
+    let mut errors = String::new();
     for test in &tests {
         let marked = differs.contains(&test.label);
         let reason = match run_accept(test) {
@@ -417,7 +418,16 @@ fn filter_accept_tests() {
                 wrong.push((test, out, marked));
                 reason.to_string()
             }
-            Err(e) => e,
+            Err(e) => {
+                errors.push_str(&format!("{}\t{}\t{e}\n", test.label, test.expr));
+                // A test that master accepts and the code of libpcap 1.10.7
+                // rejects.
+                if marked && !e.starts_with("** Not implemented") {
+                    "rejected by libpcap 1.10.7".to_string()
+                } else {
+                    e
+                }
+            }
         };
         failed += 1;
         *reasons.entry(reason).or_default() += 1;
@@ -437,6 +447,9 @@ fn filter_accept_tests() {
     let report_path = root.join("target/tmp/filter-wrong.txt");
     fs::create_dir_all(root.join("target/tmp")).expect("target/tmp");
     fs::write(&report_path, &report).expect("the report of wrong programs");
+    // The tests that fail without a program, with the error.
+    let errors_path = root.join("target/tmp/filter-errors.txt");
+    fs::write(&errors_path, &errors).expect("the report of errors");
     let unmarked: Vec<_> = wrong.iter().filter(|w| !w.2).collect();
     for (test, _, _) in unmarked.iter().take(3) {
         eprintln!("wrong program for {} `{}`", test.label, test.expr);

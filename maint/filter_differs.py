@@ -1,10 +1,13 @@
 """Writes tests/FILTER_DIFFERS.txt, the filter tests of libpcap master whose
-expected programs differ from what the code of libpcap 1.10.7 generates.
+expected programs differ from what the code of libpcap 1.10.7 generates, or
+that the code of libpcap 1.10.7 rejects.
 
 Run `cargo test --test main filter` first. It writes the wrong programs into
-target/tmp/filter-wrong.txt. Every wrong program needs a known difference of
-master, and the script stops on the first one without it. The differences
-come from reading gencode.c and bpf_image.c of both versions.
+target/tmp/filter-wrong.txt and the errors into target/tmp/filter-errors.txt.
+Every wrong program and every error other than a missing part of the port
+needs a known difference of master, and the script stops on the first one
+without it. The differences come from reading gencode.c, grammar.y,
+nametoaddr.c and bpf_image.c of both versions.
 """
 
 import re
@@ -33,12 +36,54 @@ HEADER = """# Filter tests of libpcap master whose expected programs differ from
 # wlan-data      an 802.11 data frame is checked with one comparison under a mask
 # field-neq      `!=` on an ATM or MTP3 field negates the comparison
 # mtp3-load      the DPC and SLS fields of MTP3 are loaded with shorter loads
+#
+# The tests below fail because libpcap 1.10.7 rejects the filter.
+#
+# dsa-tag        filters on the DSA tags of Broadcom and Marvell
+# bacnet         addresses and broadcast of BACnet MS/TP
+# vxlan          the `vxlan` keyword
+# wlan-ba        the 802.11 subtypes `ba` and `bar`
+# ppi-wlan       802.11 types and directions after a PPI header
+# eproto-names   the Ethernet protocols `lldp` and `slow`
+# arith-const    a zero divisor and a long shift are found only in constants,
+#                where 1.10.7 looks at the first load of the operand
+# memregs        an expression uses fewer scratch registers
+# jset-ones      the optimizer takes `jset #0xffffffff` as true for every
+#                value of A, master takes it as A != 0
 """
 
 ORDER = ['relation', 'load-register', 'neg-constant', 'byteop-load', 'image',
          'host-linktype', 'decnet-dst', 'const-fold',
          'tran-load', 'isis-pdu-mask', 'range-one',
-         'port-any', 'arcnet-old', 'wlan-data', 'field-neq', 'mtp3-load']
+         'port-any', 'arcnet-old', 'wlan-data', 'field-neq', 'mtp3-load',
+         'dsa-tag', 'bacnet', 'vxlan', 'wlan-ba', 'ppi-wlan', 'eproto-names',
+         'arith-const', 'memregs', 'jset-ones']
+
+
+def rejected_reason(label, expr, error):
+    """The reason for an error of libpcap 1.10.7 on a filter of master."""
+    if '_DSA_TAG_' in label:
+        return 'dsa-tag'
+    if '_BACNET_MS_TP' in label:
+        return 'bacnet'
+    if re.search(r'\bvxlan\b', expr) and error.endswith('syntax error'):
+        return 'vxlan'
+    if (error.startswith('unknown 802.11 ')
+            and re.search(r'\bsubtype ba(r)?$', expr)):
+        return 'wlan-ba'
+    if '_PPI' in label and re.search(r'only (on|with) 802.11', error):
+        return 'ppi-wlan'
+    if re.fullmatch(r"unknown ether proto '(lldp|slow)'", error):
+        return 'eproto-names'
+    if (error in ('division by zero', 'modulus by zero', 'shift by more than 31 bits')
+            and re.search(r'([/%]|<<|>>) *\(', expr)):
+        return 'arith-const'
+    if error == 'too many registers needed to evaluate expression':
+        return 'memregs'
+    if (error == 'expression rejects all packets'
+            and re.search(r'& 0xFFFFFFFF == 0$', expr) and '_opt_' in label):
+        return 'jset-ones'
+    return None
 
 
 def shape(prog, ours):
@@ -129,6 +174,16 @@ def main():
         if reasons == {'field-neq'}:
             assert sorted(shape(exp, False)) == sorted(shape(got, True)), label
         marks[label] = reasons
+    errors = open('target/tmp/filter-errors.txt', encoding='utf-8', newline='').read()
+    for line in errors.split('\n'):
+        if not line:
+            continue
+        label, expr, error = line.split('\t', 2)
+        if error.startswith('** Not implemented'):
+            continue
+        reason = rejected_reason(label, expr, error)
+        assert reason, f'no known difference for {label}: {error}'
+        marks.setdefault(label, set()).add(reason)
     with open('tests/FILTER_DIFFERS.txt', 'w', encoding='utf-8', newline='') as f:
         f.write(HEADER)
         for label in sorted(marks, key=alias_order):

@@ -2105,16 +2105,7 @@ impl Compiler {
                     _ if self.off_linktype.constant_part != OFFSET_NOT_SET => {
                         return self.gen_cmp(OffRel::LinkType, 0, BPF_H, ll_proto);
                     }
-                    _ if pcap_datalink_val_to_name(self.linktype).is_none() => {
-                        let message = format!(
-                            "DLT {} link-layer type filtering not implemented",
-                            self.linktype
-                        );
-                        return Err(self.bpf_error(message));
-                    }
-                    // The message names the description of the link type,
-                    // which the port does not have yet.
-                    _ => return self.not_ported("descriptions of link types"),
+                    _ => &pcap_datalink_val_to_description_or_dlt(self.linktype),
                 };
                 Err(self.bpf_error(format!("{what} link-layer type filtering not implemented")))
             }
