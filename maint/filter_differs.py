@@ -334,6 +334,15 @@ def main():
             reason = rejected_reason(label, expr, got)
         assert reason, f'no known difference for {label}: {got}'
         marks[label] = {reason}
+    # The dumps of the programs written by hand differ only in the padding.
+    fcodes = open('target/tmp/filter-fcodes.txt', encoding='utf-8', newline='').read()
+    for line in fcodes.split('\n'):
+        if not line:
+            continue
+        label, got, exp = line.split('\t')
+        unpadded = re.sub(r' +\\n', r'\\n', got)
+        assert label.startswith('accept_') and unpadded == exp, f'no known difference for {label}'
+        marks[label] = {'image'}
     with open('tests/FILTER_DIFFERS.txt', 'w', encoding='utf-8', newline='') as f:
         f.write(HEADER)
         for label in sorted(marks, key=alias_order):

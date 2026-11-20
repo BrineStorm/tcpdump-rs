@@ -11,7 +11,8 @@ rejected by libpcap 1.10.7. 158 of 15671 reject tests pass, 450 more are skipped
 others master words the error in another way, knows more link-layer type names or rejects
 filters that libpcap 1.10.7 accepts. 1292 of 1394 apply tests pass. In the others the
 programs of master give other results on the savefiles or libpcap 1.10.7 rejects the filter.
-`tests/FILTER_DIFFERS.txt` lists them with the changes.
+169 of 178 tests of BPF programs written by hand pass, 2 more are skipped. In the others
+libpcap 1.10.7 pads an instruction without an operand. `tests/FILTER_DIFFERS.txt` lists them with the changes.
 
 ## Done
 
@@ -175,8 +176,8 @@ programs of master give other results on the savefiles or libpcap 1.10.7 rejects
   test script of libpcap asks the system to have. The reject tests check that every error is
   one that libpcap 1.10.7 can print. The program filters the packets it reads and prints the
   compiled filter with `-d`, and `-O`, `-F`, `-s` and `-y` work. The apply tests run filters
-  over the savefiles of libpcap. Next are the tests of the libpcap script that run BPF
-  programs written by hand, then the audit of stage 4.
+  over the savefiles of libpcap, and BPF programs written by hand are validated, printed and
+  run over a savefile. Next is the audit of stage 4.
 - Stage 4, capture from an interface after the filters.
 
 ## Known gaps

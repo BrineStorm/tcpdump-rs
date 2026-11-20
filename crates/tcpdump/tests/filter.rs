@@ -12,6 +12,7 @@ use std::fs;
 use std::net::{IpAddr, Ipv4Addr};
 use std::path::Path;
 
+use tcpdump_rs::pcap::bpf::BpfInsn;
 use tcpdump_rs::pcap::bpf_dump::bpf_dump;
 use tcpdump_rs::pcap::bpf_filter::{bpf_filter, validate_filter};
 use tcpdump_rs::pcap::dlt::pcap_datalink_name_to_val;
@@ -724,6 +725,128 @@ fn filter_apply_tests() {
         "tests/FILTER_DIFFERS.txt marks the passing tests {stale:?}"
     );
     if let Err(e) = update_record(&root.join("tests/FILTER_APPLY_PASSING.txt"), &passed) {
+        panic!("{e}");
+    }
+}
+
+/// The instructions of a cbpf-savefile, 8 bytes each with the code, the two
+/// jumps and the operand in network byte order. test-util.c, read_cbpffile.
+fn decode_program(hex: &str) -> Vec<BpfInsn> {
+    let bytes: Vec<u8> = (0..hex.len())
+        .step_by(2)
+        .map(|i| u8::from_str_radix(&hex[i..i + 2], 16).expect("hex of a program"))
+        .collect();
+    bytes
+        .as_chunks::<8>()
+        .0
+        .iter()
+        .map(|&[c0, c1, jt, jf, k0, k1, k2, k3]| BpfInsn {
+            code: u16::from_be_bytes([c0, c1]),
+            jt,
+            jf,
+            k: u32::from_be_bytes([k0, k1, k2, k3]),
+        })
+        .collect()
+}
+
+/// The tests of TESTrun on BPF programs written by hand. fcodetest.c without
+/// `-r` validates the program and prints it with bpf_dump, and with `-r` it
+/// prints the result of every packet without validating the program.
+#[test]
+fn filter_fcode_tests() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    if !root.join(TESTRUN).exists() {
+        eprintln!("{TESTRUN} is missing, the filter tests skip");
+        return;
+    }
+    let differs = master_differs(&root);
+    let mut passed = BTreeSet::new();
+    let (mut failed, mut skipped) = (0, 0);
+    let mut stale = Vec::new();
+    let mut report = String::new();
+    for [name, code, valid, dump, savefile, results, skip] in
+        escaped_rows::<7>(&root.join("tests/FILTER_FCODES.txt"))
+    {
+        let name = name.strip_prefix("fcode_").expect("an fcode test");
+        let prog = decode_program(&code);
+        let valid = valid == "1";
+        let validate_label = if valid { "accept" } else { "reject" };
+        let mut runs = vec![(format!("{validate_label}_fcode_{name}"), None)];
+        runs.push((format!("apply_fcode_{name}"), Some(savefile.as_str())));
+        for (label, savefile) in runs {
+            if !skip.is_empty() {
+                skipped += 1;
+                continue;
+            }
+            let (got, expected) = match savefile {
+                // TESTrun, run_fcode_accept_test passes `-q` for an empty dump.
+                None => {
+                    let got = if !validate_filter(&prog) {
+                        Err("Filter doesn't pass validation".to_string())
+                    } else if dump.is_empty() {
+                        Ok(String::new())
+                    } else {
+                        let mut out = Vec::new();
+                        bpf_dump(&prog, 1, &mut out).expect("a dump into memory");
+                        Ok(String::from_utf8(out).expect("a dump in UTF-8"))
+                    };
+                    let expected = if valid {
+                        Ok(dump.clone())
+                    } else {
+                        Err("Filter doesn't pass validation".to_string())
+                    };
+                    (got, expected)
+                }
+                Some(savefile) => {
+                    let path = root
+                        .join("upstream-libpcap-master/tests/filter")
+                        .join(savefile);
+                    let mut file = Savefile::open(OsStr::new(&path), TstampPrecision::Micro)
+                        .expect("a savefile of libpcap");
+                    let mut out = String::new();
+                    while let Some((h, data)) = file.next_packet().expect("a packet") {
+                        // pcap.c, pcap_offline_filter returns 0 for a program
+                        // without instructions, which read_cbpffile leaves
+                        // without a buffer.
+                        let result = if prog.is_empty() {
+                            0
+                        } else {
+                            bpf_filter(&prog, data, h.len)
+                        };
+                        out.push_str(&format!("{}\n", result as i32));
+                    }
+                    let expected = results.split(',').map(|r| format!("{r}\n")).collect();
+                    (Ok(out), Ok(expected))
+                }
+            };
+            if got == expected {
+                if differs.contains(&label) {
+                    stale.push(label.clone());
+                }
+                passed.insert(label);
+                continue;
+            }
+            failed += 1;
+            let escape = |r: Result<String, String>| {
+                r.unwrap_or_else(|e| e)
+                    .replace('\t', "\\t")
+                    .replace('\n', "\\n")
+            };
+            let (got, expected) = (escape(got), escape(expected));
+            report.push_str(&format!("{label}\t{got}\t{expected}\n"));
+        }
+    }
+    eprintln!(
+        "filter fcode tests: {} passed, {failed} failed, {skipped} skipped",
+        passed.len()
+    );
+    fs::create_dir_all(root.join("target/tmp")).expect("target/tmp");
+    fs::write(root.join("target/tmp/filter-fcodes.txt"), &report).expect("the report of fcodes");
+    assert!(
+        stale.is_empty(),
+        "tests/FILTER_DIFFERS.txt marks the passing tests {stale:?}"
+    );
+    if let Err(e) = update_record(&root.join("tests/FILTER_FCODE_PASSING.txt"), &passed) {
         panic!("{e}");
     }
 }

@@ -1,9 +1,10 @@
-"""Writes tests/FILTER_REJECTS.txt and tests/FILTER_APPLIES.txt, the filter
-reject and apply tests of libpcap master.
+"""Writes tests/FILTER_REJECTS.txt, tests/FILTER_APPLIES.txt and
+tests/FILTER_FCODES.txt, the filter reject and apply tests and the tests of
+BPF programs written by hand of libpcap master.
 
 testprogs/TESTrun builds the lists of these tests with Perl code, so this
 script runs that code with perl and prints the lists. It keeps the lines of
-TESTrun up to the end of the reject tests and leaves out the reading of the
+TESTrun up to the end of the BPF programs and leaves out the reading of the
 options and of config.h and the helper modules. The skip functions of
 TESTlib.pm and the check of the name databases are replaced by the same
 answers as `skip_function` in tests/filter.rs, for Linux with glibc on
@@ -15,7 +16,8 @@ Run it from the root of the project. Perl comes with Git for Windows.
 import subprocess
 
 TESTRUN = 'upstream-libpcap-master/testprogs/TESTrun'
-OUT = {'reject': 'tests/FILTER_REJECTS.txt', 'apply': 'tests/FILTER_APPLIES.txt'}
+OUT = {'reject': 'tests/FILTER_REJECTS.txt', 'apply': 'tests/FILTER_APPLIES.txt',
+       'fcode': 'tests/FILTER_FCODES.txt'}
 SCRIPT = 'target/tmp/filter_tests.pl'
 
 # The answers of TESTlib.pm and of the file checks.
@@ -50,6 +52,21 @@ dump_fields 'reject', $_, qw(name DLT netmask expr errstr savefile skip)
 	foreach @filter_reject_tests;
 dump_fields 'apply', $_, qw(name netmask expr savefile results skip)
 	foreach @filter_apply_blocks;
+foreach my $t (@fcode_tests) {
+	my $data = cbpfsfdata_from_string $t->{program};
+	my $count = unpack ('n', substr ($data, CBPFSF_HEADER_SIZE - 2));
+	die "$t->{name}: bad count" if $count * 8 != length ($data) - CBPFSF_HEADER_SIZE;
+	my $dump = exists ($t->{dump}) ? $t->{dump} :
+		is_cbpfsfdata ($t->{program}) ? '' : $t->{program};
+	my %f = %$t;
+	$f{code} = unpack ('H*', substr ($data, CBPFSF_HEADER_SIZE));
+	$f{valid} = defined $dump ? 1 : 0;
+	if (defined $dump) {
+		$dump =~ s/^\s+//gm;
+		$f{dump} = normalise_expected_output bpf_strip_comments $dump;
+	}
+	dump_fields 'fcode', \%f, qw(name code valid dump savefile results skip);
+}
 exit 0;
 '''
 
@@ -67,6 +84,16 @@ HEADER = {
 # without it. `\t`, `\n` and `\\` stand for a tab, a newline and a backslash.
 # maint/filter_tests.py writes the file from testprogs/TESTrun.
 """,
+    'fcode': r"""# BPF programs of libpcap master written by hand, one per line with tabs
+# between the label, the instructions as hex in the byte order of a
+# cbpf-savefile, 1 if the program is valid, the output of bpf_dump for a valid
+# program, the savefile in tests/filter/, the filter results for the packets
+# of the savefile with commas between them and the reason to skip. Every line
+# is a test of the validation and a test of the results, where the program
+# runs without validation. An empty dump of a valid program is not checked.
+# `\t`, `\n` and `\\` stand for a tab, a newline and a backslash.
+# maint/filter_tests.py writes the file from testprogs/TESTrun.
+""",
 }
 
 
@@ -74,7 +101,8 @@ def main():
     lines = open(TESTRUN, encoding='utf-8', newline='').read().split('\n')
     start_options = next(i for i, l in enumerate(lines) if l.startswith('if (! GetOptions ('))
     end_options = next(i for i, l in enumerate(lines) if l.startswith("die 'ERROR: This script"))
-    end_rejects = next(i for i, l in enumerate(lines) if l.startswith('my @translate_accept_blocks'))
+    start_fcodes = next(i for i, l in enumerate(lines) if l.startswith('my @fcode_tests'))
+    end_rejects = next(i for i, l in enumerate(lines) if i > start_fcodes and l == ');') + 1
     out = []
     for i, line in enumerate(lines[:end_rejects]):
         if line.startswith('require $FindBin::RealBin'):
