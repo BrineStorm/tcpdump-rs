@@ -296,35 +296,42 @@ pub struct Dumper {
     output: Output,
     /// `ferror` of the stream. Once a write fails, nothing more is written.
     failed: bool,
-    /// `ftell` of the stream, the count of bytes taken by it.
-    position: u64,
-    /// Whether `ftell` works on the stream.
-    tells: bool,
+    /// `ftell` of the stream, or None when it fails, as on a pipe. It
+    /// counts the bytes written so far, with the ones still in the buffer.
+    position: Option<u64>,
 }
 
-/// Whether `ftell` works on the standard output. It fails where the stream
-/// cannot seek, as on a pipe or a terminal.
-fn stdout_tells() -> bool {
-    #[cfg(unix)]
-    {
-        use std::io::Seek;
-        let handle = std::os::fd::AsFd::as_fd(&io::stdout()).try_clone_to_owned();
-        handle
-            .map(File::from)
-            .is_ok_and(|mut file| file.stream_position().is_ok())
-    }
+/// `ftell` of a stream that nothing has been written to yet. It fails where
+/// the stream cannot seek, as on a pipe or a terminal. Otherwise it is the
+/// offset of the file, which is past the old data when the shell of Windows
+/// opened the standard output with `>>`. A Unix shell opens it with
+/// O_APPEND at offset 0, and the original sees the old data only after its
+/// first write, so there the port counts from 0.
+fn ftell(file: &File) -> Option<u64> {
+    use std::io::Seek;
     // The C runtime of Windows seeks only in a disk file, and some pipes
     // let SetFilePointerEx succeed. A pipe has no creation time and a
     // console has no file information at all.
     #[cfg(windows)]
     {
         use std::os::windows::fs::MetadataExt;
-        let handle = std::os::windows::io::AsHandle::as_handle(&io::stdout()).try_clone_to_owned();
-        handle
-            .map(File::from)
-            .and_then(|file| file.metadata())
-            .is_ok_and(|m| m.creation_time() != 0)
+        if !file.metadata().is_ok_and(|m| m.creation_time() != 0) {
+            return None;
+        }
     }
+    let mut file = file;
+    file.stream_position().ok()
+}
+
+/// [`ftell`] of the standard output.
+fn stdout_ftell() -> Option<u64> {
+    #[cfg(unix)]
+    let handle = std::os::fd::AsFd::as_fd(&io::stdout()).try_clone_to_owned();
+    #[cfg(windows)]
+    let handle = std::os::windows::io::AsHandle::as_handle(&io::stdout()).try_clone_to_owned();
+    #[cfg(not(any(unix, windows)))]
+    let handle: io::Result<File> = Err(io::ErrorKind::Unsupported.into());
+    handle.ok().map(File::from).as_ref().and_then(ftell)
 }
 
 /// What the file header of a dump file says, taken from the capture that
@@ -390,11 +397,14 @@ impl Dumper {
                 "{shown}: link-layer type {dlt} isn't supported in savefiles"
             ));
         };
-        let (output, shown) = if name == "-" {
-            (Output::Stdout, "standard output".into())
+        let (output, position, shown) = if name == "-" {
+            (Output::Stdout, stdout_ftell(), "standard output".into())
         } else {
             match File::create(name) {
-                Ok(file) => (Output::File(BufWriter::new(file)), shown),
+                Ok(file) => {
+                    let position = ftell(&file);
+                    (Output::File(BufWriter::new(file)), position, shown)
+                }
                 Err(e) => return Err(format!("{shown}: {}", errno_text(&e))),
             }
         };
@@ -413,8 +423,7 @@ impl Dumper {
         let mut dumper = Dumper {
             output,
             failed: false,
-            position: 0,
-            tells: name != "-" || stdout_tells(),
+            position,
         };
         if let Err(e) = dumper.write(stdout, &header) {
             return Err(format!("Can't write to {shown}: {}", errno_text(&e)));
@@ -424,7 +433,9 @@ impl Dumper {
 
     fn write(&mut self, stdout: &mut dyn Write, bytes: &[u8]) -> io::Result<()> {
         self.writer(stdout).write_all(bytes)?;
-        self.position += bytes.len() as u64;
+        if let Some(position) = &mut self.position {
+            *position += bytes.len() as u64;
+        }
         Ok(())
     }
 
@@ -458,7 +469,7 @@ impl Dumper {
     /// in the buffer, or None when the stream has no position, as with a
     /// pipe. sf-pcap.c, pcap_dump_ftell64.
     pub fn position(&self) -> Option<u64> {
-        self.tells.then_some(self.position)
+        self.position
     }
 
     /// Sends the buffered packets to the file. sf-pcap.c, pcap_dump_flush.
@@ -484,6 +495,26 @@ mod tests {
     const BE: [u8; 4] = [0xa1, 0xb2, 0xc3, 0xd4];
     const LE_NANO: [u8; 4] = [0x4d, 0x3c, 0xb2, 0xa1];
     const LE_KUZNETZOV: [u8; 4] = [0x34, 0xcd, 0xb2, 0xa1];
+
+    /// `ftell` of a stream follows the offset of a file, as after `>>`, and
+    /// fails on a pipe.
+    #[test]
+    fn ftell_takes_the_offset_of_the_stream() {
+        use std::io::{Seek, SeekFrom};
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/tmp");
+        std::fs::create_dir_all(&dir).expect("target/tmp");
+        let mut file = File::create(dir.join("ftell.pcap")).expect("file");
+        assert_eq!(ftell(&file), Some(0));
+        file.write_all(&[0; 100]).expect("write");
+        file.seek(SeekFrom::Start(60)).expect("seek");
+        assert_eq!(ftell(&file), Some(60));
+        let (_reader, writer) = io::pipe().expect("pipe");
+        #[cfg(unix)]
+        let pipe = File::from(std::os::fd::OwnedFd::from(writer));
+        #[cfg(windows)]
+        let pipe = File::from(std::os::windows::io::OwnedHandle::from(writer));
+        assert_eq!(ftell(&pipe), None);
+    }
 
     /// Builds capture files field by field.
     struct Builder {
