@@ -300,7 +300,7 @@ pub fn module_constants(source: &str) -> BTreeMap<&str, u64> {
 pub fn c_struct_size(source: &str, name: &str) -> u32 {
     let start = source.find(&format!("struct {name} {{")).expect("struct");
     let body = source.get(start..).expect("struct");
-    let body = body.get(..body.find("};").expect("end")).expect("end");
+    let body = body.get(..body.find("\n}").expect("end")).expect("end");
     body.lines()
         .skip(1)
         .map(|line| {
@@ -309,7 +309,7 @@ pub fn c_struct_size(source: &str, name: &str) -> u32 {
                 n.split_once(']').expect("count").0.parse().expect("count")
             });
             let size = match field.split_whitespace().next() {
-                Some("nd_uint8_t" | "nd_byte") => 1,
+                Some("nd_uint8_t" | "nd_byte" | "char") => 1,
                 Some("nd_uint16_t") => 2,
                 Some("nd_uint24_t") => 3,
                 Some("nd_uint32_t" | "nd_ipv4") => 4,

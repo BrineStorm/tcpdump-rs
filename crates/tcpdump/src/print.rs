@@ -52,6 +52,7 @@ use crate::print_juniper::{
     juniper_pppoe_atm_if_print, juniper_pppoe_if_print, juniper_services_if_print,
 };
 use crate::print_null::null_if_print;
+use crate::print_pktap::pktap_if_print;
 use crate::print_ppp::{ppp_bsdos_if_print, ppp_hdlc_if_print, ppp_if_print};
 use crate::print_pppoe::pppoe_if_print;
 use crate::print_raw::raw_if_print;
@@ -188,6 +189,7 @@ const PORTED: &[(&str, IfPrintFn)] = &[
         netanalyzer_transparent_if_print,
     ),
     ("null_if_print", null_if_print),
+    ("pktap_if_print", pktap_if_print),
     ("ppp_bsdos_if_print", ppp_bsdos_if_print),
     ("ppp_hdlc_if_print", ppp_hdlc_if_print),
     ("ppp_if_print", ppp_if_print),
@@ -210,7 +212,7 @@ pub enum IfPrinter {
 }
 
 impl IfPrinter {
-    fn print(self, ndo: &mut Netdissect, h: &PacketHeader, p: &[u8]) -> PrintResult {
+    pub(crate) fn print(self, ndo: &mut Netdissect, h: &PacketHeader, p: &[u8]) -> PrintResult {
         match self {
             IfPrinter::Ported(f) => f(ndo, h, p),
             IfPrinter::Missing(name) => not_implemented(ndo, name),
@@ -230,7 +232,7 @@ pub fn nd_default_print(ndo: &mut Netdissect, p: &[u8], length: u32) -> PrintRes
 }
 
 /// print.c, lookup_printer.
-fn lookup_printer(dlt: u32) -> Option<IfPrinter> {
+pub(crate) fn lookup_printer(dlt: u32) -> Option<IfPrinter> {
     let by_dlt = |dlt| IF_PRINTERS.iter().find(|(d, _)| *d == dlt);
     // Files written on OS X Mavericks give DLT_USER2 for PKTAP.
     let found = by_dlt(dlt).or_else(|| {
@@ -493,10 +495,8 @@ mod tests {
             printed,
             format!("{STAMP}** Not implemented: token_if_print\n")
         );
-        assert!(matches!(
-            get_if_printer(DLT_USER2),
-            IfPrinter::Missing("pktap_if_print")
-        ));
+        // Files written on OS X Mavericks give DLT_USER2 for PKTAP.
+        assert!(matches!(get_if_printer(DLT_USER2), IfPrinter::Ported(_)));
         assert!(matches!(get_if_printer(147), IfPrinter::Ported(_)));
     }
 

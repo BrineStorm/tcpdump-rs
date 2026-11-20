@@ -108,6 +108,7 @@ pub mod print_ospf;
 pub mod print_ospf6;
 pub mod print_pgm;
 pub mod print_pim;
+pub mod print_pktap;
 pub mod print_ppp;
 pub mod print_pppoe;
 pub mod print_pptp;

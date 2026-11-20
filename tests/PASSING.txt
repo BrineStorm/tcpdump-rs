@@ -472,6 +472,7 @@ pimv2_dm-v pimv2_dm-v.out
 pimv2_hellos-v pimv2_hellos-v.out
 pimv2_register-v pimv2_register-v.out
 pimv2_sm-v pimv2_sm-v.out
+pktap-heap-overflow pktap-heap-overflow.out
 ppp-invalid-lengths ppp-invalid-lengths.out
 ppp_ccp_config_deflate_option_asan ppp_ccp_config_deflate_option_asan.out
 ppp_error_hexdump ppp_error_hexdump.out
