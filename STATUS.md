@@ -179,13 +179,13 @@ libpcap 1.10.7 pads an instruction without an operand. `tests/FILTER_DIFFERS.txt
   over the savefiles of libpcap, and BPF programs written by hand are validated, printed and
   run over a savefile.
 - Stage 4, capture from an interface. The crate `tcpdump-capture` loads the wpcap.dll of Npcap
-  when the program first needs it, and `-D` lists the interfaces. Next is the capture with
-  `-i`.
+  when the program first needs it. `-D` lists the interfaces, and `-i` captures with `-p`,
+  `-I`, `-B` and `--immediate-mode`. The filter runs in Npcap, Ctrl+C ends the capture and the
+  statistics follow. Capture has no automatic tests, since they need Npcap and an interface.
 
 ## Known gaps
 
-- Options outside the test suite, capture from an interface and the
-  usage text print a `** Not implemented` line.
+- Options outside the test suite and the usage text print a `** Not implemented` line.
 - MAC addresses are printed as numbers only, like with `-n`. Without it the original looks
   up host names and vendors.
 - Without `-n` the names of IP addresses, protocols and ports print a `** Not implemented` line.

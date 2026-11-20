@@ -322,6 +322,17 @@ impl DumpFormat {
         }
     }
 
+    /// The format for the packets of a capture from an interface, which has
+    /// no extension of the link-layer type.
+    pub fn live(dlt: u32, snapshot: u32, precision: TstampPrecision) -> DumpFormat {
+        DumpFormat {
+            dlt,
+            dlt_ext: 0,
+            snapshot,
+            precision,
+        }
+    }
+
     /// A format with microsecond time stamps.
     #[cfg(test)]
     pub(crate) fn for_tests(dlt: u32, snapshot: u32) -> DumpFormat {

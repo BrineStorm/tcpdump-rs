@@ -5,10 +5,12 @@
 //! tcpdump for Windows links wpcap.dll as a delay-loaded DLL, so it starts
 //! without Npcap and needs it only to capture. This crate loads the DLL at
 //! the first call for the same reason. The calls and structures are those of
-//! pcap/pcap.h of libpcap.
+//! pcap/pcap.h of libpcap. On other systems every call reports that capture
+//! is supported only on Windows.
 
-#[cfg(windows)]
 mod npcap;
+
+pub use npcap::Capture;
 
 /// A network interface that libpcap can capture from. The name and the
 /// description are in the code page of the system, since tcpdump does not
@@ -32,18 +34,44 @@ pub const PCAP_IF_CONNECTION_STATUS_CONNECTED: u32 = 0x0000_0010;
 pub const PCAP_IF_CONNECTION_STATUS_DISCONNECTED: u32 = 0x0000_0020;
 pub const PCAP_IF_CONNECTION_STATUS_NOT_APPLICABLE: u32 = 0x0000_0030;
 
+// pcap/pcap.h, the statuses of pcap_activate and the settings.
+pub const PCAP_ERROR: i32 = -1;
+pub const PCAP_ERROR_NO_SUCH_DEVICE: i32 = -5;
+pub const PCAP_ERROR_PERM_DENIED: i32 = -8;
+pub const PCAP_ERROR_CAPTURE_NOTSUP: i32 = -13;
+pub const PCAP_WARNING: i32 = 1;
+pub const PCAP_WARNING_PROMISC_NOTSUP: i32 = 2;
+
 /// The interfaces that libpcap can capture from, pcap_findalldevs. The error
 /// is the text of libpcap or the reason that Npcap can't be loaded.
 pub fn find_all_devices() -> Result<Vec<Device>, String> {
-    #[cfg(windows)]
-    {
-        npcap::Npcap::get()?.find_all_devices()
-    }
-    #[cfg(not(windows))]
-    {
-        Err(UNSUPPORTED.to_string())
-    }
+    npcap::Npcap::get()?.find_all_devices()
 }
 
-#[cfg(not(windows))]
-const UNSUPPORTED: &str = "capture from an interface is supported only on Windows";
+/// The header of a captured packet, struct pcap_pkthdr.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Header {
+    pub sec: i64,
+    /// Microseconds or nanoseconds, by the precision that was set.
+    pub frac: i64,
+    pub caplen: u32,
+    pub len: u32,
+}
+
+/// What reading a capture gives.
+#[derive(Debug)]
+pub enum Next<'a> {
+    Packet(Header, &'a [u8]),
+    /// The reading stopped on Ctrl+C, PCAP_ERROR_BREAK.
+    Break,
+    /// The text of pcap_geterr.
+    Error(String),
+}
+
+/// The counters of pcap_stats.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Stats {
+    pub recv: u32,
+    pub drop: u32,
+    pub ifdrop: u32,
+}
