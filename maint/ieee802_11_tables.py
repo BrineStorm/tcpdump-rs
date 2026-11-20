@@ -1,12 +1,12 @@
 """Prints the string arrays and the HT rate table of print-802_11.c as Rust.
 
-The arrays auth_alg_text, status_text and reason_text become
-`const NAME: &[&str]`, with the adjacent C literals of an entry joined. With
---htrates the table ieee80211_float_htrates becomes a `[[[f32; 2]; 2]; N]`.
+The arrays of strings become `const NAME: &[&str]`, with the adjacent C
+literals of an entry joined. The table ieee80211_float_htrates becomes a
+`[[[f32; 2]; 2]; N]`.
 A test of the module compares the tables with the sources again.
 
 Run from the root of the project:
-    python -I maint/ieee802_11_tables.py upstream/print-802_11.c [--htrates]
+    python -I maint/ieee802_11_tables.py upstream/print-802_11.c
 """
 
 import re
@@ -27,7 +27,7 @@ def strings(source, name):
     """The entries of a C array of strings, with adjacent literals joined."""
     entries = []
     current = None
-    for token in re.findall(r'"(?:[^"\\]|\\.)*"|,', body(source, f'*{name}[]')):
+    for token in re.findall(r'"(?:[^"\\]|\\.)*"|,', body(source, f'*{name}[')):
         if token == ',':
             entries.append(current)
             current = None
@@ -49,18 +49,18 @@ def rust_strings(name, entries):
 
 def main():
     source = open(sys.argv[1], encoding='utf-8').read()
-    for name in ('auth_alg_text', 'status_text', 'reason_text'):
+    for name in ('auth_alg_text', 'status_text', 'reason_text', 'ht_bandwidth',
+                 'vht_bandwidth'):
         rust_strings(name.upper(), strings(source, name))
-    if '--htrates' in sys.argv:
-        numbers = re.findall(r'([0-9.]+)f', body(source, 'ieee80211_float_htrates'))
-        rows = len(numbers) // 4
-        print('/// print-802_11.c, ieee80211_float_htrates. By MCS index, 20 or 40 MHz,')
-        print('/// and long or short guard interval.')
-        print(f'const IEEE80211_FLOAT_HTRATES: [[[f32; 2]; 2]; {rows}] = [')
-        for i in range(rows):
-            n = numbers[i * 4:i * 4 + 4]
-            print(f'    [[{n[0]}, {n[1]}], [{n[2]}, {n[3]}]],')
-        print('];')
+    numbers = re.findall(r'([0-9.]+)f', body(source, 'ieee80211_float_htrates'))
+    rows = len(numbers) // 4
+    print('/// print-802_11.c, ieee80211_float_htrates. By MCS index, 20 or 40 MHz,')
+    print('/// and long or short guard interval.')
+    print(f'const IEEE80211_FLOAT_HTRATES: [[[f32; 2]; 2]; {rows}] = [')
+    for i in range(rows):
+        n = numbers[i * 4:i * 4 + 4]
+        print(f'    [[{n[0]}, {n[1]}], [{n[2]}, {n[3]}]],')
+    print('];')
 
 
 main()

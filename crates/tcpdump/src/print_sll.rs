@@ -27,7 +27,8 @@ use crate::ethertype::{ETHERTYPE_8021Q, MAX_ETHERNET_LENGTH_VAL};
 use crate::extract::{after, get_be_u16, get_be_u32, get_u8, tcheck_len};
 use crate::netdissect::{MAC_ADDR_LEN, Netdissect, PrintResult, nd_print};
 use crate::pcap::PacketHeader;
-use crate::print::{nd_default_print, not_implemented};
+use crate::print::nd_default_print;
+use crate::print_802_11::ieee802_11_radio_print;
 use crate::print_ether::{ETHERTYPE_VALUES, ethertype_print};
 use crate::print_ipx::ipx_print;
 use crate::print_llc::llc_print;
@@ -190,7 +191,9 @@ fn cooked_payload_print(
 
     if hatype == ARPHRD_IEEE80211_RADIOTAP {
         ndo.ll_hdr_len = ndo.ll_hdr_len.wrapping_add(header_len);
-        return not_implemented(ndo, "ieee802_11_radio_print");
+        let radio_len = ieee802_11_radio_print(ndo, p, length, caplen)?;
+        ndo.ll_hdr_len = ndo.ll_hdr_len.wrapping_add(radio_len);
+        return Ok(());
     }
 
     loop {
@@ -411,11 +414,12 @@ mod tests {
     }
 
     #[test]
-    fn radiotap_is_left_to_its_printer() {
+    fn radiotap_goes_to_its_printer() {
         let mut p = sll(0x0019, &[0]);
         p[2..4].copy_from_slice(&803u16.to_be_bytes());
         let (out, hdrlen) = print(sll_if_print, &p, |_| {});
-        assert_eq!(out, "** Not implemented: ieee802_11_radio_print");
-        assert_eq!(hdrlen, 16);
+        // One byte is too short for the radiotap header.
+        assert_eq!(out, " [|802.11_radio]");
+        assert_eq!(hdrlen, 17);
     }
 }

@@ -1,3 +1,5 @@
+802.11_exthdr ieee802.11_exthdr.out
+802.11_rx-stbc ieee802.11_rx-stbc.out
 802_15_4-data 802_15_4-data.out
 802_15_4-oobr-1 802_15_4-oobr-1.out
 802_15_4-oobr-2 802_15_4-oobr-2.out
@@ -242,7 +244,9 @@ icmpv6_nodeinfo_queryipv6 icmpv6_nodeinfo_queryipv6.out
 icmpv6_nodeinfo_replyipv4 icmpv6_nodeinfo_replyipv4.out
 icmpv6_nodeinfo_replyipv6 icmpv6_nodeinfo_replyipv6.out
 icmpv6_opt24-v icmpv6_opt24-v.out
+ieee802.11_meshhdr-oobr ieee802.11_meshhdr-oobr.out
 ieee802.11_parse_elements_oobr ieee802.11_parse_elements_oobr.out
+ieee802.11_rates_oobr ieee802.11_rates_oobr.out
 ieee802.11_tim_ie_oobr ieee802.11_tim_ie_oobr.out
 igmpv1 igmpv1.out
 igmpv2 igmpv2.out
@@ -514,6 +518,7 @@ ptp_v2_1 ptp_v2_1.out
 q933-heapoverflow-2 q933-heapoverflow-2.out
 qinq QinQpacket.out
 qinqv QinQpacketv.out
+radiotap-heapoverflow radiotap-heapoverflow.out
 radius-port1700 radius-port1700-v.out
 radius-rfc3162 radius-rfc3162-v.out
 radius-rfc4675 radius-rfc4675-v.out

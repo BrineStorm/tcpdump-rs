@@ -23,12 +23,12 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::get_etheraddr_string;
-use crate::extract::{after, get_bytes, get_le_u16, get_le_u32, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u32, get_bytes, get_le_u16, get_le_u32, get_u8, tcheck_len};
 use crate::netdissect::{LladdrInfo, Netdissect, PrintResult, Stop, nd_print};
 use crate::pcap::PacketHeader;
 use crate::print::nd_default_print;
 use crate::print_llc::llc_print;
-use crate::util_print::{fn_print_str, nd_print_trunc, tok2str_or_else};
+use crate::util_print::{fn_print_str, nd_print_trunc, printf_fixed, tok2str_or_else};
 
 const IEEE802_11_FC_LEN: u32 = 2;
 const IEEE802_11_IV_LEN: usize = 3;
@@ -870,6 +870,674 @@ const CTRL_STR: &[(u32, &str)] = &[
     (CTRL_END_ACK, "CF-End+CF-Ack"),
 ];
 
+// Radiotap. print-802_11.c, from struct ieee80211_radiotap_header on.
+
+/// The version, the padding, the length and the first presence bitmap.
+/// print-802_11.c, struct ieee80211_radiotap_header.
+const RADIOTAP_HDR_LEN: usize = 8;
+const RADIOTAP_LEN: usize = 2;
+const RADIOTAP_PRESENT: usize = 4;
+
+// print-802_11.c, enum ieee80211_radiotap_type.
+const IEEE80211_RADIOTAP_TSFT: u32 = 0;
+const IEEE80211_RADIOTAP_FLAGS: u32 = 1;
+const IEEE80211_RADIOTAP_RATE: u32 = 2;
+const IEEE80211_RADIOTAP_CHANNEL: u32 = 3;
+const IEEE80211_RADIOTAP_FHSS: u32 = 4;
+const IEEE80211_RADIOTAP_DBM_ANTSIGNAL: u32 = 5;
+const IEEE80211_RADIOTAP_DBM_ANTNOISE: u32 = 6;
+const IEEE80211_RADIOTAP_LOCK_QUALITY: u32 = 7;
+const IEEE80211_RADIOTAP_TX_ATTENUATION: u32 = 8;
+const IEEE80211_RADIOTAP_DB_TX_ATTENUATION: u32 = 9;
+const IEEE80211_RADIOTAP_DBM_TX_POWER: u32 = 10;
+const IEEE80211_RADIOTAP_ANTENNA: u32 = 11;
+const IEEE80211_RADIOTAP_DB_ANTSIGNAL: u32 = 12;
+const IEEE80211_RADIOTAP_DB_ANTNOISE: u32 = 13;
+const IEEE80211_RADIOTAP_RX_FLAGS: u32 = 14;
+const IEEE80211_RADIOTAP_XCHANNEL: u32 = 18;
+const IEEE80211_RADIOTAP_MCS: u32 = 19;
+const IEEE80211_RADIOTAP_AMPDU_STATUS: u32 = 20;
+const IEEE80211_RADIOTAP_VHT: u32 = 21;
+const IEEE80211_RADIOTAP_NAMESPACE: u32 = 29;
+const IEEE80211_RADIOTAP_VENDOR_NAMESPACE: u32 = 30;
+const IEEE80211_RADIOTAP_EXT: u32 = 31;
+
+const IEEE80211_CHAN_TURBO: u32 = 0x00010;
+const IEEE80211_CHAN_CCK: u32 = 0x00020;
+const IEEE80211_CHAN_OFDM: u32 = 0x00040;
+const IEEE80211_CHAN_2GHZ: u32 = 0x00080;
+const IEEE80211_CHAN_5GHZ: u32 = 0x00100;
+const IEEE80211_CHAN_DYN: u32 = 0x00400;
+const IEEE80211_CHAN_GFSK: u32 = 0x00800;
+const IEEE80211_CHAN_HALF: u32 = 0x04000;
+const IEEE80211_CHAN_QUARTER: u32 = 0x08000;
+const IEEE80211_CHAN_HT20: u32 = 0x10000;
+const IEEE80211_CHAN_HT40U: u32 = 0x20000;
+const IEEE80211_CHAN_HT40D: u32 = 0x40000;
+
+const IEEE80211_CHAN_FHSS: u32 = IEEE80211_CHAN_2GHZ | IEEE80211_CHAN_GFSK;
+const IEEE80211_CHAN_A: u32 = IEEE80211_CHAN_5GHZ | IEEE80211_CHAN_OFDM;
+const IEEE80211_CHAN_B: u32 = IEEE80211_CHAN_2GHZ | IEEE80211_CHAN_CCK;
+const IEEE80211_CHAN_PUREG: u32 = IEEE80211_CHAN_2GHZ | IEEE80211_CHAN_OFDM;
+const IEEE80211_CHAN_G: u32 = IEEE80211_CHAN_2GHZ | IEEE80211_CHAN_DYN;
+
+const IEEE80211_RADIOTAP_F_CFP: u8 = 0x01;
+const IEEE80211_RADIOTAP_F_SHORTPRE: u8 = 0x02;
+const IEEE80211_RADIOTAP_F_WEP: u8 = 0x04;
+const IEEE80211_RADIOTAP_F_FRAG: u8 = 0x08;
+const IEEE80211_RADIOTAP_F_FCS: u8 = 0x10;
+const IEEE80211_RADIOTAP_F_DATAPAD: u8 = 0x20;
+const IEEE80211_RADIOTAP_F_BADFCS: u8 = 0x40;
+
+const IEEE80211_RADIOTAP_MCS_BANDWIDTH_KNOWN: u8 = 0x01;
+const IEEE80211_RADIOTAP_MCS_MCS_INDEX_KNOWN: u8 = 0x02;
+const IEEE80211_RADIOTAP_MCS_GUARD_INTERVAL_KNOWN: u8 = 0x04;
+const IEEE80211_RADIOTAP_MCS_HT_FORMAT_KNOWN: u8 = 0x08;
+const IEEE80211_RADIOTAP_MCS_FEC_TYPE_KNOWN: u8 = 0x10;
+const IEEE80211_RADIOTAP_MCS_STBC_KNOWN: u8 = 0x20;
+const IEEE80211_RADIOTAP_MCS_BANDWIDTH_MASK: u8 = 0x03;
+const IEEE80211_RADIOTAP_MCS_BANDWIDTH_40: u8 = 1;
+const IEEE80211_RADIOTAP_MCS_SHORT_GI: u8 = 0x04;
+const IEEE80211_RADIOTAP_MCS_HT_GREENFIELD: u8 = 0x08;
+const IEEE80211_RADIOTAP_MCS_FEC_LDPC: u8 = 0x10;
+const IEEE80211_RADIOTAP_MCS_STBC_MASK: u8 = 0x60;
+const IEEE80211_RADIOTAP_MCS_STBC_SHIFT: u8 = 5;
+const MAX_MCS_INDEX: u8 = 76;
+
+const IEEE80211_RADIOTAP_VHT_GUARD_INTERVAL_KNOWN: u16 = 0x0004;
+const IEEE80211_RADIOTAP_VHT_BANDWIDTH_KNOWN: u16 = 0x0040;
+const IEEE80211_RADIOTAP_VHT_SHORT_GI: u8 = 0x04;
+const IEEE80211_RADIOTAP_VHT_BANDWIDTH_MASK: u8 = 0x1f;
+const IEEE80211_RADIOTAP_VHT_NSS_MASK: u8 = 0x0f;
+const IEEE80211_RADIOTAP_VHT_MCS_MASK: u8 = 0xf0;
+const IEEE80211_RADIOTAP_VHT_MCS_SHIFT: u8 = 4;
+const IEEE80211_RADIOTAP_CODING_LDPC_USERN: u8 = 0x01;
+
+const PRISM_HDR_LEN: u32 = 144;
+const WLANCAP_MAGIC_COOKIE_V1: u32 = 0x80211001;
+const WLANCAP_MAGIC_COOKIE_V2: u32 = 0x80211002;
+
+const fn radiotap_bit(n: u32) -> u32 {
+    1 << n
+}
+
+/// Reads the fields of a radiotap header. A field is aligned to its size,
+/// counted from the start of the header. cpack.c.
+struct Cpack<'a> {
+    buf: &'a [u8],
+    next: usize,
+}
+
+impl Cpack<'_> {
+    /// The place of a field of `size` bytes after the alignment, if the
+    /// header has room for it. cpack.c, nd_cpack_align_and_reserve.
+    fn align_and_reserve(&self, size: usize) -> Option<usize> {
+        let next = self.next.next_multiple_of(size);
+        (next + size <= self.buf.len()).then_some(next)
+    }
+
+    /// cpack.c, nd_cpack_advance.
+    fn advance(&mut self, skip: usize) -> bool {
+        if self.next + skip > self.buf.len() {
+            return false;
+        }
+        self.next += skip;
+        true
+    }
+
+    fn take<const N: usize>(&mut self) -> Option<[u8; N]> {
+        let at = self.align_and_reserve(N)?;
+        let bytes = self.buf.get(at..at + N)?.try_into().ok()?;
+        self.next = at + N;
+        Some(bytes)
+    }
+
+    fn u8(&mut self) -> Option<u8> {
+        self.take().map(|[byte]| byte)
+    }
+
+    fn i8(&mut self) -> Option<i8> {
+        self.take().map(i8::from_le_bytes)
+    }
+
+    fn u16(&mut self) -> Option<u16> {
+        self.take().map(u16::from_le_bytes)
+    }
+
+    fn i16(&mut self) -> Option<i16> {
+        self.take().map(i16::from_le_bytes)
+    }
+
+    fn u32(&mut self) -> Option<u32> {
+        self.take().map(u32::from_le_bytes)
+    }
+
+    fn u64(&mut self) -> Option<u64> {
+        self.take().map(u64::from_le_bytes)
+    }
+}
+
+/// print-802_11.c, print_chaninfo.
+fn print_chaninfo(ndo: &mut Netdissect, freq: u16, flags: u32, presentflags: u32) -> PrintResult {
+    let is = |chan: u32| flags & chan == chan;
+    nd_print!(ndo, "{freq} MHz")?;
+    if presentflags & radiotap_bit(IEEE80211_RADIOTAP_MCS) != 0 {
+        // With the MCS field the frame is 11n, whatever the flags say.
+        nd_print!(ndo, " 11n")?;
+    } else {
+        if is(IEEE80211_CHAN_FHSS) {
+            nd_print!(ndo, " FHSS")?;
+        }
+        if is(IEEE80211_CHAN_A) {
+            if flags & IEEE80211_CHAN_HALF != 0 {
+                nd_print!(ndo, " 11a/10Mhz")?;
+            } else if flags & IEEE80211_CHAN_QUARTER != 0 {
+                nd_print!(ndo, " 11a/5Mhz")?;
+            } else {
+                nd_print!(ndo, " 11a")?;
+            }
+        }
+        if is(IEEE80211_CHAN_PUREG) || is(IEEE80211_CHAN_G) {
+            if flags & IEEE80211_CHAN_HALF != 0 {
+                nd_print!(ndo, " 11g/10Mhz")?;
+            } else if flags & IEEE80211_CHAN_QUARTER != 0 {
+                nd_print!(ndo, " 11g/5Mhz")?;
+            } else {
+                nd_print!(ndo, " 11g")?;
+            }
+        } else if is(IEEE80211_CHAN_B) {
+            nd_print!(ndo, " 11b")?;
+        }
+        if flags & IEEE80211_CHAN_TURBO != 0 {
+            nd_print!(ndo, " Turbo")?;
+        }
+    }
+    if flags & IEEE80211_CHAN_HT20 != 0 {
+        nd_print!(ndo, " ht/20")?;
+    } else if flags & IEEE80211_CHAN_HT40D != 0 {
+        nd_print!(ndo, " ht/40-")?;
+    } else if flags & IEEE80211_CHAN_HT40U != 0 {
+        nd_print!(ndo, " ht/40+")?;
+    }
+    nd_print!(ndo, " ")
+}
+
+/// The value of a field, or the end of the radiotap header after the
+/// marker when the header has no room for it.
+macro_rules! field {
+    ($ndo:expr, $read:expr) => {
+        match $read {
+            Some(value) => value,
+            None => {
+                nd_print_trunc($ndo)?;
+                return Ok(false);
+            }
+        }
+    };
+}
+
+/// Prints the field `bit`. False when nothing more of the header can be
+/// read. print-802_11.c, print_radiotap_field.
+fn print_radiotap_field(
+    ndo: &mut Netdissect,
+    s: &mut Cpack,
+    bit: u32,
+    flagsp: &mut u8,
+    presentflags: u32,
+) -> Result<bool, Stop> {
+    match bit {
+        IEEE80211_RADIOTAP_TSFT => {
+            let tsft = field!(ndo, s.u64());
+            nd_print!(ndo, "{tsft}us tsft ")?;
+        }
+        IEEE80211_RADIOTAP_FLAGS => {
+            let flags = field!(ndo, s.u8());
+            *flagsp = flags;
+            for (flag, text) in [
+                (IEEE80211_RADIOTAP_F_CFP, "cfp "),
+                (IEEE80211_RADIOTAP_F_SHORTPRE, "short preamble "),
+                (IEEE80211_RADIOTAP_F_WEP, "wep "),
+                (IEEE80211_RADIOTAP_F_FRAG, "fragmented "),
+                (IEEE80211_RADIOTAP_F_BADFCS, "bad-fcs "),
+            ] {
+                if flags & flag != 0 {
+                    nd_print!(ndo, "{text}")?;
+                }
+            }
+        }
+        IEEE80211_RADIOTAP_RATE => {
+            let rate = field!(ndo, s.u8());
+            // The original takes 0x80 with an index up to 15 for an MCS,
+            // as FreeBSD sends it.
+            if (0x80..=0x8f).contains(&rate) {
+                nd_print!(ndo, "MCS {} ", rate & 0x7f)?;
+            } else {
+                nd_print!(ndo, "{} Mb/s ", printf_fixed(0.5 * f64::from(rate), 1))?;
+            }
+        }
+        IEEE80211_RADIOTAP_CHANNEL => {
+            let frequency = field!(ndo, s.u16());
+            let flags = field!(ndo, s.u16());
+            // XChannel replaces Channel.
+            if presentflags & radiotap_bit(IEEE80211_RADIOTAP_XCHANNEL) == 0 {
+                print_chaninfo(ndo, frequency, u32::from(flags), presentflags)?;
+            }
+        }
+        IEEE80211_RADIOTAP_FHSS => {
+            let hopset = field!(ndo, s.u8());
+            let hoppat = field!(ndo, s.u8());
+            nd_print!(ndo, "fhset {hopset} fhpat {hoppat} ")?;
+        }
+        IEEE80211_RADIOTAP_DBM_ANTSIGNAL => {
+            let dbm = field!(ndo, s.i8());
+            nd_print!(ndo, "{dbm}dBm signal ")?;
+        }
+        IEEE80211_RADIOTAP_DBM_ANTNOISE => {
+            let dbm = field!(ndo, s.i8());
+            nd_print!(ndo, "{dbm}dBm noise ")?;
+        }
+        IEEE80211_RADIOTAP_LOCK_QUALITY => {
+            let quality = field!(ndo, s.u16());
+            nd_print!(ndo, "{quality} sq ")?;
+        }
+        IEEE80211_RADIOTAP_TX_ATTENUATION => {
+            let attenuation = field!(ndo, s.i16());
+            nd_print!(ndo, "{} tx power ", -i32::from(attenuation))?;
+        }
+        IEEE80211_RADIOTAP_DB_TX_ATTENUATION => {
+            let attenuation = field!(ndo, s.i8());
+            nd_print!(ndo, "{}dB tx attenuation ", -i32::from(attenuation))?;
+        }
+        IEEE80211_RADIOTAP_DBM_TX_POWER => {
+            let power = field!(ndo, s.i8());
+            nd_print!(ndo, "{power}dBm tx power ")?;
+        }
+        IEEE80211_RADIOTAP_ANTENNA => {
+            let antenna = field!(ndo, s.u8());
+            nd_print!(ndo, "antenna {antenna} ")?;
+        }
+        IEEE80211_RADIOTAP_DB_ANTSIGNAL => {
+            let db = field!(ndo, s.u8());
+            nd_print!(ndo, "{db}dB signal ")?;
+        }
+        IEEE80211_RADIOTAP_DB_ANTNOISE => {
+            let db = field!(ndo, s.u8());
+            nd_print!(ndo, "{db}dB noise ")?;
+        }
+        IEEE80211_RADIOTAP_RX_FLAGS => {
+            field!(ndo, s.u16());
+        }
+        IEEE80211_RADIOTAP_XCHANNEL => {
+            let flags = field!(ndo, s.u32());
+            let frequency = field!(ndo, s.u16());
+            field!(ndo, s.u8());
+            field!(ndo, s.u8());
+            print_chaninfo(ndo, frequency, flags, presentflags)?;
+        }
+        IEEE80211_RADIOTAP_MCS => {
+            let known = field!(ndo, s.u8());
+            let flags = field!(ndo, s.u8());
+            let mcs_index = field!(ndo, s.u8());
+            mcs_print(ndo, known, flags, mcs_index)?;
+        }
+        IEEE80211_RADIOTAP_AMPDU_STATUS => {
+            field!(ndo, s.u32());
+            field!(ndo, s.u16());
+            field!(ndo, s.u8());
+            field!(ndo, s.u8());
+        }
+        IEEE80211_RADIOTAP_VHT => {
+            let known = field!(ndo, s.u16());
+            let flags = field!(ndo, s.u8());
+            let bandwidth = field!(ndo, s.u8());
+            let mut mcs_nss = [0; 4];
+            for value in &mut mcs_nss {
+                *value = field!(ndo, s.u8());
+            }
+            let coding = field!(ndo, s.u8());
+            field!(ndo, s.u8());
+            field!(ndo, s.u16());
+            vht_print(ndo, known, flags, bandwidth, mcs_nss, coding)?;
+        }
+        _ => {
+            // The size of the field is unknown, so nothing after it can
+            // be found.
+            nd_print!(ndo, "[bit {bit}] ")?;
+            return Ok(false);
+        }
+    }
+    Ok(true)
+}
+
+/// The MCS field. print-802_11.c, print_radiotap_field.
+fn mcs_print(ndo: &mut Netdissect, known: u8, flags: u8, mcs_index: u8) -> PrintResult {
+    if known & IEEE80211_RADIOTAP_MCS_MCS_INDEX_KNOWN != 0 {
+        // The original looks up the rate when it knows the bandwidth or
+        // the guard interval, one of them is enough.
+        let either =
+            IEEE80211_RADIOTAP_MCS_BANDWIDTH_KNOWN | IEEE80211_RADIOTAP_MCS_GUARD_INTERVAL_KNOWN;
+        let mut htrate = 0.0;
+        if mcs_index <= MAX_MCS_INDEX && known & either != 0 {
+            let width = usize::from(
+                flags & IEEE80211_RADIOTAP_MCS_BANDWIDTH_MASK
+                    == IEEE80211_RADIOTAP_MCS_BANDWIDTH_40,
+            );
+            let gi = usize::from(flags & IEEE80211_RADIOTAP_MCS_SHORT_GI != 0);
+            htrate = IEEE80211_FLOAT_HTRATES
+                .get(usize::from(mcs_index))
+                .and_then(|rates| rates.get(width))
+                .and_then(|rates| rates.get(gi))
+                .copied()
+                .unwrap_or(0.0);
+        }
+        if htrate != 0.0 {
+            nd_print!(
+                ndo,
+                "{} Mb/s MCS {mcs_index} ",
+                printf_fixed(f64::from(htrate), 1)
+            )?;
+        } else {
+            nd_print!(ndo, "MCS {mcs_index} ")?;
+        }
+    }
+    if known & IEEE80211_RADIOTAP_MCS_BANDWIDTH_KNOWN != 0 {
+        let index = usize::from(flags & IEEE80211_RADIOTAP_MCS_BANDWIDTH_MASK);
+        nd_print!(
+            ndo,
+            "{} ",
+            HT_BANDWIDTH.get(index).copied().unwrap_or_default()
+        )?;
+    }
+    if known & IEEE80211_RADIOTAP_MCS_GUARD_INTERVAL_KNOWN != 0 {
+        let gi = if flags & IEEE80211_RADIOTAP_MCS_SHORT_GI != 0 {
+            "short"
+        } else {
+            "long"
+        };
+        nd_print!(ndo, "{gi} GI ")?;
+    }
+    if known & IEEE80211_RADIOTAP_MCS_HT_FORMAT_KNOWN != 0 {
+        let format = if flags & IEEE80211_RADIOTAP_MCS_HT_GREENFIELD != 0 {
+            "greenfield"
+        } else {
+            "mixed"
+        };
+        nd_print!(ndo, "{format} ")?;
+    }
+    if known & IEEE80211_RADIOTAP_MCS_FEC_TYPE_KNOWN != 0 {
+        let fec = if flags & IEEE80211_RADIOTAP_MCS_FEC_LDPC != 0 {
+            "LDPC"
+        } else {
+            "BCC"
+        };
+        nd_print!(ndo, "{fec} FEC ")?;
+    }
+    if known & IEEE80211_RADIOTAP_MCS_STBC_KNOWN != 0 {
+        let stbc = (flags & IEEE80211_RADIOTAP_MCS_STBC_MASK) >> IEEE80211_RADIOTAP_MCS_STBC_SHIFT;
+        nd_print!(ndo, "RX-STBC{stbc} ")?;
+    }
+    Ok(())
+}
+
+/// The VHT field. print-802_11.c, print_radiotap_field.
+fn vht_print(
+    ndo: &mut Netdissect,
+    known: u16,
+    flags: u8,
+    bandwidth: u8,
+    mcs_nss: [u8; 4],
+    coding: u8,
+) -> PrintResult {
+    for (user, value) in (0..).zip(mcs_nss) {
+        let nss = value & IEEE80211_RADIOTAP_VHT_NSS_MASK;
+        let mcs = (value & IEEE80211_RADIOTAP_VHT_MCS_MASK) >> IEEE80211_RADIOTAP_VHT_MCS_SHIFT;
+        if nss == 0 {
+            continue;
+        }
+        nd_print!(ndo, "User {user} MCS {mcs} ")?;
+        let fec = if coding & (IEEE80211_RADIOTAP_CODING_LDPC_USERN << user) != 0 {
+            "LDPC"
+        } else {
+            "BCC"
+        };
+        nd_print!(ndo, "{fec} FEC ")?;
+    }
+    if known & IEEE80211_RADIOTAP_VHT_BANDWIDTH_KNOWN != 0 {
+        let index = usize::from(bandwidth & IEEE80211_RADIOTAP_VHT_BANDWIDTH_MASK);
+        nd_print!(
+            ndo,
+            "{} ",
+            VHT_BANDWIDTH.get(index).copied().unwrap_or_default()
+        )?;
+    }
+    if known & IEEE80211_RADIOTAP_VHT_GUARD_INTERVAL_KNOWN != 0 {
+        let gi = if flags & IEEE80211_RADIOTAP_VHT_SHORT_GI != 0 {
+            "short"
+        } else {
+            "long"
+        };
+        nd_print!(ndo, "{gi} GI ")?;
+    }
+    Ok(())
+}
+
+/// Prints the fields of one presence bitmap of the radiotap namespace.
+/// False when nothing more of the header can be read.
+/// print-802_11.c, print_in_radiotap_namespace.
+fn print_in_radiotap_namespace(
+    ndo: &mut Netdissect,
+    s: &mut Cpack,
+    flags: &mut u8,
+    presentflags: u32,
+    bit0: u32,
+) -> Result<bool, Stop> {
+    let mut present = presentflags;
+    while present != 0 {
+        let next_present = present & (present - 1);
+        let bitno = (present ^ next_present).trailing_zeros();
+        // The bits from here on mean the same in every bitmap.
+        if bitno >= IEEE80211_RADIOTAP_NAMESPACE {
+            break;
+        }
+        if !print_radiotap_field(ndo, s, bit0.wrapping_add(bitno), flags, presentflags)? {
+            return Ok(false);
+        }
+        present = next_present;
+    }
+    Ok(true)
+}
+
+/// The length of the fields of a vendor namespace. The OUI and the
+/// sub-namespace before it are read and left alone. print-802_11.c,
+/// ieee802_11_radio_print.
+fn vendor_skip_length(s: &mut Cpack) -> Option<u16> {
+    // The original checks the room for the alignment and then reads the
+    // bytes from where it was.
+    s.align_and_reserve(2)?;
+    for _ in 0..4 {
+        s.u8()?;
+    }
+    s.u16()
+}
+
+/// print-802_11.c, ieee802_11_radio_print.
+pub(crate) fn ieee802_11_radio_print(
+    ndo: &mut Netdissect,
+    p: &[u8],
+    length: u32,
+    caplen: u32,
+) -> Result<u32, Stop> {
+    ndo.protocol = "802.11_radio";
+    if caplen < RADIOTAP_HDR_LEN as u32 {
+        nd_print_trunc(ndo)?;
+        return Ok(caplen);
+    }
+    let len = usize::from(get_le_u16(p, RADIOTAP_LEN)?);
+    // The length covers the whole header, so it cannot be shorter than the
+    // fixed part. Without the whole header the original gives up.
+    if len < RADIOTAP_HDR_LEN || (caplen as usize) < len {
+        nd_print_trunc(ndo)?;
+        return Ok(caplen);
+    }
+    let header = get_bytes(p, 0, len)?;
+    let mut cpacker = Cpack {
+        buf: header,
+        next: RADIOTAP_HDR_LEN,
+    };
+    let mut last_present = RADIOTAP_PRESENT;
+    while last_present + 4 <= len
+        && get_le_u32(header, last_present)? & radiotap_bit(IEEE80211_RADIOTAP_EXT) != 0
+    {
+        cpacker.advance(4);
+        last_present += 4;
+    }
+    // More bitmaps than the header has room for.
+    if last_present + 4 > len {
+        nd_print_trunc(ndo)?;
+        return Ok(caplen);
+    }
+
+    let mut bit0: u32 = 0;
+    let mut vendor_namespace = false;
+    let mut skip_length: u16 = 0;
+    let mut flags = 0;
+    for present in (RADIOTAP_PRESENT..=last_present).step_by(4) {
+        let presentflags = get_le_u32(header, present)?;
+        if vendor_namespace {
+            // No vendor namespace has a printer, its fields are skipped.
+            if !cpacker.advance(usize::from(skip_length)) {
+                break;
+            }
+            skip_length = 0;
+        } else if !print_in_radiotap_namespace(ndo, &mut cpacker, &mut flags, presentflags, bit0)? {
+            break;
+        }
+        let namespace = radiotap_bit(IEEE80211_RADIOTAP_NAMESPACE);
+        let vendor = radiotap_bit(IEEE80211_RADIOTAP_VENDOR_NAMESPACE);
+        match presentflags & (namespace | vendor) {
+            0 => bit0 = bit0.wrapping_add(32),
+            switch if switch == namespace => {
+                bit0 = 0;
+                vendor_namespace = false;
+                skip_length = 0;
+            }
+            switch if switch == vendor => {
+                bit0 = 0;
+                vendor_namespace = true;
+                match vendor_skip_length(&mut cpacker) {
+                    Some(length) => skip_length = length,
+                    None => nd_print_trunc(ndo)?,
+                }
+            }
+            // The meaning of both bits is undefined, the original ignores
+            // them.
+            _ => {}
+        }
+    }
+
+    // Atheros pads the 802.11 header.
+    let pad = flags & IEEE80211_RADIOTAP_F_DATAPAD != 0;
+    let fcslen = if flags & IEEE80211_RADIOTAP_F_FCS != 0 {
+        4
+    } else {
+        0
+    };
+    let len = len as u32;
+    let hdrlen = ieee802_11_print(
+        ndo,
+        after(p, len as usize),
+        length.wrapping_sub(len),
+        caplen - len,
+        pad,
+        fcslen,
+    )?;
+    Ok(len.wrapping_add(hdrlen))
+}
+
+/// print-802_11.c, ieee802_11_radio_avs_print.
+fn ieee802_11_radio_avs_print(
+    ndo: &mut Netdissect,
+    p: &[u8],
+    length: u32,
+    caplen: u32,
+) -> Result<u32, Stop> {
+    ndo.protocol = "802.11_radio_avs";
+    if caplen < 8 {
+        nd_print_trunc(ndo)?;
+        return Ok(caplen);
+    }
+    let caphdr_len = get_be_u32(p, 4)?;
+    // The header cannot be shorter than the cookie and the length.
+    if caphdr_len < 8 || caplen < caphdr_len {
+        nd_print_trunc(ndo)?;
+        return Ok(caplen);
+    }
+    let hdrlen = ieee802_11_print(
+        ndo,
+        after(p, caphdr_len as usize),
+        length.wrapping_sub(caphdr_len),
+        caplen - caphdr_len,
+        false,
+        0,
+    )?;
+    Ok(caphdr_len.wrapping_add(hdrlen))
+}
+
+/// The Prism header, or an AVS header with its cookie. print-802_11.c,
+/// prism_if_print.
+pub fn prism_if_print(ndo: &mut Netdissect, h: &PacketHeader, p: &[u8]) -> PrintResult {
+    ndo.protocol = "prism";
+    let caplen = h.caplen;
+    if caplen < 4 {
+        nd_print_trunc(ndo)?;
+        ndo.ll_hdr_len = ndo.ll_hdr_len.wrapping_add(caplen);
+        return Ok(());
+    }
+    let msgcode = get_be_u32(p, 0)?;
+    if msgcode == WLANCAP_MAGIC_COOKIE_V1 || msgcode == WLANCAP_MAGIC_COOKIE_V2 {
+        let hdrlen = ieee802_11_radio_avs_print(ndo, p, h.len, caplen)?;
+        ndo.ll_hdr_len = ndo.ll_hdr_len.wrapping_add(hdrlen);
+        return Ok(());
+    }
+    if caplen < PRISM_HDR_LEN {
+        nd_print_trunc(ndo)?;
+        ndo.ll_hdr_len = ndo.ll_hdr_len.wrapping_add(caplen);
+        return Ok(());
+    }
+    ndo.ll_hdr_len = ndo.ll_hdr_len.wrapping_add(PRISM_HDR_LEN);
+    let p = after(p, PRISM_HDR_LEN as usize);
+    let hdrlen = ieee802_11_print(
+        ndo,
+        p,
+        h.len.wrapping_sub(PRISM_HDR_LEN),
+        caplen - PRISM_HDR_LEN,
+        false,
+        0,
+    )?;
+    ndo.ll_hdr_len = ndo.ll_hdr_len.wrapping_add(hdrlen);
+    Ok(())
+}
+
+/// print-802_11.c, ieee802_11_radio_if_print.
+pub fn ieee802_11_radio_if_print(ndo: &mut Netdissect, h: &PacketHeader, p: &[u8]) -> PrintResult {
+    ndo.protocol = "802.11_radio";
+    let hdrlen = ieee802_11_radio_print(ndo, p, h.len, h.caplen)?;
+    ndo.ll_hdr_len = ndo.ll_hdr_len.wrapping_add(hdrlen);
+    Ok(())
+}
+
+/// print-802_11.c, ieee802_11_radio_avs_if_print.
+pub fn ieee802_11_radio_avs_if_print(
+    ndo: &mut Netdissect,
+    h: &PacketHeader,
+    p: &[u8],
+) -> PrintResult {
+    ndo.protocol = "802.11_radio_avs";
+    let hdrlen = ieee802_11_radio_avs_print(ndo, p, h.len, h.caplen)?;
+    ndo.ll_hdr_len = ndo.ll_hdr_len.wrapping_add(hdrlen);
+    Ok(())
+}
+
 /// print-802_11.c, auth_alg_text.
 const AUTH_ALG_TEXT: &[&str] = &["Open System", "Shared Key", "EAP"];
 
@@ -1056,16 +1724,139 @@ const REASON_TEXT: &[&str] = &[
     "The mesh STA performs channel switching with unspecified reason",
 ];
 
+/// print-802_11.c, ht_bandwidth.
+const HT_BANDWIDTH: &[&str] = &["20 MHz", "40 MHz", "20 MHz (L)", "20 MHz (U)"];
+
+/// print-802_11.c, vht_bandwidth.
+const VHT_BANDWIDTH: &[&str] = &[
+    "20 MHz",
+    "40 MHz",
+    "20 MHz (L)",
+    "20 MHz (U)",
+    "80 MHz",
+    "80 MHz (L)",
+    "80 MHz (U)",
+    "80 MHz (LL)",
+    "80 MHz (LU)",
+    "80 MHz (UL)",
+    "80 MHz (UU)",
+    "160 MHz",
+    "160 MHz (L)",
+    "160 MHz (U)",
+    "160 MHz (LL)",
+    "160 MHz (LU)",
+    "160 MHz (UL)",
+    "160 MHz (UU)",
+    "160 MHz (LLL)",
+    "160 MHz (LLU)",
+    "160 MHz (LUL)",
+    "160 MHz (UUU)",
+    "160 MHz (ULL)",
+    "160 MHz (ULU)",
+    "160 MHz (UUL)",
+    "160 MHz (UUU)",
+    "unknown (26)",
+    "unknown (27)",
+    "unknown (28)",
+    "unknown (29)",
+    "unknown (30)",
+    "unknown (31)",
+];
+
+/// print-802_11.c, ieee80211_float_htrates. By MCS index, 20 or 40 MHz,
+/// and long or short guard interval.
+const IEEE80211_FLOAT_HTRATES: [[[f32; 2]; 2]; 77] = [
+    [[6.5, 7.2], [13.5, 15.0]],
+    [[13.0, 14.4], [27.0, 30.0]],
+    [[19.5, 21.7], [40.5, 45.0]],
+    [[26.0, 28.9], [54.0, 60.0]],
+    [[39.0, 43.3], [81.0, 90.0]],
+    [[52.0, 57.8], [108.0, 120.0]],
+    [[58.5, 65.0], [121.5, 135.0]],
+    [[65.0, 72.2], [135.0, 150.0]],
+    [[13.0, 14.4], [27.0, 30.0]],
+    [[26.0, 28.9], [54.0, 60.0]],
+    [[39.0, 43.3], [81.0, 90.0]],
+    [[52.0, 57.8], [108.0, 120.0]],
+    [[78.0, 86.7], [162.0, 180.0]],
+    [[104.0, 115.6], [216.0, 240.0]],
+    [[117.0, 130.0], [243.0, 270.0]],
+    [[130.0, 144.4], [270.0, 300.0]],
+    [[19.5, 21.7], [40.5, 45.0]],
+    [[39.0, 43.3], [81.0, 90.0]],
+    [[58.5, 65.0], [121.5, 135.0]],
+    [[78.0, 86.7], [162.0, 180.0]],
+    [[117.0, 130.0], [243.0, 270.0]],
+    [[156.0, 173.3], [324.0, 360.0]],
+    [[175.5, 195.0], [364.5, 405.0]],
+    [[195.0, 216.7], [405.0, 450.0]],
+    [[26.0, 28.9], [54.0, 60.0]],
+    [[52.0, 57.8], [108.0, 120.0]],
+    [[78.0, 86.7], [162.0, 180.0]],
+    [[104.0, 115.6], [216.0, 240.0]],
+    [[156.0, 173.3], [324.0, 360.0]],
+    [[208.0, 231.1], [432.0, 480.0]],
+    [[234.0, 260.0], [486.0, 540.0]],
+    [[260.0, 288.9], [540.0, 600.0]],
+    [[0.0, 0.0], [6.0, 6.7]],
+    [[39.0, 43.3], [81.0, 90.0]],
+    [[52.0, 57.8], [108.0, 120.0]],
+    [[65.0, 72.2], [135.0, 150.0]],
+    [[58.5, 65.0], [121.5, 135.0]],
+    [[78.0, 86.7], [162.0, 180.0]],
+    [[97.5, 108.3], [202.5, 225.0]],
+    [[52.0, 57.8], [108.0, 120.0]],
+    [[65.0, 72.2], [135.0, 150.0]],
+    [[65.0, 72.2], [135.0, 150.0]],
+    [[78.0, 86.7], [162.0, 180.0]],
+    [[91.0, 101.1], [189.0, 210.0]],
+    [[91.0, 101.1], [189.0, 210.0]],
+    [[104.0, 115.6], [216.0, 240.0]],
+    [[78.0, 86.7], [162.0, 180.0]],
+    [[97.5, 108.3], [202.5, 225.0]],
+    [[97.5, 108.3], [202.5, 225.0]],
+    [[117.0, 130.0], [243.0, 270.0]],
+    [[136.5, 151.7], [283.5, 315.0]],
+    [[136.5, 151.7], [283.5, 315.0]],
+    [[156.0, 173.3], [324.0, 360.0]],
+    [[65.0, 72.2], [135.0, 150.0]],
+    [[78.0, 86.7], [162.0, 180.0]],
+    [[91.0, 101.1], [189.0, 210.0]],
+    [[78.0, 86.7], [162.0, 180.0]],
+    [[91.0, 101.1], [189.0, 210.0]],
+    [[104.0, 115.6], [216.0, 240.0]],
+    [[117.0, 130.0], [243.0, 270.0]],
+    [[104.0, 115.6], [216.0, 240.0]],
+    [[117.0, 130.0], [243.0, 270.0]],
+    [[130.0, 144.4], [270.0, 300.0]],
+    [[130.0, 144.4], [270.0, 300.0]],
+    [[143.0, 158.9], [297.0, 330.0]],
+    [[97.5, 108.3], [202.5, 225.0]],
+    [[117.0, 130.0], [243.0, 270.0]],
+    [[136.5, 151.7], [283.5, 315.0]],
+    [[117.0, 130.0], [243.0, 270.0]],
+    [[136.5, 151.7], [283.5, 315.0]],
+    [[156.0, 173.3], [324.0, 360.0]],
+    [[175.5, 195.0], [364.5, 405.0]],
+    [[156.0, 173.3], [324.0, 360.0]],
+    [[175.5, 195.0], [364.5, 405.0]],
+    [[195.0, 216.7], [405.0, 450.0]],
+    [[195.0, 216.7], [405.0, 450.0]],
+    [[214.5, 238.3], [445.5, 495.0]],
+];
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::pcap::Timeval;
-    use crate::upstream_test::{c_constants, c_table_values, module_constants, read, values};
+    use crate::upstream_test::{
+        c_constants, c_struct_size, c_table_values, module_constants, read, values,
+    };
 
     /// The entries of a C array of strings, with adjacent literals joined
     /// like the compiler does.
     fn c_string_array(source: &str, name: &str) -> Vec<String> {
-        let start = source.find(&format!("*{name}[]")).expect(name);
+        let start = source.find(&format!("*{name}[")).expect(name);
         let body = source.get(start..).expect(name);
         let body = body
             .get(body.find('{').expect(name)..body.find("};").expect(name))
@@ -1114,7 +1905,16 @@ mod tests {
     #[test]
     fn constants_and_tables_match_the_original() {
         let source = read("print-802_11.c");
-        let defines = c_constants(&[&source]);
+        let mut defines = c_constants(&[&source]);
+        let types = source.find("enum ieee80211_radiotap_type {").expect("enum");
+        for line in source.get(types..).expect("enum").lines().skip(1) {
+            if line.starts_with('}') {
+                break;
+            }
+            if let Some((name, value)) = line.trim().trim_end_matches(',').split_once(" = ") {
+                defines.insert(name, value.parse().expect(name));
+            }
+        }
         // The offsets in the headers have no defines in the original. The
         // tests below print the fields at them.
         let offsets = [
@@ -1133,16 +1933,24 @@ mod tests {
             "MGMT_DA",
             "MGMT_DURATION",
             "MGMT_SA",
+            "RADIOTAP_HDR_LEN",
+            "RADIOTAP_LEN",
+            "RADIOTAP_PRESENT",
         ];
         let mut checked = 0;
         for (name, value) in module_constants(include_str!("print_802_11.rs")) {
             if offsets.contains(&name) {
                 continue;
             }
-            assert_eq!(defines.get(name), Some(&value), "{name}");
+            // Rust wants the last letter of this name in upper case.
+            let c_name = match name {
+                "IEEE80211_RADIOTAP_CODING_LDPC_USERN" => "IEEE80211_RADIOTAP_CODING_LDPC_USERn",
+                name => name,
+            };
+            assert_eq!(defines.get(c_name), Some(&value), "{name}");
             checked += 1;
         }
-        assert_eq!(checked, 50);
+        assert_eq!(checked, 116);
         assert_eq!(values(ST_STR), c_table_values(&source, "st_str", &defines));
         assert_eq!(
             values(CTRL_STR),
@@ -1156,6 +1964,36 @@ mod tests {
         assert_eq!(REASON_TEXT.to_vec(), c_string_array(&source, "reason_text"));
         assert_eq!(STATUS_TEXT.len(), 108);
         assert_eq!(REASON_TEXT.len(), 67);
+        assert_eq!(
+            HT_BANDWIDTH.to_vec(),
+            c_string_array(&source, "ht_bandwidth")
+        );
+        assert_eq!(
+            VHT_BANDWIDTH.to_vec(),
+            c_string_array(&source, "vht_bandwidth")
+        );
+        assert_eq!(VHT_BANDWIDTH.len(), 32);
+        let start = source.find("ieee80211_float_htrates[").expect("htrates");
+        let body = source.get(start..).expect("htrates");
+        let body = body
+            .get(..body.find("};").expect("htrates"))
+            .expect("htrates");
+        let rates: Vec<f32> = body
+            .split(|c: char| !(c.is_ascii_digit() || c == '.' || c == 'f'))
+            .filter_map(|word| word.strip_suffix('f')?.parse().ok())
+            .collect();
+        let table: Vec<f32> = IEEE80211_FLOAT_HTRATES
+            .iter()
+            .flatten()
+            .flatten()
+            .copied()
+            .collect();
+        assert_eq!(table, rates);
+        assert_eq!(table.len(), 4 * (usize::from(MAX_MCS_INDEX) + 1));
+        assert_eq!(
+            c_struct_size(&source, "ieee80211_radiotap_header"),
+            RADIOTAP_HDR_LEN as u32
+        );
         assert_eq!(owned(HT_ACTIONS), action_macro(&source, "PRINT_HT_ACTION"));
         assert_eq!(owned(BA_ACTIONS), action_macro(&source, "PRINT_BA_ACTION"));
         assert_eq!(
@@ -1639,5 +2477,274 @@ mod tests {
             print_fcs(cut(&cts, 11), 11, true, 0),
             (" [|802.11]".to_owned(), 12)
         );
+    }
+
+    /// A radiotap header with the presence bitmaps `present` and the
+    /// fields `fields` after them, followed by an ACK frame and its FCS.
+    fn radiotap(present: &[u32], fields: &[u8]) -> Vec<u8> {
+        let len = 4 + 4 * present.len() + fields.len();
+        let mut frame = vec![0, 0];
+        frame.extend(u16::try_from(len).expect("len").to_le_bytes());
+        for word in present {
+            frame.extend(word.to_le_bytes());
+        }
+        frame.extend(fields);
+        frame.extend(ctrl(0xd, 10));
+        frame.extend([0xfc; 4]);
+        frame
+    }
+
+    fn run_with(
+        if_print: fn(&mut Netdissect, &PacketHeader, &[u8]) -> PrintResult,
+        frame: &[u8],
+        caplen: usize,
+    ) -> (String, PrintResult, u32) {
+        let data = cut(frame, caplen);
+        let h = PacketHeader {
+            ts: Timeval { sec: 0, usec: 0 },
+            caplen: caplen as u32,
+            len: frame.len() as u32,
+        };
+        let mut out = Vec::new();
+        let (result, ll_hdr_len) = {
+            let mut ndo = Netdissect::new(&mut out);
+            ndo.nflag = 1;
+            let result = if_print(&mut ndo, &h, data);
+            (result, ndo.ll_hdr_len)
+        };
+        (String::from_utf8(out).expect("text"), result, ll_hdr_len)
+    }
+
+    fn radio(frame: &[u8]) -> (String, u32) {
+        let (text, result, ll_hdr_len) = run_with(ieee802_11_radio_if_print, frame, frame.len());
+        result.expect("printed");
+        (text, ll_hdr_len)
+    }
+
+    /// The bitmap with the fields `bits`.
+    fn bits(bits: &[u32]) -> u32 {
+        bits.iter().map(|&n| 1 << n).sum()
+    }
+
+    #[test]
+    fn radiotap_fields_are_aligned_to_their_size() {
+        // TSFT at 8, flags at 16, rate at 17, channel at 18, signal at 22
+        // and antenna at 23.
+        let mut fields = 1000u64.to_le_bytes().to_vec();
+        fields.extend([0x12, 0x0b]);
+        fields.extend(2437u16.to_le_bytes());
+        fields.extend(0x00a0u16.to_le_bytes());
+        fields.extend([0xd8, 1]);
+        let frame = radiotap(&[bits(&[0, 1, 2, 3, 5, 11])], &fields);
+        let ack = format!("Acknowledgment RA:{} ", mac(0x11));
+        // The FCS flag cuts the 4 bytes after the ACK.
+        assert_eq!(
+            radio(&frame),
+            (
+                format!(
+                    "1000us tsft short preamble 5.5 Mb/s 2437 MHz 11b -40dBm signal antenna 1 {ack}"
+                ),
+                34
+            )
+        );
+        // The other fields that print, and two that do not. The lock
+        // quality is at 12, the attenuation at 14 and the A-MPDU status
+        // at 20.
+        let mut fields = vec![1, 2, 0xa6, 0];
+        fields.extend(300u16.to_le_bytes());
+        fields.extend(5i16.to_le_bytes());
+        fields.extend([0xfd, 20, 0xff, 0xff]);
+        fields.extend([0xff; 8]);
+        let frame = radiotap(&[bits(&[4, 6, 7, 8, 9, 10, 14, 20])], &fields);
+        assert_eq!(
+            radio(&frame).0,
+            format!(
+                "fhset 1 fhpat 2 -90dBm noise 300 sq -5 tx power 3dB tx attenuation \
+                 20dBm tx power {ack}"
+            )
+        );
+        let frame = radiotap(&[bits(&[1, 2, 12, 13])], &[0x6d, 0x85, 30, 7]);
+        assert_eq!(
+            radio(&frame).0,
+            format!("cfp wep fragmented bad-fcs MCS 5 30dB signal 7dB noise {ack}")
+        );
+    }
+
+    #[test]
+    fn radiotap_channels_name_the_band() {
+        let chaninfo = |flags: u32, presentflags: u32| {
+            let mut out = Vec::new();
+            {
+                let mut ndo = Netdissect::new(&mut out);
+                print_chaninfo(&mut ndo, 5000, flags, presentflags).expect("printed");
+            }
+            String::from_utf8(out).expect("text")
+        };
+        assert_eq!(chaninfo(0x0880, 0), "5000 MHz FHSS ");
+        assert_eq!(chaninfo(0x0140, 0), "5000 MHz 11a ");
+        assert_eq!(chaninfo(0x4140, 0), "5000 MHz 11a/10Mhz ");
+        assert_eq!(chaninfo(0x8140, 0), "5000 MHz 11a/5Mhz ");
+        assert_eq!(chaninfo(0x0150, 0), "5000 MHz 11a Turbo ");
+        assert_eq!(chaninfo(0x00e0, 0), "5000 MHz 11g ");
+        assert_eq!(chaninfo(0x0480, 0), "5000 MHz 11g ");
+        assert_eq!(chaninfo(0x40c0, 0), "5000 MHz 11g/10Mhz ");
+        assert_eq!(chaninfo(0x80c0, 0), "5000 MHz 11g/5Mhz ");
+        assert_eq!(chaninfo(0x0000, 0), "5000 MHz ");
+        assert_eq!(chaninfo(0x50140, 1 << 19), "5000 MHz 11n ht/20 ");
+        assert_eq!(chaninfo(0x40000, 0), "5000 MHz ht/40- ");
+        assert_eq!(chaninfo(0x20000, 0), "5000 MHz ht/40+ ");
+        // XChannel replaces Channel. It starts at 12 after its alignment.
+        let mut fields = vec![0xff; 4];
+        fields.extend(0x20480u32.to_le_bytes());
+        fields.extend(2412u16.to_le_bytes());
+        fields.extend([1, 2]);
+        let frame = radiotap(&[bits(&[3, 18])], &fields);
+        assert!(
+            radio(&frame)
+                .0
+                .starts_with("2412 MHz 11g ht/40+ Acknowledgment")
+        );
+        // With MCS the channel is 11n.
+        let mut fields = 5180u16.to_le_bytes().to_vec();
+        fields.extend(0x0140u16.to_le_bytes());
+        fields.extend([0x07, 0x05, 7]);
+        let frame = radiotap(&[bits(&[3, 19])], &fields);
+        assert!(
+            radio(&frame)
+                .0
+                .starts_with("5180 MHz 11n 150.0 Mb/s MCS 7 40 MHz short GI Acknowledgment")
+        );
+    }
+
+    #[test]
+    fn radiotap_mcs_and_vht() {
+        let mcs = |known: u8, flags: u8, index: u8| {
+            let text = radio(&radiotap(&[bits(&[19])], &[known, flags, index])).0;
+            text.split("Acknowledgment")
+                .next()
+                .expect("text")
+                .to_owned()
+        };
+        // MCS 0 at 20 MHz with the long guard interval is 6.5 Mb/s.
+        assert_eq!(mcs(0x03, 0x00, 0), "6.5 Mb/s MCS 0 20 MHz ");
+        assert_eq!(mcs(0x06, 0x04, 0), "7.2 Mb/s MCS 0 short GI ");
+        assert_eq!(mcs(0x02, 0x00, 7), "MCS 7 ");
+        assert_eq!(mcs(0x03, 0x02, 77), "MCS 77 20 MHz (L) ");
+        assert_eq!(mcs(0x01, 0x03, 7), "20 MHz (U) ");
+        assert_eq!(mcs(0x38, 0x58, 1), "greenfield LDPC FEC RX-STBC2 ");
+        assert_eq!(mcs(0x38, 0x00, 1), "mixed BCC FEC RX-STBC0 ");
+        let mut fields = 0x0044u16.to_le_bytes().to_vec();
+        fields.extend([0x04, 4, 0x92, 0, 0x31, 0, 0x04, 0, 0, 0]);
+        let text = radio(&radiotap(&[bits(&[21])], &fields)).0;
+        assert!(text.starts_with("User 0 MCS 9 BCC FEC User 2 MCS 3 LDPC FEC 80 MHz short GI Ack"));
+        fields.splice(0..4, [0x04, 0x00, 0x00, 26]);
+        let text = radio(&radiotap(&[bits(&[21])], &fields)).0;
+        assert!(text.starts_with("User 0 MCS 9 BCC FEC User 2 MCS 3 LDPC FEC long GI Ack"));
+    }
+
+    #[test]
+    fn radiotap_bitmaps_and_namespaces() {
+        let ack = format!("Acknowledgment RA:{} ", mac(0x11));
+        // A field of unknown size ends the header.
+        let frame = radiotap(&[bits(&[2, 15, 16])], &[2]);
+        assert_eq!(radio(&frame).0, format!("1.0 Mb/s [bit 15] {ack}"));
+        // A second bitmap goes on with bit 32.
+        let frame = radiotap(&[bits(&[11, 31]), 1], &[2, 0]);
+        assert_eq!(radio(&frame).0, format!("antenna 2 [bit 32] {ack}"));
+        // A switch back to the radiotap namespace starts at bit 0 again.
+        let frame = radiotap(&[bits(&[11, 29, 31]), bits(&[12])], &[2, 30]);
+        assert_eq!(radio(&frame).0, format!("antenna 2 30dB signal {ack}"));
+        // A vendor namespace with 3 bytes, after the OUI and the
+        // sub-namespace at 17 and the length at 22.
+        let mut fields = vec![2, 0, 0, 0, 0, 0];
+        fields.extend(3u16.to_le_bytes());
+        fields.extend([0xff, 0xff, 0xff, 7]);
+        let frame = radiotap(
+            &[bits(&[11, 30, 31]), bits(&[0, 29, 31]), bits(&[13])],
+            &fields,
+        );
+        let (text, ll_hdr_len) = radio(&frame);
+        assert_eq!(
+            (text, ll_hdr_len),
+            (format!("antenna 2 7dB noise {ack}"), 28 + 10)
+        );
+        // A vendor namespace without room for its length.
+        let frame = radiotap(&[bits(&[11, 30])], &[2, 0, 0, 0, 0]);
+        assert_eq!(radio(&frame).0, format!("antenna 2  [|802.11_radio]{ack}"));
+        // Skipped vendor fields longer than the header.
+        let mut fields = vec![2, 0, 0, 0, 0, 0];
+        fields.extend(9u16.to_le_bytes());
+        let frame = radiotap(&[bits(&[11, 30, 31]), bits(&[13])], &fields);
+        assert_eq!(radio(&frame).0, format!("antenna 2 {ack}"));
+        // A field cut by the length of the header.
+        let frame = radiotap(&[bits(&[1, 0])], &[0x10, 0, 0, 0]);
+        assert_eq!(radio(&frame).0, format!(" [|802.11_radio]{ack}"));
+        // The FCS flag stays unset when the cut comes first.
+        assert_eq!(radio(&frame).1, 12 + 10);
+    }
+
+    #[test]
+    fn radiotap_headers_that_do_not_fit() {
+        let frame = radiotap(&[bits(&[11])], &[2]);
+        let trunc = " [|802.11_radio]";
+        let (text, result, ll_hdr_len) = run_with(ieee802_11_radio_if_print, &frame, 7);
+        result.expect("printed");
+        assert_eq!((text.as_str(), ll_hdr_len), (trunc, 7));
+        let (text, _, ll_hdr_len) = run_with(ieee802_11_radio_if_print, &frame, 8);
+        assert_eq!((text.as_str(), ll_hdr_len), (trunc, 8));
+        let mut short = frame.clone();
+        short.splice(2..4, [7, 0]);
+        assert_eq!(radio(&short), (trunc.to_owned(), short.len() as u32));
+        // Bitmaps that go on past the header.
+        let frame = radiotap(&[bits(&[31]), bits(&[31])], &[]);
+        let mut frame = frame;
+        frame.splice(2..4, [12, 0]);
+        assert_eq!(radio(&frame), (trunc.to_owned(), frame.len() as u32));
+        // A frame cut inside its 802.11 header.
+        let frame = radiotap(&[bits(&[11])], &[2]);
+        let (text, _, ll_hdr_len) = run_with(ieee802_11_radio_if_print, &frame, 15);
+        assert_eq!(
+            (text.as_str(), ll_hdr_len),
+            ("antenna 2  [|802.11]", 9 + 10)
+        );
+    }
+
+    #[test]
+    fn avs_and_prism_headers() {
+        let ack = format!("Acknowledgment RA:{} ", mac(0x11));
+        let avs = |len: u32| {
+            let mut frame = 0x80211001u32.to_be_bytes().to_vec();
+            frame.extend(len.to_be_bytes());
+            frame.resize(64, 0);
+            frame.extend(ctrl(0xd, 10));
+            frame
+        };
+        let frame = avs(64);
+        let (text, result, ll_hdr_len) =
+            run_with(ieee802_11_radio_avs_if_print, &frame, frame.len());
+        result.expect("printed");
+        assert_eq!((text, ll_hdr_len), (ack.clone(), 74));
+        let (text, _, ll_hdr_len) = run_with(ieee802_11_radio_avs_if_print, &avs(7), 74);
+        assert_eq!((text.as_str(), ll_hdr_len), (" [|802.11_radio_avs]", 74));
+        let (text, _, ll_hdr_len) = run_with(ieee802_11_radio_avs_if_print, &avs(75), 74);
+        assert_eq!((text.as_str(), ll_hdr_len), (" [|802.11_radio_avs]", 74));
+        let (text, _, ll_hdr_len) = run_with(ieee802_11_radio_avs_if_print, &frame, 7);
+        assert_eq!((text.as_str(), ll_hdr_len), (" [|802.11_radio_avs]", 7));
+        // Prism passes headers with the AVS cookies on.
+        let mut v2 = avs(64);
+        v2.splice(0..4, 0x80211002u32.to_be_bytes());
+        let (text, _, ll_hdr_len) = run_with(prism_if_print, &v2, v2.len());
+        assert_eq!((text, ll_hdr_len), (ack.clone(), 74));
+        let mut prism = vec![0; 144];
+        prism.extend(ctrl(0xd, 10));
+        let (text, _, ll_hdr_len) = run_with(prism_if_print, &prism, prism.len());
+        assert_eq!((text, ll_hdr_len), (ack, 154));
+        let (text, _, ll_hdr_len) = run_with(prism_if_print, &prism, 143);
+        assert_eq!((text.as_str(), ll_hdr_len), (" [|prism]", 143));
+        let (text, _, ll_hdr_len) = run_with(prism_if_print, &prism, 3);
+        assert_eq!((text.as_str(), ll_hdr_len), (" [|prism]", 3));
+        // The Prism header counts even when the frame is cut.
+        let (text, _, ll_hdr_len) = run_with(prism_if_print, &prism, 145);
+        assert_eq!((text.as_str(), ll_hdr_len), (" [|802.11]", 145));
     }
 }

@@ -33,7 +33,9 @@ use std::rc::Rc;
 
 use crate::netdissect::{Netdissect, PrintResult, Stop, nd_print};
 use crate::pcap::PacketHeader;
-use crate::print_802_11::ieee802_11_if_print;
+use crate::print_802_11::{
+    ieee802_11_if_print, ieee802_11_radio_avs_if_print, ieee802_11_radio_if_print, prism_if_print,
+};
 use crate::print_802_15_4::{ieee802_15_4_if_print, ieee802_15_4_tap_if_print};
 use crate::print_arcnet::{arcnet_if_print, arcnet_linux_if_print};
 use crate::print_ascii::{ascii_print, hex_and_ascii_print, hex_print};
@@ -169,6 +171,12 @@ const PORTED: &[(&str, IfPrintFn)] = &[
     ("ether_if_print", ether_if_print),
     ("fr_if_print", fr_if_print),
     ("ieee802_11_if_print", ieee802_11_if_print),
+    (
+        "ieee802_11_radio_avs_if_print",
+        ieee802_11_radio_avs_if_print,
+    ),
+    ("ieee802_11_radio_if_print", ieee802_11_radio_if_print),
+    ("prism_if_print", prism_if_print),
     ("ieee802_15_4_if_print", ieee802_15_4_if_print),
     ("ieee802_15_4_tap_if_print", ieee802_15_4_tap_if_print),
     ("ipnet_if_print", ipnet_if_print),

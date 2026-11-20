@@ -3,7 +3,7 @@
 Upstream: tcpdump 4.99.7, tag `tcpdump-4.99.7`. Capture files are read the way libpcap 1.10.7
 reads them.
 
-Original test suite: 629 of 634 tests pass, 19 more are skipped by the build settings.
+Original test suite: 634 of 634 tests pass, 19 more are skipped by the build settings.
 
 ## Done
 
@@ -151,11 +151,12 @@ Original test suite: 629 of 634 tests pass, 19 more are skipped by the build set
 - Stage 3, syslog.
 - Stage 3, SOME/IP.
 - Stage 3, ATM with OAM cells and the SunATM header. LANE and ILMI wait for their printers.
-- Stage 3, UDLD, TIPC, ARCNET, AppleTalk, AARP, GRE, WB, CDP, vat, RTP, RTCP, OLSR, CFM, SCTP, M3UA, SNMP, Juniper, HNCP, sFlow, LMP, OSPF, AODV, lwres, PPTP, IPComp, Classical IP over ATM, IGRP, PKTAP, VQP, NFLOG, Geneve, RIPng, VXLAN, Kerberos, Zephyr, Telnet, Slow Protocols, L2TP, ESP, DECnet, AFS RX, ForCES, IEEE 802.15.4 and IEEE 802.11. The 802.15.4 security header, information elements, command data and multipurpose frames wait. 802.11 frames with a radiotap, AVS or Prism header wait.
+- Stage 3, UDLD, TIPC, ARCNET, AppleTalk, AARP, GRE, WB, CDP, vat, RTP, RTCP, OLSR, CFM, SCTP, M3UA, SNMP, Juniper, HNCP, sFlow, LMP, OSPF, AODV, lwres, PPTP, IPComp, Classical IP over ATM, IGRP, PKTAP, VQP, NFLOG, Geneve, RIPng, VXLAN, Kerberos, Zephyr, Telnet, Slow Protocols, L2TP, ESP, DECnet, AFS RX, ForCES, IEEE 802.15.4 and IEEE 802.11 with radiotap, AVS and Prism headers. The 802.15.4 security header, information elements, command data and multipurpose frames wait.
 
 ## Next
 
-- Stage 3. The remaining printers, the ones that open the most tests first.
+- The audit of stage 3 and its fixes.
+- Stage 4. Filter expressions, `-w` and capture from an interface.
 
 ## Known gaps
 
