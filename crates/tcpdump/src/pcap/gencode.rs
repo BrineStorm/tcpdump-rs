@@ -402,7 +402,6 @@ enum AbsWhich {
 
 /// `enum e_offrel`, what an offset is relative to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[expect(dead_code, reason = "the generators that use the rest come later")]
 enum OffRel {
     Packet,
     LinkHdr,
@@ -2470,6 +2469,80 @@ impl Compiler {
         }
     }
 
+    /// An MPLS packet, with the label `label` when given. Each `mpls`
+    /// moves the network layer past one more label. gencode.c,
+    /// gen_mpls_internal.
+    fn gen_mpls_internal(&mut self, label: Option<u32>) -> R<usize> {
+        let mut b0 = if self.label_stack_depth > 0 {
+            // The bottom-of-stack bit of the previous label is clear.
+            self.gen_mcmp(OffRel::PrevMplsHdr, 2, BPF_B, 0, 0x01)?
+        } else {
+            match self.linktype {
+                DLT_C_HDLC
+                | DLT_HDLC
+                | DLT_EN10MB
+                | DLT_NETANALYZER
+                | DLT_NETANALYZER_TRANSPARENT => self.gen_linktype(ETHERTYPE_MPLS)?,
+                DLT_PPP => self.gen_linktype(PPP_MPLS_UCAST)?,
+                _ => {
+                    let message = format!(
+                        "no MPLS support for {}",
+                        pcap_datalink_val_to_description_or_dlt(self.linktype)
+                    );
+                    return Err(self.bpf_error(message));
+                }
+            }
+        };
+        if let Some(label) = label {
+            if label > 0xfffff {
+                let message = format!("MPLS label {label} greater than maximum {}", 0xfffff);
+                return Err(self.bpf_error(message));
+            }
+            let b1 = self.gen_mcmp(OffRel::LinkPl, 0, BPF_W, label << 12, 0xffff_f000)?;
+            self.and(b0, b1);
+            b0 = b1;
+        }
+        self.off_nl_nosnap += 4;
+        self.off_nl += 4;
+        self.label_stack_depth += 1;
+        Ok(b0)
+    }
+
+    /// A PPPoE session packet, with the session `sess` when given. The
+    /// rest of the filter looks at the PPP header after the PPPoE header.
+    /// gencode.c, gen_pppoes.
+    fn gen_pppoes_internal(&mut self, sess: Option<u32>) -> R<usize> {
+        let mut b0 = self.gen_linktype(ETHERTYPE_PPPOES)?;
+        if let Some(sess) = sess {
+            if sess > 0xffff {
+                let message = format!(
+                    "PPPoE session number {sess} greater than maximum {}",
+                    0xffff
+                );
+                return Err(self.bpf_error(message));
+            }
+            let b1 = self.gen_mcmp(OffRel::LinkPl, 0, BPF_W, sess, 0xffff)?;
+            self.and(b0, b1);
+            b0 = b1;
+        }
+        // PUSH_LINKHDR. The PPP header follows the 6 bytes of the PPPoE
+        // header.
+        self.prevlinktype = self.linktype;
+        self.off_prevlinkhdr = self.off_linkhdr;
+        self.linktype = DLT_PPP;
+        self.off_linkhdr = AbsOffset {
+            is_variable: self.off_linkpl.is_variable,
+            constant_part: self.off_linkpl.constant_part + self.off_nl + 6,
+            reg: self.off_linkpl.reg,
+        };
+        self.is_geneve = false;
+        self.off_linktype = self.off_linkhdr;
+        self.off_linkpl.constant_part = self.off_linkhdr.constant_part + 2;
+        self.off_nl = 0;
+        self.off_nl_nosnap = 0;
+        Ok(b0)
+    }
+
     /// An ARCnet address. gencode.c, gen_acode.
     fn gen_acode_internal(&mut self, s: &str, q: Qual) -> R<usize> {
         if !matches!(self.linktype, DLT_ARCNET | DLT_ARCNET_LINUX) {
@@ -3385,16 +3458,18 @@ impl Gen for Compiler {
         self.not_ported("gen_vlan").ok()
     }
 
-    fn gen_mpls(&mut self, _label_num: u32, _has_label_num: bool) -> Option<usize> {
-        self.not_ported("gen_mpls").ok()
+    fn gen_mpls(&mut self, label_num: u32, has_label_num: bool) -> Option<usize> {
+        self.gen_mpls_internal(has_label_num.then_some(label_num))
+            .ok()
     }
 
     fn gen_pppoed(&mut self) -> Option<usize> {
-        self.not_ported("gen_pppoed").ok()
+        self.gen_linktype(ETHERTYPE_PPPOED).ok()
     }
 
-    fn gen_pppoes(&mut self, _sess_num: u32, _has_sess_num: bool) -> Option<usize> {
-        self.not_ported("gen_pppoes").ok()
+    fn gen_pppoes(&mut self, sess_num: u32, has_sess_num: bool) -> Option<usize> {
+        self.gen_pppoes_internal(has_sess_num.then_some(sess_num))
+            .ok()
     }
 
     fn gen_geneve(&mut self, _vni: u32, _has_vni: bool) -> Option<usize> {

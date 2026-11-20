@@ -38,6 +38,9 @@ HEADER = """# Filter tests of libpcap master whose expected programs differ from
 # mtp3-load      the DPC and SLS fields of MTP3 are loaded with shorter loads
 # slip-dir       the direction of SLIP compares the first byte with the codes
 #                of both directions
+# mpls-bos       the bottom-of-stack bit of an outer MPLS label is checked
+#                with `jset`
+# pppoes-sess    the PPPoE session number is loaded as a halfword
 #
 # The tests below fail because libpcap 1.10.7 rejects the filter.
 #
@@ -57,7 +60,7 @@ HEADER = """# Filter tests of libpcap master whose expected programs differ from
 ORDER = ['relation', 'load-register', 'neg-constant', 'byteop-load', 'image',
          'host-linktype', 'decnet-dst', 'const-fold',
          'tran-load', 'isis-pdu-mask', 'range-one',
-         'port-any', 'arcnet-old', 'wlan-data', 'field-neq', 'mtp3-load', 'slip-dir',
+         'port-any', 'arcnet-old', 'wlan-data', 'field-neq', 'mtp3-load', 'slip-dir', 'mpls-bos', 'pppoes-sess',
          'dsa-tag', 'bacnet', 'vxlan', 'wlan-ba', 'ppi-wlan', 'eproto-names',
          'arith-const', 'memregs', 'jset-ones']
 
@@ -143,6 +146,11 @@ def reasons_of(key, expr, exp, got):
         reasons.add('mtp3-load')
     if key.startswith('accept_slip_') and re.fullmatch(r'inbound|outbound', expr):
         reasons.add('slip-dir')
+    if (re.search(r'\bmpls\b.*\bmpls\b', expr) and 'jset     #0x1 ' in exp
+            and 'jset     #0x1 ' not in got):
+        reasons.add('mpls-bos')
+    if re.search(r'\bpppoes +\d', expr) and 'and      #0xffff\n' in got:
+        reasons.add('pppoes-sess')
     exp_lines, got_lines = shape(exp, False), shape(got, True)
     # The optimizer of 1.10.7 joins the checks in another order.
     if (re.search(r'\bport(range)?\b', expr) and not re.search(r'tcp|udp|sctp', expr)

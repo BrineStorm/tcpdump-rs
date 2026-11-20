@@ -17,6 +17,9 @@ pub(super) const ETHERTYPE_AARP: u32 = 0x80f3;
 pub(super) const ETHERTYPE_IPX: u32 = 0x8137;
 pub(super) const ETHERTYPE_IPV6: u32 = 0x86dd;
 pub(super) const ETHERTYPE_LOOPBACK: u32 = 0x9000;
+pub(super) const ETHERTYPE_MPLS: u32 = 0x8847;
+pub(super) const ETHERTYPE_PPPOED: u32 = 0x8863;
+pub(super) const ETHERTYPE_PPPOES: u32 = 0x8864;
 
 /// llc.h
 pub(super) const LLCSAP_IP: u32 = 0x06;
@@ -37,6 +40,7 @@ pub(super) const PPP_VJC: u32 = 0x002d;
 pub(super) const PPP_VJNC: u32 = 0x002f;
 pub(super) const PPP_BRPDU: u32 = 0x0031;
 pub(super) const PPP_IPV6: u32 = 0x0057;
+pub(super) const PPP_MPLS_UCAST: u32 = 0x0281;
 
 /// arcnet.h
 pub(super) const ARCTYPE_IP_OLD: u32 = 240;
@@ -129,6 +133,9 @@ mod tests {
                     ("ETHERTYPE_IPX", ETHERTYPE_IPX),
                     ("ETHERTYPE_IPV6", ETHERTYPE_IPV6),
                     ("ETHERTYPE_LOOPBACK", ETHERTYPE_LOOPBACK),
+                    ("ETHERTYPE_MPLS", ETHERTYPE_MPLS),
+                    ("ETHERTYPE_PPPOED", ETHERTYPE_PPPOED),
+                    ("ETHERTYPE_PPPOES", ETHERTYPE_PPPOES),
                 ],
             ),
             (
@@ -155,6 +162,7 @@ mod tests {
                     ("PPP_VJNC", PPP_VJNC),
                     ("PPP_BRPDU", PPP_BRPDU),
                     ("PPP_IPV6", PPP_IPV6),
+                    ("PPP_MPLS_UCAST", PPP_MPLS_UCAST),
                 ],
             ),
             (

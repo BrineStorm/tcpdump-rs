@@ -24,6 +24,9 @@
 # mtp3-load      the DPC and SLS fields of MTP3 are loaded with shorter loads
 # slip-dir       the direction of SLIP compares the first byte with the codes
 #                of both directions
+# mpls-bos       the bottom-of-stack bit of an outer MPLS label is checked
+#                with `jset`
+# pppoes-sess    the PPPoE session number is loaded as a halfword
 #
 # The tests below fail because libpcap 1.10.7 rejects the filter.
 #
@@ -663,6 +666,35 @@ accept_moprc_index_DSA_TAG_BRCM_unopt_0	dsa-tag
 accept_moprc_index_PFLOG_unopt_0	load-register image const-fold
 accept_moprc_index_PPI_opt_0	relation load-register image wlan-data
 accept_moprc_index_PPI_unopt_0	relation load-register image wlan-data
+accept_mpls_and_mpls_DSA_TAG_BRCM_opt_0	dsa-tag
+accept_mpls_and_mpls_DSA_TAG_BRCM_unopt_0	dsa-tag
+accept_mpls_and_mpls_DSA_TAG_DSA_opt_0	dsa-tag
+accept_mpls_and_mpls_DSA_TAG_DSA_unopt_0	dsa-tag
+accept_mpls_and_mpls_eth_unopt_0	mpls-bos
+accept_mpls_nullary_DSA_TAG_BRCM_opt_0	dsa-tag
+accept_mpls_nullary_DSA_TAG_BRCM_unopt_0	dsa-tag
+accept_mpls_nullary_DSA_TAG_DSA_opt_0	dsa-tag
+accept_mpls_nullary_DSA_TAG_DSA_unopt_0	dsa-tag
+accept_mpls_unary_DSA_TAG_BRCM_opt_0	dsa-tag
+accept_mpls_unary_DSA_TAG_BRCM_unopt_0	dsa-tag
+accept_mpls_unary_DSA_TAG_DSA_opt_0	dsa-tag
+accept_mpls_unary_DSA_TAG_DSA_unopt_0	dsa-tag
+accept_mpls_unary_and_ip6_DSA_TAG_BRCM_opt_0	dsa-tag
+accept_mpls_unary_and_ip6_DSA_TAG_BRCM_unopt_0	dsa-tag
+accept_mpls_unary_and_ip6_DSA_TAG_DSA_opt_0	dsa-tag
+accept_mpls_unary_and_ip6_DSA_TAG_DSA_unopt_0	dsa-tag
+accept_mpls_unary_and_ip6_src_host_DSA_TAG_BRCM_opt_0	dsa-tag
+accept_mpls_unary_and_ip6_src_host_DSA_TAG_BRCM_unopt_0	dsa-tag
+accept_mpls_unary_and_ip6_src_host_DSA_TAG_DSA_opt_0	dsa-tag
+accept_mpls_unary_and_ip6_src_host_DSA_TAG_DSA_unopt_0	dsa-tag
+accept_mpls_unary_and_ip_DSA_TAG_BRCM_opt_0	dsa-tag
+accept_mpls_unary_and_ip_DSA_TAG_BRCM_unopt_0	dsa-tag
+accept_mpls_unary_and_ip_DSA_TAG_DSA_opt_0	dsa-tag
+accept_mpls_unary_and_ip_DSA_TAG_DSA_unopt_0	dsa-tag
+accept_mpls_unary_and_ip_src_host_DSA_TAG_BRCM_opt_0	dsa-tag
+accept_mpls_unary_and_ip_src_host_DSA_TAG_BRCM_unopt_0	dsa-tag
+accept_mpls_unary_and_ip_src_host_DSA_TAG_DSA_opt_0	dsa-tag
+accept_mpls_unary_and_ip_src_host_DSA_TAG_DSA_unopt_0	dsa-tag
 accept_mtp2_hsio_ne_opt_0	field-neq
 accept_mtp2_hsio_ne_unopt_0	field-neq
 accept_mtp2_sio_ne_opt_0	field-neq
@@ -798,6 +830,8 @@ accept_portrange_opt_0	load-register port-any
 accept_portrange_opt_1	load-register port-any
 accept_portrange_unopt_0	load-register port-any
 accept_portrange_unopt_1	load-register port-any
+accept_pppoes_unary_opt_0	pppoes-sess
+accept_pppoes_unary_unopt_0	pppoes-sess
 accept_radio_index_IEEE802_11_RADIO_AVS_unopt_0	relation load-register
 accept_radio_index_IEEE802_11_RADIO_unopt_0	relation load-register
 accept_radio_index_PRISM_HEADER_opt_0	relation load-register
