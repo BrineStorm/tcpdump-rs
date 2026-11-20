@@ -769,4 +769,17 @@ mod tests {
             Err("truncated dump file; tried to read 10 captured bytes, only got 7".to_owned())
         );
     }
+
+    #[test]
+    fn link_types_without_a_savefile_value_are_refused() {
+        // pcap-common.c, dlt_to_linktype has no value for 13.
+        let format = DumpFormat::for_tests(13, 65535);
+        let mut out = Vec::new();
+        let result = Dumper::open(OsStr::new("-"), &format, &mut out);
+        assert_eq!(
+            result.err().as_deref(),
+            Some("-: link-layer type 13 isn't supported in savefiles")
+        );
+        assert!(out.is_empty());
+    }
 }

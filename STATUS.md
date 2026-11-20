@@ -171,12 +171,14 @@ filters that libpcap 1.10.7 accepts. `tests/FILTER_DIFFERS.txt` lists them with 
   link-layer types, protocols, hosts, networks and ports given by numbers, networks with masks, MAC and ARCnet addresses, broadcast and multicast, direction and interface, VLAN, MPLS and PPPoE, LLC, pflog fields, ATM fields and signalling, MTP2 signal units, protocol chains, Geneve, host and network names, MTP3 fields, variable-length link-layer headers, ports and protocols given by names, the optimizer and the conversion
   into a program. The filter tests read host, MAC and network names from the lines that the
   test script of libpcap asks the system to have. The reject tests check that every error is
-  one that libpcap 1.10.7 can print. Next are `-d`, `-O`, `-F` and filtering in the program.
+  one that libpcap 1.10.7 can print. The program filters the packets it reads and prints the
+  compiled filter with `-d`, and `-O`, `-F`, `-s` and `-y` work. Next are the apply tests of
+  the libpcap test script, which run filters over savefiles.
 - Stage 4, capture from an interface after the filters.
 
 ## Known gaps
 
-- Options outside the test suite, filter expressions, capture from an interface and the
+- Options outside the test suite, capture from an interface and the
   usage text print a `** Not implemented` line.
 - MAC addresses are printed as numbers only, like with `-n`. Without it the original looks
   up host names and vendors.

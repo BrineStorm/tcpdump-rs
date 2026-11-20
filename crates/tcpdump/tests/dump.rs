@@ -294,12 +294,9 @@ fn errors_are_reported_like_in_the_original() {
         assert_eq!(last, format!("{program}: {message}"));
     };
     failed(1, "".as_ref(), "an empty string is not a valid file name");
-    // pcap-common.c, dlt_to_linktype has no value for 13.
-    failed(
-        13,
-        "-".as_ref(),
-        "-: link-layer type 13 isn't supported in savefiles",
-    );
+    // tcpdump.c compiles the filter before it opens the output, and
+    // init_linktype of gencode.c knows no link-layer type 13.
+    failed(13, "-".as_ref(), "unknown data link type 13");
     let missing = scratch("missing").join("x.pcap");
     let message = format!("{}: No such file or directory", missing.display());
     failed(1, missing.as_os_str(), &message);

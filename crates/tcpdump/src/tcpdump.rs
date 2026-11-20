@@ -37,8 +37,12 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::getopt::{LongOption, Parsed, getopt_long};
 use crate::netdissect::{Netdissect, PacketType};
+use crate::pcap::bpf_dump::bpf_dump;
+use crate::pcap::bpf_filter::{bpf_filter, validate_filter};
+use crate::pcap::dlt::{DLT_EN10MB, pcap_datalink_name_to_val};
+use crate::pcap::gencode::compile;
 use crate::pcap::{DumpFormat, Dumper, PacketHeader, Savefile, TstampPrecision, errno_text};
-use crate::print::{get_if_printer, pretty_print_packet};
+use crate::print::{MAXIMUM_SNAPLEN, get_if_printer, pretty_print_packet};
 use crate::util_print::{gmtime, strftime};
 use crate::{S_ERR_HOST_PROGRAM, S_ERR_ND_WRITE_FILE, S_SUCCESS};
 
@@ -145,6 +149,16 @@ struct Request {
     print: bool,
     /// The words that make the filter expression.
     expression: Vec<OsString>,
+    /// `-d`, the number of times it is given.
+    dflag: u32,
+    /// `-F`, the file with the filter expression.
+    infile: Option<OsString>,
+    /// Cleared by `-O`, which turns the optimizer of the filter off.
+    optimize: bool,
+    /// `-s`, 0 when it is not given.
+    snaplen: u32,
+    /// `-y`, the link-layer type for `-d` without a capture file.
+    yflag_dlt: Option<u32>,
 }
 
 /// The name of the program in messages, the part of `argv[0]` after the
@@ -162,27 +176,88 @@ fn program_name(args: &[OsString]) -> String {
     base.unwrap_or_default().to_owned()
 }
 
-/// `atoi` of glibc, which is `strtol` in base 10 cut to an `int`.
-fn atoi(text: &OsStr) -> i32 {
-    let text = text.to_string_lossy();
-    let text = text.trim_start_matches([' ', '\t', '\n', '\x0b', '\x0c', '\r']);
-    let (negative, digits) = match text.as_bytes().first() {
-        Some(b'-') => (true, text.get(1..).unwrap_or_default()),
-        Some(b'+') => (false, text.get(1..).unwrap_or_default()),
-        _ => (false, text),
+/// `strtol` of glibc for a base of 0, 8, 10 or 16. Gives the value and
+/// whether the whole text is a number. Base 0 takes `0x` for hexadecimal and
+/// a leading `0` for octal.
+fn strtol(text: &str, base: u32) -> (i64, bool) {
+    let rest = text.trim_start_matches([' ', '\t', '\n', '\x0b', '\x0c', '\r']);
+    let (negative, rest) = match rest.as_bytes().first() {
+        Some(b'-') => (true, rest.get(1..).unwrap_or_default()),
+        Some(b'+') => (false, rest.get(1..).unwrap_or_default()),
+        _ => (false, rest),
+    };
+    let is_hex = |r: &str| {
+        r.len() > 2
+            && (r.starts_with("0x") || r.starts_with("0X"))
+            && r.as_bytes().get(2).is_some_and(u8::is_ascii_hexdigit)
+    };
+    let (base, digits) = match base {
+        0 | 16 if is_hex(rest) => (16, rest.get(2..).unwrap_or_default()),
+        0 if rest.starts_with('0') => (8, rest),
+        0 => (10, rest),
+        base => (base, rest),
     };
     let mut value: i64 = 0;
-    for digit in digits.bytes().map_while(|b| char::from(b).to_digit(10)) {
+    let mut count = 0;
+    for digit in digits.chars().map_while(|c| c.to_digit(base)) {
         let digit = i64::from(digit);
         // strtol stops at the limits of a long.
         value = if negative {
-            value.saturating_mul(10).saturating_sub(digit)
+            value.saturating_mul(i64::from(base)).saturating_sub(digit)
         } else {
-            value.saturating_mul(10).saturating_add(digit)
+            value.saturating_mul(i64::from(base)).saturating_add(digit)
         };
+        count += 1;
     }
+    (value, count > 0 && count == digits.len())
+}
+
+/// `atoi` of glibc, which is `strtol` in base 10 cut to an `int`.
+fn atoi(text: &OsStr) -> i32 {
     // The cast of C keeps the low 32 bits.
-    value as i32
+    strtol(&text.to_string_lossy(), 10).0 as i32
+}
+
+/// The filter expression from the words after the options, joined with
+/// spaces. tcpdump.c, copy_argv.
+fn copy_argv(words: &[OsString]) -> Vec<u8> {
+    let mut buf = Vec::new();
+    for (i, word) in words.iter().enumerate() {
+        if i > 0 {
+            buf.push(b' ');
+        }
+        buf.extend_from_slice(word.to_string_lossy().as_bytes());
+    }
+    buf
+}
+
+/// The filter expression from the file of `-F`, with every comment from
+/// `#` to the end of the line turned into spaces. The expression ends at
+/// the first NUL byte, as the C string does. tcpdump.c, read_infile.
+fn read_infile(name: &OsStr) -> Result<Vec<u8>, String> {
+    let shown = name.to_string_lossy();
+    let mut buf =
+        std::fs::read(name).map_err(|e| format!("can't open {shown}: {}", errno_text(&e)))?;
+    if buf.len() > i32::MAX as usize {
+        return Err(format!("{shown} is too large"));
+    }
+    let mut in_comment = false;
+    for byte in &mut buf {
+        if *byte == b'#' {
+            in_comment = true;
+        }
+        if in_comment {
+            if *byte == b'\n' {
+                in_comment = false;
+            } else {
+                *byte = b' ';
+            }
+        }
+    }
+    if let Some(end) = buf.iter().position(|&b| b == 0) {
+        buf.truncate(end);
+    }
+    Ok(buf)
 }
 
 enum SizeError {
@@ -471,6 +546,11 @@ fn parse_options(
         wflag: 0,
         print: false,
         expression: parsed.operands,
+        dflag: 0,
+        infile: None,
+        optimize: true,
+        snaplen: 0,
+        yflag_dlt: None,
     };
     for option in parsed.options {
         let (code, value) = match option {
@@ -514,8 +594,10 @@ fn parse_options(
                     }
                 };
             }
+            _ if flag('d') => request.dflag += 1,
             _ if flag('e') => ndo.eflag += 1,
             _ if flag('f') => ndo.fflag += 1,
+            _ if flag('F') => request.infile = Some(value),
             _ if flag('g') => ndo.gflag += 1,
             _ if flag('G') => {
                 request.gflag = atoi(&value);
@@ -529,11 +611,27 @@ fn parse_options(
             _ if flag('K') => ndo.big_kflag += 1,
             _ if flag('n') => ndo.nflag += 1,
             _ if flag('N') => ndo.big_nflag += 1,
+            _ if flag('O') => request.optimize = false,
             _ if flag('q') => {
                 ndo.qflag += 1;
                 ndo.suppress_default_print += 1;
             }
             _ if flag('r') => request.rfile = Some(value),
+            _ if flag('s') => {
+                let text = value.to_string_lossy();
+                let (number, whole) = strtol(&text, 0);
+                // The cast of C to an int.
+                let snaplen = number as i32;
+                match u32::try_from(snaplen) {
+                    Ok(snaplen) if whole && snaplen <= MAXIMUM_SNAPLEN => request.snaplen = snaplen,
+                    _ => {
+                        let message = format!(
+                            "invalid snaplen {text} (must be >= 0 and <= {MAXIMUM_SNAPLEN})"
+                        );
+                        return Err(error(err, program, &message));
+                    }
+                }
+            }
             _ if flag('S') => ndo.big_sflag += 1,
             _ if flag('t') => ndo.tflag += 1,
             _ if flag('T') => {
@@ -568,6 +666,16 @@ fn parse_options(
             _ if flag('X') => {
                 ndo.big_xflag += 1;
                 ndo.suppress_default_print += 1;
+            }
+            _ if flag('y') => {
+                let name = value.to_string_lossy();
+                match pcap_datalink_name_to_val(&name) {
+                    Some(dlt) => request.yflag_dlt = Some(dlt),
+                    None => {
+                        let message = format!("invalid data link type {name}");
+                        return Err(error(err, program, &message));
+                    }
+                }
             }
             _ if flag('#') => ndo.packet_number = true,
             OPTION_TSTAMP_PRECISION => {
@@ -657,28 +765,60 @@ fn read_file(
     program: &str,
 ) -> Result<u8, Exit> {
     let request = parse_options(args, ndo, err, program)?;
-    let Some(rfile) = request.rfile.clone() else {
+    let (file, dlt, snaplen) = match &request.rfile {
+        Some(rfile) => {
+            let file = Savefile::open(rfile, ndo.tstamp_precision)
+                .map_err(|message| error(err, program, &message))?;
+            let dlt = file.datalink();
+            // The names of the link types are not ported, so the number is
+            // printed as libpcap does for a link type without a name.
+            let _ = writeln!(
+                err,
+                "reading from file {}, link-type {dlt}, snapshot length {}",
+                rfile.to_string_lossy(),
+                file.snapshot()
+            );
+            if dlt == crate::pcap::dlt::DLT_LINUX_SLL2 {
+                let _ = writeln!(err, "Warning: interface names might be incorrect");
+            }
+            if let Some(what) = file.missing_post_processing() {
+                return Err(not_implemented(ndo.out, what));
+            }
+            let snaplen = file.snapshot();
+            (Some(file), dlt, snaplen)
+        }
+        // The program is printed for a dead handle without a device.
+        None if request.dflag > 0 => {
+            let snaplen = match request.snaplen {
+                0 => MAXIMUM_SNAPLEN,
+                snaplen => snaplen,
+            };
+            let dlt = request.yflag_dlt.unwrap_or_else(|| {
+                let _ = writeln!(err, "Warning: assuming Ethernet");
+                DLT_EN10MB
+            });
+            (None, dlt, snaplen)
+        }
+        None => return Err(not_implemented(ndo.out, "capture from an interface")),
+    };
+    let cmdbuf = match &request.infile {
+        Some(name) => read_infile(name).map_err(|message| error(err, program, &message))?,
+        None => copy_argv(&request.expression),
+    };
+    // A capture file has no network, so the netmask is 0.
+    let fcode = compile(&cmdbuf, dlt, snaplen, request.optimize, 0)
+        .map_err(|message| error(err, program, &message))?;
+    if request.dflag > 0 {
+        // bpf_dump writes with printf and ignores errors.
+        let _ = bpf_dump(&fcode, request.dflag, ndo.out);
+        return Ok(S_SUCCESS);
+    }
+    let Some(mut file) = file else {
         return Err(not_implemented(ndo.out, "capture from an interface"));
     };
-    let mut file = Savefile::open(&rfile, ndo.tstamp_precision)
-        .map_err(|message| error(err, program, &message))?;
-    let dlt = file.datalink();
-    // The names of the link types are not ported, so the number is printed
-    // as libpcap does for a link type without a name.
-    let _ = writeln!(
-        err,
-        "reading from file {}, link-type {dlt}, snapshot length {}",
-        rfile.to_string_lossy(),
-        file.snapshot()
-    );
-    if dlt == crate::pcap::dlt::DLT_LINUX_SLL2 {
-        let _ = writeln!(err, "Warning: interface names might be incorrect");
-    }
-    if let Some(what) = file.missing_post_processing() {
-        return Err(not_implemented(ndo.out, what));
-    }
-    if !request.expression.is_empty() {
-        return Err(not_implemented(ndo.out, "filter expressions"));
+    // pcap_setfilter, pcapint_install_bpf_program of optimize.c.
+    if !validate_filter(&fcode) {
+        return Err(error(err, program, "BPF program is not valid"));
     }
 
     let mut dumper = match &request.wfile {
@@ -703,6 +843,9 @@ fn read_file(
     while left != 0 {
         match file.next_packet() {
             Ok(None) => break,
+            // pcap_offline_read of savefile.c counts and passes on only the
+            // packets that the filter accepts.
+            Ok(Some((h, data))) if bpf_filter(&fcode, data, h.len) == 0 => {}
             Ok(Some((h, data))) => {
                 packets_captured = packets_captured.wrapping_add(1);
                 if left > 0 {
@@ -756,6 +899,7 @@ fn read_file(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::path::Path;
 
     fn run(line: &[&str]) -> (u8, String, String) {
         let mut args = vec![OsString::from("/usr/sbin/tcpdump")];
@@ -942,6 +1086,11 @@ mod tests {
             wflag,
             print: false,
             expression: Vec::new(),
+            dflag: 0,
+            infile: None,
+            optimize: true,
+            snaplen: 0,
+            yflag_dlt: None,
         };
         let format = DumpFormat::for_tests(1, 65535);
         let mut out = Vec::new();
@@ -1077,5 +1226,137 @@ mod tests {
             err,
             "tcpdump: no such file.pcap: No such file or directory\n"
         );
+    }
+
+    #[test]
+    fn strtol_reads_like_glibc() {
+        assert_eq!(strtol("0x10", 0), (16, true));
+        assert_eq!(strtol("010", 0), (8, true));
+        assert_eq!(strtol(" -5", 0), (-5, true));
+        assert_eq!(strtol("08", 0), (0, false));
+        assert_eq!(strtol("0x", 0), (0, false));
+        assert_eq!(strtol("", 0), (0, false));
+        assert_eq!(strtol("12a", 10), (12, false));
+    }
+
+    /// The program of `ip` and of `ip and ip` without the optimizer, after
+    /// gencode.c and bpf_image.c of libpcap 1.10.7.
+    const IP_PROGRAM: &str = "(000) ldh      [12]\n\
+        (001) jeq      #0x800           jt 2\tjf 3\n\
+        (002) ret      #262144\n\
+        (003) ret      #0\n";
+    const IP_AND_IP_PROGRAM: &str = "(000) ldh      [12]\n\
+        (001) jeq      #0x800           jt 2\tjf 5\n\
+        (002) ldh      [12]\n\
+        (003) jeq      #0x800           jt 4\tjf 5\n\
+        (004) ret      #262144\n\
+        (005) ret      #0\n";
+
+    #[test]
+    fn d_prints_the_program_of_the_filter() {
+        let warning = "Warning: assuming Ethernet\n".to_string();
+        assert_eq!(
+            run(&["-d", "ip"]),
+            (S_SUCCESS, IP_PROGRAM.to_string(), warning.clone())
+        );
+        assert_eq!(
+            run(&["-d", "ip", "and", "ip"]),
+            (S_SUCCESS, IP_PROGRAM.to_string(), warning.clone())
+        );
+        assert_eq!(
+            run(&["-d", "-O", "ip", "and", "ip"]),
+            (S_SUCCESS, IP_AND_IP_PROGRAM.to_string(), warning)
+        );
+        // bpf_dump.c, the formats of -dd and -ddd.
+        assert_eq!(
+            run(&["-dd", "-y", "RAW"]),
+            (
+                S_SUCCESS,
+                "{ 0x6, 0, 0, 0x00040000 },\n".to_string(),
+                String::new()
+            )
+        );
+        assert_eq!(
+            run(&["-ddd", "-s", "0x64", "-y", "raw"]),
+            (S_SUCCESS, "1\n6 0 0 100\n".to_string(), String::new())
+        );
+    }
+
+    #[test]
+    fn f_reads_the_filter_from_a_file() {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/tmp");
+        std::fs::create_dir_all(&dir).expect("target/tmp");
+        let path = dir.join("tcpdump-F.txt");
+        std::fs::write(&path, b"ip # and not\nand ip\0 or arp").expect("the filter file");
+        let name = path.to_string_lossy().into_owned();
+        let (status, out, _) = run(&["-d", "-O", "-F", &name, "ignored"]);
+        assert_eq!((status, out.as_str()), (S_SUCCESS, IP_AND_IP_PROGRAM));
+    }
+
+    #[test]
+    fn filter_errors_are_reported_like_in_the_original() {
+        let failed = |line: &[&str], message: &str| {
+            let (status, out, err) = run(line);
+            assert_eq!(status, S_ERR_HOST_PROGRAM, "{line:?}");
+            assert_eq!(out, "", "{line:?}");
+            assert!(
+                err.ends_with(&format!("tcpdump: {message}\n")),
+                "{line:?} {err:?}"
+            );
+        };
+        failed(&["-d", "-y", "nosuch"], "invalid data link type nosuch");
+        failed(
+            &["-s", "262145"],
+            "invalid snaplen 262145 (must be >= 0 and <= 262144)",
+        );
+        failed(
+            &["-s", "-1"],
+            "invalid snaplen -1 (must be >= 0 and <= 262144)",
+        );
+        failed(
+            &["-s", "0x"],
+            "invalid snaplen 0x (must be >= 0 and <= 262144)",
+        );
+        failed(
+            &["-d", "ip", "and"],
+            "can't parse filter expression: syntax error",
+        );
+        failed(
+            &["-d", "-F", "no such file"],
+            "can't open no such file: No such file or directory",
+        );
+    }
+
+    /// The packets of mptcp-fclose.pcap that a filter accepts print like in
+    /// mptcp-fclose.out of the original, numbered from 1.
+    #[test]
+    fn the_filter_selects_the_packets_of_a_file() {
+        let tests = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream/tests");
+        let Ok(expected) = std::fs::read_to_string(tests.join("mptcp-fclose.out")) else {
+            return;
+        };
+        let pcap = tests
+            .join("mptcp-fclose.pcap")
+            .to_string_lossy()
+            .into_owned();
+        let select = |arp: bool, count: usize| {
+            let mut out = String::new();
+            let lines = expected.lines().filter(|l| l.contains(" ARP, ") == arp);
+            for (i, line) in lines.take(count).enumerate() {
+                let (_, rest) = line.trim_start().split_once("  ").expect("a packet number");
+                out.push_str(&format!("{:5}  {rest}\n", i + 1));
+            }
+            out
+        };
+        let run_filter = |extra: &[&str]| {
+            let mut line = vec!["-#", "-n", "-tttt", "-r", &pcap];
+            line.extend_from_slice(extra);
+            let (status, out, _) = run(&line);
+            assert_eq!(status, S_SUCCESS, "{extra:?}");
+            out
+        };
+        assert_eq!(run_filter(&["ip"]), select(false, usize::MAX));
+        assert_eq!(run_filter(&["not", "ip"]), select(true, usize::MAX));
+        assert_eq!(run_filter(&["-c", "3", "tcp"]), select(false, 3));
     }
 }
