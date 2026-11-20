@@ -5,6 +5,10 @@ reads them.
 
 Original test suite: 634 of 634 tests pass, 19 more are skipped by the build settings.
 
+Filter tests of libpcap master: 11 of 3781 accept tests pass, 740 more are skipped. 108
+programs of master differ from those of libpcap 1.10.7, and `tests/FILTER_DIFFERS.txt`
+lists them with the changes.
+
 ## Done
 
 - Stage 0, first step. Cargo workspace, the program stub and the run of the original test
@@ -161,7 +165,10 @@ Original test suite: 634 of 634 tests pass, 19 more are skipped by the build set
 ## Next
 
 - Stage 4, filters. A port of the libpcap 1.10.7 compiler. Done are the BPF interpreter, the
-  validator, the `-d` formats, the scanner and the grammar. Next is gencode in pieces, optimize and nametoaddr, then `-d`, `-O`, `-F` and filtering in the program.
+  validator, the `-d` formats, the scanner, the grammar, the core of gencode and the
+  conversion into a program. Next are the gencode parts by the count of failing tests,
+  such as 802.11 types, names, protocol abbreviations and networks, then the optimizer,
+  nametoaddr, the reject tests, and `-d`, `-O`, `-F` and filtering in the program.
 - Stage 4, capture from an interface after the filters.
 
 ## Known gaps

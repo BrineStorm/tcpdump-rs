@@ -1,0 +1,90 @@
+# Filter tests of libpcap master whose expected programs differ from what the
+# code of libpcap 1.10.7 generates. The tests run and must fail. Each line has
+# the test without the number of the alias and the changes of master.
+# maint/filter_differs.py writes the file.
+#
+# relation       comparisons of two values end with `jeq x`
+# load-register  an index load frees its register before it takes a new one
+# neg-constant   the negation of a constant gives the negated constant
+# byteop-load    `byte N | V` and `byte N & V` load the byte first
+# image          an instruction without an operand prints without padding
+accept_0_arth_eq_0_unopt	relation
+accept_0_eq_0_unopt	relation neg-constant image
+accept_14_memregs_before_link_EN10MB_unopt	relation load-register
+accept_14_memregs_before_link_IEEE802_11_unopt	relation load-register
+accept_15_memregs_before_link_EN10MB_unopt	relation load-register
+accept_15_memregs_before_link_IEEE802_11_unopt	relation load-register
+accept_16_arth_imm_unopt	relation
+accept_16_arth_len_unopt	relation
+accept_17_arth_imm_unopt	relation
+accept_17_arth_len_unopt	relation
+accept_1_arth_eq_1_arth_unopt	relation
+accept_1_eq_1_unopt	relation neg-constant image
+accept_PDA_eq_PDA_unopt	relation load-register
+accept_byte_and_unopt	byteop-load
+accept_byte_or_unopt	byteop-load
+accept_div_by_0_optimizer_unopt	relation
+accept_icmp6_types_unopt	relation
+accept_icmp_types_unopt	relation
+accept_ld_jset_0x00000000_unopt	relation load-register
+accept_ld_jset_0x000000FF_unopt	relation load-register
+accept_ld_jset_0x0000FFFF_unopt	relation load-register
+accept_ld_jset_0x00FFFFFF_unopt	relation load-register
+accept_ld_jset_0xFF000000_unopt	relation load-register
+accept_ld_jset_0xFFFF0000_unopt	relation load-register
+accept_ld_jset_0xFFFFFF00_unopt	relation load-register
+accept_ld_jset_0xFFFFFFFF_unopt	relation load-register
+accept_ldb_jset_0x00000000_unopt	relation load-register
+accept_ldb_jset_0x000000FF_unopt	relation load-register
+accept_ldb_jset_0x0000FFFF_unopt	relation load-register
+accept_ldb_jset_0x00FFFFFF_unopt	relation load-register
+accept_ldb_jset_0xFF000000_unopt	relation load-register
+accept_ldb_jset_0xFFFF0000_unopt	relation load-register
+accept_ldb_jset_0xFFFFFF00_unopt	relation load-register
+accept_ldb_jset_0xFFFFFFFF_unopt	relation load-register
+accept_ldh_jset_0x00000000_unopt	relation load-register
+accept_ldh_jset_0x000000FF_unopt	relation load-register
+accept_ldh_jset_0x0000FFFF_unopt	relation load-register
+accept_ldh_jset_0x00FFFFFF_unopt	relation load-register
+accept_ldh_jset_0xFF000000_unopt	relation load-register
+accept_ldh_jset_0xFFFF0000_unopt	relation load-register
+accept_ldh_jset_0xFFFFFF00_unopt	relation load-register
+accept_ldh_jset_0xFFFFFFFF_unopt	relation load-register
+accept_len_eq_len_unopt	relation
+accept_link_index_ARCNET_LINUX_unopt	relation load-register
+accept_link_index_DSA_TAG_BRCM_unopt	relation load-register
+accept_link_index_IEEE802_11_unopt	relation load-register
+accept_link_index_LINUX_SLL2_unopt	relation load-register
+accept_link_index_LINUX_SLL_unopt	relation load-register
+accept_link_index_PFLOG_unopt	relation load-register
+accept_link_index_PPP_unopt	relation load-register
+accept_link_index_RAW_unopt	relation load-register
+accept_link_index_byte_EN10MB_unopt	relation load-register
+accept_link_index_halfword_EN10MB_unopt	relation load-register
+accept_link_index_word_EN10MB_unopt	relation load-register
+accept_lsh_by_32_optimizer_unopt	relation
+accept_mod_by_0_optimizer_unopt	relation
+accept_named_offsets_unopt	relation
+accept_neg_0_arth_eq_0_unopt	relation image
+accept_neg_1_arth_ne_1_arth_unopt	relation image
+accept_neg_1_ne_1_unopt	relation neg-constant image
+accept_neg_2147483647_arth_eq_2147483649_unopt	relation image
+accept_neg_2147483647_eq_2147483649_unopt	relation neg-constant image
+accept_neg_2147483648_arth_eq_2147483648_unopt	relation image
+accept_neg_2147483648_eq_2147483648_unopt	relation neg-constant image
+accept_neg_4294967295_arth_eq_1_unopt	relation image
+accept_neg_4294967295_eq_1_unopt	relation neg-constant image
+accept_neg_PDA_ne_PDA_unopt	relation load-register image
+accept_neg_len_ne_len_unopt	relation image
+accept_neg_neg_0_arth_eq_0_unopt	relation image
+accept_neg_neg_1_arth_eq_1_arth_unopt	relation image
+accept_neg_neg_PDA_eq_PDA_unopt	relation load-register image
+accept_neg_neg_len_eq_len_unopt	relation image
+accept_neg_neg_neg_1_arth_ne_1_arth_unopt	relation image
+accept_neg_neg_neg_PDA_ne_PDA_unopt	relation load-register image
+accept_neg_neg_neg_len_ne_len_unopt	relation image
+accept_radio_index_IEEE802_11_RADIO_AVS_unopt	relation load-register
+accept_radio_index_IEEE802_11_RADIO_unopt	relation load-register
+accept_radio_index_PRISM_HEADER_unopt	relation load-register
+accept_rsh_by_32_optimizer_unopt	relation
+accept_tcp_flags_unopt	relation

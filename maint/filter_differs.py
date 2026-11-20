@@ -1,0 +1,86 @@
+"""Writes tests/FILTER_DIFFERS.txt, the filter tests of libpcap master whose
+expected programs differ from what the code of libpcap 1.10.7 generates.
+
+Run `cargo test --test main filter` first. It writes the wrong programs into
+target/tmp/filter-wrong.txt. Every wrong program needs a known difference of
+master, and the script stops on the first one without it. The differences
+come from reading gencode.c and bpf_image.c of both versions.
+"""
+
+import re
+
+HEADER = """# Filter tests of libpcap master whose expected programs differ from what the
+# code of libpcap 1.10.7 generates. The tests run and must fail. Each line has
+# the test without the number of the alias and the changes of master.
+# maint/filter_differs.py writes the file.
+#
+# relation       comparisons of two values end with `jeq x`
+# load-register  an index load frees its register before it takes a new one
+# neg-constant   the negation of a constant gives the negated constant
+# byteop-load    `byte N | V` and `byte N & V` load the byte first
+# image          an instruction without an operand prints without padding
+"""
+
+ORDER = ['relation', 'load-register', 'neg-constant', 'byteop-load', 'image']
+
+
+def shape(prog, ours):
+    """The program without register numbers and jump targets. In our program
+    `sub x` with `jeq #0x0` becomes the `jeq x` of master."""
+    lines = []
+    for line in prog.strip('\n').split('\n'):
+        line = re.sub(r'^\(\d+\) ', '', line).rstrip()
+        line = re.sub(r'jt \d+\tjf \d+', 'J', line)
+        line = re.sub(r'M\[\d+\]', 'M[]', line)
+        lines.append(re.sub(r'\s+', ' ', line))
+    if not ours:
+        return lines
+    out = []
+    i = 0
+    while i < len(lines):
+        if lines[i] == 'sub x' and i + 1 < len(lines) and lines[i + 1].startswith('jeq #0x0 '):
+            out.append('jeq x J')
+            i += 2
+        else:
+            out.append(lines[i])
+            i += 1
+    return out
+
+
+def reasons_of(key, exp, got):
+    reasons = set()
+    if re.search(r'\) sub +x$', got, re.M) and 'jeq      x' in exp:
+        reasons.add('relation')
+    if re.search(r'\[x \+ \d+\]', got):
+        reasons.add('load-register')
+    if 'neg' in got and 'neg' not in exp:
+        reasons.add('neg-constant')
+    if key.startswith('accept_byte_or') or key.startswith('accept_byte_and'):
+        reasons.add('byteop-load')
+    if re.search(r'^\(\d+\) \S+ +$', got, re.M):
+        reasons.add('image')
+    return reasons
+
+
+def main():
+    text = open('target/tmp/filter-wrong.txt', encoding='utf-8', newline='').read()
+    entries = re.findall(
+        r'^(accept_\S+) `(.*?)`\nexpected:\n(.*?)got:\n(.*?)\n(?=accept_|\Z)',
+        text, re.S | re.M)
+    marks = {}
+    for label, _expr, exp, got in entries:
+        key = re.sub(r'_\d+$', '', label)
+        reasons = reasons_of(key, exp, got)
+        assert reasons, f'no known difference for {label}'
+        # Without the changes of the program, the programs must match.
+        if reasons <= {'relation', 'load-register', 'image'}:
+            assert shape(exp, False) == shape(got, True), f'other changes in {label}'
+        marks.setdefault(key, set()).update(reasons)
+    with open('tests/FILTER_DIFFERS.txt', 'w', encoding='utf-8', newline='') as f:
+        f.write(HEADER)
+        for key in sorted(marks):
+            f.write(key + '\t' + ' '.join(r for r in ORDER if r in marks[key]) + '\n')
+    print(len(entries), 'programs,', len(marks), 'tests')
+
+
+main()

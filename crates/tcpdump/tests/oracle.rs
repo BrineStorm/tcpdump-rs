@@ -257,7 +257,7 @@ fn exit_line(code: i32) -> Option<String> {
 /// Checks the run against the record of passing tests and adds the new ones.
 /// The record is replaced as a whole, so that an interrupted run cannot
 /// leave it cut.
-fn update_record(path: &Path, passed: &BTreeSet<String>) -> Result<(), String> {
+pub(crate) fn update_record(path: &Path, passed: &BTreeSet<String>) -> Result<(), String> {
     let text = fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
     let recorded: BTreeSet<&str> = text.lines().collect();
     let lost: Vec<&str> = recorded

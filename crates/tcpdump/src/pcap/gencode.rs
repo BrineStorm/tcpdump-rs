@@ -50,8 +50,15 @@
 // POSSIBILITY OF SUCH DAMAGE.
 
 //! The code generator of filter expressions, after gencode.c and gencode.h
-//! of libpcap. This part has the qualifiers and the functions that the
-//! parser calls.
+//! of libpcap. The generator builds the flow graph of blocks and statements
+//! that optimize.c turns into a BPF program. The parts it does not have yet
+//! end the compilation with `** Not implemented`.
+
+use super::bpf::*;
+use super::dlt::*;
+use super::grammar::parse;
+use super::optimize::icode_to_fcode;
+use super::scanner::set_error;
 
 /// `struct qual`, the qualifiers of a primitive such as `src host`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -273,6 +280,1183 @@ pub trait Gen {
 
     fn gen_p80211_type(&mut self, ty: u32, mask: u32) -> Option<Self::Block>;
     fn gen_p80211_fcdir(&mut self, fcdir: u32) -> Option<Self::Block>;
+}
+
+// The code generation itself, after gencode.c. The C code keeps blocks and
+// statements in chunks and links them by pointers. Here they live in the
+// vectors of `Icode` and link by indices. A function of gencode.c that calls
+// `bpf_error` returns `Err(Abort)` with the error set, where the C code jumps
+// back to the entry point with `longjmp`.
+
+/// The error of a generator is set, `bpf_error` of gencode.c.
+#[derive(Debug)]
+pub(super) struct Abort;
+
+type R<T> = Result<T, Abort>;
+
+/// `OFFSET_NOT_SET`, the offset of a header that the link-layer type does
+/// not have.
+const OFFSET_NOT_SET: u32 = 0xffff_ffff;
+
+/// A BPF opcode as the C code keeps it, in an `int`.
+const fn op(code: u16) -> i32 {
+    code as i32
+}
+
+/// `JMP` of gencode.c.
+const fn jmp(code: u16) -> i32 {
+    op(code | BPF_JMP | BPF_K)
+}
+
+/// `struct stmt` together with `struct slist`. The jumps of a statement
+/// point to statements of the same block.
+#[derive(Debug, Clone, Copy, Default)]
+pub(super) struct Stmt {
+    pub code: i32,
+    pub jt: Option<usize>,
+    pub jf: Option<usize>,
+    pub k: u32,
+    pub next: Option<usize>,
+}
+
+/// `struct block`, with the fields that code generation and conversion use.
+#[derive(Debug, Clone, Default)]
+pub(super) struct Block {
+    pub code: i32,
+    pub k: u32,
+    pub stmts: Option<usize>,
+    /// `JT(b)`, the successor of `et`.
+    pub jt: Option<usize>,
+    /// `JF(b)`, the successor of `ef`.
+    pub jf: Option<usize>,
+    pub sense: bool,
+    pub head: usize,
+    pub mark: u32,
+    pub longjt: u32,
+    pub longjf: u32,
+    pub offset: i32,
+}
+
+/// `struct icode`, with the blocks and the statements of the program.
+#[derive(Debug, Default)]
+pub(super) struct Icode {
+    pub blocks: Vec<Block>,
+    pub stmts: Vec<Stmt>,
+    pub root: Option<usize>,
+    pub cur_mark: u32,
+}
+
+/// `struct arth`, a value of an arithmetic expression in a register.
+#[derive(Debug, Clone, Copy)]
+struct Arth {
+    /// Protocol checks the value needs.
+    b: Option<usize>,
+    s: usize,
+    regno: usize,
+}
+
+/// `bpf_abs_offset`, an offset from the beginning of the packet. A
+/// variable part lives in a register.
+#[derive(Debug, Clone, Copy)]
+struct AbsOffset {
+    is_variable: bool,
+    constant_part: u32,
+    reg: Option<usize>,
+}
+
+impl AbsOffset {
+    const ZERO: AbsOffset = AbsOffset {
+        is_variable: false,
+        constant_part: 0,
+        reg: None,
+    };
+}
+
+/// The offsets of `compiler_state_t` that `gen_abs_offset_varpart` takes.
+#[derive(Debug, Clone, Copy)]
+enum AbsWhich {
+    LinkHdr,
+    PrevLinkHdr,
+    LinkPl,
+    LinkType,
+}
+
+/// `enum e_offrel`, what an offset is relative to.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[expect(dead_code, reason = "the generators that use the rest come later")]
+enum OffRel {
+    Packet,
+    LinkHdr,
+    PrevLinkHdr,
+    Llc,
+    PrevMplsHdr,
+    LinkType,
+    LinkPl,
+    LinkPlNoSnap,
+    TranIpv4,
+    TranIpv6,
+}
+
+/// `compiler_state_t`, the state of one compilation.
+#[derive(Debug)]
+#[expect(dead_code, reason = "the generators that read the rest come later")]
+pub struct Compiler {
+    pub(super) ic: Icode,
+    arths: Vec<Arth>,
+    error: Option<String>,
+    netmask: u32,
+    snaplen: u32,
+    no_optimize: bool,
+    pcap_fddipad: u32,
+    outermostlinktype: u32,
+    prevlinktype: u32,
+    linktype: u32,
+    off_outermostlinkhdr: AbsOffset,
+    off_prevlinkhdr: AbsOffset,
+    off_linkhdr: AbsOffset,
+    off_linkpl: AbsOffset,
+    off_linktype: AbsOffset,
+    is_atm: bool,
+    off_vpi: u32,
+    off_vci: u32,
+    off_proto: u32,
+    off_payload: u32,
+    is_geneve: bool,
+    is_vlan_vloffset: bool,
+    off_nl: u32,
+    off_nl_nosnap: u32,
+    off_li: u32,
+    off_li_hsl: u32,
+    off_sio: u32,
+    off_opc: u32,
+    off_dpc: u32,
+    off_sls: u32,
+    label_stack_depth: u32,
+    vlan_stack_depth: u32,
+    regused: [bool; BPF_MEMWORDS as usize],
+    curreg: usize,
+}
+
+/// Compiles a filter expression for a dead handle with the given link-layer
+/// type and snapshot length, and gives the program or the error message.
+///
+/// gencode.c, pcap_compile.
+pub fn compile(
+    expr: &[u8],
+    linktype: u32,
+    snaplen: u32,
+    optimize: bool,
+    netmask: u32,
+) -> Result<Vec<BpfInsn>, String> {
+    let mut cs = Compiler::new(netmask, snaplen);
+    if snaplen == 0 {
+        return Err("snaplen of 0 rejects all packets".to_string());
+    }
+    if cs.init_linktype(linktype).is_err() || parse(expr, &mut cs).is_none() {
+        return Err(cs
+            .error
+            .unwrap_or_else(|| "can't parse filter expression".to_string()));
+    }
+    let root = match cs.ic.root {
+        Some(root) => root,
+        None => cs.gen_retblk(snaplen),
+    };
+    if optimize && !cs.no_optimize {
+        return Err("** Not implemented: the optimizer".to_string());
+    }
+    icode_to_fcode(&mut cs.ic, root)
+}
+
+impl Compiler {
+    fn new(netmask: u32, snaplen: u32) -> Compiler {
+        Compiler {
+            ic: Icode::default(),
+            arths: Vec::new(),
+            error: None,
+            netmask,
+            snaplen,
+            no_optimize: false,
+            pcap_fddipad: 0,
+            outermostlinktype: 0,
+            prevlinktype: 0,
+            linktype: 0,
+            off_outermostlinkhdr: AbsOffset::ZERO,
+            off_prevlinkhdr: AbsOffset::ZERO,
+            off_linkhdr: AbsOffset::ZERO,
+            off_linkpl: AbsOffset::ZERO,
+            off_linktype: AbsOffset::ZERO,
+            is_atm: false,
+            off_vpi: OFFSET_NOT_SET,
+            off_vci: OFFSET_NOT_SET,
+            off_proto: OFFSET_NOT_SET,
+            off_payload: OFFSET_NOT_SET,
+            is_geneve: false,
+            is_vlan_vloffset: false,
+            off_nl: 0,
+            off_nl_nosnap: 0,
+            off_li: OFFSET_NOT_SET,
+            off_li_hsl: OFFSET_NOT_SET,
+            off_sio: OFFSET_NOT_SET,
+            off_opc: OFFSET_NOT_SET,
+            off_dpc: OFFSET_NOT_SET,
+            off_sls: OFFSET_NOT_SET,
+            label_stack_depth: 0,
+            vlan_stack_depth: 0,
+            regused: [false; BPF_MEMWORDS as usize],
+            curreg: 0,
+        }
+    }
+
+    /// `bpf_error`. The first error stays.
+    fn bpf_error(&mut self, message: impl Into<String>) -> Abort {
+        set_error(&mut self.error, message.into());
+        Abort
+    }
+
+    /// The error for a part of gencode.c that the port does not have yet.
+    fn not_ported<T>(&mut self, what: &str) -> R<T> {
+        Err(self.bpf_error(format!("** Not implemented: {what}")))
+    }
+
+    fn new_block(&mut self, code: i32) -> usize {
+        let n = self.ic.blocks.len();
+        self.ic.blocks.push(Block {
+            code,
+            head: n,
+            ..Block::default()
+        });
+        n
+    }
+
+    fn new_stmt(&mut self, code: i32) -> usize {
+        self.ic.stmts.push(Stmt {
+            code,
+            ..Stmt::default()
+        });
+        self.ic.stmts.len() - 1
+    }
+
+    fn new_stmt_k(&mut self, code: i32, k: u32) -> usize {
+        let s = self.new_stmt(code);
+        self.ic.stmts[s].k = k;
+        s
+    }
+
+    fn gen_retblk(&mut self, v: u32) -> usize {
+        let b = self.new_block(op(BPF_RET | BPF_K));
+        self.ic.blocks[b].k = v;
+        b
+    }
+
+    /// Appends the list `s1` to the list `s0`.
+    fn sappend(&mut self, s0: usize, s1: usize) {
+        let mut s = s0;
+        while let Some(next) = self.ic.stmts[s].next {
+            s = next;
+        }
+        self.ic.stmts[s].next = Some(s1);
+    }
+
+    /// Points the open branches of the list at `target`. The list goes
+    /// through the branches that are not taken.
+    fn backpatch(&mut self, list: usize, target: usize) {
+        let mut p = Some(list);
+        while let Some(b) = p {
+            let block = &mut self.ic.blocks[b];
+            if !block.sense {
+                p = block.jt.replace(target);
+            } else {
+                p = block.jf.replace(target);
+            }
+        }
+    }
+
+    /// Appends the list `b1` to the end of the list `b0`.
+    fn merge(&mut self, b0: usize, b1: usize) {
+        let mut p = b0;
+        loop {
+            let block = &mut self.ic.blocks[p];
+            let next = if !block.sense {
+                &mut block.jt
+            } else {
+                &mut block.jf
+            };
+            match *next {
+                Some(n) => p = n,
+                None => {
+                    *next = Some(b1);
+                    return;
+                }
+            }
+        }
+    }
+
+    fn and(&mut self, b0: usize, b1: usize) {
+        let head1 = self.ic.blocks[b1].head;
+        self.backpatch(b0, head1);
+        self.not(b0);
+        self.not(b1);
+        self.merge(b1, b0);
+        self.not(b1);
+        self.ic.blocks[b1].head = self.ic.blocks[b0].head;
+    }
+
+    fn or(&mut self, b0: usize, b1: usize) {
+        self.not(b0);
+        let head1 = self.ic.blocks[b1].head;
+        self.backpatch(b0, head1);
+        self.not(b0);
+        self.merge(b1, b0);
+        self.ic.blocks[b1].head = self.ic.blocks[b0].head;
+    }
+
+    fn not(&mut self, b: usize) {
+        let block = &mut self.ic.blocks[b];
+        block.sense = !block.sense;
+    }
+
+    fn finish_parse_internal(&mut self, p: usize) -> R<()> {
+        let head = self.ic.blocks[p].head;
+        self.insert_compute_vloffsets(head)?;
+        if let Some(check) = self.gen_ppi_dlt_check() {
+            self.and(check, p);
+        }
+        let accept = self.gen_retblk(self.snaplen);
+        self.backpatch(p, accept);
+        self.not(p);
+        let reject = self.gen_retblk(0);
+        self.backpatch(p, reject);
+        self.ic.root = Some(self.ic.blocks[p].head);
+        Ok(())
+    }
+
+    /// Sets the offsets of the headers for the link-layer type.
+    ///
+    /// gencode.c, init_linktype.
+    fn init_linktype(&mut self, linktype: u32) -> R<()> {
+        self.outermostlinktype = linktype;
+        self.prevlinktype = linktype;
+        self.linktype = linktype;
+        self.off_outermostlinkhdr = AbsOffset::ZERO;
+        self.off_prevlinkhdr = AbsOffset::ZERO;
+        self.off_linkhdr = AbsOffset::ZERO;
+        self.off_linkpl = AbsOffset::ZERO;
+        self.off_linktype = AbsOffset::ZERO;
+        self.is_atm = false;
+        self.off_vpi = OFFSET_NOT_SET;
+        self.off_vci = OFFSET_NOT_SET;
+        self.off_proto = OFFSET_NOT_SET;
+        self.off_payload = OFFSET_NOT_SET;
+        self.is_geneve = false;
+        self.is_vlan_vloffset = false;
+        self.off_li = OFFSET_NOT_SET;
+        self.off_li_hsl = OFFSET_NOT_SET;
+        self.off_sio = OFFSET_NOT_SET;
+        self.off_opc = OFFSET_NOT_SET;
+        self.off_dpc = OFFSET_NOT_SET;
+        self.off_sls = OFFSET_NOT_SET;
+        self.label_stack_depth = 0;
+        self.vlan_stack_depth = 0;
+
+        const NS: u32 = OFFSET_NOT_SET;
+        // The offsets of the link-layer type field, of the link-layer
+        // payload, of the network layer in the payload, and of the network
+        // layer when there is no SNAP header.
+        let (linktype_off, linkpl, nl, nl_nosnap) = match linktype {
+            DLT_ARCNET => (2, 6, 0, 0),
+            DLT_ARCNET_LINUX => (4, 8, 0, 0),
+            DLT_EN10MB => (12, 14, 0, 3),
+            DLT_SLIP => (NS, 16, 0, 0),
+            DLT_SLIP_BSDOS => (NS, 24, 0, 0),
+            DLT_NULL | DLT_LOOP => (0, 4, 0, 0),
+            DLT_ENC => (0, 12, 0, 0),
+            DLT_PPP | DLT_PPP_PPPD | DLT_C_HDLC | DLT_HDLC | DLT_PPP_SERIAL => (2, 4, 0, 0),
+            DLT_PPP_ETHER => (6, 8, 0, 0),
+            DLT_PPP_BSDOS => (5, 24, 0, 0),
+            DLT_FDDI => (13 + self.pcap_fddipad, 13 + self.pcap_fddipad, 8, 3),
+            DLT_IEEE802 => (14, 14, 8, 3),
+            DLT_PRISM_HEADER | DLT_IEEE802_11_RADIO_AVS | DLT_IEEE802_11_RADIO | DLT_PPI => {
+                self.off_linkhdr.is_variable = true;
+                self.off_linkpl.is_variable = true;
+                (24, 0, 8, 3)
+            }
+            DLT_IEEE802_11 => {
+                self.off_linkpl.is_variable = true;
+                (24, 0, 8, 3)
+            }
+            DLT_ATM_RFC1483 | DLT_ATM_CLIP => (0, 0, 8, 3),
+            DLT_SUNATM => {
+                // sunatmpos.h and atmuni31.h.
+                self.is_atm = true;
+                self.off_vpi = 1;
+                self.off_vci = 2;
+                self.off_proto = 0;
+                self.off_payload = 4;
+                (4, 4, 8, 3)
+            }
+            DLT_RAW | DLT_IPV4 | DLT_IPV6 => (NS, 0, 0, 0),
+            DLT_LINUX_SLL => (14, 16, 0, 0),
+            DLT_LINUX_SLL2 => (0, 20, 0, 0),
+            DLT_LTALK => (NS, 0, 0, 0),
+            DLT_IP_OVER_FC => (16, 16, 8, 3),
+            DLT_FRELAY => (NS, 0, 0, 0),
+            DLT_MFR => (NS, 0, 4, 0),
+            DLT_APPLE_IP_OVER_IEEE1394 => (16, 18, 0, 0),
+            DLT_SYMANTEC_FIREWALL => (6, 44, 0, 0),
+            DLT_PFLOG => {
+                self.off_linkpl.is_variable = true;
+                (0, 0, 0, 0)
+            }
+            DLT_JUNIPER_MFR | DLT_JUNIPER_MLFR | DLT_JUNIPER_MLPPP | DLT_JUNIPER_PPP
+            | DLT_JUNIPER_CHDLC | DLT_JUNIPER_FRELAY => (4, 4, 0, NS),
+            DLT_JUNIPER_ATM1 => (4, 4, 0, 10),
+            DLT_JUNIPER_ATM2 => (8, 8, 0, 10),
+            DLT_JUNIPER_PPPOE | DLT_JUNIPER_ETHER => (16, 14, 18, 21),
+            DLT_JUNIPER_PPPOE_ATM => (4, 6, 0, NS),
+            DLT_JUNIPER_GGSN => (6, 12, 0, NS),
+            DLT_JUNIPER_ES => (6, NS, NS, NS),
+            DLT_JUNIPER_MONITOR => (12, 12, 0, NS),
+            DLT_JUNIPER_SERVICES => (12, NS, NS, NS),
+            DLT_JUNIPER_VP | DLT_JUNIPER_ST => (18, NS, NS, NS),
+            DLT_JUNIPER_ISM => (8, NS, NS, NS),
+            DLT_JUNIPER_VS
+            | DLT_JUNIPER_SRX_E2E
+            | DLT_JUNIPER_FIBRECHANNEL
+            | DLT_JUNIPER_ATM_CEMIC => (8, NS, NS, NS),
+            DLT_MTP2 => {
+                self.set_mtp_offsets(2);
+                (NS, NS, NS, NS)
+            }
+            DLT_MTP2_WITH_PHDR => {
+                self.set_mtp_offsets(6);
+                (NS, NS, NS, NS)
+            }
+            DLT_ERF => {
+                self.set_mtp_offsets(22);
+                (NS, NS, NS, NS)
+            }
+            DLT_PFSYNC => (NS, 4, 0, 0),
+            DLT_IPNET => (1, 24, 0, NS),
+            DLT_NETANALYZER => {
+                self.off_linkhdr.constant_part = 4;
+                (4 + 12, 4 + 14, 0, 3)
+            }
+            DLT_NETANALYZER_TRANSPARENT => {
+                self.off_linkhdr.constant_part = 12;
+                (12 + 12, 12 + 14, 0, 3)
+            }
+            DLT_BACNET_MS_TP
+            | DLT_AX25_KISS
+            | DLT_EN3MB
+            | DLT_AX25
+            | DLT_PRONET
+            | DLT_CHAOS
+            | DLT_REDBACK_SMARTEDGE
+            | DLT_HHDLC => (NS, NS, NS, NS),
+            _ if HIGH_MATCHING.contains(&linktype) => (NS, NS, NS, NS),
+            _ => {
+                return Err(self.bpf_error(format!("unknown data link type {linktype}")));
+            }
+        };
+        self.off_linktype.constant_part = linktype_off;
+        self.off_linkpl.constant_part = linkpl;
+        self.off_nl = nl;
+        self.off_nl_nosnap = nl_nosnap;
+        self.off_outermostlinkhdr = self.off_linkhdr;
+        self.off_prevlinkhdr = self.off_linkhdr;
+        Ok(())
+    }
+
+    /// The offsets of the MTP2 and MTP3 fields after a header of `base`
+    /// bytes, the `DLT_MTP2` family of init_linktype.
+    fn set_mtp_offsets(&mut self, base: u32) {
+        self.off_li = base;
+        self.off_li_hsl = base + 2;
+        self.off_sio = base + 1;
+        self.off_opc = base + 2;
+        self.off_dpc = base + 2;
+        self.off_sls = base + 5;
+    }
+
+    fn abs_offset(&mut self, which: AbsWhich) -> &mut AbsOffset {
+        match which {
+            AbsWhich::LinkHdr => &mut self.off_linkhdr,
+            AbsWhich::PrevLinkHdr => &mut self.off_prevlinkhdr,
+            AbsWhich::LinkPl => &mut self.off_linkpl,
+            AbsWhich::LinkType => &mut self.off_linktype,
+        }
+    }
+
+    /// Loads the variable part of an offset into X, or gives nothing for a
+    /// constant offset.
+    fn gen_abs_offset_varpart(&mut self, which: AbsWhich) -> R<Option<usize>> {
+        let off = *self.abs_offset(which);
+        if !off.is_variable {
+            return Ok(None);
+        }
+        let reg = match off.reg {
+            Some(reg) => reg,
+            None => {
+                let reg = self.alloc_reg()?;
+                self.abs_offset(which).reg = Some(reg);
+                reg
+            }
+        };
+        Ok(Some(self.new_stmt_k(op(BPF_LDX | BPF_MEM), reg as u32)))
+    }
+
+    fn gen_load_absoffsetrel(&mut self, which: AbsWhich, offset: u32, size: u16) -> R<usize> {
+        let constant = self.abs_offset(which).constant_part;
+        let k = constant.wrapping_add(offset);
+        Ok(match self.gen_abs_offset_varpart(which)? {
+            Some(s) => {
+                let s2 = self.new_stmt_k(op(BPF_LD | BPF_IND | size), k);
+                self.sappend(s, s2);
+                s
+            }
+            None => self.new_stmt_k(op(BPF_LD | BPF_ABS | size), k),
+        })
+    }
+
+    /// Loads a value at an offset relative to a header into A.
+    fn gen_load_a(&mut self, offrel: OffRel, offset: u32, size: u16) -> R<usize> {
+        let nl = self.off_nl;
+        match offrel {
+            OffRel::Packet => Ok(self.new_stmt_k(op(BPF_LD | BPF_ABS | size), offset)),
+            OffRel::LinkHdr => self.gen_load_absoffsetrel(AbsWhich::LinkHdr, offset, size),
+            OffRel::PrevLinkHdr => self.gen_load_absoffsetrel(AbsWhich::PrevLinkHdr, offset, size),
+            OffRel::Llc => self.gen_load_absoffsetrel(AbsWhich::LinkPl, offset, size),
+            OffRel::PrevMplsHdr => {
+                let offset = nl.wrapping_sub(4).wrapping_add(offset);
+                self.gen_load_absoffsetrel(AbsWhich::LinkPl, offset, size)
+            }
+            OffRel::LinkPl => {
+                self.gen_load_absoffsetrel(AbsWhich::LinkPl, nl.wrapping_add(offset), size)
+            }
+            OffRel::LinkPlNoSnap => {
+                let offset = self.off_nl_nosnap.wrapping_add(offset);
+                self.gen_load_absoffsetrel(AbsWhich::LinkPl, offset, size)
+            }
+            OffRel::LinkType => self.gen_load_absoffsetrel(AbsWhich::LinkType, offset, size),
+            OffRel::TranIpv4 => {
+                let s = self.gen_loadx_iphdrlen()?;
+                let k = self
+                    .off_linkpl
+                    .constant_part
+                    .wrapping_add(nl)
+                    .wrapping_add(offset);
+                let s2 = self.new_stmt_k(op(BPF_LD | BPF_IND | size), k);
+                self.sappend(s, s2);
+                Ok(s)
+            }
+            OffRel::TranIpv6 => {
+                let offset = nl.wrapping_add(40).wrapping_add(offset);
+                self.gen_load_absoffsetrel(AbsWhich::LinkPl, offset, size)
+            }
+        }
+    }
+
+    /// Loads the length of the IPv4 header into X, plus the variable part of
+    /// the offset of the link-layer payload.
+    fn gen_loadx_iphdrlen(&mut self) -> R<usize> {
+        let k = self.off_linkpl.constant_part.wrapping_add(self.off_nl);
+        Ok(match self.gen_abs_offset_varpart(AbsWhich::LinkPl)? {
+            Some(s) => {
+                let s2 = self.new_stmt_k(op(BPF_LD | BPF_IND | BPF_B), k);
+                self.sappend(s, s2);
+                let s2 = self.new_stmt_k(op(BPF_ALU | BPF_AND | BPF_K), 0xf);
+                self.sappend(s, s2);
+                let s2 = self.new_stmt_k(op(BPF_ALU | BPF_LSH | BPF_K), 2);
+                self.sappend(s, s2);
+                let s2 = self.new_stmt(op(BPF_ALU | BPF_ADD | BPF_X));
+                self.sappend(s, s2);
+                let s2 = self.new_stmt(op(BPF_MISC | BPF_TAX));
+                self.sappend(s, s2);
+                s
+            }
+            None => self.new_stmt_k(op(BPF_LDX | BPF_MSH | BPF_B), k),
+        })
+    }
+
+    #[expect(clippy::too_many_arguments, reason = "the arguments of gen_ncmp")]
+    fn gen_ncmp(
+        &mut self,
+        offrel: OffRel,
+        offset: u32,
+        size: u16,
+        mask: u32,
+        jtype: u16,
+        reverse: bool,
+        v: u32,
+    ) -> R<usize> {
+        let s = self.gen_load_a(offrel, offset, size)?;
+        if mask != 0xffff_ffff {
+            let s2 = self.new_stmt_k(op(BPF_ALU | BPF_AND | BPF_K), mask);
+            self.sappend(s, s2);
+        }
+        let b = self.new_block(jmp(jtype));
+        self.ic.blocks[b].stmts = Some(s);
+        self.ic.blocks[b].k = v;
+        if reverse && (jtype == BPF_JGT || jtype == BPF_JGE) {
+            self.not(b);
+        }
+        Ok(b)
+    }
+
+    fn gen_cmp(&mut self, offrel: OffRel, offset: u32, size: u16, v: u32) -> R<usize> {
+        self.gen_ncmp(offrel, offset, size, 0xffff_ffff, BPF_JEQ, false, v)
+    }
+
+    fn gen_cmp_gt(&mut self, offrel: OffRel, offset: u32, size: u16, v: u32) -> R<usize> {
+        self.gen_ncmp(offrel, offset, size, 0xffff_ffff, BPF_JGT, false, v)
+    }
+
+    fn gen_cmp_lt(&mut self, offrel: OffRel, offset: u32, size: u16, v: u32) -> R<usize> {
+        self.gen_ncmp(offrel, offset, size, 0xffff_ffff, BPF_JGE, true, v)
+    }
+
+    /// Computes the variable offsets of the link-layer headers at the start
+    /// of the program.
+    ///
+    /// gencode.c, insert_compute_vloffsets.
+    fn insert_compute_vloffsets(&mut self, b: usize) -> R<()> {
+        if self.off_linkpl.reg.is_some()
+            && self.off_linkhdr.is_variable
+            && self.off_linkhdr.reg.is_none()
+        {
+            self.off_linkhdr.reg = Some(self.alloc_reg()?);
+        }
+        // The loaders of the radio and the 802.11 headers, and of the
+        // pflog header, give nothing while no register needs them.
+        let mut s = None;
+        if matches!(
+            self.outermostlinktype,
+            DLT_PRISM_HEADER
+                | DLT_IEEE802_11_RADIO_AVS
+                | DLT_IEEE802_11_RADIO
+                | DLT_PPI
+                | DLT_IEEE802_11
+                | DLT_PFLOG
+        ) && (self.off_linkhdr.reg.is_some() || self.off_linkpl.reg.is_some())
+        {
+            return self.not_ported("variable-length link-layer headers");
+        }
+        if self.is_vlan_vloffset {
+            let linkpl = match self.off_linkpl.reg {
+                Some(reg) => reg,
+                None => self.alloc_reg()?,
+            };
+            self.off_linkpl.reg = Some(linkpl);
+            let linktype = match self.off_linktype.reg {
+                Some(reg) => reg,
+                None => self.alloc_reg()?,
+            };
+            self.off_linktype.reg = Some(linktype);
+            let first = self.new_stmt_k(op(BPF_LD | BPF_W | BPF_IMM), 0);
+            let s2 = self.new_stmt_k(op(BPF_ST), linkpl as u32);
+            self.sappend(first, s2);
+            let s2 = self.new_stmt_k(op(BPF_ST), linktype as u32);
+            self.sappend(first, s2);
+            s = Some(first);
+        }
+        if let Some(s) = s {
+            if let Some(stmts) = self.ic.blocks[b].stmts {
+                self.sappend(s, stmts);
+            }
+            self.ic.blocks[b].stmts = Some(s);
+        }
+        Ok(())
+    }
+
+    /// The check that a PPI header has 802.11 after it.
+    fn gen_ppi_dlt_check(&mut self) -> Option<usize> {
+        if self.linktype != DLT_PPI {
+            return None;
+        }
+        let s = self.new_stmt_k(op(BPF_LD | BPF_W | BPF_ABS), 4);
+        let b = self.new_block(jmp(BPF_JEQ));
+        self.ic.blocks[b].stmts = Some(s);
+        // SWAPLONG of the value, the header is little-endian.
+        self.ic.blocks[b].k = DLT_IEEE802_11.swap_bytes();
+        Some(b)
+    }
+
+    fn gen_proto_abbrev_internal(&mut self, _proto: i32) -> R<usize> {
+        self.not_ported("protocol abbreviations")
+    }
+
+    fn gen_ipfrag(&mut self) -> R<usize> {
+        self.not_ported("gen_ipfrag")
+    }
+
+    fn alloc_reg(&mut self) -> R<usize> {
+        for _ in 0..BPF_MEMWORDS {
+            if self.regused[self.curreg] {
+                self.curreg = (self.curreg + 1) % BPF_MEMWORDS as usize;
+            } else {
+                self.regused[self.curreg] = true;
+                return Ok(self.curreg);
+            }
+        }
+        Err(self.bpf_error("too many registers needed to evaluate expression"))
+    }
+
+    fn free_reg(&mut self, n: usize) {
+        self.regused[n] = false;
+    }
+
+    fn xfer_to_x(&mut self, a: usize) -> usize {
+        let regno = self.arths[a].regno;
+        self.new_stmt_k(op(BPF_LDX | BPF_MEM), regno as u32)
+    }
+
+    fn xfer_to_a(&mut self, a: usize) -> usize {
+        let regno = self.arths[a].regno;
+        self.new_stmt_k(op(BPF_LD | BPF_MEM), regno as u32)
+    }
+
+    fn new_arth(&mut self, s: usize, regno: usize) -> usize {
+        self.arths.push(Arth { b: None, s, regno });
+        self.arths.len() - 1
+    }
+
+    /// Adds a protocol check to those of an arithmetic value.
+    fn arth_and(&mut self, inst: usize, b: usize) {
+        if let Some(old) = self.arths[inst].b {
+            self.and(old, b);
+        }
+        self.arths[inst].b = Some(b);
+    }
+
+    fn gen_load_internal(&mut self, proto: i32, inst: usize, size: u32) -> R<usize> {
+        let regno = self.alloc_reg()?;
+        self.free_reg(self.arths[inst].regno);
+        let size = match size {
+            1 => BPF_B,
+            2 => BPF_H,
+            4 => BPF_W,
+            _ => return Err(self.bpf_error("data size must be 1, 2, or 4")),
+        };
+        let load = op(BPF_LD | BPF_IND | size);
+        let inst_s = self.arths[inst].s;
+        let Ok(proto) = u8::try_from(proto) else {
+            return Err(self.bpf_error("unsupported index operation"));
+        };
+        match proto {
+            Q_RADIO => {
+                if !matches!(
+                    self.linktype,
+                    DLT_IEEE802_11_RADIO_AVS | DLT_IEEE802_11_RADIO | DLT_PRISM_HEADER
+                ) {
+                    return Err(self.bpf_error("radio information not present in capture"));
+                }
+                let s = self.xfer_to_x(inst);
+                let tmp = self.new_stmt(load);
+                self.sappend(s, tmp);
+                self.sappend(inst_s, s);
+            }
+            Q_LINK => {
+                let s = self.index_into_x(AbsWhich::LinkHdr, inst)?;
+                let tmp = self.new_stmt_k(load, self.off_linkhdr.constant_part);
+                self.sappend(s, tmp);
+                self.sappend(inst_s, s);
+            }
+            Q_IP | Q_ARP | Q_RARP | Q_ATALK | Q_DECNET | Q_SCA | Q_LAT | Q_MOPRC | Q_MOPDL
+            | Q_IPV6 => {
+                let s = self.index_into_x(AbsWhich::LinkPl, inst)?;
+                let k = self.off_linkpl.constant_part.wrapping_add(self.off_nl);
+                let tmp = self.new_stmt_k(load, k);
+                self.sappend(s, tmp);
+                self.sappend(inst_s, s);
+                let b = self.gen_proto_abbrev_internal(i32::from(proto))?;
+                self.arth_and(inst, b);
+            }
+            Q_SCTP | Q_TCP | Q_UDP | Q_ICMP | Q_IGMP | Q_IGRP | Q_PIM | Q_VRRP | Q_CARP => {
+                let s = self.gen_loadx_iphdrlen()?;
+                let a = self.xfer_to_a(inst);
+                self.sappend(s, a);
+                let add = self.new_stmt(op(BPF_ALU | BPF_ADD | BPF_X));
+                self.sappend(s, add);
+                let tax = self.new_stmt(op(BPF_MISC | BPF_TAX));
+                self.sappend(s, tax);
+                let k = self.off_linkpl.constant_part.wrapping_add(self.off_nl);
+                let tmp = self.new_stmt_k(load, k);
+                self.sappend(s, tmp);
+                self.sappend(inst_s, s);
+                let abbrev = self.gen_proto_abbrev_internal(i32::from(proto))?;
+                let b = self.gen_ipfrag()?;
+                self.and(abbrev, b);
+                if let Some(old) = self.arths[inst].b {
+                    self.and(old, b);
+                }
+                let ip = self.gen_proto_abbrev_internal(i32::from(Q_IP))?;
+                self.and(ip, b);
+                self.arths[inst].b = Some(b);
+            }
+            Q_ICMPV6 => {
+                let b = self.gen_proto_abbrev_internal(i32::from(Q_IPV6))?;
+                self.arth_and(inst, b);
+                // The next header field of IPv6 is ICMPv6.
+                let b = self.gen_cmp(OffRel::LinkPl, 6, BPF_B, 58)?;
+                self.arth_and(inst, b);
+                let s = self.index_into_x(AbsWhich::LinkPl, inst)?;
+                let k = self
+                    .off_linkpl
+                    .constant_part
+                    .wrapping_add(self.off_nl)
+                    .wrapping_add(40);
+                let tmp = self.new_stmt_k(load, k);
+                self.sappend(s, tmp);
+                self.sappend(inst_s, s);
+            }
+            _ => return Err(self.bpf_error("unsupported index operation")),
+        }
+        self.arths[inst].regno = regno;
+        let s = self.new_stmt_k(op(BPF_ST), regno as u32);
+        self.sappend(inst_s, s);
+        Ok(inst)
+    }
+
+    /// Puts the index of `inst` plus the variable part of an offset into X,
+    /// the common start of the cases of gen_load_internal.
+    fn index_into_x(&mut self, which: AbsWhich, inst: usize) -> R<usize> {
+        Ok(match self.gen_abs_offset_varpart(which)? {
+            Some(s) => {
+                let a = self.xfer_to_a(inst);
+                self.sappend(s, a);
+                let add = self.new_stmt(op(BPF_ALU | BPF_ADD | BPF_X));
+                self.sappend(s, add);
+                let tax = self.new_stmt(op(BPF_MISC | BPF_TAX));
+                self.sappend(s, tax);
+                s
+            }
+            None => self.xfer_to_x(inst),
+        })
+    }
+
+    fn gen_relation_internal(&mut self, code: i32, a0: usize, a1: usize, reversed: bool) -> usize {
+        let s0 = self.xfer_to_x(a1);
+        let s1 = self.xfer_to_a(a0);
+        let b = if code == op(BPF_JEQ) {
+            let s2 = self.new_stmt(op(BPF_ALU | BPF_SUB | BPF_X));
+            self.sappend(s1, s2);
+            self.new_block(jmp(BPF_JEQ))
+        } else {
+            self.new_block(op(BPF_JMP | BPF_X) | code)
+        };
+        if reversed {
+            self.not(b);
+        }
+        let (arth0, arth1) = (self.arths[a0], self.arths[a1]);
+        self.sappend(s0, s1);
+        self.sappend(arth1.s, s0);
+        self.sappend(arth0.s, arth1.s);
+        self.ic.blocks[b].stmts = Some(arth0.s);
+        self.free_reg(arth0.regno);
+        self.free_reg(arth1.regno);
+        // The protocol checks of both values come first.
+        let checks = match (arth0.b, arth1.b) {
+            (Some(b0), Some(b1)) => {
+                self.and(b0, b1);
+                Some(b1)
+            }
+            (b0, b1) => b0.or(b1),
+        };
+        if let Some(checks) = checks {
+            self.and(checks, b);
+        }
+        b
+    }
+
+    fn gen_arth_internal(&mut self, code: i32, a0: usize, a1: usize) -> R<usize> {
+        let first = self.ic.stmts[self.arths[a1].s];
+        let imm = first.code == op(BPF_LD | BPF_IMM);
+        if code == op(BPF_DIV) && imm && first.k == 0 {
+            return Err(self.bpf_error("division by zero"));
+        } else if code == op(BPF_MOD) && imm && first.k == 0 {
+            return Err(self.bpf_error("modulus by zero"));
+        } else if (code == op(BPF_LSH) || code == op(BPF_RSH)) && imm && first.k > 31 {
+            return Err(self.bpf_error("shift by more than 31 bits"));
+        }
+        let s0 = self.xfer_to_x(a1);
+        let s1 = self.xfer_to_a(a0);
+        let s2 = self.new_stmt(op(BPF_ALU | BPF_X) | code);
+        self.sappend(s1, s2);
+        self.sappend(s0, s1);
+        let (arth0, arth1) = (self.arths[a0], self.arths[a1]);
+        self.sappend(arth1.s, s0);
+        self.sappend(arth0.s, arth1.s);
+        self.free_reg(arth0.regno);
+        self.free_reg(arth1.regno);
+        let regno = self.alloc_reg()?;
+        let s0 = self.new_stmt_k(op(BPF_ST), regno as u32);
+        self.arths[a0].regno = regno;
+        self.sappend(arth0.s, s0);
+        Ok(a0)
+    }
+
+    fn gen_len(&mut self, jmp_code: u16, n: i32) -> usize {
+        let s = self.new_stmt(op(BPF_LD | BPF_LEN));
+        let b = self.new_block(jmp(jmp_code));
+        self.ic.blocks[b].stmts = Some(s);
+        self.ic.blocks[b].k = n as u32;
+        b
+    }
+
+    fn gen_byteop_internal(&mut self, op_char: i32, idx: i32, val: u32) -> R<usize> {
+        let idx = idx as u32;
+        let code = match u8::try_from(op_char) {
+            Ok(b'=') => return self.gen_cmp(OffRel::LinkHdr, idx, BPF_B, val),
+            Ok(b'<') => return self.gen_cmp_lt(OffRel::LinkHdr, idx, BPF_B, val),
+            Ok(b'>') => return self.gen_cmp_gt(OffRel::LinkHdr, idx, BPF_B, val),
+            Ok(b'|') => BPF_ALU | BPF_OR | BPF_K,
+            Ok(b'&') => BPF_ALU | BPF_AND | BPF_K,
+            // The parser gives no other operator, and the C code aborts.
+            _ => return Err(self.bpf_error(format!("unknown byte operator {op_char}"))),
+        };
+        // Like in the original, the operation works on A without a load.
+        let s = self.new_stmt_k(op(code), val);
+        let b = self.new_block(jmp(BPF_JEQ));
+        self.ic.blocks[b].stmts = Some(s);
+        self.not(b);
+        Ok(b)
+    }
+}
+
+impl Gen for Compiler {
+    type Block = usize;
+    type Arth = usize;
+
+    fn error(&mut self) -> &mut Option<String> {
+        &mut self.error
+    }
+
+    fn finish_parse(&mut self, p: usize) -> Option<()> {
+        self.finish_parse_internal(p).ok()
+    }
+
+    fn gen_loadi(&mut self, val: u32) -> Option<usize> {
+        let reg = self.alloc_reg().ok()?;
+        let s = self.new_stmt_k(op(BPF_LD | BPF_IMM), val);
+        let st = self.new_stmt_k(op(BPF_ST), reg as u32);
+        self.ic.stmts[s].next = Some(st);
+        Some(self.new_arth(s, reg))
+    }
+
+    fn gen_load(&mut self, proto: i32, inst: usize, size: u32) -> Option<usize> {
+        self.gen_load_internal(proto, inst, size).ok()
+    }
+
+    fn gen_loadlen(&mut self) -> Option<usize> {
+        let reg = self.alloc_reg().ok()?;
+        let s = self.new_stmt(op(BPF_LD | BPF_LEN));
+        let st = self.new_stmt_k(op(BPF_ST), reg as u32);
+        self.ic.stmts[s].next = Some(st);
+        Some(self.new_arth(s, reg))
+    }
+
+    fn gen_neg(&mut self, a: usize) -> Option<usize> {
+        let Arth { s: list, regno, .. } = self.arths[a];
+        let s = self.xfer_to_a(a);
+        self.sappend(list, s);
+        let s = self.new_stmt_k(op(BPF_ALU | BPF_NEG), 0);
+        self.sappend(list, s);
+        let s = self.new_stmt_k(op(BPF_ST), regno as u32);
+        self.sappend(list, s);
+        Some(a)
+    }
+
+    fn gen_arth(&mut self, code: i32, a0: usize, a1: usize) -> Option<usize> {
+        self.gen_arth_internal(code, a0, a1).ok()
+    }
+
+    fn gen_and(&mut self, b0: usize, b1: usize) {
+        self.and(b0, b1);
+    }
+
+    fn gen_or(&mut self, b0: usize, b1: usize) {
+        self.or(b0, b1);
+    }
+
+    fn gen_not(&mut self, b: usize) {
+        self.not(b);
+    }
+
+    fn gen_scode(&mut self, _name: &str, _q: Qual) -> Option<usize> {
+        self.not_ported("gen_scode").ok()
+    }
+
+    fn gen_ecode(&mut self, _s: &str, _q: Qual) -> Option<usize> {
+        self.not_ported("gen_ecode").ok()
+    }
+
+    fn gen_acode(&mut self, _s: &str, _q: Qual) -> Option<usize> {
+        self.not_ported("gen_acode").ok()
+    }
+
+    fn gen_mcode(
+        &mut self,
+        _s1: &str,
+        _s2: Option<&str>,
+        _masklen: u32,
+        _q: Qual,
+    ) -> Option<usize> {
+        self.not_ported("gen_mcode").ok()
+    }
+
+    fn gen_mcode6(&mut self, _s: &str, _masklen: u32, _q: Qual) -> Option<usize> {
+        self.not_ported("gen_mcode6").ok()
+    }
+
+    fn gen_ncode(&mut self, _s: Option<&str>, _v: u32, _q: Qual) -> Option<usize> {
+        self.not_ported("gen_ncode").ok()
+    }
+
+    fn gen_proto_abbrev(&mut self, proto: i32) -> Option<usize> {
+        self.gen_proto_abbrev_internal(proto).ok()
+    }
+
+    fn gen_relation(&mut self, code: i32, a0: usize, a1: usize, reversed: bool) -> Option<usize> {
+        Some(self.gen_relation_internal(code, a0, a1, reversed))
+    }
+
+    fn gen_less(&mut self, n: i32) -> Option<usize> {
+        let b = self.gen_len(BPF_JGT, n);
+        self.not(b);
+        Some(b)
+    }
+
+    fn gen_greater(&mut self, n: i32) -> Option<usize> {
+        Some(self.gen_len(BPF_JGE, n))
+    }
+
+    fn gen_byteop(&mut self, op: i32, idx: i32, val: u32) -> Option<usize> {
+        self.gen_byteop_internal(op, idx, val).ok()
+    }
+
+    fn gen_broadcast(&mut self, _proto: i32) -> Option<usize> {
+        self.not_ported("gen_broadcast").ok()
+    }
+
+    fn gen_multicast(&mut self, _proto: i32) -> Option<usize> {
+        self.not_ported("gen_multicast").ok()
+    }
+
+    fn gen_ifindex(&mut self, _ifindex: i32) -> Option<usize> {
+        self.not_ported("gen_ifindex").ok()
+    }
+
+    fn gen_inbound(&mut self, _dir: i32) -> Option<usize> {
+        self.not_ported("gen_inbound").ok()
+    }
+
+    fn gen_llc(&mut self) -> Option<usize> {
+        self.not_ported("gen_llc").ok()
+    }
+
+    fn gen_llc_i(&mut self) -> Option<usize> {
+        self.not_ported("gen_llc_i").ok()
+    }
+
+    fn gen_llc_s(&mut self) -> Option<usize> {
+        self.not_ported("gen_llc_s").ok()
+    }
+
+    fn gen_llc_u(&mut self) -> Option<usize> {
+        self.not_ported("gen_llc_u").ok()
+    }
+
+    fn gen_llc_s_subtype(&mut self, _subtype: u32) -> Option<usize> {
+        self.not_ported("gen_llc_s_subtype").ok()
+    }
+
+    fn gen_llc_u_subtype(&mut self, _subtype: u32) -> Option<usize> {
+        self.not_ported("gen_llc_u_subtype").ok()
+    }
+
+    fn gen_vlan(&mut self, _vlan_num: u32, _has_vlan_tag: bool) -> Option<usize> {
+        self.not_ported("gen_vlan").ok()
+    }
+
+    fn gen_mpls(&mut self, _label_num: u32, _has_label_num: bool) -> Option<usize> {
+        self.not_ported("gen_mpls").ok()
+    }
+
+    fn gen_pppoed(&mut self) -> Option<usize> {
+        self.not_ported("gen_pppoed").ok()
+    }
+
+    fn gen_pppoes(&mut self, _sess_num: u32, _has_sess_num: bool) -> Option<usize> {
+        self.not_ported("gen_pppoes").ok()
+    }
+
+    fn gen_geneve(&mut self, _vni: u32, _has_vni: bool) -> Option<usize> {
+        self.not_ported("gen_geneve").ok()
+    }
+
+    fn gen_atmfield_code(
+        &mut self,
+        _atmfield: i32,
+        _jvalue: u32,
+        _jtype: i32,
+        _reverse: bool,
+    ) -> Option<usize> {
+        self.not_ported("gen_atmfield_code").ok()
+    }
+
+    fn gen_atmtype_abbrev(&mut self, _ty: i32) -> Option<usize> {
+        self.not_ported("gen_atmtype_abbrev").ok()
+    }
+
+    fn gen_atmmulti_abbrev(&mut self, _ty: i32) -> Option<usize> {
+        self.not_ported("gen_atmmulti_abbrev").ok()
+    }
+
+    fn gen_mtp2type_abbrev(&mut self, _ty: i32) -> Option<usize> {
+        self.not_ported("gen_mtp2type_abbrev").ok()
+    }
+
+    fn gen_mtp3field_code(
+        &mut self,
+        _mtp3field: i32,
+        _jvalue: u32,
+        _jtype: i32,
+        _reverse: bool,
+    ) -> Option<usize> {
+        self.not_ported("gen_mtp3field_code").ok()
+    }
+
+    fn gen_pf_ifname(&mut self, _ifname: &str) -> Option<usize> {
+        self.not_ported("gen_pf_ifname").ok()
+    }
+
+    fn gen_pf_rnr(&mut self, _rnr: i32) -> Option<usize> {
+        self.not_ported("gen_pf_rnr").ok()
+    }
+
+    fn gen_pf_srnr(&mut self, _srnr: i32) -> Option<usize> {
+        self.not_ported("gen_pf_srnr").ok()
+    }
+
+    fn gen_pf_ruleset(&mut self, _ruleset: &str) -> Option<usize> {
+        self.not_ported("gen_pf_ruleset").ok()
+    }
+
+    fn gen_pf_reason(&mut self, _reason: i32) -> Option<usize> {
+        self.not_ported("gen_pf_reason").ok()
+    }
+
+    fn gen_pf_action(&mut self, _action: i32) -> Option<usize> {
+        self.not_ported("gen_pf_action").ok()
+    }
+
+    fn gen_p80211_type(&mut self, _ty: u32, _mask: u32) -> Option<usize> {
+        self.not_ported("gen_p80211_type").ok()
+    }
+
+    fn gen_p80211_fcdir(&mut self, _fcdir: u32) -> Option<usize> {
+        self.not_ported("gen_p80211_fcdir").ok()
+    }
 }
 
 /// The names of the values, for the tests that read the sources of

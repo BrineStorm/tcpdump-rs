@@ -3,21 +3,97 @@
 //! Some `DLT_` values differ between platforms. The values here are those of
 //! Linux, where the expected output of the tests comes from.
 
-pub const DLT_EN10MB: u32 = 1;
-pub const DLT_ATM_RFC1483: u32 = 11;
-pub const DLT_RAW: u32 = 12;
-pub const DLT_SLIP_BSDOS: u32 = 15;
-pub const DLT_PPP_BSDOS: u32 = 16;
-pub const DLT_ATM_CLIP: u32 = 19;
-pub const DLT_LINUX_SLL: u32 = 113;
-pub const DLT_PFLOG: u32 = 117;
-pub const DLT_USB_LINUX: u32 = 189;
-pub const DLT_USB_LINUX_MMAPPED: u32 = 220;
-pub const DLT_DBUS: u32 = 231;
-pub const DLT_NFLOG: u32 = 239;
-pub const DLT_USBPCAP: u32 = 249;
-pub const DLT_LINUX_SLL2: u32 = 276;
-pub const DLT_EBHSCR: u32 = 279;
+/// Defines the `DLT_` constants and, for the tests, their names.
+macro_rules! dlts {
+    ($($name:ident = $value:expr,)*) => {
+        $(pub const $name: u32 = $value;)*
+        #[cfg(test)]
+        const DLT_CONSTANTS: &[(&str, u32)] = &[$((stringify!($name), $name),)*];
+    };
+}
+
+dlts! {
+    DLT_NULL = 0,
+    DLT_EN10MB = 1,
+    DLT_EN3MB = 2,
+    DLT_AX25 = 3,
+    DLT_PRONET = 4,
+    DLT_CHAOS = 5,
+    DLT_IEEE802 = 6,
+    DLT_ARCNET = 7,
+    DLT_SLIP = 8,
+    DLT_PPP = 9,
+    DLT_FDDI = 10,
+    DLT_ATM_RFC1483 = 11,
+    DLT_RAW = 12,
+    DLT_SLIP_BSDOS = 15,
+    DLT_PPP_BSDOS = 16,
+    DLT_ATM_CLIP = 19,
+    DLT_REDBACK_SMARTEDGE = 32,
+    DLT_PPP_SERIAL = 50,
+    DLT_PPP_ETHER = 51,
+    DLT_SYMANTEC_FIREWALL = 99,
+    DLT_C_HDLC = 104,
+    DLT_IEEE802_11 = 105,
+    DLT_FRELAY = 107,
+    DLT_LOOP = 108,
+    DLT_ENC = 109,
+    DLT_HDLC = 112,
+    DLT_LINUX_SLL = 113,
+    DLT_LTALK = 114,
+    DLT_PFLOG = 117,
+    DLT_PRISM_HEADER = 119,
+    DLT_HHDLC = 121,
+    DLT_IP_OVER_FC = 122,
+    DLT_SUNATM = 123,
+    DLT_IEEE802_11_RADIO = 127,
+    DLT_ARCNET_LINUX = 129,
+    DLT_JUNIPER_MLPPP = 130,
+    DLT_JUNIPER_MLFR = 131,
+    DLT_JUNIPER_ES = 132,
+    DLT_JUNIPER_GGSN = 133,
+    DLT_JUNIPER_MFR = 134,
+    DLT_JUNIPER_ATM2 = 135,
+    DLT_JUNIPER_SERVICES = 136,
+    DLT_JUNIPER_ATM1 = 137,
+    DLT_APPLE_IP_OVER_IEEE1394 = 138,
+    DLT_MTP2_WITH_PHDR = 139,
+    DLT_MTP2 = 140,
+    DLT_IEEE802_11_RADIO_AVS = 163,
+    DLT_JUNIPER_MONITOR = 164,
+    DLT_BACNET_MS_TP = 165,
+    DLT_PPP_PPPD = 166,
+    DLT_JUNIPER_PPPOE = 167,
+    DLT_JUNIPER_PPPOE_ATM = 168,
+    DLT_JUNIPER_ETHER = 178,
+    DLT_JUNIPER_PPP = 179,
+    DLT_JUNIPER_FRELAY = 180,
+    DLT_JUNIPER_CHDLC = 181,
+    DLT_MFR = 182,
+    DLT_JUNIPER_VP = 183,
+    DLT_USB_LINUX = 189,
+    DLT_PPI = 192,
+    DLT_JUNIPER_ISM = 194,
+    DLT_ERF = 197,
+    DLT_JUNIPER_ST = 200,
+    DLT_AX25_KISS = 202,
+    DLT_USB_LINUX_MMAPPED = 220,
+    DLT_IPNET = 226,
+    DLT_IPV4 = 228,
+    DLT_IPV6 = 229,
+    DLT_DBUS = 231,
+    DLT_JUNIPER_VS = 232,
+    DLT_JUNIPER_SRX_E2E = 233,
+    DLT_JUNIPER_FIBRECHANNEL = 234,
+    DLT_JUNIPER_ATM_CEMIC = 238,
+    DLT_NFLOG = 239,
+    DLT_NETANALYZER = 240,
+    DLT_NETANALYZER_TRANSPARENT = 241,
+    DLT_PFSYNC = 246,
+    DLT_USBPCAP = 249,
+    DLT_LINUX_SLL2 = 276,
+    DLT_EBHSCR = 279,
+}
 
 /// The highest link-layer type that has the same value on every platform,
 /// `LINKTYPE_LOW_MATCHING_MAX` in pcap-common.c.
@@ -47,15 +123,8 @@ pub fn linktype_to_dlt(linktype: u32) -> u32 {
     }
 }
 
-/// The values outside both matching ranges that are equal on every
-/// platform. pcap-common.c, dlt_to_linktype.
-const DLT_REDBACK_SMARTEDGE: u32 = 32;
-const DLT_PPP_SERIAL: u32 = 50;
-const DLT_PPP_ETHER: u32 = 51;
-const DLT_SYMANTEC_FIREWALL: u32 = 99;
-
 /// `LINKTYPE_HIGH_MATCHING_MIN` and `LINKTYPE_HIGH_MATCHING_MAX`.
-const HIGH_MATCHING: std::ops::RangeInclusive<u32> = 104..=303;
+pub const HIGH_MATCHING: std::ops::RangeInclusive<u32> = 104..=303;
 
 /// Maps a `DLT_` value to the link-layer type of a capture file, or gives
 /// nothing for a value that capture files cannot name.
@@ -283,6 +352,15 @@ pub fn pcap_datalink_val_to_name(dlt: u32) -> Option<&'static str> {
         .map(|&(_, name)| name)
 }
 
+/// The link type of a name without `DLT_`, ignoring the case. pcap.c,
+/// pcap_datalink_name_to_val.
+pub fn pcap_datalink_name_to_val(name: &str) -> Option<u32> {
+    DLT_NAMES
+        .iter()
+        .find(|(_, known)| known.eq_ignore_ascii_case(name))
+        .map(|&(dlt, _)| dlt)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -374,6 +452,14 @@ mod tests {
             })
             .collect();
         assert_eq!(rows, DLT_NAMES);
+        // The last definition in dlt.h is the one for Linux.
+        for &(name, value) in DLT_CONSTANTS {
+            let short = name.trim_start_matches("DLT_");
+            match DLT_NAMES.iter().find(|row| row.1 == short) {
+                Some(&(listed, _)) => assert_eq!(value, listed, "{name}"),
+                None => assert_eq!(value, resolve(name), "{name}"),
+            }
+        }
         assert_eq!(pcap_datalink_val_to_name(DLT_EN10MB), Some("EN10MB"));
         assert_eq!(pcap_datalink_val_to_name(0xffff), None);
     }
