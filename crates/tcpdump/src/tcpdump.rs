@@ -58,7 +58,8 @@ use crate::pcap::tstamp::{
     pcap_tstamp_type_name_to_val, pcap_tstamp_type_val_to_description, pcap_tstamp_type_val_to_name,
 };
 use crate::pcap::{
-    DumpFormat, Dumper, PacketHeader, Savefile, Timeval, TstampPrecision, errno_text,
+    DumpFormat, Dumper, PCAP_LIB_VERSION, PacketHeader, Savefile, Timeval, TstampPrecision,
+    errno_text,
 };
 use crate::print::{MAXIMUM_SNAPLEN, get_if_printer, lookup_printer, pretty_print_packet};
 use crate::util_print::{bittok2str_or, gmtime, strftime};
@@ -200,6 +201,52 @@ struct Request {
     jflag: Option<i32>,
     /// `-J`, which lists the time stamp types of the interface.
     list_tstamp_types: bool,
+    /// The direction of `-Q`, a `pcap_direction_t`. tcpdump.c, Qflag.
+    direction: Option<i32>,
+}
+
+/// The version of the original that the port follows. config.h,
+/// PACKAGE_VERSION.
+const PACKAGE_VERSION: &str = "4.99.7";
+
+// pcap/pcap.h, pcap_direction_t.
+const PCAP_D_INOUT: i32 = 0;
+const PCAP_D_IN: i32 = 1;
+const PCAP_D_OUT: i32 = 2;
+
+/// tcpdump.c, print_version. The port has no libcrypto, no libsmi and no
+/// sanitizer.
+fn version_text(program: &str) -> String {
+    format!(
+        "{program} version {PACKAGE_VERSION}\n{PCAP_LIB_VERSION}\n\
+         {}-bit build, {}-bit time_t\n",
+        usize::BITS,
+        i64::BITS
+    )
+}
+
+/// tcpdump.c, print_usage, for the options of SHORTOPTS. The port has no
+/// libcrypto, no libsmi and no remote capture.
+fn usage_text(program: &str) -> String {
+    format!(
+        "{}Usage: {program} [-AbdDefghHIJKlLnNOpqStuUvxX#] [ -B size ] [ -c count ] [--count]\n\
+         \t\t[ -C file_size ] [ -F file ] [ -G seconds ]\n\
+         \t\t[ -i interface ] [ --immediate-mode ] [ -j tstamptype ]\n\
+         \t\t[ --number ] [ --print ] [ -Q in|out|inout ]\n\
+         \t\t[ -r file ] [ -s snaplen ] [ -T type ] [ --version ]\n\
+         \t\t[ -V file ] [ -w file ] [ -W filecount ] [ -y datalinktype ]\n\
+         \t\t[ --time-stamp-precision precision ] [ --micro ] [ --nano ]\n\
+         \t\t[ -z postrotate-command ] [ -Z user ] [ expression ]\n",
+        version_text(program)
+    )
+}
+
+/// The line of `--fp-type`, which shows how the program computes with
+/// floats. fptype.c, float_type_check.
+fn float_type_check(bits: u32) -> String {
+    let f = f32::from_bits(bits);
+    // The C code computes in float and prints the result as a double.
+    format!("{:.3}\n", f64::from(f * 8.0 / 1_000_000.0))
 }
 
 /// The name of the program in messages, the part of `argv[0]` after the
@@ -656,6 +703,7 @@ fn parse_options(
         list_dlts: false,
         jflag: None,
         list_tstamp_types: false,
+        direction: None,
     };
     for option in parsed.options {
         let (code, value) = match option {
@@ -667,9 +715,7 @@ fn parse_options(
                     .map(|a| a.to_string_lossy())
                     .unwrap_or_default();
                 let _ = writeln!(err, "{argv0}: {message}");
-                // print_usage is not ported. The status stays the one of
-                // the original.
-                let _ = not_implemented(ndo.out, "usage text");
+                let _ = err.write_all(usage_text(program).as_bytes());
                 return Err(Exit(S_ERR_HOST_PROGRAM));
             }
         };
@@ -723,6 +769,11 @@ fn parse_options(
             }
             _ if flag('H') => ndo.big_hflag += 1,
             _ if flag('i') => request.device = Some(value),
+            _ if flag('h') => {
+                // exit_tcpdump ignores a failed write of the usage.
+                let _ = ndo.out.write_all(usage_text(program).as_bytes());
+                return Err(Exit(S_SUCCESS));
+            }
             _ if flag('I') => request.monitor_mode = true,
             _ if flag('K') => ndo.big_kflag += 1,
             _ if flag('j') => {
@@ -740,7 +791,33 @@ fn parse_options(
             _ if flag('L') => request.list_dlts = true,
             _ if flag('n') => ndo.nflag += 1,
             _ if flag('N') => ndo.big_nflag += 1,
+            _ if flag('m') => {
+                // The port has no libsmi, like a build of the original
+                // without it.
+                let module = value.to_string_lossy();
+                let _ = writeln!(
+                    err,
+                    "{program}: ignoring option '-m {module}' (no libsmi support)"
+                );
+            }
             _ if flag('O') => request.optimize = false,
+            _ if flag('Q') => {
+                let text = value.to_string_lossy();
+                request.direction = Some(match text.to_ascii_lowercase().as_str() {
+                    "inout" => PCAP_D_INOUT,
+                    "in" => PCAP_D_IN,
+                    "out" => PCAP_D_OUT,
+                    _ => {
+                        let message = format!("unknown capture direction '{text}'");
+                        return Err(error(err, program, &message));
+                    }
+                });
+            }
+            // The parser of the port has no debug output for pcap_set_parser_debug.
+            _ if flag('Y') => {}
+            // The original drops privileges to the user of -Z only on
+            // systems other than Windows.
+            _ if flag('Z') => {}
             _ if flag('p') => request.pflag = true,
             _ if flag('q') => {
                 ndo.qflag += 1;
@@ -824,6 +901,20 @@ fn parse_options(
             OPTION_COUNT => request.count_mode = true,
             OPTION_IMMEDIATE_MODE => request.immediate_mode = true,
             OPTION_PRINT => request.print = true,
+            OPTION_TIME_T_SIZE => {
+                // The seconds of the port are 64 bits wide, like time_t of
+                // the Linux builds that made the expected output.
+                let _ = writeln!(ndo.out, "{}", i64::BITS);
+                return Err(Exit(S_SUCCESS));
+            }
+            OPTION_FP_TYPE => {
+                let _ = ndo.out.write_all(float_type_check(0x4e93_312d).as_bytes());
+                return Err(Exit(S_SUCCESS));
+            }
+            OPTION_VERSION => {
+                let _ = ndo.out.write_all(version_text(program).as_bytes());
+                return Err(Exit(S_SUCCESS));
+            }
             _ => {
                 let name = LONGOPTS
                     .iter()
@@ -1251,6 +1342,12 @@ fn open_interface(
             }
             _ => warning(err, program, &format!("{name}: {text}")),
         }
+    }
+    if let Some(direction) = request.direction
+        && pc.setdirection(direction) != 0
+    {
+        let message = format!("{name}: pcap_setdirection() failed: {}", pc.geterr());
+        return Err(error(err, program, &message));
     }
     Ok(Ok((pc, supports_monitor_mode)))
 }
@@ -1776,6 +1873,7 @@ mod tests {
             list_dlts: false,
             jflag: None,
             list_tstamp_types: false,
+            direction: None,
         };
         let format = DumpFormat::for_tests(1, 65535);
         let mut out = Vec::new();
@@ -1883,8 +1981,72 @@ mod tests {
     fn getopt_errors_name_the_whole_program_path() {
         let (status, out, err) = run(&["-E"]);
         assert_eq!(status, S_ERR_HOST_PROGRAM);
-        assert_eq!(err, "/usr/sbin/tcpdump: invalid option -- 'E'\n");
-        assert_eq!(out, "** Not implemented: usage text\n");
+        let usage = USAGE.replace("PROGRAM", "tcpdump");
+        assert_eq!(
+            err,
+            format!("/usr/sbin/tcpdump: invalid option -- 'E'\n{usage}")
+        );
+        assert_eq!(out, "");
+    }
+
+    /// tcpdump.c, print_version and print_usage with the macros of a Linux
+    /// build without libcrypto and libsmi, on a 64-bit system.
+    const USAGE: &str = "PROGRAM version 4.99.7\n\
+        libpcap version 1.10.7\n\
+        64-bit build, 64-bit time_t\n\
+        Usage: PROGRAM [-AbdDefghHIJKlLnNOpqStuUvxX#] [ -B size ] [ -c count ] [--count]\n\
+        \t\t[ -C file_size ] [ -F file ] [ -G seconds ]\n\
+        \t\t[ -i interface ] [ --immediate-mode ] [ -j tstamptype ]\n\
+        \t\t[ --number ] [ --print ] [ -Q in|out|inout ]\n\
+        \t\t[ -r file ] [ -s snaplen ] [ -T type ] [ --version ]\n\
+        \t\t[ -V file ] [ -w file ] [ -W filecount ] [ -y datalinktype ]\n\
+        \t\t[ --time-stamp-precision precision ] [ --micro ] [ --nano ]\n\
+        \t\t[ -z postrotate-command ] [ -Z user ] [ expression ]\n";
+
+    #[test]
+    fn help_and_version_print_on_the_standard_output() {
+        let usage = USAGE.replace("PROGRAM", "tcpdump");
+        assert_eq!(run(&["-h"]), (S_SUCCESS, usage.clone(), String::new()));
+        assert_eq!(run(&["--he"]), (S_SUCCESS, usage.clone(), String::new()));
+        let version = usage.split("Usage").next().expect("version").to_owned();
+        assert_eq!(run(&["--version"]), (S_SUCCESS, version, String::new()));
+        // The versions are those of the sources the port follows.
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let read = |path: &str| std::fs::read_to_string(root.join(path)).expect("VERSION");
+        assert_eq!(read("upstream/VERSION").trim(), PACKAGE_VERSION);
+        assert!(PCAP_LIB_VERSION.ends_with(read("upstream-libpcap/VERSION").trim()));
+        // tests/TESTrun takes these for the tests of 64-bit x86 systems.
+        assert_eq!(
+            run(&["--fp-type"]),
+            (S_SUCCESS, "9877.895\n".into(), String::new())
+        );
+        assert_eq!(
+            run(&["--time-t-size"]),
+            (S_SUCCESS, "64\n".into(), String::new())
+        );
+        // Options before -h still apply, and -m only warns without libsmi.
+        let (status, out, err) = run(&["-m", "mib", "-h"]);
+        assert_eq!((status, out), (S_SUCCESS, usage));
+        assert_eq!(
+            err,
+            "tcpdump: ignoring option '-m mib' (no libsmi support)\n"
+        );
+    }
+
+    #[test]
+    fn q_takes_a_capture_direction() {
+        let (status, _, err) = run(&["-Q", "up"]);
+        assert_eq!(status, S_ERR_HOST_PROGRAM);
+        assert_eq!(err, "tcpdump: unknown capture direction 'up'\n");
+        let args: Vec<OsString> = ["tcpdump", "-Q", "OUT", "-Y", "-Z", "nobody"]
+            .into_iter()
+            .map(OsString::from)
+            .collect();
+        let mut out = Vec::new();
+        let mut err = Vec::new();
+        let mut ndo = Netdissect::new(&mut out);
+        let request = parse_options(&args, &mut ndo, &mut err, "tcpdump").ok();
+        assert_eq!(request.map(|r| r.direction), Some(Some(PCAP_D_OUT)));
     }
 
     #[test]
@@ -1896,8 +2058,6 @@ mod tests {
             assert_eq!(err, "", "{line:?}");
         };
         missing(&["-z", "x"], "option -z");
-        missing(&["--version"], "option --version");
-        missing(&["--vers"], "option --version");
     }
 
     #[test]

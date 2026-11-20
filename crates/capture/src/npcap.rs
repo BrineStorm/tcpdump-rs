@@ -137,6 +137,7 @@ functions! {
     pcap_set_tstamp_type: fn(*mut PcapT, c_int) -> c_int;
     pcap_list_tstamp_types: fn(*mut PcapT, *mut *mut c_int) -> c_int;
     pcap_free_tstamp_types: fn(*mut c_int);
+    pcap_setdirection: fn(*mut PcapT, c_int) -> c_int;
 }
 
 impl Npcap {
@@ -264,6 +265,11 @@ impl Capture {
     /// pcap_list_datalinks. The error is the text of pcap_geterr.
     pub fn list_datalinks(&self) -> Result<Vec<i32>, String> {
         self.list(self.api.pcap_list_datalinks, self.api.pcap_free_datalinks)
+    }
+
+    /// pcap_setdirection, with a `pcap_direction_t`.
+    pub fn setdirection(&self, direction: i32) -> i32 {
+        self.set(self.api.pcap_setdirection, direction)
     }
 
     /// pcap_set_tstamp_type.
