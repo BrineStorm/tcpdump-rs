@@ -298,6 +298,10 @@ type R<T> = Result<T, Abort>;
 /// not have.
 const OFFSET_NOT_SET: u32 = 0xffff_ffff;
 
+/// The direction bits of the second byte of the frame control field,
+/// ieee80211.h.
+const IEEE80211_FC1_DIR_MASK: u32 = 0x03;
+
 /// A BPF opcode as the C code keeps it, in an `int`.
 const fn op(code: u16) -> i32 {
     code as i32
@@ -907,6 +911,22 @@ impl Compiler {
         self.gen_ncmp(offrel, offset, size, 0xffff_ffff, BPF_JEQ, false, v)
     }
 
+    fn gen_mcmp(&mut self, offrel: OffRel, offset: u32, size: u16, v: u32, mask: u32) -> R<usize> {
+        self.gen_ncmp(offrel, offset, size, mask, BPF_JEQ, false, v)
+    }
+
+    /// Fails unless the link type has an 802.11 header.
+    ///
+    /// gencode.c, gen_p80211_type and gen_p80211_fcdir.
+    fn check_802_11(&mut self, msg: &str) -> R<()> {
+        match self.linktype {
+            DLT_IEEE802_11 | DLT_PRISM_HEADER | DLT_IEEE802_11_RADIO_AVS | DLT_IEEE802_11_RADIO => {
+                Ok(())
+            }
+            _ => Err(self.bpf_error(msg.to_string())),
+        }
+    }
+
     fn gen_cmp_gt(&mut self, offrel: OffRel, offset: u32, size: u16, v: u32) -> R<usize> {
         self.gen_ncmp(offrel, offset, size, 0xffff_ffff, BPF_JGT, false, v)
     }
@@ -1450,12 +1470,17 @@ impl Gen for Compiler {
         self.not_ported("gen_pf_action").ok()
     }
 
-    fn gen_p80211_type(&mut self, _ty: u32, _mask: u32) -> Option<usize> {
-        self.not_ported("gen_p80211_type").ok()
+    fn gen_p80211_type(&mut self, ty: u32, mask: u32) -> Option<usize> {
+        self.check_802_11("802.11 link-layer types supported only on 802.11")
+            .ok()?;
+        self.gen_mcmp(OffRel::LinkHdr, 0, BPF_B, ty, mask).ok()
     }
 
-    fn gen_p80211_fcdir(&mut self, _fcdir: u32) -> Option<usize> {
-        self.not_ported("gen_p80211_fcdir").ok()
+    fn gen_p80211_fcdir(&mut self, fcdir: u32) -> Option<usize> {
+        self.check_802_11("frame direction supported only with 802.11 headers")
+            .ok()?;
+        self.gen_mcmp(OffRel::LinkHdr, 1, BPF_B, fcdir, IEEE80211_FC1_DIR_MASK)
+            .ok()
     }
 }
 
@@ -1594,9 +1619,14 @@ mod tests {
     /// Compares the values with the defines of gencode.h.
     #[test]
     fn values_match_the_header_of_libpcap() {
-        let defines = defines(&["gencode.h"]);
+        let gencode = defines(&["gencode.h"]);
         for (name, value) in NAMES {
-            assert_eq!(defines.get(*name), Some(&i64::from(*value)), "{name}");
+            assert_eq!(gencode.get(*name), Some(&i64::from(*value)), "{name}");
         }
+        let ieee80211 = defines(&["ieee80211.h"]);
+        assert_eq!(
+            ieee80211.get("IEEE80211_FC1_DIR_MASK"),
+            Some(&i64::from(IEEE80211_FC1_DIR_MASK))
+        );
     }
 }
