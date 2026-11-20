@@ -585,6 +585,7 @@ udp-length-heapoverflow udp-length-heapoverflow.out
 unaligned-nfs-1 unaligned-nfs-1.out
 unsupported-link-type-160 unsupported-link-type-160.out
 unsupported-link-type-dbus unsupported-link-type-dbus.out
+vqp-oobr vqp-oobr.out
 vrrp vrrp.out
 vrrp-v vrrp-v.out
 vrrp-vrrp_print-oobr vrrp-vrrp_print-oobr.out
