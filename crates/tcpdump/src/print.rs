@@ -33,6 +33,7 @@ use std::rc::Rc;
 
 use crate::netdissect::{Netdissect, PrintResult, Stop, nd_print};
 use crate::pcap::PacketHeader;
+use crate::print_802_15_4::{ieee802_15_4_if_print, ieee802_15_4_tap_if_print};
 use crate::print_arcnet::{arcnet_if_print, arcnet_linux_if_print};
 use crate::print_ascii::{ascii_print, hex_and_ascii_print, hex_print};
 use crate::print_atalk::ltalk_if_print;
@@ -166,6 +167,8 @@ const PORTED: &[(&str, IfPrintFn)] = &[
     ("edsa_if_print", edsa_if_print),
     ("ether_if_print", ether_if_print),
     ("fr_if_print", fr_if_print),
+    ("ieee802_15_4_if_print", ieee802_15_4_if_print),
+    ("ieee802_15_4_tap_if_print", ieee802_15_4_tap_if_print),
     ("ipnet_if_print", ipnet_if_print),
     ("ipoib_if_print", ipoib_if_print),
     ("juniper_atm1_if_print", juniper_atm1_if_print),

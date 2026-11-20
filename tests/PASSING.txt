@@ -1,3 +1,7 @@
+802_15_4-data 802_15_4-data.out
+802_15_4-oobr-1 802_15_4-oobr-1.out
+802_15_4-oobr-2 802_15_4-oobr-2.out
+802_15_4_beacon 802_15_4_beacon.out
 aarp-heapoverflow-1 aarp-heapoverflow-1.out
 aarp-heapoverflow-2 aarp-heapoverflow-2.out
 accecn_handshake accecn_handshake.out

@@ -49,6 +49,19 @@ pub fn get_etheraddr_string(
     Ok(text)
 }
 
+/// The 8 byte address at `offset`, stored least significant byte first,
+/// as hexadecimal pairs from the last byte to the first. addrtoname.h,
+/// GET_LE64ADDR_STRING, and addrtoname.c, le64addr_string.
+pub fn get_le64addr_string(data: &[u8], offset: usize) -> Result<String, Truncated> {
+    let bytes = get_bytes(data, offset, 8)?;
+    Ok(bytes
+        .iter()
+        .rev()
+        .map(|b| format!("{b:02x}"))
+        .collect::<Vec<_>>()
+        .join(":"))
+}
+
 /// The kinds of link-layer addresses. addrtoname.h, the LINKADDR_ values.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LinkAddr {

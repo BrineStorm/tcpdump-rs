@@ -29,6 +29,7 @@ pub mod parsenfsfh;
 pub mod pcap;
 pub mod ppp;
 pub mod print;
+pub mod print_802_15_4;
 pub mod print_ah;
 pub mod print_ahcp;
 pub mod print_aodv;
