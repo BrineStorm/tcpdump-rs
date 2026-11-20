@@ -231,6 +231,7 @@ icmpv6_opt24-v icmpv6_opt24-v.out
 igmpv1 igmpv1.out
 igmpv2 igmpv2.out
 igmpv3-queries igmpv3-queries.out
+igrp-oobr igrp-oobr.out
 ikev1_id_ipv6_addr_subnet-oobr ikev1_id_ipv6_addr_subnet-oobr.out
 ikev2-id-normal ikev2-id-normal.out
 ikev2-id-short ikev2-id-short.out

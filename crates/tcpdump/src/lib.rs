@@ -70,6 +70,7 @@ pub mod print_http;
 pub mod print_icmp;
 pub mod print_icmp6;
 pub mod print_igmp;
+pub mod print_igrp;
 pub mod print_ip;
 pub mod print_ip6;
 pub mod print_ip6opts;

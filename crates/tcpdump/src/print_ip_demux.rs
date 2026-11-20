@@ -34,6 +34,7 @@ use crate::print_gre::gre_print;
 use crate::print_icmp::icmp_print;
 use crate::print_icmp6::icmp6_print;
 use crate::print_igmp::igmp_print;
+use crate::print_igrp::igrp_print;
 use crate::print_ip::ip_print;
 use crate::print_ip6::ip6_print;
 use crate::print_ipcomp::ipcomp_print;
@@ -98,7 +99,7 @@ pub fn ip_demux_print(
         IPPROTO_ICMPV6 => requires(ndo, nh, "IPv6"),
         // Cisco uses the number of any private interior gateway protocol
         // for IGRP.
-        IPPROTO_PIGP => not_implemented(ndo, "igrp_print"),
+        IPPROTO_PIGP => igrp_print(ndo, bp, length),
         IPPROTO_EIGRP => eigrp_print(ndo, bp, length),
         IPPROTO_ND => nd_print!(ndo, " nd {length}"),
         IPPROTO_EGP => not_implemented(ndo, "egp_print"),
