@@ -18,6 +18,7 @@ babel_auth babel_auth.out
 babel_pad1 babel_pad1.out
 babel_rfc6126bis babel_rfc6126bis.out
 babel_rtt babel_rtt.out
+babel_update_oobr babel_update_oobr.out
 bad-ipv4-version-pgm-heapoverflow bad-ipv4-version-pgm-heapoverflow.out
 bcm-li bcm-li.out
 bcm-li-v bcm-li-v.out
