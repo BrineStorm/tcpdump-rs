@@ -31,12 +31,14 @@ HEADER = """# Filter tests of libpcap master whose expected programs differ from
 #                the ports once
 # arcnet-old     ARCnet checks only the system codes of RFC 1201 for IPv4 and ARP
 # wlan-data      an 802.11 data frame is checked with one comparison under a mask
+# field-neq      `!=` on an ATM or MTP3 field negates the comparison
+# mtp3-load      the DPC and SLS fields of MTP3 are loaded with shorter loads
 """
 
 ORDER = ['relation', 'load-register', 'neg-constant', 'byteop-load', 'image',
          'host-linktype', 'decnet-dst', 'const-fold',
          'tran-load', 'isis-pdu-mask', 'range-one',
-         'port-any', 'arcnet-old', 'wlan-data']
+         'port-any', 'arcnet-old', 'wlan-data', 'field-neq', 'mtp3-load']
 
 
 def shape(prog, ours):
@@ -88,6 +90,10 @@ def reasons_of(key, expr, exp, got):
     if (re.search(r'and +#0xc\n\(\d+\) jeq +#0x8 ', exp)
             and re.search(r'jset +#0x4 ', got)):
         reasons.add('wlan-data')
+    if re.search(r'\b(h?sio|h?opc|h?dpc|h?sls|vpi|vci) *!=', expr):
+        reasons.add('field-neq')
+    if re.search(r'\bh?(dpc|sls)\b', expr):
+        reasons.add('mtp3-load')
     exp_lines, got_lines = shape(exp, False), shape(got, True)
     # The optimizer of 1.10.7 joins the checks in another order.
     if (re.search(r'\bport(range)?\b', expr) and not re.search(r'tcp|udp|sctp', expr)
@@ -119,6 +125,9 @@ def main():
         # Without the changes of the program, the programs must match.
         if reasons <= {'relation', 'load-register', 'image'}:
             assert shape(exp, False) == shape(got, True), f'other changes in {label}'
+        # The negation swaps the returns.
+        if reasons == {'field-neq'}:
+            assert sorted(shape(exp, False)) == sorted(shape(got, True)), label
         marks[label] = reasons
     with open('tests/FILTER_DIFFERS.txt', 'w', encoding='utf-8', newline='') as f:
         f.write(HEADER)

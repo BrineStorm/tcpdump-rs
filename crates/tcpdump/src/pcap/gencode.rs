@@ -1805,6 +1805,44 @@ impl Compiler {
         Ok(b0)
     }
 
+    /// A field of the MTP3 header of SS7. The `MH_` fields are those of
+    /// the high speed links, three bytes further. gencode.c,
+    /// gen_mtp3field_code_internal.
+    fn gen_mtp3field_code_internal(
+        &mut self,
+        mtp3field: i32,
+        jvalue: u32,
+        jtype: u16,
+        reverse: bool,
+    ) -> R<usize> {
+        let (name, off, max, size, mask) = match mtp3field {
+            M_SIO | MH_SIO => ("sio", self.off_sio, 255, BPF_B, 0xffff_ffff),
+            M_OPC | MH_OPC => ("opc", self.off_opc, 16383, BPF_W, 0x00c0_ff0f),
+            M_DPC | MH_DPC => ("dpc", self.off_dpc, 16383, BPF_W, 0xff3f_0000),
+            M_SLS | MH_SLS => ("sls", self.off_sls, 15, BPF_B, 0xf0),
+            _ => return self.abort(),
+        };
+        if off == OFFSET_NOT_SET {
+            return Err(self.bpf_error(format!("'{name}' supported only on SS7")));
+        }
+        if jvalue > max {
+            let message = format!("{name} value {jvalue} too big; max value = {max}");
+            return Err(self.bpf_error(message));
+        }
+        let high_speed = matches!(mtp3field, MH_SIO | MH_OPC | MH_DPC | MH_SLS);
+        let off = if high_speed { off + 3 } else { off };
+        // The point codes lie in the header in little-endian bit fields.
+        let jvalue = match mtp3field {
+            M_OPC | MH_OPC => {
+                ((jvalue & 0x3c00) >> 10) + ((jvalue & 0x03fc) << 6) + ((jvalue & 0x0003) << 22)
+            }
+            M_DPC | MH_DPC => ((jvalue & 0x00ff) << 24) + ((jvalue & 0x3f00) << 8),
+            M_SLS | MH_SLS => jvalue << 4,
+            _ => jvalue,
+        };
+        self.gen_ncmp(OffRel::Packet, off, size, mask, jtype, reverse, jvalue)
+    }
+
     /// gencode.c, gen_atmfield_code_internal.
     fn gen_atmfield_code_internal(
         &mut self,
@@ -2886,12 +2924,16 @@ impl Gen for Compiler {
 
     fn gen_atmfield_code(
         &mut self,
-        _atmfield: i32,
-        _jvalue: u32,
-        _jtype: i32,
-        _reverse: bool,
+        atmfield: i32,
+        jvalue: u32,
+        jtype: i32,
+        reverse: bool,
     ) -> Option<usize> {
-        self.not_ported("gen_atmfield_code").ok()
+        let Ok(jtype) = u16::try_from(jtype) else {
+            return self.abort().ok();
+        };
+        self.gen_atmfield_code_internal(atmfield, jvalue, jtype, reverse)
+            .ok()
     }
 
     fn gen_atmtype_abbrev(&mut self, _ty: i32) -> Option<usize> {
@@ -2908,12 +2950,16 @@ impl Gen for Compiler {
 
     fn gen_mtp3field_code(
         &mut self,
-        _mtp3field: i32,
-        _jvalue: u32,
-        _jtype: i32,
-        _reverse: bool,
+        mtp3field: i32,
+        jvalue: u32,
+        jtype: i32,
+        reverse: bool,
     ) -> Option<usize> {
-        self.not_ported("gen_mtp3field_code").ok()
+        let Ok(jtype) = u16::try_from(jtype) else {
+            return self.abort().ok();
+        };
+        self.gen_mtp3field_code_internal(mtp3field, jvalue, jtype, reverse)
+            .ok()
     }
 
     fn gen_pf_ifname(&mut self, _ifname: &str) -> Option<usize> {
