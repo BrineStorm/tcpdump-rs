@@ -1,0 +1,15 @@
+[package]
+name = "tcpdump-sys"
+version = "0.0.0"
+description = "Calls into the C library of the system for the port of tcpdump"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# One of the two crates of the project with unsafe code, so it has lints of
+# its own in place of the lints of the workspace.
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+undocumented_unsafe_blocks = "deny"

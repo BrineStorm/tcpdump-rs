@@ -11,4 +11,9 @@ name = "tcpdump-rs"
 version = "0.0.0"
 dependencies = [
  "tcpdump-capture",
+ "tcpdump-sys",
 ]
+
+[[package]]
+name = "tcpdump-sys"
+version = "0.0.0"

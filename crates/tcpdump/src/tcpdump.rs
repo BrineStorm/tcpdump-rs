@@ -35,7 +35,7 @@ use std::ffi::{OsStr, OsString};
 use std::fs::File;
 use std::io::{self, BufRead, BufReader, IsTerminal, Read as _, Write};
 use std::process::{Child, Command};
-use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Arc, mpsc};
 use std::thread;
 use std::time::Duration;
@@ -1122,6 +1122,16 @@ fn parse_options(
     Ok(request)
 }
 
+/// The `break_loop` flag of the file that is being read, set by Ctrl+C.
+static INTERRUPTED: AtomicBool = AtomicBool::new(false);
+
+/// Runs on Ctrl+C. tcpdump.c, cleanup deletes the timer of `-v -w` and calls
+/// pcap_breakloop.
+fn cleanup() {
+    INTERRUPTED.store(true, Ordering::SeqCst);
+    tcpdump_capture::break_loop();
+}
+
 /// Where the packets come from.
 enum Source {
     File(Savefile),
@@ -1134,7 +1144,7 @@ enum Read<'a> {
     /// A packet of a file that the filter rejects.
     Rejected,
     End,
-    /// Ctrl+C stopped the capture.
+    /// Ctrl+C stopped the reading.
     Break,
     Error(String),
 }
@@ -1144,6 +1154,9 @@ impl Source {
     /// of a file here, as pcap_offline_read of savefile.c runs it.
     fn read(&mut self, fcode: &[BpfInsn]) -> Read<'_> {
         match self {
+            // pcap_offline_read of savefile.c checks the flag before each
+            // packet and clears it.
+            Source::File(_) if INTERRUPTED.swap(false, Ordering::SeqCst) => Read::Break,
             Source::File(file) => match file.next_packet() {
                 Ok(None) => Read::End,
                 Ok(Some((h, data))) if bpf_filter(fcode, data, h.len) == 0 => Read::Rejected,
@@ -1300,6 +1313,9 @@ impl StatsTimer {
             while let Err(mpsc::RecvTimeoutError::Timeout) =
                 done.recv_timeout(Duration::from_secs(1))
             {
+                if INTERRUPTED.load(Ordering::SeqCst) {
+                    break;
+                }
                 let n = shown.load(Ordering::Relaxed);
                 if prev != Some(n) {
                     let _ = write!(io::stderr(), "Got {n}\r");
@@ -1672,6 +1688,8 @@ fn run(
         // Only -d runs without a source, and it has ended above.
         return Ok(S_SUCCESS);
     };
+    // tcpdump.c, main sets cleanup for SIGINT whatever the source.
+    tcpdump_sys::catch_interrupt(cleanup);
     match &source {
         Source::File(_) => {
             // pcap_setfilter, pcapint_install_bpf_program of optimize.c.
@@ -1680,7 +1698,7 @@ fn run(
             }
         }
         Source::Live(pd) => {
-            pd.break_on_ctrl_c();
+            pd.break_on_interrupt();
             let program_code: Vec<_> = fcode.iter().map(|i| (i.code, i.jt, i.jf, i.k)).collect();
             pd.setfilter(&program_code)
                 .map_err(|message| error(err, program, &message))?;

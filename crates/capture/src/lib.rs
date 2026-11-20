@@ -1,6 +1,6 @@
-//! Capture from network interfaces through the wpcap.dll of Npcap. This is
-//! the only crate of the project with unsafe code, and it gives the program
-//! safe calls.
+//! Capture from network interfaces through the wpcap.dll of Npcap. This
+//! crate and the sys crate are the only crates of the project with unsafe
+//! code, and they give the program safe calls.
 //!
 //! tcpdump for Windows links wpcap.dll as a delay-loaded DLL, so it starts
 //! without Npcap and needs it only to capture. This crate loads the DLL at
@@ -10,7 +10,7 @@
 
 mod npcap;
 
-pub use npcap::Capture;
+pub use npcap::{Capture, break_loop};
 
 /// A network interface that libpcap can capture from. The name and the
 /// description are in the code page of the system, since tcpdump does not

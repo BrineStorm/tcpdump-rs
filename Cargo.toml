@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/capture", "crates/tcpdump"]
+members = ["crates/capture", "crates/sys", "crates/tcpdump"]
 resolver = "3"
 
 [workspace.package]

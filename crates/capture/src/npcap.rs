@@ -447,16 +447,11 @@ impl Capture {
         })
     }
 
-    /// The first Ctrl+C from now on makes the reading stop with
-    /// [`Next::Break`], and the next one ends the program.
-    ///
-    /// tcpdump.c, main sets cleanup with signal() for SIGINT, and cleanup
-    /// calls pcap_breakloop. The C runtime of Windows sets the default
-    /// action back before it calls the handler.
-    pub fn break_on_ctrl_c(&self) {
+    /// Makes [`break_loop`] stop the reading of this capture with
+    /// [`Next::Break`].
+    pub fn break_on_interrupt(&self) {
         let mut target = BREAK_TARGET.lock().unwrap_or_else(|e| e.into_inner());
         *target = Some(Target(self.handle));
-        sys::catch_ctrl_c();
     }
 }
 
@@ -473,7 +468,7 @@ impl Drop for Capture {
     }
 }
 
-/// The handle that Ctrl+C stops.
+/// The handle that [`break_loop`] stops.
 struct Target(NonNull<PcapT>);
 
 // SAFETY: pcap_breakloop is meant to be called from another thread, and the
@@ -482,19 +477,25 @@ unsafe impl Send for Target {}
 
 static BREAK_TARGET: Mutex<Option<Target>> = Mutex::new(None);
 
-/// Called on Ctrl+C. Gives whether the program goes on.
-fn on_ctrl_c() -> bool {
+/// pcap_breakloop for the capture of [`Capture::break_on_interrupt`], if it
+/// is open. It may be called from another thread, such as the one that
+/// Windows starts for Ctrl+C.
+pub fn break_loop() {
+    // Only Windows has captures, and a signal handler on other systems
+    // must not take a lock.
+    if cfg!(not(windows)) {
+        return;
+    }
     let target = BREAK_TARGET.lock().unwrap_or_else(|e| e.into_inner());
     let Some(Target(handle)) = target.as_ref() else {
-        return false;
+        return;
     };
     let Ok(api) = Npcap::get() else {
-        return false;
+        return;
     };
     // SAFETY: the lock keeps the handle open, and pcap_breakloop may be
     // called from another thread.
     unsafe { (api.pcap_breakloop)(handle.as_ptr()) };
-    true
 }
 
 /// The name as a C string. A NUL ends it, as it ends a string of C.
@@ -541,10 +542,6 @@ fn error_text(errbuf: &[c_char]) -> String {
 mod sys {
     use std::ffi::{CStr, c_char, c_void};
     use std::io;
-    use std::sync::atomic::{AtomicBool, Ordering};
-
-    /// wincon.h, CTRL_C_EVENT.
-    const CTRL_C_EVENT: u32 = 0;
 
     #[link(name = "kernel32")]
     unsafe extern "system" {
@@ -552,10 +549,6 @@ mod sys {
         fn SetDllDirectoryW(path: *const u16) -> i32;
         fn LoadLibraryW(name: *const u16) -> *mut c_void;
         fn GetProcAddress(module: *mut c_void, name: *const c_char) -> *mut c_void;
-        fn SetConsoleCtrlHandler(
-            handler: Option<unsafe extern "system" fn(u32) -> i32>,
-            add: i32,
-        ) -> i32;
     }
 
     /// tcpdump.c, main adds the folder of Npcap in the system folder to the
@@ -607,27 +600,6 @@ mod sys {
             buffer.resize(len + 1, 0);
         }
     }
-
-    /// Whether Ctrl+C came once already.
-    static CAUGHT: AtomicBool = AtomicBool::new(false);
-
-    /// Runs on a thread of its own that Windows starts for the event.
-    unsafe extern "system" fn handler(event: u32) -> i32 {
-        if event != CTRL_C_EVENT || CAUGHT.swap(true, Ordering::SeqCst) {
-            return 0;
-        }
-        i32::from(super::on_ctrl_c())
-    }
-
-    /// SetConsoleCtrlHandler, once.
-    pub(super) fn catch_ctrl_c() {
-        static ADDED: AtomicBool = AtomicBool::new(false);
-        if !ADDED.swap(true, Ordering::SeqCst) {
-            // SAFETY: the handler is a function that lives as long as the
-            // program.
-            unsafe { SetConsoleCtrlHandler(Some(handler), 1) };
-        }
-    }
 }
 
 /// Other systems have no Npcap.
@@ -642,8 +614,6 @@ mod sys {
     pub(super) fn symbol(_module: *mut c_void, _name: &CStr) -> *mut c_void {
         std::ptr::null_mut()
     }
-
-    pub(super) fn catch_ctrl_c() {}
 }
 
 #[cfg(test)]

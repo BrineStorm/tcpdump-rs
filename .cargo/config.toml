@@ -1,0 +1,4 @@
+# The tests of the original run in the GMT zone. tests/TESTrun sets TZ the
+# same way.
+[env]
+TZ = "GMT0"
