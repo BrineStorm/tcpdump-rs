@@ -161,8 +161,7 @@ Original test suite: 634 of 634 tests pass, 19 more are skipped by the build set
 ## Next
 
 - Stage 4, filters. A port of the libpcap 1.10.7 compiler. Done are the BPF interpreter, the
-  validator and the `-d` formats. Next are the scanner and the grammar, then gencode in
-  pieces, optimize and nametoaddr, then `-d`, `-O`, `-F` and filtering in the program.
+  validator, the `-d` formats and the scanner. Next is the grammar, then gencode in pieces, optimize and nametoaddr, then `-d`, `-O`, `-F` and filtering in the program.
 - Stage 4, capture from an interface after the filters.
 
 ## Known gaps
