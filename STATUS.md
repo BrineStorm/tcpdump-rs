@@ -7,7 +7,9 @@ Original test suite: 634 of 634 tests pass, 19 more are skipped by the build set
 
 Filter tests of libpcap master: 2874 of 4357 accept tests pass, 164 more are skipped. 1080
 programs of master differ from those of libpcap 1.10.7 and 403 filters of master are
-rejected by libpcap 1.10.7. `tests/FILTER_DIFFERS.txt` lists them with the changes.
+rejected by libpcap 1.10.7. 158 of 15671 reject tests pass, 450 more are skipped. In the
+others master words the error in another way, knows more link-layer type names or rejects
+filters that libpcap 1.10.7 accepts. `tests/FILTER_DIFFERS.txt` lists them with the changes.
 
 ## Done
 
@@ -168,8 +170,8 @@ rejected by libpcap 1.10.7. `tests/FILTER_DIFFERS.txt` lists them with the chang
   validator, the `-d` formats, the scanner, the grammar, the core of gencode, the
   link-layer types, protocols, hosts, networks and ports given by numbers, networks with masks, MAC and ARCnet addresses, broadcast and multicast, direction and interface, VLAN, MPLS and PPPoE, LLC, pflog fields, ATM fields and signalling, MTP2 signal units, protocol chains, Geneve, host and network names, MTP3 fields, variable-length link-layer headers, ports and protocols given by names, the optimizer and the conversion
   into a program. The filter tests read host, MAC and network names from the lines that the
-  test script of libpcap asks the system to have. Next are the reject tests, and `-d`, `-O`,
-  `-F` and filtering in the program.
+  test script of libpcap asks the system to have. The reject tests check that every error is
+  one that libpcap 1.10.7 can print. Next are `-d`, `-O`, `-F` and filtering in the program.
 - Stage 4, capture from an interface after the filters.
 
 ## Known gaps

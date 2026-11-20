@@ -3,7 +3,8 @@ expected programs differ from what the code of libpcap 1.10.7 generates, or
 that the code of libpcap 1.10.7 rejects.
 
 Run `cargo test --test main filter` first. It writes the wrong programs into
-target/tmp/filter-wrong.txt and the errors into target/tmp/filter-errors.txt.
+target/tmp/filter-wrong.txt, the errors into target/tmp/filter-errors.txt and
+the failed reject tests into target/tmp/filter-rejects.txt.
 Every wrong program and every error other than a missing part of the port
 needs a known difference of master, and the script stops on the first one
 without it. The differences come from reading gencode.c, grammar.y,
@@ -60,6 +61,15 @@ HEADER = """# Filter tests of libpcap master whose expected programs differ from
 # memregs        an expression uses fewer scratch registers
 # jset-ones      the optimizer takes `jset #0xffffffff` as true for every
 #                value of A, master takes it as A != 0
+#
+# The reject tests below fail because libpcap 1.10.7 gives another error or
+# accepts the filter. The other error is one that the sources of 1.10.7 can
+# print.
+#
+# message        master words the error in another way
+# dlt-names      the names of link-layer types that 1.10.7 does not know
+# new-check      master rejects values out of range, malformed DECnet
+#                addresses and DECnet networks, which 1.10.7 accepts
 """
 
 ORDER = ['relation', 'load-register', 'neg-constant', 'byteop-load', 'image',
@@ -68,7 +78,77 @@ ORDER = ['relation', 'load-register', 'neg-constant', 'byteop-load', 'image',
          'port-any', 'arcnet-old', 'wlan-data', 'field-neq', 'mtp3-load', 'slip-dir', 'mpls-bos', 'pppoes-sess',
          'protochain-ah',
          'dsa-tag', 'bacnet', 'vxlan', 'wlan-ba', 'ppi-wlan', 'eproto-names',
-         'arith-const', 'protochain-reg', 'gateway', 'memregs', 'jset-ones']
+         'arith-const', 'protochain-reg', 'gateway', 'memregs', 'jset-ones',
+         'message', 'dlt-names', 'new-check']
+
+# The sources of libpcap 1.10.7 that print errors of filtertest.
+SOURCES = ['gencode.c', 'grammar.y.in', 'scanner.l', 'nametoaddr.c', 'optimize.c',
+           'savefile.c', 'sf-pcap.c', 'sf-pcapng.c', 'testprogs/filtertest.c']
+
+# The checks of master that 1.10.7 lacks, by the expected error.
+NEW_CHECKS = [r'greater than maximum', r"^invalid DECnet address '", r'^invalid 802\.11 direction$',
+              r"^'decnet' is not a valid qualifier for 'net'$",
+              r'^link-layer protocol filtering not implemented for DLT_']
+
+
+def c_formats():
+    """The string literals of the sources of libpcap 1.10.7 as regular
+    expressions, with adjacent literals joined and a conversion matching any
+    text."""
+    literal = r'"(?:[^"\\\n]|\\.)*"'
+    formats = []
+    for name in SOURCES:
+        text = open('upstream-libpcap/' + name, encoding='utf-8', errors='replace', newline='').read()
+        text = re.sub(r'/\*.*?\*/', ' ', text, flags=re.S)
+        text = re.sub(r"'(?:\\.|[^'\\])'", ' ', text)
+        for m in re.finditer(literal + r'(?:\s*(?:PRI[a-zA-Z0-9]+|' + literal + r'))*', text):
+            parts = re.findall(literal + r'|PRI[a-zA-Z0-9]+', m.group(0))
+            value = ''.join('%u' if p.startswith('PRI') else p[1:-1] for p in parts)
+            value = value.replace('\\n', '\n').replace('\\"', '"').replace('\\\\', '\\')
+            pattern = ''
+            for piece in re.split(r'(%%|%[-#0-9.*]*(?:hh|h|ll|l|z|j)?[sdiuxXcp])', value):
+                if piece == '%%':
+                    pattern += '%'
+                elif piece.startswith('%'):
+                    pattern += '.*'
+                else:
+                    pattern += re.escape(piece)
+            formats.append((value, pattern))
+    return formats
+
+
+def dlt_names():
+    """The names of link-layer types in pcap.c of libpcap 1.10.7."""
+    text = open('upstream-libpcap/pcap.c', encoding='utf-8', newline='').read()
+    return set(re.findall(r'DLT_CHOICE\((\w+),', text))
+
+
+def reject_reason(label, expr, errstr, got, formats, dlts):
+    """The reason why a reject test of master fails with libpcap 1.10.7."""
+    if got == '<accepted>':
+        return 'new-check' if any(re.search(c, errstr) for c in NEW_CHECKS) else None
+    got = got.replace('\\n', '\n')
+    m = re.fullmatch(r'invalid data link type (\w+)', got)
+    if m:
+        return 'dlt-names' if m.group(1) not in dlts else None
+    reason = rejected_reason(label, expr, got)
+    if reason:
+        return reason
+    if not any(re.fullmatch(f, got, re.S) for _, f in formats):
+        return None
+    # The error of master must be one that 1.10.7 cannot print.
+    # A quoted name or a number may come from a conversion.
+    pattern = ''
+    for piece in re.split(r"('[^']*'|0x[0-9a-fA-F]+|\d+)", errstr):
+        if piece.startswith("'") and len(piece) > 1:
+            pattern += "'(?:" + re.escape(piece[1:-1]) + "|%s)'"
+        elif piece[:1].isdigit():
+            pattern += '(?:' + re.escape(piece) + '|%[-#0-9.*]*[a-z]+)'
+        else:
+            pattern += re.escape(piece)
+    if any(re.search(pattern, value) for value, _ in formats):
+        return None
+    return 'message'
 
 
 def rejected_reason(label, expr, error):
@@ -210,6 +290,15 @@ def main():
         reason = rejected_reason(label, expr, error)
         assert reason, f'no known difference for {label}: {error}'
         marks.setdefault(label, set()).add(reason)
+    formats, dlts = c_formats(), dlt_names()
+    rejects = open('target/tmp/filter-rejects.txt', encoding='utf-8', newline='').read()
+    for line in rejects.split('\n'):
+        if not line:
+            continue
+        label, _, expr, errstr, got = line.split('\t')
+        reason = reject_reason(label, expr, errstr, got, formats, dlts)
+        assert reason, f'no known difference for {label}: {errstr} | {got}'
+        marks[label] = {reason}
     with open('tests/FILTER_DIFFERS.txt', 'w', encoding='utf-8', newline='') as f:
         f.write(HEADER)
         for label in sorted(marks, key=alias_order):
@@ -219,7 +308,7 @@ def main():
 
 def alias_order(label):
     key, number = label.rsplit('_', 1)
-    return key, int(number)
+    return (key, int(number)) if number.isdigit() else (label, -1)
 
 
 main()

@@ -7,8 +7,9 @@
 //! record only grows, and a recorded test that fails stops the run.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::ffi::OsStr;
 use std::fs;
-use std::net::IpAddr;
+use std::net::{IpAddr, Ipv4Addr};
 use std::path::Path;
 
 use tcpdump_rs::pcap::bpf_dump::bpf_dump;
@@ -16,6 +17,7 @@ use tcpdump_rs::pcap::bpf_filter::validate_filter;
 use tcpdump_rs::pcap::dlt::pcap_datalink_name_to_val;
 use tcpdump_rs::pcap::gencode::compile_with_names;
 use tcpdump_rs::pcap::nametoaddr::{Names, find_ether, find_network};
+use tcpdump_rs::pcap::{Savefile, TstampPrecision};
 
 use crate::oracle::update_record;
 
@@ -527,6 +529,174 @@ fn filter_accept_tests() {
         "tests/FILTER_DIFFERS.txt marks the passing tests {stale:?}"
     );
     if let Err(e) = update_record(&root.join("tests/FILTER_PASSING.txt"), &passed) {
+        panic!("{e}");
+    }
+}
+
+/// One reject test of TESTrun, from tests/FILTER_REJECTS.txt.
+struct RejectTest {
+    label: String,
+    dlt: String,
+    netmask: String,
+    expr: String,
+    errstr: String,
+    savefile: String,
+    skip: String,
+}
+
+/// The reject tests that maint/filter_rejects.py takes from TESTrun.
+fn reject_tests(root: &Path) -> Vec<RejectTest> {
+    let text = fs::read_to_string(root.join("tests/FILTER_REJECTS.txt")).expect("the reject tests");
+    let unescape = |field: &str| {
+        let mut out = String::new();
+        let mut chars = field.chars();
+        while let Some(c) = chars.next() {
+            match (c, c == '\\') {
+                (_, true) => match chars.next() {
+                    Some('t') => out.push('\t'),
+                    Some('n') => out.push('\n'),
+                    Some(other) => out.push(other),
+                    None => {}
+                },
+                (c, false) => out.push(c),
+            }
+        }
+        out
+    };
+    text.lines()
+        .filter(|line| !line.starts_with('#'))
+        .map(|line| {
+            let f: Vec<String> = line.split('\t').map(unescape).collect();
+            let [label, dlt, netmask, expr, errstr, savefile, skip] =
+                <[String; 7]>::try_from(f).expect("seven fields");
+            RejectTest {
+                label,
+                dlt,
+                netmask,
+                expr,
+                errstr,
+                savefile,
+                skip,
+            }
+        })
+        .collect()
+}
+
+/// filtertest.c, the error that filtertest prints for a reject test, or
+/// None when it accepts the filter. A savefile alone fails to open, and an
+/// expression is compiled with the optimizer.
+fn run_reject(root: &Path, test: &RejectTest, names: &TestNames) -> Option<String> {
+    if !test.savefile.is_empty() {
+        let path = root
+            .join("upstream-libpcap-master/tests")
+            .join(&test.savefile);
+        return match Savefile::open(OsStr::new(&path), TstampPrecision::Micro) {
+            Ok(_) => None,
+            Err(e) => Some(format!("Failed opening: {e}")),
+        };
+    }
+    let dlt = match pcap_datalink_name_to_val(&test.dlt) {
+        Some(dlt) => dlt,
+        None => match test.dlt.parse() {
+            Ok(dlt) => dlt,
+            Err(_) => return Some(format!("invalid data link type {}", test.dlt)),
+        },
+    };
+    // inet_pton, then the order of the host.
+    let netmask = if test.netmask.is_empty() {
+        NETMASK_UNKNOWN
+    } else {
+        match test.netmask.parse::<Ipv4Addr>() {
+            Ok(addr) => u32::from(addr),
+            Err(_) => return Some(format!("invalid netmask {}", test.netmask)),
+        }
+    };
+    let prog = match compile_with_names(
+        test.expr.as_bytes(),
+        dlt,
+        MAXIMUM_SNAPLEN,
+        true,
+        netmask,
+        names,
+    ) {
+        Ok(prog) => prog,
+        Err(e) => return Some(e),
+    };
+    (!validate_filter(&prog)).then(|| "Filter doesn't pass validation".to_string())
+}
+
+#[test]
+fn filter_reject_tests() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    if !root.join(TESTRUN).exists() {
+        eprintln!("{TESTRUN} is missing, the filter tests skip");
+        return;
+    }
+    let names =
+        TestNames::new(&fs::read_to_string(root.join(TESTRUN)).expect("TESTrun of libpcap"));
+    let differs = master_differs(&root);
+    let tests = reject_tests(&root);
+    let mut passed = BTreeSet::new();
+    let mut skipped = 0;
+    let mut stale = Vec::new();
+    let mut reasons: BTreeMap<&str, usize> = BTreeMap::new();
+    let mut report = String::new();
+    for test in &tests {
+        if !test.skip.is_empty() {
+            skipped += 1;
+            continue;
+        }
+        let marked = differs.contains(&test.label);
+        let got = run_reject(&root, test, &names);
+        if got.as_deref().is_some_and(|e| e.contains(&test.errstr)) {
+            if marked {
+                stale.push(test.label.as_str());
+            }
+            passed.insert(test.label.clone());
+            continue;
+        }
+        let reason = match (&got, marked) {
+            (_, true) => "differs in libpcap 1.10.7",
+            (None, false) => "accepted",
+            (Some(_), false) => "another error",
+        };
+        *reasons.entry(reason).or_default() += 1;
+        report.push_str(&format!(
+            "{}\t{}\t{}\t{}\t{}\n",
+            test.label,
+            test.dlt,
+            test.expr,
+            test.errstr,
+            got.as_deref().unwrap_or("<accepted>").replace('\n', "\\n")
+        ));
+    }
+    eprintln!(
+        "filter reject tests: {} passed, {} failed, {skipped} skipped",
+        passed.len(),
+        tests.len() - passed.len() - skipped,
+    );
+    for (reason, n) in &reasons {
+        eprintln!("{n:6}  {reason}");
+    }
+    fs::create_dir_all(root.join("target/tmp")).expect("target/tmp");
+    fs::write(root.join("target/tmp/filter-rejects.txt"), &report).expect("the report of rejects");
+    let unmarked: Vec<&str> = report
+        .lines()
+        .filter(|line| {
+            line.split('\t')
+                .next()
+                .is_some_and(|l| !differs.contains(l))
+        })
+        .take(3)
+        .collect();
+    for line in &unmarked {
+        eprintln!("{line}");
+    }
+    assert!(
+        stale.is_empty(),
+        "tests/FILTER_DIFFERS.txt marks the passing tests {stale:?}"
+    );
+    if let Err(e) = update_record(&root.join("tests/FILTER_REJECT_PASSING.txt"), &passed) {
         panic!("{e}");
     }
 }
