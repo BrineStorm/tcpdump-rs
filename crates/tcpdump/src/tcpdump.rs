@@ -35,6 +35,12 @@ use std::ffi::{OsStr, OsString};
 use std::io::Write;
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use tcpdump_capture::{
+    Device, PCAP_IF_CONNECTION_STATUS, PCAP_IF_CONNECTION_STATUS_CONNECTED,
+    PCAP_IF_CONNECTION_STATUS_DISCONNECTED, PCAP_IF_CONNECTION_STATUS_UNKNOWN, PCAP_IF_LOOPBACK,
+    PCAP_IF_RUNNING, PCAP_IF_UP, PCAP_IF_WIRELESS, find_all_devices,
+};
+
 use crate::getopt::{LongOption, Parsed, getopt_long};
 use crate::netdissect::{Netdissect, PacketType};
 use crate::pcap::bpf_dump::bpf_dump;
@@ -43,7 +49,7 @@ use crate::pcap::dlt::{DLT_EN10MB, pcap_datalink_name_to_val};
 use crate::pcap::gencode::compile;
 use crate::pcap::{DumpFormat, Dumper, PacketHeader, Savefile, TstampPrecision, errno_text};
 use crate::print::{MAXIMUM_SNAPLEN, get_if_printer, pretty_print_packet};
-use crate::util_print::{gmtime, strftime};
+use crate::util_print::{bittok2str_or, gmtime, strftime};
 use crate::{S_ERR_HOST_PROGRAM, S_ERR_ND_WRITE_FILE, S_SUCCESS};
 
 /// The short options of a Linux build without libcrypto, which has no `-E`
@@ -151,6 +157,8 @@ struct Request {
     expression: Vec<OsString>,
     /// `-d`, the number of times it is given.
     dflag: u32,
+    /// `-D`, which lists the interfaces.
+    dflag_devices: bool,
     /// `-F`, the file with the filter expression.
     infile: Option<OsString>,
     /// Cleared by `-O`, which turns the optimizer of the filter off.
@@ -525,6 +533,56 @@ fn not_implemented(out: &mut dyn Write, what: &str) -> Exit {
     }
 }
 
+/// tcpdump.c, status_flags.
+const STATUS_FLAGS: &[(u32, &str)] = &[
+    (PCAP_IF_UP, "Up"),
+    (PCAP_IF_RUNNING, "Running"),
+    (PCAP_IF_LOOPBACK, "Loopback"),
+    (PCAP_IF_WIRELESS, "Wireless"),
+];
+
+/// The line of `-D` for the interface with the number `n`, from 1.
+/// tcpdump.c, show_devices_and_exit.
+fn device_line(n: usize, dev: &Device) -> Vec<u8> {
+    let mut line = format!("{n}.").into_bytes();
+    line.extend_from_slice(&dev.name);
+    if let Some(description) = &dev.description {
+        line.extend_from_slice(b" (");
+        line.extend_from_slice(description);
+        line.push(b')');
+    }
+    if dev.flags != 0 {
+        let wireless = dev.flags & PCAP_IF_WIRELESS != 0;
+        let status = match (dev.flags & PCAP_IF_CONNECTION_STATUS, wireless) {
+            (PCAP_IF_CONNECTION_STATUS_UNKNOWN, true) => ", Association status unknown",
+            (PCAP_IF_CONNECTION_STATUS_CONNECTED, true) => ", Associated",
+            (PCAP_IF_CONNECTION_STATUS_DISCONNECTED, true) => ", Not associated",
+            (PCAP_IF_CONNECTION_STATUS_UNKNOWN, false) => ", Connection status unknown",
+            (PCAP_IF_CONNECTION_STATUS_CONNECTED, false) => ", Connected",
+            (PCAP_IF_CONNECTION_STATUS_DISCONNECTED, false) => ", Disconnected",
+            _ => "",
+        };
+        let flags = bittok2str_or(STATUS_FLAGS, dev.flags, "none");
+        line.extend_from_slice(format!(" [{flags}{status}]").as_bytes());
+    }
+    line.push(b'\n');
+    line
+}
+
+/// `-D`, the interfaces that libpcap can capture from.
+fn show_devices_and_exit(out: &mut dyn Write, err: &mut dyn Write, program: &str) -> Exit {
+    let devices = match find_all_devices() {
+        Ok(devices) => devices,
+        Err(message) => return error(err, program, &message),
+    };
+    for (i, dev) in devices.iter().enumerate() {
+        if out.write_all(&device_line(i + 1, dev)).is_err() {
+            return Exit(S_ERR_ND_WRITE_FILE);
+        }
+    }
+    Exit(S_SUCCESS)
+}
+
 /// Applies the options in their order, like the switch in main of
 /// tcpdump.c, and makes the checks that follow it.
 fn parse_options(
@@ -547,6 +605,7 @@ fn parse_options(
         print: false,
         expression: parsed.operands,
         dflag: 0,
+        dflag_devices: false,
         infile: None,
         optimize: true,
         snaplen: 0,
@@ -595,6 +654,7 @@ fn parse_options(
                 };
             }
             _ if flag('d') => request.dflag += 1,
+            _ if flag('D') => request.dflag_devices = true,
             _ if flag('e') => ndo.eflag += 1,
             _ if flag('f') => ndo.fflag += 1,
             _ if flag('F') => request.infile = Some(value),
@@ -734,6 +794,15 @@ fn parse_options(
             request.count_mode && request.rfile.is_none(),
             "--count cannot be used without -r or -V.",
         ),
+    ];
+    if let Some((_, message)) = checks.iter().find(|(failed, _)| *failed) {
+        return Err(error(err, program, message));
+    }
+    // tcpdump.c, main lists the interfaces before the remaining checks.
+    if request.dflag_devices {
+        return Err(show_devices_and_exit(ndo.out, err, program));
+    }
+    let checks = [
         (
             ndo.tflag > 5,
             "only -t, -tt, -ttt, -tttt and -ttttt are supported",
@@ -1087,6 +1156,7 @@ mod tests {
             print: false,
             expression: Vec::new(),
             dflag: 0,
+            dflag_devices: false,
             infile: None,
             optimize: true,
             snaplen: 0,
@@ -1226,6 +1296,56 @@ mod tests {
             err,
             "tcpdump: no such file.pcap: No such file or directory\n"
         );
+    }
+
+    /// tcpdump.c, show_devices_and_exit prints the flags with bittok2str and
+    /// the connection status after them.
+    #[test]
+    fn d_lists_an_interface_per_line() {
+        let line = |n, name: &str, description: Option<&str>, flags| {
+            let dev = Device {
+                name: name.as_bytes().to_vec(),
+                description: description.map(|d| d.as_bytes().to_vec()),
+                flags,
+            };
+            String::from_utf8(device_line(n, &dev)).expect("ASCII")
+        };
+        assert_eq!(
+            line(
+                1,
+                "\\Device\\NPF_{A}",
+                Some("Ethernet"),
+                PCAP_IF_UP | PCAP_IF_RUNNING | PCAP_IF_CONNECTION_STATUS_CONNECTED
+            ),
+            "1.\\Device\\NPF_{A} (Ethernet) [Up, Running, Connected]\n"
+        );
+        assert_eq!(
+            line(
+                2,
+                "\\Device\\NPF_Loopback",
+                None,
+                PCAP_IF_LOOPBACK | PCAP_IF_UP | PCAP_IF_RUNNING | PCAP_IF_CONNECTION_STATUS
+            ),
+            "2.\\Device\\NPF_Loopback [Up, Running, Loopback]\n"
+        );
+        assert_eq!(
+            line(3, "w", None, PCAP_IF_WIRELESS),
+            "3.w [Wireless, Association status unknown]\n"
+        );
+        assert_eq!(
+            line(
+                4,
+                "w",
+                None,
+                PCAP_IF_WIRELESS | PCAP_IF_CONNECTION_STATUS_DISCONNECTED
+            ),
+            "4.w [Wireless, Not associated]\n"
+        );
+        assert_eq!(
+            line(5, "e", None, PCAP_IF_CONNECTION_STATUS_DISCONNECTED),
+            "5.e [none, Disconnected]\n"
+        );
+        assert_eq!(line(6, "any", None, 0), "6.any\n");
     }
 
     #[test]

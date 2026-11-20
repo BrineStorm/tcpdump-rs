@@ -177,8 +177,10 @@ libpcap 1.10.7 pads an instruction without an operand. `tests/FILTER_DIFFERS.txt
   one that libpcap 1.10.7 can print. The program filters the packets it reads and prints the
   compiled filter with `-d`, and `-O`, `-F`, `-s` and `-y` work. The apply tests run filters
   over the savefiles of libpcap, and BPF programs written by hand are validated, printed and
-  run over a savefile. Next is the audit of stage 4.
-- Stage 4, capture from an interface after the filters.
+  run over a savefile.
+- Stage 4, capture from an interface. The crate `tcpdump-capture` loads the wpcap.dll of Npcap
+  when the program first needs it, and `-D` lists the interfaces. Next is the capture with
+  `-i`.
 
 ## Known gaps
 
