@@ -31,6 +31,10 @@ pub(super) const LLCSAP_SNAP: u32 = 0xaa;
 pub(super) const LLCSAP_IPX: u32 = 0xe0;
 pub(super) const LLCSAP_NETBEUI: u32 = 0xf0;
 pub(super) const LLCSAP_ISONS: u32 = 0xfe;
+pub(super) const LLC_S_FMT: u32 = 1;
+pub(super) const LLC_U_FMT: u32 = 3;
+pub(super) const LLC_S_CMD_MASK: u32 = 0x0f;
+pub(super) const LLC_U_CMD_MASK: u32 = 0xef;
 
 /// ppp.h
 pub(super) const PPP_IP: u32 = 0x0021;
@@ -153,6 +157,10 @@ mod tests {
                     ("LLCSAP_IPX", LLCSAP_IPX),
                     ("LLCSAP_NETBEUI", LLCSAP_NETBEUI),
                     ("LLCSAP_ISONS", LLCSAP_ISONS),
+                    ("LLC_S_FMT", LLC_S_FMT),
+                    ("LLC_U_FMT", LLC_U_FMT),
+                    ("LLC_S_CMD_MASK", LLC_S_CMD_MASK),
+                    ("LLC_U_CMD_MASK", LLC_U_CMD_MASK),
                 ],
             ),
             (

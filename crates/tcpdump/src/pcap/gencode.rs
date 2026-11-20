@@ -2467,6 +2467,66 @@ impl Compiler {
         }
     }
 
+    /// A packet with an 802.2 LLC header. gencode.c, gen_llc_internal.
+    fn gen_llc_internal(&mut self) -> R<usize> {
+        match self.linktype {
+            DLT_EN10MB => {
+                // A length field, and not the 0xFFFF of Novell 802.3.
+                let b0 = self.gen_cmp_gt(OffRel::LinkType, 0, BPF_H, ETHERMTU)?;
+                self.not(b0);
+                let b1 = self.gen_cmp(OffRel::Llc, 0, BPF_H, 0xffff)?;
+                self.not(b1);
+                self.and(b0, b1);
+                Ok(b1)
+            }
+            DLT_SUNATM => self.gen_atmtype_llc(),
+            DLT_IEEE802 | DLT_FDDI | DLT_ATM_RFC1483 => Ok(self.gen_uncond(true)),
+            DLT_IEEE802_11
+            | DLT_PRISM_HEADER
+            | DLT_IEEE802_11_RADIO
+            | DLT_IEEE802_11_RADIO_AVS
+            | DLT_PPI => self.gen_check_802_11_data_frame(),
+            _ => {
+                let message = format!(
+                    "'llc' not supported for {}",
+                    pcap_datalink_val_to_description_or_dlt(self.linktype)
+                );
+                Err(self.bpf_error(message))
+            }
+        }
+    }
+
+    /// An LLC packet with an I-format control field, whose low bit is
+    /// clear. gencode.c, gen_llc_i.
+    fn gen_llc_i_internal(&mut self) -> R<usize> {
+        let b0 = self.gen_llc_internal()?;
+        let s = self.gen_load_a(OffRel::Llc, 2, BPF_B)?;
+        let b1 = self.new_block(jmp(BPF_JSET));
+        self.ic.blocks[b1].k = 0x01;
+        self.ic.blocks[b1].stmts = Some(s);
+        self.not(b1);
+        self.and(b0, b1);
+        Ok(b1)
+    }
+
+    /// An LLC packet whose control field is `v` under `mask`. gencode.c,
+    /// gen_llc_s, gen_llc_u, gen_llc_s_subtype and gen_llc_u_subtype,
+    /// which differ only in the value and the mask.
+    fn gen_llc_control(&mut self, v: u32, mask: u32) -> R<usize> {
+        let b0 = self.gen_llc_internal()?;
+        let b1 = self.gen_mcmp(OffRel::Llc, 2, BPF_B, v, mask)?;
+        self.and(b0, b1);
+        Ok(b1)
+    }
+
+    /// An LLC packet on SunATM. The rest of the filter looks at the
+    /// link-layer type before the ATM header. gencode.c, gen_atmtype_llc.
+    fn gen_atmtype_llc(&mut self) -> R<usize> {
+        let b0 = self.gen_atmfield_code_internal(A_PROTOTYPE, PT_LLC, BPF_JEQ, false)?;
+        self.linktype = self.prevlinktype;
+        Ok(b0)
+    }
+
     /// An 802.1Q or 802.1ad packet, with the VLAN `vlan` when given. Each
     /// `vlan` moves the rest of the filter past one more tag. gencode.c,
     /// gen_vlan.
@@ -3512,27 +3572,27 @@ impl Gen for Compiler {
     }
 
     fn gen_llc(&mut self) -> Option<usize> {
-        self.not_ported("gen_llc").ok()
+        self.gen_llc_internal().ok()
     }
 
     fn gen_llc_i(&mut self) -> Option<usize> {
-        self.not_ported("gen_llc_i").ok()
+        self.gen_llc_i_internal().ok()
     }
 
     fn gen_llc_s(&mut self) -> Option<usize> {
-        self.not_ported("gen_llc_s").ok()
+        self.gen_llc_control(LLC_S_FMT, 0x03).ok()
     }
 
     fn gen_llc_u(&mut self) -> Option<usize> {
-        self.not_ported("gen_llc_u").ok()
+        self.gen_llc_control(LLC_U_FMT, 0x03).ok()
     }
 
-    fn gen_llc_s_subtype(&mut self, _subtype: u32) -> Option<usize> {
-        self.not_ported("gen_llc_s_subtype").ok()
+    fn gen_llc_s_subtype(&mut self, subtype: u32) -> Option<usize> {
+        self.gen_llc_control(subtype, LLC_S_CMD_MASK).ok()
     }
 
-    fn gen_llc_u_subtype(&mut self, _subtype: u32) -> Option<usize> {
-        self.not_ported("gen_llc_u_subtype").ok()
+    fn gen_llc_u_subtype(&mut self, subtype: u32) -> Option<usize> {
+        self.gen_llc_control(subtype, LLC_U_CMD_MASK).ok()
     }
 
     fn gen_vlan(&mut self, vlan_num: u32, has_vlan_tag: bool) -> Option<usize> {

@@ -646,13 +646,27 @@ accept_link_src_and_dst_host_mac48_DSA_TAG_DSA_opt_0	dsa-tag
 accept_link_src_and_dst_host_mac48_DSA_TAG_DSA_unopt_0	dsa-tag
 accept_link_src_host_BACNET_MS_TP_opt_0	bacnet
 accept_link_src_host_BACNET_MS_TP_unopt_0	bacnet
+accept_llc_DSA_TAG_BRCM_opt_0	dsa-tag
+accept_llc_DSA_TAG_BRCM_unopt_0	dsa-tag
+accept_llc_DSA_TAG_DSA_opt_0	dsa-tag
+accept_llc_DSA_TAG_DSA_unopt_0	dsa-tag
+accept_llc_IEEE802_11_RADIO_AVS_opt_0	load-register image wlan-data
 accept_llc_IEEE802_11_RADIO_AVS_opt_1	load-register image
+accept_llc_IEEE802_11_RADIO_AVS_unopt_0	load-register image wlan-data
 accept_llc_IEEE802_11_RADIO_AVS_unopt_1	load-register image
+accept_llc_IEEE802_11_RADIO_opt_0	load-register image wlan-data
 accept_llc_IEEE802_11_RADIO_opt_1	load-register image
+accept_llc_IEEE802_11_RADIO_unopt_0	load-register image wlan-data
 accept_llc_IEEE802_11_RADIO_unopt_1	load-register image
+accept_llc_IEEE802_11_opt_0	wlan-data
+accept_llc_IEEE802_11_unopt_0	wlan-data
+accept_llc_PPI_opt_0	load-register image wlan-data
 accept_llc_PPI_opt_1	ppi-wlan
+accept_llc_PPI_unopt_0	load-register image wlan-data
 accept_llc_PPI_unopt_1	ppi-wlan
+accept_llc_PRISM_HEADER_opt_0	load-register image wlan-data
 accept_llc_PRISM_HEADER_opt_1	load-register image
+accept_llc_PRISM_HEADER_unopt_0	load-register image wlan-data
 accept_llc_PRISM_HEADER_unopt_1	load-register image
 accept_lsh_by_32_optimizer_unopt_0	relation
 accept_mod_by_0_optimizer_unopt_0	relation
