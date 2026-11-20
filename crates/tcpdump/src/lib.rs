@@ -62,6 +62,7 @@ pub mod print_ether;
 pub mod print_fr;
 pub mod print_frag6;
 pub mod print_ftp;
+pub mod print_geneve;
 pub mod print_geonet;
 pub mod print_gre;
 pub mod print_hncp;

@@ -165,6 +165,7 @@ extract_read2_asan extract_read2_asan.out
 fletcher-checksum-negative-shift fletcher-checksum-negative-shift.out
 frf15-heapoverflow frf15-heapoverflow.out
 frf16_magic_ie-oobr frf16_magic_ie-oobr.out
+geneve-vv geneve-vv.out
 geonet-mac-lookup-heapoverflow geonet-mac-lookup-heapoverflow.out
 geonet_v0_and_calm_fast geonet_v0_and_calm_fast.out
 getname_2_read4_asan getname_2_read4_asan.out

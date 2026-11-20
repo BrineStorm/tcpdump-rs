@@ -38,6 +38,7 @@ use crate::print_bfd::bfd_print;
 use crate::print_bootp::bootp_print;
 use crate::print_dhcp6::dhcp6_print;
 use crate::print_domain::domain_print;
+use crate::print_geneve::geneve_print;
 use crate::print_hncp::hncp_print;
 use crate::print_hsrp::hsrp_print;
 use crate::print_ip::{IP_DST, IP_SRC, nextproto4_cksum};
@@ -687,6 +688,7 @@ pub fn udp_print(
         Some("vat_print") => vat_print(ndo, cp, length),
         Some("aodv_print") => aodv_print(ndo, cp, length, get_u8(bp2, 0)? >> 4 == 6),
         Some("lwres_print") => lwres_print(ndo, cp, length),
+        Some("geneve_print") => geneve_print(ndo, cp, length),
         Some("vqp_print") => vqp_print(ndo, cp, length),
         Some("olsr_print") => olsr_print(ndo, cp, length, get_u8(bp2, 0)? >> 4 == 6),
         Some(name) => not_implemented(ndo, name),
