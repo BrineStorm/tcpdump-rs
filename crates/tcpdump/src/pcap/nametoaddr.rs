@@ -23,7 +23,110 @@
 //! and protocols files. The port reads the same files itself, so a name
 //! gives the number that libpcap gives on the same system.
 
+use std::net::{IpAddr, ToSocketAddrs};
+
 use super::headers::*;
+
+/// The name databases that the code generator asks. The C code asks the
+/// resolver of the system through getaddrinfo, ether_hostton and
+/// getnetbyname.
+pub trait Names: std::fmt::Debug {
+    /// The addresses of a host in the order of the resolver, or None for
+    /// an unknown host. nametoaddr.c, pcap_nametoaddrinfo.
+    fn addrinfo(&self, name: &str) -> Option<Vec<IpAddr>>;
+    /// The MAC address of a host. nametoaddr.c, pcap_ether_hostton.
+    fn ether_hostton(&self, name: &str) -> Option<[u8; 6]>;
+    /// The number of an IPv4 network, or 0 for an unknown network.
+    /// nametoaddr.c, pcap_nametonetaddr.
+    fn nametonetaddr(&self, name: &str) -> u32;
+}
+
+/// The databases of the system. The resolver of the system finds the
+/// hosts, and the port reads the ethers and networks files like glibc,
+/// which the expected outputs of tcpdump come from.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct SystemNames;
+
+impl Names for SystemNames {
+    fn addrinfo(&self, name: &str) -> Option<Vec<IpAddr>> {
+        // getaddrinfo for a stream socket of any address family, as the C
+        // code asks.
+        let addrs = (name, 0).to_socket_addrs().ok()?;
+        Some(addrs.map(|addr| addr.ip()).collect())
+    }
+
+    fn ether_hostton(&self, name: &str) -> Option<[u8; 6]> {
+        find_ether(&system_file("/etc/ethers", "ethers"), name)
+    }
+
+    fn nametonetaddr(&self, name: &str) -> u32 {
+        find_network(&system_file("/etc/networks", "networks"), name)
+    }
+}
+
+/// The MAC address of the first line of an ethers file with the name,
+/// which compares without case. Each line is `address name`, the address
+/// is six hexadecimal bytes with colons, `#` starts a comment.
+/// files-ethers.c of glibc.
+pub fn find_ether(text: &str, name: &str) -> Option<[u8; 6]> {
+    text.lines().find_map(|line| {
+        let mut fields = line.split('#').next()?.split_whitespace();
+        let addr = fields.next()?;
+        if !fields.next()?.eq_ignore_ascii_case(name) {
+            return None;
+        }
+        let mut octets = [0u8; 6];
+        let mut parts = addr.split(':');
+        for octet in &mut octets {
+            *octet = u8::from_str_radix(parts.next()?, 16).ok()?;
+        }
+        parts.next().is_none().then_some(octets)
+    })
+}
+
+/// The network of the first line of a networks file with the name or an
+/// alias, which compare without case. Each line is `name number aliases`,
+/// `#` starts a comment. files-network.c of glibc, which pads the number
+/// to four parts with zeros.
+pub fn find_network(text: &str, name: &str) -> u32 {
+    text.lines()
+        .find_map(|line| {
+            let mut fields = line.split('#').next()?.split_whitespace();
+            let official = fields.next()?;
+            let number = fields.next()?;
+            if !(official.eq_ignore_ascii_case(name)
+                || fields.any(|a| a.eq_ignore_ascii_case(name)))
+            {
+                return None;
+            }
+            let dots = number.matches('.').count().min(3);
+            Some(inet_network(&format!("{number}{}", ".0".repeat(3 - dots))))
+        })
+        .unwrap_or(0)
+}
+
+/// The value of up to four parts separated by dots, each decimal, octal
+/// with a leading 0 or hexadecimal with a leading 0x, as `inet_network` of
+/// glibc reads them. An invalid number gives `INADDR_NONE`.
+fn inet_network(s: &str) -> u32 {
+    const INADDR_NONE: u32 = 0xffff_ffff;
+    let mut parts = Vec::new();
+    for part in s.split('.') {
+        let (digits, base) =
+            if let Some(hex) = part.strip_prefix("0x").or_else(|| part.strip_prefix("0X")) {
+                (hex, 16)
+            } else if let Some(octal) = part.strip_prefix('0').filter(|rest| !rest.is_empty()) {
+                (octal, 8)
+            } else {
+                (part, 10)
+            };
+        match u32::from_str_radix(digits, base) {
+            Ok(v) if v <= 0xff && parts.len() < 4 && !digits.starts_with('+') => parts.push(v),
+            _ => return INADDR_NONE,
+        }
+    }
+    parts.iter().fold(0, |acc, part| (acc << 8) | part)
+}
 
 /// A transport protocol of a port name in the services file.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -399,5 +502,49 @@ mod tests {
         assert_eq!(atodn("1"), None);
         assert_eq!(atodn("1."), None);
         assert_eq!(atodn("1 .2"), None);
+    }
+
+    /// Lines of the format of ethers(5), which glibc reads without case.
+    #[test]
+    fn ethers_lines() {
+        let text = "# comment\n\
+            aa:00:04:00:14:0e first.example # host\n\
+            1:2:3:4:5 short.example\n\
+            1:2:3:4:5:6:7 long.example\n\
+            0:1:2:3:4:100 wide.example\n\
+            aa:bb:cc:dd:ee:ff first.example\n";
+        assert_eq!(
+            find_ether(text, "FIRST.example"),
+            Some([0xaa, 0, 4, 0, 0x14, 0x0e])
+        );
+        assert_eq!(find_ether(text, "host"), None);
+        assert_eq!(find_ether(text, "short.example"), None);
+        assert_eq!(find_ether(text, "long.example"), None);
+        assert_eq!(find_ether(text, "wide.example"), None);
+        assert_eq!(find_ether(text, "missing"), None);
+    }
+
+    /// Lines of the format of networks(5). glibc pads the number to four
+    /// parts and reads it with inet_network.
+    #[test]
+    fn networks_lines() {
+        let text = "# comment\n\
+            net-a 10.20 alias-a # 10.30\n\
+            net-b 10.20.30.0\n\
+            net-c 012.0x14\n\
+            net-d 256.1\n\
+            net-e 1.2.3.4.5\n\
+            net-f 10.\n\
+            net-g +1.2\n";
+        assert_eq!(find_network(text, "NET-A"), 0x0a14_0000);
+        assert_eq!(find_network(text, "Alias-A"), 0x0a14_0000);
+        assert_eq!(find_network(text, "net-b"), 0x0a14_1e00);
+        assert_eq!(find_network(text, "net-c"), 0x0a14_0000);
+        assert_eq!(find_network(text, "net-d"), 0xffff_ffff);
+        assert_eq!(find_network(text, "net-e"), 0xffff_ffff);
+        assert_eq!(find_network(text, "net-f"), 0xffff_ffff);
+        assert_eq!(find_network(text, "net-g"), 0xffff_ffff);
+        assert_eq!(find_network(text, "10.30"), 0);
+        assert_eq!(find_network(text, "missing"), 0);
     }
 }

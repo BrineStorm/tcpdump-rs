@@ -55,6 +55,8 @@ HEADER = """# Filter tests of libpcap master whose expected programs differ from
 # arith-const    a zero divisor and a long shift are found only in constants,
 #                where 1.10.7 looks at the first load of the operand
 # protochain-reg `protochain` without a protocol frees all its registers
+# gateway        the `gateway` keyword, which 1.10.7 leaves out when it is
+#                built with IPv6
 # memregs        an expression uses fewer scratch registers
 # jset-ones      the optimizer takes `jset #0xffffffff` as true for every
 #                value of A, master takes it as A != 0
@@ -66,7 +68,7 @@ ORDER = ['relation', 'load-register', 'neg-constant', 'byteop-load', 'image',
          'port-any', 'arcnet-old', 'wlan-data', 'field-neq', 'mtp3-load', 'slip-dir', 'mpls-bos', 'pppoes-sess',
          'protochain-ah',
          'dsa-tag', 'bacnet', 'vxlan', 'wlan-ba', 'ppi-wlan', 'eproto-names',
-         'arith-const', 'protochain-reg', 'memregs', 'jset-ones']
+         'arith-const', 'protochain-reg', 'gateway', 'memregs', 'jset-ones']
 
 
 def rejected_reason(label, expr, error):
@@ -90,6 +92,8 @@ def rejected_reason(label, expr, error):
     if (error == 'too many registers needed to evaluate expression'
             and re.search(r'^protochain \d+( and protochain \d+)+$', expr)):
         return 'protochain-reg'
+    if error == "'gateway' not supported in this configuration":
+        return 'gateway'
     if error == 'too many registers needed to evaluate expression':
         return 'memregs'
     if (error == 'expression rejects all packets'

@@ -8,12 +8,14 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
+use std::net::IpAddr;
 use std::path::Path;
 
 use tcpdump_rs::pcap::bpf_dump::bpf_dump;
 use tcpdump_rs::pcap::bpf_filter::validate_filter;
 use tcpdump_rs::pcap::dlt::pcap_datalink_name_to_val;
-use tcpdump_rs::pcap::gencode::compile;
+use tcpdump_rs::pcap::gencode::compile_with_names;
+use tcpdump_rs::pcap::nametoaddr::{Names, find_ether, find_network};
 
 use crate::oracle::update_record;
 
@@ -244,7 +246,7 @@ impl Parser {
 
 /// The skip functions of TESTrun and TESTlib.pm for the platform of the
 /// expected outputs of tcpdump, Linux with glibc on little-endian x86-64.
-/// The port has no name databases, and the tests that need them skip.
+/// The name databases have the lines that TESTrun asks for.
 fn skip_function(name: &str, arg: Option<&str>) -> String {
     const OS: &str = "linux";
     let arg = arg.unwrap_or_default();
@@ -265,7 +267,7 @@ fn skip_function(name: &str, arg: Option<&str>) -> String {
         | "skip_no_ethers"
         | "skip_no_ethers_casecmp"
         | "skip_no_networks"
-        | "skip_no_networks_casecmp" => "no name databases".to_string(),
+        | "skip_no_networks_casecmp" => String::new(),
         _ => panic!("unknown skip function {name}"),
     }
 }
@@ -283,6 +285,61 @@ fn normalise(text: &str) -> String {
         }
     }
     out
+}
+
+/// The name databases with the lines of `@hosts_lines`, `@ethers_lines`
+/// and `@networks_lines` of TESTrun, which compare names without case like
+/// glibc.
+#[derive(Debug)]
+struct TestNames {
+    hosts: String,
+    ethers: String,
+    networks: String,
+}
+
+impl TestNames {
+    fn new(testrun: &str) -> TestNames {
+        let lines = |var: &str| {
+            let start = format!("my @{var} = split /\\n/, <<EOF;\n");
+            let (_, rest) = testrun
+                .split_once(&start)
+                .expect("the lines of a name database");
+            let (text, _) = rest.split_once("\nEOF\n").expect("the end of the lines");
+            text.to_string()
+        };
+        TestNames {
+            hosts: lines("hosts_lines"),
+            ethers: lines("ethers_lines"),
+            networks: lines("networks_lines"),
+        }
+    }
+}
+
+impl Names for TestNames {
+    /// The order of getaddrinfo in glibc follows RFC 6724 and the system.
+    /// The IPv4 addresses sorted and then the IPv6 addresses sorted is one
+    /// possible order and the one that libpcap master sorts into.
+    fn addrinfo(&self, name: &str) -> Option<Vec<IpAddr>> {
+        let mut addrs: Vec<IpAddr> = self
+            .hosts
+            .lines()
+            .filter_map(|line| {
+                let (addr, host) = line.split_once(' ')?;
+                host.eq_ignore_ascii_case(name)
+                    .then(|| addr.parse().expect("an address"))
+            })
+            .collect();
+        addrs.sort_by_key(|addr| (addr.is_ipv6(), *addr));
+        (!addrs.is_empty()).then_some(addrs)
+    }
+
+    fn ether_hostton(&self, name: &str) -> Option<[u8; 6]> {
+        find_ether(&self.ethers, name)
+    }
+
+    fn nametonetaddr(&self, name: &str) -> u32 {
+        find_network(&self.networks, name)
+    }
 }
 
 /// One test of an accept block.
@@ -361,7 +418,7 @@ fn accept_tests(root: &Path) -> (Vec<AcceptTest>, usize) {
 }
 
 /// filtertest.c, the output of `filtertest -d` or the error message.
-fn run_accept(test: &AcceptTest) -> Result<String, String> {
+fn run_accept(test: &AcceptTest, names: &TestNames) -> Result<String, String> {
     let dlt = match pcap_datalink_name_to_val(&test.dlt) {
         Some(dlt) => dlt,
         None => test
@@ -369,12 +426,13 @@ fn run_accept(test: &AcceptTest) -> Result<String, String> {
             .parse()
             .map_err(|_| format!("invalid data link type {}", test.dlt))?,
     };
-    let prog = compile(
+    let prog = compile_with_names(
         test.expr.as_bytes(),
         dlt,
         test.snaplen,
         test.optimize,
         test.netmask,
+        names,
     )?;
     if !validate_filter(&prog) {
         return Err("Filter doesn't pass validation".to_string());
@@ -392,6 +450,8 @@ fn filter_accept_tests() {
         return;
     }
     let (tests, skipped) = accept_tests(&root);
+    let names =
+        TestNames::new(&fs::read_to_string(root.join(TESTRUN)).expect("TESTrun of libpcap"));
     let differs = master_differs(&root);
     let mut passed = BTreeSet::new();
     let mut failed = 0;
@@ -401,7 +461,7 @@ fn filter_accept_tests() {
     let mut errors = String::new();
     for test in &tests {
         let marked = differs.contains(&test.label);
-        let reason = match run_accept(test) {
+        let reason = match run_accept(test, &names) {
             Ok(out) if out == test.expected => {
                 if marked {
                     stale.push(test.label.as_str());

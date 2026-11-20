@@ -54,6 +54,8 @@
 //! that optimize.c turns into a BPF program. The parts it does not have yet
 //! end the compilation with `** Not implemented`.
 
+use std::net::IpAddr;
+
 use super::bpf::*;
 use super::dlt::*;
 use super::grammar::parse;
@@ -427,7 +429,8 @@ struct Ports {
 
 /// `compiler_state_t`, the state of one compilation.
 #[derive(Debug)]
-pub struct Compiler {
+pub struct Compiler<'a> {
+    names: &'a dyn Names,
     pub(super) ic: Icode,
     arths: Vec<Arth>,
     error: Option<String>,
@@ -466,6 +469,7 @@ pub struct Compiler {
 
 /// Compiles a filter expression for a dead handle with the given link-layer
 /// type and snapshot length, and gives the program or the error message.
+/// Names of hosts and networks come from the databases of the system.
 ///
 /// gencode.c, pcap_compile.
 pub fn compile(
@@ -475,7 +479,19 @@ pub fn compile(
     optimize: bool,
     netmask: u32,
 ) -> Result<Vec<BpfInsn>, String> {
-    let mut cs = Compiler::new(netmask, snaplen);
+    compile_with_names(expr, linktype, snaplen, optimize, netmask, &SystemNames)
+}
+
+/// The same as `compile` with the names of hosts and networks from `names`.
+pub fn compile_with_names(
+    expr: &[u8],
+    linktype: u32,
+    snaplen: u32,
+    optimize: bool,
+    netmask: u32,
+    names: &dyn Names,
+) -> Result<Vec<BpfInsn>, String> {
+    let mut cs = Compiler::new(netmask, snaplen, names);
     if snaplen == 0 {
         return Err("snaplen of 0 rejects all packets".to_string());
     }
@@ -498,9 +514,10 @@ pub fn compile(
     icode_to_fcode(&mut cs.ic, root)
 }
 
-impl Compiler {
-    fn new(netmask: u32, snaplen: u32) -> Compiler {
+impl<'a> Compiler<'a> {
+    fn new(netmask: u32, snaplen: u32, names: &'a dyn Names) -> Compiler<'a> {
         Compiler {
+            names,
             ic: Icode::default(),
             arths: Vec::new(),
             error: None,
@@ -542,11 +559,6 @@ impl Compiler {
     fn bpf_error(&mut self, message: impl Into<String>) -> Abort {
         set_error(&mut self.error, message.into());
         Abort
-    }
-
-    /// The error for a part of gencode.c that the port does not have yet.
-    fn not_ported<T>(&mut self, what: &str) -> R<T> {
-        Err(self.bpf_error(format!("** Not implemented: {what}")))
     }
 
     fn new_block(&mut self, code: i32) -> usize {
@@ -2186,7 +2198,34 @@ impl Compiler {
         let Some(e) = atomac48(s) else {
             return Err(self.bpf_error("malloc"));
         };
-        let dir = q.dir;
+        if self.link_host_kind().is_none() {
+            return Err(self.bpf_error(
+                "ethernet addresses supported only on ethernet/FDDI/token ring/802.11/ATM LANE/Fibre Channel",
+            ));
+        }
+        self.gen_link_hostop(e, q.dir)
+    }
+
+    /// The kind of link-layer host in the errors of gen_scode, for the
+    /// link-layer types with MAC addresses.
+    fn link_host_kind(&self) -> Option<&'static str> {
+        Some(match self.linktype {
+            DLT_EN10MB | DLT_NETANALYZER | DLT_NETANALYZER_TRANSPARENT => "ether",
+            DLT_FDDI => "FDDI",
+            DLT_IEEE802 => "token ring",
+            DLT_IEEE802_11
+            | DLT_PRISM_HEADER
+            | DLT_IEEE802_11_RADIO_AVS
+            | DLT_IEEE802_11_RADIO
+            | DLT_PPI => "802.11",
+            DLT_IP_OVER_FC => "Fibre Channel",
+            _ => return None,
+        })
+    }
+
+    /// A MAC address on a link-layer type that `link_host_kind` names.
+    /// gencode.c, the link-layer cases of gen_ecode and gen_scode.
+    fn gen_link_hostop(&mut self, e: [u8; 6], dir: u8) -> R<usize> {
         match self.linktype {
             DLT_EN10MB | DLT_NETANALYZER | DLT_NETANALYZER_TRANSPARENT => {
                 let tmp = self.gen_prevlinkhdr_check()?;
@@ -2204,9 +2243,7 @@ impl Compiler {
             | DLT_IEEE802_11_RADIO
             | DLT_PPI => self.gen_wlanhostop(e, dir),
             DLT_IP_OVER_FC => self.gen_lanhostop(&e, dir, LanHost::FibreChannel),
-            _ => Err(self.bpf_error(
-                "ethernet addresses supported only on ethernet/FDDI/token ring/802.11/ATM LANE/Fibre Channel",
-            )),
+            _ => self.abort(),
         }
     }
 
@@ -3708,8 +3745,20 @@ impl Compiler {
         let proto = q.proto;
         let dir = q.dir;
         match q.addr {
-            Q_NET => self.not_ported("network names"),
-            Q_DEFAULT | Q_HOST => self.not_ported("host names"),
+            Q_NET => {
+                let mut addr = self.names.nametonetaddr(name);
+                if addr == 0 {
+                    return Err(self.bpf_error(format!("unknown network '{name}'")));
+                }
+                // A network number of fewer bytes moves to the top.
+                let mut mask = 0xffff_ffff_u32;
+                while addr != 0 && addr & 0xff00_0000 == 0 {
+                    addr <<= 8;
+                    mask <<= 8;
+                }
+                self.gen_host(addr, mask, proto, dir, q.addr)
+            }
+            Q_DEFAULT | Q_HOST => self.gen_host_name(name, proto, dir, q.addr),
             Q_PORT => {
                 if !matches!(proto, Q_UDP | Q_TCP | Q_SCTP | Q_DEFAULT) {
                     return Err(self.bpf_error("illegal qualifier of 'port'"));
@@ -3735,7 +3784,8 @@ impl Compiler {
                 }
                 self.gen_port_both(port1, port2, true, ip_proto, dir)
             }
-            Q_GATEWAY => self.not_ported("gateway names"),
+            // libpcap is built with IPv6, which leaves `gateway` out.
+            Q_GATEWAY => Err(self.bpf_error("'gateway' not supported in this configuration")),
             Q_PROTO | Q_PROTOCHAIN => {
                 let Some(v) = self.lookup_proto(name, proto)? else {
                     return Err(self.bpf_error(format!("unknown protocol: {name}")));
@@ -3748,6 +3798,67 @@ impl Compiler {
             }
             Q_UNDEF => Err(self.bpf_error("syntax error in filter expression")),
             _ => self.abort(),
+        }
+    }
+
+    /// A host given by a name, with its MAC address under `ether` and its
+    /// IPv4 and IPv6 addresses otherwise. gencode.c, gen_scode.
+    fn gen_host_name(&mut self, name: &str, proto: u8, dir: u8, addr_type: u8) -> R<usize> {
+        if proto == Q_LINK {
+            let Some(kind) = self.link_host_kind() else {
+                return Err(self.bpf_error(
+                    "only ethernet/FDDI/token ring/802.11/ATM LANE/Fibre Channel supports link-level host name",
+                ));
+            };
+            let Some(e) = self.names.ether_hostton(name) else {
+                return Err(self.bpf_error(format!("unknown {kind} host '{name}'")));
+            };
+            return self.gen_link_hostop(e, dir);
+        }
+        if proto == Q_DECNET {
+            // libpcap is built without DECNETLIB, which gives DECnet names.
+            let message =
+                format!("decnet name support not included, '{name}' cannot be translated\n");
+            return Err(self.bpf_error(message));
+        }
+        let Some(addrs) = self.names.addrinfo(name) else {
+            return Err(self.bpf_error(format!("unknown host '{name}'")));
+        };
+        // Without a link-layer type field, each address checks its own IP
+        // version.
+        let (mut tproto, mut tproto6) = (proto, proto);
+        if self.off_linktype.constant_part == OFFSET_NOT_SET && proto == Q_DEFAULT {
+            tproto = Q_IP;
+            tproto6 = Q_IPV6;
+        }
+        let mut b = None;
+        for addr in addrs {
+            let tmp = match addr {
+                IpAddr::V4(_) if tproto == Q_IPV6 => continue,
+                IpAddr::V4(a) => {
+                    self.gen_host(u32::from(a), 0xffff_ffff, tproto, dir, addr_type)?
+                }
+                IpAddr::V6(_) if matches!(tproto6, Q_ARP | Q_IP | Q_RARP) => continue,
+                IpAddr::V6(a) => {
+                    let addr = ipv6_words(u128::from(a));
+                    self.gen_host6(addr, [u32::MAX; 4], tproto6, dir, addr_type)?
+                }
+            };
+            if let Some(b) = b {
+                self.or(b, tmp);
+            }
+            b = Some(tmp);
+        }
+        match b {
+            Some(b) => Ok(b),
+            None => {
+                let family = if proto == Q_DEFAULT {
+                    ""
+                } else {
+                    " for specified address family"
+                };
+                Err(self.bpf_error(format!("unknown host '{name}'{family}")))
+            }
         }
     }
 
@@ -3899,7 +4010,7 @@ fn ethertype_to_ppptype(ll_proto: u32) -> u32 {
     }
 }
 
-impl Gen for Compiler {
+impl Gen for Compiler<'_> {
     type Block = usize;
     type Arth = usize;
 
@@ -4421,5 +4532,128 @@ mod tests {
             program("geneve 16777216", DLT_EN10MB),
             Err("Geneve VNI 16777216 greater than maximum 16777215".to_string())
         );
+    }
+
+    /// Names with fixed addresses for the tests of gen_scode.
+    #[derive(Debug)]
+    struct FixedNames;
+
+    impl Names for FixedNames {
+        fn addrinfo(&self, name: &str) -> Option<Vec<IpAddr>> {
+            let addrs: &[&str] = match name {
+                "v4" => &["10.0.0.1"],
+                "v6" => &["fd00::1"],
+                "both" => &["fd00::1", "10.0.0.1"],
+                _ => return None,
+            };
+            Some(
+                addrs
+                    .iter()
+                    .map(|a| a.parse().expect("an address"))
+                    .collect(),
+            )
+        }
+
+        fn ether_hostton(&self, name: &str) -> Option<[u8; 6]> {
+            (name == "mac").then_some([0xaa, 0, 4, 0, 0x14, 0x0e])
+        }
+
+        fn nametonetaddr(&self, name: &str) -> u32 {
+            match name {
+                "short" => 0x0a14,
+                "full" => 0x0a14_0000,
+                _ => 0,
+            }
+        }
+    }
+
+    fn named_program(expr: &str, linktype: u32) -> Result<String, String> {
+        let prog = compile_with_names(expr.as_bytes(), linktype, 262_144, false, 0, &FixedNames)?;
+        let mut out = Vec::new();
+        crate::pcap::bpf_dump::bpf_dump(&prog, 1, &mut out).expect("a write to memory");
+        Ok(String::from_utf8(out).expect("text"))
+    }
+
+    /// The errors of gen_scode in gencode.c of libpcap 1.10.7 for names,
+    /// with IPv6 and without DECNETLIB.
+    #[test]
+    fn host_name_errors() {
+        let cases = [
+            (
+                "ether host mac",
+                DLT_RAW,
+                "only ethernet/FDDI/token ring/802.11/ATM LANE/Fibre Channel supports link-level host name",
+            ),
+            ("ether host other", DLT_EN10MB, "unknown ether host 'other'"),
+            ("ether host other", DLT_FDDI, "unknown FDDI host 'other'"),
+            (
+                "ether host other",
+                DLT_IEEE802,
+                "unknown token ring host 'other'",
+            ),
+            ("ether host other", DLT_PPI, "unknown 802.11 host 'other'"),
+            (
+                "ether host other",
+                DLT_IP_OVER_FC,
+                "unknown Fibre Channel host 'other'",
+            ),
+            (
+                "decnet host v4",
+                DLT_EN10MB,
+                "decnet name support not included, 'v4' cannot be translated\n",
+            ),
+            ("host other", DLT_EN10MB, "unknown host 'other'"),
+            (
+                "ip6 host v4",
+                DLT_EN10MB,
+                "unknown host 'v4' for specified address family",
+            ),
+            (
+                "arp host v6",
+                DLT_EN10MB,
+                "unknown host 'v6' for specified address family",
+            ),
+            ("net other", DLT_EN10MB, "unknown network 'other'"),
+            (
+                "gateway v4",
+                DLT_EN10MB,
+                "'gateway' not supported in this configuration",
+            ),
+        ];
+        for (expr, linktype, error) in cases {
+            assert_eq!(
+                named_program(expr, linktype),
+                Err(error.to_string()),
+                "{expr}"
+            );
+        }
+    }
+
+    /// A name gives the same program as its addresses. A network number of
+    /// fewer bytes moves to the top under a shorter mask, and without a
+    /// link-layer type field each address checks its own IP version.
+    #[test]
+    fn names_compile_like_their_addresses() {
+        let cases = [
+            (
+                "ether src host mac",
+                DLT_EN10MB,
+                "ether src host aa:00:04:00:14:0e",
+            ),
+            ("ether host mac", DLT_FDDI, "ether host aa:00:04:00:14:0e"),
+            ("host v4", DLT_EN10MB, "host 10.0.0.1"),
+            ("ip6 dst host both", DLT_EN10MB, "ip6 dst host fd00::1"),
+            ("host both", DLT_EN10MB, "host fd00::1 or host 10.0.0.1"),
+            ("host both", DLT_RAW, "ip6 host fd00::1 or ip host 10.0.0.1"),
+            ("net short", DLT_EN10MB, "net 10.20.0.0/16"),
+            ("net full", DLT_EN10MB, "net 10.20.0.0/32"),
+        ];
+        for (name, linktype, addrs) in cases {
+            assert_eq!(
+                named_program(name, linktype),
+                named_program(addrs, linktype),
+                "{name}"
+            );
+        }
     }
 }
