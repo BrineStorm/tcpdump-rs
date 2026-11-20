@@ -138,6 +138,7 @@ pub mod print_stp;
 pub mod print_sunatm;
 pub mod print_syslog;
 pub mod print_tcp;
+pub mod print_telnet;
 pub mod print_tftp;
 pub mod print_timed;
 pub mod print_tipc;

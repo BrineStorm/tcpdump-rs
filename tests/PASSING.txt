@@ -565,6 +565,7 @@ tcp_rst_data tcp_rst_data-v.out
 tcp_rst_data tcp_rst_data.out
 tcp_rst_data-trunc tcp_rst_data-trunc-v.out
 tcp_rst_data-trunc tcp_rst_data-trunc.out
+telnet-iac-check-oobr telnet-iac-check-oobr.out
 tfo tfo.out
 tftp tftp.out
 tftp-T tftp-T.out

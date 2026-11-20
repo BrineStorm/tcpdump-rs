@@ -50,6 +50,7 @@ use crate::print_rpki_rtr::rpki_rtr_print;
 use crate::print_rtsp::rtsp_print;
 use crate::print_smtp::smtp_print;
 use crate::print_ssh::ssh_print;
+use crate::print_telnet::telnet_print;
 use crate::print_whois::whois_print;
 use crate::print_zeromq::zmtp1_print;
 use crate::rpc_msg::{RM_DIRECTION, RM_XID, SUNRPC_CALL, SUNRPC_REPLY};
@@ -370,6 +371,7 @@ fn segment_print(
             "ftp_print" => ftp_print(ndo, bp, length)?,
             "smtp_print" => smtp_print(ndo, bp, length)?,
             "ssh_print" => ssh_print(ndo, bp, length)?,
+            "telnet_print" => telnet_print(ndo, bp, length)?,
             "whois_print" => whois_print(ndo, bp, length)?,
             "http_print" => http_print(ndo, bp, length)?,
             "rpki_rtr_print" => rpki_rtr_print(ndo, bp, length)?,
