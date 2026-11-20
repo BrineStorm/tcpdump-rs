@@ -29,12 +29,13 @@ HEADER = """# Filter tests of libpcap master whose expected programs differ from
 # range-one      a port range of one port compares like a port
 # port-any       a port without a protocol checks TCP, UDP and SCTP first and
 #                the ports once
+# arcnet-old     ARCnet checks only the system codes of RFC 1201 for IPv4 and ARP
 """
 
 ORDER = ['relation', 'load-register', 'neg-constant', 'byteop-load', 'image',
          'host-linktype', 'decnet-dst', 'const-fold',
          'tran-load', 'isis-pdu-mask', 'range-one',
-         'port-any']
+         'port-any', 'arcnet-old']
 
 
 def shape(prog, ours):
@@ -80,9 +81,12 @@ def reasons_of(key, expr, exp, got):
         reasons.add('isis-pdu-mask')
     if 'and      #0xff07ffff' in exp and 'and      #0xff07ffff' not in got:
         reasons.add('decnet-dst')
+    if ('ARCNET' in key and re.search(r'jeq +#0xf[01] ', got)
+            and not re.search(r'jeq +#0xf[01] ', exp)):
+        reasons.add('arcnet-old')
     exp_lines, got_lines = shape(exp, False), shape(got, True)
     # The optimizer of 1.10.7 joins the checks in another order.
-    if (re.search(r'\bport\b', expr) and not re.search(r'tcp|udp|sctp', expr)
+    if (re.search(r'\bport(range)?\b', expr) and not re.search(r'tcp|udp|sctp', expr)
             and (len(exp_lines) < len(got_lines)
                  or sorted(exp_lines) == sorted(got_lines))):
         reasons.add('port-any')

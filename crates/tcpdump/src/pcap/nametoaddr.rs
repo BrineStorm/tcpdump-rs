@@ -1,0 +1,331 @@
+// Copyright (c) 1990, 1991, 1992, 1993, 1994, 1995, 1996, 1997, 1998
+//	The Regents of the University of California.  All rights reserved.
+//
+// Redistribution and use in source and binary forms, with or without
+// modification, are permitted provided that: (1) source code distributions
+// retain the above copyright notice and this paragraph in its entirety, (2)
+// distributions including binary code include the above copyright notice and
+// this paragraph in its entirety in the documentation or other materials
+// provided with the distribution, and (3) all advertising materials mentioning
+// features or use of this software display the following acknowledgement:
+// ``This product includes software developed by the University of California,
+// Lawrence Berkeley Laboratory and its contributors.'' Neither the name of
+// the University nor the names of its contributors may be used to endorse
+// or promote products derived from this software without specific prior
+// written permission.
+// THIS SOFTWARE IS PROVIDED ``AS IS'' AND WITHOUT ANY EXPRESS OR IMPLIED
+// WARRANTIES, INCLUDING, WITHOUT LIMITATION, THE IMPLIED WARRANTIES OF
+// MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
+
+//! Name to number translation for the code generator, after nametoaddr.c.
+//!
+//! The C code asks the resolver of the system, which reads the services
+//! and protocols files. The port reads the same files itself, so a name
+//! gives the number that libpcap gives on the same system.
+
+use super::headers::*;
+
+/// A transport protocol of a port name in the services file.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Transport {
+    Tcp,
+    Udp,
+}
+
+impl Transport {
+    fn name(self) -> &'static str {
+        match self {
+            Transport::Tcp => "tcp",
+            Transport::Udp => "udp",
+        }
+    }
+}
+
+/// The files of the system resolver. The C library reads them for
+/// getaddrinfo and getprotobyname.
+fn system_file(unix: &str, windows: &str) -> String {
+    let path = if cfg!(windows) {
+        let root = std::env::var("SystemRoot").unwrap_or_else(|_| "C:\\Windows".to_string());
+        std::path::Path::new(&root)
+            .join("System32")
+            .join("drivers")
+            .join("etc")
+            .join(windows)
+    } else {
+        std::path::PathBuf::from(unix)
+    };
+    // A missing file finds no names, as with the resolver.
+    std::fs::read(path)
+        .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
+        .unwrap_or_default()
+}
+
+/// The port of a service for one transport protocol, or None. gencode.c,
+/// nametoport, which calls getaddrinfo.
+pub(super) fn service_port(name: &str, transport: Transport) -> Option<u32> {
+    if !name.is_empty() && name.bytes().all(|c| c.is_ascii_digit()) {
+        // getaddrinfo takes a decimal service as the port itself and keeps
+        // its low 16 bits.
+        return Some(name.parse::<u64>().map_or(0xffff, |n| (n & 0xffff) as u32));
+    }
+    find_service(&system_file("/etc/services", "services"), name, transport)
+}
+
+/// The first line of a services file with the name or an alias and the
+/// protocol. Each line is `name port/protocol aliases`, `#` starts a
+/// comment.
+fn find_service(text: &str, name: &str, transport: Transport) -> Option<u32> {
+    text.lines().find_map(|line| {
+        let mut fields = line.split('#').next()?.split_whitespace();
+        let official = fields.next()?;
+        let (port, protocol) = fields.next()?.split_once('/')?;
+        if protocol != transport.name() || !(official == name || fields.any(|a| a == name)) {
+            return None;
+        }
+        port.parse::<u16>().ok().map(u32::from)
+    })
+}
+
+/// The port of a service and its protocol, None when TCP and UDP give the
+/// same port. nametoaddr.c, pcap_nametoport.
+pub(super) fn nametoport(name: &str) -> Option<(u32, Option<u32>)> {
+    let tcp = service_port(name, Transport::Tcp);
+    let udp = service_port(name, Transport::Udp);
+    match (tcp, udp) {
+        (Some(tcp), Some(udp)) if tcp == udp => Some((tcp, None)),
+        // The C code keeps the TCP port when the ports differ.
+        (Some(tcp), _) => Some((tcp, Some(IPPROTO_TCP))),
+        (None, Some(udp)) => Some((udp, Some(IPPROTO_UDP))),
+        (None, None) => None,
+    }
+}
+
+/// The number of an IP protocol. nametoaddr.c, pcap_nametoproto, which
+/// calls getprotobyname.
+pub(super) fn nametoproto(name: &str) -> Option<u32> {
+    find_protocol(&system_file("/etc/protocols", "protocol"), name)
+}
+
+/// The first line of a protocols file with the name or an alias. Each line
+/// is `name number aliases`, `#` starts a comment.
+fn find_protocol(text: &str, name: &str) -> Option<u32> {
+    text.lines().find_map(|line| {
+        let mut fields = line.split('#').next()?.split_whitespace();
+        let official = fields.next()?;
+        let number = fields.next()?;
+        if !(official == name || fields.any(|a| a == name)) {
+            return None;
+        }
+        number.parse::<u8>().ok().map(u32::from)
+    })
+}
+
+/// nametoaddr.c, eproto_db.
+const EPROTO_DB: &[(&str, u32)] = &[
+    ("aarp", ETHERTYPE_AARP),
+    ("arp", ETHERTYPE_ARP),
+    ("atalk", ETHERTYPE_ATALK),
+    ("decnet", ETHERTYPE_DN),
+    ("ip", ETHERTYPE_IP),
+    ("ip6", ETHERTYPE_IPV6),
+    ("lat", ETHERTYPE_LAT),
+    ("loopback", ETHERTYPE_LOOPBACK),
+    ("mopdl", ETHERTYPE_MOPDL),
+    ("moprc", ETHERTYPE_MOPRC),
+    ("rarp", ETHERTYPE_REVARP),
+    ("sca", ETHERTYPE_SCA),
+];
+
+/// nametoaddr.c, llc_db.
+const LLC_DB: &[(&str, u32)] = &[
+    ("iso", LLCSAP_ISONS),
+    ("stp", LLCSAP_8021D),
+    ("ipx", LLCSAP_IPX),
+    ("netbeui", LLCSAP_NETBEUI),
+];
+
+/// An Ethernet type by name. nametoaddr.c, pcap_nametoeproto.
+pub(super) fn nametoeproto(name: &str) -> Option<u32> {
+    EPROTO_DB.iter().find(|e| e.0 == name).map(|e| e.1)
+}
+
+/// An LLC SAP by name. nametoaddr.c, pcap_nametollc.
+pub(super) fn nametollc(name: &str) -> Option<u32> {
+    LLC_DB.iter().find(|e| e.0 == name).map(|e| e.1)
+}
+
+/// A dotted IPv4 address or network with one to four parts, and its
+/// length in bits. nametoaddr.c, __pcap_atoin.
+///
+/// Like the C code, it does not check the digits. The scanner gives only
+/// digits and dots.
+pub(super) fn atoin(s: &str) -> Option<(u32, u32)> {
+    let mut addr = 0u32;
+    let mut len = 0u32;
+    for part in s.split('.') {
+        let mut n = 0u32;
+        for c in part.bytes() {
+            if n > 25 {
+                // The part goes over 255.
+                return None;
+            }
+            n = n
+                .wrapping_mul(10)
+                .wrapping_add(u32::from(c))
+                .wrapping_sub(u32::from(b'0'));
+        }
+        if n > 255 {
+            return None;
+        }
+        addr = addr << 8 | n;
+        len += 8;
+    }
+    Some((addr, len))
+}
+
+/// A DECnet address `area.node`. nametoaddr.c, __pcap_atodn.
+///
+/// The C code reads it with sscanf("%d.%d"), which also takes spaces and a
+/// sign before each number and ignores what follows the second one.
+pub(super) fn atodn(s: &str) -> Option<u32> {
+    const AREASHIFT: u32 = 10;
+    const AREAMASK: u32 = 0o176000;
+    const NODEMASK: u32 = 0o1777;
+    let (area, rest) = scan_decimal(s)?;
+    let rest = rest.strip_prefix('.')?;
+    let (node, _) = scan_decimal(rest)?;
+    Some((area << AREASHIFT) & AREAMASK | node & NODEMASK)
+}
+
+/// One `%d` of sscanf. It returns the value and the rest of the string.
+fn scan_decimal(s: &str) -> Option<(u32, &str)> {
+    let s = s.trim_start_matches([' ', '\t', '\n', '\x0b', '\x0c', '\r']);
+    let (negative, s) = match s.as_bytes().first() {
+        Some(b'-') => (true, s.get(1..)?),
+        Some(b'+') => (false, s.get(1..)?),
+        _ => (false, s),
+    };
+    let digits = s.bytes().take_while(u8::is_ascii_digit).count();
+    if digits == 0 {
+        return None;
+    }
+    let value = s.bytes().take(digits).fold(0u32, |acc, c| {
+        acc.wrapping_mul(10).wrapping_add(u32::from(c - b'0'))
+    });
+    let value = if negative {
+        value.wrapping_neg()
+    } else {
+        value
+    };
+    Some((value, s.get(digits..)?))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::pcap::gencode::defines;
+
+    /// Lines of the formats of services(5) and protocols(5).
+    const SERVICES: &str = "# comment\n\
+        smtp\t\t25/tcp\t\tmail\n\
+        domain\t\t53/tcp\n\
+        domain\t\t53/udp\n\
+        bootps\t\t67/udp\n\
+        odd\t\t70/udp\n\
+        odd\t\t71/tcp # odd\n\
+        bad\t\t70000/tcp\n";
+    const PROTOCOLS: &str = "ip\t0\tIP\t\t# internet protocol\n\
+        tcp\t6\tTCP\n\
+        ipv6-icmp 58\tIPv6-ICMP\n";
+
+    #[test]
+    fn services_by_name_and_alias() {
+        assert_eq!(find_service(SERVICES, "smtp", Transport::Tcp), Some(25));
+        assert_eq!(find_service(SERVICES, "mail", Transport::Tcp), Some(25));
+        assert_eq!(find_service(SERVICES, "smtp", Transport::Udp), None);
+        assert_eq!(find_service(SERVICES, "domain", Transport::Udp), Some(53));
+        assert_eq!(find_service(SERVICES, "comment", Transport::Tcp), None);
+        assert_eq!(find_service(SERVICES, "odd", Transport::Tcp), Some(71));
+        assert_eq!(find_service(SERVICES, "bad", Transport::Tcp), None);
+        assert_eq!(find_service(SERVICES, "SMTP", Transport::Tcp), None);
+    }
+
+    #[test]
+    fn protocols_by_name_and_alias() {
+        assert_eq!(find_protocol(PROTOCOLS, "ip"), Some(0));
+        assert_eq!(find_protocol(PROTOCOLS, "TCP"), Some(6));
+        assert_eq!(find_protocol(PROTOCOLS, "IPv6-ICMP"), Some(58));
+        assert_eq!(find_protocol(PROTOCOLS, "internet"), None);
+    }
+
+    #[test]
+    fn decimal_services() {
+        assert_eq!(service_port("25", Transport::Tcp), Some(25));
+        assert_eq!(service_port("65537", Transport::Udp), Some(1));
+    }
+
+    /// The entries of a table `{ "name", NAME }` in nametoaddr.c.
+    fn c_table(start: &str) -> Vec<(String, String)> {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../upstream-libpcap/nametoaddr.c");
+        let text = std::fs::read_to_string(path).expect("nametoaddr.c");
+        let from = text.find(start).expect(start);
+        let body = &text[from..];
+        let body = &body[..body.find("};").expect("the end of the table")];
+        body.lines()
+            .filter_map(|line| {
+                let entry = line.trim().strip_prefix("{ \"")?;
+                let (name, rest) = entry.split_once("\", ")?;
+                let define = rest.split_once(' ')?.0;
+                Some((name.to_string(), define.to_string()))
+            })
+            .collect()
+    }
+
+    #[test]
+    fn tables_match_nametoaddr() {
+        let headers = defines(&["ethertype.h", "llc.h"]);
+        for (start, table, lookup) in [
+            (
+                "eproto_db[] = {",
+                EPROTO_DB,
+                nametoeproto as fn(&str) -> Option<u32>,
+            ),
+            ("llc_db[] = {", LLC_DB, nametollc),
+        ] {
+            let c = c_table(start);
+            assert_eq!(c.len(), table.len(), "{start}");
+            for ((name, define), (ours, value)) in c.iter().zip(table) {
+                assert_eq!(name, ours);
+                assert_eq!(headers.get(define), Some(&i64::from(*value)), "{define}");
+                assert_eq!(lookup(name), Some(*value));
+            }
+        }
+    }
+
+    /// The results of __pcap_atoin, worked out from its C code.
+    #[test]
+    fn dotted_ipv4_addresses() {
+        assert_eq!(atoin("1.2.3.4"), Some((0x0102_0304, 32)));
+        assert_eq!(atoin("10"), Some((10, 8)));
+        assert_eq!(atoin("172.16"), Some((0xac10, 16)));
+        assert_eq!(atoin("1..2"), Some((0x01_0002, 24)));
+        assert_eq!(atoin("1.255"), Some((0x01ff, 16)));
+        // 256 goes over 255 at the end, 2600 stops at the fourth digit.
+        assert_eq!(atoin("1.256"), None);
+        assert_eq!(atoin("1.2600"), None);
+    }
+
+    /// The results of __pcap_atodn and its sscanf("%d.%d").
+    #[test]
+    fn decnet_addresses() {
+        assert_eq!(atodn("50.764"), Some(50 << 10 | 764));
+        assert_eq!(atodn("63.1023"), Some(0xffff));
+        // The area keeps six bits and the node ten.
+        assert_eq!(atodn("64.1024"), Some(0));
+        assert_eq!(atodn(" 1. +2x"), Some(1 << 10 | 2));
+        assert_eq!(atodn("1"), None);
+        assert_eq!(atodn("1."), None);
+        assert_eq!(atodn("1 .2"), None);
+    }
+}

@@ -58,8 +58,9 @@ use super::bpf::*;
 use super::dlt::*;
 use super::grammar::parse;
 use super::headers::*;
+use super::nametoaddr::*;
 use super::optimize::{bpf_optimize, icode_to_fcode, rejects_all};
-use super::scanner::set_error;
+use super::scanner::{NotANumber, set_error, stoulen};
 
 /// `struct qual`, the qualifiers of a primitive such as `src host`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -2267,6 +2268,135 @@ impl Compiler {
             _ => self.abort(),
         }
     }
+    /// The number of a protocol name for the qualifier, None for the
+    /// qualifiers without names of protocols. gencode.c, lookup_proto.
+    fn lookup_proto(&mut self, name: &str, proto: u8) -> R<Option<u32>> {
+        let (v, kind) = match proto {
+            Q_DEFAULT | Q_IP | Q_IPV6 => (nametoproto(name), "ip"),
+            Q_LINK => (nametoeproto(name).or_else(|| nametollc(name)), "ether"),
+            Q_ISO => {
+                let v = match name {
+                    "esis" => Some(ISO9542_ESIS),
+                    "isis" => Some(ISO10589_ISIS),
+                    "clnp" => Some(ISO8473_CLNP),
+                    _ => None,
+                };
+                (v, "osi")
+            }
+            _ => return Ok(None),
+        };
+        match v {
+            Some(v) => Ok(Some(v)),
+            None => Err(self.bpf_error(format!("unknown {kind} proto '{name}'"))),
+        }
+    }
+
+    /// One port of a port range, a number or a service name. gencode.c,
+    /// stringtoport.
+    fn stringtoport(&mut self, s: &str) -> R<(u32, Option<u32>)> {
+        match stoulen(s.as_bytes()) {
+            Ok(v) => Ok((v, None)),
+            Err(NotANumber::Overflow(message)) => Err(self.bpf_error(message)),
+            Err(_) => match nametoport(s) {
+                Some(found) => Ok(found),
+                None => Err(self.bpf_error(format!("'{s}' is not a valid port"))),
+            },
+        }
+    }
+
+    /// The two ports of `first-last` and their protocol, None when the
+    /// ports have different protocols. gencode.c, stringtoportrange.
+    fn stringtoportrange(&mut self, s: &str) -> R<(u32, u32, Option<u32>)> {
+        let Some((first, second)) = s.split_once('-') else {
+            return Err(self.bpf_error(format!("port range '{s}' contains no hyphen")));
+        };
+        if second.contains('-') {
+            return Err(self.bpf_error(format!("port range '{s}' contains more than one hyphen")));
+        }
+        if first.is_empty() {
+            return Err(self.bpf_error(format!("port range '{s}' has no starting port")));
+        }
+        let (port1, proto1) = self.stringtoport(first)?;
+        if second.is_empty() {
+            return Err(self.bpf_error(format!("port range '{s}' has no ending port")));
+        }
+        let (port2, proto2) = self.stringtoport(second)?;
+        let proto = if proto1 == proto2 { proto2 } else { None };
+        Ok((port1, port2, proto))
+    }
+
+    /// The protocol of named ports under a `tcp`, `udp` or `sctp`
+    /// qualifier, which must agree with the services file. gencode.c,
+    /// gen_scode.
+    fn named_port_proto(
+        &mut self,
+        proto: u8,
+        found: Option<u32>,
+        what: &str,
+        name: &str,
+    ) -> R<Option<u32>> {
+        let wanted = match proto {
+            Q_UDP => IPPROTO_UDP,
+            Q_TCP => IPPROTO_TCP,
+            Q_SCTP => IPPROTO_SCTP,
+            _ => return Ok(found),
+        };
+        let found_name = match found {
+            Some(IPPROTO_TCP) if wanted != IPPROTO_TCP => "tcp",
+            Some(IPPROTO_UDP) if wanted != IPPROTO_UDP => "udp",
+            Some(IPPROTO_SCTP) if wanted != IPPROTO_SCTP => "sctp",
+            _ => return Ok(Some(wanted)),
+        };
+        Err(self.bpf_error(format!("{what} '{name}' is {found_name}")))
+    }
+
+    /// gencode.c, gen_scode.
+    fn gen_scode_internal(&mut self, name: &str, q: Qual) -> R<usize> {
+        let proto = q.proto;
+        let dir = q.dir;
+        match q.addr {
+            Q_NET => self.not_ported("network names"),
+            Q_DEFAULT | Q_HOST => self.not_ported("host names"),
+            Q_PORT => {
+                if !matches!(proto, Q_UDP | Q_TCP | Q_SCTP | Q_DEFAULT) {
+                    return Err(self.bpf_error("illegal qualifier of 'port'"));
+                }
+                let Some((port, found)) = nametoport(name) else {
+                    return Err(self.bpf_error(format!("unknown port '{name}'")));
+                };
+                let ip_proto = self.named_port_proto(proto, found, "port", name)?;
+                // The services file gives ports below 65536, the C code
+                // checks them again.
+                self.gen_port_both(port, port, false, ip_proto, dir)
+            }
+            Q_PORTRANGE => {
+                if !matches!(proto, Q_UDP | Q_TCP | Q_SCTP | Q_DEFAULT) {
+                    return Err(self.bpf_error("illegal qualifier of 'portrange'"));
+                }
+                let (port1, port2, found) = self.stringtoportrange(name)?;
+                let ip_proto = self.named_port_proto(proto, found, "port in range", name)?;
+                for port in [port1, port2] {
+                    if port > 65535 {
+                        return Err(self.bpf_error(format!("illegal port number {port} > 65535")));
+                    }
+                }
+                self.gen_port_both(port1, port2, true, ip_proto, dir)
+            }
+            Q_GATEWAY => self.not_ported("gateway names"),
+            Q_PROTO | Q_PROTOCHAIN => {
+                let Some(v) = self.lookup_proto(name, proto)? else {
+                    return Err(self.bpf_error(format!("unknown protocol: {name}")));
+                };
+                if q.addr == Q_PROTO {
+                    self.gen_proto(v, proto, dir)
+                } else {
+                    self.not_ported("gen_protochain")
+                }
+            }
+            Q_UNDEF => Err(self.bpf_error("syntax error in filter expression")),
+            _ => self.abort(),
+        }
+    }
 }
 
 /// gencode.c, ethertype_to_ppptype.
@@ -2283,72 +2413,6 @@ fn ethertype_to_ppptype(ll_proto: u32) -> u32 {
         LLCSAP_IPX => PPP_IPX,
         _ => ll_proto,
     }
-}
-
-/// A dotted IPv4 address or network with one to four parts, and its
-/// length in bits. nametoaddr.c, __pcap_atoin.
-///
-/// Like the C code, it does not check the digits. The scanner gives only
-/// digits and dots.
-fn atoin(s: &str) -> Option<(u32, u32)> {
-    let mut addr = 0u32;
-    let mut len = 0u32;
-    for part in s.split('.') {
-        let mut n = 0u32;
-        for c in part.bytes() {
-            if n > 25 {
-                // The part goes over 255.
-                return None;
-            }
-            n = n
-                .wrapping_mul(10)
-                .wrapping_add(u32::from(c))
-                .wrapping_sub(u32::from(b'0'));
-        }
-        if n > 255 {
-            return None;
-        }
-        addr = addr << 8 | n;
-        len += 8;
-    }
-    Some((addr, len))
-}
-
-/// A DECnet address `area.node`. nametoaddr.c, __pcap_atodn.
-///
-/// The C code reads it with sscanf("%d.%d"), which also takes spaces and a
-/// sign before each number and ignores what follows the second one.
-fn atodn(s: &str) -> Option<u32> {
-    const AREASHIFT: u32 = 10;
-    const AREAMASK: u32 = 0o176000;
-    const NODEMASK: u32 = 0o1777;
-    let (area, rest) = scan_decimal(s)?;
-    let rest = rest.strip_prefix('.')?;
-    let (node, _) = scan_decimal(rest)?;
-    Some((area << AREASHIFT) & AREAMASK | node & NODEMASK)
-}
-
-/// One `%d` of sscanf. It returns the value and the rest of the string.
-fn scan_decimal(s: &str) -> Option<(u32, &str)> {
-    let s = s.trim_start_matches([' ', '\t', '\n', '\x0b', '\x0c', '\r']);
-    let (negative, s) = match s.as_bytes().first() {
-        Some(b'-') => (true, s.get(1..)?),
-        Some(b'+') => (false, s.get(1..)?),
-        _ => (false, s),
-    };
-    let digits = s.bytes().take_while(u8::is_ascii_digit).count();
-    if digits == 0 {
-        return None;
-    }
-    let value = s.bytes().take(digits).fold(0u32, |acc, c| {
-        acc.wrapping_mul(10).wrapping_add(u32::from(c - b'0'))
-    });
-    let value = if negative {
-        value.wrapping_neg()
-    } else {
-        value
-    };
-    Some((value, s.get(digits..)?))
 }
 
 impl Gen for Compiler {
@@ -2410,8 +2474,8 @@ impl Gen for Compiler {
         self.not(b);
     }
 
-    fn gen_scode(&mut self, _name: &str, _q: Qual) -> Option<usize> {
-        self.not_ported("gen_scode").ok()
+    fn gen_scode(&mut self, name: &str, q: Qual) -> Option<usize> {
+        self.gen_scode_internal(name, q).ok()
     }
 
     fn gen_ecode(&mut self, _s: &str, _q: Qual) -> Option<usize> {
@@ -2736,31 +2800,5 @@ mod tests {
             ieee80211.get("IEEE80211_FC1_DIR_MASK"),
             Some(&i64::from(IEEE80211_FC1_DIR_MASK))
         );
-    }
-
-    /// The results of __pcap_atoin, worked out from its C code.
-    #[test]
-    fn dotted_ipv4_addresses() {
-        assert_eq!(atoin("1.2.3.4"), Some((0x0102_0304, 32)));
-        assert_eq!(atoin("10"), Some((10, 8)));
-        assert_eq!(atoin("172.16"), Some((0xac10, 16)));
-        assert_eq!(atoin("1..2"), Some((0x01_0002, 24)));
-        assert_eq!(atoin("1.255"), Some((0x01ff, 16)));
-        // 256 goes over 255 at the end, 2600 stops at the fourth digit.
-        assert_eq!(atoin("1.256"), None);
-        assert_eq!(atoin("1.2600"), None);
-    }
-
-    /// The results of __pcap_atodn and its sscanf("%d.%d").
-    #[test]
-    fn decnet_addresses() {
-        assert_eq!(atodn("50.764"), Some(50 << 10 | 764));
-        assert_eq!(atodn("63.1023"), Some(0xffff));
-        // The area keeps six bits and the node ten.
-        assert_eq!(atodn("64.1024"), Some(0));
-        assert_eq!(atodn(" 1. +2x"), Some(1 << 10 | 2));
-        assert_eq!(atodn("1"), None);
-        assert_eq!(atodn("1."), None);
-        assert_eq!(atodn("1 .2"), None);
     }
 }

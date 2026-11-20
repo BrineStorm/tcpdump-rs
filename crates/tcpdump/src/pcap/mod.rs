@@ -10,6 +10,7 @@ pub mod dlt;
 pub mod gencode;
 pub mod grammar;
 mod headers;
+mod nametoaddr;
 mod optimize;
 pub mod scanner;
 mod sf_pcap;

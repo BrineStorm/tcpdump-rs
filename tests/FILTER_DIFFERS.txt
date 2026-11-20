@@ -18,6 +18,7 @@
 # range-one      a port range of one port compares like a port
 # port-any       a port without a protocol checks TCP, UDP and SCTP first and
 #                the ports once
+# arcnet-old     ARCnet checks only the system codes of RFC 1201 for IPv4 and ARP
 accept_0_arth_eq_0_unopt_0	relation
 accept_0_eq_0_unopt_0	relation
 accept_0_eq_0_unopt_1	relation neg-constant image
@@ -136,9 +137,15 @@ accept_decnet_host_unopt_0	decnet-dst
 accept_decnet_index_PPP_unopt_0	relation load-register
 accept_div_by_0_optimizer_unopt_0	relation
 accept_dst_port_opt_0	load-register port-any
-accept_dst_port_opt_2	load-register range-one
+accept_dst_port_opt_1	load-register range-one port-any
+accept_dst_port_opt_2	load-register range-one port-any
 accept_dst_port_unopt_0	load-register port-any
-accept_dst_port_unopt_2	load-register range-one
+accept_dst_port_unopt_1	load-register range-one port-any
+accept_dst_port_unopt_2	load-register range-one port-any
+accept_dst_portrange_opt_0	load-register port-any
+accept_dst_portrange_opt_1	load-register port-any
+accept_dst_portrange_unopt_0	load-register port-any
+accept_dst_portrange_unopt_1	load-register port-any
 accept_host_ipv4addr_FDDI_unopt_0	host-linktype
 accept_host_ipv4addr_FDDI_unopt_1	host-linktype
 accept_host_ipv4addr_FDDI_unopt_2	host-linktype
@@ -298,6 +305,14 @@ accept_link_index_word_EN10MB_unopt_3	relation load-register
 accept_link_index_word_EN10MB_unopt_4	relation load-register
 accept_link_index_word_EN10MB_unopt_5	relation load-register
 accept_link_index_word_EN10MB_unopt_6	relation load-register
+accept_link_proto_arp_ARCNET_LINUX_opt_0	arcnet-old
+accept_link_proto_arp_ARCNET_LINUX_unopt_0	arcnet-old
+accept_link_proto_arp_ARCNET_opt_0	arcnet-old
+accept_link_proto_arp_ARCNET_unopt_0	arcnet-old
+accept_link_proto_ip_ARCNET_LINUX_opt_0	arcnet-old
+accept_link_proto_ip_ARCNET_LINUX_unopt_0	arcnet-old
+accept_link_proto_ip_ARCNET_opt_0	arcnet-old
+accept_link_proto_ip_ARCNET_unopt_0	arcnet-old
 accept_lsh_by_32_optimizer_unopt_0	relation
 accept_mod_by_0_optimizer_unopt_0	relation
 accept_mopdl_index_ARCNET_LINUX_unopt_0	load-register const-fold
@@ -330,14 +345,20 @@ accept_neg_neg_neg_len_ne_len_unopt_0	relation image
 accept_net_ipv4addr_16bit_IP_OVER_FC_unopt_18	host-linktype
 accept_net_ipv4addr_16bit_IP_OVER_FC_unopt_19	host-linktype
 accept_net_ipv4addr_16bit_IP_OVER_FC_unopt_20	host-linktype
-accept_pim_index_ARCNET_LINUX_opt_0	load-register tran-load
-accept_pim_index_ARCNET_LINUX_unopt_0	relation load-register image tran-load
+accept_pim_index_ARCNET_LINUX_opt_0	load-register tran-load arcnet-old
+accept_pim_index_ARCNET_LINUX_unopt_0	relation load-register image tran-load arcnet-old
 accept_port_opt_0	load-register port-any
 accept_port_opt_1	load-register port-any
-accept_port_opt_3	load-register range-one
+accept_port_opt_2	load-register range-one port-any
+accept_port_opt_3	load-register range-one port-any
 accept_port_unopt_0	load-register port-any
 accept_port_unopt_1	load-register port-any
-accept_port_unopt_3	load-register range-one
+accept_port_unopt_2	load-register range-one port-any
+accept_port_unopt_3	load-register range-one port-any
+accept_portrange_opt_0	load-register port-any
+accept_portrange_opt_1	load-register port-any
+accept_portrange_unopt_0	load-register port-any
+accept_portrange_unopt_1	load-register port-any
 accept_radio_index_IEEE802_11_RADIO_AVS_unopt_0	relation load-register
 accept_radio_index_IEEE802_11_RADIO_unopt_0	relation load-register
 accept_radio_index_PRISM_HEADER_opt_0	relation load-register
@@ -363,14 +384,22 @@ accept_rarp_net_addr_unopt_12	host-linktype
 accept_rarp_net_addr_unopt_13	host-linktype
 accept_rsh_by_32_optimizer_unopt_0	relation
 accept_sca_index_LINUX_SLL_unopt_0	relation load-register
+accept_sctp_dst_port_opt_1	load-register range-one
 accept_sctp_dst_port_opt_2	load-register range-one
+accept_sctp_dst_port_unopt_1	load-register range-one
 accept_sctp_dst_port_unopt_2	load-register range-one
 accept_sctp_index_EN10MB_unopt_0	relation load-register image tran-load
+accept_sctp_port_opt_2	load-register range-one
 accept_sctp_port_opt_3	load-register range-one
+accept_sctp_port_opt_4	load-register range-one
 accept_sctp_port_opt_5	load-register range-one
+accept_sctp_port_unopt_2	load-register range-one
 accept_sctp_port_unopt_3	load-register range-one
+accept_sctp_port_unopt_4	load-register range-one
 accept_sctp_port_unopt_5	load-register range-one
+accept_sctp_src_port_opt_1	load-register range-one
 accept_sctp_src_port_opt_2	load-register range-one
+accept_sctp_src_port_unopt_1	load-register range-one
 accept_sctp_src_port_unopt_2	load-register range-one
 accept_src_and_dst_host_ipv4addr_FDDI_unopt_0	host-linktype
 accept_src_and_dst_host_ipv4addr_FDDI_unopt_1	host-linktype
@@ -398,29 +427,99 @@ accept_src_and_dst_host_ipv4addr_FDDI_unopt_24	host-linktype
 accept_src_and_dst_host_ipv4addr_FDDI_unopt_25	host-linktype
 accept_src_and_dst_host_ipv4addr_RAW_unopt_0	const-fold
 accept_src_port_opt_0	load-register port-any
-accept_src_port_opt_2	load-register range-one
+accept_src_port_opt_1	load-register range-one port-any
+accept_src_port_opt_2	load-register range-one port-any
 accept_src_port_unopt_0	load-register port-any
-accept_src_port_unopt_2	load-register range-one
+accept_src_port_unopt_1	load-register range-one port-any
+accept_src_port_unopt_2	load-register range-one port-any
+accept_src_portrange_opt_0	load-register port-any
+accept_src_portrange_opt_1	load-register port-any
+accept_src_portrange_unopt_0	load-register port-any
+accept_src_portrange_unopt_1	load-register port-any
+accept_tcp_dst_port_opt_2	load-register range-one
+accept_tcp_dst_port_opt_3	load-register range-one
+accept_tcp_dst_port_opt_4	load-register range-one
+accept_tcp_dst_port_opt_5	load-register range-one
 accept_tcp_dst_port_opt_6	load-register range-one
+accept_tcp_dst_port_unopt_2	load-register range-one
+accept_tcp_dst_port_unopt_3	load-register range-one
+accept_tcp_dst_port_unopt_4	load-register range-one
+accept_tcp_dst_port_unopt_5	load-register range-one
 accept_tcp_dst_port_unopt_6	load-register range-one
 accept_tcp_flags_unopt_0	relation
 accept_tcp_index_EN10MB_unopt_0	relation load-register image tran-load
 accept_tcp_index_RAW_unopt_0	relation load-register image tran-load
+accept_tcp_port_opt_4	load-register range-one
+accept_tcp_port_opt_5	load-register range-one
+accept_tcp_port_opt_6	load-register range-one
+accept_tcp_port_opt_7	load-register range-one
 accept_tcp_port_opt_8	load-register range-one
+accept_tcp_port_opt_9	load-register range-one
+accept_tcp_port_opt_10	load-register range-one
+accept_tcp_port_opt_11	load-register range-one
+accept_tcp_port_opt_12	load-register range-one
 accept_tcp_port_opt_13	load-register range-one
+accept_tcp_port_unopt_4	load-register range-one
+accept_tcp_port_unopt_5	load-register range-one
+accept_tcp_port_unopt_6	load-register range-one
+accept_tcp_port_unopt_7	load-register range-one
 accept_tcp_port_unopt_8	load-register range-one
+accept_tcp_port_unopt_9	load-register range-one
+accept_tcp_port_unopt_10	load-register range-one
+accept_tcp_port_unopt_11	load-register range-one
+accept_tcp_port_unopt_12	load-register range-one
 accept_tcp_port_unopt_13	load-register range-one
+accept_tcp_src_port_opt_2	load-register range-one
+accept_tcp_src_port_opt_3	load-register range-one
+accept_tcp_src_port_opt_4	load-register range-one
+accept_tcp_src_port_opt_5	load-register range-one
 accept_tcp_src_port_opt_6	load-register range-one
+accept_tcp_src_port_unopt_2	load-register range-one
+accept_tcp_src_port_unopt_3	load-register range-one
+accept_tcp_src_port_unopt_4	load-register range-one
+accept_tcp_src_port_unopt_5	load-register range-one
 accept_tcp_src_port_unopt_6	load-register range-one
+accept_udp_dst_port_opt_2	load-register range-one
+accept_udp_dst_port_opt_3	load-register range-one
+accept_udp_dst_port_opt_4	load-register range-one
+accept_udp_dst_port_opt_5	load-register range-one
 accept_udp_dst_port_opt_6	load-register range-one
+accept_udp_dst_port_unopt_2	load-register range-one
+accept_udp_dst_port_unopt_3	load-register range-one
+accept_udp_dst_port_unopt_4	load-register range-one
+accept_udp_dst_port_unopt_5	load-register range-one
 accept_udp_dst_port_unopt_6	load-register range-one
 accept_udp_index_EN10MB_unopt_0	relation load-register image tran-load
 accept_udp_index_PPP_unopt_0	relation load-register image tran-load
+accept_udp_port_opt_4	load-register range-one
+accept_udp_port_opt_5	load-register range-one
+accept_udp_port_opt_6	load-register range-one
+accept_udp_port_opt_7	load-register range-one
 accept_udp_port_opt_8	load-register range-one
+accept_udp_port_opt_9	load-register range-one
+accept_udp_port_opt_10	load-register range-one
+accept_udp_port_opt_11	load-register range-one
+accept_udp_port_opt_12	load-register range-one
 accept_udp_port_opt_13	load-register range-one
+accept_udp_port_unopt_4	load-register range-one
+accept_udp_port_unopt_5	load-register range-one
+accept_udp_port_unopt_6	load-register range-one
+accept_udp_port_unopt_7	load-register range-one
 accept_udp_port_unopt_8	load-register range-one
+accept_udp_port_unopt_9	load-register range-one
+accept_udp_port_unopt_10	load-register range-one
+accept_udp_port_unopt_11	load-register range-one
+accept_udp_port_unopt_12	load-register range-one
 accept_udp_port_unopt_13	load-register range-one
+accept_udp_src_port_opt_2	load-register range-one
+accept_udp_src_port_opt_3	load-register range-one
+accept_udp_src_port_opt_4	load-register range-one
+accept_udp_src_port_opt_5	load-register range-one
 accept_udp_src_port_opt_6	load-register range-one
+accept_udp_src_port_unopt_2	load-register range-one
+accept_udp_src_port_unopt_3	load-register range-one
+accept_udp_src_port_unopt_4	load-register range-one
+accept_udp_src_port_unopt_5	load-register range-one
 accept_udp_src_port_unopt_6	load-register range-one
 accept_vrrp_carp_index_EN10MB_unopt_0	relation load-register image tran-load
 accept_vrrp_carp_index_EN10MB_unopt_1	relation load-register image tran-load

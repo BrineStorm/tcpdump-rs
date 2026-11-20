@@ -16,6 +16,7 @@ pub(super) const ETHERTYPE_ATALK: u32 = 0x809b;
 pub(super) const ETHERTYPE_AARP: u32 = 0x80f3;
 pub(super) const ETHERTYPE_IPX: u32 = 0x8137;
 pub(super) const ETHERTYPE_IPV6: u32 = 0x86dd;
+pub(super) const ETHERTYPE_LOOPBACK: u32 = 0x9000;
 
 /// llc.h
 pub(super) const LLCSAP_IP: u32 = 0x06;
@@ -127,6 +128,7 @@ mod tests {
                     ("ETHERTYPE_AARP", ETHERTYPE_AARP),
                     ("ETHERTYPE_IPX", ETHERTYPE_IPX),
                     ("ETHERTYPE_IPV6", ETHERTYPE_IPV6),
+                    ("ETHERTYPE_LOOPBACK", ETHERTYPE_LOOPBACK),
                 ],
             ),
             (
