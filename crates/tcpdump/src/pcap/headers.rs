@@ -6,7 +6,11 @@
 pub(super) const ETHERTYPE_IP: u32 = 0x0800;
 pub(super) const ETHERTYPE_ARP: u32 = 0x0806;
 pub(super) const ETHERTYPE_NS: u32 = 0x0600;
+pub(super) const ETHERTYPE_MOPDL: u32 = 0x6001;
+pub(super) const ETHERTYPE_MOPRC: u32 = 0x6002;
 pub(super) const ETHERTYPE_DN: u32 = 0x6003;
+pub(super) const ETHERTYPE_LAT: u32 = 0x6004;
+pub(super) const ETHERTYPE_SCA: u32 = 0x6007;
 pub(super) const ETHERTYPE_REVARP: u32 = 0x8035;
 pub(super) const ETHERTYPE_ATALK: u32 = 0x809b;
 pub(super) const ETHERTYPE_AARP: u32 = 0x80f3;
@@ -46,6 +50,15 @@ pub(super) const ARCTYPE_INET6: u32 = 0xc4;
 pub(super) const ISO8473_CLNP: u32 = 0x81;
 pub(super) const ISO9542_ESIS: u32 = 0x82;
 pub(super) const ISO10589_ISIS: u32 = 0x83;
+pub(super) const ISIS_L1_LAN_IIH: u32 = 15;
+pub(super) const ISIS_L2_LAN_IIH: u32 = 16;
+pub(super) const ISIS_PTP_IIH: u32 = 17;
+pub(super) const ISIS_L1_LSP: u32 = 18;
+pub(super) const ISIS_L2_LSP: u32 = 20;
+pub(super) const ISIS_L1_CSNP: u32 = 24;
+pub(super) const ISIS_L2_CSNP: u32 = 25;
+pub(super) const ISIS_L1_PSNP: u32 = 26;
+pub(super) const ISIS_L2_PSNP: u32 = 27;
 
 /// sunatmpos.h
 pub(super) const SUNATM_PKT_BEGIN_POS: u32 = 4;
@@ -64,6 +77,22 @@ pub(super) const LINUX_SLL_P_802_2: u32 = 0x0004;
 
 /// gencode.c
 pub(super) const ETHERMTU: u32 = 1500;
+pub(super) const IPPROTO_IGRP: u32 = 9;
+pub(super) const IPPROTO_FRAGMENT: u32 = 44;
+pub(super) const IPPROTO_ESP: u32 = 50;
+pub(super) const IPPROTO_AH: u32 = 51;
+pub(super) const IPPROTO_ICMPV6: u32 = 58;
+pub(super) const IPPROTO_PIM: u32 = 103;
+pub(super) const IPPROTO_VRRP: u32 = 112;
+pub(super) const IPPROTO_CARP: u32 = 112;
+pub(super) const IPPROTO_SCTP: u32 = 132;
+
+/// The protocol numbers that gencode.c takes from the system headers. They
+/// are the numbers of IANA.
+pub(super) const IPPROTO_ICMP: u32 = 1;
+pub(super) const IPPROTO_IGMP: u32 = 2;
+pub(super) const IPPROTO_TCP: u32 = 6;
+pub(super) const IPPROTO_UDP: u32 = 17;
 
 /// The address families of Linux, where the expected programs of the
 /// tests come from. The headers of libpcap don't define them.
@@ -88,7 +117,11 @@ mod tests {
                     ("ETHERTYPE_IP", ETHERTYPE_IP),
                     ("ETHERTYPE_ARP", ETHERTYPE_ARP),
                     ("ETHERTYPE_NS", ETHERTYPE_NS),
+                    ("ETHERTYPE_MOPDL", ETHERTYPE_MOPDL),
+                    ("ETHERTYPE_MOPRC", ETHERTYPE_MOPRC),
                     ("ETHERTYPE_DN", ETHERTYPE_DN),
+                    ("ETHERTYPE_LAT", ETHERTYPE_LAT),
+                    ("ETHERTYPE_SCA", ETHERTYPE_SCA),
                     ("ETHERTYPE_REVARP", ETHERTYPE_REVARP),
                     ("ETHERTYPE_ATALK", ETHERTYPE_ATALK),
                     ("ETHERTYPE_AARP", ETHERTYPE_AARP),
@@ -140,6 +173,15 @@ mod tests {
                     ("ISO8473_CLNP", ISO8473_CLNP),
                     ("ISO9542_ESIS", ISO9542_ESIS),
                     ("ISO10589_ISIS", ISO10589_ISIS),
+                    ("ISIS_L1_LAN_IIH", ISIS_L1_LAN_IIH),
+                    ("ISIS_L2_LAN_IIH", ISIS_L2_LAN_IIH),
+                    ("ISIS_PTP_IIH", ISIS_PTP_IIH),
+                    ("ISIS_L1_LSP", ISIS_L1_LSP),
+                    ("ISIS_L2_LSP", ISIS_L2_LSP),
+                    ("ISIS_L1_CSNP", ISIS_L1_CSNP),
+                    ("ISIS_L2_CSNP", ISIS_L2_CSNP),
+                    ("ISIS_L1_PSNP", ISIS_L1_PSNP),
+                    ("ISIS_L2_PSNP", ISIS_L2_PSNP),
                 ],
             ),
             (
@@ -161,7 +203,21 @@ mod tests {
                     ("LINUX_SLL_P_802_2", LINUX_SLL_P_802_2),
                 ],
             ),
-            ("gencode.c", &[("ETHERMTU", ETHERMTU)]),
+            (
+                "gencode.c",
+                &[
+                    ("ETHERMTU", ETHERMTU),
+                    ("IPPROTO_IGRP", IPPROTO_IGRP),
+                    ("IPPROTO_FRAGMENT", IPPROTO_FRAGMENT),
+                    ("IPPROTO_ESP", IPPROTO_ESP),
+                    ("IPPROTO_AH", IPPROTO_AH),
+                    ("IPPROTO_ICMPV6", IPPROTO_ICMPV6),
+                    ("IPPROTO_PIM", IPPROTO_PIM),
+                    ("IPPROTO_VRRP", IPPROTO_VRRP),
+                    ("IPPROTO_CARP", IPPROTO_CARP),
+                    ("IPPROTO_SCTP", IPPROTO_SCTP),
+                ],
+            ),
         ];
         for (file, values) in groups {
             let defined = defines(&[file]);

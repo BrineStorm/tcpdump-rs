@@ -22,10 +22,15 @@ HEADER = """# Filter tests of libpcap master whose expected programs differ from
 # host-linktype  a host or a network checks a narrower link-layer type once
 #                for both addresses
 # decnet-dst     a DECnet destination in a short header compares four bytes
+# const-fold     `and` and `or` with a check that never or always matches
+#                leave out the other check
+# tran-load      an index into an IPv4 transport header checks only IPv4
+# isis-pdu-mask  the IS-IS PDU type is compared under the mask 0x1f
 """
 
 ORDER = ['relation', 'load-register', 'neg-constant', 'byteop-load', 'image',
-         'host-linktype', 'decnet-dst']
+         'host-linktype', 'decnet-dst', 'const-fold',
+         'tran-load', 'isis-pdu-mask']
 
 
 def shape(prog, ours):
@@ -51,8 +56,10 @@ def shape(prog, ours):
     return out
 
 
-def reasons_of(key, exp, got):
+def reasons_of(key, expr, exp, got):
     reasons = set()
+    if re.search(r'(sctp|tcp|udp|icmp|igmp|igrp|pim|vrrp|carp) *\[', expr):
+        reasons.add('tran-load')
     if re.search(r'\) sub +x$', got, re.M) and 'jeq      x' in exp:
         reasons.add('relation')
     if re.search(r'\[x \+ \d+\]', got):
@@ -63,11 +70,17 @@ def reasons_of(key, exp, got):
         reasons.add('byteop-load')
     if re.search(r'^\(\d+\) \S+ +$', got, re.M):
         reasons.add('image')
+    if 'and      #0x1f\n' in exp and 'and      #0x1f\n' not in got:
+        reasons.add('isis-pdu-mask')
     if 'and      #0xff07ffff' in exp and 'and      #0xff07ffff' not in got:
         reasons.add('decnet-dst')
+    exp_lines, got_lines = shape(exp, False), shape(got, True)
+    # The optimizer of 1.10.7 leaves the load of such a check at the root.
+    if (re.search(r'ld +#0x[01]\n\(\d+\) (jeq +#0x0 |ld)', got)
+            and len(exp_lines) < len(got_lines)):
+        reasons.add('const-fold')
     # Without other changes, the same checks with some of them repeated or
     # added.
-    exp_lines, got_lines = shape(exp, False), shape(got, True)
     if (not reasons and len(got_lines) > len(exp_lines)
             and set(got_lines) >= set(exp_lines)):
         reasons.add('host-linktype')
@@ -80,9 +93,9 @@ def main():
         r'^(accept_\S+) `(.*?)`\nexpected:\n(.*?)got:\n(.*?)\n(?=accept_|\Z)',
         text, re.S | re.M)
     marks = {}
-    for label, _expr, exp, got in entries:
+    for label, expr, exp, got in entries:
         key = re.sub(r'_\d+$', '', label)
-        reasons = reasons_of(key, exp, got)
+        reasons = reasons_of(key, expr, exp, got)
         assert reasons, f'no known difference for {label}'
         # Without the changes of the program, the programs must match.
         if reasons <= {'relation', 'load-register', 'image'}:

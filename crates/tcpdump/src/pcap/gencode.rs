@@ -1013,12 +1013,190 @@ impl Compiler {
         Some(b)
     }
 
-    fn gen_proto_abbrev_internal(&mut self, _proto: i32) -> R<usize> {
-        self.not_ported("protocol abbreviations")
+    /// gencode.c, gen_proto_abbrev_internal.
+    fn gen_proto_abbrev_internal(&mut self, proto: i32) -> R<usize> {
+        let Ok(proto) = u8::try_from(proto) else {
+            return self.abort();
+        };
+        // The IS-IS PDU types that each abbreviation stands for, joined by
+        // `or` in this order.
+        let isis: &[u32] = match proto {
+            Q_ISIS_L1 => &[
+                ISIS_L1_LAN_IIH,
+                ISIS_PTP_IIH,
+                ISIS_L1_LSP,
+                ISIS_L1_CSNP,
+                ISIS_L1_PSNP,
+            ],
+            Q_ISIS_L2 => &[
+                ISIS_L2_LAN_IIH,
+                ISIS_PTP_IIH,
+                ISIS_L2_LSP,
+                ISIS_L2_CSNP,
+                ISIS_L2_PSNP,
+            ],
+            Q_ISIS_IIH => &[ISIS_L1_LAN_IIH, ISIS_L2_LAN_IIH, ISIS_PTP_IIH],
+            Q_ISIS_LSP => &[ISIS_L1_LSP, ISIS_L2_LSP],
+            Q_ISIS_SNP => &[ISIS_L1_CSNP, ISIS_L2_CSNP, ISIS_L1_PSNP, ISIS_L2_PSNP],
+            Q_ISIS_CSNP => &[ISIS_L1_CSNP, ISIS_L2_CSNP],
+            Q_ISIS_PSNP => &[ISIS_L1_PSNP, ISIS_L2_PSNP],
+            _ => &[],
+        };
+        if let [first, second, rest @ ..] = isis {
+            let b0 = self.gen_proto(*first, Q_ISIS, Q_DEFAULT)?;
+            let b1 = self.gen_proto(*second, Q_ISIS, Q_DEFAULT)?;
+            self.or(b0, b1);
+            for pdu in rest {
+                let b0 = self.gen_proto(*pdu, Q_ISIS, Q_DEFAULT)?;
+                self.or(b0, b1);
+            }
+            return Ok(b1);
+        }
+        match proto {
+            Q_SCTP => self.gen_proto(IPPROTO_SCTP, Q_DEFAULT, Q_DEFAULT),
+            Q_TCP => self.gen_proto(IPPROTO_TCP, Q_DEFAULT, Q_DEFAULT),
+            Q_UDP => self.gen_proto(IPPROTO_UDP, Q_DEFAULT, Q_DEFAULT),
+            Q_ICMP => self.gen_proto(IPPROTO_ICMP, Q_IP, Q_DEFAULT),
+            Q_IGMP => self.gen_proto(IPPROTO_IGMP, Q_IP, Q_DEFAULT),
+            Q_IGRP => self.gen_proto(IPPROTO_IGRP, Q_IP, Q_DEFAULT),
+            Q_PIM => self.gen_proto(IPPROTO_PIM, Q_DEFAULT, Q_DEFAULT),
+            Q_VRRP => self.gen_proto(IPPROTO_VRRP, Q_IP, Q_DEFAULT),
+            Q_CARP => self.gen_proto(IPPROTO_CARP, Q_IP, Q_DEFAULT),
+            Q_IP => self.gen_linktype(ETHERTYPE_IP),
+            Q_ARP => self.gen_linktype(ETHERTYPE_ARP),
+            Q_RARP => self.gen_linktype(ETHERTYPE_REVARP),
+            Q_LINK => Err(self.bpf_error("link layer applied in wrong context")),
+            Q_ATALK => self.gen_linktype(ETHERTYPE_ATALK),
+            Q_AARP => self.gen_linktype(ETHERTYPE_AARP),
+            Q_DECNET => self.gen_linktype(ETHERTYPE_DN),
+            Q_SCA => self.gen_linktype(ETHERTYPE_SCA),
+            Q_LAT => self.gen_linktype(ETHERTYPE_LAT),
+            Q_MOPDL => self.gen_linktype(ETHERTYPE_MOPDL),
+            Q_MOPRC => self.gen_linktype(ETHERTYPE_MOPRC),
+            Q_IPV6 => self.gen_linktype(ETHERTYPE_IPV6),
+            Q_ICMPV6 => self.gen_proto(IPPROTO_ICMPV6, Q_IPV6, Q_DEFAULT),
+            Q_AH => self.gen_proto(IPPROTO_AH, Q_DEFAULT, Q_DEFAULT),
+            Q_ESP => self.gen_proto(IPPROTO_ESP, Q_DEFAULT, Q_DEFAULT),
+            Q_ISO => self.gen_linktype(LLCSAP_ISONS),
+            Q_ESIS => self.gen_proto(ISO9542_ESIS, Q_ISO, Q_DEFAULT),
+            Q_ISIS => self.gen_proto(ISO10589_ISIS, Q_ISO, Q_DEFAULT),
+            Q_CLNP => self.gen_proto(ISO8473_CLNP, Q_ISO, Q_DEFAULT),
+            Q_STP => self.gen_linktype(LLCSAP_8021D),
+            Q_IPX => self.gen_linktype(LLCSAP_IPX),
+            Q_NETBEUI => self.gen_linktype(LLCSAP_NETBEUI),
+            Q_RADIO => Err(self.bpf_error("'radio' is not a valid protocol type")),
+            _ => self.abort(),
+        }
     }
 
+    /// Matches IPv4 packets that are not later fragments. gencode.c,
+    /// gen_ipfrag.
     fn gen_ipfrag(&mut self) -> R<usize> {
-        self.not_ported("gen_ipfrag")
+        let s = self.gen_load_a(OffRel::LinkPl, 6, BPF_H)?;
+        let b = self.new_block(jmp(BPF_JSET));
+        self.ic.blocks[b].k = 0x1fff;
+        self.ic.blocks[b].stmts = Some(s);
+        self.not(b);
+        Ok(b)
+    }
+
+    /// gencode.c, gen_proto.
+    fn gen_proto(&mut self, v: u32, proto: u8, dir: u8) -> R<usize> {
+        if dir != Q_DEFAULT {
+            return Err(self.bpf_error("direction applied to 'proto'"));
+        }
+        let bogus = match proto {
+            Q_DEFAULT => {
+                let b0 = self.gen_proto(v, Q_IP, dir)?;
+                let b1 = self.gen_proto(v, Q_IPV6, dir)?;
+                self.or(b0, b1);
+                return Ok(b1);
+            }
+            Q_LINK => return self.gen_linktype(v),
+            Q_IP => {
+                // Always the ethertype. IEEE 802 networks and ATM send IP
+                // in SNAP, RFC 1042, RFC 1188 and RFC 1483.
+                let b0 = self.gen_linktype(ETHERTYPE_IP)?;
+                let b1 = self.gen_cmp(OffRel::LinkPl, 9, BPF_B, v)?;
+                self.and(b0, b1);
+                return Ok(b1);
+            }
+            Q_IPV6 => {
+                // The next header of the IPv6 header, or of a fragment
+                // header right after it.
+                let b0 = self.gen_linktype(ETHERTYPE_IPV6)?;
+                let b2 = self.gen_cmp(OffRel::LinkPl, 6, BPF_B, IPPROTO_FRAGMENT)?;
+                let b1 = self.gen_cmp(OffRel::LinkPl, 40, BPF_B, v)?;
+                self.and(b2, b1);
+                let b2 = self.gen_cmp(OffRel::LinkPl, 6, BPF_B, v)?;
+                self.or(b2, b1);
+                self.and(b0, b1);
+                return Ok(b1);
+            }
+            Q_ISO => {
+                return match self.linktype {
+                    // The NLPID after a frame control of UI, with a
+                    // two-byte Frame Relay header.
+                    DLT_FRELAY => self.gen_cmp(OffRel::LinkHdr, 2, BPF_H, (0x03 << 8) | v),
+                    // Cisco HDLC uses 0xfefe as the ethertype of OSI.
+                    DLT_C_HDLC | DLT_HDLC => {
+                        let b0 = self.gen_linktype(LLCSAP_ISONS << 8 | LLCSAP_ISONS)?;
+                        let b1 = self.gen_cmp(OffRel::LinkPlNoSnap, 1, BPF_B, v)?;
+                        self.and(b0, b1);
+                        Ok(b1)
+                    }
+                    _ => {
+                        let b0 = self.gen_linktype(LLCSAP_ISONS)?;
+                        let b1 = self.gen_cmp(OffRel::LinkPlNoSnap, 0, BPF_B, v)?;
+                        self.and(b0, b1);
+                        Ok(b1)
+                    }
+                };
+            }
+            Q_ISIS => {
+                let b0 = self.gen_proto(ISO10589_ISIS, Q_ISO, Q_DEFAULT)?;
+                // The PDU type, four bytes into the IS-IS header.
+                let b1 = self.gen_cmp(OffRel::LinkPlNoSnap, 4, BPF_B, v)?;
+                self.and(b0, b1);
+                return Ok(b1);
+            }
+            Q_ARP => "arp does not encapsulate another protocol",
+            Q_RARP => "rarp does not encapsulate another protocol",
+            Q_SCTP => "'sctp proto' is bogus",
+            Q_TCP => "'tcp proto' is bogus",
+            Q_UDP => "'udp proto' is bogus",
+            Q_ICMP => "'icmp proto' is bogus",
+            Q_IGMP => "'igmp proto' is bogus",
+            Q_IGRP => "'igrp proto' is bogus",
+            Q_ATALK => "AppleTalk encapsulation is not specifiable",
+            Q_DECNET => "DECNET encapsulation is not specifiable",
+            Q_LAT => "LAT does not encapsulate another protocol",
+            Q_SCA => "SCA does not encapsulate another protocol",
+            Q_MOPRC => "MOPRC does not encapsulate another protocol",
+            Q_MOPDL => "MOPDL does not encapsulate another protocol",
+            Q_ICMPV6 => "'icmp6 proto' is bogus",
+            Q_AH => "'ah proto' is bogus",
+            Q_ESP => "'esp proto' is bogus",
+            Q_PIM => "'pim proto' is bogus",
+            Q_VRRP => "'vrrp proto' is bogus",
+            Q_AARP => "'aarp proto' is bogus",
+            Q_ESIS => "'esis proto' is bogus",
+            Q_CLNP => "'clnp proto' is not supported",
+            Q_STP => "'stp proto' is bogus",
+            Q_IPX => "'ipx proto' is bogus",
+            Q_NETBEUI => "'netbeui proto' is bogus",
+            Q_ISIS_L1 => "'l1 proto' is bogus",
+            Q_ISIS_L2 => "'l2 proto' is bogus",
+            Q_ISIS_IIH => "'iih proto' is bogus",
+            Q_ISIS_SNP => "'snp proto' is bogus",
+            Q_ISIS_CSNP => "'csnp proto' is bogus",
+            Q_ISIS_PSNP => "'psnp proto' is bogus",
+            Q_ISIS_LSP => "'lsp proto' is bogus",
+            Q_RADIO => "'radio proto' is bogus",
+            Q_CARP => "'carp proto' is bogus",
+            _ => return self.abort(),
+        };
+        Err(self.bpf_error(bogus))
     }
 
     fn alloc_reg(&mut self) -> R<usize> {
@@ -1956,7 +2134,7 @@ impl Compiler {
                 self.not_ported("ports")
             }
             Q_GATEWAY => Err(self.bpf_error("'gateway' requires a name")),
-            Q_PROTO => self.not_ported("gen_proto"),
+            Q_PROTO => self.gen_proto(v, proto, dir),
             Q_PROTOCHAIN => self.not_ported("gen_protochain"),
             Q_UNDEF => Err(self.bpf_error("syntax error in filter expression")),
             _ => self.abort(),

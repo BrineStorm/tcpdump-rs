@@ -11,16 +11,24 @@
 # host-linktype  a host or a network checks a narrower link-layer type once
 #                for both addresses
 # decnet-dst     a DECnet destination in a short header compares four bytes
+# const-fold     `and` and `or` with a check that never or always matches
+#                leave out the other check
+# tran-load      an index into an IPv4 transport header checks only IPv4
+# isis-pdu-mask  the IS-IS PDU type is compared under the mask 0x1f
 accept_0_arth_eq_0_unopt	relation
 accept_0_eq_0_unopt	relation neg-constant image
 accept_14_memregs_before_link_EN10MB_opt	image
 accept_14_memregs_before_link_EN10MB_unopt	relation load-register
 accept_14_memregs_before_link_IEEE802_11_opt	image
 accept_14_memregs_before_link_IEEE802_11_unopt	relation load-register
+accept_14_memregs_before_tcp_EN10MB_opt	load-register image tran-load
+accept_14_memregs_before_tcp_EN10MB_unopt	relation load-register image tran-load
 accept_15_memregs_before_link_EN10MB_opt	image
 accept_15_memregs_before_link_EN10MB_unopt	relation load-register
 accept_15_memregs_before_link_IEEE802_11_opt	image
 accept_15_memregs_before_link_IEEE802_11_unopt	relation load-register
+accept_15_memregs_before_tcp_EN10MB_opt	load-register image tran-load
+accept_15_memregs_before_tcp_EN10MB_unopt	relation load-register image tran-load
 accept_16_arth_imm_unopt	relation
 accept_16_arth_len_opt	image
 accept_16_arth_len_unopt	relation
@@ -43,10 +51,19 @@ accept_arp_host_addr_linux_sll2_unopt	host-linktype
 accept_arp_host_addr_linux_sll_unopt	host-linktype
 accept_arp_host_addr_ppp_bsdos_unopt	host-linktype
 accept_arp_host_addr_ppp_unopt	host-linktype
-accept_arp_host_addr_raw_unopt	host-linktype
+accept_arp_host_addr_raw_unopt	const-fold
 accept_arp_host_addr_sunatm_unopt	host-linktype
 accept_arp_host_addr_symfw_unopt	host-linktype
+accept_arp_index_EN10MB_unopt	relation load-register
+accept_arp_index_RAW_unopt	load-register const-fold
 accept_arp_net_addr_unopt	host-linktype
+accept_atalk_index_ARCNET_LINUX_unopt	relation load-register
+accept_bool_reduction_returns_false_unopt	const-fold
+accept_bool_reduction_returns_not_false_unopt	const-fold
+accept_bool_reduction_returns_not_true_unopt	const-fold
+accept_bool_reduction_returns_true_unopt	const-fold
+accept_bool_reduction_returns_x_opt	const-fold
+accept_bool_reduction_returns_x_unopt	const-fold
 accept_byte_and_opt	byteop-load
 accept_byte_and_unopt	byteop-load
 accept_byte_or_opt	byteop-load
@@ -55,12 +72,41 @@ accept_decnet_dst_host_opt	decnet-dst
 accept_decnet_dst_host_unopt	decnet-dst
 accept_decnet_host_opt	decnet-dst
 accept_decnet_host_unopt	decnet-dst
+accept_decnet_index_PPP_unopt	relation load-register
 accept_div_by_0_optimizer_unopt	relation
 accept_host_ipv4addr_FDDI_unopt	host-linktype
+accept_icmp6_index_ARCNET_LINUX_unopt	relation load-register
+accept_icmp6_index_EN10MB_unopt	relation load-register
+accept_icmp6_index_LINUX_SLL2_unopt	relation load-register
+accept_icmp6_index_LINUX_SLL_unopt	relation load-register
+accept_icmp6_index_PPP_unopt	relation load-register
+accept_icmp6_index_RAW_unopt	relation load-register
 accept_icmp6_types_unopt	relation
+accept_icmp_index_LINUX_SLL_unopt	relation load-register image tran-load
 accept_icmp_types_unopt	relation
+accept_igmp_index_LINUX_SLL2_unopt	relation load-register image tran-load
+accept_ip6_index_EN10MB_unopt	relation load-register
 accept_ip_host_addr_unopt	host-linktype
+accept_ip_index_EN10MB_unopt	relation load-register
+accept_ip_index_RAW_unopt	relation load-register
 accept_ip_net_addr_unopt	host-linktype
+accept_isis_csnp_opt	isis-pdu-mask
+accept_isis_csnp_unopt	isis-pdu-mask
+accept_isis_iih_opt	isis-pdu-mask
+accept_isis_iih_unopt	isis-pdu-mask
+accept_isis_l1_opt	isis-pdu-mask
+accept_isis_l1_unopt	isis-pdu-mask
+accept_isis_l2_opt	isis-pdu-mask
+accept_isis_l2_unopt	isis-pdu-mask
+accept_isis_lsp_C_HDLC_opt	isis-pdu-mask
+accept_isis_lsp_C_HDLC_unopt	isis-pdu-mask
+accept_isis_lsp_opt	isis-pdu-mask
+accept_isis_lsp_unopt	isis-pdu-mask
+accept_isis_psnp_opt	isis-pdu-mask
+accept_isis_psnp_unopt	isis-pdu-mask
+accept_isis_snp_opt	isis-pdu-mask
+accept_isis_snp_unopt	isis-pdu-mask
+accept_lat_index_LINUX_SLL2_unopt	relation load-register
 accept_ld_jset_0x00000000_unopt	relation load-register
 accept_ld_jset_0x000000FF_unopt	relation load-register
 accept_ld_jset_0x0000FFFF_unopt	relation load-register
@@ -100,6 +146,7 @@ accept_link_index_halfword_EN10MB_unopt	relation load-register
 accept_link_index_word_EN10MB_unopt	relation load-register
 accept_lsh_by_32_optimizer_unopt	relation
 accept_mod_by_0_optimizer_unopt	relation
+accept_mopdl_index_ARCNET_LINUX_unopt	load-register const-fold
 accept_named_offsets_unopt	relation
 accept_neg_0_arth_eq_0_unopt	relation image
 accept_neg_1_arth_ne_1_arth_unopt	relation image
@@ -126,6 +173,8 @@ accept_neg_neg_neg_PDA_ne_PDA_unopt	relation load-register image
 accept_neg_neg_neg_len_ne_len_opt	image
 accept_neg_neg_neg_len_ne_len_unopt	relation image
 accept_net_ipv4addr_16bit_IP_OVER_FC_unopt	host-linktype
+accept_pim_index_ARCNET_LINUX_opt	load-register tran-load
+accept_pim_index_ARCNET_LINUX_unopt	relation load-register image tran-load
 accept_radio_index_IEEE802_11_RADIO_AVS_unopt	relation load-register
 accept_radio_index_IEEE802_11_RADIO_unopt	relation load-register
 accept_radio_index_PRISM_HEADER_opt	relation load-register
@@ -141,11 +190,19 @@ accept_rarp_host_addr_linux_sll2_unopt	host-linktype
 accept_rarp_host_addr_linux_sll_unopt	host-linktype
 accept_rarp_host_addr_ppp_bsdos_unopt	host-linktype
 accept_rarp_host_addr_ppp_unopt	host-linktype
-accept_rarp_host_addr_raw_unopt	host-linktype
+accept_rarp_host_addr_raw_unopt	const-fold
 accept_rarp_host_addr_sunatm_unopt	host-linktype
 accept_rarp_host_addr_symfw_unopt	host-linktype
+accept_rarp_index_PPP_unopt	relation load-register
 accept_rarp_net_addr_unopt	host-linktype
 accept_rsh_by_32_optimizer_unopt	relation
+accept_sca_index_LINUX_SLL_unopt	relation load-register
+accept_sctp_index_EN10MB_unopt	relation load-register image tran-load
 accept_src_and_dst_host_ipv4addr_FDDI_unopt	host-linktype
-accept_src_and_dst_host_ipv4addr_RAW_unopt	host-linktype
+accept_src_and_dst_host_ipv4addr_RAW_unopt	const-fold
 accept_tcp_flags_unopt	relation
+accept_tcp_index_EN10MB_unopt	relation load-register image tran-load
+accept_tcp_index_RAW_unopt	relation load-register image tran-load
+accept_udp_index_EN10MB_unopt	relation load-register image tran-load
+accept_udp_index_PPP_unopt	relation load-register image tran-load
+accept_vrrp_carp_index_EN10MB_unopt	relation load-register image tran-load
