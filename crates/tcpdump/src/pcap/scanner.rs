@@ -156,7 +156,7 @@ pub enum Token {
 use Token::*;
 
 /// The words of the first rules of scanner.l, in their order.
-static KEYWORDS: &[(&str, Token)] = &[
+pub(super) static KEYWORDS: &[(&str, Token)] = &[
     ("dst", Dst),
     ("src", Src),
     ("link", Link),
@@ -365,9 +365,15 @@ const NUMBERS: &[(&str, u32)] = &[
 
 /// Sets the error of a compilation unless one is set already, like
 /// `bpf_set_error` in gencode.c. The first error is the one that the
-/// scanner found, and the syntax error that follows it is dropped.
-pub(super) fn set_error(error: &mut Option<String>, message: String) {
+/// scanner found, and the syntax error that follows it is dropped. The
+/// message is cut like the buffer of `PCAP_ERRBUF_SIZE` bytes cuts it.
+pub(super) fn set_error(error: &mut Option<String>, mut message: String) {
     if error.is_none() {
+        let mut end = message.len().min(255);
+        while !message.is_char_boundary(end) {
+            end -= 1;
+        }
+        message.truncate(end);
         *error = Some(message);
     }
 }

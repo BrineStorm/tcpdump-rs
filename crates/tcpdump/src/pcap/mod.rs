@@ -7,6 +7,8 @@ pub mod bpf_dump;
 pub mod bpf_filter;
 pub mod bpf_image;
 pub mod dlt;
+pub mod gencode;
+pub mod grammar;
 pub mod scanner;
 mod sf_pcap;
 mod sf_pcapng;
