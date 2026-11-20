@@ -183,6 +183,31 @@ pub(super) fn atoin(s: &str) -> Option<(u32, u32)> {
     Some((addr, len))
 }
 
+/// A MAC-48 address as `xxxxxxxxxxxx`, `xxxx.xxxx.xxxx` or six bytes of one
+/// or two hex digits with one of `:`, `.` and `-` between them.
+/// nametoaddr.c, pcapint_atomac48.
+pub(super) fn atomac48(s: &str) -> Option<[u8; 6]> {
+    let hex = |part: &str| part.bytes().all(|c| c.is_ascii_hexdigit());
+    let digits: String = if s.len() == 12 && hex(s) {
+        s.into()
+    } else if s.len() == 14 && s.split('.').map(str::len).eq([4, 4, 4]) && hex(&s.replace('.', ""))
+    {
+        s.replace('.', "")
+    } else {
+        let sep = s.chars().find(|c| ":.-".contains(*c))?;
+        let parts: Vec<&str> = s.split(sep).collect();
+        if parts.len() != 6 || !parts.iter().all(|p| (1..=2).contains(&p.len()) && hex(p)) {
+            return None;
+        }
+        parts.iter().map(|p| format!("{p:0>2}")).collect()
+    };
+    let mut addr = [0; 6];
+    for (i, byte) in addr.iter_mut().enumerate() {
+        *byte = u8::from_str_radix(digits.get(2 * i..2 * i + 2)?, 16).ok()?;
+    }
+    Some(addr)
+}
+
 /// A DECnet address `area.node`. nametoaddr.c, __pcap_atodn.
 ///
 /// The C code reads it with sscanf("%d.%d"), which also takes spaces and a
@@ -237,6 +262,33 @@ mod tests {
     const PROTOCOLS: &str = "ip\t0\tIP\t\t# internet protocol\n\
         tcp\t6\tTCP\n\
         ipv6-icmp 58\tIPv6-ICMP\n";
+
+    /// The forms of pcapint_atomac48 and the strings its state machines
+    /// reject.
+    #[test]
+    fn mac48_forms() {
+        let mac = Some([0x00, 0x11, 0x22, 0xaa, 0xbb, 0x0c]);
+        assert_eq!(atomac48("001122aabb0c"), mac);
+        assert_eq!(atomac48("0011.22aA.bb0c"), mac);
+        assert_eq!(atomac48("0:11:22:aa:BB:c"), mac);
+        assert_eq!(atomac48("00-11-22-aa-bb-0c"), mac);
+        assert_eq!(atomac48("0.11.22.aa.bb.c"), mac);
+        for bad in [
+            "",
+            "001122aabb0",
+            "001122aabb0g",
+            "0011.22aa.bb0",
+            "0011:22aa:bb0c",
+            "00:11:22:aa:bb",
+            "00:11:22:aa:bb:0c:",
+            ":00:11:22:aa:bb",
+            "00:11-22:aa:bb:0c",
+            "000:11:22:aa:bb:0c",
+            "00::11:22:aa:bb",
+        ] {
+            assert_eq!(atomac48(bad), None, "{bad}");
+        }
+    }
 
     #[test]
     fn services_by_name_and_alias() {

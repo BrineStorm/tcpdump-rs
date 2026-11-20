@@ -303,6 +303,15 @@ const OFFSET_NOT_SET: u32 = 0xffff_ffff;
 /// The direction bits of the second byte of the frame control field,
 /// ieee80211.h.
 const IEEE80211_FC1_DIR_MASK: u32 = 0x03;
+const IEEE80211_FC1_DIR_DSTODS: u32 = 0x03;
+
+/// The type and the subtype of the first byte of the frame control field,
+/// ieee80211.h.
+const IEEE80211_FC0_TYPE_MASK: u32 = 0x0c;
+const IEEE80211_FC0_TYPE_CTL: u32 = 0x04;
+const IEEE80211_FC0_SUBTYPE_MASK: u32 = 0xf0;
+const IEEE80211_FC0_SUBTYPE_CTS: u32 = 0xc0;
+const IEEE80211_FC0_SUBTYPE_ACK: u32 = 0xd0;
 
 /// A BPF opcode as the C code keeps it, in an `int`.
 const fn op(code: u16) -> i32 {
@@ -2174,6 +2183,238 @@ impl Compiler {
         Ok(b1)
     }
 
+    /// A MAC address in the link-layer header. gencode.c, gen_ecode.
+    fn gen_ecode_internal(&mut self, s: &str, q: Qual) -> R<usize> {
+        if !matches!(q.addr, Q_HOST | Q_DEFAULT) || q.proto != Q_LINK {
+            return Err(self.bpf_error("ethernet address used in non-ether expression"));
+        }
+        // The C code reports a failed parse as a failed allocation, and the
+        // scanner gives only addresses that parse.
+        let Some(e) = atomac48(s) else {
+            return Err(self.bpf_error("malloc"));
+        };
+        let dir = q.dir;
+        match self.linktype {
+            DLT_EN10MB | DLT_NETANALYZER | DLT_NETANALYZER_TRANSPARENT => {
+                let tmp = self.gen_prevlinkhdr_check()?;
+                let b = self.gen_lanhostop(e, dir, LanHost::Ether)?;
+                if let Some(tmp) = tmp {
+                    self.and(tmp, b);
+                }
+                Ok(b)
+            }
+            DLT_FDDI => self.gen_lanhostop(e, dir, LanHost::Fddi),
+            DLT_IEEE802 => self.gen_lanhostop(e, dir, LanHost::TokenRing),
+            DLT_IEEE802_11
+            | DLT_PRISM_HEADER
+            | DLT_IEEE802_11_RADIO_AVS
+            | DLT_IEEE802_11_RADIO
+            | DLT_PPI => self.gen_wlanhostop(e, dir),
+            DLT_IP_OVER_FC => self.gen_lanhostop(e, dir, LanHost::FibreChannel),
+            _ => Err(self.bpf_error(
+                "ethernet addresses supported only on ethernet/FDDI/token ring/802.11/ATM LANE/Fibre Channel",
+            )),
+        }
+    }
+
+    /// A MAC address at the fixed source and destination offsets of a LAN
+    /// header. gencode.c, gen_ehostop, gen_fhostop, gen_thostop and
+    /// gen_ipfchostop, which differ only in the offsets and in the errors.
+    fn gen_lanhostop(&mut self, e: [u8; 6], dir: u8, lan: LanHost) -> R<usize> {
+        let (src, dst) = match lan {
+            LanHost::Ether => (6, 0),
+            LanHost::Fddi => (6 + 1 + self.pcap_fddipad, 1 + self.pcap_fddipad),
+            LanHost::TokenRing => (8, 2),
+            LanHost::FibreChannel => (10, 2),
+        };
+        match dir {
+            Q_SRC => self.gen_bcmp(OffRel::LinkHdr, src, &e),
+            Q_DST => self.gen_bcmp(OffRel::LinkHdr, dst, &e),
+            Q_AND | Q_DEFAULT | Q_OR => {
+                let b0 = self.gen_lanhostop(e, Q_SRC, lan)?;
+                let b1 = self.gen_lanhostop(e, Q_DST, lan)?;
+                if dir == Q_AND {
+                    self.and(b0, b1);
+                } else {
+                    self.or(b0, b1);
+                }
+                Ok(b1)
+            }
+            _ => {
+                let which = match dir {
+                    Q_ADDR1 => "'addr1' and 'address1' are",
+                    Q_ADDR2 => "'addr2' and 'address2' are",
+                    Q_ADDR3 => "'addr3' and 'address3' are",
+                    Q_ADDR4 => "'addr4' and 'address4' are",
+                    Q_RA => "'ra' is",
+                    Q_TA => "'ta' is",
+                    _ => return self.abort(),
+                };
+                let tail = if lan == LanHost::Ether {
+                    " with 802.11 headers"
+                } else {
+                    ""
+                };
+                Err(self.bpf_error(format!("{which} only supported on 802.11{tail}")))
+            }
+        }
+    }
+
+    /// A check of the bits `k` in the byte at `offset` of the link-layer
+    /// header, as gen_wlanhostop builds it.
+    fn gen_linkhdr_jset(&mut self, offset: u32, k: u32) -> R<usize> {
+        let s = self.gen_load_a(OffRel::LinkHdr, offset, BPF_B)?;
+        let b = self.new_block(jmp(BPF_JSET));
+        self.ic.blocks[b].k = k;
+        self.ic.blocks[b].stmts = Some(s);
+        Ok(b)
+    }
+
+    /// Matches frames that are neither control frames nor CTS and ACK
+    /// frames, the frames with a second address. gencode.c,
+    /// gen_wlanhostop, the cases Q_ADDR2 and Q_TA.
+    fn gen_wlan_has_addr2(&mut self) -> R<usize> {
+        let b0 = self.gen_mcmp(
+            OffRel::LinkHdr,
+            0,
+            BPF_B,
+            IEEE80211_FC0_TYPE_CTL,
+            IEEE80211_FC0_TYPE_MASK,
+        )?;
+        self.not(b0);
+        let b1 = self.gen_mcmp(
+            OffRel::LinkHdr,
+            0,
+            BPF_B,
+            IEEE80211_FC0_SUBTYPE_CTS,
+            IEEE80211_FC0_SUBTYPE_MASK,
+        )?;
+        self.not(b1);
+        let b2 = self.gen_mcmp(
+            OffRel::LinkHdr,
+            0,
+            BPF_B,
+            IEEE80211_FC0_SUBTYPE_ACK,
+            IEEE80211_FC0_SUBTYPE_MASK,
+        )?;
+        self.not(b2);
+        self.and(b1, b2);
+        self.or(b0, b2);
+        Ok(b2)
+    }
+
+    /// The first part of the source or the destination of gen_wlanhostop.
+    /// With the first direction bit set the address is at `with_bit`, else
+    /// at `without_bit`.
+    fn gen_wlan_dir_addr(&mut self, e: [u8; 6], with_bit: u32, without_bit: u32) -> R<usize> {
+        let b1 = self.gen_linkhdr_jset(1, 0x01)?;
+        let b0 = self.gen_bcmp(OffRel::LinkHdr, with_bit, &e)?;
+        self.and(b1, b0);
+        let b2 = self.gen_linkhdr_jset(1, 0x01)?;
+        self.not(b2);
+        let b1 = self.gen_bcmp(OffRel::LinkHdr, without_bit, &e)?;
+        self.and(b2, b1);
+        self.or(b1, b0);
+        Ok(b0)
+    }
+
+    /// A MAC address in an 802.11 header, where the place of the source and
+    /// the destination depends on the type of the frame and on the
+    /// direction bits. gencode.c, gen_wlanhostop.
+    fn gen_wlanhostop(&mut self, e: [u8; 6], dir: u8) -> R<usize> {
+        match dir {
+            Q_SRC => {
+                let b0 = self.gen_wlan_dir_addr(e, 24, 16)?;
+                let b1 = self.gen_linkhdr_jset(1, 0x02)?;
+                self.and(b1, b0);
+                let b2 = self.gen_linkhdr_jset(1, 0x02)?;
+                self.not(b2);
+                let b1 = self.gen_bcmp(OffRel::LinkHdr, 10, &e)?;
+                self.and(b2, b1);
+                self.or(b1, b0);
+                self.gen_wlan_frame_type(e, b0, 10)
+            }
+            Q_DST => {
+                let b0 = self.gen_wlan_dir_addr(e, 16, 4)?;
+                self.gen_wlan_frame_type(e, b0, 4)
+            }
+            Q_AND | Q_DEFAULT | Q_OR => {
+                let b0 = self.gen_wlanhostop(e, Q_SRC)?;
+                let b1 = self.gen_wlanhostop(e, Q_DST)?;
+                if dir == Q_AND {
+                    self.and(b0, b1);
+                } else {
+                    self.or(b0, b1);
+                }
+                Ok(b1)
+            }
+            Q_ADDR1 => self.gen_bcmp(OffRel::LinkHdr, 4, &e),
+            Q_ADDR2 => {
+                let b2 = self.gen_wlan_has_addr2()?;
+                let b1 = self.gen_bcmp(OffRel::LinkHdr, 10, &e)?;
+                self.and(b2, b1);
+                Ok(b1)
+            }
+            Q_ADDR3 => {
+                let b0 = self.gen_mcmp(
+                    OffRel::LinkHdr,
+                    0,
+                    BPF_B,
+                    IEEE80211_FC0_TYPE_CTL,
+                    IEEE80211_FC0_TYPE_MASK,
+                )?;
+                self.not(b0);
+                let b1 = self.gen_bcmp(OffRel::LinkHdr, 16, &e)?;
+                self.and(b0, b1);
+                Ok(b1)
+            }
+            Q_ADDR4 => {
+                let b0 = self.gen_mcmp(
+                    OffRel::LinkHdr,
+                    1,
+                    BPF_B,
+                    IEEE80211_FC1_DIR_DSTODS,
+                    IEEE80211_FC1_DIR_MASK,
+                )?;
+                let b1 = self.gen_bcmp(OffRel::LinkHdr, 24, &e)?;
+                self.and(b0, b1);
+                Ok(b1)
+            }
+            Q_RA => {
+                let b1 = self.gen_linkhdr_jset(0, 0x08)?;
+                let b0 = self.gen_bcmp(OffRel::LinkHdr, 4, &e)?;
+                self.and(b1, b0);
+                Ok(b0)
+            }
+            Q_TA => {
+                let b2 = self.gen_wlan_has_addr2()?;
+                let b1 = self.gen_linkhdr_jset(0, 0x08)?;
+                self.and(b1, b2);
+                let b1 = self.gen_bcmp(OffRel::LinkHdr, 10, &e)?;
+                self.and(b2, b1);
+                Ok(b1)
+            }
+            _ => self.abort(),
+        }
+    }
+
+    /// The end of the source and the destination of gen_wlanhostop. Data
+    /// frames have the address as found in `b0`, other frames that are not
+    /// control frames have it at `other`.
+    fn gen_wlan_frame_type(&mut self, e: [u8; 6], b0: usize, other: u32) -> R<usize> {
+        let b1 = self.gen_linkhdr_jset(0, 0x08)?;
+        self.and(b1, b0);
+        let b2 = self.gen_linkhdr_jset(0, 0x08)?;
+        self.not(b2);
+        let b1 = self.gen_bcmp(OffRel::LinkHdr, other, &e)?;
+        self.and(b2, b1);
+        self.or(b1, b0);
+        let b1 = self.gen_linkhdr_jset(0, 0x04)?;
+        self.not(b1);
+        self.and(b1, b0);
+        Ok(b0)
+    }
+
     /// The error for an 802.11 address qualifier on another address, or
     /// the abort of the original for an unknown direction.
     fn not_802_11_qualifier<T>(&mut self, dir: u8) -> R<T> {
@@ -2741,6 +2982,15 @@ fn modifier_name(proto: u8) -> Option<&'static str> {
     })
 }
 
+/// The LAN headers with a MAC address at fixed offsets.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum LanHost {
+    Ether,
+    Fddi,
+    TokenRing,
+    FibreChannel,
+}
+
 /// gencode.c, ethertype_to_ppptype.
 fn ethertype_to_ppptype(ll_proto: u32) -> u32 {
     match ll_proto {
@@ -2820,8 +3070,8 @@ impl Gen for Compiler {
         self.gen_scode_internal(name, q).ok()
     }
 
-    fn gen_ecode(&mut self, _s: &str, _q: Qual) -> Option<usize> {
-        self.not_ported("gen_ecode").ok()
+    fn gen_ecode(&mut self, s: &str, q: Qual) -> Option<usize> {
+        self.gen_ecode_internal(s, q).ok()
     }
 
     fn gen_acode(&mut self, _s: &str, _q: Qual) -> Option<usize> {
@@ -3140,9 +3390,16 @@ mod tests {
             assert_eq!(gencode.get(*name), Some(&i64::from(*value)), "{name}");
         }
         let ieee80211 = defines(&["ieee80211.h"]);
-        assert_eq!(
-            ieee80211.get("IEEE80211_FC1_DIR_MASK"),
-            Some(&i64::from(IEEE80211_FC1_DIR_MASK))
-        );
+        for (name, value) in [
+            ("IEEE80211_FC1_DIR_MASK", IEEE80211_FC1_DIR_MASK),
+            ("IEEE80211_FC1_DIR_DSTODS", IEEE80211_FC1_DIR_DSTODS),
+            ("IEEE80211_FC0_TYPE_MASK", IEEE80211_FC0_TYPE_MASK),
+            ("IEEE80211_FC0_TYPE_CTL", IEEE80211_FC0_TYPE_CTL),
+            ("IEEE80211_FC0_SUBTYPE_MASK", IEEE80211_FC0_SUBTYPE_MASK),
+            ("IEEE80211_FC0_SUBTYPE_CTS", IEEE80211_FC0_SUBTYPE_CTS),
+            ("IEEE80211_FC0_SUBTYPE_ACK", IEEE80211_FC0_SUBTYPE_ACK),
+        ] {
+            assert_eq!(ieee80211.get(name), Some(&i64::from(value)), "{name}");
+        }
     }
 }
