@@ -1962,6 +1962,40 @@ impl Compiler {
         Ok(b1)
     }
 
+    /// An IPv6 host or network in the IPv6 header. gencode.c, gen_hostop6.
+    fn gen_hostop6(&mut self, addr: [u32; 4], mask: [u32; 4], dir: u8) -> R<usize> {
+        let offset = match dir {
+            Q_SRC => 8,
+            Q_DST => 24,
+            Q_AND | Q_DEFAULT | Q_OR => {
+                let b0 = self.gen_hostop6(addr, mask, Q_SRC)?;
+                let b1 = self.gen_hostop6(addr, mask, Q_DST)?;
+                if dir == Q_AND {
+                    self.and(b0, b1);
+                } else {
+                    self.or(b0, b1);
+                }
+                return Ok(b1);
+            }
+            _ => return self.not_802_11_qualifier(dir),
+        };
+        // The C code compares the last word first.
+        let b1 = self.gen_mcmp(OffRel::LinkPl, offset + 12, BPF_W, addr[3], mask[3])?;
+        for i in [2, 1, 0] {
+            let b0 = self.gen_mcmp(
+                OffRel::LinkPl,
+                offset + 4 * i,
+                BPF_W,
+                addr[i as usize],
+                mask[i as usize],
+            )?;
+            self.and(b0, b1);
+        }
+        let b0 = self.gen_linktype(ETHERTYPE_IPV6)?;
+        self.and(b0, b1);
+        Ok(b1)
+    }
+
     /// The error for an 802.11 address qualifier on another address, or
     /// the abort of the original for an unknown direction.
     fn not_802_11_qualifier<T>(&mut self, dir: u8) -> R<T> {
@@ -2171,34 +2205,51 @@ impl Compiler {
                 let message = format!("{what} host filtering not implemented");
                 return Err(self.bpf_error(message));
             }
-            Q_SCTP => "sctp",
-            Q_TCP => "tcp",
-            Q_UDP => "udp",
-            Q_ICMP => "icmp",
-            Q_IGMP => "igmp",
-            Q_IGRP => "igrp",
-            Q_ICMPV6 => "icmp6",
-            Q_AH => "ah",
-            Q_ESP => "esp",
-            Q_PIM => "pim",
-            Q_VRRP => "vrrp",
-            Q_ESIS => "esis",
-            Q_ISIS => "isis",
-            Q_CLNP => "clnp",
-            Q_STP => "stp",
-            Q_NETBEUI => "netbeui",
-            Q_ISIS_L1 => "l1",
-            Q_ISIS_L2 => "l2",
-            Q_ISIS_IIH => "iih",
-            Q_ISIS_SNP => "snp",
-            Q_ISIS_CSNP => "csnp",
-            Q_ISIS_PSNP => "psnp",
-            Q_ISIS_LSP => "lsp",
-            Q_RADIO => "radio",
-            Q_CARP => "carp",
-            _ => return self.abort(),
+            _ => match modifier_name(proto) {
+                Some(modifier) => modifier,
+                None => return self.abort(),
+            },
         };
         Err(self.bpf_error(format!("'{modifier}' modifier applied to {typestr}")))
+    }
+
+    /// An IPv6 host or network. gencode.c, gen_host6.
+    fn gen_host6(
+        &mut self,
+        addr: [u32; 4],
+        mask: [u32; 4],
+        proto: u8,
+        dir: u8,
+        addr_type: u8,
+    ) -> R<usize> {
+        let typestr = if addr_type == Q_NET { "net" } else { "host" };
+        let modifier = match proto {
+            Q_DEFAULT | Q_IPV6 => return self.gen_hostop6(addr, mask, dir),
+            Q_LINK => {
+                let message = format!("link-layer modifier applied to ip6 {typestr}");
+                return Err(self.bpf_error(message));
+            }
+            Q_ATALK => {
+                let message = format!("AppleTalk modifier applied to ip6 {typestr}");
+                return Err(self.bpf_error(message));
+            }
+            Q_IP => "ip",
+            Q_RARP => "rarp",
+            Q_ARP => "arp",
+            Q_DECNET => "decnet",
+            Q_LAT => "lat",
+            Q_SCA => "sca",
+            Q_MOPRC => "moprc",
+            Q_MOPDL => "mopdl",
+            Q_AARP => "aarp",
+            Q_ISO => "iso",
+            Q_IPX => "ipx",
+            _ => match modifier_name(proto) {
+                Some(modifier) => modifier,
+                None => return self.abort(),
+            },
+        };
+        Err(self.bpf_error(format!("'{modifier}' modifier applied to ip6 {typestr}")))
     }
 
     /// gencode.c, gen_ncode.
@@ -2397,6 +2448,119 @@ impl Compiler {
             _ => self.abort(),
         }
     }
+
+    /// An IPv4 network with a mask, `net/len` or `net mask mask`.
+    /// gencode.c, gen_mcode.
+    fn gen_mcode_internal(
+        &mut self,
+        s1: &str,
+        s2: Option<&str>,
+        masklen: u32,
+        q: Qual,
+    ) -> R<usize> {
+        let Some((n, nlen)) = atoin(s1) else {
+            return Err(self.bpf_error(format!("invalid IPv4 address '{s1}'")));
+        };
+        // As in gen_ncode, the hosts of the tests take the shift modulo 32.
+        let n = n.wrapping_shl(32u32.wrapping_sub(nlen));
+        let m = match s2 {
+            Some(s2) => {
+                let Some((m, mlen)) = atoin(s2) else {
+                    return Err(self.bpf_error(format!("invalid IPv4 address '{s2}'")));
+                };
+                let m = m.wrapping_shl(32u32.wrapping_sub(mlen));
+                if n & !m != 0 {
+                    let message = format!("non-network bits set in \"{s1} mask {s2}\"");
+                    return Err(self.bpf_error(message));
+                }
+                m
+            }
+            None => {
+                if masklen > 32 {
+                    return Err(self.bpf_error("mask length must be <= 32"));
+                }
+                // The C code shifts a 64-bit value, so a length of 0 gives 0.
+                let m = (0xffff_ffff_u64 << (32 - masklen)) as u32;
+                if n & !m != 0 {
+                    let message = format!("non-network bits set in \"{s1}/{masklen}\"");
+                    return Err(self.bpf_error(message));
+                }
+                m
+            }
+        };
+        match q.addr {
+            Q_NET => self.gen_host(n, m, q.proto, q.dir, q.addr),
+            _ => Err(self.bpf_error("Mask syntax for networks only")),
+        }
+    }
+
+    /// An IPv6 host, or a network with a mask length. gencode.c,
+    /// gen_mcode6.
+    fn gen_mcode6_internal(&mut self, s: &str, masklen: u32, q: Qual) -> R<usize> {
+        // The scanner gives only numeric addresses, which getaddrinfo reads
+        // like inet_pton.
+        let Ok(addr) = s.parse::<std::net::Ipv6Addr>() else {
+            return Err(self.bpf_error(format!("invalid ip6 address {s}")));
+        };
+        if masklen > 128 {
+            return Err(self.bpf_error("mask length must be <= 128"));
+        }
+        let mask = u128::MAX.checked_shl(128 - masklen).unwrap_or(0);
+        let addr = ipv6_words(u128::from(addr));
+        let mask = ipv6_words(mask);
+        if addr.iter().zip(mask).any(|(a, m)| a & !m != 0) {
+            let message = format!("non-network bits set in \"{s}/{masklen}\"");
+            return Err(self.bpf_error(message));
+        }
+        match q.addr {
+            Q_DEFAULT | Q_HOST | Q_NET => {
+                if q.addr != Q_NET && masklen != 128 {
+                    return Err(self.bpf_error("Mask syntax for networks only"));
+                }
+                self.gen_host6(addr, mask, q.proto, q.dir, q.addr)
+            }
+            _ => Err(self.bpf_error("invalid qualifier against IPv6 address")),
+        }
+    }
+}
+
+/// The IPv6 address and the mask as four words in network order, as
+/// gen_mcode6 reads them.
+fn ipv6_words(value: u128) -> [u32; 4] {
+    [96, 64, 32, 0].map(|shift| (value >> shift) as u32)
+}
+
+/// The name of a protocol qualifier in the errors of gen_host and
+/// gen_host6, for the qualifiers that both reject the same way.
+fn modifier_name(proto: u8) -> Option<&'static str> {
+    Some(match proto {
+        Q_SCTP => "sctp",
+        Q_TCP => "tcp",
+        Q_UDP => "udp",
+        Q_ICMP => "icmp",
+        Q_IGMP => "igmp",
+        Q_IGRP => "igrp",
+        Q_ICMPV6 => "icmp6",
+        Q_AH => "ah",
+        Q_ESP => "esp",
+        Q_PIM => "pim",
+        Q_VRRP => "vrrp",
+        Q_ESIS => "esis",
+        Q_ISIS => "isis",
+        Q_CLNP => "clnp",
+        Q_STP => "stp",
+        Q_NETBEUI => "netbeui",
+        Q_ISIS_L1 => "l1",
+        Q_ISIS_L2 => "l2",
+        Q_ISIS_IIH => "iih",
+        Q_ISIS_SNP => "snp",
+        Q_ISIS_CSNP => "csnp",
+        Q_ISIS_PSNP => "psnp",
+        Q_ISIS_LSP => "lsp",
+        Q_RADIO => "radio",
+        Q_CARP => "carp",
+        _ => return None,
+    })
 }
 
 /// gencode.c, ethertype_to_ppptype.
@@ -2486,18 +2650,12 @@ impl Gen for Compiler {
         self.not_ported("gen_acode").ok()
     }
 
-    fn gen_mcode(
-        &mut self,
-        _s1: &str,
-        _s2: Option<&str>,
-        _masklen: u32,
-        _q: Qual,
-    ) -> Option<usize> {
-        self.not_ported("gen_mcode").ok()
+    fn gen_mcode(&mut self, s1: &str, s2: Option<&str>, masklen: u32, q: Qual) -> Option<usize> {
+        self.gen_mcode_internal(s1, s2, masklen, q).ok()
     }
 
-    fn gen_mcode6(&mut self, _s: &str, _masklen: u32, _q: Qual) -> Option<usize> {
-        self.not_ported("gen_mcode6").ok()
+    fn gen_mcode6(&mut self, s: &str, masklen: u32, q: Qual) -> Option<usize> {
+        self.gen_mcode6_internal(s, masklen, q).ok()
     }
 
     fn gen_ncode(&mut self, s: Option<&str>, v: u32, q: Qual) -> Option<usize> {
