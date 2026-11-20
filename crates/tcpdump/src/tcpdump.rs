@@ -57,7 +57,7 @@ use crate::pcap::gencode::compile;
 use crate::pcap::{
     DumpFormat, Dumper, PacketHeader, Savefile, Timeval, TstampPrecision, errno_text,
 };
-use crate::print::{MAXIMUM_SNAPLEN, get_if_printer, pretty_print_packet};
+use crate::print::{MAXIMUM_SNAPLEN, get_if_printer, lookup_printer, pretty_print_packet};
 use crate::util_print::{bittok2str_or, gmtime, strftime};
 use crate::{S_ERR_HOST_PROGRAM, S_ERR_ND_WRITE_FILE, S_SUCCESS};
 
@@ -189,6 +189,10 @@ struct Request {
     immediate_mode: bool,
     /// The capture timeout in milliseconds. tcpdump.c, timeout.
     timeout: i32,
+    /// `-l`, which writes every packet out at once.
+    lflag: bool,
+    /// `-L`, which lists the link-layer types of the interface.
+    list_dlts: bool,
 }
 
 /// The name of the program in messages, the part of `argv[0]` after the
@@ -641,6 +645,8 @@ fn parse_options(
         buffer_size: 0,
         immediate_mode: false,
         timeout: 1000,
+        lflag: false,
+        list_dlts: false,
     };
     for option in parsed.options {
         let (code, value) = match option {
@@ -710,6 +716,8 @@ fn parse_options(
             _ if flag('i') => request.device = Some(value),
             _ if flag('I') => request.monitor_mode = true,
             _ if flag('K') => ndo.big_kflag += 1,
+            _ if flag('l') => request.lflag = true,
+            _ if flag('L') => request.list_dlts = true,
             _ if flag('n') => ndo.nflag += 1,
             _ if flag('N') => ndo.big_nflag += 1,
             _ if flag('O') => request.optimize = false,
@@ -921,6 +929,60 @@ impl Source {
     }
 }
 
+/// The line of `-L` for a link-layer type, with its name and description
+/// when libpcap has them. tcpdump.c, show_dlts_and_exit.
+fn dlt_line(dlt: i32, names: Option<(String, Option<String>)>) -> String {
+    match names {
+        Some((name, description)) => {
+            // glibc and the C library of Windows print a null string so.
+            let description = description.as_deref().unwrap_or("(null)");
+            let supported = u32::try_from(dlt).ok().and_then(lookup_printer).is_some();
+            let note = if supported {
+                ""
+            } else {
+                " (printing not supported)"
+            };
+            format!("  {name} ({description}){note}\n")
+        }
+        None => format!("  DLT {dlt} (printing not supported)\n"),
+    }
+}
+
+/// tcpdump.c, show_dlts_and_exit. `monitor_mode` is None when the
+/// interface has no monitor mode, or else whether `-I` is given.
+fn show_dlts_and_exit(
+    pc: &Capture,
+    device: &[u8],
+    monitor_mode: Option<bool>,
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+    program: &str,
+) -> Exit {
+    let dlts = match pc.list_datalinks() {
+        Ok(dlts) if dlts.is_empty() => return error(err, program, "No data link types."),
+        Ok(dlts) => dlts,
+        Err(message) => return error(err, program, &message),
+    };
+    let mut text = b"Data link types for ".to_vec();
+    text.extend_from_slice(device);
+    match monitor_mode {
+        Some(true) => text.extend_from_slice(b" when in monitor mode"),
+        Some(false) => text.extend_from_slice(b" when not in monitor mode"),
+        None => {}
+    }
+    text.extend_from_slice(b" (use option -y to set):\n");
+    for dlt in dlts {
+        let names = pc
+            .datalink_val_to_name(dlt)
+            .map(|name| (name, pc.datalink_val_to_description(dlt)));
+        text.extend_from_slice(dlt_line(dlt, names).as_bytes());
+    }
+    match out.write_all(&text) {
+        Ok(()) => Exit(S_SUCCESS),
+        Err(_) => Exit(S_ERR_ND_WRITE_FILE),
+    }
+}
+
 /// Writes the number of packets so far to the standard error once a second
 /// while it changes, until it is dropped. tcpdump.c, main starts a timer for
 /// verbose_stats_dump when the packets of a capture only go to a file.
@@ -1018,8 +1080,9 @@ fn find_interface_by_number(devnum: i64) -> Result<Vec<u8>, String> {
     }
 }
 
-/// Opens and activates the interface. Gives the message for the caller
-/// when there is no such device, so that it can try the name as a number.
+/// Opens and activates the interface. Gives the handle and whether the
+/// interface has a monitor mode, or the message for the caller when there
+/// is no such device, so that it can try the name as a number.
 /// tcpdump.c, open_interface.
 fn open_interface(
     device: &[u8],
@@ -1027,7 +1090,7 @@ fn open_interface(
     ndo: &Netdissect,
     err: &mut dyn Write,
     program: &str,
-) -> Result<Result<Capture, String>, Exit> {
+) -> Result<Result<(Capture, bool), String>, Exit> {
     let name = String::from_utf8_lossy(device);
     let pc = match Capture::create(device) {
         Ok(pc) => pc,
@@ -1054,6 +1117,7 @@ fn open_interface(
             return Err(fail(err, "Can't set immediate mode", status));
         }
     }
+    let supports_monitor_mode = pc.can_set_rfmon() == 1;
     if request.snaplen != 0 {
         // The snapshot length is at most MAXIMUM_SNAPLEN, so it fits.
         let status = pc.set_snaplen(i32::try_from(request.snaplen).unwrap_or(i32::MAX));
@@ -1104,15 +1168,16 @@ fn open_interface(
             _ => warning(err, program, &format!("{name}: {text}")),
         }
     }
-    Ok(Ok(pc))
+    Ok(Ok((pc, supports_monitor_mode)))
 }
 
 /// Opens the interface of `-i`, or the first one of `-D` without `-i`, and
-/// sets it up. Gives the handle, the name and the netmask for the filter.
+/// sets it up. Gives the handle, the name, the snapshot length and the
+/// netmask for the filter.
 /// tcpdump.c, main.
 fn open_live(
     request: &Request,
-    ndo: &Netdissect,
+    ndo: &mut Netdissect,
     err: &mut dyn Write,
     program: &str,
 ) -> Result<(Capture, Vec<u8>, u32, u32), Exit> {
@@ -1126,7 +1191,7 @@ fn open_live(
             }
         }
     };
-    let pd = match open_interface(&device, request, ndo, err, program)? {
+    let (pd, supports_monitor_mode) = match open_interface(&device, request, ndo, err, program)? {
         Ok(pd) => pd,
         Err(ebuf) => {
             let devnum = parse_interface_number(&String::from_utf8_lossy(&device))
@@ -1141,6 +1206,17 @@ fn open_live(
         }
     };
     let name = String::from_utf8_lossy(&device).into_owned();
+    if request.list_dlts {
+        let monitor_mode = supports_monitor_mode.then_some(request.monitor_mode);
+        return Err(show_dlts_and_exit(
+            &pd,
+            &device,
+            monitor_mode,
+            ndo.out,
+            err,
+            program,
+        ));
+    }
     if let Some(dlt) = request.yflag_dlt {
         let dlt = i32::try_from(dlt).unwrap_or(-1);
         if pd.set_datalink(dlt) < 0 {
@@ -1197,7 +1273,7 @@ fn run(
     let mut request = parse_options(args, ndo, err, program)?;
     // tcpdump.c, main shortens the timeout when the packets go to a
     // terminal, so that they show up soon after they arrive.
-    if (request.wfile.is_none() || request.print) && io::stdout().is_terminal() {
+    if (request.wfile.is_none() || request.print) && (io::stdout().is_terminal() || request.lflag) {
         request.timeout = 100;
     }
     let (source, dlt, snaplen, netmask, device) = match &request.rfile {
@@ -1369,6 +1445,11 @@ fn run(
                     let message = format!("Unable to write output: {}", errno_text(&e));
                     let _ = error(err, program, &message);
                     return Err(Exit(S_ERR_ND_WRITE_FILE));
+                }
+                // tcpdump.c, main makes the standard output unbuffered for
+                // -l on Windows.
+                if request.lflag {
+                    let _ = ndo.out.flush();
                 }
             }
             Read::Error(message) => {
@@ -1607,6 +1688,8 @@ mod tests {
             buffer_size: 0,
             immediate_mode: false,
             timeout: 1000,
+            lflag: false,
+            list_dlts: false,
         };
         let format = DumpFormat::for_tests(1, 65535);
         let mut out = Vec::new();
@@ -1794,6 +1877,24 @@ mod tests {
 
     /// tcpdump.c, parse_interface_number takes the number after the host of
     /// a URL and refuses numbers below 1.
+    #[test]
+    fn l_lists_the_link_layer_types() {
+        // tcpdump.c, show_dlts_and_exit, and print.c, lookup_printer.
+        let names = |name: &str, description: Option<&str>| {
+            Some((name.to_owned(), description.map(str::to_owned)))
+        };
+        assert_eq!(
+            dlt_line(1, names("EN10MB", Some("Ethernet"))),
+            "  EN10MB (Ethernet)\n"
+        );
+        assert_eq!(dlt_line(1, names("EN10MB", None)), "  EN10MB ((null))\n");
+        assert_eq!(
+            dlt_line(147, names("USER0", Some("User 0"))),
+            "  USER0 (User 0) (printing not supported)\n"
+        );
+        assert_eq!(dlt_line(-3, None), "  DLT -3 (printing not supported)\n");
+    }
+
     #[test]
     fn i_takes_an_interface_number() {
         assert_eq!(parse_interface_number("2"), Ok(Some(2)));

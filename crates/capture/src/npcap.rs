@@ -131,6 +131,9 @@ functions! {
     pcap_next_ex: fn(*mut PcapT, *mut *mut PcapPkthdr, *mut *const u8) -> c_int;
     pcap_stats: fn(*mut PcapT, *mut PcapStat) -> c_int;
     pcap_breakloop: fn(*mut PcapT);
+    pcap_can_set_rfmon: fn(*mut PcapT) -> c_int;
+    pcap_list_datalinks: fn(*mut PcapT, *mut *mut c_int) -> c_int;
+    pcap_free_datalinks: fn(*mut c_int);
 }
 
 impl Npcap {
@@ -247,6 +250,30 @@ impl Capture {
     /// pcap_set_datalink.
     pub fn set_datalink(&self, dlt: i32) -> i32 {
         self.set(self.api.pcap_set_datalink, dlt)
+    }
+
+    /// pcap_can_set_rfmon, 1 when the interface has a monitor mode.
+    pub fn can_set_rfmon(&self) -> i32 {
+        // SAFETY: the handle is open.
+        unsafe { (self.api.pcap_can_set_rfmon)(self.handle.as_ptr()) }
+    }
+
+    /// pcap_list_datalinks. The error is the text of pcap_geterr.
+    pub fn list_datalinks(&self) -> Result<Vec<i32>, String> {
+        let mut list: *mut c_int = ptr::null_mut();
+        // SAFETY: the handle is open and libpcap writes the array pointer.
+        let n = unsafe { (self.api.pcap_list_datalinks)(self.handle.as_ptr(), &mut list) };
+        let Ok(len) = usize::try_from(n) else {
+            return Err(self.geterr());
+        };
+        if list.is_null() {
+            return Ok(Vec::new());
+        }
+        // SAFETY: libpcap gives an array of n link-layer types.
+        let dlts = unsafe { std::slice::from_raw_parts(list, len) }.to_vec();
+        // SAFETY: the array came from pcap_list_datalinks and is freed once.
+        unsafe { (self.api.pcap_free_datalinks)(list) };
+        Ok(dlts)
     }
 
     /// pcap_activate.
