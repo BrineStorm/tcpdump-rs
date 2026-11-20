@@ -19,9 +19,13 @@ HEADER = """# Filter tests of libpcap master whose expected programs differ from
 # neg-constant   the negation of a constant gives the negated constant
 # byteop-load    `byte N | V` and `byte N & V` load the byte first
 # image          an instruction without an operand prints without padding
+# host-linktype  a host or a network checks a narrower link-layer type once
+#                for both addresses
+# decnet-dst     a DECnet destination in a short header compares four bytes
 """
 
-ORDER = ['relation', 'load-register', 'neg-constant', 'byteop-load', 'image']
+ORDER = ['relation', 'load-register', 'neg-constant', 'byteop-load', 'image',
+         'host-linktype', 'decnet-dst']
 
 
 def shape(prog, ours):
@@ -59,6 +63,14 @@ def reasons_of(key, exp, got):
         reasons.add('byteop-load')
     if re.search(r'^\(\d+\) \S+ +$', got, re.M):
         reasons.add('image')
+    if 'and      #0xff07ffff' in exp and 'and      #0xff07ffff' not in got:
+        reasons.add('decnet-dst')
+    # Without other changes, the same checks with some of them repeated or
+    # added.
+    exp_lines, got_lines = shape(exp, False), shape(got, True)
+    if (not reasons and len(got_lines) > len(exp_lines)
+            and set(got_lines) >= set(exp_lines)):
+        reasons.add('host-linktype')
     return reasons
 
 

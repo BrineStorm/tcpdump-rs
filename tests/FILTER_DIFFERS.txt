@@ -8,6 +8,9 @@
 # neg-constant   the negation of a constant gives the negated constant
 # byteop-load    `byte N | V` and `byte N & V` load the byte first
 # image          an instruction without an operand prints without padding
+# host-linktype  a host or a network checks a narrower link-layer type once
+#                for both addresses
+# decnet-dst     a DECnet destination in a short header compares four bytes
 accept_0_arth_eq_0_unopt	relation
 accept_0_eq_0_unopt	relation neg-constant image
 accept_14_memregs_before_link_EN10MB_opt	image
@@ -28,13 +31,36 @@ accept_1_arth_eq_1_arth_unopt	relation
 accept_1_eq_1_unopt	relation neg-constant image
 accept_PDA_eq_PDA_opt	image
 accept_PDA_eq_PDA_unopt	relation load-register
+accept_arp_host_addr_arcnet_opt	host-linktype
+accept_arp_host_addr_arcnet_unopt	host-linktype
+accept_arp_host_addr_c_hdlc_unopt	host-linktype
+accept_arp_host_addr_en10mb_unopt	host-linktype
+accept_arp_host_addr_fddi_unopt	host-linktype
+accept_arp_host_addr_ieee802_unopt	host-linktype
+accept_arp_host_addr_ip_over_fc_unopt	host-linktype
+accept_arp_host_addr_ipoieee1394_unopt	host-linktype
+accept_arp_host_addr_linux_sll2_unopt	host-linktype
+accept_arp_host_addr_linux_sll_unopt	host-linktype
+accept_arp_host_addr_ppp_bsdos_unopt	host-linktype
+accept_arp_host_addr_ppp_unopt	host-linktype
+accept_arp_host_addr_raw_unopt	host-linktype
+accept_arp_host_addr_sunatm_unopt	host-linktype
+accept_arp_host_addr_symfw_unopt	host-linktype
+accept_arp_net_addr_unopt	host-linktype
 accept_byte_and_opt	byteop-load
 accept_byte_and_unopt	byteop-load
 accept_byte_or_opt	byteop-load
 accept_byte_or_unopt	byteop-load
+accept_decnet_dst_host_opt	decnet-dst
+accept_decnet_dst_host_unopt	decnet-dst
+accept_decnet_host_opt	decnet-dst
+accept_decnet_host_unopt	decnet-dst
 accept_div_by_0_optimizer_unopt	relation
+accept_host_ipv4addr_FDDI_unopt	host-linktype
 accept_icmp6_types_unopt	relation
 accept_icmp_types_unopt	relation
+accept_ip_host_addr_unopt	host-linktype
+accept_ip_net_addr_unopt	host-linktype
 accept_ld_jset_0x00000000_unopt	relation load-register
 accept_ld_jset_0x000000FF_unopt	relation load-register
 accept_ld_jset_0x0000FFFF_unopt	relation load-register
@@ -99,9 +125,27 @@ accept_neg_neg_neg_PDA_ne_PDA_opt	image
 accept_neg_neg_neg_PDA_ne_PDA_unopt	relation load-register image
 accept_neg_neg_neg_len_ne_len_opt	image
 accept_neg_neg_neg_len_ne_len_unopt	relation image
+accept_net_ipv4addr_16bit_IP_OVER_FC_unopt	host-linktype
 accept_radio_index_IEEE802_11_RADIO_AVS_unopt	relation load-register
 accept_radio_index_IEEE802_11_RADIO_unopt	relation load-register
 accept_radio_index_PRISM_HEADER_opt	relation load-register
 accept_radio_index_PRISM_HEADER_unopt	relation load-register
+accept_rarp_host_addr_arcnet_unopt	host-linktype
+accept_rarp_host_addr_c_hdlc_unopt	host-linktype
+accept_rarp_host_addr_en10mb_unopt	host-linktype
+accept_rarp_host_addr_fddi_unopt	host-linktype
+accept_rarp_host_addr_ieee802_unopt	host-linktype
+accept_rarp_host_addr_ip_over_fc_unopt	host-linktype
+accept_rarp_host_addr_ipoieee1394_unopt	host-linktype
+accept_rarp_host_addr_linux_sll2_unopt	host-linktype
+accept_rarp_host_addr_linux_sll_unopt	host-linktype
+accept_rarp_host_addr_ppp_bsdos_unopt	host-linktype
+accept_rarp_host_addr_ppp_unopt	host-linktype
+accept_rarp_host_addr_raw_unopt	host-linktype
+accept_rarp_host_addr_sunatm_unopt	host-linktype
+accept_rarp_host_addr_symfw_unopt	host-linktype
+accept_rarp_net_addr_unopt	host-linktype
 accept_rsh_by_32_optimizer_unopt	relation
+accept_src_and_dst_host_ipv4addr_FDDI_unopt	host-linktype
+accept_src_and_dst_host_ipv4addr_RAW_unopt	host-linktype
 accept_tcp_flags_unopt	relation

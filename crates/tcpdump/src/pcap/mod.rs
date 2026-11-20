@@ -9,6 +9,7 @@ pub mod bpf_image;
 pub mod dlt;
 pub mod gencode;
 pub mod grammar;
+mod headers;
 mod optimize;
 pub mod scanner;
 mod sf_pcap;
