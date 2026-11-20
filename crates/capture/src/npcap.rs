@@ -418,6 +418,8 @@ impl Capture {
                         // until the next read, which needs `&mut self`.
                         unsafe { std::slice::from_raw_parts(data, h.caplen as usize) }
                     };
+                    // `long` has 32 bits on Windows and 64 bits on Linux.
+                    #[allow(clippy::useless_conversion)]
                     let header = Header {
                         sec: i64::from(h.ts.tv_sec),
                         frac: i64::from(h.ts.tv_usec),
