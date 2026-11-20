@@ -2519,6 +2519,120 @@ impl Compiler {
         Ok(b1)
     }
 
+    /// Moves the link-layer header to an encapsulated one of type
+    /// `linktype`. gencode.c, PUSH_LINKHDR.
+    fn push_linkhdr(&mut self, linktype: u32, linkhdr: AbsOffset) {
+        self.prevlinktype = self.linktype;
+        self.off_prevlinkhdr = self.off_linkhdr;
+        self.linktype = linktype;
+        self.off_linkhdr = linkhdr;
+        self.is_geneve = false;
+    }
+
+    /// A cell on VPI 0 and the VCI `vci`. gencode.c, the cases of
+    /// gen_atmtype_abbrev, gen_atmtype_metac and gen_atmtype_sc.
+    fn gen_atm_vc(&mut self, vci: u32) -> R<usize> {
+        let b0 = self.gen_atmfield_code_internal(A_VPI, 0, BPF_JEQ, false)?;
+        let b1 = self.gen_atmfield_code_internal(A_VCI, vci, BPF_JEQ, false)?;
+        self.and(b0, b1);
+        Ok(b1)
+    }
+
+    /// Checks that the link type is raw ATM for the keyword `name`.
+    fn require_atm(&mut self, name: &str) -> R<()> {
+        if self.is_atm {
+            Ok(())
+        } else {
+            Err(self.bpf_error(format!("'{name}' supported only on raw ATM")))
+        }
+    }
+
+    /// gencode.c, gen_atmtype_abbrev.
+    fn gen_atmtype_abbrev_internal(&mut self, ty: i32) -> R<usize> {
+        // The VCIs of the signalling channels.
+        let (name, vci) = match ty {
+            A_METAC => ("metac", 1),
+            A_BCC => ("bcc", 2),
+            A_OAMF4SC => ("oam4sc", 3),
+            A_OAMF4EC => ("oam4ec", 4),
+            A_SC => ("sc", 5),
+            A_ILMIC => ("ilmic", 16),
+            A_LANE => ("lane", 0),
+            A_LLC => ("llc", 0),
+            _ => return self.abort(),
+        };
+        self.require_atm(name)?;
+        match ty {
+            A_LANE => {
+                let b1 = self.gen_atmfield_code_internal(A_PROTOTYPE, PT_LANE, BPF_JEQ, false)?;
+                // The rest of the filter looks at the Ethernet header after
+                // the 2 bytes of the LANE header.
+                let linkhdr = AbsOffset {
+                    is_variable: false,
+                    constant_part: self.off_payload + 2,
+                    reg: None,
+                };
+                self.push_linkhdr(DLT_EN10MB, linkhdr);
+                self.off_linktype.constant_part = self.off_linkhdr.constant_part + 12;
+                self.off_linkpl.constant_part = self.off_linkhdr.constant_part + 14;
+                self.off_nl = 0;
+                self.off_nl_nosnap = 3;
+                Ok(b1)
+            }
+            A_LLC => self.gen_atmtype_llc(),
+            _ => self.gen_atm_vc(vci),
+        }
+    }
+
+    /// gencode.c, gen_atmmulti_abbrev.
+    fn gen_atmmulti_abbrev_internal(&mut self, ty: i32) -> R<usize> {
+        match ty {
+            A_OAM | A_OAMF4 => {
+                self.require_atm(if ty == A_OAM { "oam" } else { "oamf4" })?;
+                let b0 = self.gen_atmfield_code_internal(A_VCI, 3, BPF_JEQ, false)?;
+                let b1 = self.gen_atmfield_code_internal(A_VCI, 4, BPF_JEQ, false)?;
+                self.or(b0, b1);
+                let b0 = self.gen_atmfield_code_internal(A_VPI, 0, BPF_JEQ, false)?;
+                self.and(b0, b1);
+                Ok(b1)
+            }
+            A_CONNECTMSG | A_METACONNECT => {
+                const CONNECTMSG: [u32; 6] = [
+                    SETUP,
+                    CALL_PROCEED,
+                    CONNECT,
+                    CONNECT_ACK,
+                    RELEASE,
+                    RELEASE_DONE,
+                ];
+                const METACONNECT: [u32; 5] = [SETUP, CALL_PROCEED, CONNECT, RELEASE, RELEASE_DONE];
+                let (name, msgs, vci): (_, &[u32], _) = if ty == A_CONNECTMSG {
+                    ("connectmsg", &CONNECTMSG, 5)
+                } else {
+                    ("metaconnect", &METACONNECT, 1)
+                };
+                self.require_atm(name)?;
+                // gen_msg_abbrev for each message, each new one ORed onto
+                // the ones before it.
+                let mut b1 = self.gen_atmfield_code_internal(A_MSGTYPE, SETUP, BPF_JEQ, false)?;
+                for &msg in &msgs[1..] {
+                    let b0 = self.gen_atmfield_code_internal(A_MSGTYPE, msg, BPF_JEQ, false)?;
+                    if msg == CALL_PROCEED {
+                        self.or(b1, b0);
+                        b1 = b0;
+                    } else {
+                        self.or(b0, b1);
+                    }
+                }
+                // gen_atmtype_sc or gen_atmtype_metac.
+                let b0 = self.gen_atm_vc(vci)?;
+                self.and(b0, b1);
+                Ok(b1)
+            }
+            _ => self.abort(),
+        }
+    }
+
     /// An LLC packet on SunATM. The rest of the filter looks at the
     /// link-layer type before the ATM header. gencode.c, gen_atmtype_llc.
     fn gen_atmtype_llc(&mut self) -> R<usize> {
@@ -2633,17 +2747,13 @@ impl Compiler {
             self.and(b0, b1);
             b0 = b1;
         }
-        // PUSH_LINKHDR. The PPP header follows the 6 bytes of the PPPoE
-        // header.
-        self.prevlinktype = self.linktype;
-        self.off_prevlinkhdr = self.off_linkhdr;
-        self.linktype = DLT_PPP;
-        self.off_linkhdr = AbsOffset {
+        // The PPP header follows the 6 bytes of the PPPoE header.
+        let linkhdr = AbsOffset {
             is_variable: self.off_linkpl.is_variable,
             constant_part: self.off_linkpl.constant_part + self.off_nl + 6,
             reg: self.off_linkpl.reg,
         };
-        self.is_geneve = false;
+        self.push_linkhdr(DLT_PPP, linkhdr);
         self.off_linktype = self.off_linkhdr;
         self.off_linkpl.constant_part = self.off_linkhdr.constant_part + 2;
         self.off_nl = 0;
@@ -3632,12 +3742,12 @@ impl Gen for Compiler {
             .ok()
     }
 
-    fn gen_atmtype_abbrev(&mut self, _ty: i32) -> Option<usize> {
-        self.not_ported("gen_atmtype_abbrev").ok()
+    fn gen_atmtype_abbrev(&mut self, ty: i32) -> Option<usize> {
+        self.gen_atmtype_abbrev_internal(ty).ok()
     }
 
-    fn gen_atmmulti_abbrev(&mut self, _ty: i32) -> Option<usize> {
-        self.not_ported("gen_atmmulti_abbrev").ok()
+    fn gen_atmmulti_abbrev(&mut self, ty: i32) -> Option<usize> {
+        self.gen_atmmulti_abbrev_internal(ty).ok()
     }
 
     fn gen_mtp2type_abbrev(&mut self, _ty: i32) -> Option<usize> {

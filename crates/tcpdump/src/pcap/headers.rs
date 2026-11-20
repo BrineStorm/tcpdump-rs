@@ -74,10 +74,17 @@ pub(super) const ISIS_L2_PSNP: u32 = 27;
 
 /// sunatmpos.h
 pub(super) const SUNATM_PKT_BEGIN_POS: u32 = 4;
+pub(super) const PT_LANE: u32 = 0x01;
 pub(super) const PT_LLC: u32 = 0x02;
 
 /// atmuni31.h
 pub(super) const MSG_TYPE_POS: u32 = 5;
+pub(super) const CALL_PROCEED: u32 = 0x02;
+pub(super) const CONNECT: u32 = 0x07;
+pub(super) const CONNECT_ACK: u32 = 0x0f;
+pub(super) const SETUP: u32 = 0x05;
+pub(super) const RELEASE: u32 = 0x4d;
+pub(super) const RELEASE_DONE: u32 = 0x5a;
 
 /// pcap/ipnet.h
 pub(super) const IPH_AF_INET: u32 = 2;
@@ -212,10 +219,22 @@ mod tests {
                 "sunatmpos.h",
                 &[
                     ("SUNATM_PKT_BEGIN_POS", SUNATM_PKT_BEGIN_POS),
+                    ("PT_LANE", PT_LANE),
                     ("PT_LLC", PT_LLC),
                 ],
             ),
-            ("atmuni31.h", &[("MSG_TYPE_POS", MSG_TYPE_POS)]),
+            (
+                "atmuni31.h",
+                &[
+                    ("MSG_TYPE_POS", MSG_TYPE_POS),
+                    ("CALL_PROCEED", CALL_PROCEED),
+                    ("CONNECT", CONNECT),
+                    ("CONNECT_ACK", CONNECT_ACK),
+                    ("SETUP", SETUP),
+                    ("RELEASE", RELEASE),
+                    ("RELEASE_DONE", RELEASE_DONE),
+                ],
+            ),
             (
                 "pcap/ipnet.h",
                 &[("IPH_AF_INET", IPH_AF_INET), ("IPH_AF_INET6", IPH_AF_INET6)],
