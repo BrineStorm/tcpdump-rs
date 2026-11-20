@@ -1,6 +1,11 @@
-//! Reading of capture files, after savefile.c, sf-pcap.c and sf-pcapng.c of
-//! libpcap. The errors have the texts of the original.
+//! The parts of libpcap that the program uses. Reading of capture files
+//! follows savefile.c, sf-pcap.c and sf-pcapng.c, with the errors of the
+//! original. BPF programs follow bpf_filter.c, bpf_image.c and bpf_dump.c.
 
+pub mod bpf;
+pub mod bpf_dump;
+pub mod bpf_filter;
+pub mod bpf_image;
 pub mod dlt;
 mod sf_pcap;
 mod sf_pcapng;
