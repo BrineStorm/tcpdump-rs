@@ -599,6 +599,7 @@ vsock-1-vv vsock-1-vv.out
 vtp_asan vtp_asan.out
 vtp_asan-2 vtp_asan-2.out
 vtp_asan-3 vtp_asan-3.out
+vxlan vxlan.out
 wb-oobr wb-oobr.out
 whois whois.out
 whois-v whois-v.out

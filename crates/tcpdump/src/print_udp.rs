@@ -67,6 +67,7 @@ use crate::print_syslog::syslog_print;
 use crate::print_tftp::tftp_print;
 use crate::print_timed::timed_print;
 use crate::print_vqp::vqp_print;
+use crate::print_vxlan::vxlan_print;
 use crate::print_vxlan_gpe::vxlan_gpe_print;
 use crate::print_wb::wb_print;
 use crate::rpc_msg::{RM_DIRECTION, RM_XID, SUNRPC_CALL, SUNRPC_REPLY};
@@ -680,6 +681,7 @@ pub fn udp_print(
         Some("ripng_print") => ripng_print(ndo, cp, length),
         Some("syslog_print") => syslog_print(ndo, cp, length),
         Some("someip_print") => someip_print(ndo, cp, length),
+        Some("vxlan_print") => vxlan_print(ndo, cp, length),
         Some("vxlan_gpe_print") => vxlan_gpe_print(ndo, cp, length),
         Some("bcm_li_print") => bcm_li_print(ndo, cp, length),
         Some("wb_print") => wb_print(ndo, cp, length),

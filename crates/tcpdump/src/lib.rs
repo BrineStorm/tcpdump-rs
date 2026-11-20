@@ -147,6 +147,7 @@ pub mod print_vqp;
 pub mod print_vrrp;
 pub mod print_vsock;
 pub mod print_vtp;
+pub mod print_vxlan;
 pub mod print_vxlan_gpe;
 pub mod print_wb;
 pub mod print_whois;
