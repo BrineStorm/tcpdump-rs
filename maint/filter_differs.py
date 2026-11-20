@@ -1,10 +1,11 @@
 """Writes tests/FILTER_DIFFERS.txt, the filter tests of libpcap master whose
-expected programs differ from what the code of libpcap 1.10.7 generates, or
-that the code of libpcap 1.10.7 rejects.
+expected programs or filter results differ from what the code of libpcap
+1.10.7 gives, or that the code of libpcap 1.10.7 rejects.
 
 Run `cargo test --test main filter` first. It writes the wrong programs into
-target/tmp/filter-wrong.txt, the errors into target/tmp/filter-errors.txt and
-the failed reject tests into target/tmp/filter-rejects.txt.
+target/tmp/filter-wrong.txt, the errors into target/tmp/filter-errors.txt,
+the failed reject tests into target/tmp/filter-rejects.txt and the failed
+apply tests into target/tmp/filter-applies.txt.
 Every wrong program and every error other than a missing part of the port
 needs a known difference of master, and the script stops on the first one
 without it. The differences come from reading gencode.c, grammar.y,
@@ -13,9 +14,10 @@ nametoaddr.c and bpf_image.c of both versions.
 
 import re
 
-HEADER = """# Filter tests of libpcap master whose expected programs differ from what the
-# code of libpcap 1.10.7 generates. The tests run and must fail. Each line has
-# the test with the number of the alias and the changes of master.
+HEADER = """# Filter tests of libpcap master whose expected programs or filter results
+# differ from what the code of libpcap 1.10.7 gives. The tests run and must
+# fail. Each line has the test with the number of the alias and the changes of
+# master.
 # maint/filter_differs.py writes the file.
 #
 # relation       comparisons of two values end with `jeq x`
@@ -44,6 +46,8 @@ HEADER = """# Filter tests of libpcap master whose expected programs differ from
 # pppoes-sess    the PPPoE session number is loaded as a halfword
 # protochain-ah  `protochain` skips an AH header by its length from the
 #                current offset, and IPv4 has no extra `add #0`
+# isis-hdlc      the IS-IS PDU type after a Cisco HDLC header is one byte
+#                further
 #
 # The tests below fail because libpcap 1.10.7 rejects the filter.
 #
@@ -76,7 +80,7 @@ ORDER = ['relation', 'load-register', 'neg-constant', 'byteop-load', 'image',
          'host-linktype', 'decnet-dst', 'const-fold',
          'tran-load', 'isis-pdu-mask', 'range-one',
          'port-any', 'arcnet-old', 'wlan-data', 'field-neq', 'mtp3-load', 'slip-dir', 'mpls-bos', 'pppoes-sess',
-         'protochain-ah',
+         'protochain-ah', 'isis-hdlc',
          'dsa-tag', 'bacnet', 'vxlan', 'wlan-ba', 'ppi-wlan', 'eproto-names',
          'arith-const', 'protochain-reg', 'gateway', 'memregs', 'jset-ones',
          'message', 'dlt-names', 'new-check']
@@ -155,7 +159,7 @@ def rejected_reason(label, expr, error):
     """The reason for an error of libpcap 1.10.7 on a filter of master."""
     if '_DSA_TAG_' in label:
         return 'dsa-tag'
-    if '_BACNET_MS_TP' in label:
+    if '_BACNET_MS_TP' in label or label.startswith('apply_mstp_'):
         return 'bacnet'
     if re.search(r'\bvxlan\b', expr) and error.endswith('syntax error'):
         return 'vxlan'
@@ -179,6 +183,26 @@ def rejected_reason(label, expr, error):
     if (error == 'expression rejects all packets'
             and re.search(r'& 0xFFFFFFFF == 0$', expr) and '_opt_' in label):
         return 'jset-ones'
+    return None
+
+
+def applied_reason(savefile, expr):
+    """The reason for other filter results of libpcap 1.10.7 on a savefile.
+    Each case comes from the programs of both versions for the savefile."""
+    # gen_protochain of 1.10.7 misses the protocol after a second AH header.
+    if savefile.startswith('AH-in-AH-') and re.fullmatch(r'protochain \d+', expr):
+        return 'protochain-ah'
+    if re.search(r'\b(h?sio|h?opc|h?dpc|h?sls|vpi|vci) *!=', expr):
+        return 'field-neq'
+    # The savefile has Cisco HDLC frames.
+    if savefile == 'ISIS_p2p_adjacency.pcap':
+        return 'isis-hdlc'
+    # The direction byte of the savefile is neither code.
+    if savefile == 'slip-bad-direction.pcap' and re.fullmatch(r'inbound|outbound', expr):
+        return 'slip-dir'
+    # 1.10.7 also takes the system codes of RFC 1051.
+    if savefile.startswith('arcnet-rfc1051-') and re.fullmatch(r'ip|arp', expr):
+        return 'arcnet-old'
     return None
 
 
@@ -298,6 +322,17 @@ def main():
         label, _, expr, errstr, got = line.split('\t')
         reason = reject_reason(label, expr, errstr, got, formats, dlts)
         assert reason, f'no known difference for {label}: {errstr} | {got}'
+        marks[label] = {reason}
+    applies = open('target/tmp/filter-applies.txt', encoding='utf-8', newline='').read()
+    for line in applies.split('\n'):
+        if not line:
+            continue
+        label, savefile, expr, _, got = line.split('\t')
+        if re.fullmatch(r'(-?\d+,)+', got):
+            reason = applied_reason(savefile, expr)
+        else:
+            reason = rejected_reason(label, expr, got)
+        assert reason, f'no known difference for {label}: {got}'
         marks[label] = {reason}
     with open('tests/FILTER_DIFFERS.txt', 'w', encoding='utf-8', newline='') as f:
         f.write(HEADER)

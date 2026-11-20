@@ -13,7 +13,7 @@ use std::net::{IpAddr, Ipv4Addr};
 use std::path::Path;
 
 use tcpdump_rs::pcap::bpf_dump::bpf_dump;
-use tcpdump_rs::pcap::bpf_filter::validate_filter;
+use tcpdump_rs::pcap::bpf_filter::{bpf_filter, validate_filter};
 use tcpdump_rs::pcap::dlt::pcap_datalink_name_to_val;
 use tcpdump_rs::pcap::gencode::compile_with_names;
 use tcpdump_rs::pcap::nametoaddr::{Names, find_ether, find_network};
@@ -544,9 +544,10 @@ struct RejectTest {
     skip: String,
 }
 
-/// The reject tests that maint/filter_rejects.py takes from TESTrun.
-fn reject_tests(root: &Path) -> Vec<RejectTest> {
-    let text = fs::read_to_string(root.join("tests/FILTER_REJECTS.txt")).expect("the reject tests");
+/// The rows of a file that maint/filter_tests.py writes, each with `N`
+/// fields.
+fn escaped_rows<const N: usize>(path: &Path) -> Vec<[String; N]> {
+    let text = fs::read_to_string(path).expect("the tests of maint/filter_tests.py");
     let unescape = |field: &str| {
         let mut out = String::new();
         let mut chars = field.chars();
@@ -567,9 +568,17 @@ fn reject_tests(root: &Path) -> Vec<RejectTest> {
         .filter(|line| !line.starts_with('#'))
         .map(|line| {
             let f: Vec<String> = line.split('\t').map(unescape).collect();
-            let [label, dlt, netmask, expr, errstr, savefile, skip] =
-                <[String; 7]>::try_from(f).expect("seven fields");
-            RejectTest {
+            <[String; N]>::try_from(f).expect("the number of fields")
+        })
+        .collect()
+}
+
+/// The reject tests that maint/filter_tests.py takes from TESTrun.
+fn reject_tests(root: &Path) -> Vec<RejectTest> {
+    escaped_rows(&root.join("tests/FILTER_REJECTS.txt"))
+        .into_iter()
+        .map(
+            |[label, dlt, netmask, expr, errstr, savefile, skip]| RejectTest {
                 label,
                 dlt,
                 netmask,
@@ -577,9 +586,146 @@ fn reject_tests(root: &Path) -> Vec<RejectTest> {
                 errstr,
                 savefile,
                 skip,
-            }
-        })
+            },
+        )
         .collect()
+}
+
+/// inet_pton of filtertest.c for `-m`, then the order of the host. No
+/// netmask is `PCAP_NETMASK_UNKNOWN`.
+fn parse_netmask(text: &str) -> Result<u32, String> {
+    if text.is_empty() {
+        return Ok(NETMASK_UNKNOWN);
+    }
+    text.parse::<Ipv4Addr>()
+        .map(u32::from)
+        .map_err(|_| format!("invalid netmask {text}"))
+}
+
+/// One apply block of TESTrun, from tests/FILTER_APPLIES.txt.
+struct ApplyBlock {
+    label: String,
+    netmask: String,
+    expr: String,
+    savefile: String,
+    results: String,
+    skip: String,
+}
+
+/// filtertest.c with `-r`, the result of the filter for every packet of the
+/// savefile, one per line. test-util.c, print_filtering_results prints the
+/// result of pcap_offline_filter with `%d`.
+fn run_apply(
+    root: &Path,
+    block: &ApplyBlock,
+    optimize: bool,
+    names: &TestNames,
+) -> Result<String, String> {
+    let path = root
+        .join("upstream-libpcap-master/tests/filter")
+        .join(&block.savefile);
+    let mut file = Savefile::open(OsStr::new(&path), TstampPrecision::Micro)
+        .map_err(|e| format!("Failed opening: {e}"))?;
+    let netmask = parse_netmask(&block.netmask)?;
+    let prog = compile_with_names(
+        block.expr.as_bytes(),
+        file.datalink(),
+        file.snapshot(),
+        optimize,
+        netmask,
+        names,
+    )?;
+    if !validate_filter(&prog) {
+        return Err("Filter doesn't pass validation".to_string());
+    }
+    let mut out = String::new();
+    while let Some((h, data)) = file
+        .next_packet()
+        .map_err(|e| format!("pcap_next_ex() failed: {e}"))?
+    {
+        // The cast of `%d` to an int.
+        out.push_str(&format!("{}\n", bpf_filter(&prog, data, h.len) as i32));
+    }
+    Ok(out)
+}
+
+#[test]
+fn filter_apply_tests() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    if !root.join(TESTRUN).exists() {
+        eprintln!("{TESTRUN} is missing, the filter tests skip");
+        return;
+    }
+    let names =
+        TestNames::new(&fs::read_to_string(root.join(TESTRUN)).expect("TESTrun of libpcap"));
+    let differs = master_differs(&root);
+    let blocks: Vec<ApplyBlock> = escaped_rows(&root.join("tests/FILTER_APPLIES.txt"))
+        .into_iter()
+        .map(
+            |[label, netmask, expr, savefile, results, skip]| ApplyBlock {
+                label,
+                netmask,
+                expr,
+                savefile,
+                results,
+                skip,
+            },
+        )
+        .collect();
+    let mut passed = BTreeSet::new();
+    let (mut failed, mut skipped) = (0, 0);
+    let mut stale = Vec::new();
+    let mut report = String::new();
+    for block in &blocks {
+        // TESTrun, the expected output of filtertest.
+        let expected: String = block.results.split(',').map(|r| format!("{r}\n")).collect();
+        for (suffix, optimize) in [("unopt", false), ("opt", true)] {
+            let label = format!("{}_{suffix}", block.label);
+            if !block.skip.is_empty() {
+                skipped += 1;
+                continue;
+            }
+            let got = run_apply(&root, block, optimize, &names);
+            if got.as_deref() == Ok(expected.as_str()) {
+                if differs.contains(&label) {
+                    stale.push(label.clone());
+                }
+                passed.insert(label);
+                continue;
+            }
+            failed += 1;
+            let got = got.unwrap_or_else(|e| e).replace('\n', ",");
+            report.push_str(&format!(
+                "{label}\t{}\t{}\t{}\t{got}\n",
+                block.savefile, block.expr, block.results
+            ));
+        }
+    }
+    eprintln!(
+        "filter apply tests: {} passed, {failed} failed, {skipped} skipped",
+        passed.len()
+    );
+    fs::create_dir_all(root.join("target/tmp")).expect("target/tmp");
+    fs::write(root.join("target/tmp/filter-applies.txt"), &report).expect("the report of applies");
+    let unmarked: Vec<&str> = report
+        .lines()
+        .filter(|line| {
+            line.split('\t')
+                .next()
+                .is_some_and(|l| !differs.contains(l))
+        })
+        .take(3)
+        .collect();
+    for line in &unmarked {
+        eprintln!("{line}");
+    }
+    assert!(
+        stale.is_empty(),
+        "tests/FILTER_DIFFERS.txt marks the passing tests {stale:?}"
+    );
+    if let Err(e) = update_record(&root.join("tests/FILTER_APPLY_PASSING.txt"), &passed) {
+        panic!("{e}");
+    }
 }
 
 /// filtertest.c, the error that filtertest prints for a reject test, or
@@ -602,14 +748,9 @@ fn run_reject(root: &Path, test: &RejectTest, names: &TestNames) -> Option<Strin
             Err(_) => return Some(format!("invalid data link type {}", test.dlt)),
         },
     };
-    // inet_pton, then the order of the host.
-    let netmask = if test.netmask.is_empty() {
-        NETMASK_UNKNOWN
-    } else {
-        match test.netmask.parse::<Ipv4Addr>() {
-            Ok(addr) => u32::from(addr),
-            Err(_) => return Some(format!("invalid netmask {}", test.netmask)),
-        }
+    let netmask = match parse_netmask(&test.netmask) {
+        Ok(netmask) => netmask,
+        Err(e) => return Some(e),
     };
     let prog = match compile_with_names(
         test.expr.as_bytes(),

@@ -1,7 +1,7 @@
 # Filter reject tests of libpcap master, one per line with tabs between the
 # label, the link-layer type, the netmask, the expression, the substring of the
 # error, the savefile and the reason to skip. `\t`, `\n` and `\\` stand for a
-# tab, a newline and a backslash. maint/filter_rejects.py writes the file from
+# tab, a newline and a backslash. maint/filter_tests.py writes the file from
 # testprogs/TESTrun.
 reject_ether_host	EN10MB		ether ab:cd:ef:0g:00:00	invalid Ethernet address		
 reject_pppoes_value	EN10MB		pppoes 65536	PPPoE session number 65536 greater than maximum 65535		

@@ -1,7 +1,8 @@
-"""Writes tests/FILTER_REJECTS.txt, the filter reject tests of libpcap master.
+"""Writes tests/FILTER_REJECTS.txt and tests/FILTER_APPLIES.txt, the filter
+reject and apply tests of libpcap master.
 
-testprogs/TESTrun builds the list of reject tests with Perl code, so this
-script runs that code with perl and prints the list. It keeps the lines of
+testprogs/TESTrun builds the lists of these tests with Perl code, so this
+script runs that code with perl and prints the lists. It keeps the lines of
 TESTrun up to the end of the reject tests and leaves out the reading of the
 options and of config.h and the helper modules. The skip functions of
 TESTlib.pm and the check of the name databases are replaced by the same
@@ -14,8 +15,8 @@ Run it from the root of the project. Perl comes with Git for Windows.
 import subprocess
 
 TESTRUN = 'upstream-libpcap-master/testprogs/TESTrun'
-OUT = 'tests/FILTER_REJECTS.txt'
-SCRIPT = 'target/tmp/filter_rejects.pl'
+OUT = {'reject': 'tests/FILTER_REJECTS.txt', 'apply': 'tests/FILTER_APPLIES.txt'}
+SCRIPT = 'target/tmp/filter_tests.pl'
 
 # The answers of TESTlib.pm and of the file checks.
 STUBS = r'''
@@ -27,29 +28,46 @@ sub skip_config_not_def1 { my $s = shift; return $s eq 'HAVE_GLIBC' ? '' : "$s!=
 *skip_unless_file_contains_lines = sub { return ''; };
 '''
 
+# Prints one line per test, the kind of the test first.
 DUMP = r'''
 binmode STDOUT;
-foreach my $t (@filter_reject_tests) {
+sub dump_fields {
+	my $kind = shift;
+	my $t = shift;
 	my @f;
-	foreach my $key (qw(name DLT netmask expr errstr savefile skip)) {
+	foreach my $key (@_) {
 		my $v = defined $t->{$key} ? $t->{$key} : '';
+		$v = join (',', @$v) if ref $v eq 'ARRAY';
 		$v =~ s/\\/\\\\/g;
 		$v =~ s/\t/\\t/g;
 		$v =~ s/\n/\\n/g;
 		push @f, $v;
 	}
-	$f[0] = 'reject_' . $f[0];
-	print join ("\t", @f), "\n";
+	$f[0] = $kind . '_' . $f[0];
+	print join ("\t", $kind, @f), "\n";
 }
+dump_fields 'reject', $_, qw(name DLT netmask expr errstr savefile skip)
+	foreach @filter_reject_tests;
+dump_fields 'apply', $_, qw(name netmask expr savefile results skip)
+	foreach @filter_apply_blocks;
 exit 0;
 '''
 
-HEADER = """# Filter reject tests of libpcap master, one per line with tabs between the
+HEADER = {
+    'reject': r"""# Filter reject tests of libpcap master, one per line with tabs between the
 # label, the link-layer type, the netmask, the expression, the substring of the
-# error, the savefile and the reason to skip. `\\t`, `\\n` and `\\\\` stand for a
-# tab, a newline and a backslash. maint/filter_rejects.py writes the file from
+# error, the savefile and the reason to skip. `\t`, `\n` and `\\` stand for a
+# tab, a newline and a backslash. maint/filter_tests.py writes the file from
 # testprogs/TESTrun.
-"""
+""",
+    'apply': r"""# Filter apply blocks of libpcap master, one per line with tabs between the
+# label, the netmask, the expression, the savefile in tests/filter/, the
+# filter results for the packets of the savefile with commas between them and
+# the reason to skip. Every block is a test with the optimizer and a test
+# without it. `\t`, `\n` and `\\` stand for a tab, a newline and a backslash.
+# maint/filter_tests.py writes the file from testprogs/TESTrun.
+""",
+}
 
 
 def main():
@@ -71,9 +89,12 @@ def main():
         f.write('\n'.join(out))
     text = subprocess.run(['perl', SCRIPT], check=True, capture_output=True).stdout
     text = text.decode('utf-8').replace('\r\n', '\n')
-    with open(OUT, 'w', encoding='utf-8', newline='') as f:
-        f.write(HEADER + text)
-    print(text.count('\n'), 'reject tests')
+    for kind, path in OUT.items():
+        rows = [l.split('\t', 1) for l in text.split('\n') if l]
+        rows = [rest for k, rest in rows if k == kind]
+        with open(path, 'w', encoding='utf-8', newline='') as f:
+            f.write(HEADER[kind] + ''.join(r + '\n' for r in rows))
+        print(len(rows), kind, 'tests')
 
 
 main()
