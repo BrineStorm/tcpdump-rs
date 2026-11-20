@@ -177,6 +177,7 @@ hdlc2 hdlc2.out
 hdlc3 hdlc3.out
 hdlc4 hdlc4.out
 heap-overflow-1 heap-overflow-1.out
+heap-overflow-2 heap-overflow-2.out
 heapoverflow-atalk_2 heapoverflow-atalk_2.out
 heapoverflow-atalk_print heapoverflow-atalk_print.out
 heapoverflow-in_checksum heapoverflow-in_checksum.out

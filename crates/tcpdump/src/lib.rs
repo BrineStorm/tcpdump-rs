@@ -49,6 +49,7 @@ pub mod print_calm_fast;
 pub mod print_cdp;
 pub mod print_cfm;
 pub mod print_chdlc;
+pub mod print_cip;
 pub mod print_dccp;
 pub mod print_dhcp6;
 pub mod print_domain;

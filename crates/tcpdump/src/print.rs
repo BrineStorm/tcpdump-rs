@@ -39,6 +39,7 @@ use crate::print_atalk::ltalk_if_print;
 use crate::print_atm::atm_if_print;
 use crate::print_brcmtag::{brcm_tag_if_print, brcm_tag_prepend_if_print};
 use crate::print_chdlc::chdlc_if_print;
+use crate::print_cip::cip_if_print;
 use crate::print_dsa::{dsa_if_print, edsa_if_print};
 use crate::print_ether::{ether_if_print, netanalyzer_if_print, netanalyzer_transparent_if_print};
 use crate::print_fr::{fr_if_print, mfr_if_print};
@@ -158,6 +159,7 @@ const PORTED: &[(&str, IfPrintFn)] = &[
     ("brcm_tag_if_print", brcm_tag_if_print),
     ("brcm_tag_prepend_if_print", brcm_tag_prepend_if_print),
     ("chdlc_if_print", chdlc_if_print),
+    ("cip_if_print", cip_if_print),
     ("dsa_if_print", dsa_if_print),
     ("edsa_if_print", edsa_if_print),
     ("ether_if_print", ether_if_print),
