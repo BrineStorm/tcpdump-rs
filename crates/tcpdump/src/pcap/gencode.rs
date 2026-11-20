@@ -300,6 +300,10 @@ type R<T> = Result<T, Abort>;
 /// not have.
 const OFFSET_NOT_SET: u32 = 0xffff_ffff;
 
+/// `PCAP_NETMASK_UNKNOWN` of pcap.h, the netmask of a program compiled
+/// without one.
+const NETMASK_UNKNOWN: u32 = 0xffff_ffff;
+
 /// The direction bits of the second byte of the frame control field,
 /// ieee80211.h.
 const IEEE80211_FC1_DIR_MASK: u32 = 0x03;
@@ -424,7 +428,6 @@ struct Ports {
 
 /// `compiler_state_t`, the state of one compilation.
 #[derive(Debug)]
-#[expect(dead_code, reason = "the generators that read the rest come later")]
 pub struct Compiler {
     pub(super) ic: Icode,
     arths: Vec<Arth>,
@@ -2197,20 +2200,20 @@ impl Compiler {
         match self.linktype {
             DLT_EN10MB | DLT_NETANALYZER | DLT_NETANALYZER_TRANSPARENT => {
                 let tmp = self.gen_prevlinkhdr_check()?;
-                let b = self.gen_lanhostop(e, dir, LanHost::Ether)?;
+                let b = self.gen_lanhostop(&e, dir, LanHost::Ether)?;
                 if let Some(tmp) = tmp {
                     self.and(tmp, b);
                 }
                 Ok(b)
             }
-            DLT_FDDI => self.gen_lanhostop(e, dir, LanHost::Fddi),
-            DLT_IEEE802 => self.gen_lanhostop(e, dir, LanHost::TokenRing),
+            DLT_FDDI => self.gen_lanhostop(&e, dir, LanHost::Fddi),
+            DLT_IEEE802 => self.gen_lanhostop(&e, dir, LanHost::TokenRing),
             DLT_IEEE802_11
             | DLT_PRISM_HEADER
             | DLT_IEEE802_11_RADIO_AVS
             | DLT_IEEE802_11_RADIO
             | DLT_PPI => self.gen_wlanhostop(e, dir),
-            DLT_IP_OVER_FC => self.gen_lanhostop(e, dir, LanHost::FibreChannel),
+            DLT_IP_OVER_FC => self.gen_lanhostop(&e, dir, LanHost::FibreChannel),
             _ => Err(self.bpf_error(
                 "ethernet addresses supported only on ethernet/FDDI/token ring/802.11/ATM LANE/Fibre Channel",
             )),
@@ -2218,18 +2221,20 @@ impl Compiler {
     }
 
     /// A MAC address at the fixed source and destination offsets of a LAN
-    /// header. gencode.c, gen_ehostop, gen_fhostop, gen_thostop and
-    /// gen_ipfchostop, which differ only in the offsets and in the errors.
-    fn gen_lanhostop(&mut self, e: [u8; 6], dir: u8, lan: LanHost) -> R<usize> {
+    /// header. gencode.c, gen_ehostop, gen_fhostop, gen_thostop,
+    /// gen_ipfchostop and gen_ahostop, which differ only in the offsets and
+    /// in the errors.
+    fn gen_lanhostop(&mut self, e: &[u8], dir: u8, lan: LanHost) -> R<usize> {
         let (src, dst) = match lan {
             LanHost::Ether => (6, 0),
             LanHost::Fddi => (6 + 1 + self.pcap_fddipad, 1 + self.pcap_fddipad),
             LanHost::TokenRing => (8, 2),
             LanHost::FibreChannel => (10, 2),
+            LanHost::Arcnet => (0, 1),
         };
         match dir {
-            Q_SRC => self.gen_bcmp(OffRel::LinkHdr, src, &e),
-            Q_DST => self.gen_bcmp(OffRel::LinkHdr, dst, &e),
+            Q_SRC => self.gen_bcmp(OffRel::LinkHdr, src, e),
+            Q_DST => self.gen_bcmp(OffRel::LinkHdr, dst, e),
             Q_AND | Q_DEFAULT | Q_OR => {
                 let b0 = self.gen_lanhostop(e, Q_SRC, lan)?;
                 let b1 = self.gen_lanhostop(e, Q_DST, lan)?;
@@ -2258,6 +2263,124 @@ impl Compiler {
                 Err(self.bpf_error(format!("{which} only supported on 802.11{tail}")))
             }
         }
+    }
+
+    /// The address at `offset` of the link-layer header is the address of
+    /// `m`, or has the group bit set. gencode.c, gen_bcmp and
+    /// gen_mac_multicast.
+    fn gen_mac_match(&mut self, m: MacMatch, offset: u32) -> R<usize> {
+        match m {
+            MacMatch::Host(e) => self.gen_bcmp(OffRel::LinkHdr, offset, &e),
+            MacMatch::Group => self.gen_linkhdr_jset(offset, 1),
+        }
+    }
+
+    /// Broadcast packets of the link layer or of IPv4. gencode.c,
+    /// gen_broadcast.
+    fn gen_broadcast_internal(&mut self, proto: i32) -> R<usize> {
+        const EBROADCAST: [u8; 6] = [0xff; 6];
+        match u8::try_from(proto) {
+            Ok(Q_DEFAULT | Q_LINK) => match self.linktype {
+                // The ARCnet broadcast is the destination address 0.
+                DLT_ARCNET | DLT_ARCNET_LINUX => self.gen_lanhostop(&[0], Q_DST, LanHost::Arcnet),
+                DLT_EN10MB | DLT_NETANALYZER | DLT_NETANALYZER_TRANSPARENT => {
+                    let b1 = self.gen_prevlinkhdr_check()?;
+                    let b0 = self.gen_lanhostop(&EBROADCAST, Q_DST, LanHost::Ether)?;
+                    if let Some(b1) = b1 {
+                        self.and(b1, b0);
+                    }
+                    Ok(b0)
+                }
+                DLT_FDDI => self.gen_lanhostop(&EBROADCAST, Q_DST, LanHost::Fddi),
+                DLT_IEEE802 => self.gen_lanhostop(&EBROADCAST, Q_DST, LanHost::TokenRing),
+                DLT_IEEE802_11
+                | DLT_PRISM_HEADER
+                | DLT_IEEE802_11_RADIO_AVS
+                | DLT_IEEE802_11_RADIO
+                | DLT_PPI => self.gen_wlanhostop(EBROADCAST, Q_DST),
+                DLT_IP_OVER_FC => self.gen_lanhostop(&EBROADCAST, Q_DST, LanHost::FibreChannel),
+                _ => Err(self.bpf_error("not a broadcast link")),
+            },
+            Ok(Q_IP) => {
+                if self.netmask == NETMASK_UNKNOWN {
+                    let message = "netmask not known, so 'ip broadcast' not supported";
+                    return Err(self.bpf_error(message));
+                }
+                // The host part is all zeros or all ones.
+                let b0 = self.gen_linktype(ETHERTYPE_IP)?;
+                let hostmask = !self.netmask;
+                let b1 = self.gen_mcmp(OffRel::LinkPl, 16, BPF_W, 0, hostmask)?;
+                let b2 = self.gen_mcmp(OffRel::LinkPl, 16, BPF_W, hostmask, hostmask)?;
+                self.or(b1, b2);
+                self.and(b0, b2);
+                Ok(b2)
+            }
+            _ => Err(self.bpf_error("only link-layer/IP broadcast filters supported")),
+        }
+    }
+
+    /// Multicast packets of the link layer, of IPv4 or of IPv6. gencode.c,
+    /// gen_multicast.
+    fn gen_multicast_internal(&mut self, proto: i32) -> R<usize> {
+        match u8::try_from(proto) {
+            Ok(Q_DEFAULT | Q_LINK) => match self.linktype {
+                // The ARCnet multicast is the broadcast.
+                DLT_ARCNET | DLT_ARCNET_LINUX => {
+                    return self.gen_lanhostop(&[0], Q_DST, LanHost::Arcnet);
+                }
+                DLT_EN10MB | DLT_NETANALYZER | DLT_NETANALYZER_TRANSPARENT => {
+                    let b1 = self.gen_prevlinkhdr_check()?;
+                    let b0 = self.gen_linkhdr_jset(0, 1)?;
+                    if let Some(b1) = b1 {
+                        self.and(b1, b0);
+                    }
+                    return Ok(b0);
+                }
+                DLT_FDDI => return self.gen_linkhdr_jset(1, 1),
+                DLT_IEEE802 => return self.gen_linkhdr_jset(2, 1),
+                DLT_IEEE802_11
+                | DLT_PRISM_HEADER
+                | DLT_IEEE802_11_RADIO_AVS
+                | DLT_IEEE802_11_RADIO
+                | DLT_PPI => {
+                    // The destination, as gen_wlanhostop finds it.
+                    let b0 = self.gen_wlan_dir_addr(MacMatch::Group, 16, 4)?;
+                    return self.gen_wlan_frame_type(MacMatch::Group, b0, 4);
+                }
+                DLT_IP_OVER_FC => return self.gen_linkhdr_jset(2, 1),
+                _ => {}
+            },
+            Ok(Q_IP) => {
+                let b0 = self.gen_linktype(ETHERTYPE_IP)?;
+                let b1 = self.gen_mcmp(OffRel::LinkPl, 16, BPF_B, 0xe0, 0xf0)?;
+                self.and(b0, b1);
+                return Ok(b1);
+            }
+            Ok(Q_IPV6) => {
+                let b0 = self.gen_linktype(ETHERTYPE_IPV6)?;
+                let b1 = self.gen_cmp(OffRel::LinkPl, 24, BPF_B, 255)?;
+                self.and(b0, b1);
+                return Ok(b1);
+            }
+            _ => {}
+        }
+        Err(self.bpf_error(
+            "link-layer multicast filters supported only on ethernet/FDDI/token ring/ARCNET/802.11/ATM LANE/Fibre Channel",
+        ))
+    }
+
+    /// An ARCnet address. gencode.c, gen_acode.
+    fn gen_acode_internal(&mut self, s: &str, q: Qual) -> R<usize> {
+        if !matches!(self.linktype, DLT_ARCNET | DLT_ARCNET_LINUX) {
+            return Err(self.bpf_error("aid supported only on ARCnet"));
+        }
+        if !matches!(q.addr, Q_HOST | Q_DEFAULT) || q.proto != Q_LINK {
+            return Err(self.bpf_error("ARCnet address used in non-arc expression"));
+        }
+        let Some(addr) = atoan(s) else {
+            return Err(self.bpf_error(format!("invalid ARCnet address '{s}'")));
+        };
+        self.gen_lanhostop(&[addr], q.dir, LanHost::Arcnet)
     }
 
     /// A check of the bits `k` in the byte at `offset` of the link-layer
@@ -2306,13 +2429,13 @@ impl Compiler {
     /// The first part of the source or the destination of gen_wlanhostop.
     /// With the first direction bit set the address is at `with_bit`, else
     /// at `without_bit`.
-    fn gen_wlan_dir_addr(&mut self, e: [u8; 6], with_bit: u32, without_bit: u32) -> R<usize> {
+    fn gen_wlan_dir_addr(&mut self, m: MacMatch, with_bit: u32, without_bit: u32) -> R<usize> {
         let b1 = self.gen_linkhdr_jset(1, 0x01)?;
-        let b0 = self.gen_bcmp(OffRel::LinkHdr, with_bit, &e)?;
+        let b0 = self.gen_mac_match(m, with_bit)?;
         self.and(b1, b0);
         let b2 = self.gen_linkhdr_jset(1, 0x01)?;
         self.not(b2);
-        let b1 = self.gen_bcmp(OffRel::LinkHdr, without_bit, &e)?;
+        let b1 = self.gen_mac_match(m, without_bit)?;
         self.and(b2, b1);
         self.or(b1, b0);
         Ok(b0)
@@ -2324,7 +2447,7 @@ impl Compiler {
     fn gen_wlanhostop(&mut self, e: [u8; 6], dir: u8) -> R<usize> {
         match dir {
             Q_SRC => {
-                let b0 = self.gen_wlan_dir_addr(e, 24, 16)?;
+                let b0 = self.gen_wlan_dir_addr(MacMatch::Host(e), 24, 16)?;
                 let b1 = self.gen_linkhdr_jset(1, 0x02)?;
                 self.and(b1, b0);
                 let b2 = self.gen_linkhdr_jset(1, 0x02)?;
@@ -2332,11 +2455,11 @@ impl Compiler {
                 let b1 = self.gen_bcmp(OffRel::LinkHdr, 10, &e)?;
                 self.and(b2, b1);
                 self.or(b1, b0);
-                self.gen_wlan_frame_type(e, b0, 10)
+                self.gen_wlan_frame_type(MacMatch::Host(e), b0, 10)
             }
             Q_DST => {
-                let b0 = self.gen_wlan_dir_addr(e, 16, 4)?;
-                self.gen_wlan_frame_type(e, b0, 4)
+                let b0 = self.gen_wlan_dir_addr(MacMatch::Host(e), 16, 4)?;
+                self.gen_wlan_frame_type(MacMatch::Host(e), b0, 4)
             }
             Q_AND | Q_DEFAULT | Q_OR => {
                 let b0 = self.gen_wlanhostop(e, Q_SRC)?;
@@ -2401,12 +2524,12 @@ impl Compiler {
     /// The end of the source and the destination of gen_wlanhostop. Data
     /// frames have the address as found in `b0`, other frames that are not
     /// control frames have it at `other`.
-    fn gen_wlan_frame_type(&mut self, e: [u8; 6], b0: usize, other: u32) -> R<usize> {
+    fn gen_wlan_frame_type(&mut self, m: MacMatch, b0: usize, other: u32) -> R<usize> {
         let b1 = self.gen_linkhdr_jset(0, 0x08)?;
         self.and(b1, b0);
         let b2 = self.gen_linkhdr_jset(0, 0x08)?;
         self.not(b2);
-        let b1 = self.gen_bcmp(OffRel::LinkHdr, other, &e)?;
+        let b1 = self.gen_mac_match(m, other)?;
         self.and(b2, b1);
         self.or(b1, b0);
         let b1 = self.gen_linkhdr_jset(0, 0x04)?;
@@ -2989,6 +3112,15 @@ enum LanHost {
     Fddi,
     TokenRing,
     FibreChannel,
+    Arcnet,
+}
+
+/// What gen_wlanhostop and gen_multicast look for at the addresses of an
+/// 802.11 header, a MAC address or the group bit.
+#[derive(Clone, Copy)]
+enum MacMatch {
+    Host([u8; 6]),
+    Group,
 }
 
 /// gencode.c, ethertype_to_ppptype.
@@ -3074,8 +3206,8 @@ impl Gen for Compiler {
         self.gen_ecode_internal(s, q).ok()
     }
 
-    fn gen_acode(&mut self, _s: &str, _q: Qual) -> Option<usize> {
-        self.not_ported("gen_acode").ok()
+    fn gen_acode(&mut self, s: &str, q: Qual) -> Option<usize> {
+        self.gen_acode_internal(s, q).ok()
     }
 
     fn gen_mcode(&mut self, s1: &str, s2: Option<&str>, masklen: u32, q: Qual) -> Option<usize> {
@@ -3112,12 +3244,12 @@ impl Gen for Compiler {
         self.gen_byteop_internal(op, idx, val).ok()
     }
 
-    fn gen_broadcast(&mut self, _proto: i32) -> Option<usize> {
-        self.not_ported("gen_broadcast").ok()
+    fn gen_broadcast(&mut self, proto: i32) -> Option<usize> {
+        self.gen_broadcast_internal(proto).ok()
     }
 
-    fn gen_multicast(&mut self, _proto: i32) -> Option<usize> {
-        self.not_ported("gen_multicast").ok()
+    fn gen_multicast(&mut self, proto: i32) -> Option<usize> {
+        self.gen_multicast_internal(proto).ok()
     }
 
     fn gen_ifindex(&mut self, _ifindex: i32) -> Option<usize> {

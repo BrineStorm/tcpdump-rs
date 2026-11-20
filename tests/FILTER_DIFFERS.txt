@@ -361,12 +361,18 @@ accept_ip6_host_addr_unopt_19	host-linktype
 accept_ip6_index_EN10MB_unopt_0	relation load-register
 accept_ip6_index_IEEE802_11_RADIO_AVS_opt_0	relation load-register image wlan-data
 accept_ip6_index_IEEE802_11_RADIO_AVS_unopt_0	relation load-register image wlan-data
+accept_ip6_multicast_opt_0	const-fold
+accept_ip6_multicast_unopt_0	const-fold
 accept_ip6_net_unopt_0	host-linktype
 accept_ip6_net_unopt_1	host-linktype
 accept_ip6_net_unopt_2	host-linktype
 accept_ip6_net_unopt_3	host-linktype
 accept_ip6_src_net_unopt_0	host-linktype
 accept_ip6_src_net_unopt_1	host-linktype
+accept_ip_broadcast_24_opt_0	const-fold
+accept_ip_broadcast_24_unopt_0	const-fold
+accept_ip_broadcast_30_opt_0	const-fold
+accept_ip_broadcast_30_unopt_0	const-fold
 accept_ip_dst_net_addr_0_unopt_0	host-linktype
 accept_ip_host_addr_unopt_0	host-linktype
 accept_ip_host_addr_unopt_1	host-linktype
@@ -396,6 +402,8 @@ accept_ip_index_IEEE802_11_unopt_0	relation load-register image wlan-data
 accept_ip_index_PRISM_HEADER_opt_0	relation load-register image wlan-data
 accept_ip_index_PRISM_HEADER_unopt_0	relation load-register image wlan-data
 accept_ip_index_RAW_unopt_0	relation load-register
+accept_ip_multicast_opt_0	const-fold
+accept_ip_multicast_unopt_0	const-fold
 accept_ip_net_addr_unopt_0	host-linktype
 accept_ip_net_addr_unopt_1	host-linktype
 accept_ip_net_addr_unopt_2	host-linktype

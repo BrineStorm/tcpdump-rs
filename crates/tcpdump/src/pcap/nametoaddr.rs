@@ -208,6 +208,16 @@ pub(super) fn atomac48(s: &str) -> Option<[u8; 6]> {
     Some(addr)
 }
 
+/// An ARCnet address, `$` and one or two hex digits. nametoaddr.c,
+/// pcapint_atoan.
+pub(super) fn atoan(s: &str) -> Option<u8> {
+    let digits = s.strip_prefix('$')?;
+    if !(1..=2).contains(&digits.len()) || !digits.bytes().all(|c| c.is_ascii_hexdigit()) {
+        return None;
+    }
+    u8::from_str_radix(digits, 16).ok()
+}
+
 /// A DECnet address `area.node`. nametoaddr.c, __pcap_atodn.
 ///
 /// The C code reads it with sscanf("%d.%d"), which also takes spaces and a
@@ -287,6 +297,16 @@ mod tests {
             "00::11:22:aa:bb",
         ] {
             assert_eq!(atomac48(bad), None, "{bad}");
+        }
+    }
+
+    /// pcapint_atoan takes `$` and one or two hex digits.
+    #[test]
+    fn arcnet_addresses() {
+        assert_eq!(atoan("$0"), Some(0));
+        assert_eq!(atoan("$Fe"), Some(0xfe));
+        for bad in ["", "$", "0", "$100", "$g", "$+1", "1$"] {
+            assert_eq!(atoan(bad), None, "{bad}");
         }
     }
 
