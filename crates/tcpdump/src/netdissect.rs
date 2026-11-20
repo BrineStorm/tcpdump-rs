@@ -22,6 +22,8 @@
 
 //! The state of the printers, after netdissect.h.
 
+use std::cell::RefCell;
+use std::collections::HashMap;
 use std::fmt;
 use std::io::{self, Write};
 use std::rc::Rc;
@@ -276,6 +278,20 @@ pub struct Netdissect<'a> {
     pub(crate) rx_cache: RxCache,
     /// The compressed SLIP connections.
     pub(crate) sl: SlipState,
+    /// The network and the mask of the interface with `-f`. Addresses
+    /// outside it keep their numbers. Both are 0 otherwise, which takes in
+    /// every address. f_localnet and f_netmask of addrtoname.c, in the
+    /// byte order of the packet.
+    pub(crate) f_localnet: u32,
+    pub(crate) f_netmask: u32,
+    /// The text of every IPv4 address printed so far, hnametable of
+    /// addrtoname.c. A name is looked up once.
+    pub(crate) ipv4_names: RefCell<HashMap<[u8; 4], String>>,
+    /// The same for IPv6, h6nametable of addrtoname.c.
+    pub(crate) ipv6_names: RefCell<HashMap<[u8; 16], String>>,
+    /// The resolver of the system, which tests replace.
+    pub(crate) host_name: fn(&[u8; 4]) -> Option<Vec<u8>>,
+    pub(crate) host_name6: fn(&[u8; 16]) -> Option<Vec<u8>>,
     /// The captured packet that the printers see. A printer may reach
     /// past the end of the data it received, up to an end saved in
     /// `snapends`.
@@ -318,6 +334,12 @@ impl<'a> Netdissect<'a> {
             nfs_xid_map: XidMap::new(),
             rx_cache: RxCache::new(),
             sl: SlipState::new(),
+            f_localnet: 0,
+            f_netmask: 0,
+            ipv4_names: RefCell::new(HashMap::new()),
+            ipv6_names: RefCell::new(HashMap::new()),
+            host_name: tcpdump_sys::host_name,
+            host_name6: tcpdump_sys::host_name6,
             packet: Rc::from([]),
             snapends: Vec::new(),
         }

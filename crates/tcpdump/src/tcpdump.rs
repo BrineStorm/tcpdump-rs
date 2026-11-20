@@ -1517,16 +1517,19 @@ fn open_interface(
     Ok(Ok((pc, supports_monitor_mode)))
 }
 
+/// What [`open_live`] gives.
+type Live = (Capture, Vec<u8>, u32, (u32, u32));
+
 /// Opens the interface of `-i`, or the first one of `-D` without `-i`, and
-/// sets it up. Gives the handle, the name, the snapshot length and the
-/// netmask for the filter.
+/// sets it up. Gives the handle, the name, the snapshot length, and the
+/// network and the netmask with `-f`.
 /// tcpdump.c, main.
 fn open_live(
     request: &Request,
     ndo: &mut Netdissect,
     err: &mut dyn Write,
     program: &str,
-) -> Result<(Capture, Vec<u8>, u32, u32), Exit> {
+) -> Result<Live, Exit> {
     let mut device = match &request.device {
         Some(device) => device.to_string_lossy().into_owned().into_bytes(),
         None => {
@@ -1591,14 +1594,14 @@ fn open_live(
         warning(err, program, &message);
         snaplen = snapshot;
     }
-    let mut netmask = 0;
+    let mut net = (0, 0);
     if ndo.fflag != 0 {
         match pd.lookupnet(&device) {
-            Ok((_, mask)) => netmask = mask,
+            Ok(found) => net = found,
             Err(ebuf) => warning(err, program, &format!("foreign (-f) flag used but: {ebuf}")),
         }
     }
-    Ok((pd, device, snaplen, netmask))
+    Ok((pd, device, snaplen, net))
 }
 
 /// Runs the program, main of tcpdump.c.
@@ -1616,6 +1619,13 @@ fn run(
     err: &mut dyn Write,
     program: &str,
 ) -> Result<u8, Exit> {
+    if !tcpdump_sys::sockets_init() {
+        return Err(error(
+            err,
+            program,
+            "Attempting to initialize Winsock failed",
+        ));
+    }
     // tcpdump.c, main reads the time zone before the options.
     tcpdump_sys::tz_set();
     let mut request = parse_options(args, ndo, err, program)?;
@@ -1638,7 +1648,7 @@ fn run(
         }
         None => request.rfile.clone(),
     };
-    let (source, mut dlt, snaplen, netmask, device) = match &rfile {
+    let (source, mut dlt, snaplen, (localnet, netmask), device) = match &rfile {
         Some(rfile) => {
             let file = Savefile::open(rfile, ndo.tstamp_precision)
                 .map_err(|message| error(err, program, &message))?;
@@ -1655,7 +1665,7 @@ fn run(
             }
             let snaplen = file.snapshot();
             // A capture file has no network, so the netmask is 0.
-            (Some(Source::File(file)), dlt, snaplen, 0, None)
+            (Some(Source::File(file)), dlt, snaplen, (0, 0), None)
         }
         // The program is printed for a dead handle without a device.
         None if request.dflag > 0 && request.device.is_none() => {
@@ -1667,14 +1677,19 @@ fn run(
                 let _ = writeln!(err, "Warning: assuming Ethernet");
                 DLT_EN10MB
             });
-            (None, dlt, snaplen, 0, None)
+            (None, dlt, snaplen, (0, 0), None)
         }
         None => {
-            let (pd, device, snaplen, netmask) = open_live(&request, ndo, err, program)?;
+            let (pd, device, snaplen, net) = open_live(&request, ndo, err, program)?;
             let dlt = u32::try_from(pd.datalink()).unwrap_or(0);
-            (Some(Source::Live(pd)), dlt, snaplen, netmask, Some(device))
+            (Some(Source::Live(pd)), dlt, snaplen, net, Some(device))
         }
     };
+    // print.c, init_print and addrtoname.c, init_addrtoname.
+    if ndo.fflag != 0 {
+        ndo.f_localnet = localnet;
+        ndo.f_netmask = netmask;
+    }
     let cmdbuf = match &request.infile {
         Some(name) => read_infile(name).map_err(|message| error(err, program, &message))?,
         None => copy_argv(&request.expression),

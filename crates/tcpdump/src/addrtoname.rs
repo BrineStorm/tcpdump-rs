@@ -100,8 +100,8 @@ pub fn get_linkaddr_string(
     }
 }
 
-/// The IPv4 address of 4 bytes at `offset` in dotted notation.
-/// addrtoname.c, ipaddr_string and intoa, through GET_IPADDR_STRING.
+/// The IPv4 address of 4 bytes at `offset` as a name or in dotted
+/// notation, through GET_IPADDR_STRING.
 pub fn get_ipaddr_string(
     ndo: &Netdissect,
     data: &[u8],
@@ -109,12 +109,38 @@ pub fn get_ipaddr_string(
 ) -> Result<String, Truncated> {
     let mut addr = [0; 4];
     addr.copy_from_slice(get_bytes(data, offset, 4)?);
-    let text = addrtostr(addr);
-    // Without -n the original looks up the names of local addresses.
-    if ndo.nflag == 0 {
-        return Ok(format!("{text} ** Not implemented: names of IP addresses"));
+    Ok(ipaddr_string(ndo, addr))
+}
+
+/// The name of an IPv4 address without `-n`, when the resolver knows it
+/// and the address is in the network of `-f`, and the dotted notation
+/// otherwise. addrtoname.c, ipaddr_string.
+pub fn ipaddr_string(ndo: &Netdissect, addr: [u8; 4]) -> String {
+    if ndo.nflag != 0 {
+        return addrtostr(addr);
     }
-    Ok(text)
+    if let Some(text) = ndo.ipv4_names.borrow().get(&addr) {
+        return text.clone();
+    }
+    let local = u32::from_ne_bytes(addr) & ndo.f_netmask == ndo.f_localnet;
+    let name = if local { (ndo.host_name)(&addr) } else { None };
+    let text = match name {
+        Some(name) => host_text(ndo, &name),
+        None => addrtostr(addr),
+    };
+    ndo.ipv4_names.borrow_mut().insert(addr, text.clone());
+    text
+}
+
+/// A name from the resolver, up to the first dot with `-N`. The original
+/// prints the bytes as they are. The port takes them as UTF-8, which DNS
+/// names are.
+fn host_text(ndo: &Netdissect, name: &[u8]) -> String {
+    let name = match name.iter().position(|&b| b == b'.') {
+        Some(dot) if ndo.big_nflag != 0 => name.get(..dot).unwrap_or_default(),
+        _ => name,
+    };
+    String::from_utf8_lossy(name).into_owned()
 }
 
 /// An IPv4 address in dotted notation. addrtostr.c, addrtostr, and
@@ -124,8 +150,8 @@ pub fn addrtostr(addr: [u8; 4]) -> String {
     format!("{a}.{b}.{c}.{d}")
 }
 
-/// The IPv6 address of 16 bytes at `offset` as text. addrtoname.c,
-/// ip6addr_string, through GET_IP6ADDR_STRING.
+/// The IPv6 address of 16 bytes at `offset` as a name or as text,
+/// through GET_IP6ADDR_STRING.
 pub fn get_ip6addr_string(
     ndo: &Netdissect,
     data: &[u8],
@@ -133,12 +159,25 @@ pub fn get_ip6addr_string(
 ) -> Result<String, Truncated> {
     let mut addr = [0; 16];
     addr.copy_from_slice(get_bytes(data, offset, 16)?);
-    let text = addrtostr6(&addr);
-    // Without -n the original looks up the names of hosts.
-    if ndo.nflag == 0 {
-        return Ok(format!("{text} ** Not implemented: names of IP addresses"));
+    Ok(ip6addr_string(ndo, &addr))
+}
+
+/// The name of an IPv6 address without `-n`, when the resolver knows it,
+/// and the text of addrtostr6 otherwise. `-f` leaves IPv6 alone.
+/// addrtoname.c, ip6addr_string.
+pub fn ip6addr_string(ndo: &Netdissect, addr: &[u8; 16]) -> String {
+    if ndo.nflag != 0 {
+        return addrtostr6(addr);
     }
-    Ok(text)
+    if let Some(text) = ndo.ipv6_names.borrow().get(addr) {
+        return text.clone();
+    }
+    let text = match (ndo.host_name6)(addr) {
+        Some(name) => host_text(ndo, &name),
+        None => addrtostr6(addr),
+    };
+    ndo.ipv6_names.borrow_mut().insert(*addr, text.clone());
+    text
 }
 
 /// The longest NSAP address that gets printed. addrtoname.c.
@@ -582,17 +621,71 @@ mod tests {
         assert_eq!(addr([0, 0, 0, 0, 1, 0, 0x0102, 0x0304]), "::1:0:102:304");
     }
 
+    /// The lookups of the stub resolver so far, which make each name it
+    /// gives new.
+    static LOOKUPS: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+
+    /// A resolver that knows the addresses with a first byte of 10 or 0x20
+    /// and names them anew on each call.
+    fn names(first: u8) -> Option<Vec<u8>> {
+        let n = LOOKUPS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        (first == 10 || first == 0x20).then(|| format!("h{n}.example.com").into_bytes())
+    }
+
+    fn resolving(out: &mut Vec<u8>) -> Netdissect<'_> {
+        let mut ndo = Netdissect::new(out);
+        ndo.host_name = |addr| names(addr[0]);
+        ndo.host_name6 = |addr| names(addr[0]);
+        ndo
+    }
+
+    fn is_name(text: &str) -> bool {
+        text.starts_with('h') && text.ends_with(".example.com")
+    }
+
     #[test]
-    fn ipv6_addresses_need_n_for_now() {
+    fn ip_addresses_take_the_names_of_the_resolver() {
         let mut out = Vec::new();
-        let mut ndo = Netdissect::new(&mut out);
-        let bytes = [0; 17];
+        let ndo = resolving(&mut out);
+        let name = ipaddr_string(&ndo, [10, 0, 0, 1]);
+        assert!(is_name(&name), "{name}");
+        assert_eq!(ipaddr_string(&ndo, [192, 0, 2, 1]), "192.0.2.1");
+        let mut v6 = [0; 16];
+        assert_eq!(ip6addr_string(&ndo, &v6), "::");
+        v6[0] = 0x20;
+        let name6 = ip6addr_string(&ndo, &v6);
+        assert!(is_name(&name6), "{name6}");
+        // Each address is looked up once and keeps its first name.
+        assert_eq!(ipaddr_string(&ndo, [10, 0, 0, 1]), name);
+        assert_eq!(ip6addr_string(&ndo, &v6), name6);
+    }
+
+    #[test]
+    fn big_n_cuts_the_domain_and_n_skips_the_resolver() {
+        let mut out = Vec::new();
+        let mut ndo = resolving(&mut out);
+        ndo.big_nflag = 1;
+        let name = ipaddr_string(&ndo, [10, 0, 0, 1]);
+        assert!(name.starts_with('h') && !name.contains('.'), "{name}");
+        let mut out = Vec::new();
+        let mut ndo = resolving(&mut out);
+        ndo.nflag = 1;
+        assert_eq!(ipaddr_string(&ndo, [10, 0, 0, 1]), "10.0.0.1");
+        let bytes = [0x20; 17];
         assert_eq!(get_ip6addr_string(&ndo, &bytes, 2), Err(Truncated));
         assert_eq!(
             get_ip6addr_string(&ndo, &bytes, 1).as_deref(),
-            Ok(":: ** Not implemented: names of IP addresses")
+            Ok("2020:2020:2020:2020:2020:2020:2020:2020")
         );
-        ndo.nflag = 1;
-        assert_eq!(get_ip6addr_string(&ndo, &bytes, 1).as_deref(), Ok("::"));
+    }
+
+    #[test]
+    fn f_looks_up_only_the_local_network() {
+        let mut out = Vec::new();
+        let mut ndo = resolving(&mut out);
+        ndo.f_localnet = u32::from_ne_bytes([10, 1, 0, 0]);
+        ndo.f_netmask = u32::from_ne_bytes([255, 255, 0, 0]);
+        assert_eq!(ipaddr_string(&ndo, [10, 2, 0, 1]), "10.2.0.1");
+        assert!(is_name(&ipaddr_string(&ndo, [10, 1, 0, 1])));
     }
 }

@@ -7,6 +7,10 @@
 use std::ffi::c_int;
 use std::sync::OnceLock;
 
+mod hosts;
+
+pub use hosts::{host_name, host_name6, sockets_init};
+
 /// The fields of `struct tm` that every C library has, with the values that
 /// the C library gives, and the name of the time zone.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
