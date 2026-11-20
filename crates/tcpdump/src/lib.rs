@@ -84,6 +84,7 @@ pub mod print_isakmp;
 pub mod print_isoclns;
 pub mod print_juniper;
 pub mod print_krb;
+pub mod print_l2tp;
 pub mod print_ldp;
 pub mod print_lisp;
 pub mod print_llc;
