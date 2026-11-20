@@ -242,6 +242,8 @@ icmpv6_nodeinfo_queryipv6 icmpv6_nodeinfo_queryipv6.out
 icmpv6_nodeinfo_replyipv4 icmpv6_nodeinfo_replyipv4.out
 icmpv6_nodeinfo_replyipv6 icmpv6_nodeinfo_replyipv6.out
 icmpv6_opt24-v icmpv6_opt24-v.out
+ieee802.11_parse_elements_oobr ieee802.11_parse_elements_oobr.out
+ieee802.11_tim_ie_oobr ieee802.11_tim_ie_oobr.out
 igmpv1 igmpv1.out
 igmpv2 igmpv2.out
 igmpv3-queries igmpv3-queries.out
