@@ -119,6 +119,7 @@ pub mod print_radius;
 pub mod print_raw;
 pub mod print_resp;
 pub mod print_rip;
+pub mod print_ripng;
 pub mod print_rpki_rtr;
 pub mod print_rsvp;
 pub mod print_rt6;

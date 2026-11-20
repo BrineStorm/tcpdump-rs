@@ -202,6 +202,7 @@ hoobr_lookup_nsap hoobr_lookup_nsap.out
 hoobr_nfs_printfh hoobr_nfs_printfh.out
 hoobr_nfs_xid_map_enter hoobr_nfs_xid_map_enter.out
 hoobr_pimv1 hoobr_pimv1.out
+hoobr_ripng_print hoobr_ripng_print.out
 hoobr_rt6_print hoobr_rt6_print.out
 hoobr_safeputs hoobr_safeputs.out
 hsrp_1 hsrp_1.out
