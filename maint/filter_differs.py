@@ -36,6 +36,8 @@ HEADER = """# Filter tests of libpcap master whose expected programs differ from
 # wlan-data      an 802.11 data frame is checked with one comparison under a mask
 # field-neq      `!=` on an ATM or MTP3 field negates the comparison
 # mtp3-load      the DPC and SLS fields of MTP3 are loaded with shorter loads
+# slip-dir       the direction of SLIP compares the first byte with the codes
+#                of both directions
 #
 # The tests below fail because libpcap 1.10.7 rejects the filter.
 #
@@ -55,7 +57,7 @@ HEADER = """# Filter tests of libpcap master whose expected programs differ from
 ORDER = ['relation', 'load-register', 'neg-constant', 'byteop-load', 'image',
          'host-linktype', 'decnet-dst', 'const-fold',
          'tran-load', 'isis-pdu-mask', 'range-one',
-         'port-any', 'arcnet-old', 'wlan-data', 'field-neq', 'mtp3-load',
+         'port-any', 'arcnet-old', 'wlan-data', 'field-neq', 'mtp3-load', 'slip-dir',
          'dsa-tag', 'bacnet', 'vxlan', 'wlan-ba', 'ppi-wlan', 'eproto-names',
          'arith-const', 'memregs', 'jset-ones']
 
@@ -139,6 +141,8 @@ def reasons_of(key, expr, exp, got):
         reasons.add('field-neq')
     if re.search(r'\bh?(dpc|sls)\b', expr):
         reasons.add('mtp3-load')
+    if key.startswith('accept_slip_') and re.fullmatch(r'inbound|outbound', expr):
+        reasons.add('slip-dir')
     exp_lines, got_lines = shape(exp, False), shape(got, True)
     # The optimizer of 1.10.7 joins the checks in another order.
     if (re.search(r'\bport(range)?\b', expr) and not re.search(r'tcp|udp|sctp', expr)

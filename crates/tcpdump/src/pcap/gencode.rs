@@ -2360,6 +2360,116 @@ impl Compiler {
         ))
     }
 
+    /// A constant as an arithmetic value. gencode.c, gen_loadi_internal.
+    fn gen_loadi_internal(&mut self, val: u32) -> R<usize> {
+        let reg = self.alloc_reg()?;
+        let s = self.new_stmt_k(op(BPF_LD | BPF_IMM), val);
+        let st = self.new_stmt_k(op(BPF_ST), reg as u32);
+        self.ic.stmts[s].next = Some(st);
+        Ok(self.new_arth(s, reg))
+    }
+
+    /// Packets of an interface. gencode.c, gen_ifindex.
+    fn gen_ifindex_internal(&mut self, ifindex: i32) -> R<usize> {
+        if self.linktype == DLT_LINUX_SLL2 {
+            return self.gen_cmp(OffRel::LinkHdr, 4, BPF_W, ifindex as u32);
+        }
+        // Other link types need the Linux extensions of BPF, which a
+        // savefile does not have. The port reads savefiles only.
+        let message = format!(
+            "ifindex not supported on {} when reading savefiles",
+            pcap_datalink_val_to_description_or_dlt(self.linktype)
+        );
+        Err(self.bpf_error(message))
+    }
+
+    /// Packets sent by the host when `outbound` is set, received ones
+    /// otherwise. gencode.c, gen_inbound.
+    fn gen_inbound_internal(&mut self, outbound: bool) -> R<usize> {
+        const IPNET_OUTBOUND: u32 = 1;
+        const IPNET_INBOUND: u32 = 2;
+        const LINUX_SLL_OUTGOING: u32 = 4;
+        const PF_IN: u32 = 1;
+        const PF_OUT: u32 = 2;
+        // offsetof(struct pfloghdr, dir) in pflog.h.
+        const PFLOG_DIR: u32 = 60;
+        const PPP_PPPD_IN: u32 = 0x00;
+        const PPP_PPPD_OUT: u32 = 0x01;
+        match self.linktype {
+            DLT_SLIP => {
+                let a0 = self.gen_loadi_internal(0)?;
+                let a0 = self.gen_load_internal(i32::from(Q_LINK), a0, 1)?;
+                let a1 = self.gen_loadi_internal(0)?;
+                Ok(self.gen_relation_internal(op(BPF_JEQ), a0, a1, outbound))
+            }
+            DLT_IPNET => {
+                let v = if outbound {
+                    IPNET_OUTBOUND
+                } else {
+                    IPNET_INBOUND
+                };
+                self.gen_cmp(OffRel::LinkHdr, 2, BPF_H, v)
+            }
+            DLT_LINUX_SLL => {
+                let b0 = self.gen_cmp(OffRel::LinkHdr, 0, BPF_H, LINUX_SLL_OUTGOING)?;
+                if !outbound {
+                    self.not(b0);
+                }
+                Ok(b0)
+            }
+            DLT_LINUX_SLL2 => {
+                let b0 = self.gen_cmp(OffRel::LinkHdr, 10, BPF_B, LINUX_SLL_OUTGOING)?;
+                if !outbound {
+                    self.not(b0);
+                }
+                Ok(b0)
+            }
+            DLT_PFLOG => {
+                let v = if outbound { PF_OUT } else { PF_IN };
+                self.gen_cmp(OffRel::LinkHdr, PFLOG_DIR, BPF_B, v)
+            }
+            DLT_PPP_PPPD => {
+                let v = if outbound { PPP_PPPD_OUT } else { PPP_PPPD_IN };
+                self.gen_cmp(OffRel::LinkHdr, 0, BPF_B, v)
+            }
+            // The direction is the low bit of the flags of the Juniper
+            // header, set for packets received.
+            DLT_JUNIPER_MFR
+            | DLT_JUNIPER_MLFR
+            | DLT_JUNIPER_MLPPP
+            | DLT_JUNIPER_ATM1
+            | DLT_JUNIPER_ATM2
+            | DLT_JUNIPER_PPPOE
+            | DLT_JUNIPER_PPPOE_ATM
+            | DLT_JUNIPER_GGSN
+            | DLT_JUNIPER_ES
+            | DLT_JUNIPER_MONITOR
+            | DLT_JUNIPER_SERVICES
+            | DLT_JUNIPER_ETHER
+            | DLT_JUNIPER_PPP
+            | DLT_JUNIPER_FRELAY
+            | DLT_JUNIPER_CHDLC
+            | DLT_JUNIPER_VP
+            | DLT_JUNIPER_ST
+            | DLT_JUNIPER_ISM
+            | DLT_JUNIPER_VS
+            | DLT_JUNIPER_SRX_E2E
+            | DLT_JUNIPER_FIBRECHANNEL
+            | DLT_JUNIPER_ATM_CEMIC => {
+                let v = if outbound { 0 } else { 1 };
+                self.gen_mcmp(OffRel::LinkHdr, 3, BPF_B, v, 0x01)
+            }
+            // As for gen_ifindex_internal.
+            _ => {
+                let message = format!(
+                    "inbound/outbound not supported on {} when reading savefiles",
+                    pcap_datalink_val_to_description_or_dlt(self.linktype)
+                );
+                Err(self.bpf_error(message))
+            }
+        }
+    }
+
     /// An ARCnet address. gencode.c, gen_acode.
     fn gen_acode_internal(&mut self, s: &str, q: Qual) -> R<usize> {
         if !matches!(self.linktype, DLT_ARCNET | DLT_ARCNET_LINUX) {
@@ -3143,11 +3253,7 @@ impl Gen for Compiler {
     }
 
     fn gen_loadi(&mut self, val: u32) -> Option<usize> {
-        let reg = self.alloc_reg().ok()?;
-        let s = self.new_stmt_k(op(BPF_LD | BPF_IMM), val);
-        let st = self.new_stmt_k(op(BPF_ST), reg as u32);
-        self.ic.stmts[s].next = Some(st);
-        Some(self.new_arth(s, reg))
+        self.gen_loadi_internal(val).ok()
     }
 
     fn gen_load(&mut self, proto: i32, inst: usize, size: u32) -> Option<usize> {
@@ -3243,12 +3349,12 @@ impl Gen for Compiler {
         self.gen_multicast_internal(proto).ok()
     }
 
-    fn gen_ifindex(&mut self, _ifindex: i32) -> Option<usize> {
-        self.not_ported("gen_ifindex").ok()
+    fn gen_ifindex(&mut self, ifindex: i32) -> Option<usize> {
+        self.gen_ifindex_internal(ifindex).ok()
     }
 
-    fn gen_inbound(&mut self, _dir: i32) -> Option<usize> {
-        self.not_ported("gen_inbound").ok()
+    fn gen_inbound(&mut self, dir: i32) -> Option<usize> {
+        self.gen_inbound_internal(dir != 0).ok()
     }
 
     fn gen_llc(&mut self) -> Option<usize> {
