@@ -2390,8 +2390,6 @@ impl Compiler {
         const LINUX_SLL_OUTGOING: u32 = 4;
         const PF_IN: u32 = 1;
         const PF_OUT: u32 = 2;
-        // offsetof(struct pfloghdr, dir) in pflog.h.
-        const PFLOG_DIR: u32 = 60;
         const PPP_PPPD_IN: u32 = 0x00;
         const PPP_PPPD_OUT: u32 = 0x01;
         match self.linktype {
@@ -2541,6 +2539,39 @@ impl Compiler {
         self.off_nl = 0;
         self.off_nl_nosnap = 0;
         Ok(b0)
+    }
+
+    /// A number field of the pflog header. gencode.c, gen_pf_rnr,
+    /// gen_pf_srnr, gen_pf_reason and gen_pf_action, which differ only in
+    /// the field.
+    fn gen_pf_field(&mut self, what: &str, offset: u32, size: u16, v: i32) -> R<usize> {
+        if self.linktype != DLT_PFLOG {
+            return Err(self.bpf_error(format!("{what} supported only on PF linktype")));
+        }
+        self.gen_cmp(OffRel::LinkHdr, offset, size, v as u32)
+    }
+
+    /// The start of a name field of the pflog header, the interface or
+    /// the ruleset. gencode.c, gen_pf_ifname and gen_pf_ruleset.
+    fn gen_pf_name(&mut self, name: &str, what: &str, offset: u32) -> R<usize> {
+        if self.linktype != DLT_PFLOG {
+            return Err(self.bpf_error(format!("{what} supported only on PF linktype")));
+        }
+        if name.len() >= PFLOG_NAME_SIZE {
+            let message = if what == "ifname" {
+                format!(
+                    "ifname interface names can only be {} characters",
+                    PFLOG_NAME_SIZE - 1
+                )
+            } else {
+                format!(
+                    "ruleset names can only be {} characters",
+                    PFLOG_NAME_SIZE - 1
+                )
+            };
+            return Err(self.bpf_error(message));
+        }
+        self.gen_bcmp(OffRel::LinkHdr, offset, name.as_bytes())
     }
 
     /// An ARCnet address. gencode.c, gen_acode.
@@ -3516,28 +3547,30 @@ impl Gen for Compiler {
             .ok()
     }
 
-    fn gen_pf_ifname(&mut self, _ifname: &str) -> Option<usize> {
-        self.not_ported("gen_pf_ifname").ok()
+    fn gen_pf_ifname(&mut self, ifname: &str) -> Option<usize> {
+        self.gen_pf_name(ifname, "ifname", PFLOG_IFNAME).ok()
     }
 
-    fn gen_pf_rnr(&mut self, _rnr: i32) -> Option<usize> {
-        self.not_ported("gen_pf_rnr").ok()
+    fn gen_pf_rnr(&mut self, rnr: i32) -> Option<usize> {
+        self.gen_pf_field("rnr", PFLOG_RULENR, BPF_W, rnr).ok()
     }
 
-    fn gen_pf_srnr(&mut self, _srnr: i32) -> Option<usize> {
-        self.not_ported("gen_pf_srnr").ok()
+    fn gen_pf_srnr(&mut self, srnr: i32) -> Option<usize> {
+        self.gen_pf_field("srnr", PFLOG_SUBRULENR, BPF_W, srnr).ok()
     }
 
-    fn gen_pf_ruleset(&mut self, _ruleset: &str) -> Option<usize> {
-        self.not_ported("gen_pf_ruleset").ok()
+    fn gen_pf_ruleset(&mut self, ruleset: &str) -> Option<usize> {
+        self.gen_pf_name(ruleset, "ruleset", PFLOG_RULESET).ok()
     }
 
-    fn gen_pf_reason(&mut self, _reason: i32) -> Option<usize> {
-        self.not_ported("gen_pf_reason").ok()
+    fn gen_pf_reason(&mut self, reason: i32) -> Option<usize> {
+        self.gen_pf_field("reason", PFLOG_REASON, BPF_B, reason)
+            .ok()
     }
 
-    fn gen_pf_action(&mut self, _action: i32) -> Option<usize> {
-        self.not_ported("gen_pf_action").ok()
+    fn gen_pf_action(&mut self, action: i32) -> Option<usize> {
+        self.gen_pf_field("action", PFLOG_ACTION, BPF_B, action)
+            .ok()
     }
 
     fn gen_p80211_type(&mut self, ty: u32, mask: u32) -> Option<usize> {
@@ -3682,6 +3715,17 @@ pub(super) fn defines(files: &[&str]) -> std::collections::BTreeMap<String, i64>
     defines
 }
 
+// The offsets of the fields of `struct pfloghdr` in pflog.h, and the size of
+// its `ifname` and `ruleset` fields.
+const PFLOG_ACTION: u32 = 2;
+const PFLOG_REASON: u32 = 3;
+const PFLOG_IFNAME: u32 = 4;
+const PFLOG_RULESET: u32 = 20;
+const PFLOG_RULENR: u32 = 36;
+const PFLOG_SUBRULENR: u32 = 40;
+const PFLOG_DIR: u32 = 60;
+const PFLOG_NAME_SIZE: usize = 16;
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -3704,6 +3748,56 @@ mod tests {
             ("IEEE80211_FC0_SUBTYPE_ACK", IEEE80211_FC0_SUBTYPE_ACK),
         ] {
             assert_eq!(ieee80211.get(name), Some(&i64::from(value)), "{name}");
+        }
+    }
+
+    /// Computes the offsets of the fields of `struct pfloghdr` from pflog.h.
+    #[test]
+    fn pflog_offsets_match_the_header_of_libpcap() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream-libpcap");
+        let text = std::fs::read_to_string(root.join("pflog.h")).expect("pflog.h");
+        let sizes = defines(&["pflog.h"]);
+        let body = text.split("struct pfloghdr {").nth(1).expect("pfloghdr");
+        let body = body.split("#if").next().expect("fields");
+        let mut offsets = std::collections::BTreeMap::new();
+        let mut offset = 0;
+        for field in body.split(';').filter(|f| !f.trim().is_empty()) {
+            let mut words = field.split_whitespace();
+            let (ty, name) = (words.next().expect("type"), words.next().expect("name"));
+            let (name, count) = match name.split_once('[') {
+                Some((name, count)) => {
+                    let count = count.trim_end_matches(']');
+                    (
+                        name,
+                        sizes
+                            .get(count)
+                            .copied()
+                            .unwrap_or_else(|| count.parse().expect(count)),
+                    )
+                }
+                None => (name, 1),
+            };
+            let size = match ty {
+                "uint8_t" | "char" => 1,
+                "uint32_t" | "int32_t" => 4,
+                _ => panic!("{ty}"),
+            };
+            offsets.insert(name, offset);
+            offset += size * count;
+        }
+        for (name, value) in [
+            ("action", PFLOG_ACTION),
+            ("reason", PFLOG_REASON),
+            ("ifname", PFLOG_IFNAME),
+            ("ruleset", PFLOG_RULESET),
+            ("rulenr", PFLOG_RULENR),
+            ("subrulenr", PFLOG_SUBRULENR),
+            ("dir", PFLOG_DIR),
+        ] {
+            assert_eq!(offsets.get(name), Some(&i64::from(value)), "{name}");
+        }
+        for name in ["PFLOG_IFNAMSIZ", "PFLOG_RULESET_NAME_SIZE"] {
+            assert_eq!(sizes.get(name), Some(&(PFLOG_NAME_SIZE as i64)), "{name}");
         }
     }
 }
