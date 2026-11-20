@@ -30,12 +30,13 @@ HEADER = """# Filter tests of libpcap master whose expected programs differ from
 # port-any       a port without a protocol checks TCP, UDP and SCTP first and
 #                the ports once
 # arcnet-old     ARCnet checks only the system codes of RFC 1201 for IPv4 and ARP
+# wlan-data      an 802.11 data frame is checked with one comparison under a mask
 """
 
 ORDER = ['relation', 'load-register', 'neg-constant', 'byteop-load', 'image',
          'host-linktype', 'decnet-dst', 'const-fold',
          'tran-load', 'isis-pdu-mask', 'range-one',
-         'port-any', 'arcnet-old']
+         'port-any', 'arcnet-old', 'wlan-data']
 
 
 def shape(prog, ours):
@@ -84,6 +85,9 @@ def reasons_of(key, expr, exp, got):
     if ('ARCNET' in key and re.search(r'jeq +#0xf[01] ', got)
             and not re.search(r'jeq +#0xf[01] ', exp)):
         reasons.add('arcnet-old')
+    if (re.search(r'and +#0xc\n\(\d+\) jeq +#0x8 ', exp)
+            and re.search(r'jset +#0x4 ', got)):
+        reasons.add('wlan-data')
     exp_lines, got_lines = shape(exp, False), shape(got, True)
     # The optimizer of 1.10.7 joins the checks in another order.
     if (re.search(r'\bport(range)?\b', expr) and not re.search(r'tcp|udp|sctp', expr)

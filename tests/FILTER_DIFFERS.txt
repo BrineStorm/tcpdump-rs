@@ -19,6 +19,7 @@
 # port-any       a port without a protocol checks TCP, UDP and SCTP first and
 #                the ports once
 # arcnet-old     ARCnet checks only the system codes of RFC 1201 for IPv4 and ARP
+# wlan-data      an 802.11 data frame is checked with one comparison under a mask
 accept_0_arth_eq_0_unopt_0	relation
 accept_0_eq_0_unopt_0	relation
 accept_0_eq_0_unopt_1	relation neg-constant image
@@ -29,12 +30,16 @@ accept_14_memregs_before_link_IEEE802_11_opt_0	image
 accept_14_memregs_before_link_IEEE802_11_unopt_0	relation load-register
 accept_14_memregs_before_tcp_EN10MB_opt_0	load-register image tran-load
 accept_14_memregs_before_tcp_EN10MB_unopt_0	relation load-register image tran-load
+accept_14_memregs_before_tcp_IEEE802_11_opt_0	relation load-register image tran-load
+accept_14_memregs_before_tcp_IEEE802_11_unopt_0	relation load-register image tran-load
 accept_15_memregs_before_link_EN10MB_opt_0	image
 accept_15_memregs_before_link_EN10MB_unopt_0	relation load-register
 accept_15_memregs_before_link_IEEE802_11_opt_0	image
 accept_15_memregs_before_link_IEEE802_11_unopt_0	relation load-register
 accept_15_memregs_before_tcp_EN10MB_opt_0	load-register image tran-load
 accept_15_memregs_before_tcp_EN10MB_unopt_0	relation load-register image tran-load
+accept_15_memregs_before_tcp_IEEE802_11_opt_0	relation load-register image tran-load
+accept_15_memregs_before_tcp_IEEE802_11_unopt_0	relation load-register image tran-load
 accept_16_arth_imm_unopt_0	relation
 accept_16_arth_len_opt_0	image
 accept_16_arth_len_unopt_0	relation
@@ -46,6 +51,7 @@ accept_1_eq_1_unopt_0	relation
 accept_1_eq_1_unopt_1	relation neg-constant image
 accept_PDA_eq_PDA_opt_0	image
 accept_PDA_eq_PDA_unopt_0	relation load-register
+accept_arp_host_addr_PFLOG_unopt_0	load-register image const-fold
 accept_arp_host_addr_arcnet_opt_0	host-linktype
 accept_arp_host_addr_arcnet_unopt_0	host-linktype
 accept_arp_host_addr_c_hdlc_unopt_0	host-linktype
@@ -53,6 +59,8 @@ accept_arp_host_addr_en10mb_unopt_0	host-linktype
 accept_arp_host_addr_en10mb_unopt_1	host-linktype
 accept_arp_host_addr_en10mb_unopt_2	host-linktype
 accept_arp_host_addr_fddi_unopt_0	host-linktype
+accept_arp_host_addr_ieee802_11_opt_0	load-register image wlan-data
+accept_arp_host_addr_ieee802_11_unopt_0	load-register image wlan-data
 accept_arp_host_addr_ieee802_unopt_0	host-linktype
 accept_arp_host_addr_ip_over_fc_unopt_0	host-linktype
 accept_arp_host_addr_ipoieee1394_unopt_0	host-linktype
@@ -64,6 +72,9 @@ accept_arp_host_addr_raw_unopt_0	const-fold
 accept_arp_host_addr_sunatm_unopt_0	host-linktype
 accept_arp_host_addr_symfw_unopt_0	host-linktype
 accept_arp_index_EN10MB_unopt_0	relation load-register
+accept_arp_index_IEEE802_11_RADIO_AVS_opt_0	relation load-register image wlan-data
+accept_arp_index_IEEE802_11_RADIO_AVS_unopt_0	relation load-register image wlan-data
+accept_arp_index_PFLOG_unopt_0	load-register image const-fold
 accept_arp_index_RAW_unopt_0	load-register const-fold
 accept_arp_net_addr_unopt_0	host-linktype
 accept_arp_net_addr_unopt_1	host-linktype
@@ -80,6 +91,9 @@ accept_arp_net_addr_unopt_11	host-linktype
 accept_arp_net_addr_unopt_12	host-linktype
 accept_arp_net_addr_unopt_13	host-linktype
 accept_atalk_index_ARCNET_LINUX_unopt_0	relation load-register
+accept_atalk_index_PFLOG_unopt_0	load-register image const-fold
+accept_atalk_index_PPI_opt_0	relation load-register image wlan-data
+accept_atalk_index_PPI_unopt_0	relation load-register image wlan-data
 accept_bool_reduction_returns_false_unopt_0	const-fold
 accept_bool_reduction_returns_false_unopt_1	const-fold
 accept_bool_reduction_returns_false_unopt_2	const-fold
@@ -146,8 +160,28 @@ accept_decnet_dst_host_unopt_0	decnet-dst
 accept_decnet_dst_host_unopt_1	decnet-dst
 accept_decnet_host_opt_0	decnet-dst
 accept_decnet_host_unopt_0	decnet-dst
+accept_decnet_index_IEEE802_11_opt_0	relation load-register image wlan-data
+accept_decnet_index_IEEE802_11_unopt_0	relation load-register image wlan-data
 accept_decnet_index_PPP_unopt_0	relation load-register
+accept_decnet_index_PRISM_HEADER_opt_0	relation load-register image wlan-data
+accept_decnet_index_PRISM_HEADER_unopt_0	relation load-register image wlan-data
 accept_div_by_0_optimizer_unopt_0	relation
+accept_dst_host_ipv6addr_IEEE802_11_opt_0	load-register image wlan-data
+accept_dst_host_ipv6addr_IEEE802_11_opt_1	load-register image wlan-data
+accept_dst_host_ipv6addr_IEEE802_11_opt_2	load-register image wlan-data
+accept_dst_host_ipv6addr_IEEE802_11_opt_3	load-register image wlan-data
+accept_dst_host_ipv6addr_IEEE802_11_opt_4	load-register image wlan-data
+accept_dst_host_ipv6addr_IEEE802_11_opt_5	load-register image wlan-data
+accept_dst_host_ipv6addr_IEEE802_11_opt_6	load-register image wlan-data
+accept_dst_host_ipv6addr_IEEE802_11_opt_7	load-register image wlan-data
+accept_dst_host_ipv6addr_IEEE802_11_unopt_0	load-register image wlan-data
+accept_dst_host_ipv6addr_IEEE802_11_unopt_1	load-register image wlan-data
+accept_dst_host_ipv6addr_IEEE802_11_unopt_2	load-register image wlan-data
+accept_dst_host_ipv6addr_IEEE802_11_unopt_3	load-register image wlan-data
+accept_dst_host_ipv6addr_IEEE802_11_unopt_4	load-register image wlan-data
+accept_dst_host_ipv6addr_IEEE802_11_unopt_5	load-register image wlan-data
+accept_dst_host_ipv6addr_IEEE802_11_unopt_6	load-register image wlan-data
+accept_dst_host_ipv6addr_IEEE802_11_unopt_7	load-register image wlan-data
 accept_dst_port_opt_0	load-register port-any
 accept_dst_port_opt_1	load-register range-one port-any
 accept_dst_port_opt_2	load-register range-one port-any
@@ -193,16 +227,106 @@ accept_host_ipv4addr_FDDI_unopt_31	host-linktype
 accept_host_ipv4addr_FDDI_unopt_32	host-linktype
 accept_host_ipv4addr_FDDI_unopt_33	host-linktype
 accept_host_ipv4addr_FDDI_unopt_34	host-linktype
+accept_host_ipv6addr_IEEE802_11_opt_0	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_opt_1	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_opt_2	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_opt_3	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_opt_4	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_opt_5	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_opt_6	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_opt_7	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_opt_8	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_opt_9	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_opt_10	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_opt_11	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_opt_12	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_opt_13	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_opt_14	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_opt_15	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_opt_16	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_opt_17	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_opt_18	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_opt_19	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_opt_20	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_opt_21	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_opt_22	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_opt_23	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_opt_24	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_opt_25	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_opt_26	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_opt_27	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_opt_28	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_opt_29	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_opt_30	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_opt_31	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_unopt_0	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_unopt_1	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_unopt_2	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_unopt_3	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_unopt_4	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_unopt_5	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_unopt_6	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_unopt_7	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_unopt_8	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_unopt_9	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_unopt_10	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_unopt_11	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_unopt_12	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_unopt_13	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_unopt_14	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_unopt_15	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_unopt_16	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_unopt_17	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_unopt_18	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_unopt_19	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_unopt_20	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_unopt_21	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_unopt_22	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_unopt_23	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_unopt_24	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_unopt_25	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_unopt_26	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_unopt_27	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_unopt_28	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_unopt_29	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_unopt_30	load-register image wlan-data
+accept_host_ipv6addr_IEEE802_11_unopt_31	load-register image wlan-data
+accept_icmp6_10_index_PFLOG_opt_0	load-register
+accept_icmp6_10_index_PFLOG_unopt_0	relation load-register image
 accept_icmp6_index_ARCNET_LINUX_unopt_0	relation load-register
 accept_icmp6_index_EN10MB_unopt_0	relation load-register
+accept_icmp6_index_IEEE802_11_RADIO_AVS_opt_0	relation load-register image wlan-data
+accept_icmp6_index_IEEE802_11_RADIO_AVS_unopt_0	relation load-register image wlan-data
+accept_icmp6_index_IEEE802_11_RADIO_opt_0	relation load-register image wlan-data
+accept_icmp6_index_IEEE802_11_RADIO_unopt_0	relation load-register image wlan-data
+accept_icmp6_index_IEEE802_11_opt_0	relation load-register image wlan-data
+accept_icmp6_index_IEEE802_11_unopt_0	relation load-register image wlan-data
 accept_icmp6_index_LINUX_SLL2_unopt_0	relation load-register
 accept_icmp6_index_LINUX_SLL_unopt_0	relation load-register
+accept_icmp6_index_PPI_opt_0	relation load-register image wlan-data
+accept_icmp6_index_PPI_unopt_0	relation load-register image wlan-data
 accept_icmp6_index_PPP_unopt_0	relation load-register
+accept_icmp6_index_PRISM_HEADER_opt_0	relation load-register image wlan-data
+accept_icmp6_index_PRISM_HEADER_unopt_0	relation load-register image wlan-data
 accept_icmp6_index_RAW_unopt_0	relation load-register
 accept_icmp6_types_unopt_0	relation
+accept_icmp_index_IEEE802_11_opt_0	relation load-register image tran-load wlan-data
+accept_icmp_index_IEEE802_11_unopt_0	relation load-register image tran-load wlan-data
 accept_icmp_index_LINUX_SLL_unopt_0	relation load-register image tran-load
+accept_icmp_index_PPI_opt_0	relation load-register image tran-load wlan-data
+accept_icmp_index_PPI_unopt_0	relation load-register image tran-load wlan-data
 accept_icmp_types_unopt_0	relation
+accept_igmp_index_IEEE802_11_RADIO_opt_0	relation load-register image tran-load wlan-data
+accept_igmp_index_IEEE802_11_RADIO_unopt_0	relation load-register image tran-load wlan-data
 accept_igmp_index_LINUX_SLL2_unopt_0	relation load-register image tran-load
+accept_igmp_index_PRISM_HEADER_opt_0	relation load-register image tran-load wlan-data
+accept_igmp_index_PRISM_HEADER_unopt_0	relation load-register image tran-load wlan-data
+accept_igrp_9_index_IEEE802_11_RADIO_AVS_opt_0	relation load-register image tran-load wlan-data
+accept_igrp_9_index_IEEE802_11_RADIO_AVS_unopt_0	relation load-register image tran-load wlan-data
+accept_igrp_9_index_IEEE802_11_opt_0	relation load-register image tran-load wlan-data
+accept_igrp_9_index_IEEE802_11_unopt_0	relation load-register image tran-load wlan-data
+accept_ip6_10_index_PFLOG_opt_0	load-register image
+accept_ip6_10_index_PFLOG_unopt_0	relation load-register image
 accept_ip6_dst_net_0_unopt_0	host-linktype
 accept_ip6_dst_net_0_unopt_1	host-linktype
 accept_ip6_dst_net_40_unopt_0	host-linktype
@@ -229,6 +353,8 @@ accept_ip6_host_addr_unopt_17	host-linktype
 accept_ip6_host_addr_unopt_18	host-linktype
 accept_ip6_host_addr_unopt_19	host-linktype
 accept_ip6_index_EN10MB_unopt_0	relation load-register
+accept_ip6_index_IEEE802_11_RADIO_AVS_opt_0	relation load-register image wlan-data
+accept_ip6_index_IEEE802_11_RADIO_AVS_unopt_0	relation load-register image wlan-data
 accept_ip6_net_unopt_0	host-linktype
 accept_ip6_net_unopt_1	host-linktype
 accept_ip6_net_unopt_2	host-linktype
@@ -259,6 +385,10 @@ accept_ip_host_addr_unopt_19	host-linktype
 accept_ip_host_addr_unopt_20	host-linktype
 accept_ip_host_addr_unopt_21	host-linktype
 accept_ip_index_EN10MB_unopt_0	relation load-register
+accept_ip_index_IEEE802_11_opt_0	relation load-register image wlan-data
+accept_ip_index_IEEE802_11_unopt_0	relation load-register image wlan-data
+accept_ip_index_PRISM_HEADER_opt_0	relation load-register image wlan-data
+accept_ip_index_PRISM_HEADER_unopt_0	relation load-register image wlan-data
 accept_ip_index_RAW_unopt_0	relation load-register
 accept_ip_net_addr_unopt_0	host-linktype
 accept_ip_net_addr_unopt_1	host-linktype
@@ -304,6 +434,10 @@ accept_isis_snp_opt_0	isis-pdu-mask
 accept_isis_snp_opt_1	isis-pdu-mask
 accept_isis_snp_unopt_0	isis-pdu-mask
 accept_isis_snp_unopt_1	isis-pdu-mask
+accept_lat_index_IEEE802_11_RADIO_opt_0	relation load-register image wlan-data
+accept_lat_index_IEEE802_11_RADIO_unopt_0	relation load-register image wlan-data
+accept_lat_index_IEEE802_11_opt_0	relation load-register image wlan-data
+accept_lat_index_IEEE802_11_unopt_0	relation load-register image wlan-data
 accept_lat_index_LINUX_SLL2_unopt_0	relation load-register
 accept_ld_jset_0x00000000_unopt_0	relation load-register
 accept_ld_jset_0x000000FF_unopt_0	relation load-register
@@ -333,11 +467,19 @@ accept_len_eq_len_opt_0	image
 accept_len_eq_len_unopt_0	relation
 accept_link_index_ARCNET_LINUX_unopt_0	relation load-register
 accept_link_index_DSA_TAG_BRCM_unopt_0	relation load-register
+accept_link_index_IEEE802_11_RADIO_AVS_opt_0	load-register image
+accept_link_index_IEEE802_11_RADIO_AVS_unopt_0	relation load-register image
+accept_link_index_IEEE802_11_RADIO_opt_0	load-register image
+accept_link_index_IEEE802_11_RADIO_unopt_0	relation load-register image
 accept_link_index_IEEE802_11_unopt_0	relation load-register
 accept_link_index_LINUX_SLL2_unopt_0	relation load-register
 accept_link_index_LINUX_SLL_unopt_0	relation load-register
 accept_link_index_PFLOG_unopt_0	relation load-register
+accept_link_index_PPI_opt_0	load-register image
+accept_link_index_PPI_unopt_0	relation load-register image
 accept_link_index_PPP_unopt_0	relation load-register
+accept_link_index_PRISM_HEADER_opt_0	relation load-register image
+accept_link_index_PRISM_HEADER_unopt_0	relation load-register image
 accept_link_index_RAW_unopt_0	relation load-register
 accept_link_index_byte_EN10MB_unopt_0	relation load-register
 accept_link_index_byte_EN10MB_unopt_1	relation load-register
@@ -374,9 +516,32 @@ accept_link_proto_ip_ARCNET_LINUX_opt_0	arcnet-old
 accept_link_proto_ip_ARCNET_LINUX_unopt_0	arcnet-old
 accept_link_proto_ip_ARCNET_opt_0	arcnet-old
 accept_link_proto_ip_ARCNET_unopt_0	arcnet-old
+accept_link_proto_ip_IEEE802_11_RADIO_AVS_opt_0	load-register image wlan-data
+accept_link_proto_ip_IEEE802_11_RADIO_AVS_unopt_0	load-register image wlan-data
+accept_link_proto_ip_IEEE802_11_RADIO_opt_0	load-register image wlan-data
+accept_link_proto_ip_IEEE802_11_RADIO_unopt_0	load-register image wlan-data
+accept_link_proto_ip_IEEE802_11_opt_0	load-register image wlan-data
+accept_link_proto_ip_IEEE802_11_unopt_0	load-register image wlan-data
+accept_link_proto_ip_PPI_opt_0	load-register image wlan-data
+accept_link_proto_ip_PPI_unopt_0	load-register image wlan-data
+accept_link_proto_ip_PRISM_HEADER_opt_0	load-register image wlan-data
+accept_link_proto_ip_PRISM_HEADER_unopt_0	load-register image wlan-data
+accept_llc_IEEE802_11_RADIO_AVS_opt_1	load-register image
+accept_llc_IEEE802_11_RADIO_AVS_unopt_1	load-register image
+accept_llc_IEEE802_11_RADIO_opt_1	load-register image
+accept_llc_IEEE802_11_RADIO_unopt_1	load-register image
+accept_llc_PRISM_HEADER_opt_1	load-register image
+accept_llc_PRISM_HEADER_unopt_1	load-register image
 accept_lsh_by_32_optimizer_unopt_0	relation
 accept_mod_by_0_optimizer_unopt_0	relation
 accept_mopdl_index_ARCNET_LINUX_unopt_0	load-register const-fold
+accept_mopdl_index_IEEE802_11_opt_0	relation load-register image wlan-data
+accept_mopdl_index_IEEE802_11_unopt_0	relation load-register image wlan-data
+accept_mopdl_index_PRISM_HEADER_opt_0	relation load-register image wlan-data
+accept_mopdl_index_PRISM_HEADER_unopt_0	relation load-register image wlan-data
+accept_moprc_index_PFLOG_unopt_0	load-register image const-fold
+accept_moprc_index_PPI_opt_0	relation load-register image wlan-data
+accept_moprc_index_PPI_unopt_0	relation load-register image wlan-data
 accept_named_offsets_unopt_0	relation
 accept_neg_0_arth_eq_0_unopt_0	relation image
 accept_neg_1_arth_ne_1_arth_unopt_0	relation image
@@ -432,6 +597,10 @@ accept_net_ipv6addr_IP_OVER_FC_unopt_4	host-linktype
 accept_net_ipv6addr_IP_OVER_FC_unopt_5	host-linktype
 accept_pim_index_ARCNET_LINUX_opt_0	load-register tran-load arcnet-old
 accept_pim_index_ARCNET_LINUX_unopt_0	relation load-register image tran-load arcnet-old
+accept_pim_index_IEEE802_11_RADIO_opt_0	relation load-register image tran-load wlan-data
+accept_pim_index_IEEE802_11_RADIO_unopt_0	relation load-register image tran-load wlan-data
+accept_pim_index_IEEE802_11_opt_0	relation load-register image tran-load wlan-data
+accept_pim_index_IEEE802_11_unopt_0	relation load-register image tran-load wlan-data
 accept_port_opt_0	load-register port-any
 accept_port_opt_1	load-register port-any
 accept_port_opt_2	load-register range-one port-any
@@ -448,12 +617,15 @@ accept_radio_index_IEEE802_11_RADIO_AVS_unopt_0	relation load-register
 accept_radio_index_IEEE802_11_RADIO_unopt_0	relation load-register
 accept_radio_index_PRISM_HEADER_opt_0	relation load-register
 accept_radio_index_PRISM_HEADER_unopt_0	relation load-register
+accept_rarp_host_addr_PFLOG_unopt_0	load-register image const-fold
 accept_rarp_host_addr_arcnet_unopt_0	host-linktype
 accept_rarp_host_addr_c_hdlc_unopt_0	host-linktype
 accept_rarp_host_addr_en10mb_unopt_0	host-linktype
 accept_rarp_host_addr_en10mb_unopt_1	host-linktype
 accept_rarp_host_addr_en10mb_unopt_2	host-linktype
 accept_rarp_host_addr_fddi_unopt_0	host-linktype
+accept_rarp_host_addr_ieee802_11_opt_0	load-register image wlan-data
+accept_rarp_host_addr_ieee802_11_unopt_0	load-register image wlan-data
 accept_rarp_host_addr_ieee802_unopt_0	host-linktype
 accept_rarp_host_addr_ip_over_fc_unopt_0	host-linktype
 accept_rarp_host_addr_ipoieee1394_unopt_0	host-linktype
@@ -464,6 +636,10 @@ accept_rarp_host_addr_ppp_unopt_0	host-linktype
 accept_rarp_host_addr_raw_unopt_0	const-fold
 accept_rarp_host_addr_sunatm_unopt_0	host-linktype
 accept_rarp_host_addr_symfw_unopt_0	host-linktype
+accept_rarp_index_IEEE802_11_RADIO_opt_0	relation load-register image wlan-data
+accept_rarp_index_IEEE802_11_RADIO_unopt_0	relation load-register image wlan-data
+accept_rarp_index_IEEE802_11_opt_0	relation load-register image wlan-data
+accept_rarp_index_IEEE802_11_unopt_0	relation load-register image wlan-data
 accept_rarp_index_PPP_unopt_0	relation load-register
 accept_rarp_net_addr_unopt_0	host-linktype
 accept_rarp_net_addr_unopt_1	host-linktype
@@ -480,12 +656,19 @@ accept_rarp_net_addr_unopt_11	host-linktype
 accept_rarp_net_addr_unopt_12	host-linktype
 accept_rarp_net_addr_unopt_13	host-linktype
 accept_rsh_by_32_optimizer_unopt_0	relation
+accept_sca_index_IEEE802_11_RADIO_AVS_opt_0	relation load-register image wlan-data
+accept_sca_index_IEEE802_11_RADIO_AVS_unopt_0	relation load-register image wlan-data
 accept_sca_index_LINUX_SLL_unopt_0	relation load-register
+accept_sca_index_PFLOG_unopt_0	load-register image const-fold
 accept_sctp_dst_port_opt_1	load-register range-one
 accept_sctp_dst_port_opt_2	load-register range-one
 accept_sctp_dst_port_unopt_1	load-register range-one
 accept_sctp_dst_port_unopt_2	load-register range-one
 accept_sctp_index_EN10MB_unopt_0	relation load-register image tran-load
+accept_sctp_index_IEEE802_11_opt_0	relation load-register image tran-load wlan-data
+accept_sctp_index_IEEE802_11_unopt_0	relation load-register image tran-load wlan-data
+accept_sctp_index_PRISM_HEADER_opt_0	relation load-register image tran-load wlan-data
+accept_sctp_index_PRISM_HEADER_unopt_0	relation load-register image tran-load wlan-data
 accept_sctp_port_opt_2	load-register range-one
 accept_sctp_port_opt_3	load-register range-one
 accept_sctp_port_opt_4	load-register range-one
@@ -525,6 +708,38 @@ accept_src_and_dst_host_ipv4addr_FDDI_unopt_23	host-linktype
 accept_src_and_dst_host_ipv4addr_FDDI_unopt_24	host-linktype
 accept_src_and_dst_host_ipv4addr_FDDI_unopt_25	host-linktype
 accept_src_and_dst_host_ipv4addr_RAW_unopt_0	const-fold
+accept_src_and_dst_host_ipv6addr_IEEE802_11_opt_0	load-register image wlan-data
+accept_src_and_dst_host_ipv6addr_IEEE802_11_opt_1	load-register image wlan-data
+accept_src_and_dst_host_ipv6addr_IEEE802_11_opt_2	load-register image wlan-data
+accept_src_and_dst_host_ipv6addr_IEEE802_11_opt_3	load-register image wlan-data
+accept_src_and_dst_host_ipv6addr_IEEE802_11_opt_4	load-register image wlan-data
+accept_src_and_dst_host_ipv6addr_IEEE802_11_opt_5	load-register image wlan-data
+accept_src_and_dst_host_ipv6addr_IEEE802_11_opt_6	load-register image wlan-data
+accept_src_and_dst_host_ipv6addr_IEEE802_11_opt_7	load-register image wlan-data
+accept_src_and_dst_host_ipv6addr_IEEE802_11_opt_8	load-register image wlan-data
+accept_src_and_dst_host_ipv6addr_IEEE802_11_opt_9	load-register image wlan-data
+accept_src_and_dst_host_ipv6addr_IEEE802_11_opt_10	load-register image wlan-data
+accept_src_and_dst_host_ipv6addr_IEEE802_11_opt_11	load-register image wlan-data
+accept_src_and_dst_host_ipv6addr_IEEE802_11_opt_12	load-register image wlan-data
+accept_src_and_dst_host_ipv6addr_IEEE802_11_opt_13	load-register image wlan-data
+accept_src_and_dst_host_ipv6addr_IEEE802_11_opt_14	load-register image wlan-data
+accept_src_and_dst_host_ipv6addr_IEEE802_11_opt_15	load-register image wlan-data
+accept_src_and_dst_host_ipv6addr_IEEE802_11_unopt_0	load-register image wlan-data
+accept_src_and_dst_host_ipv6addr_IEEE802_11_unopt_1	load-register image wlan-data
+accept_src_and_dst_host_ipv6addr_IEEE802_11_unopt_2	load-register image wlan-data
+accept_src_and_dst_host_ipv6addr_IEEE802_11_unopt_3	load-register image wlan-data
+accept_src_and_dst_host_ipv6addr_IEEE802_11_unopt_4	load-register image wlan-data
+accept_src_and_dst_host_ipv6addr_IEEE802_11_unopt_5	load-register image wlan-data
+accept_src_and_dst_host_ipv6addr_IEEE802_11_unopt_6	load-register image wlan-data
+accept_src_and_dst_host_ipv6addr_IEEE802_11_unopt_7	load-register image wlan-data
+accept_src_and_dst_host_ipv6addr_IEEE802_11_unopt_8	load-register image wlan-data
+accept_src_and_dst_host_ipv6addr_IEEE802_11_unopt_9	load-register image wlan-data
+accept_src_and_dst_host_ipv6addr_IEEE802_11_unopt_10	load-register image wlan-data
+accept_src_and_dst_host_ipv6addr_IEEE802_11_unopt_11	load-register image wlan-data
+accept_src_and_dst_host_ipv6addr_IEEE802_11_unopt_12	load-register image wlan-data
+accept_src_and_dst_host_ipv6addr_IEEE802_11_unopt_13	load-register image wlan-data
+accept_src_and_dst_host_ipv6addr_IEEE802_11_unopt_14	load-register image wlan-data
+accept_src_and_dst_host_ipv6addr_IEEE802_11_unopt_15	load-register image wlan-data
 accept_src_and_dst_host_ipv6addr_RAW_unopt_0	host-linktype
 accept_src_and_dst_net_ipv4addr_12bit_IP_OVER_FC_unopt_0	host-linktype
 accept_src_and_dst_net_ipv4addr_12bit_IP_OVER_FC_unopt_1	host-linktype
@@ -544,6 +759,22 @@ accept_src_and_dst_net_ipv6addr_IP_OVER_FC_unopt_1	host-linktype
 accept_src_and_dst_net_ipv6addr_IP_OVER_FC_unopt_2	host-linktype
 accept_src_and_dst_net_ipv6addr_IP_OVER_FC_unopt_3	host-linktype
 accept_src_and_dst_net_ipv6addr_RAW_unopt_0	host-linktype
+accept_src_host_ipv6addr_IEEE802_11_opt_0	load-register image wlan-data
+accept_src_host_ipv6addr_IEEE802_11_opt_1	load-register image wlan-data
+accept_src_host_ipv6addr_IEEE802_11_opt_2	load-register image wlan-data
+accept_src_host_ipv6addr_IEEE802_11_opt_3	load-register image wlan-data
+accept_src_host_ipv6addr_IEEE802_11_opt_4	load-register image wlan-data
+accept_src_host_ipv6addr_IEEE802_11_opt_5	load-register image wlan-data
+accept_src_host_ipv6addr_IEEE802_11_opt_6	load-register image wlan-data
+accept_src_host_ipv6addr_IEEE802_11_opt_7	load-register image wlan-data
+accept_src_host_ipv6addr_IEEE802_11_unopt_0	load-register image wlan-data
+accept_src_host_ipv6addr_IEEE802_11_unopt_1	load-register image wlan-data
+accept_src_host_ipv6addr_IEEE802_11_unopt_2	load-register image wlan-data
+accept_src_host_ipv6addr_IEEE802_11_unopt_3	load-register image wlan-data
+accept_src_host_ipv6addr_IEEE802_11_unopt_4	load-register image wlan-data
+accept_src_host_ipv6addr_IEEE802_11_unopt_5	load-register image wlan-data
+accept_src_host_ipv6addr_IEEE802_11_unopt_6	load-register image wlan-data
+accept_src_host_ipv6addr_IEEE802_11_unopt_7	load-register image wlan-data
 accept_src_net_ipv6addr_IP_OVER_FC_unopt_0	host-linktype
 accept_src_net_ipv6addr_IP_OVER_FC_unopt_1	host-linktype
 accept_src_port_opt_0	load-register port-any
@@ -568,6 +799,10 @@ accept_tcp_dst_port_unopt_5	load-register range-one
 accept_tcp_dst_port_unopt_6	load-register range-one
 accept_tcp_flags_unopt_0	relation
 accept_tcp_index_EN10MB_unopt_0	relation load-register image tran-load
+accept_tcp_index_IEEE802_11_RADIO_AVS_opt_0	relation load-register image tran-load wlan-data
+accept_tcp_index_IEEE802_11_RADIO_AVS_unopt_0	relation load-register image tran-load wlan-data
+accept_tcp_index_IEEE802_11_opt_0	relation load-register image tran-load wlan-data
+accept_tcp_index_IEEE802_11_unopt_0	relation load-register image tran-load wlan-data
 accept_tcp_index_RAW_unopt_0	relation load-register image tran-load
 accept_tcp_port_opt_4	load-register range-one
 accept_tcp_port_opt_5	load-register range-one
@@ -599,6 +834,8 @@ accept_tcp_src_port_unopt_3	load-register range-one
 accept_tcp_src_port_unopt_4	load-register range-one
 accept_tcp_src_port_unopt_5	load-register range-one
 accept_tcp_src_port_unopt_6	load-register range-one
+accept_udp_2_index_PFLOG_opt_0	load-register image tran-load
+accept_udp_2_index_PFLOG_unopt_0	relation load-register image tran-load
 accept_udp_dst_port_opt_2	load-register range-one
 accept_udp_dst_port_opt_3	load-register range-one
 accept_udp_dst_port_opt_4	load-register range-one
@@ -610,6 +847,8 @@ accept_udp_dst_port_unopt_4	load-register range-one
 accept_udp_dst_port_unopt_5	load-register range-one
 accept_udp_dst_port_unopt_6	load-register range-one
 accept_udp_index_EN10MB_unopt_0	relation load-register image tran-load
+accept_udp_index_IEEE802_11_RADIO_opt_0	relation load-register image tran-load wlan-data
+accept_udp_index_IEEE802_11_RADIO_unopt_0	relation load-register image tran-load wlan-data
 accept_udp_index_PPP_unopt_0	relation load-register image tran-load
 accept_udp_port_opt_4	load-register range-one
 accept_udp_port_opt_5	load-register range-one
@@ -643,3 +882,17 @@ accept_udp_src_port_unopt_5	load-register range-one
 accept_udp_src_port_unopt_6	load-register range-one
 accept_vrrp_carp_index_EN10MB_unopt_0	relation load-register image tran-load
 accept_vrrp_carp_index_EN10MB_unopt_1	relation load-register image tran-load
+accept_vrrp_carp_index_IEEE802_11_opt_0	relation load-register image tran-load wlan-data
+accept_vrrp_carp_index_IEEE802_11_opt_1	relation load-register image tran-load wlan-data
+accept_vrrp_carp_index_IEEE802_11_unopt_0	relation load-register image tran-load wlan-data
+accept_vrrp_carp_index_IEEE802_11_unopt_1	relation load-register image tran-load wlan-data
+accept_vrrp_carp_index_PPI_opt_0	relation load-register image tran-load wlan-data
+accept_vrrp_carp_index_PPI_opt_1	relation load-register image tran-load wlan-data
+accept_vrrp_carp_index_PPI_unopt_0	relation load-register image tran-load wlan-data
+accept_vrrp_carp_index_PPI_unopt_1	relation load-register image tran-load wlan-data
+accept_wlan_dir_fromds_IEEE802_11_RADIO_AVS_opt_0	load-register image
+accept_wlan_dir_fromds_IEEE802_11_RADIO_AVS_unopt_0	load-register image
+accept_wlan_dir_fromds_IEEE802_11_RADIO_opt_0	load-register image
+accept_wlan_dir_fromds_IEEE802_11_RADIO_unopt_0	load-register image
+accept_wlan_dir_fromds_PRISM_HEADER_opt_0	load-register image
+accept_wlan_dir_fromds_PRISM_HEADER_unopt_0	load-register image

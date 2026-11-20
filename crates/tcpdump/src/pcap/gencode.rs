@@ -962,29 +962,27 @@ impl Compiler {
         {
             self.off_linkhdr.reg = Some(self.alloc_reg()?);
         }
-        // The loaders of the radio and the 802.11 headers, and of the
-        // pflog header, give nothing while no register needs them.
-        let mut s = None;
-        // The loader of the prism header has branches inside a list of
-        // statements, which the optimizer can't handle, so it turns the
-        // optimizer off even when it gives nothing,
-        // gen_load_prism_llprefixlen.
-        if self.outermostlinktype == DLT_PRISM_HEADER {
-            self.no_optimize = true;
+        // The length of the radio header first, then the length of the
+        // 802.11 header after it.
+        let mut s = match self.outermostlinktype {
+            DLT_PRISM_HEADER => self.gen_load_prism_llprefixlen(),
+            DLT_IEEE802_11_RADIO_AVS => self.gen_load_avs_llprefixlen(),
+            DLT_IEEE802_11_RADIO | DLT_PPI => self.gen_load_radiotap_llprefixlen(),
+            _ => None,
+        };
+        match self.outermostlinktype {
+            DLT_IEEE802_11
+            | DLT_PRISM_HEADER
+            | DLT_IEEE802_11_RADIO_AVS
+            | DLT_IEEE802_11_RADIO
+            | DLT_PPI => {
+                let snext = self.ic.blocks[b].stmts;
+                s = self.gen_load_802_11_header_len(s, snext);
+            }
+            DLT_PFLOG => s = self.gen_load_pflog_llprefixlen(),
+            _ => {}
         }
-        if matches!(
-            self.outermostlinktype,
-            DLT_PRISM_HEADER
-                | DLT_IEEE802_11_RADIO_AVS
-                | DLT_IEEE802_11_RADIO
-                | DLT_PPI
-                | DLT_IEEE802_11
-                | DLT_PFLOG
-        ) && (self.off_linkhdr.reg.is_some() || self.off_linkpl.reg.is_some())
-        {
-            return self.not_ported("variable-length link-layer headers");
-        }
-        if self.is_vlan_vloffset {
+        if s.is_none() && self.is_vlan_vloffset {
             let linkpl = match self.off_linkpl.reg {
                 Some(reg) => reg,
                 None => self.alloc_reg()?,
@@ -1009,6 +1007,148 @@ impl Compiler {
             self.ic.blocks[b].stmts = Some(s);
         }
         Ok(())
+    }
+
+    /// Appends a new statement to the list `s` and gives the statement.
+    fn append_stmt(&mut self, s: usize, code: i32, k: u32) -> usize {
+        let s2 = self.new_stmt_k(code, k);
+        self.sappend(s, s2);
+        s2
+    }
+
+    /// Loads the length of the pflog header, rounded up to four bytes, into
+    /// its register and X. gencode.c, gen_load_pflog_llprefixlen.
+    fn gen_load_pflog_llprefixlen(&mut self) -> Option<usize> {
+        let reg = self.off_linkpl.reg? as u32;
+        let s1 = self.new_stmt_k(op(BPF_LD | BPF_B | BPF_ABS), 0);
+        self.append_stmt(s1, op(BPF_ALU | BPF_ADD | BPF_K), 3);
+        self.append_stmt(s1, op(BPF_ALU | BPF_AND | BPF_K), 0xffff_fffc);
+        self.append_stmt(s1, op(BPF_ST), reg);
+        self.append_stmt(s1, op(BPF_MISC | BPF_TAX), 0);
+        Some(s1)
+    }
+
+    /// Loads the length of the prism header into its register and X. An
+    /// AVS header after the prism cookie gives its own length, other
+    /// headers are 144 bytes. gencode.c, gen_load_prism_llprefixlen.
+    fn gen_load_prism_llprefixlen(&mut self) -> Option<usize> {
+        // The branches inside a list of statements are beyond the
+        // optimizer, so it stays off even when nothing is loaded.
+        self.no_optimize = true;
+        let reg = self.off_linkhdr.reg? as u32;
+        let s1 = self.new_stmt_k(op(BPF_LD | BPF_W | BPF_ABS), 0);
+        self.append_stmt(s1, op(BPF_ALU | BPF_AND | BPF_K), 0xffff_f000);
+        let sjeq_avs_cookie = self.append_stmt(s1, jmp(BPF_JEQ), 0x8021_1000);
+        let s2 = self.append_stmt(s1, op(BPF_LD | BPF_W | BPF_ABS), 4);
+        self.ic.stmts[sjeq_avs_cookie].jt = Some(s2);
+        let sjcommon = self.append_stmt(s1, jmp(BPF_JA), 1);
+        let s2 = self.append_stmt(s1, op(BPF_LD | BPF_W | BPF_IMM), 144);
+        self.ic.stmts[sjeq_avs_cookie].jf = Some(s2);
+        let s2 = self.append_stmt(s1, op(BPF_ST), reg);
+        self.ic.stmts[sjcommon].jf = Some(s2);
+        self.append_stmt(s1, op(BPF_MISC | BPF_TAX), 0);
+        Some(s1)
+    }
+
+    /// Loads the length of the AVS header into its register and X.
+    /// gencode.c, gen_load_avs_llprefixlen.
+    fn gen_load_avs_llprefixlen(&mut self) -> Option<usize> {
+        let reg = self.off_linkhdr.reg? as u32;
+        let s1 = self.new_stmt_k(op(BPF_LD | BPF_W | BPF_ABS), 4);
+        self.append_stmt(s1, op(BPF_ST), reg);
+        self.append_stmt(s1, op(BPF_MISC | BPF_TAX), 0);
+        Some(s1)
+    }
+
+    /// Loads the little-endian length of the radiotap or PPI header into
+    /// its register and X. gencode.c, gen_load_radiotap_llprefixlen and
+    /// gen_load_ppi_llprefixlen, which generate the same code.
+    fn gen_load_radiotap_llprefixlen(&mut self) -> Option<usize> {
+        let reg = self.off_linkhdr.reg? as u32;
+        let s1 = self.new_stmt_k(op(BPF_LD | BPF_B | BPF_ABS), 3);
+        self.append_stmt(s1, op(BPF_ALU | BPF_LSH | BPF_K), 8);
+        self.append_stmt(s1, op(BPF_MISC | BPF_TAX), 0);
+        self.append_stmt(s1, op(BPF_LD | BPF_B | BPF_ABS), 2);
+        self.append_stmt(s1, op(BPF_ALU | BPF_OR | BPF_X), 0);
+        self.append_stmt(s1, op(BPF_ST), reg);
+        self.append_stmt(s1, op(BPF_MISC | BPF_TAX), 0);
+        Some(s1)
+    }
+
+    /// Adds the length of the 802.11 header to the offset of the radio
+    /// header in X, with the QoS field and, for radiotap, the padding of
+    /// the data. `snext` is the code after the computation. gencode.c,
+    /// gen_load_802_11_header_len.
+    fn gen_load_802_11_header_len(
+        &mut self,
+        s: Option<usize>,
+        snext: Option<usize>,
+    ) -> Option<usize> {
+        let Some(reg) = self.off_linkpl.reg else {
+            return s;
+        };
+        let reg = reg as u32;
+        // The branches inside a list of statements are beyond the
+        // optimizer.
+        self.no_optimize = true;
+        // Without a radio header, the 802.11 header starts at a constant
+        // offset.
+        let s = match s {
+            Some(s) => s,
+            None => {
+                let k = self.off_outermostlinkhdr.constant_part;
+                self.new_stmt_k(op(BPF_LDX | BPF_IMM), k)
+            }
+        };
+        self.append_stmt(s, op(BPF_MISC | BPF_TXA), 0);
+        self.append_stmt(s, op(BPF_ALU | BPF_ADD | BPF_K), 24);
+        self.append_stmt(s, op(BPF_ST), reg);
+        self.append_stmt(s, op(BPF_LD | BPF_IND | BPF_B), 0);
+        // Only data frames with the QoS bit have the QoS field.
+        let sjset_data_frame_1 = self.append_stmt(s, jmp(BPF_JSET), 0x08);
+        let sjset_data_frame_2 = self.append_stmt(s, jmp(BPF_JSET), 0x04);
+        self.ic.stmts[sjset_data_frame_1].jt = Some(sjset_data_frame_2);
+        self.ic.stmts[sjset_data_frame_1].jf = snext;
+        self.ic.stmts[sjset_data_frame_2].jt = snext;
+        let sjset_qos = self.append_stmt(s, jmp(BPF_JSET), 0x80);
+        self.ic.stmts[sjset_data_frame_2].jf = Some(sjset_qos);
+        let s2 = self.append_stmt(s, op(BPF_LD | BPF_MEM), reg);
+        self.ic.stmts[sjset_qos].jt = Some(s2);
+        self.append_stmt(s, op(BPF_ALU | BPF_ADD | BPF_IMM), 2);
+        self.append_stmt(s, op(BPF_ST), reg);
+        if self.linktype != DLT_IEEE802_11_RADIO {
+            self.ic.stmts[sjset_qos].jf = snext;
+            return Some(s);
+        }
+        // With the flags field present and the datapad flag set, the
+        // payload starts on a four-byte boundary. The flags field follows
+        // the TSFT field when that one is present, and nothing is known
+        // with more presence words.
+        let s2 = self.append_stmt(s, op(BPF_LD | BPF_ABS | BPF_W), 4);
+        self.ic.stmts[sjset_qos].jf = Some(s2);
+        // SWAPLONG of the bits, the presence word is little-endian.
+        let sjset_flags_present = self.append_stmt(s, jmp(BPF_JSET), 0x0200_0000);
+        self.ic.stmts[sjset_flags_present].jf = snext;
+        let sjset_ext_present = self.append_stmt(s, jmp(BPF_JSET), 0x0000_0080);
+        self.ic.stmts[sjset_flags_present].jt = Some(sjset_ext_present);
+        self.ic.stmts[sjset_ext_present].jt = snext;
+        let sjset_tsft_present = self.append_stmt(s, jmp(BPF_JSET), 0x0100_0000);
+        self.ic.stmts[sjset_ext_present].jf = Some(sjset_tsft_present);
+        let s2 = self.append_stmt(s, op(BPF_LD | BPF_ABS | BPF_B), 16);
+        self.ic.stmts[sjset_tsft_present].jt = Some(s2);
+        let sjset_tsft_datapad = self.append_stmt(s, jmp(BPF_JSET), 0x20);
+        let s2 = self.append_stmt(s, op(BPF_LD | BPF_ABS | BPF_B), 8);
+        self.ic.stmts[sjset_tsft_present].jf = Some(s2);
+        let sjset_notsft_datapad = self.append_stmt(s, jmp(BPF_JSET), 0x20);
+        let s_roundup = self.append_stmt(s, op(BPF_LD | BPF_MEM), reg);
+        self.append_stmt(s, op(BPF_ALU | BPF_ADD | BPF_IMM), 3);
+        self.append_stmt(s, op(BPF_ALU | BPF_AND | BPF_IMM), !3);
+        self.append_stmt(s, op(BPF_ST), reg);
+        for datapad in [sjset_tsft_datapad, sjset_notsft_datapad] {
+            self.ic.stmts[datapad].jt = Some(s_roundup);
+            self.ic.stmts[datapad].jf = snext;
+        }
+        Some(s)
     }
 
     /// The check that a PPI header has 802.11 after it.
