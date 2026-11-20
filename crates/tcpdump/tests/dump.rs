@@ -316,3 +316,138 @@ fn errors_are_reported_like_in_the_original() {
     let message = format!("{}: No such file or directory", missing.display());
     failed(1, missing.as_os_str(), &message);
 }
+
+/// The lines of a `.out` file of the original with the packet numbers of
+/// `-#` moved on by `skip`. print.c prints them with `%5u  `.
+fn renumbered(out: &str, skip: u32) -> String {
+    out.lines()
+        .map(|line| {
+            let (number, rest) = line.trim_start().split_once("  ").expect("a numbered line");
+            let number: u32 = number.parse().expect("a packet number");
+            format!("{:5}  {rest}\n", number + skip)
+        })
+        .collect()
+}
+
+/// `-V` reads the files that a list names one after another.
+/// packets_captured of tcpdump.c counts on over the files, `-c` counts in
+/// each file, and the printer and the filter follow the link type of each
+/// file. The files after the first open with pcap_open_offline, which
+/// reads them in microseconds. tcpdump.c, main.
+#[test]
+fn v_reads_the_files_of_a_list_like_in_the_original() {
+    let tests_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream/tests");
+    let dsa = tests_dir.join("dsa-high-vid.pcap");
+    let edsa = tests_dir.join("edsa-high-vid.pcap");
+    let dsa_out = std::fs::read_to_string(tests_dir.join("dsa-high-vid.out")).expect("the output");
+    let edsa_out =
+        std::fs::read_to_string(tests_dir.join("edsa-high-vid.out")).expect("the output");
+    let list = scratch("list.txt");
+    let names = [&dsa, &edsa, &dsa];
+    let text: String = names
+        .iter()
+        .map(|name| format!("{}\n", name.display()))
+        .collect();
+    std::fs::write(&list, text).expect("the list");
+    let run = |extra: &[&str]| {
+        let mut args: Vec<&std::ffi::OsStr> = ["-#", "-n", "-tttt"].map(AsRef::as_ref).to_vec();
+        args.extend(extra.iter().map(std::ffi::OsStr::new));
+        args.extend(["-V".as_ref(), list.as_os_str()]);
+        tcpdump(&args)
+    };
+
+    let output = run(&[]);
+    assert_eq!(output.status.code(), Some(0));
+    let expected = [
+        renumbered(&dsa_out, 0),
+        renumbered(&edsa_out, 4),
+        renumbered(&dsa_out, 8),
+    ];
+    assert_eq!(String::from_utf8_lossy(&output.stdout), expected.concat());
+    // Each file is reported with the line of -r.
+    let mut err = Vec::new();
+    for name in names {
+        err.extend(tcpdump(&["-r".as_ref(), name.as_os_str()]).stderr);
+    }
+    assert_eq!(
+        String::from_utf8_lossy(&output.stderr),
+        String::from_utf8_lossy(&err)
+    );
+
+    let output = run(&["-c", "2"]);
+    let first_two =
+        |out: &str, skip| renumbered(&out.lines().take(2).collect::<Vec<_>>().join("\n"), skip);
+    let expected = [
+        first_two(&dsa_out, 0),
+        first_two(&edsa_out, 2),
+        first_two(&dsa_out, 4),
+    ];
+    assert_eq!(String::from_utf8_lossy(&output.stdout), expected.concat());
+
+    let output = run(&["--count"]);
+    assert_eq!(String::from_utf8_lossy(&output.stdout), "12 packets\n");
+
+    // ts_frac_print of util-print.c prints the microseconds of the later
+    // files with nine digits.
+    let output = run(&["--nano", "-c", "1"]);
+    let lines: Vec<_> = String::from_utf8_lossy(&output.stdout)
+        .lines()
+        .map(str::to_owned)
+        .collect();
+    assert!(
+        lines[0].starts_with("    1  1970-01-01 00:06:42.569821000 DSA "),
+        "{lines:?}"
+    );
+    assert!(
+        lines[1].starts_with("    2  1970-01-01 00:08:39.000888043 EDSA "),
+        "{lines:?}"
+    );
+    assert!(
+        lines[2].starts_with("    3  1970-01-01 00:06:42.000569821 DSA "),
+        "{lines:?}"
+    );
+
+    // A pcap file has one link-layer header type.
+    let wfile = scratch("list.pcap");
+    let output = run(&["-w", wfile.to_str().expect("a path")]);
+    assert_eq!(output.status.code(), Some(1));
+    let err = String::from_utf8_lossy(&output.stderr);
+    let message = format!(": {}: new dlt does not match original\n", edsa.display());
+    assert!(err.ends_with(&message), "{err}");
+    let single = scratch("single.pcap");
+    tcpdump(&[
+        "-r".as_ref(),
+        dsa.as_os_str(),
+        "-w".as_ref(),
+        single.as_os_str(),
+    ]);
+    assert_eq!(std::fs::read(&wfile).ok(), std::fs::read(&single).ok());
+
+    // A file of the list that cannot be read ends the run after the
+    // packets before it.
+    let missing = scratch("missing").join("x.pcap");
+    std::fs::write(&list, format!("{}\n{}\n", dsa.display(), missing.display())).expect("the list");
+    let output = run(&[]);
+    assert_eq!(output.status.code(), Some(1));
+    assert_eq!(String::from_utf8_lossy(&output.stdout), dsa_out);
+    let err = String::from_utf8_lossy(&output.stderr);
+    let message = format!(": {}: No such file or directory\n", missing.display());
+    assert!(err.ends_with(&message), "{err}");
+
+    std::fs::write(&list, "").expect("the list");
+    let output = run(&[]);
+    assert_eq!(output.status.code(), Some(1));
+    let err = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        err.ends_with(&format!(": Nothing in {}\n", list.display())),
+        "{err}"
+    );
+
+    let output = tcpdump(&["-V".as_ref(), missing.as_os_str()]);
+    assert_eq!(output.status.code(), Some(1));
+    let err = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        err.ends_with(": Unable to open file: No such file or directory\n"),
+        "{err}"
+    );
+}

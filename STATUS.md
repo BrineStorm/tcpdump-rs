@@ -33,7 +33,8 @@ libpcap 1.10.7 pads an instruction without an operand. `tests/FILTER_DIFFERS.txt
   `** Not implemented` line.
 - Stage 0, command line. Options are parsed like `getopt_long` of glibc with the error texts
   of the original. The options of the test suite set the flags of the printers, and the
-  packet loop handles `-c`, `--count` and the errors of reading and writing.
+  packet loop handles `-c`, `--count` and the errors of reading and writing. `-V` reads the
+  files that a list names, one after another.
 - Stage 1, Ethernet. The header with `-e` and `-q`, 802.1Q tags, the length field of 802.3
   and the dump of unknown types, also behind the netANALYZER pseudo-headers. Packet bytes
   are read through checked functions.
@@ -185,7 +186,6 @@ libpcap 1.10.7 pads an instruction without an operand. `tests/FILTER_DIFFERS.txt
 
 ## Known gaps
 
-- `-V` prints a `** Not implemented` line.
 - MAC addresses are printed as numbers only, like with `-n`. Without it the original looks
   up host names and vendors.
 - Without `-n` the names of IP addresses, protocols and ports print a `** Not implemented` line.

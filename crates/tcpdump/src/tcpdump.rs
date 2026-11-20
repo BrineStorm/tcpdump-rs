@@ -32,7 +32,8 @@
 //! The command line and the main loop, after tcpdump.c.
 
 use std::ffi::{OsStr, OsString};
-use std::io::{self, IsTerminal, Read as _, Write};
+use std::fs::File;
+use std::io::{self, BufRead, BufReader, IsTerminal, Read as _, Write};
 use std::process::Command;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
@@ -153,6 +154,8 @@ struct Request {
     cnt: i32,
     /// `-r`.
     rfile: Option<OsString>,
+    /// `-V`, a file with the names of the files to read.
+    vfile: Option<OsString>,
     /// `--count`.
     count_mode: bool,
     /// `-w`.
@@ -335,6 +338,45 @@ fn copy_argv(words: &[OsString]) -> Vec<u8> {
         buf.extend_from_slice(word.to_string_lossy().as_bytes());
     }
     buf
+}
+
+/// The file of `-V`, `-` being the standard input. tcpdump.c, main.
+fn open_file_list(name: &OsStr) -> Result<Box<dyn BufRead>, String> {
+    if name == "-" {
+        return Ok(Box::new(io::stdin().lock()));
+    }
+    match File::open(name) {
+        Ok(file) => Ok(Box::new(BufReader::new(file))),
+        Err(e) => Err(format!("Unable to open file: {}", errno_text(&e))),
+    }
+}
+
+/// The next name in the file of `-V`. tcpdump.c, get_next_file reads it
+/// with fgets, which stops after a line break or PATH_MAX - 1 bytes, and
+/// removes the line break. The name ends at the first NUL byte, as the C
+/// string does.
+fn get_next_file(list: &mut dyn BufRead) -> Option<OsString> {
+    let mut line = Vec::new();
+    let read = list.take(PATH_MAX as u64 - 1).read_until(b'\n', &mut line);
+    if read.is_err() || line.is_empty() {
+        return None;
+    }
+    if let Some(nul) = line.iter().position(|&b| b == 0) {
+        line.truncate(nul);
+    }
+    if line.last() == Some(&b'\n') {
+        line.pop();
+        // fopen opens the file in text mode, which on Windows turns a CR LF
+        // pair into a line break.
+        if cfg!(windows) && line.last() == Some(&b'\r') {
+            line.pop();
+        }
+    }
+    #[cfg(unix)]
+    let name = std::os::unix::ffi::OsStringExt::from_vec(line);
+    #[cfg(not(unix))]
+    let name = OsString::from(String::from_utf8_lossy(&line).into_owned());
+    Some(name)
 }
 
 /// The filter expression from the file of `-F`, with every comment from
@@ -633,6 +675,20 @@ impl DumpFiles {
 }
 
 /// Ends the run for a stop of the dump files.
+/// tcpdump.c, error after the dump file is open. exit() flushes it.
+fn fail(
+    dumper: &mut Option<DumpFiles>,
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+    program: &str,
+    message: &str,
+) -> Exit {
+    if let Some(dumper) = dumper {
+        dumper.flush(out);
+    }
+    error(err, program, message)
+}
+
 fn stopped(
     stop: Stop,
     out: &mut dyn Write,
@@ -738,6 +794,7 @@ fn parse_options(
     let mut request = Request {
         cnt: -1,
         rfile: None,
+        vfile: None,
         count_mode: false,
         wfile: None,
         uflag: false,
@@ -886,6 +943,7 @@ fn parse_options(
                 ndo.suppress_default_print += 1;
             }
             _ if flag('r') => request.rfile = Some(value),
+            _ if flag('V') => request.vfile = Some(value),
             _ if flag('s') => {
                 let text = value.to_string_lossy();
                 let (number, whole) = strtol(&text, 0);
@@ -1013,9 +1071,8 @@ fn parse_options(
             request.gflag != 0 && request.wfile.is_none(),
             "-G cannot be used without -w.",
         ),
-        // -V is not ported, so -r is the only way here.
         (
-            request.count_mode && request.rfile.is_none(),
+            request.count_mode && request.rfile.is_none() && request.vfile.is_none(),
             "--count cannot be used without -r or -V.",
         ),
         (
@@ -1037,8 +1094,12 @@ fn parse_options(
             "only -t, -tt, -ttt, -tttt and -ttttt are supported",
         ),
         (
-            ndo.fflag != 0 && request.rfile.is_some(),
+            ndo.fflag != 0 && (request.vfile.is_some() || request.rfile.is_some()),
             "-f cannot be used with -V or -r.",
+        ),
+        (
+            request.vfile.is_some() && request.rfile.is_some(),
+            "-V and -r are mutually exclusive.",
         ),
     ];
     if let Some((_, message)) = checks.iter().find(|(failed, _)| *failed) {
@@ -1524,7 +1585,21 @@ fn run(
     if (request.wfile.is_none() || request.print) && (io::stdout().is_terminal() || request.lflag) {
         request.timeout = 100;
     }
-    let (source, dlt, snaplen, netmask, device) = match &request.rfile {
+    // tcpdump.c, main reads the first file that the file of -V names.
+    let mut file_list = None;
+    let rfile = match &request.vfile {
+        Some(name) => {
+            let mut list = open_file_list(name).map_err(|message| error(err, program, &message))?;
+            let Some(first) = get_next_file(&mut *list) else {
+                let message = format!("Nothing in {}", name.to_string_lossy());
+                return Err(error(err, program, &message));
+            };
+            file_list = Some(list);
+            Some(first)
+        }
+        None => request.rfile.clone(),
+    };
+    let (source, mut dlt, snaplen, netmask, device) = match &rfile {
         Some(rfile) => {
             let file = Savefile::open(rfile, ndo.tstamp_precision)
                 .map_err(|message| error(err, program, &message))?;
@@ -1568,7 +1643,7 @@ fn run(
         Some(name) => read_infile(name).map_err(|message| error(err, program, &message))?,
         None => copy_argv(&request.expression),
     };
-    let fcode = compile(&cmdbuf, dlt, snaplen, request.optimize, netmask)
+    let mut fcode = compile(&cmdbuf, dlt, snaplen, request.optimize, netmask)
         .map_err(|message| error(err, program, &message))?;
     if request.dflag > 0 {
         // bpf_dump writes with printf and ignores errors.
@@ -1634,90 +1709,144 @@ fn run(
         let _ = err.flush();
     }
 
-    let timer = match &source {
+    let mut timer = match &source {
         Source::Live(_) if ndo.vflag > 0 && request.wfile.is_some() && !request.print => {
             Some(StatsTimer::start())
         }
         _ => None,
     };
-    let printer = get_if_printer(dlt);
-    // packets_captured of tcpdump.c is an unsigned int.
+    let mut printer = get_if_printer(dlt);
+    // packets_captured of tcpdump.c is an unsigned int, and it counts the
+    // packets of all the files of -V.
     let mut packets_captured: u32 = 0;
-    let mut status = S_SUCCESS;
-    let mut broke = false;
-    // pcap_loop stops after cnt packets when cnt is positive.
-    let mut left = request.cnt;
-    while left != 0 {
-        match source.read(&fcode) {
-            Read::End => break,
-            Read::Rejected => {}
-            Read::Break => {
-                broke = true;
-                break;
-            }
-            Read::Packet(h, data) => {
-                packets_captured = packets_captured.wrapping_add(1);
-                if let Some(timer) = &timer {
-                    timer.count.store(packets_captured, Ordering::Relaxed);
+    let mut status;
+    loop {
+        status = S_SUCCESS;
+        let mut broke = false;
+        // pcap_loop stops after cnt packets when cnt is positive.
+        let mut left = request.cnt;
+        while left != 0 {
+            match source.read(&fcode) {
+                Read::End => break,
+                Read::Rejected => {}
+                Read::Break => {
+                    broke = true;
+                    break;
                 }
-                if left > 0 {
-                    left -= 1;
-                }
-                // tcpdump.c, dump_packet and print_packet.
-                let print = match &mut dumper {
-                    Some(dumper) => {
-                        if let Err(stop) = dumper.dump(ndo.out, &h, data) {
-                            let exit = stopped(
-                                stop,
-                                ndo.out,
-                                err,
-                                program,
-                                &request,
-                                &source,
-                                packets_captured,
-                            );
-                            return Err(exit);
-                        }
-                        if request.uflag {
-                            dumper.flush(ndo.out);
-                        }
-                        request.print
+                Read::Packet(h, data) => {
+                    packets_captured = packets_captured.wrapping_add(1);
+                    if let Some(timer) = &timer {
+                        timer.count.store(packets_captured, Ordering::Relaxed);
                     }
-                    None => !request.count_mode,
-                };
-                if print
-                    && let Err(e) = pretty_print_packet(ndo, printer, &h, data, packets_captured)
-                {
-                    // print.c, ndo_printf.
-                    let message = format!("Unable to write output: {}", errno_text(&e));
-                    let _ = error(err, program, &message);
-                    return Err(Exit(S_ERR_ND_WRITE_FILE));
+                    if left > 0 {
+                        left -= 1;
+                    }
+                    // tcpdump.c, dump_packet and print_packet.
+                    let print = match &mut dumper {
+                        Some(dumper) => {
+                            if let Err(stop) = dumper.dump(ndo.out, &h, data) {
+                                let exit = stopped(
+                                    stop,
+                                    ndo.out,
+                                    err,
+                                    program,
+                                    &request,
+                                    &source,
+                                    packets_captured,
+                                );
+                                return Err(exit);
+                            }
+                            if request.uflag {
+                                dumper.flush(ndo.out);
+                            }
+                            request.print
+                        }
+                        None => !request.count_mode,
+                    };
+                    if print
+                        && let Err(e) =
+                            pretty_print_packet(ndo, printer, &h, data, packets_captured)
+                    {
+                        // print.c, ndo_printf.
+                        let message = format!("Unable to write output: {}", errno_text(&e));
+                        let _ = error(err, program, &message);
+                        return Err(Exit(S_ERR_ND_WRITE_FILE));
+                    }
+                    // tcpdump.c, main makes the standard output unbuffered for
+                    // -l on Windows.
+                    if request.lflag {
+                        let _ = ndo.out.flush();
+                    }
                 }
-                // tcpdump.c, main makes the standard output unbuffered for
-                // -l on Windows.
-                if request.lflag {
+                Read::Error(message) => {
+                    // The printed packets go out before the error.
                     let _ = ndo.out.flush();
+                    let _ = writeln!(err, "{program}: pcap_loop: {message}");
+                    status = S_ERR_HOST_PROGRAM;
+                    break;
                 }
             }
-            Read::Error(message) => {
-                // The printed packets go out before the error.
-                let _ = ndo.out.flush();
-                let _ = writeln!(err, "{program}: pcap_loop: {message}");
-                status = S_ERR_HOST_PROGRAM;
-                break;
+        }
+        drop(timer.take());
+        if request.wfile.is_none() {
+            // A line break ends the line that Ctrl+C left in the terminal.
+            if broke {
+                let _ = ndo.out.write_all(b"\n");
             }
+            let _ = ndo.out.flush();
         }
-    }
-    drop(timer);
-    if request.wfile.is_none() {
-        // A line break ends the line that Ctrl+C left in the terminal.
-        if broke {
-            let _ = ndo.out.write_all(b"\n");
+        if let Source::Live(_) = &source {
+            source.info(err, packets_captured);
         }
-        let _ = ndo.out.flush();
-    }
-    if let Source::Live(_) = &source {
-        source.info(err, packets_captured);
+        // Ctrl+C also ends the list of -V.
+        let Some(list) = file_list.as_mut().filter(|_| !broke) else {
+            break;
+        };
+        let Some(name) = get_next_file(&mut **list) else {
+            break;
+        };
+        // tcpdump.c, main opens the next file with pcap_open_offline, which
+        // takes no time stamp precision. exit() flushes the dump file.
+        let file = match Savefile::open(&name, TstampPrecision::Micro) {
+            Ok(file) => file,
+            Err(message) => return Err(fail(&mut dumper, ndo.out, err, program, &message)),
+        };
+        if let Some(what) = file.missing_post_processing() {
+            return Err(not_implemented(ndo.out, what));
+        }
+        let new_dlt = file.datalink();
+        if new_dlt != dlt {
+            // A pcap file has one link-layer header type.
+            if request.wfile.is_some() {
+                let message = format!(
+                    "{}: new dlt does not match original",
+                    name.to_string_lossy()
+                );
+                return Err(fail(&mut dumper, ndo.out, err, program, &message));
+            }
+            dlt = new_dlt;
+            printer = get_if_printer(dlt);
+            fcode = compile(&cmdbuf, dlt, file.snapshot(), request.optimize, netmask)
+                .map_err(|message| error(err, program, &message))?;
+        }
+        // pcap_setfilter.
+        if !validate_filter(&fcode) {
+            return Err(fail(
+                &mut dumper,
+                ndo.out,
+                err,
+                program,
+                "BPF program is not valid",
+            ));
+        }
+        let _ = writeln!(
+            err,
+            "reading from file {}{}, snapshot length {}",
+            name.to_string_lossy(),
+            link_type_text(dlt),
+            file.snapshot()
+        );
+        source = Source::File(file);
     }
     // The original leaves the dump file to exit(), which flushes it and
     // ignores errors.
@@ -1794,6 +1923,13 @@ mod tests {
             "only -t, -tt, -ttt, -tttt and -ttttt are supported",
         );
         failed(&["-f", "-r", "x"], "-f cannot be used with -V or -r.");
+        failed(&["-f", "-V", "x"], "-f cannot be used with -V or -r.");
+        failed(&["-V", "x", "-r", "y"], "-V and -r are mutually exclusive.");
+        // The --count check comes before the one of -f.
+        failed(
+            &["--count", "-f"],
+            "--count cannot be used without -r or -V.",
+        );
         failed(&["-C", "0"], "invalid file size 0");
         failed(&["-C", "1kb"], "invalid file size 1kb");
         failed(
@@ -1914,6 +2050,7 @@ mod tests {
         let request = Request {
             cnt: -1,
             rfile: None,
+            vfile: None,
             count_mode: false,
             wfile: Some(wfile.into()),
             uflag: false,
@@ -2137,15 +2274,25 @@ mod tests {
         assert_eq!(request.map(|r| r.direction), Some(Some(PCAP_D_OUT)));
     }
 
+    /// tcpdump.c, get_next_file with fgets and PATH_MAX of Linux.
     #[test]
-    fn missing_parts_are_reported_on_the_standard_output() {
-        let missing = |line: &[&str], what: &str| {
-            let (status, out, err) = run(line);
-            assert_eq!(status, S_SUCCESS, "{line:?}");
-            assert_eq!(out, format!("** Not implemented: {what}\n"), "{line:?}");
-            assert_eq!(err, "", "{line:?}");
-        };
-        missing(&["-V", "x"], "option -V");
+    fn the_list_of_v_gives_one_name_a_line() {
+        let long = "y".repeat(PATH_MAX + 10);
+        let text = format!(
+            "a
+
+b c
+d e
+{long}
+last"
+        );
+        let mut list = text.as_bytes();
+        let mut names = Vec::new();
+        while let Some(name) = get_next_file(&mut list) {
+            names.push(name.to_string_lossy().into_owned());
+        }
+        let (head, tail) = long.split_at(PATH_MAX - 1);
+        assert_eq!(names, ["a", "", "b c", "d", head, tail, "last"]);
     }
 
     /// tcpdump.c, main, with the names of pcap.c, dlt_choices.
