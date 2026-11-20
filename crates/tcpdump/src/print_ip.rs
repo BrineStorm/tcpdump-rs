@@ -30,7 +30,6 @@ use crate::extract::{after, get_be_u16, get_be_u32, get_bytes, get_u8, tcheck_le
 use crate::in_cksum::{in_cksum, in_cksum_shouldbe};
 use crate::ipproto::*;
 use crate::netdissect::{End, Netdissect, PrintResult, Stop, Truncated, nd_print};
-use crate::print::not_implemented;
 use crate::print_ip_demux::ip_demux_print;
 use crate::print_ip6::ip6_print;
 use crate::util_print::{
@@ -482,11 +481,9 @@ fn ip_print_body(ndo: &mut Netdissect, bp: &[u8], length: u32) -> Result<End, St
         // A later fragment has no header of the next protocol, so the
         // addresses and the protocol number stand for it.
         addresses_print(ndo, bp, ":")?;
-        if ndo.nflag == 0 {
-            nd_print!(ndo, " ")?;
-            not_implemented(ndo, "names of IP protocols")?;
-        } else {
-            nd_print!(ndo, " ip-proto-{ip_proto}")?;
+        match netdb_protoname(ip_proto) {
+            Some(name) if ndo.nflag == 0 => nd_print!(ndo, " {name}")?,
+            _ => nd_print!(ndo, " ip-proto-{ip_proto}")?,
         }
     }
     Ok(End::Done)

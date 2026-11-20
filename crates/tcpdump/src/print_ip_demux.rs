@@ -126,11 +126,9 @@ pub fn ip_demux_print(
         IPPROTO_ETHERNET => requires(ndo, nh, "IPv6"),
         IPPROTO_NONE => nd_print!(ndo, "no next header"),
         _ => {
-            if ndo.nflag == 0 {
-                nd_print!(ndo, " ")?;
-                not_implemented(ndo, "names of IP protocols")?;
-            } else {
-                nd_print!(ndo, " ip-proto-{nh}")?;
+            match netdb_protoname(nh) {
+                Some(name) if ndo.nflag == 0 => nd_print!(ndo, " {name}")?,
+                _ => nd_print!(ndo, " ip-proto-{nh}")?,
             }
             nd_print!(ndo, " {length}")
         }
@@ -142,10 +140,14 @@ mod tests {
     use super::*;
 
     fn demux(bp: &[u8], ver: u32, nh: u8) -> String {
+        demux_n(bp, ver, nh, 1)
+    }
+
+    fn demux_n(bp: &[u8], ver: u32, nh: u8, nflag: u32) -> String {
         let mut out = Vec::new();
         {
             let mut ndo = Netdissect::new(&mut out);
-            ndo.nflag = 1;
+            ndo.nflag = nflag;
             ip_demux_print(&mut ndo, bp, 7, ver, false, 64, nh, &[]).expect("printed");
         }
         String::from_utf8(out).expect("text")
@@ -156,6 +158,13 @@ mod tests {
         assert_eq!(demux(&[], 4, 200), " ip-proto-200 7");
         assert_eq!(demux(&[], 4, IPPROTO_ND), " nd 7");
         assert_eq!(demux(&[], 6, IPPROTO_NONE), "no next header");
+    }
+
+    #[test]
+    fn without_n_protocols_show_their_names_from_the_table() {
+        // ipproto.c, netdb_protocol_names. 252 is unassigned.
+        assert_eq!(demux_n(&[], 4, 7, 0), " cbt 7");
+        assert_eq!(demux_n(&[], 4, 252, 0), " ip-proto-252 7");
     }
 
     #[test]

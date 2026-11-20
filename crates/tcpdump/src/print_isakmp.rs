@@ -39,6 +39,7 @@
 
 use crate::addrtoname::{get_ip6addr_string, get_ipaddr_string};
 use crate::extract::{get_be_u16, get_be_u32, get_bytes, get_u8};
+use crate::ipproto::netdb_protoname;
 use crate::netdissect::{Goto, Netdissect, PrintResult, Stop, nd_print, tcheck};
 use crate::print_esp::esp_print;
 use crate::util_print::{ascii_or_dot, fn_print_char, nd_print_trunc};
@@ -1076,14 +1077,9 @@ fn ikev1_id_body(
     )?;
     // A protocol ID of 0 does not mean IPPROTO_IP.
     let proto_id = get_u8(bp, ext + 5)?;
-    if ndo.nflag == 0 && proto_id != 0 {
-        // Without -n the original looks up the name of the protocol.
-        nd_print!(
-            ndo,
-            " protoid={proto_id} ** Not implemented: names of protocols"
-        )?;
-    } else {
-        nd_print!(ndo, " protoid={proto_id}")?;
+    match netdb_protoname(proto_id) {
+        Some(name) if ndo.nflag == 0 && proto_id != 0 => nd_print!(ndo, " protoid={name}")?,
+        _ => nd_print!(ndo, " protoid={proto_id}")?,
     }
     nd_print!(ndo, " port={}", get_be_u16(bp, ext + 6)?)?;
     if len != 0 {
