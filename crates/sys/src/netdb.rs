@@ -1,11 +1,11 @@
-//! Names of hosts from the resolver of the system, for addrtoname.c,
-//! ipaddr_string and ip6addr_string.
+//! Names of hosts and services from the system, the calls of netdb.h that
+//! addrtoname.c makes.
 
 use std::ffi::{CStr, c_char, c_int};
 use std::sync::{Mutex, PoisonError};
 
-/// gethostbyaddr returns a buffer of the C library that the next call
-/// overwrites, so the calls go one at a time.
+/// gethostbyaddr and getservent return a buffer of the C library that the
+/// next call overwrites, so the calls go one at a time.
 static LOOKUP: Mutex<()> = Mutex::new(());
 
 /// The start of `struct hostent`, the same in every C library.
@@ -31,6 +31,23 @@ unsafe fn official_name(host: *const HostEnt) -> Option<Vec<u8>> {
     }
     // SAFETY: The C library ends `h_name` with a NUL.
     Some(unsafe { CStr::from_ptr(name) }.to_bytes().to_vec())
+}
+
+/// An entry of the services file, `struct servent` without the aliases.
+/// The bytes are in the encoding of the C library.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Service {
+    pub name: Vec<u8>,
+    pub port: u16,
+    pub proto: Vec<u8>,
+}
+
+/// Every entry that getservent gives, in its order. addrtoname.c,
+/// init_servarray.
+#[cfg(unix)]
+pub fn services() -> Vec<Service> {
+    let _guard = LOOKUP.lock().unwrap_or_else(PoisonError::into_inner);
+    os::services()
 }
 
 /// Starts Winsock, which the lookups need on Windows. tcpdump.c, main
@@ -140,7 +157,7 @@ mod os {
 
 #[cfg(unix)]
 mod os {
-    use super::{HostEnt, c_int, official_name};
+    use super::{CStr, HostEnt, Service, c_char, c_int, official_name};
     use std::ffi::c_void;
 
     const AF_INET: c_int = 2;
@@ -163,8 +180,58 @@ mod os {
     )))]
     const AF_INET6: Option<c_int> = None;
 
+    /// `struct servent`, the same in every C library.
+    #[repr(C)]
+    struct ServEnt {
+        s_name: *const c_char,
+        s_aliases: *const *const c_char,
+        s_port: c_int,
+        s_proto: *const c_char,
+    }
+
     unsafe extern "C" {
         fn gethostbyaddr(addr: *const c_void, len: u32, kind: c_int) -> *const HostEnt;
+        fn getservent() -> *const ServEnt;
+        fn endservent();
+    }
+
+    /// The bytes of a C string, or nothing for a null pointer.
+    ///
+    /// # Safety
+    ///
+    /// `text` is null or points at a string that ends with a NUL.
+    unsafe fn bytes(text: *const c_char) -> Vec<u8> {
+        if text.is_null() {
+            return Vec::new();
+        }
+        // SAFETY: By the contract.
+        unsafe { CStr::from_ptr(text) }.to_bytes().to_vec()
+    }
+
+    pub(super) fn services() -> Vec<Service> {
+        let mut services = Vec::new();
+        loop {
+            // SAFETY: The caller holds the lock, so no other call
+            // overwrites the entry before it is read.
+            let entry = unsafe { getservent() };
+            if entry.is_null() {
+                break;
+            }
+            // SAFETY: A pointer that getservent returns points at a live
+            // servent whose strings end with a NUL.
+            let service = unsafe {
+                Service {
+                    name: bytes((*entry).s_name),
+                    // `ntohs(sv->s_port)`.
+                    port: u16::from_be((*entry).s_port as u16),
+                    proto: bytes((*entry).s_proto),
+                }
+            };
+            services.push(service);
+        }
+        // SAFETY: The call only closes the file of getservent.
+        unsafe { endservent() };
+        services
     }
 
     pub(super) fn sockets_init() -> bool {

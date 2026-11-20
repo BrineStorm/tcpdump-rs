@@ -1685,10 +1685,14 @@ fn run(
             (Some(Source::Live(pd)), dlt, snaplen, net, Some(device))
         }
     };
-    // print.c, init_print and addrtoname.c, init_addrtoname.
+    // print.c, init_print and addrtoname.c, init_addrtoname. With -n the
+    // tables of names stay empty.
     if ndo.fflag != 0 {
         ndo.f_localnet = localnet;
         ndo.f_netmask = netmask;
+    }
+    if ndo.nflag == 0 {
+        crate::addrtoname::init_servarray(ndo);
     }
     let cmdbuf = match &request.infile {
         Some(name) => read_infile(name).map_err(|message| error(err, program, &message))?,

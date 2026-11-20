@@ -263,22 +263,45 @@ pub fn addrtostr6(addr: &[u8; 16]) -> String {
     text
 }
 
-/// The number of a UDP port as text. addrtoname.c, udpport_string.
+/// The name of a UDP port, or its number. addrtoname.c, udpport_string.
 pub fn udpport_string(ndo: &Netdissect, port: u16) -> String {
-    // Without -n the original looks up the names of services.
-    if ndo.nflag == 0 {
-        return format!("{port} ** Not implemented: names of ports");
-    }
-    port.to_string()
+    ndo.udp_ports
+        .get(&port)
+        .cloned()
+        .unwrap_or_else(|| port.to_string())
 }
 
-/// The number of a TCP port as text. addrtoname.c, tcpport_string.
+/// The name of a TCP port, or its number. addrtoname.c, tcpport_string.
 pub fn tcpport_string(ndo: &Netdissect, port: u16) -> String {
-    // Without -n the original looks up the names of services.
-    if ndo.nflag == 0 {
-        return format!("{port} ** Not implemented: names of ports");
+    ndo.tcp_ports
+        .get(&port)
+        .cloned()
+        .unwrap_or_else(|| port.to_string())
+}
+
+/// Fills the names of TCP and UDP ports from the services file. The first
+/// entry for a port wins. addrtoname.c, init_servarray.
+pub fn init_servarray(ndo: &mut Netdissect) {
+    #[cfg(windows)]
+    let services = crate::getservent::services();
+    #[cfg(unix)]
+    let services = tcpdump_sys::services();
+    #[cfg(not(any(windows, unix)))]
+    let services: Vec<tcpdump_sys::Service> = Vec::new();
+    fill_ports(ndo, services);
+}
+
+fn fill_ports(ndo: &mut Netdissect, services: Vec<tcpdump_sys::Service>) {
+    for service in services {
+        let table = match service.proto.as_slice() {
+            b"tcp" => &mut ndo.tcp_ports,
+            b"udp" => &mut ndo.udp_ports,
+            _ => continue,
+        };
+        table
+            .entry(service.port)
+            .or_insert_with(|| String::from_utf8_lossy(&service.name).into_owned());
     }
-    port.to_string()
 }
 
 /// The names of the IPX services. addrtoname.c, ipxsap_db.
@@ -677,6 +700,31 @@ mod tests {
             get_ip6addr_string(&ndo, &bytes, 1).as_deref(),
             Ok("2020:2020:2020:2020:2020:2020:2020:2020")
         );
+    }
+
+    #[test]
+    fn ports_take_the_first_name_of_their_protocol() {
+        let service = |name: &str, port, proto: &str| tcpdump_sys::Service {
+            name: name.into(),
+            port,
+            proto: proto.into(),
+        };
+        let mut out = Vec::new();
+        let mut ndo = Netdissect::new(&mut out);
+        fill_ports(
+            &mut ndo,
+            vec![
+                service("http", 80, "tcp"),
+                service("www", 80, "tcp"),
+                service("dns", 53, "udp"),
+                service("x", 81, "sctp"),
+            ],
+        );
+        assert_eq!(tcpport_string(&ndo, 80), "http");
+        assert_eq!(udpport_string(&ndo, 80), "80");
+        assert_eq!(udpport_string(&ndo, 53), "dns");
+        assert_eq!(tcpport_string(&ndo, 53), "53");
+        assert_eq!(tcpport_string(&ndo, 81), "81");
     }
 
     #[test]

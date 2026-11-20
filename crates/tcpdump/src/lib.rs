@@ -12,6 +12,7 @@ pub mod checksum;
 pub mod ethertype;
 pub mod extract;
 pub mod getopt;
+pub mod getservent;
 pub mod gmpls;
 pub mod in_cksum;
 pub mod ipproto;

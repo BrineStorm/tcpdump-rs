@@ -188,8 +188,8 @@ libpcap 1.10.7 pads an instruction without an operand. `tests/FILTER_DIFFERS.txt
 
 - MAC addresses are printed as numbers only, like with `-n`. Without it the original looks
   up host names and vendors.
-- Without `-n` the names of IP protocols and ports print a `** Not implemented` line. IP
-  addresses take their names from the resolver of the system like in the original.
+- Without `-n` the names of IP protocols print a `** Not implemented` line. IP addresses
+  and TCP and UDP ports take their names from the system like in the original.
 - The printers of IP payloads other than IPv4, IPv6, ICMP, UDP and TCP are still missing, and so
   are the printers behind UDP and TCP ports.
 - The printers behind LLC and SNAP, such as the Cisco protocols, are still missing.

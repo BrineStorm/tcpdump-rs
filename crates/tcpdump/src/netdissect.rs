@@ -289,6 +289,10 @@ pub struct Netdissect<'a> {
     pub(crate) ipv4_names: RefCell<HashMap<[u8; 4], String>>,
     /// The same for IPv6, h6nametable of addrtoname.c.
     pub(crate) ipv6_names: RefCell<HashMap<[u8; 16], String>>,
+    /// The names of TCP and UDP ports from the services file, tporttable
+    /// and uporttable of addrtoname.c. Empty with `-n`.
+    pub(crate) tcp_ports: HashMap<u16, String>,
+    pub(crate) udp_ports: HashMap<u16, String>,
     /// The resolver of the system, which tests replace.
     pub(crate) host_name: fn(&[u8; 4]) -> Option<Vec<u8>>,
     pub(crate) host_name6: fn(&[u8; 16]) -> Option<Vec<u8>>,
@@ -338,6 +342,8 @@ impl<'a> Netdissect<'a> {
             f_netmask: 0,
             ipv4_names: RefCell::new(HashMap::new()),
             ipv6_names: RefCell::new(HashMap::new()),
+            tcp_ports: HashMap::new(),
+            udp_ports: HashMap::new(),
             host_name: tcpdump_sys::host_name,
             host_name6: tcpdump_sys::host_name6,
             packet: Rc::from([]),

@@ -7,9 +7,11 @@
 use std::ffi::c_int;
 use std::sync::OnceLock;
 
-mod hosts;
+mod netdb;
 
-pub use hosts::{host_name, host_name6, sockets_init};
+#[cfg(unix)]
+pub use netdb::services;
+pub use netdb::{Service, host_name, host_name6, sockets_init};
 
 /// The fields of `struct tm` that every C library has, with the values that
 /// the C library gives, and the name of the time zone.
