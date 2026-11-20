@@ -71,6 +71,7 @@ use crate::print_vqp::vqp_print;
 use crate::print_vxlan::vxlan_print;
 use crate::print_vxlan_gpe::vxlan_gpe_print;
 use crate::print_wb::wb_print;
+use crate::print_zephyr::zephyr_print;
 use crate::rpc_msg::{RM_DIRECTION, RM_XID, SUNRPC_CALL, SUNRPC_REPLY};
 use crate::udp::*;
 use crate::util_print::{nd_print_trunc, printf_fixed};
@@ -687,6 +688,7 @@ pub fn udp_print(
         Some("vxlan_gpe_print") => vxlan_gpe_print(ndo, cp, length),
         Some("bcm_li_print") => bcm_li_print(ndo, cp, length),
         Some("wb_print") => wb_print(ndo, cp, length),
+        Some("zephyr_print") => zephyr_print(ndo, cp, length),
         Some("lmp_print") => lmp_print(ndo, cp, length),
         Some("sflow_print") => sflow_print(ndo, cp, length),
         Some("hncp_print") => hncp_print(ndo, cp, length),

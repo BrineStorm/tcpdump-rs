@@ -152,6 +152,7 @@ pub mod print_vxlan;
 pub mod print_vxlan_gpe;
 pub mod print_wb;
 pub mod print_whois;
+pub mod print_zephyr;
 pub mod print_zeromq;
 pub mod rpc_msg;
 pub mod signature;

@@ -206,6 +206,7 @@ hoobr_pimv1 hoobr_pimv1.out
 hoobr_ripng_print hoobr_ripng_print.out
 hoobr_rt6_print hoobr_rt6_print.out
 hoobr_safeputs hoobr_safeputs.out
+hoobr_zephyr_parse_field hoobr_zephyr_parse_field.out
 hsrp_1 hsrp_1.out
 hsrp_1-v hsrp_1-v.out
 hsrp_2-v hsrp_2-v.out
