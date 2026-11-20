@@ -2578,7 +2578,7 @@ impl<'a> Compiler<'a> {
             return Err(self.bpf_error("'protochain' not supported with variable length headers"));
         }
         self.no_optimize = true;
-        let nl = self.off_linkpl.constant_part + self.off_nl;
+        let nl = self.off_linkpl.constant_part.wrapping_add(self.off_nl);
         let reg = reg2 as u32;
         // The statements in order. In the C code `s[0]` is an unused
         // statement, so the indexes here are one lower.
@@ -2586,13 +2586,13 @@ impl<'a> Compiler<'a> {
         let b0 = if proto == Q_IP {
             let b0 = self.gen_linktype(ETHERTYPE_IP)?;
             // A is the protocol and X the length of the IPv4 header.
-            s.push(self.new_stmt_k(op(BPF_LD | BPF_ABS | BPF_B), nl + 9));
+            s.push(self.new_stmt_k(op(BPF_LD | BPF_ABS | BPF_B), nl.wrapping_add(9)));
             s.push(self.new_stmt_k(op(BPF_LDX | BPF_MSH | BPF_B), nl));
             b0
         } else {
             let b0 = self.gen_linktype(ETHERTYPE_IPV6)?;
             // A is the next header and X the length of the IPv6 header.
-            s.push(self.new_stmt_k(op(BPF_LD | BPF_ABS | BPF_B), nl + 6));
+            s.push(self.new_stmt_k(op(BPF_LD | BPF_ABS | BPF_B), nl.wrapping_add(6)));
             s.push(self.new_stmt_k(op(BPF_LDX | BPF_IMM), 40));
             b0
         };
@@ -2626,7 +2626,7 @@ impl<'a> Compiler<'a> {
             s.push(v6advance);
             for (code, k) in [
                 (op(BPF_ST), reg),
-                (op(BPF_LD | BPF_IND | BPF_B), nl + 1),
+                (op(BPF_LD | BPF_IND | BPF_B), nl.wrapping_add(1)),
                 (op(BPF_ALU | BPF_ADD | BPF_K), 1),
                 (op(BPF_ALU | BPF_MUL | BPF_K), 8),
                 (op(BPF_ALU | BPF_ADD | BPF_X), 0),
@@ -2782,9 +2782,9 @@ impl<'a> Compiler<'a> {
     /// has a link-layer header, otherwise it starts at the payload.
     /// gencode.c, gen_geneve_offsets.
     fn gen_geneve_offsets(&mut self) -> R<usize> {
-        let nl = self.off_linkpl.constant_part + self.off_nl;
+        let nl = self.off_linkpl.constant_part.wrapping_add(self.off_nl);
         // X is the offset of the Geneve header.
-        let s = self.new_stmt_k(op(BPF_ALU | BPF_ADD | BPF_K), nl + 8);
+        let s = self.new_stmt_k(op(BPF_ALU | BPF_ADD | BPF_K), nl.wrapping_add(8));
         let s1 = self.new_stmt(op(BPF_MISC | BPF_TAX));
         self.sappend(s, s1);
         // The protocol type follows the first 2 bytes.
@@ -3096,8 +3096,8 @@ impl<'a> Compiler<'a> {
             self.and(b0, b1);
             b0 = b1;
         }
-        self.off_nl_nosnap += 4;
-        self.off_nl += 4;
+        self.off_nl_nosnap = self.off_nl_nosnap.wrapping_add(4);
+        self.off_nl = self.off_nl.wrapping_add(4);
         self.label_stack_depth += 1;
         Ok(b0)
     }
@@ -3122,12 +3122,16 @@ impl<'a> Compiler<'a> {
         // The PPP header follows the 6 bytes of the PPPoE header.
         let linkhdr = AbsOffset {
             is_variable: self.off_linkpl.is_variable,
-            constant_part: self.off_linkpl.constant_part + self.off_nl + 6,
+            constant_part: self
+                .off_linkpl
+                .constant_part
+                .wrapping_add(self.off_nl)
+                .wrapping_add(6),
             reg: self.off_linkpl.reg,
         };
         self.push_linkhdr(DLT_PPP, linkhdr);
         self.off_linktype = self.off_linkhdr;
-        self.off_linkpl.constant_part = self.off_linkhdr.constant_part + 2;
+        self.off_linkpl.constant_part = self.off_linkhdr.constant_part.wrapping_add(2);
         self.off_nl = 0;
         self.off_nl_nosnap = 0;
         Ok(b0)
@@ -3779,6 +3783,8 @@ impl<'a> Compiler<'a> {
                 let ip_proto = self.named_port_proto(proto, found, "port in range", name)?;
                 for port in [port1, port2] {
                     if port > 65535 {
+                        // gencode.c, gen_scode prints the unsigned port with %d.
+                        let port = port as i32;
                         return Err(self.bpf_error(format!("illegal port number {port} > 65535")));
                     }
                 }
@@ -4507,6 +4513,48 @@ mod tests {
                 (023) ret      #262144\n\
                 (024) ret      #0\n")
         );
+    }
+
+    /// Some link types leave an offset at OFFSET_NOT_SET, and the unsigned
+    /// sums of gencode.c wrap around it.
+    #[test]
+    fn unset_offsets_wrap_like_in_c() {
+        for (expr, linktype) in [
+            ("ip protochain 6", DLT_JUNIPER_ES),
+            ("geneve", DLT_JUNIPER_ES),
+            ("geneve and mpls", DLT_IPNET),
+            ("geneve and mpls", DLT_JUNIPER_GGSN),
+            ("pppoes", DLT_JUNIPER_ES),
+        ] {
+            assert!(program(expr, linktype).is_ok(), "{expr}");
+        }
+        // gencode.c, gen_protochain checks the link type first.
+        assert_eq!(
+            program("ip protochain 6", DLT_MTP2),
+            Err("MTP2 link-layer type filtering not implemented".to_owned())
+        );
+    }
+
+    /// gencode.c, gen_scode prints the ports of a range with %d, and
+    /// getaddrinfo looks up a negative int service as a name.
+    #[test]
+    fn large_ports_of_a_range() {
+        for (expr, message) in [
+            (
+                "portrange 3000000000-1",
+                "illegal port number -1294967296 > 65535",
+            ),
+            (
+                "portrange 1-2147483648",
+                "illegal port number -2147483648 > 65535",
+            ),
+            (
+                "portrange 02147483648-1",
+                "'02147483648' is not a valid port",
+            ),
+        ] {
+            assert_eq!(program(expr, DLT_EN10MB), Err(message.to_owned()), "{expr}");
+        }
     }
 
     /// `protochain` without a protocol takes a register that it never

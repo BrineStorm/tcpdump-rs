@@ -53,7 +53,10 @@ use crate::netdissect::{Netdissect, PacketType};
 use crate::pcap::bpf::BpfInsn;
 use crate::pcap::bpf_dump::bpf_dump;
 use crate::pcap::bpf_filter::{bpf_filter, validate_filter};
-use crate::pcap::dlt::{DLT_EN10MB, DLT_LINUX_SLL2, pcap_datalink_name_to_val};
+use crate::pcap::dlt::{
+    DLT_EN10MB, DLT_LINUX_SLL2, pcap_datalink_name_to_val, pcap_datalink_val_to_description_or_dlt,
+    pcap_datalink_val_to_name,
+};
 use crate::pcap::gencode::compile;
 use crate::pcap::tstamp::{
     pcap_tstamp_type_name_to_val, pcap_tstamp_type_val_to_description, pcap_tstamp_type_val_to_name,
@@ -206,6 +209,18 @@ struct Request {
     direction: Option<i32>,
     /// The command of `-z` for each dump file that rotation closes.
     zflag: Option<OsString>,
+}
+
+/// The link type in the line about a file being read, by name when libpcap
+/// knows it. tcpdump.c, main.
+fn link_type_text(dlt: u32) -> String {
+    match pcap_datalink_val_to_name(dlt) {
+        Some(name) => format!(
+            ", link-type {name} ({})",
+            pcap_datalink_val_to_description_or_dlt(dlt)
+        ),
+        None => format!(", link-type {dlt}"),
+    }
 }
 
 /// The version of the original that the port follows. config.h,
@@ -1499,12 +1514,11 @@ fn run(
             let file = Savefile::open(rfile, ndo.tstamp_precision)
                 .map_err(|message| error(err, program, &message))?;
             let dlt = file.datalink();
-            // The names of the link types are not ported, so the number is
-            // printed as libpcap does for a link type without a name.
             let _ = writeln!(
                 err,
-                "reading from file {}, link-type {dlt}, snapshot length {}",
+                "reading from file {}{}, snapshot length {}",
                 rfile.to_string_lossy(),
+                link_type_text(dlt),
                 file.snapshot()
             );
             if dlt == DLT_LINUX_SLL2 {
@@ -2117,6 +2131,14 @@ mod tests {
             assert_eq!(err, "", "{line:?}");
         };
         missing(&["-V", "x"], "option -V");
+    }
+
+    /// tcpdump.c, main, with the names of pcap.c, dlt_choices.
+    #[test]
+    fn a_read_file_names_its_link_type() {
+        assert_eq!(link_type_text(1), ", link-type EN10MB (Ethernet)");
+        assert_eq!(link_type_text(12), ", link-type RAW (Raw IP)");
+        assert_eq!(link_type_text(5000), ", link-type 5000");
     }
 
     #[test]

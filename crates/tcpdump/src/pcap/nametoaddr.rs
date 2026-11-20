@@ -167,9 +167,13 @@ fn system_file(unix: &str, windows: &str) -> String {
 /// nametoport, which calls getaddrinfo.
 pub(super) fn service_port(name: &str, transport: Transport) -> Option<u32> {
     if !name.is_empty() && name.bytes().all(|c| c.is_ascii_digit()) {
-        // getaddrinfo takes a decimal service as the port itself and keeps
-        // its low 16 bits.
-        return Some(name.parse::<u64>().map_or(0xffff, |n| (n & 0xffff) as u32));
+        // glibc getaddrinfo keeps the strtoul value of a decimal service in
+        // an int. A value that is not negative is the port, cut to 16 bits.
+        // A negative one, or ULONG_MAX on overflow, is looked up as a name.
+        let num = name.parse::<u64>().map_or(-1, |n| n as u32 as i32);
+        if let Ok(num) = u32::try_from(num) {
+            return Some(num & 0xffff);
+        }
     }
     find_service(&system_file("/etc/services", "services"), name, transport)
 }
@@ -437,6 +441,9 @@ mod tests {
     fn decimal_services() {
         assert_eq!(service_port("25", Transport::Tcp), Some(25));
         assert_eq!(service_port("65537", Transport::Udp), Some(1));
+        assert_eq!(service_port("4294967297", Transport::Udp), Some(1));
+        assert_eq!(service_port("2147483648", Transport::Tcp), None);
+        assert_eq!(service_port("18446744073709551616", Transport::Tcp), None);
     }
 
     /// The entries of a table `{ "name", NAME }` in nametoaddr.c.
