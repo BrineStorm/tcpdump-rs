@@ -402,6 +402,16 @@ enum OffRel {
     TranIpv6,
 }
 
+/// The ports that gen_port and gen_portrange look for, and the version of
+/// IP.
+#[derive(Debug, Clone, Copy)]
+struct Ports {
+    first: u32,
+    last: u32,
+    range: bool,
+    v6: bool,
+}
+
 /// `compiler_state_t`, the state of one compilation.
 #[derive(Debug)]
 #[expect(dead_code, reason = "the generators that read the rest come later")]
@@ -1954,6 +1964,12 @@ impl Compiler {
     /// The error for an 802.11 address qualifier on another address, or
     /// the abort of the original for an unknown direction.
     fn not_802_11_qualifier<T>(&mut self, dir: u8) -> R<T> {
+        self.invalid_qualifier(dir, "addresses other than 802.11 MAC addresses")
+    }
+
+    /// The error for an 802.11 address qualifier on `what`, or the abort of
+    /// the original for an unknown direction.
+    fn invalid_qualifier<T>(&mut self, dir: u8, what: &str) -> R<T> {
         let which = match dir {
             Q_ADDR1 => "'addr1' and 'address1' are not valid qualifiers",
             Q_ADDR2 => "'addr2' and 'address2' are not valid qualifiers",
@@ -1963,9 +1979,114 @@ impl Compiler {
             Q_TA => "'ta' is not a valid qualifier",
             _ => return self.abort(),
         };
-        Err(self.bpf_error(format!(
-            "{which} for addresses other than 802.11 MAC addresses"
-        )))
+        Err(self.bpf_error(format!("{which} for {what}")))
+    }
+
+    /// A port or a range of ports. gencode.c, gen_portatom, gen_portatom6,
+    /// gen_portrangeatom and gen_portrangeatom6.
+    fn gen_portatom(&mut self, off: u32, ports: Ports) -> R<usize> {
+        let tran = if ports.v6 {
+            OffRel::TranIpv6
+        } else {
+            OffRel::TranIpv4
+        };
+        if !ports.range {
+            return self.gen_cmp(tran, off, BPF_H, ports.first);
+        }
+        let (v1, v2) = if ports.first > ports.last {
+            (ports.last, ports.first)
+        } else {
+            (ports.first, ports.last)
+        };
+        // gen_cmp_ge and gen_cmp_le.
+        let b1 = self.gen_ncmp(tran, off, BPF_H, 0xffff_ffff, BPF_JGE, false, v1)?;
+        let b2 = self.gen_ncmp(tran, off, BPF_H, 0xffff_ffff, BPF_JGT, true, v2)?;
+        self.and(b1, b2);
+        Ok(b2)
+    }
+
+    /// The ports of one transport protocol. gencode.c, gen_portop,
+    /// gen_portop6, gen_portrangeop and gen_portrangeop6.
+    fn gen_portop(&mut self, ports: Ports, proto: u32, dir: u8) -> R<usize> {
+        let b0 = if ports.v6 {
+            // Only the header right after the IPv6 header.
+            self.gen_cmp(OffRel::LinkPl, 6, BPF_B, proto)?
+        } else {
+            // Only the first fragment has the ports.
+            let tmp = self.gen_cmp(OffRel::LinkPl, 9, BPF_B, proto)?;
+            let b0 = self.gen_ipfrag()?;
+            self.and(tmp, b0);
+            b0
+        };
+        let b1 = match dir {
+            Q_SRC => self.gen_portatom(0, ports)?,
+            Q_DST => self.gen_portatom(2, ports)?,
+            Q_AND | Q_DEFAULT | Q_OR => {
+                let tmp = self.gen_portatom(0, ports)?;
+                let b1 = self.gen_portatom(2, ports)?;
+                if dir == Q_AND {
+                    self.and(tmp, b1);
+                } else {
+                    self.or(tmp, b1);
+                }
+                b1
+            }
+            // The IPv6 functions have no error texts, the IPv4 ones come
+            // first.
+            _ if ports.v6 => return self.abort(),
+            _ if ports.range => return self.invalid_qualifier(dir, "port ranges"),
+            _ => return self.invalid_qualifier(dir, "ports"),
+        };
+        self.and(b0, b1);
+        Ok(b1)
+    }
+
+    /// The ports of TCP, UDP or SCTP, or of all three without a protocol.
+    /// gencode.c, gen_port, gen_port6, gen_portrange and gen_portrange6.
+    fn gen_port(&mut self, ports: Ports, ip_proto: Option<u32>, dir: u8) -> R<usize> {
+        let b0 = self.gen_linktype(if ports.v6 {
+            ETHERTYPE_IPV6
+        } else {
+            ETHERTYPE_IP
+        })?;
+        let b1 = match ip_proto {
+            Some(p @ (IPPROTO_UDP | IPPROTO_TCP | IPPROTO_SCTP)) => {
+                self.gen_portop(ports, p, dir)?
+            }
+            Some(_) => return self.abort(),
+            None => {
+                let tmp = self.gen_portop(ports, IPPROTO_TCP, dir)?;
+                let b1 = self.gen_portop(ports, IPPROTO_UDP, dir)?;
+                self.or(tmp, b1);
+                let tmp = self.gen_portop(ports, IPPROTO_SCTP, dir)?;
+                self.or(tmp, b1);
+                b1
+            }
+        };
+        self.and(b0, b1);
+        Ok(b1)
+    }
+
+    /// The ports over IPv4 or over IPv6.
+    fn gen_port_both(
+        &mut self,
+        first: u32,
+        last: u32,
+        range: bool,
+        ip_proto: Option<u32>,
+        dir: u8,
+    ) -> R<usize> {
+        let mut ports = Ports {
+            first,
+            last,
+            range,
+            v6: false,
+        };
+        let b = self.gen_port(ports, ip_proto, dir)?;
+        ports.v6 = true;
+        let b6 = self.gen_port(ports, ip_proto, dir)?;
+        self.or(b6, b);
+        Ok(b)
     }
 
     /// A DECnet host in the routing header. gencode.c, gen_dnhostop.
@@ -2131,7 +2252,13 @@ impl Compiler {
                 if v > 65535 {
                     return Err(self.bpf_error(format!("illegal port number {v} > 65535")));
                 }
-                self.not_ported("ports")
+                let ip_proto = match proto {
+                    Q_UDP => Some(IPPROTO_UDP),
+                    Q_TCP => Some(IPPROTO_TCP),
+                    Q_SCTP => Some(IPPROTO_SCTP),
+                    _ => None,
+                };
+                self.gen_port_both(v, v, q.addr == Q_PORTRANGE, ip_proto, dir)
             }
             Q_GATEWAY => Err(self.bpf_error("'gateway' requires a name")),
             Q_PROTO => self.gen_proto(v, proto, dir),

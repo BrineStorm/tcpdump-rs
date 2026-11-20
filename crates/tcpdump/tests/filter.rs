@@ -399,7 +399,7 @@ fn filter_accept_tests() {
     let mut stale = Vec::new();
     let mut reasons: BTreeMap<String, usize> = BTreeMap::new();
     for test in &tests {
-        let marked = differs.contains(alias_key(&test.label));
+        let marked = differs.contains(&test.label);
         let reason = match run_accept(test) {
             Ok(out) if out == test.expected => {
                 if marked {
@@ -456,12 +456,6 @@ fn filter_accept_tests() {
     if let Err(e) = update_record(&root.join("tests/FILTER_PASSING.txt"), &passed) {
         panic!("{e}");
     }
-}
-
-/// The test without the number of the alias, `accept_x_unopt_0` gives
-/// `accept_x_unopt`.
-fn alias_key(label: &str) -> &str {
-    label.rsplit_once('_').map_or(label, |(key, _)| key)
 }
 
 /// The tests that tests/FILTER_DIFFERS.txt marks. Their expected programs

@@ -11,7 +11,7 @@ import re
 
 HEADER = """# Filter tests of libpcap master whose expected programs differ from what the
 # code of libpcap 1.10.7 generates. The tests run and must fail. Each line has
-# the test without the number of the alias and the changes of master.
+# the test with the number of the alias and the changes of master.
 # maint/filter_differs.py writes the file.
 #
 # relation       comparisons of two values end with `jeq x`
@@ -26,11 +26,15 @@ HEADER = """# Filter tests of libpcap master whose expected programs differ from
 #                leave out the other check
 # tran-load      an index into an IPv4 transport header checks only IPv4
 # isis-pdu-mask  the IS-IS PDU type is compared under the mask 0x1f
+# range-one      a port range of one port compares like a port
+# port-any       a port without a protocol checks TCP, UDP and SCTP first and
+#                the ports once
 """
 
 ORDER = ['relation', 'load-register', 'neg-constant', 'byteop-load', 'image',
          'host-linktype', 'decnet-dst', 'const-fold',
-         'tran-load', 'isis-pdu-mask']
+         'tran-load', 'isis-pdu-mask', 'range-one',
+         'port-any']
 
 
 def shape(prog, ours):
@@ -60,6 +64,8 @@ def reasons_of(key, expr, exp, got):
     reasons = set()
     if re.search(r'(sctp|tcp|udp|icmp|igmp|igrp|pim|vrrp|carp) *\[', expr):
         reasons.add('tran-load')
+    if 'portrange' in expr and 'jge' in got and 'jge' not in exp:
+        reasons.add('range-one')
     if re.search(r'\) sub +x$', got, re.M) and 'jeq      x' in exp:
         reasons.add('relation')
     if re.search(r'\[x \+ \d+\]', got):
@@ -75,6 +81,11 @@ def reasons_of(key, expr, exp, got):
     if 'and      #0xff07ffff' in exp and 'and      #0xff07ffff' not in got:
         reasons.add('decnet-dst')
     exp_lines, got_lines = shape(exp, False), shape(got, True)
+    # The optimizer of 1.10.7 joins the checks in another order.
+    if (re.search(r'\bport\b', expr) and not re.search(r'tcp|udp|sctp', expr)
+            and (len(exp_lines) < len(got_lines)
+                 or sorted(exp_lines) == sorted(got_lines))):
+        reasons.add('port-any')
     # The optimizer of 1.10.7 leaves the load of such a check at the root.
     if (re.search(r'ld +#0x[01]\n\(\d+\) (jeq +#0x0 |ld)', got)
             and len(exp_lines) < len(got_lines)):
@@ -100,12 +111,17 @@ def main():
         # Without the changes of the program, the programs must match.
         if reasons <= {'relation', 'load-register', 'image'}:
             assert shape(exp, False) == shape(got, True), f'other changes in {label}'
-        marks.setdefault(key, set()).update(reasons)
+        marks[label] = reasons
     with open('tests/FILTER_DIFFERS.txt', 'w', encoding='utf-8', newline='') as f:
         f.write(HEADER)
-        for key in sorted(marks):
-            f.write(key + '\t' + ' '.join(r for r in ORDER if r in marks[key]) + '\n')
-    print(len(entries), 'programs,', len(marks), 'tests')
+        for label in sorted(marks, key=alias_order):
+            f.write(label + '\t' + ' '.join(r for r in ORDER if r in marks[label]) + '\n')
+    print(len(marks), 'programs')
+
+
+def alias_order(label):
+    key, number = label.rsplit('_', 1)
+    return key, int(number)
 
 
 main()
