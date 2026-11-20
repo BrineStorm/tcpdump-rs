@@ -31,9 +31,8 @@
 use crate::addrtoname::{LinkAddr, get_ip6addr_string, get_ipaddr_string, get_linkaddr_string};
 use crate::extract::{after, get_be_u16, get_be_u32, get_u8, tcheck_len};
 use crate::netdissect::{Netdissect, PrintResult, Truncated, nd_print};
-use crate::util_print::{
-    gmtime, nd_format_time, nd_print_invalid, nd_print_protocol_caps, tok2str,
-};
+use crate::util_print::nd_print_invalid_tcheck;
+use crate::util_print::{gmtime, nd_format_time, nd_print_protocol_caps, tok2str};
 
 const AHCP_MAGIC_NUMBER: u8 = 43;
 const AHCP_VERSION_1: u8 = 1;
@@ -88,18 +87,10 @@ const AHCP1_OPT_STR: &[(u8, &str)] = &[
     (AHCP1_OPT_NTP_SERVER, "NTP Server"),
 ];
 
-/// The label `invalid` of the printers of the original, which marks the
-/// damage and then needs the rest of the data in the capture.
-fn invalid(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintResult {
-    nd_print_invalid(ndo)?;
-    tcheck_len(cp, 0, len as usize)?;
-    Ok(())
-}
-
 /// A time in seconds since 1970. print-ahcp.c, ahcp_time_print.
 fn ahcp_time_print(ndo: &mut Netdissect, cp: &[u8], len: u8) -> PrintResult {
     if len != 4 {
-        return invalid(ndo, cp, len.into());
+        return nd_print_invalid_tcheck(ndo, cp, 0, usize::from(len));
     }
     let t = get_be_u32(cp, 0)?;
     let tm = gmtime(t.into());
@@ -113,7 +104,7 @@ fn ahcp_time_print(ndo: &mut Netdissect, cp: &[u8], len: u8) -> PrintResult {
 /// A count of seconds. print-ahcp.c, ahcp_seconds_print.
 fn ahcp_seconds_print(ndo: &mut Netdissect, cp: &[u8], len: u8) -> PrintResult {
     if len != 4 {
-        return invalid(ndo, cp, len.into());
+        return nd_print_invalid_tcheck(ndo, cp, 0, usize::from(len));
     }
     nd_print!(ndo, ": {}s", get_be_u32(cp, 0)?)
 }
@@ -131,7 +122,7 @@ fn list_print(
     let mut sep = ": ";
     while len != 0 {
         if len < size {
-            return invalid(ndo, cp, len.into());
+            return nd_print_invalid_tcheck(ndo, cp, 0, usize::from(len));
         }
         let text = item(ndo, cp)?;
         nd_print!(ndo, "{sep}{text}")?;
@@ -203,13 +194,13 @@ fn ahcp1_options_print(ndo: &mut Netdissect, mut cp: &[u8], mut len: u16) -> Pri
             continue;
         }
         if len == 0 {
-            return invalid(ndo, cp, len.into());
+            return nd_print_invalid_tcheck(ndo, cp, 0, usize::from(len));
         }
         let option_len = get_u8(cp, 0)?;
         cp = after(cp, 1);
         len -= 1;
         if u16::from(option_len) > len {
-            return invalid(ndo, cp, len.into());
+            return nd_print_invalid_tcheck(ndo, cp, 0, usize::from(len));
         }
         match data_decoder(ndo, option_no, cp, option_len) {
             Some(result) => result?,
@@ -228,7 +219,7 @@ fn ahcp1_options_print(ndo: &mut Netdissect, mut cp: &[u8], mut len: u16) -> Pri
 /// ahcp1_body_print.
 fn ahcp1_body_print(ndo: &mut Netdissect, cp: &[u8], mut len: u32) -> PrintResult {
     if len < AHCP1_BODY_MIN_LEN {
-        return invalid(ndo, cp, len);
+        return nd_print_invalid_tcheck(ndo, cp, 0, len as usize);
     }
     let ty = get_u8(cp, 0)?;
     let mbz = get_u8(cp, 1)?;
@@ -247,7 +238,7 @@ fn ahcp1_body_print(ndo: &mut Netdissect, cp: &[u8], mut len: u32) -> PrintResul
         nd_print!(ndo, ", Length {body_len}")?;
     }
     if u32::from(body_len) > len {
-        return invalid(ndo, cp, len);
+        return nd_print_invalid_tcheck(ndo, cp, 0, len as usize);
     }
 
     // The options take `body_len` bytes, and any data after them is left
@@ -264,7 +255,7 @@ pub fn ahcp_print(ndo: &mut Netdissect, cp: &[u8], mut len: u32) -> PrintResult 
     ndo.protocol = "ahcp";
     nd_print_protocol_caps(ndo)?;
     if len < 2 || get_u8(cp, 0)? != AHCP_MAGIC_NUMBER {
-        return invalid(ndo, cp, len);
+        return nd_print_invalid_tcheck(ndo, cp, 0, len as usize);
     }
     let version = get_u8(cp, 1)?;
     let mut cp = after(cp, 2);
@@ -276,7 +267,7 @@ pub fn ahcp_print(ndo: &mut Netdissect, cp: &[u8], mut len: u32) -> PrintResult 
     nd_print!(ndo, " Version 1")?;
     let fixed = AHCP1_HEADER_FIX_LEN - 2;
     if len < fixed {
-        return invalid(ndo, cp, len);
+        return nd_print_invalid_tcheck(ndo, cp, 0, len as usize);
     }
     if ndo.vflag == 0 {
         tcheck_len(cp, 0, fixed as usize)?;

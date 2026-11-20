@@ -21,7 +21,8 @@
 
 use crate::extract::{after, get_be_u16, get_be_u32, get_u8, tcheck_len};
 use crate::netdissect::{Netdissect, PrintResult, nd_print};
-use crate::util_print::{bittok2str_or, nd_print_invalid, nd_printjnp, nd_printn_get, tok2str};
+use crate::util_print::nd_print_invalid_tcheck;
+use crate::util_print::{bittok2str_or, nd_printjnp, nd_printn_get, tok2str};
 
 const UDLD_HEADER_LEN: u32 = 4;
 const UDLD_TLV_HEADER_LEN: u16 = 4;
@@ -62,19 +63,12 @@ const UDLD_FLAGS_BITMAP_STR: &[(u8, &str)] = &[
     (1 << 7, "MBZ-7"),
 ];
 
-/// The end of the original at its label `invalid`, which checks the rest
-/// of the packet after saying it is invalid.
-fn invalid(ndo: &mut Netdissect, tptr: &[u8], length: u32) -> PrintResult {
-    nd_print_invalid(ndo)?;
-    Ok(tcheck_len(tptr, 0, length as usize)?)
-}
-
 /// Prints the UDLD message of `length` bytes at `tptr`. print-udld.c,
 /// udld_print.
 pub fn udld_print(ndo: &mut Netdissect, tptr: &[u8], length: u32) -> PrintResult {
     ndo.protocol = "udld";
     if length < UDLD_HEADER_LEN {
-        return invalid(ndo, tptr, length);
+        return nd_print_invalid_tcheck(ndo, tptr, 0, length as usize);
     }
     let first = get_u8(tptr, 0)?;
     let (ver, code) = ((first & 0xe0) >> 5, first & 0x1f);
@@ -99,7 +93,7 @@ pub fn udld_print(ndo: &mut Netdissect, tptr: &[u8], length: u32) -> PrintResult
     let mut length = length - UDLD_HEADER_LEN;
     while length != 0 {
         if length < u32::from(UDLD_TLV_HEADER_LEN) {
-            return invalid(ndo, tptr, length);
+            return nd_print_invalid_tcheck(ndo, tptr, 0, length as usize);
         }
         let tlv_type = get_be_u16(tptr, 0)?;
         let len = get_be_u16(tptr, 2)?;
@@ -109,11 +103,11 @@ pub fn udld_print(ndo: &mut Netdissect, tptr: &[u8], length: u32) -> PrintResult
         nd_print!(ndo, "\n\t{name} (0x{tlv_type:04x}) TLV, length {len}")?;
         // A length that covers no value would loop forever.
         if len <= UDLD_TLV_HEADER_LEN {
-            return invalid(ndo, tptr, length);
+            return nd_print_invalid_tcheck(ndo, tptr, 0, length as usize);
         }
         let len = len - UDLD_TLV_HEADER_LEN;
         if length < u32::from(len) {
-            return invalid(ndo, tptr, length);
+            return nd_print_invalid_tcheck(ndo, tptr, 0, length as usize);
         }
         match tlv_type {
             UDLD_DEVICE_ID_TLV | UDLD_PORT_ID_TLV | UDLD_DEVICE_NAME_TLV => {
@@ -126,13 +120,13 @@ pub fn udld_print(ndo: &mut Netdissect, tptr: &[u8], length: u32) -> PrintResult
             }
             UDLD_MESSAGE_INTERVAL_TLV | UDLD_TIMEOUT_INTERVAL_TLV => {
                 if len != 1 {
-                    return invalid(ndo, tptr, length);
+                    return nd_print_invalid_tcheck(ndo, tptr, 0, length as usize);
                 }
                 nd_print!(ndo, ", {}s", get_u8(tptr, 0)?)?;
             }
             UDLD_SEQ_NUMBER_TLV => {
                 if len != 4 {
-                    return invalid(ndo, tptr, length);
+                    return nd_print_invalid_tcheck(ndo, tptr, 0, length as usize);
                 }
                 nd_print!(ndo, ", {}", get_be_u32(tptr, 0)?)?;
             }

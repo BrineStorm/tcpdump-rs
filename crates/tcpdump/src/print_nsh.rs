@@ -29,7 +29,7 @@ use crate::netdissect::{Netdissect, PrintResult, nd_print};
 use crate::print_ether::ether_print;
 use crate::print_ip::ip_print;
 use crate::print_ip6::ip6_print;
-use crate::util_print::{bittok2str_nosep, nd_print_invalid, tok2str};
+use crate::util_print::{bittok2str_nosep, nd_print_invalid, tok2str_or_else};
 
 const NSH_FLAGS: &[(u8, &str)] = &[(0x2, "O")];
 
@@ -67,11 +67,6 @@ const NP_STR: &[(u8, &str)] = &[
     (NP_EXP2, "Experiment 2"),
 ];
 
-/// The name of `value` in `table`, or the fallback of the original.
-fn name_or_hex(table: &[(u8, &'static str)], value: u8) -> String {
-    tok2str(table, value).map_or_else(|| format!("unknown (0x{value:02x})"), str::to_owned)
-}
-
 /// Prints an NSH packet of `len` bytes, its headers and the packet after
 /// them. print-nsh.c, nsh_print.
 pub fn nsh_print(ndo: &mut Netdissect, bp: &[u8], len: u32) -> PrintResult {
@@ -103,10 +98,14 @@ pub fn nsh_print(ndo: &mut Netdissect, bp: &[u8], len: u32) -> PrintResult {
     if ndo.vflag > 2 {
         nd_print!(ndo, "TTL {ttl}, ")?;
         nd_print!(ndo, "length {length}, ")?;
-        nd_print!(ndo, "md type {}, ", name_or_hex(MD_STR, md_type))?;
+        nd_print!(
+            ndo,
+            "md type {}, ",
+            tok2str_or_else(MD_STR, md_type, |v| format!("unknown (0x{v:02x})"))
+        )?;
     }
     if ndo.vflag > 1 {
-        let name = name_or_hex(NP_STR, next_protocol);
+        let name = tok2str_or_else(NP_STR, next_protocol, |v| format!("unknown (0x{v:02x})"));
         nd_print!(ndo, "next-protocol {name}, ")?;
     }
 

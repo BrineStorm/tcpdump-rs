@@ -34,7 +34,8 @@
 use crate::addrtoname::get_etheraddr_string;
 use crate::extract::{after, get_le_u16, tcheck_len};
 use crate::netdissect::{MAC_ADDR_LEN, Netdissect, PrintResult, nd_print};
-use crate::util_print::{nd_print_invalid, tok2str};
+use crate::util_print::nd_print_invalid_tcheck;
+use crate::util_print::tok2str;
 
 const LOOPBACK_REPLY: u16 = 1;
 const LOOPBACK_FWDDATA: u16 = 2;
@@ -44,17 +45,10 @@ const FCODE_STR: &[(u16, &str)] = &[
     (LOOPBACK_FWDDATA, "Forward Data"),
 ];
 
-/// The end of the original at its label `invalid`, which checks the rest
-/// of the packet after saying it is invalid.
-fn invalid(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintResult {
-    nd_print_invalid(ndo)?;
-    Ok(tcheck_len(cp, 0, len as usize)?)
-}
-
 /// print-loopback.c, loopback_message_print.
 fn loopback_message_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintResult {
     if len < 2 {
-        return invalid(ndo, cp, len);
+        return nd_print_invalid_tcheck(ndo, cp, 0, len as usize);
     }
     let function = get_le_u16(cp, 0)?;
     let cp = after(cp, 2);
@@ -66,7 +60,7 @@ fn loopback_message_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintRes
     let (cp, len) = match function {
         LOOPBACK_REPLY => {
             if len < 2 {
-                return invalid(ndo, cp, len);
+                return nd_print_invalid_tcheck(ndo, cp, 0, len as usize);
             }
             let receipt = get_le_u16(cp, 0)?;
             nd_print!(ndo, ", receipt number {receipt}")?;
@@ -74,7 +68,7 @@ fn loopback_message_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintRes
         }
         LOOPBACK_FWDDATA => {
             if len < MAC_ADDR_LEN as u32 {
-                return invalid(ndo, cp, len);
+                return nd_print_invalid_tcheck(ndo, cp, 0, len as usize);
             }
             let address = get_etheraddr_string(ndo, cp, 0)?;
             nd_print!(ndo, ", forwarding address {address}")?;
@@ -92,7 +86,7 @@ pub fn loopback_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintResult 
     ndo.protocol = "loopback";
     nd_print!(ndo, "Loopback")?;
     if len < 2 {
-        return invalid(ndo, cp, len);
+        return nd_print_invalid_tcheck(ndo, cp, 0, len as usize);
     }
     let skip_count = get_le_u16(cp, 0)?;
     let cp = after(cp, 2);
@@ -103,7 +97,7 @@ pub fn loopback_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintResult 
     }
     let skip_count = u32::from(skip_count);
     if skip_count > len {
-        return invalid(ndo, cp, len);
+        return nd_print_invalid_tcheck(ndo, cp, 0, len as usize);
     }
     // The octets to skip.
     tcheck_len(cp, 0, skip_count as usize)?;

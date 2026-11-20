@@ -30,9 +30,8 @@ use crate::addrtoname::{get_ip6addr_string, get_ipaddr_string};
 use crate::extract::{after, get_be_u16, get_be_u24, get_be_u32, get_bytes, get_u8, tcheck_len};
 use crate::netdissect::{Netdissect, PrintResult, nd_print};
 use crate::nlpid::NLPID_IP;
-use crate::util_print::{
-    bittok2str_or, fn_print_char, nd_print_invalid, nd_printn_get, print_unknown_data,
-};
+use crate::util_print::nd_print_invalid_tcheck;
+use crate::util_print::{bittok2str_or, fn_print_char, nd_printn_get, print_unknown_data};
 
 const CDP_HEADER_LEN: u32 = 4;
 const CDP_HEADER_VERSION_OFFSET: usize = 0;
@@ -135,7 +134,7 @@ pub fn cdp_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResult {
     let orig_length = length;
     if length < CDP_HEADER_LEN {
         nd_print!(ndo, " (packet length {length} < {CDP_HEADER_LEN})")?;
-        return invalid(ndo, bp, 0, length);
+        return nd_print_invalid_tcheck(ndo, bp, 0, length as usize);
     }
     let version = get_u8(bp, CDP_HEADER_VERSION_OFFSET)?;
     let ttl = get_u8(bp, CDP_HEADER_TTL_OFFSET)?;
@@ -155,7 +154,7 @@ pub fn cdp_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResult {
                 ndo,
                 " (remaining packet length {length} < {CDP_TLV_HEADER_LEN})"
             )?;
-            return invalid(ndo, bp, off, length);
+            return nd_print_invalid_tcheck(ndo, bp, off, length as usize);
         }
         let t = get_be_u16(bp, off + CDP_TLV_TYPE_OFFSET)?;
         // The length includes the header.
@@ -174,11 +173,11 @@ pub fn cdp_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResult {
             } else {
                 nd_print!(ndo, ", {name} TLV length {len} too short")?;
             }
-            return invalid(ndo, bp, off, length);
+            return nd_print_invalid_tcheck(ndo, bp, off, length as usize);
         }
         if len > length {
             nd_print!(ndo, " (TLV length {len} > {length})")?;
-            return invalid(ndo, bp, off, length);
+            return nd_print_invalid_tcheck(ndo, bp, off, length as usize);
         }
         off += CDP_TLV_HEADER_LEN as usize;
         length -= CDP_TLV_HEADER_LEN;
@@ -219,13 +218,6 @@ pub fn cdp_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResult {
     if ndo.vflag < 1 {
         nd_print!(ndo, ", length {orig_length}")?;
     }
-    Ok(())
-}
-
-/// print-cdp.c, the label `invalid` of cdp_print.
-fn invalid(ndo: &mut Netdissect, bp: &[u8], off: usize, length: u32) -> PrintResult {
-    nd_print_invalid(ndo)?;
-    tcheck_len(bp, off, length as usize)?;
     Ok(())
 }
 

@@ -46,6 +46,11 @@ pub fn tcheck_len(data: &[u8], offset: usize, len: usize) -> Result<(), Truncate
     get_bytes(data, offset, len).map(|_| ())
 }
 
+/// `ND_TTEST_LEN`.
+pub fn ttest_len(data: &[u8], offset: usize, len: usize) -> bool {
+    tcheck_len(data, offset, len).is_ok()
+}
+
 /// `GET_U_1`.
 pub fn get_u8(data: &[u8], offset: usize) -> Result<u8, Truncated> {
     data.get(offset).copied().ok_or(Truncated)

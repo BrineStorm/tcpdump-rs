@@ -28,6 +28,7 @@
 
 use crate::extract::{after, get_be_u16, get_be_u32, get_u8, tcheck_len};
 use crate::netdissect::{Netdissect, PrintResult, nd_print};
+use crate::util_print::nd_print_invalid_tcheck;
 use crate::util_print::{nd_print_invalid, tok2str_or_else};
 
 const M3UA_REL_1_0: u8 = 1;
@@ -217,7 +218,7 @@ fn m3ua_tags_print(ndo: &mut Netdissect, buf: &[u8], size: u32) -> PrintResult {
     let mut p = 0;
     while p < size {
         if p + Size::PARAM_HEADER as usize > size {
-            return invalid(ndo, buf, size);
+            return nd_print_invalid_tcheck(ndo, buf, 0, size);
         }
         let tag = get_be_u16(buf, p)?;
         nd_print!(
@@ -229,7 +230,7 @@ fn m3ua_tags_print(ndo: &mut Netdissect, buf: &[u8], size: u32) -> PrintResult {
         )?;
         let hdr_len = get_be_u16(buf, p + 2)?;
         if u32::from(hdr_len) < Size::PARAM_HEADER {
-            return invalid(ndo, buf, size);
+            return nd_print_invalid_tcheck(ndo, buf, 0, size);
         }
         let align = match (p + usize::from(hdr_len)) % 4 {
             0 => 0,
@@ -242,19 +243,12 @@ fn m3ua_tags_print(ndo: &mut Netdissect, buf: &[u8], size: u32) -> PrintResult {
     Ok(())
 }
 
-/// The end of the original for a bad length.
-fn invalid(ndo: &mut Netdissect, buf: &[u8], size: usize) -> PrintResult {
-    nd_print_invalid(ndo)?;
-    tcheck_len(buf, 0, size)?;
-    Ok(())
-}
-
 /// Prints an M3UA message of `size` bytes, header included.
 /// print-m3ua.c, m3ua_print.
 pub fn m3ua_print(ndo: &mut Netdissect, buf: &[u8], size: u32) -> PrintResult {
     ndo.protocol = "m3ua";
     if size < Size::COMMON_HEADER {
-        return invalid(ndo, buf, size as usize);
+        return nd_print_invalid_tcheck(ndo, buf, 0, size as usize);
     }
     tcheck_len(buf, 0, Size::COMMON_HEADER as usize)?;
     if get_u8(buf, 0)? != M3UA_REL_1_0 {

@@ -24,7 +24,8 @@
 
 use crate::addrtoname::get_etheraddr_string;
 use crate::ethertype::ETHERTYPE_ATALK;
-use crate::extract::{after, get_be_u16, get_be_u32, get_u8, tcheck_len};
+use crate::extract::ttest_len;
+use crate::extract::{after, get_be_u16, get_be_u32, get_u8};
 use crate::netdissect::{MAC_ADDR_LEN, Netdissect, PrintResult, Stop, nd_print};
 use crate::pcap::PacketHeader;
 use crate::print_eigrp::eigrp_print;
@@ -84,11 +85,6 @@ const SKT2STR: &[(u8, &str)] = &[
     (ZIP_SKT, "zip"),
 ];
 
-/// Whether the capture has `len` bytes of `bp`. netdissect.h, ND_TTEST_LEN.
-fn ttest(bp: &[u8], len: u32) -> bool {
-    tcheck_len(bp, 0, len as usize).is_ok()
-}
-
 /// The printer for `DLT_LTALK`. print-atalk.c, ltalk_if_print.
 pub fn ltalk_if_print(ndo: &mut Netdissect, h: &PacketHeader, p: &[u8]) -> PrintResult {
     ndo.protocol = "ltalk";
@@ -107,7 +103,7 @@ pub fn llap_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> Result<u32, S
         nd_print!(ndo, " [|llap {length}]")?;
         return Ok(length);
     }
-    if !ttest(bp, LAP_SIZE) {
+    if !ttest_len(bp, 0, LAP_SIZE as usize) {
         nd_print_trunc(ndo)?;
         return Ok(0);
     }
@@ -120,7 +116,7 @@ pub fn llap_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> Result<u32, S
                 nd_print!(ndo, " [|sddp {length}]")?;
                 return Ok(length);
             }
-            if !ttest(bp, DDP_S_SIZE) {
+            if !ttest_len(bp, 0, DDP_S_SIZE as usize) {
                 nd_print!(ndo, " [|sddp]")?;
                 return Ok(0);
             }
@@ -147,7 +143,7 @@ pub fn llap_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> Result<u32, S
                 nd_print!(ndo, " [|ddp {length}]")?;
                 return Ok(length);
             }
-            if !ttest(bp, DDP_SIZE) {
+            if !ttest_len(bp, 0, DDP_SIZE as usize) {
                 nd_print!(ndo, " [|ddp]")?;
                 return Ok(0);
             }
@@ -190,7 +186,7 @@ pub fn atalk_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResult 
     if length < DDP_SIZE {
         return nd_print!(ndo, " [|ddp {length}]");
     }
-    if !ttest(bp, DDP_SIZE) {
+    if !ttest_len(bp, 0, DDP_SIZE as usize) {
         return nd_print!(ndo, " [|ddp]");
     }
     ddp_header_print(ndo, bp, length, ": ")
@@ -200,7 +196,7 @@ pub fn atalk_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResult 
 pub fn aarp_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResult {
     ndo.protocol = "aarp";
     nd_print!(ndo, "aarp ")?;
-    if !ttest(bp, AARP_SIZE) {
+    if !ttest_len(bp, 0, AARP_SIZE as usize) {
         return nd_print_trunc(ndo);
     }
     if length < AARP_SIZE {
@@ -260,7 +256,7 @@ fn ddp_print(
 
 /// print-atalk.c, atp_print.
 fn atp_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResult {
-    if !ttest(bp, ATP_SIZE) {
+    if !ttest_len(bp, 0, ATP_SIZE as usize) {
         return nd_print_trunc(ndo);
     }
     if length < ATP_SIZE {

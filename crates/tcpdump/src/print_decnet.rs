@@ -282,7 +282,9 @@ fn decnet(ndo: &mut Netdissect, ap: &[u8], length: u32, caplen: u32) -> Result<(
             let dst = get_le_u16(rh, 1)?;
             let src = get_le_u16(rh, 3)?;
             let hops = u32::from(get_u8(rh, 5)? & VIS_MASK) + 1;
-            (dst, src, hops, length - SHORTHDR_SIZE)
+            // The original checks no length here and the subtraction wraps
+            // after pad bytes. print-decnet.c, decnet_print.
+            (dst, src, hops, length.wrapping_sub(SHORTHDR_SIZE))
         }
         _ => {
             nd_print!(ndo, "unknown message flags under mask")?;
@@ -806,6 +808,18 @@ mod tests {
         data.push(0);
         data.extend_from_slice(nsp);
         data
+    }
+
+    #[test]
+    fn pad_bytes_before_a_short_header() {
+        // A pad byte leaves 5 of the 6 bytes of the short header. The
+        // NSP length wraps like in C and the zeros print as a data segment.
+        let mut data = vec![0x06, 0x00, 0x81, 0x02, 0x01, 0x04, 0x02, 0x04, 0x03];
+        data.resize(36, 0);
+        assert_eq!(
+            print(&data, 1),
+            "[pad:1] 1.2 > 1.1 6 4 hops data 0>0 seg 0 "
+        );
     }
 
     // Node 1.1 and the links 8195 and 8196 of decnet.out.

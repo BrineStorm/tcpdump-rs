@@ -33,7 +33,8 @@
 use crate::addrtoname::get_etheraddr_string;
 use crate::extract::{after, get_be_u16, get_be_u32, get_u8, tcheck_len};
 use crate::netdissect::{MAC_ADDR_LEN, Netdissect, PrintResult, nd_print};
-use crate::util_print::{bittok2str_or, nd_print_invalid, nd_printn_get, tok2str};
+use crate::util_print::nd_print_invalid_tcheck;
+use crate::util_print::{bittok2str_or, nd_printn_get, tok2str, tok2str_or_else};
 
 const AOE_V1: u8 = 1;
 
@@ -127,25 +128,10 @@ const AOEV1_RCMD_STR: &[(u8, &str)] = &[
     (2, "Force set reserve list"),
 ];
 
-/// The name of `value`, or the original's text for an unknown one.
-fn name_or_hex(table: &[(u8, &'static str)], value: u8) -> String {
-    match tok2str(table, value) {
-        Some(name) => name.to_owned(),
-        None => format!("Unknown (0x{value:02x})"),
-    }
-}
-
-/// The end of each printer of the original at its label `invalid`, which
-/// checks the rest of the packet after saying it is invalid.
-fn invalid(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintResult {
-    nd_print_invalid(ndo)?;
-    Ok(tcheck_len(cp, 0, len as usize)?)
-}
-
 /// print-aoe.c, aoev1_issue_print.
 fn aoev1_issue_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintResult {
     if len < AOEV1_ISSUE_ARG_LEN {
-        return invalid(ndo, cp, len);
+        return nd_print_invalid_tcheck(ndo, cp, 0, len as usize);
     }
     let aflags = bittok2str_or(AOEV1_AFLAG_BITMAP_STR, get_u8(cp, 0)?.into(), "none");
     nd_print!(ndo, "\n\tAFlags: [{aflags}]")?;
@@ -169,7 +155,7 @@ fn aoev1_issue_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintResult {
 /// print-aoe.c, aoev1_query_print.
 fn aoev1_query_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintResult {
     if len < AOEV1_QUERY_ARG_LEN {
-        return invalid(ndo, cp, len);
+        return nd_print_invalid_tcheck(ndo, cp, 0, len as usize);
     }
     nd_print!(ndo, "\n\tBuffer Count: {}", get_be_u16(cp, 0)?)?;
     nd_print!(ndo, ", Firmware Version: {}", get_be_u16(cp, 2)?)?;
@@ -183,7 +169,7 @@ fn aoev1_query_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintResult {
     let len = len - AOEV1_QUERY_ARG_LEN;
     let cslen = u32::from(cslen);
     if cslen > AOEV1_MAX_CONFSTR_LEN || cslen > len {
-        return invalid(ndo, cp, len);
+        return nd_print_invalid_tcheck(ndo, cp, 0, len as usize);
     }
     if cslen != 0 {
         nd_print!(ndo, "\n\tConfig String (length {cslen}): ")?;
@@ -195,23 +181,29 @@ fn aoev1_query_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintResult {
 /// print-aoe.c, aoev1_mac_print.
 fn aoev1_mac_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintResult {
     if len < AOEV1_MAC_ARG_LEN {
-        return invalid(ndo, cp, len);
+        return nd_print_invalid_tcheck(ndo, cp, 0, len as usize);
     }
     // The first byte is reserved.
-    let mcmd = name_or_hex(AOEV1_MCMD_STR, get_u8(cp, 1)?);
+    let mcmd = tok2str_or_else(AOEV1_MCMD_STR, get_u8(cp, 1)?, |v| {
+        format!("Unknown (0x{v:02x})")
+    });
     nd_print!(ndo, "\n\tMCmd: {mcmd}")?;
-    let merror = name_or_hex(AOEV1_MERROR_STR, get_u8(cp, 2)?);
+    let merror = tok2str_or_else(AOEV1_MERROR_STR, get_u8(cp, 2)?, |v| {
+        format!("Unknown (0x{v:02x})")
+    });
     nd_print!(ndo, ", MError: {merror}")?;
     let dircount = get_u8(cp, 3)?;
     let mut cp = after(cp, AOEV1_MAC_ARG_LEN as usize);
     let len = len - AOEV1_MAC_ARG_LEN;
     nd_print!(ndo, ", Dir Count: {dircount}")?;
     if u32::from(dircount) * 8 > len {
-        return invalid(ndo, cp, len);
+        return nd_print_invalid_tcheck(ndo, cp, 0, len as usize);
     }
     for _ in 0..dircount {
         // The first byte is reserved.
-        let dcmd = name_or_hex(AOEV1_DCMD_STR, get_u8(cp, 1)?);
+        let dcmd = tok2str_or_else(AOEV1_DCMD_STR, get_u8(cp, 1)?, |v| {
+            format!("Unknown (0x{v:02x})")
+        });
         nd_print!(ndo, "\n\t DCmd: {dcmd}")?;
         let address = get_etheraddr_string(ndo, cp, 2)?;
         nd_print!(ndo, ", Ethernet Address: {address}")?;
@@ -224,9 +216,11 @@ fn aoev1_mac_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintResult {
 fn aoev1_reserve_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintResult {
     let mac_len = MAC_ADDR_LEN as u32;
     if len < AOEV1_RESERVE_ARG_LEN || !(len - AOEV1_RESERVE_ARG_LEN).is_multiple_of(mac_len) {
-        return invalid(ndo, cp, len);
+        return nd_print_invalid_tcheck(ndo, cp, 0, len as usize);
     }
-    let rcmd = name_or_hex(AOEV1_RCMD_STR, get_u8(cp, 0)?);
+    let rcmd = tok2str_or_else(AOEV1_RCMD_STR, get_u8(cp, 0)?, |v| {
+        format!("Unknown (0x{v:02x})")
+    });
     nd_print!(ndo, "\n\tRCmd: {rcmd}")?;
     // NMacs is correlated with the length.
     let nmacs = get_u8(cp, 1)?;
@@ -234,7 +228,7 @@ fn aoev1_reserve_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintResult
     let len = len - AOEV1_RESERVE_ARG_LEN;
     nd_print!(ndo, ", NMacs: {nmacs}")?;
     if u32::from(nmacs) * mac_len != len {
-        return invalid(ndo, cp, len);
+        return nd_print_invalid_tcheck(ndo, cp, 0, len as usize);
     }
     for i in 0..nmacs {
         let address = get_etheraddr_string(ndo, cp, 0)?;
@@ -247,7 +241,7 @@ fn aoev1_reserve_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintResult
 /// `cp` is at the Ver/Flags byte. print-aoe.c, aoev1_print.
 fn aoev1_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintResult {
     if len < AOEV1_COMMON_HDR_LEN {
-        return invalid(ndo, cp, len);
+        return nd_print_invalid_tcheck(ndo, cp, 0, len as usize);
     }
     let flags = get_u8(cp, 0)? & 0x0f;
     let names = bittok2str_or(AOEV1_FLAG_STR, flags.into(), "none");
@@ -265,7 +259,7 @@ fn aoev1_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintResult {
     nd_print!(ndo, "\n\tMajor: 0x{:04x}", get_be_u16(cp, 2)?)?;
     nd_print!(ndo, ", Minor: 0x{:02x}", get_u8(cp, 4)?)?;
     let command = get_u8(cp, 5)?;
-    let name = name_or_hex(CMDCODE_STR, command);
+    let name = tok2str_or_else(CMDCODE_STR, command, |v| format!("Unknown (0x{v:02x})"));
     nd_print!(ndo, ", Command: {name}")?;
     nd_print!(ndo, ", Tag: 0x{:08x}", get_be_u32(cp, 6)?)?;
     let arg = after(cp, AOEV1_COMMON_HDR_LEN as usize);
@@ -284,7 +278,7 @@ pub fn aoe_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintResult {
     ndo.protocol = "aoe";
     nd_print!(ndo, "AoE length {len}")?;
     if len < 1 {
-        return invalid(ndo, cp, len);
+        return nd_print_invalid_tcheck(ndo, cp, 0, len as usize);
     }
     // The low bits of the byte belong to the version.
     let ver = (get_u8(cp, 0)? & 0xf0) >> 4;

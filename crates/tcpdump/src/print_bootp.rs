@@ -37,7 +37,8 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::{get_etheraddr_string, get_ipaddr_string};
-use crate::extract::{after, get_be_u16, get_be_u32, get_bytes, get_u8, tcheck_len};
+use crate::extract::ttest_len;
+use crate::extract::{after, get_be_u16, get_be_u32, get_bytes, get_u8};
 use crate::netdissect::{
     Goto, MAC_ADDR_LEN, Netdissect, PrintResult, nd_print, tcheck, trunc_here,
 };
@@ -375,11 +376,6 @@ const AGENT_SUBOPTION_VALUES: &[(u8, &str)] = &[
     (AGENT_SUBOPTION_SUBSCRIBER_ID, "Subscriber-ID"),
 ];
 
-/// `ND_TTEST_LEN`.
-fn ttest(data: &[u8], offset: usize, len: usize) -> bool {
-    tcheck_len(data, offset, len).is_ok()
-}
-
 /// A length of an option for the string printers.
 fn n32(len: usize) -> u32 {
     u32::try_from(len).unwrap_or(u32::MAX)
@@ -484,7 +480,7 @@ fn rfc1048_print(ndo: &mut Netdissect, bp: &[u8]) -> Result<(), Goto> {
     nd_print!(ndo, "\n\t  Vendor-rfc1048 Extensions")?;
     nd_print!(ndo, "\n\t    Magic Cookie 0x{:08x}", get_be_u32(bp, 0)?)?;
     let mut at = 4;
-    while ttest(bp, at, 1) {
+    while ttest_len(bp, at, 1) {
         let tag = get_u8(bp, at)?;
         at += 1;
         if (tag == TAG_PAD || tag == TAG_END) && ndo.vflag < 3 {
@@ -509,7 +505,7 @@ fn rfc1048_print(ndo: &mut Netdissect, bp: &[u8]) -> Result<(), Goto> {
 
         if tag == TAG_PAD && ndo.vflag > 2 {
             let mut ntag = 1;
-            while ttest(bp, at, 1) && get_u8(bp, at)? == TAG_PAD {
+            while ttest_len(bp, at, 1) && get_u8(bp, at)? == TAG_PAD {
                 at += 1;
                 ntag += 1;
             }

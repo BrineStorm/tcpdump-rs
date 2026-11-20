@@ -11,6 +11,8 @@
 
 //! Hypertext Transfer Protocol (HTTP) printer, after print-http.c.
 
+#![deny(clippy::indexing_slicing)]
+
 use crate::netdissect::{Netdissect, PrintResult};
 use crate::util_print::{RESP_CODE_SECOND_TOKEN, txtproto_print};
 

@@ -35,7 +35,8 @@ use crate::addrtoname::get_ipaddr_string;
 use crate::extract::{get_be_u16, get_be_u32, get_u8, tcheck_len};
 use crate::netdissect::{Netdissect, PrintResult, Truncated, nd_print};
 use crate::ntp::{fraction_ppb, p_ntp_time};
-use crate::util_print::{nd_print_invalid, nd_printn, tok2str};
+use crate::util_print::nd_print_invalid_tcheck;
+use crate::util_print::{nd_printn, tok2str};
 
 /// A time message without the key and the digest.
 const NTP_TIMEMSG_MINLEN: u32 = 48;
@@ -140,7 +141,7 @@ pub fn ntp_print(ndo: &mut Netdissect, cp: &[u8], length: u32) -> PrintResult {
 /// Prints a time request or response. print-ntp.c, ntp_time_print.
 fn ntp_time_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResult {
     if length < NTP_TIMEMSG_MINLEN {
-        return invalid(ndo, bp, length);
+        return nd_print_invalid_tcheck(ndo, bp, 0, length as usize);
     }
     let stratum = get_u8(bp, STRATUM)?;
     let stratum_name =
@@ -225,7 +226,7 @@ fn ntp_time_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResult {
 /// Prints a control message. print-ntp.c, ntp_control_print.
 fn ntp_control_print(ndo: &mut Netdissect, cd: &[u8], length: u32) -> PrintResult {
     if length < NTP_CTRLMSG_MINLEN {
-        return invalid(ndo, cd, length);
+        return nd_print_invalid_tcheck(ndo, cd, 0, length as usize);
     }
     let control = get_u8(cd, 1)?;
     nd_print!(
@@ -253,20 +254,12 @@ fn ntp_control_print(ndo: &mut Netdissect, cd: &[u8], length: u32) -> PrintResul
     let count = get_be_u16(cd, 10)?;
     nd_print!(ndo, ", Count={count}")?;
     if NTP_CTRLMSG_MINLEN + u32::from(count) > length {
-        return invalid(ndo, cd, length);
+        return nd_print_invalid_tcheck(ndo, cd, 0, length as usize);
     }
     if count != 0 {
         tcheck_len(cd, NTP_CTRLMSG_MINLEN as usize, usize::from(count))?;
         nd_print!(ndo, "\n\tTO-BE-DONE: data not interpreted")?;
     }
-    Ok(())
-}
-
-/// Marks the message invalid and stops at the end of the capture when
-/// its `length` bytes are cut. print-ntp.c, ntp_time_print.
-fn invalid(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResult {
-    nd_print_invalid(ndo)?;
-    tcheck_len(bp, 0, length as usize)?;
     Ok(())
 }
 

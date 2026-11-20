@@ -25,6 +25,7 @@
 
 use crate::addrtoname::get_ipaddr_string;
 use crate::af::{BSD_AF_VALUES, BSD_AFNUM_INET};
+use crate::extract::ttest_len;
 use crate::extract::{after, get_be_u16, get_be_u32, get_u8};
 use crate::netdissect::{Netdissect, PrintResult, Stop, nd_print};
 use crate::util_print::{
@@ -65,12 +66,6 @@ const ENTRY_HDR_LEN: u32 = 4;
 /// The size of struct rip_auth_crypto_v2.
 const AUTH_CRYPTO_LEN: u32 = 16;
 
-/// Whether `len` bytes from the start of `p` are in the captured data,
-/// `ND_TTEST_LEN` of the original.
-fn ttest(p: &[u8], len: u32) -> bool {
-    p.len() >= len as usize
-}
-
 /// The name of an address family, or `fallback` with the number.
 fn af_name(family: u16, unknown: impl FnOnce(u16) -> String) -> String {
     match tok2str(BSD_AF_VALUES, u32::from(family)) {
@@ -82,7 +77,7 @@ fn af_name(family: u16, unknown: impl FnOnce(u16) -> String) -> String {
 /// Prints an RFC 1058 entry. Returns its size, or 0 for an entry that is
 /// short or cut off. print-rip.c, rip_entry_print_v1.
 fn rip_entry_print_v1(ndo: &mut Netdissect, p: &[u8], remaining: u32) -> Result<u32, Stop> {
-    if remaining < RIP_ROUTELEN || !ttest(p, RIP_ROUTELEN) {
+    if remaining < RIP_ROUTELEN || !ttest_len(p, 0, RIP_ROUTELEN as usize) {
         return Ok(0);
     }
     let family = get_be_u16(p, 0)?;
@@ -117,7 +112,7 @@ fn rip_entry_print_v1(ndo: &mut Netdissect, p: &[u8], remaining: u32) -> Result<
 /// or 0 for an entry that is short or cut off. print-rip.c,
 /// rip_entry_print_v2.
 fn rip_entry_print_v2(ndo: &mut Netdissect, p: &[u8], remaining: u32) -> Result<u32, Stop> {
-    if remaining < ENTRY_HDR_LEN || !ttest(p, ENTRY_HDR_LEN) {
+    if remaining < ENTRY_HDR_LEN || !ttest_len(p, 0, ENTRY_HDR_LEN as usize) {
         return Ok(0);
     }
     let family = get_be_u16(p, 0)?;
@@ -132,7 +127,7 @@ fn rip_entry_print_v2(ndo: &mut Netdissect, p: &[u8], remaining: u32) -> Result<
                 nd_printjnp(ndo, p, 0, RIP_AUTHLEN)?;
             }
             3 => {
-                if !ttest(p, AUTH_CRYPTO_LEN) || remaining < AUTH_CRYPTO_LEN {
+                if !ttest_len(p, 0, AUTH_CRYPTO_LEN as usize) || remaining < AUTH_CRYPTO_LEN {
                     return Ok(0);
                 }
                 nd_print!(ndo, "\n\t  Auth header:")?;
@@ -166,7 +161,7 @@ fn rip_entry_print_v2(ndo: &mut Netdissect, p: &[u8], remaining: u32) -> Result<
         )?;
     } else {
         // IPv4 or AFI 0.
-        if !ttest(p, RIP_ROUTELEN) || remaining < RIP_ROUTELEN {
+        if !ttest_len(p, 0, RIP_ROUTELEN as usize) || remaining < RIP_ROUTELEN {
             return Ok(0);
         }
         let name = af_name(family, |family| family.to_string());

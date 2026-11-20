@@ -418,6 +418,19 @@ pub fn nd_print_invalid(ndo: &mut Netdissect) -> PrintResult {
     nd_print!(ndo, " (invalid)")
 }
 
+/// Prints the marker of a bad value and checks that `len` bytes from
+/// `offset` on were captured, like the label `invalid` that ends many
+/// printers of the original.
+pub fn nd_print_invalid_tcheck(
+    ndo: &mut Netdissect,
+    data: &[u8],
+    offset: usize,
+    len: usize,
+) -> PrintResult {
+    nd_print_invalid(ndo)?;
+    Ok(crate::extract::tcheck_len(data, offset, len)?)
+}
+
 /// Dumps up to `len` bytes from `offset` on in hexadecimal, each line
 /// after `indent`, for data that no printer knows. util-print.c,
 /// print_unknown_data. Returns false when `offset` is past the end of the

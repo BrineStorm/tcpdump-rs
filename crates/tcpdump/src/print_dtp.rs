@@ -20,7 +20,8 @@
 use crate::addrtoname::get_etheraddr_string;
 use crate::extract::{get_be_u16, get_u8, tcheck_len};
 use crate::netdissect::{Netdissect, PrintResult, nd_print};
-use crate::util_print::{nd_print_invalid, nd_printjnp, tok2str};
+use crate::util_print::nd_print_invalid_tcheck;
+use crate::util_print::{nd_printjnp, tok2str};
 
 /// The version byte.
 const DTP_HEADER_LEN: u32 = 1;
@@ -44,7 +45,7 @@ pub fn dtp_print(ndo: &mut Netdissect, tptr: &[u8], length: u32) -> PrintResult 
     ndo.protocol = "dtp";
     if length < DTP_HEADER_LEN {
         nd_print!(ndo, "[zero packet length]")?;
-        return invalid(ndo, tptr, 0, length);
+        return nd_print_invalid_tcheck(ndo, tptr, 0, length as usize);
     }
     nd_print!(ndo, "DTPv{}, length {length}", get_u8(tptr, 0)?)?;
     if ndo.vflag < 1 {
@@ -55,7 +56,7 @@ pub fn dtp_print(ndo: &mut Netdissect, tptr: &[u8], length: u32) -> PrintResult 
     while length != 0 {
         if length < 4 {
             nd_print!(ndo, "[{length} bytes remaining]")?;
-            return invalid(ndo, tptr, at, length);
+            return nd_print_invalid_tcheck(ndo, tptr, at, length as usize);
         }
         let tlv_type = get_be_u16(tptr, at)?;
         let len = get_be_u16(tptr, at + 2)?;
@@ -70,7 +71,7 @@ pub fn dtp_print(ndo: &mut Netdissect, tptr: &[u8], length: u32) -> PrintResult 
         )?;
         if len < 4 || u32::from(len) > length {
             nd_print!(ndo, "[TLV length {len}]")?;
-            return invalid(ndo, tptr, at, length);
+            return nd_print_invalid_tcheck(ndo, tptr, at, length as usize);
         }
         match tlv_type {
             DTP_DOMAIN_TLV => {
@@ -79,13 +80,13 @@ pub fn dtp_print(ndo: &mut Netdissect, tptr: &[u8], length: u32) -> PrintResult 
             }
             DTP_STATUS_TLV | DTP_DTP_TYPE_TLV => {
                 if len != 5 {
-                    return invalid(ndo, tptr, at, length);
+                    return nd_print_invalid_tcheck(ndo, tptr, at, length as usize);
                 }
                 nd_print!(ndo, ", 0x{:x}", get_u8(tptr, at + 4)?)?;
             }
             DTP_NEIGHBOR_TLV => {
                 if len != 10 {
-                    return invalid(ndo, tptr, at, length);
+                    return nd_print_invalid_tcheck(ndo, tptr, at, length as usize);
                 }
                 let neighbor = get_etheraddr_string(ndo, tptr, at + 4)?;
                 nd_print!(ndo, ", {neighbor}")?;
@@ -95,14 +96,6 @@ pub fn dtp_print(ndo: &mut Netdissect, tptr: &[u8], length: u32) -> PrintResult 
         at += usize::from(len);
         length -= u32::from(len);
     }
-    Ok(())
-}
-
-/// Marks the message invalid and stops at the end of the capture when
-/// the rest of `length` bytes at `at` is cut. print-dtp.c, dtp_print.
-fn invalid(ndo: &mut Netdissect, tptr: &[u8], at: usize, length: u32) -> PrintResult {
-    nd_print_invalid(ndo)?;
-    tcheck_len(tptr, at, length as usize)?;
     Ok(())
 }
 

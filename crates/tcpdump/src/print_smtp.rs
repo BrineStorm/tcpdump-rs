@@ -11,6 +11,8 @@
 
 //! Simple Mail Transfer Protocol (SMTP) printer, after print-smtp.c.
 
+#![deny(clippy::indexing_slicing)]
+
 use crate::netdissect::{Netdissect, PrintResult};
 use crate::util_print::txtproto_print;
 

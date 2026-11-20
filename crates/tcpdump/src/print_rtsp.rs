@@ -11,6 +11,8 @@
 
 //! Real Time Streaming Protocol (RTSP) printer, after print-rtsp.c.
 
+#![deny(clippy::indexing_slicing)]
+
 use crate::netdissect::{Netdissect, PrintResult};
 use crate::util_print::{RESP_CODE_SECOND_TOKEN, txtproto_print};
 

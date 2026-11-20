@@ -20,6 +20,8 @@
 //! OLSR, the Optimized Link State Routing Protocol of RFC 3626, after
 //! print-olsr.c.
 
+#![deny(clippy::indexing_slicing)]
+
 use crate::addrtoname::{get_ip6addr_string, get_ipaddr_string};
 use crate::extract::{get_be_u16, get_be_u32, get_bytes, get_u8, tcheck_len};
 use crate::netdissect::{Netdissect, PrintResult, Truncated, nd_print};
@@ -565,8 +567,14 @@ mod tests {
     fn terse_output_shows_the_header() {
         let data = packet4(&[(OLSR_MID_MSG, &[10, 0, 0, 5])]);
         assert_eq!(print(&data, 100, 0, false), (format!("{HEAD}20"), true));
-        assert_eq!(print(&data[..3], 3, 0, false), ("OLSRv4".into(), false));
-        assert_eq!(print(&data[..3], 4, 0, true), ("OLSRv6".into(), false));
+        assert_eq!(
+            print(data.get(..3).expect("cut"), 3, 0, false),
+            ("OLSRv4".into(), false)
+        );
+        assert_eq!(
+            print(data.get(..3).expect("cut"), 4, 0, true),
+            ("OLSRv6".into(), false)
+        );
     }
 
     #[test]
@@ -582,16 +590,15 @@ mod tests {
     #[test]
     fn bad_message_lengths_stop_the_loop() {
         let mut data = packet4(&[(OLSR_MID_MSG, &[])]);
-        data[6] = 0;
-        data[7] = 11;
+        data.splice(6..8, [0, 11]);
         let expected = format!("{HEAD}16{} (invalid)", message("MID", 3, 11));
         assert_eq!(print(&data, 16, 1, false), (expected, true));
-        data[7] = 0;
+        data.splice(7..8, [0]);
         assert_eq!(print(&data, 16, 1, false), (format!("{HEAD}16"), true));
         // The header of a message is cut.
         let data = packet4(&[(OLSR_MID_MSG, &[])]);
         assert_eq!(
-            print(&data[..15], 16, 1, false),
+            print(data.get(..15).expect("cut"), 16, 1, false),
             (format!("{HEAD}16"), false)
         );
     }

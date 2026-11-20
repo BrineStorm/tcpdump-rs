@@ -23,7 +23,8 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::{get_ip6addr_string, get_ipaddr_string};
-use crate::extract::{after, get_be_u16, get_be_u32, get_bytes, get_u8, tcheck_len};
+use crate::extract::ttest_len;
+use crate::extract::{after, get_be_u16, get_be_u32, get_bytes, get_u8};
 use crate::in_cksum::in_cksum;
 use crate::ipproto::IPPROTO_PIM;
 use crate::netdissect::{Goto, Netdissect, PrintResult, Stop, nd_print, tcheck, trunc_here};
@@ -147,15 +148,10 @@ fn ipaddr(ndo: &Netdissect, data: &[u8], offset: usize) -> Result<String, Stop> 
     Ok(get_ipaddr_string(ndo, data, offset)?)
 }
 
-/// `ND_TTEST_LEN`.
-fn ttest(data: &[u8], offset: usize, len: usize) -> bool {
-    tcheck_len(data, offset, len).is_ok()
-}
-
 /// print-pim.c, pimv1_join_prune_print.
 fn pimv1_join_prune_print(ndo: &mut Netdissect, bp: &[u8], len: u32) -> Result<(), Goto> {
     // A single group with a single source fits on one line.
-    if ttest(bp, 0, 30) && get_u8(bp, 11)? == 1 {
+    if ttest_len(bp, 0, 30) && get_u8(bp, 11)? == 1 {
         let njoin = get_be_u16(bp, 20)?;
         if u32::from(njoin) + u32::from(get_be_u16(bp, 22)?) == 1 {
             nd_print!(ndo, " RPF {} ", ipaddr(ndo, bp, 0)?)?;
@@ -282,7 +278,7 @@ pub fn pimv1_print(ndo: &mut Netdissect, bp: &[u8], len: u32) -> PrintResult {
         }
         match kind {
             PIMV1_TYPE_QUERY => {
-                if ttest(bp, 8, 1) {
+                if ttest_len(bp, 8, 1) {
                     match get_u8(bp, 8)? >> 4 {
                         0 => nd_print!(ndo, " Dense-mode")?,
                         1 => nd_print!(ndo, " Sparse-mode")?,
@@ -524,13 +520,13 @@ fn pimv2_addr_print(
         })
     };
     if at == AddrType::Unicast {
-        if len < addr_len || !ttest(bp, 0, addr_len as usize) {
+        if len < addr_len || !ttest_len(bp, 0, addr_len as usize) {
             return Ok(None);
         }
         nd_print!(ndo, "{}", addr(ndo, 0)?)?;
         return Ok(Some(hdrlen + addr_len));
     }
-    if len < addr_len + 2 || !ttest(bp, 0, addr_len as usize + 2) {
+    if len < addr_len + 2 || !ttest_len(bp, 0, addr_len as usize + 2) {
         return Ok(None);
     }
     nd_print!(ndo, "{}", addr(ndo, 2)?)?;

@@ -134,3 +134,162 @@ fn deeply_nested_bridged_ethernet_frames_do_not_overflow_the_stack() {
         levels + 1
     );
 }
+
+/// A generator of the same numbers on every run. xorshift64.
+struct Rng(u64);
+
+impl Rng {
+    fn next(&mut self) -> u64 {
+        self.0 ^= self.0 << 13;
+        self.0 ^= self.0 >> 7;
+        self.0 ^= self.0 << 17;
+        self.0
+    }
+
+    fn below(&mut self, n: usize) -> usize {
+        (self.next() % n as u64) as usize
+    }
+}
+
+/// Writes small or extreme values over 1, 2 or 4 byte fields of `data`,
+/// flips bits and sometimes cuts the end. Length fields smaller than the
+/// header they cover are what the cuts of a packet alone do not reach.
+fn mutate(data: &mut Vec<u8>, rng: &mut Rng) {
+    const SMALL: [u32; 18] = [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16, 20, 24, 0x7f, 0x80,
+    ];
+    const BIG: [u32; 4] = [0xffff_ffff, 0xffff_fffe, 0x8000_0000, 0x7fff_ffff];
+    for _ in 0..=rng.below(3) {
+        let n = data.len();
+        if n == 0 {
+            return;
+        }
+        if rng.below(10) < 3 {
+            if let Some(byte) = data.get_mut(rng.below(n)) {
+                *byte ^= 1 << rng.below(8);
+            }
+            continue;
+        }
+        let width = [1, 2, 2, 2, 4][rng.below(5)];
+        if n < width {
+            continue;
+        }
+        let value = match rng.below(20) {
+            0..14 => SMALL[rng.below(SMALL.len())],
+            14..17 => BIG[rng.below(BIG.len())],
+            _ => rng.next() as u32,
+        };
+        let field = if rng.below(10) < 6 {
+            value.to_be_bytes()[4 - width..].to_vec()
+        } else {
+            value.to_le_bytes()[..width].to_vec()
+        };
+        // Most length and type fields are in the first bytes of a header.
+        let room = n - width + 1;
+        let span = if rng.below(10) < 7 {
+            room.min(48)
+        } else {
+            room
+        };
+        let at = rng.below(span);
+        data.splice(at..at + width, field);
+    }
+    if rng.below(100) < 15 {
+        data.truncate(rng.below(data.len().max(1)));
+    }
+}
+
+/// The header of a pcap record and the packet after it.
+type Record = (Vec<u8>, Vec<u8>);
+
+/// The records of a classic pcap file in its own byte order, or nothing
+/// for other formats.
+fn pcap_records(file: &[u8]) -> Option<(Vec<u8>, Vec<Record>)> {
+    let header = file.get(..24)?;
+    let magic = header.get(..4)?;
+    let little = match magic {
+        [0xd4, 0xc3, 0xb2, 0xa1] | [0x4d, 0x3c, 0xb2, 0xa1] => true,
+        [0xa1, 0xb2, 0xc3, 0xd4] | [0xa1, 0xb2, 0x3c, 0x4d] => false,
+        _ => return None,
+    };
+    let mut records = Vec::new();
+    let mut rest = file.get(24..)?;
+    while let Some(record) = rest.get(..16) {
+        let field = record.get(8..12)?.try_into().ok()?;
+        let caplen = if little {
+            u32::from_le_bytes(field)
+        } else {
+            u32::from_be_bytes(field)
+        };
+        let end = 16 + usize::try_from(caplen).ok()?;
+        records.push((record.to_vec(), rest.get(16..end)?.to_vec()));
+        rest = rest.get(end..)?;
+    }
+    Some((header.to_vec(), records))
+}
+
+#[test]
+fn damaged_copies_of_the_original_captures_do_not_crash() {
+    let tests_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream/tests");
+    let Ok(entries) = std::fs::read_dir(&tests_dir) else {
+        panic!("the original is missing, clone its release tag into upstream/");
+    };
+    let mut files: Vec<_> = entries
+        .filter_map(|entry| entry.ok().map(|entry| entry.path()))
+        .filter(|path| path.extension().is_some_and(|ext| ext == "pcap"))
+        .collect();
+    files.sort();
+    let jobs: Vec<(String, Vec<u8>, &[&str])> = files
+        .iter()
+        .enumerate()
+        .filter_map(|(index, path)| {
+            let (header, records) = pcap_records(&std::fs::read(path).ok()?)?;
+            let little = header.first() != Some(&0xa1);
+            let mut rng = Rng(0x9e37_79b9_7f4a_7c15 ^ (index as u64 + 1));
+            let mut file = header;
+            for (record, data) in records.iter().take(50) {
+                for _ in 0..32 {
+                    let mut data = data.clone();
+                    mutate(&mut data, &mut rng);
+                    let caplen = u32::try_from(data.len()).expect("a small packet");
+                    let caplen = if little {
+                        caplen.to_le_bytes()
+                    } else {
+                        caplen.to_be_bytes()
+                    };
+                    file.extend_from_slice(record.get(..8).expect("a record header"));
+                    file.extend_from_slice(&caplen);
+                    file.extend_from_slice(record.get(12..).expect("a record header"));
+                    file.extend_from_slice(&data);
+                }
+            }
+            let options: &[&str] = match index % 3 {
+                0 => &["-v"],
+                1 => &["-vvv", "-e"],
+                _ => &[],
+            };
+            let name = path.file_name()?.to_string_lossy().into_owned();
+            Some((name, file, options))
+        })
+        .collect();
+    let workers = std::thread::available_parallelism().map_or(4, |n| n.get());
+    let crashes = std::sync::Mutex::new(Vec::new());
+    std::thread::scope(|scope| {
+        for chunk in jobs.chunks(jobs.len().div_ceil(workers)) {
+            let crashes = &crashes;
+            scope.spawn(move || {
+                for (name, file, options) in chunk {
+                    let (status, _) = run_with(&format!("damaged-{name}"), file, options);
+                    if status != Some(0) && status != Some(1) {
+                        crashes
+                            .lock()
+                            .expect("the list")
+                            .push(format!("{name} {status:?}"));
+                    }
+                }
+            });
+        }
+    });
+    let crashes = crashes.into_inner().expect("the list");
+    assert!(crashes.is_empty(), "{crashes:?}");
+}

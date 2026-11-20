@@ -13,6 +13,8 @@
 
 //! WHOIS protocol printer, after print-whois.c.
 
+#![deny(clippy::indexing_slicing)]
+
 use crate::netdissect::{Netdissect, PrintResult};
 use crate::util_print::txtproto_print;
 
