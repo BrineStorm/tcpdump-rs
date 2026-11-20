@@ -404,6 +404,7 @@ msnlb2 msnlb2.out
 mstp-v mstp-v.out
 mtrace mtrace.out
 nbns-valgrind-nosmb nbns-valgrind-nosmb.out
+nflog-e nflog-e.out
 nfs-attr-oobr nfs-attr-oobr.out
 nfs-cannot-pad-32-bit nfs-cannot-pad-32-bit.out
 nfs-seg-fault-1 nfs-seg-fault-1.out

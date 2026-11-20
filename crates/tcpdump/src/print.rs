@@ -51,6 +51,7 @@ use crate::print_juniper::{
     juniper_mlfr_if_print, juniper_mlppp_if_print, juniper_monitor_if_print, juniper_ppp_if_print,
     juniper_pppoe_atm_if_print, juniper_pppoe_if_print, juniper_services_if_print,
 };
+use crate::print_nflog::nflog_if_print;
 use crate::print_null::null_if_print;
 use crate::print_pktap::pktap_if_print;
 use crate::print_ppp::{ppp_bsdos_if_print, ppp_hdlc_if_print, ppp_if_print};
@@ -188,6 +189,7 @@ const PORTED: &[(&str, IfPrintFn)] = &[
         "netanalyzer_transparent_if_print",
         netanalyzer_transparent_if_print,
     ),
+    ("nflog_if_print", nflog_if_print),
     ("null_if_print", null_if_print),
     ("pktap_if_print", pktap_if_print),
     ("ppp_bsdos_if_print", ppp_bsdos_if_print),
