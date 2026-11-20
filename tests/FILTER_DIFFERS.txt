@@ -27,6 +27,8 @@
 # mpls-bos       the bottom-of-stack bit of an outer MPLS label is checked
 #                with `jset`
 # pppoes-sess    the PPPoE session number is loaded as a halfword
+# protochain-ah  `protochain` skips an AH header by its length from the
+#                current offset, and IPv4 has no extra `add #0`
 #
 # The tests below fail because libpcap 1.10.7 rejects the filter.
 #
@@ -38,6 +40,7 @@
 # eproto-names   the Ethernet protocols `lldp` and `slow`
 # arith-const    a zero divisor and a long shift are found only in constants,
 #                where 1.10.7 looks at the first load of the operand
+# protochain-reg `protochain` without a protocol frees all its registers
 # memregs        an expression uses fewer scratch registers
 # jset-ones      the optimizer takes `jset #0xffffffff` as true for every
 #                value of A, master takes it as A != 0
@@ -404,6 +407,10 @@ accept_ip6_net_unopt_0	host-linktype
 accept_ip6_net_unopt_1	host-linktype
 accept_ip6_net_unopt_2	host-linktype
 accept_ip6_net_unopt_3	host-linktype
+accept_ip6_protochain_opt_0	load-register image protochain-ah
+accept_ip6_protochain_opt_1	load-register image protochain-ah
+accept_ip6_protochain_unopt_0	load-register image protochain-ah
+accept_ip6_protochain_unopt_1	load-register image protochain-ah
 accept_ip6_src_net_unopt_0	host-linktype
 accept_ip6_src_net_unopt_1	host-linktype
 accept_ip_broadcast_24_opt_0	const-fold
@@ -455,6 +462,10 @@ accept_ip_net_addr_unopt_10	host-linktype
 accept_ip_net_addr_unopt_11	host-linktype
 accept_ip_net_addr_unopt_12	host-linktype
 accept_ip_net_addr_unopt_13	host-linktype
+accept_ip_protochain_opt_0	load-register image protochain-ah
+accept_ip_protochain_opt_1	load-register image protochain-ah
+accept_ip_protochain_unopt_0	load-register image protochain-ah
+accept_ip_protochain_unopt_1	load-register image protochain-ah
 accept_isis_csnp_opt_0	isis-pdu-mask
 accept_isis_csnp_opt_1	isis-pdu-mask
 accept_isis_csnp_unopt_0	isis-pdu-mask
@@ -846,6 +857,12 @@ accept_portrange_unopt_0	load-register port-any
 accept_portrange_unopt_1	load-register port-any
 accept_pppoes_unary_opt_0	pppoes-sess
 accept_pppoes_unary_unopt_0	pppoes-sess
+accept_protochain_16_times_opt_0	protochain-reg
+accept_protochain_16_times_unopt_0	protochain-reg
+accept_protochain_opt_0	load-register image protochain-ah
+accept_protochain_opt_1	load-register image protochain-ah
+accept_protochain_unopt_0	load-register image protochain-ah
+accept_protochain_unopt_1	load-register image protochain-ah
 accept_radio_index_IEEE802_11_RADIO_AVS_unopt_0	relation load-register
 accept_radio_index_IEEE802_11_RADIO_unopt_0	relation load-register
 accept_radio_index_PRISM_HEADER_opt_0	relation load-register

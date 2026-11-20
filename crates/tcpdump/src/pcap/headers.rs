@@ -97,7 +97,11 @@ pub(super) const LINUX_SLL_P_802_2: u32 = 0x0004;
 /// gencode.c
 pub(super) const ETHERMTU: u32 = 1500;
 pub(super) const IPPROTO_IGRP: u32 = 9;
+pub(super) const IPPROTO_HOPOPTS: u32 = 0;
+pub(super) const IPPROTO_ROUTING: u32 = 43;
 pub(super) const IPPROTO_FRAGMENT: u32 = 44;
+pub(super) const IPPROTO_NONE: u32 = 59;
+pub(super) const IPPROTO_DSTOPTS: u32 = 60;
 pub(super) const IPPROTO_ESP: u32 = 50;
 pub(super) const IPPROTO_AH: u32 = 51;
 pub(super) const IPPROTO_ICMPV6: u32 = 58;
@@ -251,7 +255,11 @@ mod tests {
                 &[
                     ("ETHERMTU", ETHERMTU),
                     ("IPPROTO_IGRP", IPPROTO_IGRP),
+                    ("IPPROTO_HOPOPTS", IPPROTO_HOPOPTS),
+                    ("IPPROTO_ROUTING", IPPROTO_ROUTING),
                     ("IPPROTO_FRAGMENT", IPPROTO_FRAGMENT),
+                    ("IPPROTO_NONE", IPPROTO_NONE),
+                    ("IPPROTO_DSTOPTS", IPPROTO_DSTOPTS),
                     ("IPPROTO_ESP", IPPROTO_ESP),
                     ("IPPROTO_AH", IPPROTO_AH),
                     ("IPPROTO_ICMPV6", IPPROTO_ICMPV6),

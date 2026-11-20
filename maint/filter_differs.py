@@ -41,6 +41,8 @@ HEADER = """# Filter tests of libpcap master whose expected programs differ from
 # mpls-bos       the bottom-of-stack bit of an outer MPLS label is checked
 #                with `jset`
 # pppoes-sess    the PPPoE session number is loaded as a halfword
+# protochain-ah  `protochain` skips an AH header by its length from the
+#                current offset, and IPv4 has no extra `add #0`
 #
 # The tests below fail because libpcap 1.10.7 rejects the filter.
 #
@@ -52,6 +54,7 @@ HEADER = """# Filter tests of libpcap master whose expected programs differ from
 # eproto-names   the Ethernet protocols `lldp` and `slow`
 # arith-const    a zero divisor and a long shift are found only in constants,
 #                where 1.10.7 looks at the first load of the operand
+# protochain-reg `protochain` without a protocol frees all its registers
 # memregs        an expression uses fewer scratch registers
 # jset-ones      the optimizer takes `jset #0xffffffff` as true for every
 #                value of A, master takes it as A != 0
@@ -61,8 +64,9 @@ ORDER = ['relation', 'load-register', 'neg-constant', 'byteop-load', 'image',
          'host-linktype', 'decnet-dst', 'const-fold',
          'tran-load', 'isis-pdu-mask', 'range-one',
          'port-any', 'arcnet-old', 'wlan-data', 'field-neq', 'mtp3-load', 'slip-dir', 'mpls-bos', 'pppoes-sess',
+         'protochain-ah',
          'dsa-tag', 'bacnet', 'vxlan', 'wlan-ba', 'ppi-wlan', 'eproto-names',
-         'arith-const', 'memregs', 'jset-ones']
+         'arith-const', 'protochain-reg', 'memregs', 'jset-ones']
 
 
 def rejected_reason(label, expr, error):
@@ -83,6 +87,9 @@ def rejected_reason(label, expr, error):
     if (error in ('division by zero', 'modulus by zero', 'shift by more than 31 bits')
             and re.search(r'([/%]|<<|>>) *\(', expr)):
         return 'arith-const'
+    if (error == 'too many registers needed to evaluate expression'
+            and re.search(r'^protochain \d+( and protochain \d+)+$', expr)):
+        return 'protochain-reg'
     if error == 'too many registers needed to evaluate expression':
         return 'memregs'
     if (error == 'expression rejects all packets'
@@ -151,6 +158,8 @@ def reasons_of(key, expr, exp, got):
         reasons.add('mpls-bos')
     if re.search(r'\bpppoes +\d', expr) and 'and      #0xffff\n' in got:
         reasons.add('pppoes-sess')
+    if 'protochain' in expr and 'txa' in got and 'txa' not in exp:
+        reasons.add('protochain-ah')
     exp_lines, got_lines = shape(exp, False), shape(got, True)
     # The optimizer of 1.10.7 joins the checks in another order.
     if (re.search(r'\bport(range)?\b', expr) and not re.search(r'tcp|udp|sctp', expr)

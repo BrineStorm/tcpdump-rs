@@ -2519,6 +2519,138 @@ impl Compiler {
         Ok(b1)
     }
 
+    /// An IPv4 or IPv6 packet with the protocol `v` in its chain of
+    /// headers. The program walks the IPv6 extension headers and the AH
+    /// headers in a loop, which the optimizer cannot handle, so the
+    /// filter is left unoptimized. gencode.c, gen_protochain.
+    fn gen_protochain(&mut self, v: u32, proto: u8) -> R<usize> {
+        // The register is taken before Q_DEFAULT splits into IPv4 and
+        // IPv6, and that case never frees it.
+        let reg2 = self.alloc_reg()?;
+        match proto {
+            Q_IP | Q_IPV6 => {}
+            Q_DEFAULT => {
+                let b0 = self.gen_protochain(v, Q_IP)?;
+                let b = self.gen_protochain(v, Q_IPV6)?;
+                self.or(b0, b);
+                return Ok(b);
+            }
+            _ => return Err(self.bpf_error("bad protocol applied for 'protochain'")),
+        }
+        if self.off_linkpl.is_variable {
+            return Err(self.bpf_error("'protochain' not supported with variable length headers"));
+        }
+        self.no_optimize = true;
+        let nl = self.off_linkpl.constant_part + self.off_nl;
+        let reg = reg2 as u32;
+        // The statements in order. In the C code `s[0]` is an unused
+        // statement, so the indexes here are one lower.
+        let mut s = Vec::new();
+        let b0 = if proto == Q_IP {
+            let b0 = self.gen_linktype(ETHERTYPE_IP)?;
+            // A is the protocol and X the length of the IPv4 header.
+            s.push(self.new_stmt_k(op(BPF_LD | BPF_ABS | BPF_B), nl + 9));
+            s.push(self.new_stmt_k(op(BPF_LDX | BPF_MSH | BPF_B), nl));
+            b0
+        } else {
+            let b0 = self.gen_linktype(ETHERTYPE_IPV6)?;
+            // A is the next header and X the length of the IPv6 header.
+            s.push(self.new_stmt_k(op(BPF_LD | BPF_ABS | BPF_B), nl + 6));
+            s.push(self.new_stmt_k(op(BPF_LDX | BPF_IMM), 40));
+            b0
+        };
+        // The loop starts here, with A the next protocol and X its offset.
+        let again = s.len() as u32;
+        let fix5 = self.new_stmt_k(jmp(BPF_JEQ), v);
+        s.push(fix5);
+        let fix2 = self.new_stmt_k(jmp(BPF_JEQ), IPPROTO_NONE);
+        s.push(fix2);
+        self.ic.stmts[fix5].jf = Some(fix2);
+        let mut fix3 = None;
+        if proto == Q_IPV6 {
+            let mut checks = Vec::new();
+            let mut prev = fix2;
+            for next in [
+                IPPROTO_HOPOPTS,
+                IPPROTO_DSTOPTS,
+                IPPROTO_ROUTING,
+                IPPROTO_FRAGMENT,
+            ] {
+                let check = self.new_stmt_k(jmp(BPF_JEQ), next);
+                self.ic.stmts[prev].jf = Some(check);
+                s.push(check);
+                checks.push(check);
+                prev = check;
+            }
+            fix3 = Some(prev);
+            // Skips an extension header, whose second byte is its length
+            // in 8-byte units after the first 8 bytes.
+            let v6advance = self.new_stmt_k(op(BPF_LD | BPF_IND | BPF_B), nl);
+            s.push(v6advance);
+            for (code, k) in [
+                (op(BPF_ST), reg),
+                (op(BPF_LD | BPF_IND | BPF_B), nl + 1),
+                (op(BPF_ALU | BPF_ADD | BPF_K), 1),
+                (op(BPF_ALU | BPF_MUL | BPF_K), 8),
+                (op(BPF_ALU | BPF_ADD | BPF_X), 0),
+                (op(BPF_MISC | BPF_TAX), 0),
+                (op(BPF_LD | BPF_MEM), reg),
+            ] {
+                s.push(self.new_stmt_k(code, k));
+            }
+            let back = again.wrapping_sub(s.len() as u32).wrapping_sub(1);
+            s.push(self.new_stmt_k(op(BPF_JMP | BPF_JA), back));
+            for check in checks {
+                self.ic.stmts[check].jt = Some(v6advance);
+            }
+        } else {
+            let nop = self.new_stmt_k(op(BPF_ALU | BPF_ADD | BPF_K), 0);
+            self.ic.stmts[fix2].jf = Some(nop);
+            s.push(nop);
+        }
+        // Skips an AH header.
+        let ahcheck = self.new_stmt_k(jmp(BPF_JEQ), IPPROTO_AH);
+        if let Some(fix3) = fix3 {
+            self.ic.stmts[fix3].jf = Some(ahcheck);
+        }
+        s.push(ahcheck);
+        let txa = self.new_stmt(op(BPF_MISC | BPF_TXA));
+        self.ic.stmts[ahcheck].jt = Some(txa);
+        s.push(txa);
+        for (code, k) in [
+            (op(BPF_LD | BPF_IND | BPF_B), nl),
+            (op(BPF_ST), reg),
+            (op(BPF_MISC | BPF_TXA), 0),
+            (op(BPF_ALU | BPF_ADD | BPF_K), 1),
+            (op(BPF_MISC | BPF_TAX), 0),
+            (op(BPF_LD | BPF_IND | BPF_B), nl),
+            (op(BPF_ALU | BPF_ADD | BPF_K), 2),
+            (op(BPF_ALU | BPF_MUL | BPF_K), 4),
+            (op(BPF_MISC | BPF_TAX), 0),
+            (op(BPF_LD | BPF_MEM), reg),
+        ] {
+            s.push(self.new_stmt_k(code, k));
+        }
+        let back = again.wrapping_sub(s.len() as u32).wrapping_sub(1);
+        s.push(self.new_stmt_k(op(BPF_JMP | BPF_JA), back));
+        let end = self.new_stmt_k(op(BPF_ALU | BPF_ADD | BPF_K), 0);
+        self.ic.stmts[fix2].jt = Some(end);
+        self.ic.stmts[ahcheck].jf = Some(end);
+        self.ic.stmts[fix5].jt = Some(end);
+        s.push(end);
+        for pair in s.windows(2) {
+            if let [a, b] = *pair {
+                self.ic.stmts[a].next = Some(b);
+            }
+        }
+        let b = self.new_block(jmp(BPF_JEQ));
+        self.ic.blocks[b].stmts = s.first().copied();
+        self.ic.blocks[b].k = v;
+        self.free_reg(reg2);
+        self.and(b0, b);
+        Ok(b)
+    }
+
     /// Moves the link-layer header to an encapsulated one of type
     /// `linktype`. gencode.c, PUSH_LINKHDR.
     fn push_linkhdr(&mut self, linktype: u32, linkhdr: AbsOffset) {
@@ -3317,7 +3449,7 @@ impl Compiler {
             }
             Q_GATEWAY => Err(self.bpf_error("'gateway' requires a name")),
             Q_PROTO => self.gen_proto(v, proto, dir),
-            Q_PROTOCHAIN => self.not_ported("gen_protochain"),
+            Q_PROTOCHAIN => self.gen_protochain(v, proto),
             Q_UNDEF => Err(self.bpf_error("syntax error in filter expression")),
             _ => self.abort(),
         }
@@ -3444,7 +3576,7 @@ impl Compiler {
                 if q.addr == Q_PROTO {
                     self.gen_proto(v, proto, dir)
                 } else {
-                    self.not_ported("gen_protochain")
+                    self.gen_protochain(v, proto)
                 }
             }
             Q_UNDEF => Err(self.bpf_error("syntax error in filter expression")),
@@ -4056,5 +4188,61 @@ mod tests {
         for name in ["PFLOG_IFNAMSIZ", "PFLOG_RULESET_NAME_SIZE"] {
             assert_eq!(sizes.get(name), Some(&(PFLOG_NAME_SIZE as i64)), "{name}");
         }
+    }
+
+    fn program(expr: &str, linktype: u32) -> Result<String, String> {
+        let prog = compile(expr.as_bytes(), linktype, 262_144, true, 0)?;
+        let mut out = Vec::new();
+        crate::pcap::bpf_dump::bpf_dump(&prog, 1, &mut out).expect("a write to memory");
+        Ok(String::from_utf8(out).expect("text"))
+    }
+
+    /// The loop of gen_protochain in gencode.c of libpcap 1.10.7, which
+    /// libpcap master has rewritten. The filter is never optimized.
+    #[test]
+    fn protochain_follows_libpcap_1_10_7() {
+        assert_eq!(
+            program("ip protochain 17", DLT_RAW).as_deref(),
+            Ok("(000) ldb      [0]\n\
+                (001) and      #0xf0\n\
+                (002) jeq      #0x40            jt 3\tjf 24\n\
+                (003) ldb      [9]\n\
+                (004) ldxb     4*([0]&0xf)\n\
+                (005) jeq      #0x11            jt 21\tjf 6\n\
+                (006) jeq      #0x3b            jt 21\tjf 7\n\
+                (007) add      #0\n\
+                (008) jeq      #0x33            jt 9\tjf 21\n\
+                (009) txa      \n\
+                (010) ldb      [x + 0]\n\
+                (011) st       M[0]\n\
+                (012) txa      \n\
+                (013) add      #1\n\
+                (014) tax      \n\
+                (015) ldb      [x + 0]\n\
+                (016) add      #2\n\
+                (017) mul      #4\n\
+                (018) tax      \n\
+                (019) ld       M[0]\n\
+                (020) ja       5\n\
+                (021) add      #0\n\
+                (022) jeq      #0x11            jt 23\tjf 24\n\
+                (023) ret      #262144\n\
+                (024) ret      #0\n")
+        );
+    }
+
+    /// `protochain` without a protocol takes a register that it never
+    /// frees, so 15 of them fit into the 16 registers and 16 do not.
+    #[test]
+    fn protochain_without_a_protocol_keeps_a_register() {
+        let chain = |n: u32| {
+            let parts: Vec<String> = (1..=n).map(|i| format!("protochain {i}")).collect();
+            parts.join(" and ")
+        };
+        assert!(program(&chain(15), DLT_EN10MB).is_ok());
+        assert_eq!(
+            program(&chain(16), DLT_EN10MB),
+            Err("too many registers needed to evaluate expression".to_string())
+        );
     }
 }
