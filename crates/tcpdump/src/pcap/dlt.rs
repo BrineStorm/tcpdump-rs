@@ -47,6 +47,35 @@ pub fn linktype_to_dlt(linktype: u32) -> u32 {
     }
 }
 
+/// The values outside both matching ranges that are equal on every
+/// platform. pcap-common.c, dlt_to_linktype.
+const DLT_REDBACK_SMARTEDGE: u32 = 32;
+const DLT_PPP_SERIAL: u32 = 50;
+const DLT_PPP_ETHER: u32 = 51;
+const DLT_SYMANTEC_FIREWALL: u32 = 99;
+
+/// `LINKTYPE_HIGH_MATCHING_MIN` and `LINKTYPE_HIGH_MATCHING_MAX`.
+const HIGH_MATCHING: std::ops::RangeInclusive<u32> = 104..=303;
+
+/// Maps a `DLT_` value to the link-layer type of a capture file, or gives
+/// nothing for a value that capture files cannot name.
+///
+/// pcap-common.c, dlt_to_linktype. The mappings that the original builds
+/// only on other platforms are left out, like `linktype_to_dlt`.
+pub fn dlt_to_linktype(dlt: u32) -> Option<u32> {
+    match dlt {
+        0..=LINKTYPE_LOW_MATCHING_MAX => Some(dlt),
+        _ if HIGH_MATCHING.contains(&dlt) => Some(dlt),
+        DLT_ATM_RFC1483 => Some(LINKTYPE_ATM_RFC1483),
+        DLT_RAW => Some(LINKTYPE_RAW),
+        DLT_SLIP_BSDOS => Some(LINKTYPE_SLIP_BSDOS),
+        DLT_PPP_BSDOS => Some(LINKTYPE_PPP_BSDOS),
+        DLT_ATM_CLIP => Some(LINKTYPE_ATM_CLIP),
+        DLT_REDBACK_SMARTEDGE | DLT_PPP_SERIAL | DLT_PPP_ETHER | DLT_SYMANTEC_FIREWALL => Some(dlt),
+        _ => None,
+    }
+}
+
 /// pcap-common.c, max_snaplen_for_dlt.
 pub fn max_snaplen_for_dlt(dlt: u32) -> u32 {
     match dlt {
@@ -276,6 +305,27 @@ mod tests {
         // Values between the two matching ranges pass through unchanged.
         assert_eq!(linktype_to_dlt(12), 12);
         assert_eq!(linktype_to_dlt(50), 50);
+    }
+
+    #[test]
+    fn dlt_values_map_to_the_link_types_of_files() {
+        // pcap-common.c, dlt_to_linktype, with the DLT_ values of Linux.
+        for same in [0, 1, 10, 32, 50, 51, 99, 104, 113, 246, 258, 276, 303] {
+            assert_eq!(dlt_to_linktype(same), Some(same), "{same}");
+        }
+        assert_eq!(dlt_to_linktype(DLT_ATM_RFC1483), Some(100));
+        assert_eq!(dlt_to_linktype(DLT_RAW), Some(101));
+        assert_eq!(dlt_to_linktype(DLT_SLIP_BSDOS), Some(102));
+        assert_eq!(dlt_to_linktype(DLT_PPP_BSDOS), Some(103));
+        assert_eq!(dlt_to_linktype(DLT_ATM_CLIP), Some(106));
+        for none in [13, 14, 17, 18, 20, 31, 100, 101, 103, 304, 0xffff] {
+            assert_eq!(dlt_to_linktype(none), None, "{none}");
+        }
+        // Every type that a file can name reads and writes back unchanged.
+        for linktype in (0..=10).chain(100..=303) {
+            let dlt = linktype_to_dlt(linktype);
+            assert_eq!(dlt_to_linktype(dlt), Some(linktype), "{linktype}");
+        }
     }
 
     #[test]

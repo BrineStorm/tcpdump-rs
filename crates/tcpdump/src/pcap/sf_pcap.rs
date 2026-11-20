@@ -1,10 +1,13 @@
 //! The pcap file format, after sf-pcap.c of libpcap.
 
-use std::io::{self, Read};
+use std::ffi::OsStr;
+use std::fs::File;
+use std::io::{self, BufWriter, Read, Write};
 
-use super::dlt::{DLT_EN10MB, linktype_to_dlt, max_snaplen_for_dlt};
+use super::dlt::{DLT_EN10MB, dlt_to_linktype, linktype_to_dlt, max_snaplen_for_dlt};
 use super::{
-    FileHeader, Format, INT_MAX, PacketHeader, Timeval, TstampPrecision, read_error, read_full,
+    FileHeader, Format, INT_MAX, PacketHeader, Savefile, Timeval, TstampPrecision, errno_text,
+    read_error, read_full,
 };
 
 /// Standard libpcap format.
@@ -278,9 +281,107 @@ fn read_growing(input: &mut dyn Read, buffer: &mut Vec<u8>, len: u32) -> Result<
         .map_err(read_error)
 }
 
+/// Where a dump file goes.
+enum Output {
+    /// The file name `-`. The standard output stays with its owner, who
+    /// lends it to every write.
+    Stdout,
+    File(BufWriter<File>),
+}
+
+/// A capture file that is open for writing, the `pcap_dumper_t` of libpcap.
+/// Its numbers are in the byte order of the machine, like the structures
+/// that libpcap writes as they are.
+pub struct Dumper {
+    output: Output,
+    /// `ferror` of the stream. Once a write fails, nothing more is written.
+    failed: bool,
+}
+
+impl Dumper {
+    /// Creates the file `name`, `-` being the standard output, and writes
+    /// the file header for the packets of `source`. An error has the text
+    /// that `pcap_dump_open` leaves in its error buffer.
+    ///
+    /// sf-pcap.c, pcap_dump_open, pcap_setup_dump and sf_write_header.
+    pub fn open(
+        name: &OsStr,
+        source: &Savefile,
+        precision: TstampPrecision,
+        stdout: &mut dyn Write,
+    ) -> Result<Dumper, String> {
+        let shown = name.to_string_lossy();
+        let dlt = source.datalink();
+        let Some(linktype) = dlt_to_linktype(dlt) else {
+            return Err(format!(
+                "{shown}: link-layer type {dlt} isn't supported in savefiles"
+            ));
+        };
+        let (output, shown) = if name == "-" {
+            (Output::Stdout, "standard output".into())
+        } else {
+            match File::create(name) {
+                Ok(file) => (Output::File(BufWriter::new(file)), shown),
+                Err(e) => return Err(format!("{shown}: {}", errno_text(&e))),
+            }
+        };
+        let magic = match precision {
+            TstampPrecision::Micro => TCPDUMP_MAGIC,
+            TstampPrecision::Nano => NSEC_TCPDUMP_MAGIC,
+        };
+        let mut header = Vec::with_capacity(FILE_HEADER_SIZE);
+        header.extend_from_slice(&magic.to_ne_bytes());
+        header.extend_from_slice(&PCAP_VERSION_MAJOR.to_ne_bytes());
+        header.extend_from_slice(&PCAP_VERSION_MINOR.to_ne_bytes());
+        // thiszone and sigfigs, which the format reserves.
+        header.extend_from_slice(&[0; 8]);
+        header.extend_from_slice(&source.snapshot().to_ne_bytes());
+        header.extend_from_slice(&(linktype | source.datalink_ext()).to_ne_bytes());
+        let mut dumper = Dumper {
+            output,
+            failed: false,
+        };
+        if let Err(e) = dumper.writer(stdout).write_all(&header) {
+            return Err(format!("Can't write to {shown}: {}", errno_text(&e)));
+        }
+        Ok(dumper)
+    }
+
+    fn writer<'a>(&'a mut self, stdout: &'a mut dyn Write) -> &'a mut dyn Write {
+        match &mut self.output {
+            Output::Stdout => stdout,
+            Output::File(file) => file,
+        }
+    }
+
+    /// Writes a packet. Errors are only remembered, like in the original.
+    /// sf-pcap.c, pcap_dump.
+    pub fn dump(&mut self, stdout: &mut dyn Write, h: &PacketHeader, sp: &[u8]) {
+        if self.failed {
+            return;
+        }
+        // The fields of the record are 32 bits wide, and the casts of the
+        // original keep the low bits of the time stamp.
+        let mut record = Vec::with_capacity(PKTHDR_SIZE);
+        record.extend_from_slice(&(h.ts.sec as u32).to_ne_bytes());
+        record.extend_from_slice(&(h.ts.usec as u32).to_ne_bytes());
+        record.extend_from_slice(&h.caplen.to_ne_bytes());
+        record.extend_from_slice(&h.len.to_ne_bytes());
+        let out = self.writer(stdout);
+        let written = out.write_all(&record).and_then(|()| out.write_all(sp));
+        self.failed = written.is_err();
+    }
+
+    /// Sends the buffered packets to the file. sf-pcap.c, pcap_dump_flush.
+    pub fn flush(&mut self, stdout: &mut dyn Write) {
+        if self.writer(stdout).flush().is_err() {
+            self.failed = true;
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
-    use super::super::Savefile;
     use super::super::dlt::{DLT_DBUS, DLT_RAW};
     use super::*;
 

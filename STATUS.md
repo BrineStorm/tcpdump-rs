@@ -152,11 +152,14 @@ Original test suite: 634 of 634 tests pass, 19 more are skipped by the build set
 - Stage 3, SOME/IP.
 - Stage 3, ATM with OAM cells and the SunATM header. LANE and ILMI wait for their printers.
 - Stage 3, UDLD, TIPC, ARCNET, AppleTalk, AARP, GRE, WB, CDP, vat, RTP, RTCP, OLSR, CFM, SCTP, M3UA, SNMP, Juniper, HNCP, sFlow, LMP, OSPF, AODV, lwres, PPTP, IPComp, Classical IP over ATM, IGRP, PKTAP, VQP, NFLOG, Geneve, RIPng, VXLAN, Kerberos, Zephyr, Telnet, Slow Protocols, L2TP, ESP, DECnet, AFS RX, ForCES, IEEE 802.15.4 and IEEE 802.11 with radiotap, AVS and Prism headers. The 802.15.4 security header, information elements, command data and multipurpose frames wait.
+- Stage 4, writing. `-w` writes the packets of a capture file to a pcap file or the standard
+  output with the header and error texts of libpcap. `-U` flushes it after every packet and
+  `--print` prints the written packets.
 
 ## Next
 
-- The audit of stage 3 and its fixes.
-- Stage 4. Filter expressions, `-w` and capture from an interface.
+- Stage 4. The rotation of dump files with `-C`, `-G` and `-W`, then filter expressions,
+  then capture from an interface.
 
 ## Known gaps
 

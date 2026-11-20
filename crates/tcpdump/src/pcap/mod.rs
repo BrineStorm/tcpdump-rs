@@ -5,6 +5,8 @@ pub mod dlt;
 mod sf_pcap;
 mod sf_pcapng;
 
+pub use sf_pcap::Dumper;
+
 use std::ffi::OsStr;
 use std::fs::File;
 use std::io::{self, BufReader, Read};

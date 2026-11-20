@@ -36,7 +36,7 @@ use std::io::Write;
 
 use crate::getopt::{LongOption, Parsed, getopt_long};
 use crate::netdissect::{Netdissect, PacketType};
-use crate::pcap::{Savefile, TstampPrecision, errno_text};
+use crate::pcap::{Dumper, Savefile, TstampPrecision, errno_text};
 use crate::print::{get_if_printer, pretty_print_packet};
 use crate::{S_ERR_HOST_PROGRAM, S_ERR_ND_WRITE_FILE, S_SUCCESS};
 
@@ -126,6 +126,12 @@ struct Request {
     rfile: Option<OsString>,
     /// `--count`.
     count_mode: bool,
+    /// `-w`.
+    wfile: Option<OsString>,
+    /// `-U`, which flushes the dump file after every packet.
+    uflag: bool,
+    /// `--print`, which prints the packets that go to the dump file.
+    print: bool,
     /// The words that make the filter expression.
     expression: Vec<OsString>,
 }
@@ -196,6 +202,9 @@ fn parse_options(
         cnt: -1,
         rfile: None,
         count_mode: false,
+        wfile: None,
+        uflag: false,
+        print: false,
         expression: parsed.operands,
     };
     for option in parsed.options {
@@ -254,7 +263,9 @@ fn parse_options(
                 }
             }
             _ if flag('u') => ndo.uflag += 1,
+            _ if flag('U') => request.uflag = true,
             _ if flag('v') => ndo.vflag += 1,
+            _ if flag('w') => request.wfile = Some(value),
             _ if flag('x') => {
                 ndo.xflag += 1;
                 ndo.suppress_default_print += 1;
@@ -278,6 +289,7 @@ fn parse_options(
             OPTION_TSTAMP_MICRO => ndo.tstamp_precision = TstampPrecision::Micro,
             OPTION_TSTAMP_NANO => ndo.tstamp_precision = TstampPrecision::Nano,
             OPTION_COUNT => request.count_mode = true,
+            OPTION_PRINT => request.print = true,
             _ => {
                 let name = LONGOPTS
                     .iter()
@@ -366,6 +378,26 @@ fn read_file(
         return Err(not_implemented(ndo.out, "filter expressions"));
     }
 
+    let mut dumper = match &request.wfile {
+        Some(name) => {
+            // tcpdump.c, MakeFilename.
+            if name.is_empty() {
+                return Err(error(
+                    err,
+                    program,
+                    "an empty string is not a valid file name",
+                ));
+            }
+            let mut dumper = Dumper::open(name, &file, ndo.tstamp_precision, ndo.out)
+                .map_err(|message| error(err, program, &message))?;
+            if request.uflag {
+                dumper.flush(ndo.out);
+            }
+            Some(dumper)
+        }
+        None => None,
+    };
+
     let printer = get_if_printer(dlt);
     // packets_captured of tcpdump.c is an unsigned int.
     let mut packets_captured: u32 = 0;
@@ -380,7 +412,18 @@ fn read_file(
                 if left > 0 {
                     left -= 1;
                 }
-                if !request.count_mode
+                // tcpdump.c, dump_packet and print_packet.
+                let print = match &mut dumper {
+                    Some(dumper) => {
+                        dumper.dump(ndo.out, &h, data);
+                        if request.uflag {
+                            dumper.flush(ndo.out);
+                        }
+                        request.print
+                    }
+                    None => !request.count_mode,
+                };
+                if print
                     && let Err(e) = pretty_print_packet(ndo, printer, &h, data, packets_captured)
                 {
                     // print.c, ndo_printf.
@@ -397,6 +440,11 @@ fn read_file(
                 break;
             }
         }
+    }
+    // The original leaves the dump file to exit(), which flushes it and
+    // ignores errors.
+    if let Some(dumper) = &mut dumper {
+        dumper.flush(ndo.out);
     }
     if request.count_mode {
         let plural = if packets_captured == 1 { "" } else { "s" };
@@ -531,7 +579,7 @@ mod tests {
         };
         missing(&[], "capture from an interface");
         missing(&["-n"], "capture from an interface");
-        missing(&["-w", "x"], "option -w");
+        missing(&["-W", "2"], "option -W");
         missing(&["--version"], "option --version");
         missing(&["--imm"], "option --immediate-mode");
     }
