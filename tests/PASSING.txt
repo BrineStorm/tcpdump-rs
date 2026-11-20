@@ -335,6 +335,7 @@ kday8 kday8.out
 kh-timed-001-oobr kh-timed-001-oobr.out
 kh-timed-002-oobr kh-timed-002-oobr.out
 kh-timed-004-oobr kh-timed-004-oobr.out
+lacp-ev lacp-ev.out
 ldp-common-session ldp-common-session.out
 ldp-ldp_tlv_print-oobr ldp-ldp_tlv_print-oobr.out
 ldp_infloop ldp_infloop.out

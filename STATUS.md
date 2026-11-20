@@ -3,7 +3,7 @@
 Upstream: tcpdump 4.99.7, tag `tcpdump-4.99.7`. Capture files are read the way libpcap 1.10.7
 reads them.
 
-Original test suite: 611 of 634 tests pass, 19 more are skipped by the build settings.
+Original test suite: 612 of 634 tests pass, 19 more are skipped by the build settings.
 
 ## Done
 
@@ -151,7 +151,7 @@ Original test suite: 611 of 634 tests pass, 19 more are skipped by the build set
 - Stage 3, syslog.
 - Stage 3, SOME/IP.
 - Stage 3, ATM with OAM cells and the SunATM header. LANE and ILMI wait for their printers.
-- Stage 3, UDLD, TIPC, ARCNET, AppleTalk, AARP, GRE, WB, CDP, vat, RTP, RTCP, OLSR, CFM, SCTP, M3UA, SNMP, Juniper, HNCP, sFlow, LMP, OSPF, AODV, lwres, PPTP, IPComp, Classical IP over ATM, IGRP, PKTAP, VQP, NFLOG, Geneve, RIPng, VXLAN, Kerberos, Zephyr and Telnet.
+- Stage 3, UDLD, TIPC, ARCNET, AppleTalk, AARP, GRE, WB, CDP, vat, RTP, RTCP, OLSR, CFM, SCTP, M3UA, SNMP, Juniper, HNCP, sFlow, LMP, OSPF, AODV, lwres, PPTP, IPComp, Classical IP over ATM, IGRP, PKTAP, VQP, NFLOG, Geneve, RIPng, VXLAN, Kerberos, Zephyr, Telnet and Slow Protocols.
 
 ## Next
 

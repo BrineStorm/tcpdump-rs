@@ -130,6 +130,7 @@ pub mod print_sflow;
 pub mod print_sip;
 pub mod print_sl;
 pub mod print_sll;
+pub mod print_slow;
 pub mod print_smtp;
 pub mod print_snmp;
 pub mod print_someip;

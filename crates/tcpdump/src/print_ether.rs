@@ -55,6 +55,7 @@ use crate::print_nsh::nsh_print;
 use crate::print_ppp::ppp_print;
 use crate::print_pppoe::pppoe_print;
 use crate::print_ptp::ptp_print;
+use crate::print_slow::slow_print;
 use crate::print_tipc::tipc_print;
 use crate::util_print::{nd_print_invalid, nd_print_trunc, tok2str};
 
@@ -527,7 +528,10 @@ pub fn ethertype_print(
             return Ok(true);
         }
         ETHERTYPE_MPCP => "mpcp_print",
-        ETHERTYPE_SLOW => "slow_print",
+        ETHERTYPE_SLOW => {
+            slow_print(ndo, p, length)?;
+            return Ok(true);
+        }
         ETHERTYPE_CFM | ETHERTYPE_CFM_OLD => {
             cfm_print(ndo, p, length)?;
             return Ok(true);
