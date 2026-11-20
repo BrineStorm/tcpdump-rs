@@ -84,7 +84,9 @@ dccp_partial_csum_v4_longer dccp_partial_csum_v4_longer.out
 dccp_partial_csum_v4_simple dccp_partial_csum_v4_simple.out
 dccp_partial_csum_v6_longer dccp_partial_csum_v6_longer.out
 dccp_partial_csum_v6_simple dccp_partial_csum_v6_simple.out
+decnet decnet.out
 decnet-oobr decnet-oobr.out
+decnet-shorthdr-oobr decnet-shorthdr-oobr.out
 dhcp-mud dhcp-mud.out
 dhcp-option-33 dhcp-option-33.out
 dhcp-rfc3004 dhcp-rfc3004-v.out

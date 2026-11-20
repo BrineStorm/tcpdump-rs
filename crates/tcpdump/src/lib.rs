@@ -51,6 +51,7 @@ pub mod print_cfm;
 pub mod print_chdlc;
 pub mod print_cip;
 pub mod print_dccp;
+pub mod print_decnet;
 pub mod print_dhcp6;
 pub mod print_domain;
 pub mod print_dsa;

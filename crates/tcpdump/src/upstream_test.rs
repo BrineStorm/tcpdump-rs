@@ -13,13 +13,19 @@ pub fn read(name: &str) -> String {
     fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
 }
 
-/// A decimal or hexadecimal number of C or Rust. The unsigned suffix of
-/// C, as in `48U`, is dropped.
+/// A decimal, hexadecimal or octal number of C or Rust. The unsigned suffix
+/// of C, as in `48U`, is dropped.
 pub fn number(text: &str) -> Option<u64> {
     let text = text.strip_suffix(['u', 'U']).unwrap_or(text);
-    match text.strip_prefix("0x") {
-        Some(hex) => u64::from_str_radix(hex, 16).ok(),
-        None => text.parse().ok(),
+    if let Some(hex) = text.strip_prefix("0x") {
+        return u64::from_str_radix(hex, 16).ok();
+    }
+    // C writes octal as 0177 and Rust as 0o177. Clippy rejects the C form
+    // in Rust, so a leading zero is octal in both.
+    let octal = text.strip_prefix("0o").or_else(|| text.strip_prefix('0'));
+    match octal {
+        Some(digits) if !digits.is_empty() => u64::from_str_radix(digits, 8).ok(),
+        _ => text.parse().ok(),
     }
 }
 
@@ -337,6 +343,10 @@ mod tests {
         assert_eq!(c_eval("(~(A | 1U <<1))", &defines), Some(0xffff_fffc));
         assert_eq!(c_eval("(((1U <<4) - 1) << 8)", &defines), Some(0xf00));
         assert_eq!(c_eval("0xffU", &defines), Some(0xff));
+        assert_eq!(c_eval("0177", &defines), Some(127));
+        assert_eq!(c_eval("0o17", &defines), Some(15));
+        assert_eq!(c_eval("0", &defines), Some(0));
+        assert_eq!(c_eval("09", &defines), None);
         assert_eq!(c_eval("C", &defines), None);
         assert_eq!(c_eval("(1 << 2", &defines), None);
         assert_eq!(c_eval("1 2", &defines), None);

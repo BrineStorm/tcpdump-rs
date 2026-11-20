@@ -39,6 +39,7 @@ use crate::print_arp::arp_print;
 use crate::print_atalk::{aarp_print, atalk_print};
 use crate::print_calm_fast::calm_fast_print;
 use crate::print_cfm::cfm_print;
+use crate::print_decnet::decnet_print;
 use crate::print_eap::eapol_print;
 use crate::print_geonet::geonet_print;
 use crate::print_ip::ip_print;
@@ -482,7 +483,10 @@ pub fn ethertype_print(
             arp_print(ndo, p, length, caplen)?;
             return Ok(true);
         }
-        ETHERTYPE_DN => "decnet_print",
+        ETHERTYPE_DN => {
+            decnet_print(ndo, p, length, caplen)?;
+            return Ok(true);
+        }
         ETHERTYPE_ATALK => {
             if ndo.vflag != 0 {
                 nd_print!(ndo, "et1 ")?;
