@@ -5,8 +5,8 @@ reads them.
 
 Original test suite: 634 of 634 tests pass, 19 more are skipped by the build settings.
 
-Filter tests of libpcap master: 2524 of 3781 accept tests pass, 740 more are skipped. 946
-programs of master differ from those of libpcap 1.10.7 and 173 filters of master are
+Filter tests of libpcap master: 2534 of 3781 accept tests pass, 740 more are skipped. 948
+programs of master differ from those of libpcap 1.10.7 and 185 filters of master are
 rejected by libpcap 1.10.7. `tests/FILTER_DIFFERS.txt` lists them with the changes.
 
 ## Done
@@ -166,7 +166,7 @@ rejected by libpcap 1.10.7. `tests/FILTER_DIFFERS.txt` lists them with the chang
 
 - Stage 4, filters. A port of the libpcap 1.10.7 compiler. Done are the BPF interpreter, the
   validator, the `-d` formats, the scanner, the grammar, the core of gencode, the
-  link-layer types, protocols, hosts, networks and ports given by numbers, networks with masks, MAC and ARCnet addresses, broadcast and multicast, direction and interface, MPLS and PPPoE, pflog fields, ATM and MTP3 fields, variable-length link-layer headers, ports and protocols given by names, the optimizer and the conversion
+  link-layer types, protocols, hosts, networks and ports given by numbers, networks with masks, MAC and ARCnet addresses, broadcast and multicast, direction and interface, VLAN, MPLS and PPPoE, pflog fields, ATM and MTP3 fields, variable-length link-layer headers, ports and protocols given by names, the optimizer and the conversion
   into a program. Next are the gencode parts by the count of failing tests, such as names,
   host and network names, the reject tests, and `-d`, `-O`, `-F` and filtering in the program.
 - Stage 4, capture from an interface after the filters.

@@ -2467,6 +2467,56 @@ impl Compiler {
         }
     }
 
+    /// An 802.1Q or 802.1ad packet, with the VLAN `vlan` when given. Each
+    /// `vlan` moves the rest of the filter past one more tag. gencode.c,
+    /// gen_vlan.
+    ///
+    /// The tags that the Linux kernel takes out of a packet are checked
+    /// only on a live capture with BPF_SPECIAL_VLAN_HANDLING, which
+    /// savefiles do not have. gencode.c, gen_vlan_no_bpf_extensions.
+    fn gen_vlan_internal(&mut self, vlan: Option<u32>) -> R<usize> {
+        if self.label_stack_depth > 0 {
+            return Err(self.bpf_error("no VLAN match after MPLS"));
+        }
+        match self.linktype {
+            DLT_EN10MB
+            | DLT_NETANALYZER
+            | DLT_NETANALYZER_TRANSPARENT
+            | DLT_IEEE802_11
+            | DLT_PRISM_HEADER
+            | DLT_IEEE802_11_RADIO_AVS
+            | DLT_IEEE802_11_RADIO => {}
+            _ => {
+                let message = format!(
+                    "no VLAN support for {}",
+                    pcap_datalink_val_to_description_or_dlt(self.linktype)
+                );
+                return Err(self.bpf_error(message));
+            }
+        }
+        // gen_vlan_tpid_test.
+        let b0 = self.gen_linktype(ETHERTYPE_8021Q)?;
+        let b1 = self.gen_linktype(ETHERTYPE_8021AD)?;
+        self.or(b0, b1);
+        let b2 = self.gen_linktype(ETHERTYPE_8021QINQ)?;
+        self.or(b1, b2);
+        let mut b0 = b2;
+        if let Some(vlan) = vlan {
+            // gen_vlan_vid_test.
+            if vlan > 0x0fff {
+                let message = format!("VLAN tag {vlan} greater than maximum {}", 0x0fff);
+                return Err(self.bpf_error(message));
+            }
+            let b1 = self.gen_mcmp(OffRel::LinkPl, 0, BPF_H, vlan, 0x0fff)?;
+            self.and(b0, b1);
+            b0 = b1;
+        }
+        self.off_linkpl.constant_part += 4;
+        self.off_linktype.constant_part += 4;
+        self.vlan_stack_depth += 1;
+        Ok(b0)
+    }
+
     /// An MPLS packet, with the label `label` when given. Each `mpls`
     /// moves the network layer past one more label. gencode.c,
     /// gen_mpls_internal.
@@ -3485,8 +3535,9 @@ impl Gen for Compiler {
         self.not_ported("gen_llc_u_subtype").ok()
     }
 
-    fn gen_vlan(&mut self, _vlan_num: u32, _has_vlan_tag: bool) -> Option<usize> {
-        self.not_ported("gen_vlan").ok()
+    fn gen_vlan(&mut self, vlan_num: u32, has_vlan_tag: bool) -> Option<usize> {
+        self.gen_vlan_internal(has_vlan_tag.then_some(vlan_num))
+            .ok()
     }
 
     fn gen_mpls(&mut self, label_num: u32, has_label_num: bool) -> Option<usize> {

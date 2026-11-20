@@ -18,6 +18,9 @@ pub(super) const ETHERTYPE_IPX: u32 = 0x8137;
 pub(super) const ETHERTYPE_IPV6: u32 = 0x86dd;
 pub(super) const ETHERTYPE_LOOPBACK: u32 = 0x9000;
 pub(super) const ETHERTYPE_MPLS: u32 = 0x8847;
+pub(super) const ETHERTYPE_8021Q: u32 = 0x8100;
+pub(super) const ETHERTYPE_8021AD: u32 = 0x88a8;
+pub(super) const ETHERTYPE_8021QINQ: u32 = 0x9100;
 pub(super) const ETHERTYPE_PPPOED: u32 = 0x8863;
 pub(super) const ETHERTYPE_PPPOES: u32 = 0x8864;
 
@@ -134,6 +137,9 @@ mod tests {
                     ("ETHERTYPE_IPV6", ETHERTYPE_IPV6),
                     ("ETHERTYPE_LOOPBACK", ETHERTYPE_LOOPBACK),
                     ("ETHERTYPE_MPLS", ETHERTYPE_MPLS),
+                    ("ETHERTYPE_8021Q", ETHERTYPE_8021Q),
+                    ("ETHERTYPE_8021AD", ETHERTYPE_8021AD),
+                    ("ETHERTYPE_8021QINQ", ETHERTYPE_8021QINQ),
                     ("ETHERTYPE_PPPOED", ETHERTYPE_PPPOED),
                     ("ETHERTYPE_PPPOES", ETHERTYPE_PPPOES),
                 ],
