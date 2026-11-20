@@ -242,6 +242,41 @@ fn files_rotate_by_size_like_in_the_original() {
 }
 
 #[test]
+fn g_names_the_file_by_the_time_of_the_run() {
+    let (header, records) = pcap_of_records(3);
+    let input = scratch("three-records.pcap");
+    let contents = [header, records.concat()].concat();
+    std::fs::write(&input, &contents).expect("the test file");
+    let dir = scratch("by-time");
+    std::fs::create_dir_all(&dir).expect("a directory for the files");
+    let output = tcpdump(&[
+        "-r".as_ref(),
+        input.as_os_str(),
+        "-G".as_ref(),
+        "3600".as_ref(),
+        "-w".as_ref(),
+        dir.join("g-%Y%m%d.pcap").as_os_str(),
+    ]);
+    assert_eq!(output.status.code(), Some(0));
+    // The run is too short for a second file, unless it starts just
+    // before midnight.
+    let names: Vec<String> = std::fs::read_dir(&dir)
+        .expect("the directory")
+        .filter_map(|entry| Some(entry.ok()?.file_name().to_string_lossy().into_owned()))
+        .filter(|name| name.starts_with("g-"))
+        .collect();
+    let name = names.last().expect("a file");
+    let date = name
+        .strip_prefix("g-")
+        .and_then(|n| n.strip_suffix(".pcap"));
+    assert!(
+        date.is_some_and(|d| d.len() == 8 && d.bytes().all(|b| b.is_ascii_digit())),
+        "{name}"
+    );
+    assert_eq!(std::fs::read(dir.join(name)).expect("the file"), contents);
+}
+
+#[test]
 fn errors_are_reported_like_in_the_original() {
     let input = scratch("errors.pcap");
     let failed = |linktype: u32, wfile: &std::ffi::OsStr, message: &str| {

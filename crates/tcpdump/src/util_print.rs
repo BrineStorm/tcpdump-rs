@@ -51,9 +51,13 @@ pub(crate) struct Tm {
     day: u32,
     /// The day of the week, 0 for Sunday.
     wday: i64,
+    /// The day of the year, 0 for the first of January.
+    yday: i64,
     hour: i64,
     min: i64,
     sec: i64,
+    /// The seconds since 1970 that the date was made from, for `%s`.
+    time: i64,
 }
 
 /// The names that `ctime` and `%a` give the days of the week.
@@ -61,6 +65,31 @@ const WEEKDAYS: [&str; 7] = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 /// The names that `ctime` and `%b` give the months.
 const MONTHS: [&str; 12] = [
     "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+];
+/// The names that `%A` gives the days of the week in the C locale.
+const WEEKDAY_NAMES: [&str; 7] = [
+    "Sunday",
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+];
+/// The names that `%B` gives the months in the C locale.
+const MONTH_NAMES: [&str; 12] = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
 ];
 
 /// `gmtime`, for times before 1970 too. `None` when the year does not
@@ -79,15 +108,24 @@ pub(crate) fn gmtime(t: i64) -> Option<Tm> {
     let month = u32::try_from(if mp < 10 { mp + 3 } else { mp - 9 }).ok()?;
     let year = yoe + era * 400 + i64::from(month <= 2);
     i32::try_from(year - 1900).ok()?;
+    // The count of doy starts on the first of March.
+    let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+    let yday = if month <= 2 {
+        doy - 306
+    } else {
+        doy + 59 + i64::from(leap)
+    };
     Some(Tm {
         year,
         month,
         day,
         // The first day of 1970 was a Thursday.
         wday: (days + 4).rem_euclid(7),
+        yday,
         hour: secs / 3600,
         min: secs / 60 % 60,
         sec: secs % 60,
+        time: t,
     })
 }
 
@@ -140,6 +178,15 @@ pub(crate) fn nd_format_time(format: &str, tm: Option<&Tm>) -> String {
     let Some(tm) = tm else {
         return "[localtime() or gmtime() couldn't convert the date and time]".to_owned();
     };
+    // The formats of the printers use only the conversions of strftime.
+    strftime(format, tm).unwrap_or_else(|conversion| conversion)
+}
+
+/// `strftime` of glibc in the C locale and the GMT zone of the test suite.
+/// An unknown conversion is copied as it is, like glibc does. A conversion
+/// with flags, a width or a modifier, and the ones of the ISO 8601 week, are
+/// not ported and come back as the error.
+pub(crate) fn strftime(format: &str, tm: &Tm) -> Result<String, String> {
     let mut text = String::new();
     let mut chars = format.chars();
     while let Some(c) = chars.next() {
@@ -147,22 +194,57 @@ pub(crate) fn nd_format_time(format: &str, tm: Option<&Tm>) -> String {
             text.push(c);
             continue;
         }
-        let part = match chars.next() {
-            Some('Y') => tm.year.to_string(),
-            Some('m') => format!("{:02}", tm.month),
-            Some('d') => format!("{:02}", tm.day),
-            Some('e') => format!("{:2}", tm.day),
-            Some('a') => name(&WEEKDAYS, tm.wday),
-            Some('b') => name(&MONTHS, i64::from(tm.month) - 1),
-            Some('H') => format!("{:02}", tm.hour),
-            Some('M') => format!("{:02}", tm.min),
-            Some('S') => format!("{:02}", tm.sec),
-            Some(other) => format!("%{other}"),
-            None => "%".to_owned(),
+        let Some(conversion) = chars.next() else {
+            text.push('%');
+            break;
+        };
+        let hour12 = if tm.hour % 12 == 0 { 12 } else { tm.hour % 12 };
+        let part = match conversion {
+            '%' => "%".to_owned(),
+            'a' => name(&WEEKDAYS, tm.wday),
+            'A' => name(&WEEKDAY_NAMES, tm.wday),
+            'b' | 'h' => name(&MONTHS, i64::from(tm.month) - 1),
+            'B' => name(&MONTH_NAMES, i64::from(tm.month) - 1),
+            'c' => strftime("%a %b %e %H:%M:%S %Y", tm)?,
+            'C' => format!("{:02}", tm.year.div_euclid(100)),
+            'd' => format!("{:02}", tm.day),
+            'D' | 'x' => strftime("%m/%d/%y", tm)?,
+            'e' => format!("{:2}", tm.day),
+            'F' => strftime("%Y-%m-%d", tm)?,
+            'H' => format!("{:02}", tm.hour),
+            'I' => format!("{hour12:02}"),
+            'j' => format!("{:03}", tm.yday + 1),
+            'k' => format!("{:2}", tm.hour),
+            'l' => format!("{hour12:2}"),
+            'm' => format!("{:02}", tm.month),
+            'M' => format!("{:02}", tm.min),
+            'n' => "\n".to_owned(),
+            'p' => if tm.hour < 12 { "AM" } else { "PM" }.to_owned(),
+            'P' => if tm.hour < 12 { "am" } else { "pm" }.to_owned(),
+            'r' => strftime("%I:%M:%S %p", tm)?,
+            'R' => strftime("%H:%M", tm)?,
+            's' => tm.time.to_string(),
+            'S' => format!("{:02}", tm.sec),
+            't' => "\t".to_owned(),
+            'T' | 'X' => strftime("%H:%M:%S", tm)?,
+            'u' => (if tm.wday == 0 { 7 } else { tm.wday }).to_string(),
+            // Weeks that start on Sunday or on Monday, counted from the
+            // first such day of the year.
+            'U' => format!("{:02}", (tm.yday - tm.wday + 7) / 7),
+            'W' => format!("{:02}", (tm.yday - (tm.wday + 6) % 7 + 7) / 7),
+            'w' => tm.wday.to_string(),
+            'y' => format!("{:02}", tm.year.rem_euclid(100)),
+            'Y' => tm.year.to_string(),
+            'z' => "+0000".to_owned(),
+            'Z' => "GMT".to_owned(),
+            '_' | '-' | '0' | '^' | '#' | 'E' | 'O' | 'g' | 'G' | 'V' | '1'..='9' => {
+                return Err(format!("%{conversion}"));
+            }
+            other => format!("%{other}"),
         };
         text.push_str(&part);
     }
-    text
+    Ok(text)
 }
 
 /// The name at `index` of `names`, which gmtime keeps in range.
@@ -850,32 +932,55 @@ mod tests {
 
     #[test]
     fn gmtime_finds_the_civil_date() {
-        let tm = |year, month, day, wday, hour, min, sec| {
+        let tm = |t, year, month, day, wday, yday, hour, min, sec| {
             Some(Tm {
                 year,
                 month,
                 day,
                 wday,
+                yday,
                 hour,
                 min,
                 sec,
+                time: t,
             })
         };
-        assert_eq!(gmtime(0), tm(1970, 1, 1, 4, 0, 0, 0));
+        assert_eq!(gmtime(0), tm(0, 1970, 1, 1, 4, 0, 0, 0, 0));
         // 951868799 is the last second of 2000-02-29.
-        assert_eq!(gmtime(951_868_799), tm(2000, 2, 29, 2, 23, 59, 59));
+        assert_eq!(
+            gmtime(951_868_799),
+            tm(951_868_799, 2000, 2, 29, 2, 59, 23, 59, 59)
+        );
         // 4107542400 is 2100-03-01, as 2100 has no leap day.
-        assert_eq!(gmtime(4_107_542_400), tm(2100, 3, 1, 1, 0, 0, 0));
-        assert_eq!(gmtime(253_402_300_799), tm(9999, 12, 31, 5, 23, 59, 59));
+        assert_eq!(
+            gmtime(4_107_542_400),
+            tm(4_107_542_400, 2100, 3, 1, 1, 59, 0, 0, 0)
+        );
+        // 2000 has a leap day, so the first of March is its day 60.
+        assert_eq!(gmtime(951_868_800).map(|tm| tm.yday), Some(60));
+        assert_eq!(
+            gmtime(253_402_300_799),
+            tm(253_402_300_799, 9999, 12, 31, 5, 364, 23, 59, 59)
+        );
         // The largest year of a 32-bit tm_year, 2147485547,
         // ends one second before 67768036191676800.
         assert_eq!(
             gmtime(67_768_036_191_676_799),
-            tm(2_147_485_547, 12, 31, 3, 23, 59, 59)
+            tm(
+                67_768_036_191_676_799,
+                2_147_485_547,
+                12,
+                31,
+                3,
+                364,
+                23,
+                59,
+                59
+            )
         );
         assert_eq!(gmtime(67_768_036_191_676_800), None);
         // The last second of 1969 was on a Wednesday.
-        assert_eq!(gmtime(-1), tm(1969, 12, 31, 3, 23, 59, 59));
+        assert_eq!(gmtime(-1), tm(-1, 1969, 12, 31, 3, 364, 23, 59, 59));
         assert_eq!(gmtime(i64::MAX), None);
     }
 
@@ -893,6 +998,43 @@ mod tests {
             nd_format_time("%Y", None),
             "[localtime() or gmtime() couldn't convert the date and time]"
         );
+    }
+
+    #[test]
+    fn strftime_follows_glibc_in_the_c_locale() {
+        // 2009-02-13 23:31:30, a Friday and day 44 of the year.
+        let tm = gmtime(1_234_567_890).expect("converts");
+        let format = |format| strftime(format, &tm);
+        assert_eq!(
+            format("%a %A %b %h %B %C %d %e %j %m %u %w %y %Y"),
+            Ok("Fri Friday Feb Feb February 20 13 13 044 02 5 5 09 2009".into())
+        );
+        assert_eq!(
+            format("%H %I %k %l %M %S %p %P %s %z %Z %%"),
+            Ok("23 11 23 11 31 30 PM pm 1234567890 +0000 GMT %".into())
+        );
+        assert_eq!(
+            format("%c|%D|%F|%r|%R|%T|%x|%X"),
+            Ok("Fri Feb 13 23:31:30 2009|02/13/09|2009-02-13|11:31:30 PM|23:31|23:31:30|02/13/09|23:31:30".into())
+        );
+        assert_eq!(format("%n%t"), Ok("\n\t".into()));
+        // The first Sunday of 2009 was January 4 and the first Monday
+        // January 5, so February 13 is in week 6 by both counts.
+        assert_eq!(format("%U %W"), Ok("06 06".into()));
+        let midnight = gmtime(946_684_800).expect("converts");
+        // 2000-01-01 was a Saturday before the first Sunday and Monday.
+        assert_eq!(
+            strftime("%I %l %p %U %W %j", &midnight),
+            Ok("12 12 AM 00 00 001".into())
+        );
+        // A Sunday starts week 1 of %U at once and stays in week 0 of %W.
+        let sunday = gmtime(946_771_200).expect("converts");
+        assert_eq!(strftime("%U %W %u", &sunday), Ok("01 00 7".into()));
+        assert_eq!(format("%q %"), Ok("%q %".into()));
+        for unported in ["%-d", "%_H", "%10Y", "%Ey", "%Od", "%V", "%G", "%g", "%^a"] {
+            let conversion = unported.get(..2).expect("two characters");
+            assert_eq!(format(unported), Err(conversion.into()), "{unported}");
+        }
     }
 
     #[test]

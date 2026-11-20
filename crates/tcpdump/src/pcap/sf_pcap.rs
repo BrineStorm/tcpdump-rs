@@ -321,6 +321,17 @@ impl DumpFormat {
             precision,
         }
     }
+
+    /// A format with microsecond time stamps.
+    #[cfg(test)]
+    pub(crate) fn for_tests(dlt: u32, snapshot: u32) -> DumpFormat {
+        DumpFormat {
+            dlt,
+            dlt_ext: 0,
+            snapshot,
+            precision: TstampPrecision::Micro,
+        }
+    }
 }
 
 impl Dumper {

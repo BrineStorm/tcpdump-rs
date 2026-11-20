@@ -155,12 +155,12 @@ Original test suite: 634 of 634 tests pass, 19 more are skipped by the build set
 - Stage 4, writing. `-w` writes the packets of a capture file to a pcap file or the standard
   output with the header and error texts of libpcap. `-U` flushes it after every packet and
   `--print` prints the written packets. `-C` starts a new file after the given size and `-W`
-  cycles through that many files.
+  cycles through that many files. `-G` starts a new file after the given seconds and names
+  it by the time with `strftime`, and with `-W` alone it ends the run after that many files.
 
 ## Next
 
-- Stage 4. The rotation of dump files by time with `-G`, then filter expressions, then
-  capture from an interface.
+- Stage 4. Filter expressions, then capture from an interface.
 
 ## Known gaps
 
@@ -179,8 +179,9 @@ Original test suite: 634 of 634 tests pass, 19 more are skipped by the build set
 - The encapsulation header that other printers put before Ethernet is still missing.
 - The standard error names the link type by its number. libpcap prints its name and
   description.
-- Time stamps are printed in UTC. The original prints local time, which matches only in the
-  GMT zone of the test suite.
+- Time stamps and the file names of `-G` use UTC. The original uses local time, which matches
+  only in the GMT zone of the test suite. `strftime` in file names lacks flags, widths,
+  modifiers and the ISO 8601 week, and names them as missing. `-z` is missing.
 - libpcap swaps the pseudo-headers of some link types in a file of the other byte order and
   fixes a length in memory-mapped USB captures. The reader names this work as missing.
 - Tests that need ESP decryption or the SMB printer are skipped, like in a build of the

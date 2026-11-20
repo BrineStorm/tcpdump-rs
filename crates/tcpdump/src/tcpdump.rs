@@ -33,11 +33,13 @@
 
 use std::ffi::{OsStr, OsString};
 use std::io::Write;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::getopt::{LongOption, Parsed, getopt_long};
 use crate::netdissect::{Netdissect, PacketType};
 use crate::pcap::{DumpFormat, Dumper, PacketHeader, Savefile, TstampPrecision, errno_text};
 use crate::print::{get_if_printer, pretty_print_packet};
+use crate::util_print::{gmtime, strftime};
 use crate::{S_ERR_HOST_PROGRAM, S_ERR_ND_WRITE_FILE, S_SUCCESS};
 
 /// The short options of a Linux build without libcrypto, which has no `-E`
@@ -132,7 +134,12 @@ struct Request {
     uflag: bool,
     /// `-C`, the size in bytes after which a new dump file starts.
     cflag: i64,
-    /// `-W`, the number of dump files that `-C` cycles through.
+    /// `-G`, the seconds after which a new dump file starts.
+    gflag: i32,
+    /// The time of the option `-G`.
+    gflag_time: i64,
+    /// `-W`, the number of dump files that `-C` cycles through, or that
+    /// `-G` makes before the run ends.
     wflag: i32,
     /// `--print`, which prints the packets that go to the dump file.
     print: bool,
@@ -229,25 +236,72 @@ fn wflag_chars(wflag: i32) -> usize {
 /// PATH_MAX of Linux.
 const PATH_MAX: usize = 4096;
 
-/// The name of a dump file, the name of `-w` and, with a count or a width,
-/// the number of the file. tcpdump.c, MakeFilename.
-fn make_filename(name: &OsStr, cnt: i32, max_chars: usize) -> Result<OsString, String> {
-    if name.is_empty() {
-        return Err("an empty string is not a valid file name".into());
+/// Why writing the dump files stopped the run.
+#[derive(Debug, PartialEq)]
+enum Stop {
+    /// A message for `error` of tcpdump.c.
+    Error(String),
+    /// A part that the port lacks.
+    Missing(String),
+    /// `-G` has made as many files as `-W` allows.
+    FileLimit,
+}
+
+impl From<String> for Stop {
+    fn from(message: String) -> Stop {
+        Stop::Error(message)
     }
-    let mut buffer = name.to_owned();
+}
+
+/// `time(NULL)`.
+fn now() -> i64 {
+    match SystemTime::now().duration_since(UNIX_EPOCH) {
+        Ok(after) => i64::try_from(after.as_secs()).unwrap_or(i64::MAX),
+        Err(before) => i64::try_from(before.duration().as_secs()).map_or(i64::MIN, |s| -s),
+    }
+}
+
+/// The name of a dump file. With `-G` the name of `-w` goes through
+/// `strftime` for the time of the file, and with a count or a width the
+/// number of the file follows. tcpdump.c, MakeFilename.
+fn make_filename(
+    name: &OsStr,
+    gflag_time: Option<i64>,
+    cnt: i32,
+    max_chars: usize,
+) -> Result<OsString, Stop> {
+    if name.is_empty() {
+        return Err(Stop::Error(
+            "an empty string is not a valid file name".into(),
+        ));
+    }
+    let mut buffer: OsString = match gflag_time {
+        // localtime is UTC here, like the time stamps.
+        Some(time) => {
+            let tm = gmtime(time).ok_or_else(|| Stop::Error("MakeFilename: localtime".into()))?;
+            let text = strftime(&name.to_string_lossy(), &tm)
+                .map_err(|conversion| Stop::Missing(format!("strftime conversion {conversion}")))?;
+            // strftime returns 0 when the text and its NUL do not fit in
+            // PATH_MAX bytes, and for an empty text.
+            if text.is_empty() || text.len() >= PATH_MAX {
+                return Err(Stop::Error("MakeFilename: strftime".into()));
+            }
+            text.into()
+        }
+        None => name.to_owned(),
+    };
     if cnt != 0 || max_chars != 0 {
         buffer.push(format!("{cnt:0max_chars$}"));
         if buffer.as_encoded_bytes().len() > PATH_MAX {
-            return Err(format!(
+            return Err(Stop::Error(format!(
                 "too many output files or filename is too long (> {PATH_MAX})"
-            ));
+            )));
         }
     }
     Ok(buffer)
 }
 
-/// The dump files of `-w` with the rotation of `-C` and `-W`, the
+/// The dump files of `-w` with the rotation of `-C`, `-G` and `-W`, the
 /// `dump_info` of tcpdump.c.
 struct DumpFiles {
     /// The name of `-w`.
@@ -256,50 +310,91 @@ struct DumpFiles {
     cflag: i64,
     /// The number of the file being written.
     cflag_count: i32,
+    gflag: i32,
+    /// The number of files that `-G` has started.
+    gflag_count: i32,
+    /// The time the current file of `-G` started.
+    gflag_time: i64,
     wflag: i32,
+    /// `time(NULL)`, which the tests replace.
+    now: fn() -> i64,
     /// `None` only while one file is closed and the next one opens.
     dumper: Option<Dumper>,
 }
 
 impl DumpFiles {
     /// Opens the first dump file. tcpdump.c, main.
-    fn open(request: &Request, format: DumpFormat, out: &mut dyn Write) -> Result<Self, String> {
-        let name = request.wfile.clone().unwrap_or_default();
-        // The files are numbered only with -C.
-        let width = if request.cflag != 0 {
-            wflag_chars(request.wflag)
-        } else {
-            0
-        };
-        let dumper = Dumper::open(&make_filename(&name, 0, width)?, &format, out)?;
-        Ok(DumpFiles {
-            name,
+    fn open(
+        request: &Request,
+        format: DumpFormat,
+        out: &mut dyn Write,
+        now: fn() -> i64,
+    ) -> Result<Self, Stop> {
+        let mut files = DumpFiles {
+            name: request.wfile.clone().unwrap_or_default(),
             format,
             cflag: request.cflag,
             cflag_count: 0,
+            gflag: request.gflag,
+            gflag_count: 0,
+            gflag_time: request.gflag_time,
             wflag: request.wflag,
-            dumper: Some(dumper),
-        })
+            now,
+            dumper: None,
+        };
+        files.start(out)?;
+        Ok(files)
     }
 
-    /// Writes a packet, after starting the next file when the current one
-    /// has grown past the size of `-C`. The last packet of a file can take
-    /// it past that size. tcpdump.c, dump_packet_and_trunc.
-    fn dump(&mut self, out: &mut dyn Write, h: &PacketHeader, sp: &[u8]) -> Result<(), String> {
+    /// Opens the file of the current count. The files are numbered only
+    /// with -C.
+    fn start(&mut self, out: &mut dyn Write) -> Result<(), Stop> {
+        let width = if self.cflag != 0 {
+            wflag_chars(self.wflag)
+        } else {
+            0
+        };
+        let gflag_time = (self.gflag != 0).then_some(self.gflag_time);
+        let name = make_filename(&self.name, gflag_time, self.cflag_count, width)?;
+        self.dumper = Some(Dumper::open(&name, &self.format, out)?);
+        Ok(())
+    }
+
+    fn close(&mut self, out: &mut dyn Write) {
+        if let Some(dumper) = self.dumper.take() {
+            dumper.close(out);
+        }
+    }
+
+    /// Writes a packet, after starting the next file when `-G` seconds
+    /// have passed or the current file has grown past the size of `-C`.
+    /// The last packet of a file can take it past that size.
+    /// tcpdump.c, dump_packet_and_trunc.
+    fn dump(&mut self, out: &mut dyn Write, h: &PacketHeader, sp: &[u8]) -> Result<(), Stop> {
+        if self.gflag != 0 {
+            let t = (self.now)();
+            if t.saturating_sub(self.gflag_time) >= i64::from(self.gflag) {
+                self.gflag_time = t;
+                self.gflag_count = self.gflag_count.wrapping_add(1);
+                self.close(out);
+                if self.cflag == 0 && self.wflag > 0 && self.gflag_count >= self.wflag {
+                    return Err(Stop::FileLimit);
+                }
+                self.cflag_count = 0;
+                self.start(out)?;
+            }
+        }
         let full = self
             .dumper
             .as_ref()
             .is_some_and(|dumper| self.cflag != 0 && dumper.position() > self.cflag as u64);
         if full {
-            if let Some(dumper) = self.dumper.take() {
-                dumper.close(out);
-            }
+            self.close(out);
             self.cflag_count += 1;
             if self.wflag > 0 && self.cflag_count >= self.wflag {
                 self.cflag_count = 0;
             }
-            let name = make_filename(&self.name, self.cflag_count, wflag_chars(self.wflag))?;
-            self.dumper = Some(Dumper::open(&name, &self.format, out)?);
+            self.start(out)?;
         }
         if let Some(dumper) = &mut self.dumper {
             dumper.dump(out, h, sp);
@@ -310,6 +405,32 @@ impl DumpFiles {
     fn flush(&mut self, out: &mut dyn Write) {
         if let Some(dumper) = &mut self.dumper {
             dumper.flush(out);
+        }
+    }
+}
+
+/// Ends the run for a stop of the dump files.
+fn stopped(
+    stop: Stop,
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+    program: &str,
+    wflag: i32,
+) -> Exit {
+    // The printed packets go out before the message, as exit() flushes
+    // them.
+    let _ = out.flush();
+    match stop {
+        Stop::Error(message) => error(err, program, &message),
+        Stop::Missing(what) => not_implemented(out, &what),
+        Stop::FileLimit => {
+            // tcpdump.c, info, for which a savefile has no statistics.
+            let _ = writeln!(err, "Maximum file limit reached: {wflag}");
+            let _ = writeln!(
+                err,
+                "pcap_stats: Statistics aren't available from savefiles"
+            );
+            Exit(S_SUCCESS)
         }
     }
 }
@@ -345,6 +466,8 @@ fn parse_options(
         wfile: None,
         uflag: false,
         cflag: 0,
+        gflag: 0,
+        gflag_time: 0,
         wflag: 0,
         print: false,
         expression: parsed.operands,
@@ -394,6 +517,14 @@ fn parse_options(
             _ if flag('e') => ndo.eflag += 1,
             _ if flag('f') => ndo.fflag += 1,
             _ if flag('g') => ndo.gflag += 1,
+            _ if flag('G') => {
+                request.gflag = atoi(&value);
+                if request.gflag < 0 {
+                    let message = format!("invalid number of seconds {}", value.to_string_lossy());
+                    return Err(error(err, program, &message));
+                }
+                request.gflag_time = now();
+            }
             _ if flag('H') => ndo.big_hflag += 1,
             _ if flag('K') => ndo.big_kflag += 1,
             _ if flag('n') => ndo.nflag += 1,
@@ -486,6 +617,10 @@ fn parse_options(
             request.cflag != 0 && request.wfile.is_none(),
             "-C cannot be used without -w.",
         ),
+        (
+            request.gflag != 0 && request.wfile.is_none(),
+            "-G cannot be used without -w.",
+        ),
         // -V is not ported, so -r is the only way here.
         (
             request.count_mode && request.rfile.is_none(),
@@ -549,8 +684,8 @@ fn read_file(
     let mut dumper = match &request.wfile {
         Some(_) => {
             let format = DumpFormat::new(&file, ndo.tstamp_precision);
-            let mut dumper = DumpFiles::open(&request, format, ndo.out)
-                .map_err(|message| error(err, program, &message))?;
+            let mut dumper = DumpFiles::open(&request, format, ndo.out, now)
+                .map_err(|stop| stopped(stop, ndo.out, err, program, request.wflag))?;
             if request.uflag {
                 dumper.flush(ndo.out);
             }
@@ -576,9 +711,8 @@ fn read_file(
                 // tcpdump.c, dump_packet and print_packet.
                 let print = match &mut dumper {
                     Some(dumper) => {
-                        if let Err(message) = dumper.dump(ndo.out, &h, data) {
-                            let _ = ndo.out.flush();
-                            return Err(error(err, program, &message));
+                        if let Err(stop) = dumper.dump(ndo.out, &h, data) {
+                            return Err(stopped(stop, ndo.out, err, program, request.wflag));
                         }
                         if request.uflag {
                             dumper.flush(ndo.out);
@@ -689,6 +823,9 @@ mod tests {
         failed(&["-W", "x"], "invalid number of output files x");
         failed(&["-C", "1"], "-C cannot be used without -w.");
         failed(&["-C", "1", "--count"], "-C cannot be used without -w.");
+        failed(&["-G", "-1"], "invalid number of seconds -1");
+        failed(&["-G", "1"], "-G cannot be used without -w.");
+        failed(&["-G", "1", "-C", "1"], "-C cannot be used without -w.");
         // The checks after the options come in the order of the original.
         failed(&["-AxX", "-tttttt"], "-A and -x[x] are mutually exclusive.");
         // An option stops the run before the options that follow.
@@ -725,21 +862,147 @@ mod tests {
         for (wflag, chars) in [(0, 0), (1, 0), (2, 1), (10, 1), (11, 2), (100, 2), (101, 3)] {
             assert_eq!(wflag_chars(wflag), chars, "{wflag}");
         }
-        let name = |cnt, max_chars| make_filename("x".as_ref(), cnt, max_chars);
+        let name = |cnt, max_chars| make_filename("x".as_ref(), None, cnt, max_chars);
         assert_eq!(name(0, 0), Ok("x".into()));
         assert_eq!(name(0, 1), Ok("x0".into()));
         assert_eq!(name(5, 0), Ok("x5".into()));
         assert_eq!(name(12, 3), Ok("x012".into()));
         let long = "y".repeat(PATH_MAX);
-        assert_eq!(make_filename(long.as_ref(), 0, 0), Ok(long.clone().into()));
         assert_eq!(
-            make_filename(long.as_ref(), 1, 0),
-            Err("too many output files or filename is too long (> 4096)".into())
+            make_filename(long.as_ref(), None, 0, 0),
+            Ok(long.clone().into())
         );
         assert_eq!(
-            make_filename("".as_ref(), 1, 0),
-            Err("an empty string is not a valid file name".into())
+            make_filename(long.as_ref(), None, 1, 0),
+            Err(Stop::Error(
+                "too many output files or filename is too long (> 4096)".into()
+            ))
         );
+        assert_eq!(
+            make_filename("".as_ref(), None, 1, 0),
+            Err(Stop::Error(
+                "an empty string is not a valid file name".into()
+            ))
+        );
+    }
+
+    #[test]
+    fn g_names_the_files_by_their_time() {
+        // 2009-02-13 23:31:30.
+        let time = Some(1_234_567_890);
+        let name = |name: &str, cnt, max_chars| make_filename(name.as_ref(), time, cnt, max_chars);
+        assert_eq!(name("d-%Y%m%d-%H%%", 0, 0), Ok("d-20090213-23%".into()));
+        assert_eq!(name("d-%H", 3, 2), Ok("d-2303".into()));
+        // Without -G a % stays.
+        assert_eq!(
+            make_filename("d-%Y".as_ref(), None, 0, 0),
+            Ok("d-%Y".into())
+        );
+        assert_eq!(
+            name("d-%V", 0, 0),
+            Err(Stop::Missing("strftime conversion %V".into()))
+        );
+        // The text and its NUL must fit in PATH_MAX bytes.
+        let long = "y".repeat(PATH_MAX - 1);
+        assert_eq!(name(&long, 0, 0), Ok(long.clone().into()));
+        assert_eq!(
+            name(&format!("{long}y"), 0, 0),
+            Err(Stop::Error("MakeFilename: strftime".into()))
+        );
+    }
+
+    /// The times that the fake clock gives, the next one last. A single
+    /// test uses it.
+    static TIMES: std::sync::Mutex<Vec<i64>> = std::sync::Mutex::new(Vec::new());
+
+    fn fake_now() -> i64 {
+        let mut times = TIMES.lock().expect("the clock");
+        times.pop().expect("a time")
+    }
+
+    /// Writes packets with `-w` at the given times and returns the standard
+    /// output and the stop, if any.
+    fn rotate(
+        wfile: &str,
+        gflag: i32,
+        wflag: i32,
+        cflag: i64,
+        times: &[i64],
+    ) -> (Vec<u8>, Option<Stop>) {
+        *TIMES.lock().expect("the clock") = times.iter().rev().copied().collect();
+        let request = Request {
+            cnt: -1,
+            rfile: None,
+            count_mode: false,
+            wfile: Some(wfile.into()),
+            uflag: false,
+            cflag,
+            gflag,
+            gflag_time: 1000,
+            wflag,
+            print: false,
+            expression: Vec::new(),
+        };
+        let format = DumpFormat::for_tests(1, 65535);
+        let mut out = Vec::new();
+        let mut files = DumpFiles::open(&request, format, &mut out, fake_now).expect("opens");
+        for (n, _) in times.iter().enumerate() {
+            let h = PacketHeader {
+                ts: crate::pcap::Timeval {
+                    sec: n as i64,
+                    usec: 0,
+                },
+                caplen: 1,
+                len: 1,
+            };
+            if let Err(stop) = files.dump(&mut out, &h, &[n as u8]) {
+                return (out, Some(stop));
+            }
+        }
+        (out, None)
+    }
+
+    #[test]
+    fn g_starts_a_file_after_its_seconds() {
+        let times = [1005, 1010, 1019, 1020];
+        let (out, stop) = rotate("-", 10, 0, 0, &times);
+        assert_eq!(stop, None);
+        let header = out.get(..24).expect("a file header").to_vec();
+        let record = |n: u8| {
+            let mut record = Vec::new();
+            for field in [u32::from(n), 0, 1, 1] {
+                record.extend_from_slice(&field.to_ne_bytes());
+            }
+            record.push(n);
+            record
+        };
+        // The second packet comes 10 seconds after the option and the
+        // fourth 10 seconds after the second.
+        let expected = [
+            header.clone(),
+            record(0),
+            header.clone(),
+            record(1),
+            record(2),
+            header.clone(),
+            record(3),
+        ]
+        .concat();
+        assert_eq!(out, expected);
+
+        // -W ends the run when -G is to start a file past its count.
+        let (out, stop) = rotate("-", 10, 2, 0, &times);
+        assert_eq!(stop, Some(Stop::FileLimit));
+        assert_eq!(out.len(), expected.len() - 24 - 17);
+        // With -C the count of -W only cycles the numbers. Every packet goes
+        // past the size of 1 byte, and -G starts again from file 0, so the
+        // last packet ends in file 1 and file 0 is empty.
+        let name = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/unit-g-cycle");
+        let (out, stop) = rotate(name, 10, 2, 1, &times);
+        assert_eq!((out.len(), stop), (0, None));
+        let read = |n| std::fs::read(format!("{name}{n}")).expect("a dump file");
+        assert_eq!(read(0), header);
+        assert_eq!(read(1), [header.clone(), record(3)].concat());
     }
 
     #[test]
@@ -800,7 +1063,7 @@ mod tests {
         };
         missing(&[], "capture from an interface");
         missing(&["-n"], "capture from an interface");
-        missing(&["-G", "2"], "option -G");
+        missing(&["-z", "x"], "option -z");
         missing(&["--version"], "option --version");
         missing(&["--imm"], "option --immediate-mode");
     }
