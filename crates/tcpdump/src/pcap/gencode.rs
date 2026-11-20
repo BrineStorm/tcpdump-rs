@@ -2651,6 +2651,173 @@ impl Compiler {
         Ok(b)
     }
 
+    /// A Geneve packet over UDP, with the VNI `vni` when given. The rest
+    /// of the filter looks at the encapsulated frame. gencode.c,
+    /// gen_geneve.
+    fn gen_geneve_internal(&mut self, vni: Option<u32>) -> R<usize> {
+        let b0 = self.gen_geneve4(vni)?;
+        let b1 = self.gen_geneve6(vni)?;
+        self.or(b0, b1);
+        let b0 = b1;
+        let s = self.gen_geneve_offsets()?;
+        let b1 = self.gen_uncond(true);
+        if let Some(t) = self.ic.blocks[b1].stmts {
+            self.sappend(s, t);
+        }
+        self.ic.blocks[b1].stmts = Some(s);
+        self.and(b0, b1);
+        self.is_geneve = true;
+        Ok(b1)
+    }
+
+    /// The UDP port of Geneve, version 0 and the VNI, with the transport
+    /// header over IPv4 or IPv6. gencode.c, gen_geneve_check.
+    fn gen_geneve_check(&mut self, v6: bool, vni: Option<u32>) -> R<usize> {
+        let ports = Ports {
+            first: GENEVE_PORT,
+            last: GENEVE_PORT,
+            range: false,
+            v6,
+        };
+        let offrel = if v6 {
+            OffRel::TranIpv6
+        } else {
+            OffRel::TranIpv4
+        };
+        let b0 = self.gen_port(ports, Some(IPPROTO_UDP), Q_DST)?;
+        // The version is in the top two bits of the first byte of the
+        // Geneve header, after the 8 bytes of the UDP header.
+        let b1 = self.gen_mcmp(offrel, 8, BPF_B, 0, 0xc0)?;
+        self.and(b0, b1);
+        let mut b0 = b1;
+        if let Some(vni) = vni {
+            if vni > 0xff_ffff {
+                let message = format!("Geneve VNI {vni} greater than maximum {}", 0xff_ffff);
+                return Err(self.bpf_error(message));
+            }
+            let b1 = self.gen_mcmp(offrel, 12, BPF_W, vni << 8, 0xffff_ff00)?;
+            self.and(b0, b1);
+            b0 = b1;
+        }
+        Ok(b0)
+    }
+
+    /// Geneve over IPv4, leaving the length of the IPv4 header in A.
+    /// gencode.c, gen_geneve4.
+    fn gen_geneve4(&mut self, vni: Option<u32>) -> R<usize> {
+        let b0 = self.gen_geneve_check(false, vni)?;
+        let s = self.gen_loadx_iphdrlen()?;
+        let s1 = self.new_stmt(op(BPF_MISC | BPF_TXA));
+        self.sappend(s, s1);
+        // X equals A, so the block always matches.
+        let b1 = self.new_block(jmp(BPF_JEQ | BPF_X));
+        self.ic.blocks[b1].stmts = Some(s);
+        self.ic.blocks[b1].k = 0;
+        self.and(b0, b1);
+        Ok(b1)
+    }
+
+    /// Geneve over IPv6, leaving the offset of the IPv6 payload in A.
+    /// gencode.c, gen_geneve6.
+    fn gen_geneve6(&mut self, vni: Option<u32>) -> R<usize> {
+        let b0 = self.gen_geneve_check(true, vni)?;
+        let s = match self.gen_abs_offset_varpart(AbsWhich::LinkPl)? {
+            Some(s) => {
+                let s1 = self.new_stmt_k(op(BPF_LD | BPF_IMM), 40);
+                self.sappend(s, s1);
+                let s1 = self.new_stmt_k(op(BPF_ALU | BPF_ADD | BPF_X), 0);
+                self.sappend(s, s1);
+                s
+            }
+            None => self.new_stmt_k(op(BPF_LD | BPF_IMM), 40),
+        };
+        let s1 = self.new_stmt(op(BPF_MISC | BPF_TAX));
+        self.sappend(s, s1);
+        let b1 = self.new_block(jmp(BPF_JEQ | BPF_X));
+        self.ic.blocks[b1].stmts = Some(s);
+        self.ic.blocks[b1].k = 0;
+        self.and(b0, b1);
+        Ok(b1)
+    }
+
+    /// Computes the offsets of the encapsulated frame from A, the length
+    /// of the IP header, into registers. Only an Ethernet frame inside
+    /// has a link-layer header, otherwise it starts at the payload.
+    /// gencode.c, gen_geneve_offsets.
+    fn gen_geneve_offsets(&mut self) -> R<usize> {
+        let nl = self.off_linkpl.constant_part + self.off_nl;
+        // X is the offset of the Geneve header.
+        let s = self.new_stmt_k(op(BPF_ALU | BPF_ADD | BPF_K), nl + 8);
+        let s1 = self.new_stmt(op(BPF_MISC | BPF_TAX));
+        self.sappend(s, s1);
+        // The protocol type follows the first 2 bytes.
+        let s1 = self.new_stmt_k(op(BPF_ALU | BPF_ADD | BPF_K), 2);
+        self.sappend(s, s1);
+        let reg = self.alloc_reg()?;
+        self.off_linktype = AbsOffset {
+            is_variable: true,
+            constant_part: 0,
+            reg: Some(reg),
+        };
+        let s1 = self.new_stmt_k(op(BPF_ST), reg as u32);
+        self.sappend(s, s1);
+        // The options length is in 4-byte units in the low 6 bits of the
+        // first byte, after the 8 bytes of the fixed header.
+        for (code, k) in [
+            (op(BPF_LD | BPF_IND | BPF_B), 0),
+            (op(BPF_ALU | BPF_AND | BPF_K), 0x3f),
+            (op(BPF_ALU | BPF_MUL | BPF_K), 4),
+            (op(BPF_ALU | BPF_ADD | BPF_K), 8),
+            (op(BPF_ALU | BPF_ADD | BPF_X), 0),
+        ] {
+            let s1 = self.new_stmt_k(code, k);
+            self.sappend(s, s1);
+        }
+        // A is now the offset of the encapsulated frame.
+        let reg = self.alloc_reg()?;
+        let linkhdr = AbsOffset {
+            is_variable: true,
+            constant_part: 0,
+            reg: Some(reg),
+        };
+        self.push_linkhdr(DLT_EN10MB, linkhdr);
+        let s1 = self.new_stmt_k(op(BPF_ST), reg as u32);
+        self.sappend(s, s1);
+        self.no_optimize = true;
+        let s1 = self.new_stmt_k(op(BPF_LD | BPF_IND | BPF_H), 2);
+        self.sappend(s, s1);
+        let s1 = self.new_stmt_k(op(BPF_LDX | BPF_MEM), reg as u32);
+        self.sappend(s, s1);
+        // An Ethernet frame moves the type 12 bytes and the payload 14
+        // bytes further.
+        let s_proto = self.new_stmt_k(jmp(BPF_JEQ), ETHERTYPE_TEB);
+        self.sappend(s, s_proto);
+        let s1 = self.new_stmt(op(BPF_MISC | BPF_TXA));
+        self.sappend(s, s1);
+        self.ic.stmts[s_proto].jt = Some(s1);
+        let linktype = self.off_linktype.reg.map_or(u32::MAX, |r| r as u32);
+        for (code, k) in [
+            (op(BPF_ALU | BPF_ADD | BPF_K), 12),
+            (op(BPF_ST), linktype),
+            (op(BPF_ALU | BPF_ADD | BPF_K), 2),
+            (op(BPF_MISC | BPF_TAX), 0),
+        ] {
+            let s1 = self.new_stmt_k(code, k);
+            self.sappend(s, s1);
+        }
+        let reg = self.alloc_reg()?;
+        self.off_linkpl = AbsOffset {
+            is_variable: true,
+            constant_part: 0,
+            reg: Some(reg),
+        };
+        let s1 = self.new_stmt_k(op(BPF_STX), reg as u32);
+        self.sappend(s, s1);
+        self.ic.stmts[s_proto].jf = Some(s1);
+        self.off_nl = 0;
+        Ok(s)
+    }
+
     /// Moves the link-layer header to an encapsulated one of type
     /// `linktype`. gencode.c, PUSH_LINKHDR.
     fn push_linkhdr(&mut self, linktype: u32, linkhdr: AbsOffset) {
@@ -3892,8 +4059,8 @@ impl Gen for Compiler {
             .ok()
     }
 
-    fn gen_geneve(&mut self, _vni: u32, _has_vni: bool) -> Option<usize> {
-        self.not_ported("gen_geneve").ok()
+    fn gen_geneve(&mut self, vni: u32, has_vni: bool) -> Option<usize> {
+        self.gen_geneve_internal(has_vni.then_some(vni)).ok()
     }
 
     fn gen_atmfield_code(
@@ -4243,6 +4410,16 @@ mod tests {
         assert_eq!(
             program(&chain(16), DLT_EN10MB),
             Err("too many registers needed to evaluate expression".to_string())
+        );
+    }
+
+    /// The VNI of Geneve has 24 bits. gencode.c, gen_geneve_check.
+    #[test]
+    fn geneve_vni_has_24_bits() {
+        assert!(program("geneve 16777215", DLT_EN10MB).is_ok());
+        assert_eq!(
+            program("geneve 16777216", DLT_EN10MB),
+            Err("Geneve VNI 16777216 greater than maximum 16777215".to_string())
         );
     }
 }

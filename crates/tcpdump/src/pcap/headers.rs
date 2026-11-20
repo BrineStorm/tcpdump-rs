@@ -18,6 +18,7 @@ pub(super) const ETHERTYPE_IPX: u32 = 0x8137;
 pub(super) const ETHERTYPE_IPV6: u32 = 0x86dd;
 pub(super) const ETHERTYPE_LOOPBACK: u32 = 0x9000;
 pub(super) const ETHERTYPE_MPLS: u32 = 0x8847;
+pub(super) const ETHERTYPE_TEB: u32 = 0x6558;
 pub(super) const ETHERTYPE_8021Q: u32 = 0x8100;
 pub(super) const ETHERTYPE_8021AD: u32 = 0x88a8;
 pub(super) const ETHERTYPE_8021QINQ: u32 = 0x9100;
@@ -96,6 +97,7 @@ pub(super) const LINUX_SLL_P_802_2: u32 = 0x0004;
 
 /// gencode.c
 pub(super) const ETHERMTU: u32 = 1500;
+pub(super) const GENEVE_PORT: u32 = 6081;
 pub(super) const IPPROTO_IGRP: u32 = 9;
 pub(super) const IPPROTO_HOPOPTS: u32 = 0;
 pub(super) const IPPROTO_ROUTING: u32 = 43;
@@ -152,6 +154,7 @@ mod tests {
                     ("ETHERTYPE_IPV6", ETHERTYPE_IPV6),
                     ("ETHERTYPE_LOOPBACK", ETHERTYPE_LOOPBACK),
                     ("ETHERTYPE_MPLS", ETHERTYPE_MPLS),
+                    ("ETHERTYPE_TEB", ETHERTYPE_TEB),
                     ("ETHERTYPE_8021Q", ETHERTYPE_8021Q),
                     ("ETHERTYPE_8021AD", ETHERTYPE_8021AD),
                     ("ETHERTYPE_8021QINQ", ETHERTYPE_8021QINQ),
@@ -254,6 +257,7 @@ mod tests {
                 "gencode.c",
                 &[
                     ("ETHERMTU", ETHERMTU),
+                    ("GENEVE_PORT", GENEVE_PORT),
                     ("IPPROTO_IGRP", IPPROTO_IGRP),
                     ("IPPROTO_HOPOPTS", IPPROTO_HOPOPTS),
                     ("IPPROTO_ROUTING", IPPROTO_ROUTING),

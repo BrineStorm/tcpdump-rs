@@ -129,7 +129,8 @@ def reasons_of(key, expr, exp, got):
         reasons.add('range-one')
     if re.search(r'\) sub +x$', got, re.M) and 'jeq      x' in exp:
         reasons.add('relation')
-    if re.search(r'\[x \+ \d+\]', got):
+    if (re.search(r'\[x \+ \d+\]', got)
+            and re.findall(r'M\[\d+\]', exp) != re.findall(r'M\[\d+\]', got)):
         reasons.add('load-register')
     if 'neg' in got and 'neg' not in exp:
         reasons.add('neg-constant')
