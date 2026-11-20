@@ -32,7 +32,7 @@
 //! The command line and the main loop, after tcpdump.c.
 
 use std::ffi::{OsStr, OsString};
-use std::io::{self, IsTerminal, Write};
+use std::io::{self, IsTerminal, Read as _, Write};
 use std::process::Command;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
@@ -342,10 +342,22 @@ fn copy_argv(words: &[OsString]) -> Vec<u8> {
 /// the first NUL byte, as the C string does. tcpdump.c, read_infile.
 fn read_infile(name: &OsStr) -> Result<Vec<u8>, String> {
     let shown = name.to_string_lossy();
-    let mut buf =
-        std::fs::read(name).map_err(|e| format!("can't open {shown}: {}", errno_text(&e)))?;
-    if buf.len() > i32::MAX as usize {
+    let file =
+        std::fs::File::open(name).map_err(|e| format!("can't open {shown}: {}", errno_text(&e)))?;
+    let size = file
+        .metadata()
+        .map_err(|e| format!("can't stat {shown}: {}", errno_text(&e)))?
+        .len();
+    if size > i32::MAX as u64 {
         return Err(format!("{shown} is too large"));
+    }
+    // The C code reads as many bytes as fstat gives, and no more.
+    let mut buf = Vec::new();
+    file.take(size)
+        .read_to_end(&mut buf)
+        .map_err(|e| format!("read {shown}: {}", errno_text(&e)))?;
+    if buf.len() as u64 != size {
+        return Err(format!("short read {shown} ({} != {size})", buf.len()));
     }
     let mut in_comment = false;
     for byte in &mut buf {
@@ -592,10 +604,13 @@ impl DumpFiles {
                 self.start(out)?;
             }
         }
-        let full = self
-            .dumper
-            .as_ref()
-            .is_some_and(|dumper| self.cflag != 0 && dumper.position() > self.cflag as u64);
+        let full = match &self.dumper {
+            Some(dumper) if self.cflag != 0 => match dumper.position() {
+                Some(size) => size > self.cflag as u64,
+                None => return Err(Stop::Error("ftell fails on output file".into())),
+            },
+            _ => false,
+        };
         if full {
             self.rotate_out(out);
             self.cflag_count += 1;

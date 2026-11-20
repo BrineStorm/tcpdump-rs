@@ -95,29 +95,57 @@ NEW_CHECKS = [r'greater than maximum', r"^invalid DECnet address '", r'^invalid 
               r'^link-layer protocol filtering not implemented for DLT_']
 
 
-def c_formats():
+# The text that a conversion of printf can give.
+CONVERSIONS = {'d': '-?[0-9]+', 'i': '-?[0-9]+', 'u': '[0-9]+', 'x': '[0-9a-f]+',
+               'X': '[0-9A-F]+', 'c': '.'}
+
+# The reasons that change the loads, or the constants of the jumps, of a
+# program. Any other reason keeps those of master.
+LOAD_CHANGES = {'slip-dir', 'mtp3-load', 'pppoes-sess', 'decnet-dst', 'isis-pdu-mask',
+                'protochain-ah', 'byteop-load'}
+CONST_CHANGES = {'slip-dir', 'mtp3-load', 'decnet-dst', 'mpls-bos'}
+
+
+def loads(lines):
+    """The loads from the packet in the shape of a program."""
+    return {line for line in lines if re.match(r'ld[bhx]* .*\[', line)}
+
+
+def jump_constants(lines):
+    """The constants that the jumps in the shape of a program compare."""
+    return {m.group(1) for line in lines for m in [re.match(r'j\w+ #(0x[0-9a-f]+)', line)] if m}
+
+
+def c_formats(root='upstream-libpcap'):
     """The string literals of the sources of libpcap 1.10.7 as regular
     expressions, with adjacent literals joined and a conversion matching any
     text."""
     literal = r'"(?:[^"\\\n]|\\.)*"'
     formats = []
     for name in SOURCES:
-        text = open('upstream-libpcap/' + name, encoding='utf-8', errors='replace', newline='').read()
+        text = open(root + '/' + name, encoding='utf-8', errors='replace', newline='').read()
         text = re.sub(r'/\*.*?\*/', ' ', text, flags=re.S)
         text = re.sub(r"'(?:\\.|[^'\\])'", ' ', text)
         for m in re.finditer(literal + r'(?:\s*(?:PRI[a-zA-Z0-9]+|' + literal + r'))*', text):
             parts = re.findall(literal + r'|PRI[a-zA-Z0-9]+', m.group(0))
-            value = ''.join('%u' if p.startswith('PRI') else p[1:-1] for p in parts)
+            # A macro such as PRIu32 follows a literal that ends with `%`
+            # and gives the letter of the conversion.
+            value = ''.join(p[3] if p.startswith('PRI') else p[1:-1] for p in parts)
             value = value.replace('\\n', '\n').replace('\\"', '"').replace('\\\\', '\\')
             pattern = ''
+            literal_text = False
             for piece in re.split(r'(%%|%[-#0-9.*]*(?:hh|h|ll|l|z|j)?[sdiuxXcp])', value):
                 if piece == '%%':
                     pattern += '%'
+                    literal_text = True
                 elif piece.startswith('%'):
-                    pattern += '.*'
+                    pattern += CONVERSIONS.get(piece[-1], '.*')
                 else:
                     pattern += re.escape(piece)
-            formats.append((value, pattern))
+                    literal_text = literal_text or bool(piece)
+            # A format of conversions alone would match any message.
+            if literal_text:
+                formats.append((value, re.compile(pattern, re.S)))
     return formats
 
 
@@ -127,7 +155,7 @@ def dlt_names():
     return set(re.findall(r'DLT_CHOICE\((\w+),', text))
 
 
-def reject_reason(label, expr, errstr, got, formats, dlts):
+def reject_reason(label, expr, errstr, got, formats, dlts, master):
     """The reason why a reject test of master fails with libpcap 1.10.7."""
     if got == '<accepted>':
         return 'new-check' if any(re.search(c, errstr) for c in NEW_CHECKS) else None
@@ -138,8 +166,16 @@ def reject_reason(label, expr, errstr, got, formats, dlts):
     reason = rejected_reason(label, expr, got)
     if reason:
         return reason
-    if not any(re.fullmatch(f, got, re.S) for _, f in formats):
+    # filtertest.c of master puts this before the error of a savefile.
+    prefix = 'Failed opening: '
+    if got.startswith(prefix) and errstr.startswith(prefix):
+        got, errstr = got[len(prefix):], errstr[len(prefix):]
+    ours = [value for value, f in formats if f.fullmatch(got)]
+    if not ours:
         return None
+    # Master no longer has the message at all.
+    if not any(value in master for value in ours):
+        return 'message'
     # The error of master must be one that 1.10.7 cannot print.
     # A quoted name or a number may come from a conversion.
     pattern = ''
@@ -303,6 +339,13 @@ def main():
         # The negation swaps the returns.
         if reasons == {'field-neq'}:
             assert sorted(shape(exp, False)) == sorted(shape(got, True)), label
+        # Our program must load the same fields and compare the same values
+        # as master, unless a reason changes them.
+        exp_lines, got_lines = shape(exp, False), shape(got, True)
+        if not reasons & LOAD_CHANGES:
+            assert loads(exp_lines) <= loads(got_lines), f'other loads in {label}'
+        if not reasons & CONST_CHANGES:
+            assert jump_constants(exp_lines) <= jump_constants(got_lines), f'other values in {label}'
         marks[label] = reasons
     errors = open('target/tmp/filter-errors.txt', encoding='utf-8', newline='').read()
     for line in errors.split('\n'):
@@ -315,12 +358,13 @@ def main():
         assert reason, f'no known difference for {label}: {error}'
         marks.setdefault(label, set()).add(reason)
     formats, dlts = c_formats(), dlt_names()
+    master = {value for value, _ in c_formats('upstream-libpcap-master')}
     rejects = open('target/tmp/filter-rejects.txt', encoding='utf-8', newline='').read()
     for line in rejects.split('\n'):
         if not line:
             continue
         label, _, expr, errstr, got = line.split('\t')
-        reason = reject_reason(label, expr, errstr, got, formats, dlts)
+        reason = reject_reason(label, expr, errstr, got, formats, dlts, master)
         assert reason, f'no known difference for {label}: {errstr} | {got}'
         marks[label] = {reason}
     applies = open('target/tmp/filter-applies.txt', encoding='utf-8', newline='').read()

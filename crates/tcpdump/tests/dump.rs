@@ -134,6 +134,21 @@ fn the_standard_output_takes_the_dump_and_print_adds_the_packets() {
     assert_eq!(output.status.code(), Some(0));
     assert_eq!(output.stdout, pcap(0xa1b2_c3d4, 1));
 
+    // -C asks the pipe for its position before the first packet.
+    // tcpdump.c, dump_packet_and_trunc.
+    let output = tcpdump(&[
+        "-r".as_ref(),
+        input.as_os_str(),
+        "-w".as_ref(),
+        "-".as_ref(),
+        "-C".as_ref(),
+        "1".as_ref(),
+    ]);
+    assert_eq!(output.status.code(), Some(1));
+    assert_eq!(output.stdout, pcap(0xa1b2_c3d4, 1)[..24]);
+    let err = String::from_utf8_lossy(&output.stderr);
+    assert!(err.ends_with(": ftell fails on output file\n"), "{err}");
+
     // --print writes the packet and then prints it, tcpdump.c, dump_packet.
     let out = scratch("three-print.pcap");
     let output = tcpdump(&[

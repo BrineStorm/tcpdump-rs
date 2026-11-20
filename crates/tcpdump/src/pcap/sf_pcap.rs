@@ -298,6 +298,33 @@ pub struct Dumper {
     failed: bool,
     /// `ftell` of the stream, the count of bytes taken by it.
     position: u64,
+    /// Whether `ftell` works on the stream.
+    tells: bool,
+}
+
+/// Whether `ftell` works on the standard output. It fails where the stream
+/// cannot seek, as on a pipe or a terminal.
+fn stdout_tells() -> bool {
+    #[cfg(unix)]
+    {
+        use std::io::Seek;
+        let handle = std::os::fd::AsFd::as_fd(&io::stdout()).try_clone_to_owned();
+        handle
+            .map(File::from)
+            .is_ok_and(|mut file| file.stream_position().is_ok())
+    }
+    // The C runtime of Windows seeks only in a disk file, and some pipes
+    // let SetFilePointerEx succeed. A pipe has no creation time and a
+    // console has no file information at all.
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::MetadataExt;
+        let handle = std::os::windows::io::AsHandle::as_handle(&io::stdout()).try_clone_to_owned();
+        handle
+            .map(File::from)
+            .and_then(|file| file.metadata())
+            .is_ok_and(|m| m.creation_time() != 0)
+    }
 }
 
 /// What the file header of a dump file says, taken from the capture that
@@ -387,6 +414,7 @@ impl Dumper {
             output,
             failed: false,
             position: 0,
+            tells: name != "-" || stdout_tells(),
         };
         if let Err(e) = dumper.write(stdout, &header) {
             return Err(format!("Can't write to {shown}: {}", errno_text(&e)));
@@ -427,10 +455,10 @@ impl Dumper {
     }
 
     /// The count of bytes written to the file so far, with the ones still
-    /// in the buffer. sf-pcap.c, pcap_dump_ftell64. For the standard output
-    /// the original asks the stream, which fails on a pipe.
-    pub fn position(&self) -> u64 {
-        self.position
+    /// in the buffer, or None when the stream has no position, as with a
+    /// pipe. sf-pcap.c, pcap_dump_ftell64.
+    pub fn position(&self) -> Option<u64> {
+        self.tells.then_some(self.position)
     }
 
     /// Sends the buffered packets to the file. sf-pcap.c, pcap_dump_flush.
