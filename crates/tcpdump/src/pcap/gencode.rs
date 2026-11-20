@@ -57,7 +57,7 @@
 use super::bpf::*;
 use super::dlt::*;
 use super::grammar::parse;
-use super::optimize::icode_to_fcode;
+use super::optimize::{bpf_optimize, icode_to_fcode, rejects_all};
 use super::scanner::set_error;
 
 /// `struct qual`, the qualifiers of a primitive such as `src host`.
@@ -465,8 +465,12 @@ pub fn compile(
         Some(root) => root,
         None => cs.gen_retblk(snaplen),
     };
+    let mut root = root;
     if optimize && !cs.no_optimize {
-        return Err("** Not implemented: the optimizer".to_string());
+        root = bpf_optimize(&mut cs.ic, root)?;
+        if rejects_all(&cs.ic, root) {
+            return Err("expression rejects all packets".to_string());
+        }
     }
     icode_to_fcode(&mut cs.ic, root)
 }
@@ -949,6 +953,13 @@ impl Compiler {
         // The loaders of the radio and the 802.11 headers, and of the
         // pflog header, give nothing while no register needs them.
         let mut s = None;
+        // The loader of the prism header has branches inside a list of
+        // statements, which the optimizer can't handle, so it turns the
+        // optimizer off even when it gives nothing,
+        // gen_load_prism_llprefixlen.
+        if self.outermostlinktype == DLT_PRISM_HEADER {
+            self.no_optimize = true;
+        }
         if matches!(
             self.outermostlinktype,
             DLT_PRISM_HEADER
