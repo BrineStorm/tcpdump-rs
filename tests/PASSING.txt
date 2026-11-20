@@ -537,6 +537,10 @@ rsvp_uni-oobr-2 rsvp_uni-oobr-2.out
 rsvp_uni-oobr-3 rsvp_uni-oobr-3.out
 rtp-seg-fault-1 rtp-seg-fault-1.out
 rtp-seg-fault-2 rtp-seg-fault-2.out
+rx rx.out
+rx-v rx-v.out
+rx_serviceid_oobr rx_serviceid_oobr.out
+rx_ubik-oobr rx_ubik-oobr.out
 scps_invalid scps_invalid.out
 sflow-v6 sflow-print-v6.out
 sflow1 sflow_multiple_counter_30_pdus.out

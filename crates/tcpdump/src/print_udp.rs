@@ -61,6 +61,7 @@ use crate::print_ptp::ptp_print;
 use crate::print_radius::radius_print;
 use crate::print_rip::rip_print;
 use crate::print_ripng::ripng_print;
+use crate::print_rx::rx_print;
 use crate::print_sflow::sflow_print;
 use crate::print_sip::sip_print;
 use crate::print_snmp::snmp_print;
@@ -700,6 +701,7 @@ pub fn udp_print(
         Some("lwres_print") => lwres_print(ndo, cp, length),
         Some("geneve_print") => geneve_print(ndo, cp, length),
         Some("vqp_print") => vqp_print(ndo, cp, length),
+        Some("rx_print") => rx_print(ndo, cp, length, sport, dport, bp2),
         Some("olsr_print") => olsr_print(ndo, cp, length, get_u8(bp2, 0)? >> 4 == 6),
         Some(name) => not_implemented(ndo, name),
         None => length_print(ndo, ulen, length, fragmented),
@@ -874,7 +876,7 @@ mod tests {
         // domain [length 0 < 12] (invalid), as in dns_udp.out for short data.
         assert!(name(53, 9, b"").ends_with(": domain [length 0 < 12] (invalid)"));
         assert!(name(9, 5353, b"").ends_with(": domain [length 0 < 12] (invalid)"));
-        assert!(name(7005, 9, b"").ends_with("** Not implemented: rx_print"));
+        assert!(name(7005, 9, b"").ends_with(":  [|rx] (0)"));
         assert!(name(3456, 9, b"").starts_with("10.0.0.1.3456 > 10.0.0.2.9: UDP"));
         assert!(name(9, 3456, b"").ends_with(": udp/va/vat, length 0 < 2"));
         assert!(name(49152, 9, b"").ends_with(" (length 0 < 4) (invalid)"));

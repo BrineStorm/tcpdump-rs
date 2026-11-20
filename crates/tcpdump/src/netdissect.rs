@@ -29,6 +29,7 @@ use std::rc::Rc;
 use crate::pcap::{Timeval, TstampPrecision};
 use crate::print_isakmp::CookieCache;
 use crate::print_nfs::XidMap;
+use crate::print_rx::RxCache;
 use crate::print_sl::SlipState;
 use crate::print_tcp::TcpSeqHash;
 
@@ -271,6 +272,8 @@ pub struct Netdissect<'a> {
     pub(crate) isakmp_cookies: CookieCache,
     /// The recent NFS requests, which tell how to print their replies.
     pub(crate) nfs_xid_map: XidMap,
+    /// The recent AFS calls, which tell how to print their replies.
+    pub(crate) rx_cache: RxCache,
     /// The compressed SLIP connections.
     pub(crate) sl: SlipState,
     /// The captured packet that the printers see. A printer may reach
@@ -313,6 +316,7 @@ impl<'a> Netdissect<'a> {
             tcp_seq_hash: TcpSeqHash::new(),
             isakmp_cookies: CookieCache::new(),
             nfs_xid_map: XidMap::new(),
+            rx_cache: RxCache::new(),
             sl: SlipState::new(),
             packet: Rc::from([]),
             snapends: Vec::new(),
