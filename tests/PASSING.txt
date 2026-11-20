@@ -244,6 +244,7 @@ ip6_frag_asan ip6_frag_asan.out
 ip6_frag_asan-v ip6_frag_asan-v.out
 ip_printroute_asan ip_printroute_asan.out
 ip_ts_opts_asan ip_ts_opts_asan.out
+ipcomp-heapoverflow ipcomp-heapoverflow.out
 ipoib ipoib.out
 ipoib-e ipoib-e.out
 ipv4_invalid_hdr_length ipv4_invalid_hdr_length.out

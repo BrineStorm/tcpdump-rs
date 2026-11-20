@@ -36,6 +36,7 @@ use crate::print_icmp6::icmp6_print;
 use crate::print_igmp::igmp_print;
 use crate::print_ip::ip_print;
 use crate::print_ip6::ip6_print;
+use crate::print_ipcomp::ipcomp_print;
 use crate::print_ospf::ospf_print;
 use crate::print_ospf6::ospf6_print;
 use crate::print_pgm::pgm_print;
@@ -86,7 +87,7 @@ pub fn ip_demux_print(
     }
     match nh {
         IPPROTO_ESP => not_implemented(ndo, "esp_print"),
-        IPPROTO_IPCOMP => not_implemented(ndo, "ipcomp_print"),
+        IPPROTO_IPCOMP => ipcomp_print(ndo, bp),
         IPPROTO_SCTP => sctp_print(ndo, bp, iph, length),
         IPPROTO_DCCP => dccp_print(ndo, bp, iph, length),
         IPPROTO_TCP => tcp_print(ndo, bp, length, iph, fragmented),
