@@ -65,7 +65,7 @@ pub fn services() -> Vec<Service> {
 
 /// What fopen with mode "r" gives on Windows. A carriage return before a
 /// line feed goes away, and Ctrl+Z ends the file.
-fn text_mode(data: &[u8]) -> Vec<u8> {
+pub(crate) fn text_mode(data: &[u8]) -> Vec<u8> {
     let end = data.iter().position(|&b| b == 0x1a).unwrap_or(data.len());
     let data = data.get(..end).unwrap_or_default();
     let mut text = Vec::with_capacity(data.len());

@@ -7,6 +7,7 @@ pub mod bpf_dump;
 pub mod bpf_filter;
 pub mod bpf_image;
 pub mod dlt;
+pub mod etherent;
 pub mod gencode;
 pub mod grammar;
 mod headers;

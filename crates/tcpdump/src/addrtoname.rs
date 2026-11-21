@@ -26,27 +26,89 @@
 
 use crate::extract::{after, get_bytes};
 use crate::netdissect::{MAC_ADDR_LEN, Netdissect, Truncated};
+use crate::oui::OUI_VALUES;
 use crate::print_fr::q922_string;
+use crate::util_print::tok2str;
 
-/// The MAC address at `offset` as six hexadecimal pairs.
-/// addrtoname.h, get_etheraddr_string, and addrtoname.c, etheraddr_string.
+/// The MAC address at `offset` by name. addrtoname.h,
+/// get_etheraddr_string.
 pub fn get_etheraddr_string(
     ndo: &Netdissect,
     data: &[u8],
     offset: usize,
 ) -> Result<String, Truncated> {
     let bytes = get_bytes(data, offset, MAC_ADDR_LEN)?;
-    let text = bytes
-        .iter()
-        .map(|b| format!("{b:02x}"))
-        .collect::<Vec<_>>()
-        .join(":");
-    // Without -n the original looks the address up in /etc/ethers and
-    // appends the name of the vendor from oui.c.
-    if ndo.nflag == 0 {
-        return Ok(format!("{text} ** Not implemented: names of MAC addresses"));
+    let mut addr = [0; MAC_ADDR_LEN];
+    addr.copy_from_slice(bytes);
+    Ok(etheraddr_string(ndo, &addr))
+}
+
+/// A MAC address by name. Without `-n` it is the name from the system,
+/// or six hexadecimal pairs and the vendor. addrtoname.c, etheraddr_string.
+pub fn etheraddr_string(ndo: &Netdissect, addr: &[u8; MAC_ADDR_LEN]) -> String {
+    if let Some(name) = ndo.ether_names.borrow().get(addr) {
+        return name.clone();
     }
-    Ok(text)
+    let found = if ndo.nflag == 0 {
+        (ndo.ether_name)(addr)
+    } else {
+        None
+    };
+    let name = match found {
+        Some(name) => String::from_utf8_lossy(&name).into_owned(),
+        None => {
+            let mut text = addr
+                .iter()
+                .map(|b| format!("{b:02x}"))
+                .collect::<Vec<_>>()
+                .join(":");
+            if ndo.nflag == 0 {
+                let oui = u32::from_be_bytes([0, addr[0], addr[1], addr[2]]);
+                let vendor = tok2str(OUI_VALUES, oui).unwrap_or("Unknown");
+                text.push_str(&format!(" (oui {vendor})"));
+            }
+            text
+        }
+    };
+    ndo.ether_names.borrow_mut().insert(*addr, name.clone());
+    name
+}
+
+/// Fills the names of MAC addresses that the system gives at the start.
+/// addrtoname.c, init_etherarray.
+pub fn init_etherarray(ndo: &mut Netdissect) {
+    // Without ether_ntohost the original reads the whole ethers file. On
+    // Windows the path is relative to the root of the current drive.
+    let ethers = if tcpdump_sys::HAS_ETHER_NTOHOST {
+        None
+    } else {
+        std::fs::read("/etc/ethers").ok()
+    };
+    fill_ethers(ndo, ethers);
+}
+
+fn fill_ethers(ndo: &mut Netdissect, ethers: Option<Vec<u8>>) {
+    let names = ndo.ether_names.get_mut();
+    if let Some(data) = ethers {
+        // fopen with mode "r", and a later line wins.
+        let text = if cfg!(windows) {
+            crate::getservent::text_mode(&data)
+        } else {
+            data
+        };
+        for (addr, name) in crate::pcap::etherent::etherents(&text) {
+            names.insert(addr, String::from_utf8_lossy(&name).into_owned());
+        }
+    }
+    // etherlist. The name from the system goes first.
+    const BROADCAST: [u8; MAC_ADDR_LEN] = [0xff; MAC_ADDR_LEN];
+    let ether_name = ndo.ether_name;
+    names.entry(BROADCAST).or_insert_with(|| {
+        ether_name(&BROADCAST).map_or_else(
+            || "Broadcast".into(),
+            |n| String::from_utf8_lossy(&n).into_owned(),
+        )
+    });
 }
 
 /// The 8 byte address at `offset`, stored least significant byte first,
@@ -571,11 +633,59 @@ mod tests {
         assert_eq!(ipxsap_string(&ndo, 0x0004), "0004");
     }
 
+    /// A system that names the MAC addresses with a last byte of 1.
+    fn ether_names(addr: &[u8; 6]) -> Option<Vec<u8>> {
+        (addr[5] == 1).then(|| format!("mac{:x}", addr[0]).into_bytes())
+    }
+
+    #[test]
+    fn mac_addresses_take_the_name_of_the_system_or_of_the_vendor() {
+        let mut out = Vec::new();
+        let mut ndo = Netdissect::new(&mut out);
+        ndo.ether_name = ether_names;
+        assert_eq!(etheraddr_string(&ndo, &[0xaa, 0, 0, 0, 0, 1]), "macaa");
+        // oui.c, oui_values.
+        assert_eq!(
+            etheraddr_string(&ndo, &[0, 0, 0x0c, 1, 2, 3]),
+            "00:00:0c:01:02:03 (oui Cisco)"
+        );
+        assert_eq!(
+            etheraddr_string(&ndo, &[2, 0, 0, 0, 0, 2]),
+            "02:00:00:00:00:02 (oui Unknown)"
+        );
+        // A name stays once found.
+        ndo.ether_name = |_| Some(b"other".to_vec());
+        assert_eq!(etheraddr_string(&ndo, &[0xaa, 0, 0, 0, 0, 1]), "macaa");
+    }
+
+    #[test]
+    fn the_ethers_file_and_broadcast_fill_the_names_at_the_start() {
+        let mut out = Vec::new();
+        let mut ndo = Netdissect::new(&mut out);
+        ndo.ether_name = |_| None;
+        let file = b"0:0:0:0:0:3 a\r\n0:0:0:0:0:3 b\n".to_vec();
+        fill_ethers(&mut ndo, Some(file));
+        assert_eq!(etheraddr_string(&ndo, &[0, 0, 0, 0, 0, 3]), "b");
+        assert_eq!(etheraddr_string(&ndo, &[0xff; 6]), "Broadcast");
+        // A name from the file or from the system goes before Broadcast.
+        let mut out = Vec::new();
+        let mut ndo = Netdissect::new(&mut out);
+        fill_ethers(&mut ndo, Some(b"ff:ff:ff:ff:ff:ff all\n".to_vec()));
+        assert_eq!(etheraddr_string(&ndo, &[0xff; 6]), "all");
+        let mut out = Vec::new();
+        let mut ndo = Netdissect::new(&mut out);
+        ndo.ether_name = |_| Some(b"bcast".to_vec());
+        fill_ethers(&mut ndo, None);
+        assert_eq!(etheraddr_string(&ndo, &[0xff; 6]), "bcast");
+    }
+
     #[test]
     fn mac_addresses_are_lowercase_pairs() {
         let mut out = Vec::new();
         let mut ndo = Netdissect::new(&mut out);
         ndo.nflag = 1;
+        // With -n the system is not asked.
+        ndo.ether_name = |_| panic!("asked with -n");
         let data = [0, 0x58, 0x5e, 0x0a, 0x02, 0xf4, 0x0a];
         assert_eq!(
             get_etheraddr_string(&ndo, &data, 1).as_deref(),

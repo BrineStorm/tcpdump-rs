@@ -1692,6 +1692,7 @@ fn run(
         ndo.f_netmask = netmask;
     }
     if ndo.nflag == 0 {
+        crate::addrtoname::init_etherarray(ndo);
         crate::addrtoname::init_servarray(ndo);
     }
     let cmdbuf = match &request.infile {

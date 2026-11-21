@@ -64,6 +64,18 @@ pub fn host_name(addr: &[u8; 4]) -> Option<Vec<u8>> {
     os::host_name(addr)
 }
 
+/// Whether the C library has `ether_ntohost`. tcpdump uses it when it has,
+/// and else reads the ethers file itself. addrtoname.c,
+/// USE_ETHER_NTOHOST.
+pub const HAS_ETHER_NTOHOST: bool = cfg!(all(unix, not(target_os = "android")));
+
+/// The name of a MAC address from `ether_ntohost`, or nothing on systems
+/// without it. addrtoname.c, etheraddr_string.
+pub fn ether_name(addr: &[u8; 6]) -> Option<Vec<u8>> {
+    let _guard = LOOKUP.lock().unwrap_or_else(PoisonError::into_inner);
+    os::ether_name(addr)
+}
+
 /// The name of an IPv6 address. tcpdump for Windows asks getnameinfo,
 /// which gives the address in numbers when no name is found. Other systems
 /// ask gethostbyaddr.
@@ -114,6 +126,10 @@ mod os {
         let mut data = WsaData([0; 52]);
         // SAFETY: `data` is a live value with room for the whole WSADATA.
         unsafe { WSAStartup(0x0202, &mut data) == 0 }
+    }
+
+    pub(super) fn ether_name(_: &[u8; 6]) -> Option<Vec<u8>> {
+        None
     }
 
     pub(super) fn host_name(addr: &[u8; 4]) -> Option<Vec<u8>> {
@@ -238,6 +254,29 @@ mod os {
         true
     }
 
+    #[cfg(not(target_os = "android"))]
+    pub(super) fn ether_name(addr: &[u8; 6]) -> Option<Vec<u8>> {
+        unsafe extern "C" {
+            fn ether_ntohost(hostname: *mut c_char, addr: *const [u8; 6]) -> c_int;
+        }
+        // The call copies the name without a limit. tcpdump gives 128
+        // bytes, a name from a line of the ethers file fits in far more.
+        let mut name = vec![0u8; 1 << 16];
+        // SAFETY: The buffer is larger than any name of the ethers file,
+        // and the address has the 6 bytes of `struct ether_addr`.
+        let found = unsafe { ether_ntohost(name.as_mut_ptr().cast(), addr) } == 0;
+        found.then(|| {
+            let end = name.iter().position(|&b| b == 0).unwrap_or(name.len());
+            name.truncate(end);
+            name
+        })
+    }
+
+    #[cfg(target_os = "android")]
+    pub(super) fn ether_name(_: &[u8; 6]) -> Option<Vec<u8>> {
+        None
+    }
+
     pub(super) fn host_name(addr: &[u8; 4]) -> Option<Vec<u8>> {
         // SAFETY: The address has the 4 bytes that the call is told of, and
         // the caller holds the lock, so the result stays until it is read.
@@ -257,6 +296,10 @@ mod os {
 mod os {
     pub(super) fn sockets_init() -> bool {
         true
+    }
+
+    pub(super) fn ether_name(_: &[u8; 6]) -> Option<Vec<u8>> {
+        None
     }
 
     pub(super) fn host_name(_: &[u8; 4]) -> Option<Vec<u8>> {
