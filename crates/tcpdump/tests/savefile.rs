@@ -44,7 +44,7 @@ fn packet_lines(output: &[u8]) -> Vec<(u64, Option<String>)> {
 
 /// The time stamp the way `-tttt` prints it, for the dates that the test
 /// suite has. util-print.c, ts_date_hmsfrac_print and ts_frac_print.
-fn date_text(ts: Timeval, nano: bool) -> String {
+pub(crate) fn date_text(ts: Timeval, nano: bool) -> String {
     let days = ts.sec.div_euclid(86400);
     let secs = ts.sec.rem_euclid(86400);
     // Days to a civil date, after the algorithm of Howard Hinnant.
@@ -69,7 +69,7 @@ fn date_text(ts: Timeval, nano: bool) -> String {
 
 /// Reads the time stamps of the packets of a file, up to its end or to the
 /// first error.
-fn read_stamps(path: &Path, precision: TstampPrecision) -> Result<Vec<Timeval>, String> {
+pub(crate) fn read_stamps(path: &Path, precision: TstampPrecision) -> Result<Vec<Timeval>, String> {
     let mut file = Savefile::open(path.as_os_str(), precision)?;
     let mut stamps = Vec::new();
     while let Ok(Some((header, data))) = file.next_packet() {

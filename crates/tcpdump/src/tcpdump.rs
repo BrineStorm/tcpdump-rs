@@ -1631,7 +1631,8 @@ fn run(
     let mut request = parse_options(args, ndo, err, program)?;
     // tcpdump.c, main shortens the timeout when the packets go to a
     // terminal, so that they show up soon after they arrive.
-    if (request.wfile.is_none() || request.print) && (io::stdout().is_terminal() || request.lflag) {
+    let line_flush = request.lflag || io::stdout().is_terminal();
+    if (request.wfile.is_none() || request.print) && line_flush {
         request.timeout = 100;
     }
     // tcpdump.c, main reads the first file that the file of -V names.
@@ -1692,6 +1693,9 @@ fn run(
         ndo.f_netmask = netmask;
     }
     if ndo.nflag == 0 {
+        ndo.host_name = tcpdump_sys::host_name;
+        ndo.host_name6 = tcpdump_sys::host_name6;
+        ndo.ether_name = tcpdump_sys::ether_name;
         crate::addrtoname::init_etherarray(ndo);
         crate::addrtoname::init_servarray(ndo);
     }
@@ -1710,7 +1714,8 @@ fn run(
         // Only -d runs without a source, and it has ended above.
         return Ok(S_SUCCESS);
     };
-    // tcpdump.c, main sets cleanup for SIGINT whatever the source.
+    // tcpdump.c, main sets cleanup for SIGINT, and on Unix for SIGPIPE,
+    // SIGTERM and SIGHUP, whatever the source.
     tcpdump_sys::catch_interrupt(cleanup);
     match &source {
         Source::File(_) => {
@@ -1831,8 +1836,10 @@ fn run(
                         return Err(Exit(S_ERR_ND_WRITE_FILE));
                     }
                     // tcpdump.c, main makes the standard output unbuffered for
-                    // -l on Windows.
-                    if request.lflag {
+                    // -l on Windows. On a terminal the C library writes out
+                    // each line by itself, and the short timeout above counts
+                    // on that.
+                    if line_flush {
                         let _ = ndo.out.flush();
                     }
                 }

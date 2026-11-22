@@ -175,7 +175,7 @@ pub(crate) fn localtime(t: i64) -> Option<Tm> {
         sec,
         time: t,
         gmtoff: local - t,
-        zone: String::from_utf8_lossy(&c.zone).into_owned(),
+        zone: c.zone,
     })
 }
 

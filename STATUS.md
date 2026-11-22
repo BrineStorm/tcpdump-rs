@@ -186,10 +186,8 @@ libpcap 1.10.7 pads an instruction without an operand. `tests/FILTER_DIFFERS.txt
 
 ## Known gaps
 
-- MAC addresses are printed as numbers only, like with `-n`. Without it the original looks
-  up host names and vendors.
-- Without `-n` IP addresses, MAC addresses and TCP and UDP ports take their names from the
-  system, and IP protocols and vendors from the tables of the original.
+- On Windows filters on MAC names read the ethers file of the system folder by the rules of
+  glibc, while the printers read `/etc/ethers` like libpcap for Windows does.
 - The printers of IP payloads other than IPv4, IPv6, ICMP, UDP and TCP are still missing, and so
   are the printers behind UDP and TCP ports.
 - The printers behind LLC and SNAP, such as the Cisco protocols, are still missing.

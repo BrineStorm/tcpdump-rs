@@ -4,6 +4,8 @@
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
+use tcpdump_rs::pcap::{Timeval, TstampPrecision};
+
 /// A scratch directory of this test executable.
 fn scratch(name: &str) -> PathBuf {
     let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join("dump");
@@ -291,6 +293,75 @@ fn g_names_the_file_by_the_time_of_the_run() {
     assert_eq!(std::fs::read(dir.join(name)).expect("the file"), contents);
 }
 
+/// The time stamps of `-tttt` and the names of `-G` follow the `TZ` variable.
+/// A zone east of UTC with half hours moves the stamps of the test suite
+/// over midnight. util-print.c, ts_date_hmsfrac_print, and tcpdump.c,
+/// MakeFilename with `%z`.
+#[test]
+fn local_time_follows_the_zone() {
+    let tests_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream/tests");
+    let input = tests_dir.join("ptp_ethernet.pcap");
+    let expected = std::fs::read_to_string(tests_dir.join("ptp_ethernet.out")).expect("the output");
+    let stamps = crate::savefile::read_stamps(&input, TstampPrecision::Micro).expect("the stamps");
+    let shifted: String = expected
+        .lines()
+        .zip(&stamps)
+        .map(|(line, &ts)| {
+            let east = Timeval {
+                sec: ts.sec + 3 * 3600 + 30 * 60,
+                ..ts
+            };
+            let utc = crate::savefile::date_text(ts, false);
+            let local = crate::savefile::date_text(east, false);
+            assert!(line.contains(&utc), "{line}");
+            format!("{}\n", line.replacen(&utc, &local, 1))
+        })
+        .collect();
+    assert_eq!(expected.lines().count(), stamps.len());
+    let dir = scratch("zone");
+    std::fs::create_dir_all(&dir).expect("a directory for the files");
+    let output = Command::new(env!("CARGO_BIN_EXE_tcpdump"))
+        .args(["-#", "-n", "-tttt", "-e", "-r"])
+        .arg(&input)
+        .args(["-G", "3600", "--print", "-w"])
+        .arg(dir.join("z_%z.pcap"))
+        .env("TZ", "XXX-3:30")
+        .output()
+        .expect("the program runs");
+    assert_eq!(output.status.code(), Some(0));
+    assert_eq!(String::from_utf8_lossy(&output.stdout), shifted);
+    assert!(dir.join("z_+0330.pcap").exists());
+}
+
+/// Without `-n` a MAC address that has no name gets the vendor of its OUI,
+/// "Unknown" for those that the table of the original lacks. The packets
+/// have no IP addresses, so the run asks no resolver. addrtoname.c,
+/// etheraddr_string.
+#[test]
+fn mac_addresses_get_their_vendor_without_n() {
+    let tests_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream/tests");
+    let expected = std::fs::read_to_string(tests_dir.join("ptp_ethernet.out")).expect("the output");
+    let expected: String = expected
+        .lines()
+        .map(|line| {
+            // The number, the stamp, the source, ">" and the destination.
+            let (head, rest) = line.split_once(", ethertype").expect("an Ethernet header");
+            let [dst, _, src, stamp] = head.rsplitn(4, ' ').collect::<Vec<_>>()[..] else {
+                panic!("{line}");
+            };
+            format!("{stamp} {src} (oui Unknown) > {dst} (oui Unknown), ethertype{rest}\n")
+        })
+        .collect();
+    let output = Command::new(env!("CARGO_BIN_EXE_tcpdump"))
+        .args(["-#", "-tttt", "-e", "-r"])
+        .arg(tests_dir.join("ptp_ethernet.pcap"))
+        .env("TZ", "GMT0")
+        .output()
+        .expect("the program runs");
+    assert_eq!(output.status.code(), Some(0));
+    assert_eq!(String::from_utf8_lossy(&output.stdout), expected);
+}
+
 #[test]
 fn errors_are_reported_like_in_the_original() {
     let input = scratch("errors.pcap");
@@ -367,7 +438,7 @@ fn v_reads_the_files_of_a_list_like_in_the_original() {
     // Each file is reported with the line of -r.
     let mut err = Vec::new();
     for name in names {
-        err.extend(tcpdump(&["-r".as_ref(), name.as_os_str()]).stderr);
+        err.extend(tcpdump(&["-n".as_ref(), "-r".as_ref(), name.as_os_str()]).stderr);
     }
     assert_eq!(
         String::from_utf8_lossy(&output.stderr),

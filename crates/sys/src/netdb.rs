@@ -292,25 +292,6 @@ mod os {
     }
 }
 
-#[cfg(not(any(windows, unix)))]
-mod os {
-    pub(super) fn sockets_init() -> bool {
-        true
-    }
-
-    pub(super) fn ether_name(_: &[u8; 6]) -> Option<Vec<u8>> {
-        None
-    }
-
-    pub(super) fn host_name(_: &[u8; 4]) -> Option<Vec<u8>> {
-        None
-    }
-
-    pub(super) fn host_name6(_: &[u8; 16]) -> Option<Vec<u8>> {
-        None
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

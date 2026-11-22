@@ -4,8 +4,11 @@
 //! the only crates of the project with unsafe code, and each call here has a
 //! safe wrapper.
 
+#[cfg(not(any(windows, unix)))]
+compile_error!("the program calls the C library of Windows or of a Unix");
+
 use std::ffi::c_int;
-use std::sync::OnceLock;
+use std::sync::{Once, OnceLock};
 
 mod netdb;
 
@@ -31,8 +34,9 @@ pub struct Tm {
     /// The day of the year, from 0.
     pub yday: i32,
     pub isdst: i32,
-    /// What `%Z` of `strftime` prints, in the encoding of the C library.
-    pub zone: Vec<u8>,
+    /// What `%Z` of `strftime` prints. The C library of Windows gives it in
+    /// the ANSI code page, which file names of that code page keep.
+    pub zone: String,
 }
 
 /// `struct tm`. Every C library starts it with these fields in this order.
@@ -91,6 +95,60 @@ unsafe extern "C" {
     fn _localtime64_s(tm: *mut CTm, time: *const i64) -> c_int;
 }
 
+#[cfg(windows)]
+#[link(name = "kernel32")]
+unsafe extern "system" {
+    fn MultiByteToWideChar(
+        code_page: u32,
+        flags: u32,
+        text: *const std::ffi::c_char,
+        text_len: c_int,
+        wide: *mut u16,
+        wide_len: c_int,
+    ) -> c_int;
+}
+
+/// Text in the ANSI code page, which the C runtime of Windows gives, as
+/// fopen of the original would read it in a file name.
+#[cfg(windows)]
+fn from_ansi(text: &[u8]) -> String {
+    /// winnls.h, CP_ACP.
+    const CP_ACP: u32 = 0;
+    let Ok(len) = c_int::try_from(text.len()) else {
+        return String::new();
+    };
+    if len == 0 {
+        return String::new();
+    }
+    // SAFETY: The call reads `len` bytes of `text` and, without a buffer,
+    // only counts the characters.
+    let wide_len = unsafe {
+        MultiByteToWideChar(
+            CP_ACP,
+            0,
+            text.as_ptr().cast(),
+            len,
+            std::ptr::null_mut(),
+            0,
+        )
+    };
+    let mut wide = vec![0u16; usize::try_from(wide_len).unwrap_or(0)];
+    // SAFETY: `wide` has room for the `wide_len` characters that the call
+    // writes.
+    let written = unsafe {
+        MultiByteToWideChar(
+            CP_ACP,
+            0,
+            text.as_ptr().cast(),
+            len,
+            wide.as_mut_ptr(),
+            wide_len,
+        )
+    };
+    wide.truncate(usize::try_from(written).unwrap_or(0));
+    String::from_utf16_lossy(&wide)
+}
+
 #[cfg(unix)]
 unsafe extern "C" {
     safe fn tzset();
@@ -98,12 +156,17 @@ unsafe extern "C" {
 }
 
 /// `tzset`. Reads the time zone of the machine, or the `TZ` variable when it
-/// is set, for the next calls of [`localtime`]. tcpdump.c, main.
+/// is set, for the next calls of [`localtime`]. tcpdump.c, main. The zone
+/// is read once, since `_tzset` rewrites the names in place while another
+/// thread may read them.
 pub fn tz_set() {
-    #[cfg(windows)]
-    _tzset();
-    #[cfg(unix)]
-    tzset();
+    static READ: Once = Once::new();
+    READ.call_once(|| {
+        #[cfg(windows)]
+        _tzset();
+        #[cfg(unix)]
+        tzset();
+    });
 }
 
 /// `localtime`. `None` when the C library cannot convert the time. The C
@@ -121,14 +184,15 @@ pub fn localtime(time: i64) -> Option<Tm> {
         // SAFETY: `_tzname` is an array of two pointers that the C runtime
         // keeps for as long as the program runs, and _tzset fills it with
         // strings that end with a NUL.
-        unsafe {
+        let name = unsafe {
             let name = _tzname.get(index).copied().unwrap_or(std::ptr::null());
             if name.is_null() {
-                Vec::new()
+                &[]
             } else {
-                std::ffi::CStr::from_ptr(name).to_bytes().to_vec()
+                std::ffi::CStr::from_ptr(name).to_bytes()
             }
-        }
+        };
+        from_ansi(name)
     };
     #[cfg(unix)]
     let zone = {
@@ -139,21 +203,15 @@ pub fn localtime(time: i64) -> Option<Tm> {
             return None;
         }
         if tm.tm_zone.is_null() {
-            Vec::new()
+            String::new()
         } else {
             // SAFETY: The C library points `tm_zone` at a string that ends
             // with a NUL and stays for as long as the program runs.
             unsafe { std::ffi::CStr::from_ptr(tm.tm_zone) }
-                .to_bytes()
-                .to_vec()
+                .to_string_lossy()
+                .into_owned()
         }
     };
-    #[cfg(not(any(windows, unix)))]
-    {
-        let _ = time;
-        return None;
-    }
-    #[allow(unreachable_code)]
     Some(Tm {
         sec: tm.tm_sec,
         min: tm.tm_min,
@@ -171,9 +229,11 @@ pub fn localtime(time: i64) -> Option<Tm> {
 /// The function of [`catch_interrupt`].
 static ON_INTERRUPT: OnceLock<fn()> = OnceLock::new();
 
-/// `signal(SIGINT, on_interrupt)`, as tcpdump.c, main sets cleanup. A later
-/// call keeps the first function. `on_interrupt` may run on another thread
-/// or in a signal handler, so it only sets flags.
+/// Runs `on_interrupt` on Ctrl+C, as tcpdump.c, main sets cleanup for
+/// SIGINT. On Unix it also runs on SIGPIPE and SIGTERM, and on SIGHUP unless
+/// the program started with SIGHUP ignored, as under nohup. A later call
+/// keeps the first function. `on_interrupt` may run on another thread or in
+/// a signal handler, so it only sets flags.
 ///
 /// On Windows the C runtime sets the default action back before it calls
 /// the handler, so the second Ctrl+C ends the program. On Unix the handler
@@ -229,11 +289,17 @@ mod interrupt {
 mod interrupt {
     use std::ffi::c_int;
 
-    /// signal.h, SIGINT, the same on every Unix.
+    /// signal.h. The numbers are the same on every Unix.
+    const SIGHUP: c_int = 1;
     const SIGINT: c_int = 2;
+    const SIGPIPE: c_int = 13;
+    const SIGTERM: c_int = 15;
+    /// signal.h, SIG_DFL.
+    const SIG_DFL: usize = 0;
 
     unsafe extern "C" {
-        fn signal(signum: c_int, handler: extern "C" fn(c_int)) -> usize;
+        /// The handler is a function pointer or SIG_DFL or SIG_IGN.
+        fn signal(signum: c_int, handler: usize) -> usize;
     }
 
     extern "C" fn handler(_signum: c_int) {
@@ -243,15 +309,21 @@ mod interrupt {
     }
 
     pub(super) fn install() {
+        let handler = handler as extern "C" fn(c_int) as usize;
         // SAFETY: the handler is a function that lives as long as the
-        // program, and it only reads a value that is set before.
-        unsafe { signal(SIGINT, handler) };
+        // program, and it only reads a value that is set before. A handler
+        // put back is one that `signal` gave.
+        unsafe {
+            signal(SIGPIPE, handler);
+            signal(SIGTERM, handler);
+            signal(SIGINT, handler);
+            // tcpdump.c, main cooperates with nohup.
+            let old = signal(SIGHUP, handler);
+            if old != SIG_DFL {
+                signal(SIGHUP, old);
+            }
+        }
     }
-}
-
-#[cfg(not(any(windows, unix)))]
-mod interrupt {
-    pub(super) fn install() {}
 }
 
 #[cfg(test)]
@@ -275,7 +347,7 @@ mod tests {
             wday: 5,
             yday: 43,
             isdst: 0,
-            zone: b"GMT".to_vec(),
+            zone: "GMT".to_string(),
         };
         assert_eq!(tm, Some(expected));
     }

@@ -295,10 +295,11 @@ pub struct Netdissect<'a> {
     /// and uporttable of addrtoname.c. Empty with `-n`.
     pub(crate) tcp_ports: HashMap<u16, String>,
     pub(crate) udp_ports: HashMap<u16, String>,
-    /// The resolver of the system, which tests replace.
+    /// The resolver of the system. The program sets it when it runs without
+    /// `-n`, so unit tests never wait on it and may put their own in.
     pub(crate) host_name: fn(&[u8; 4]) -> Option<Vec<u8>>,
     pub(crate) host_name6: fn(&[u8; 16]) -> Option<Vec<u8>>,
-    /// `ether_ntohost` of the system, which tests replace.
+    /// `ether_ntohost` of the system, set like `host_name`.
     pub(crate) ether_name: fn(&[u8; 6]) -> Option<Vec<u8>>,
     /// The captured packet that the printers see. A printer may reach
     /// past the end of the data it received, up to an end saved in
@@ -349,9 +350,9 @@ impl<'a> Netdissect<'a> {
             ether_names: RefCell::new(HashMap::new()),
             tcp_ports: HashMap::new(),
             udp_ports: HashMap::new(),
-            host_name: tcpdump_sys::host_name,
-            host_name6: tcpdump_sys::host_name6,
-            ether_name: tcpdump_sys::ether_name,
+            host_name: |_| None,
+            host_name6: |_| None,
+            ether_name: |_| None,
             packet: Rc::from([]),
             snapends: Vec::new(),
         }
