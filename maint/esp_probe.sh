@@ -1,0 +1,47 @@
+#!/bin/bash
+# Compares the port with the build of the original on -E secrets. Run in WSL
+# after maint/build-oracle.sh and a release build into target/wsl.
+export TZ=GMT0
+O=target/oracle/root/bin/tcpdump
+P=target/wsl/release/tcpdump
+T=upstream/tests
+n=0; bad=0
+while IFS= read -r secret; do
+  for f in 02-sunrise-sunset-esp.pcap 08-sunrise-sunset-esp2.pcap espudp1.pcap isakmp4500.pcap ikev2pI2.pcap; do
+    for opt in "-nnv" "-nnvvv -c 3"; do
+      n=$((n+1))
+      eo=$($O $opt -r $T/$f -E "$secret" 2>target/esp_o.err; echo "exit $?"; cat target/esp_o.err)
+      ep=$($P $opt -r $T/$f -E "$secret" 2>target/esp_p.err; echo "exit $?"; cat target/esp_p.err)
+      if [ "$eo" != "$ep" ]; then
+        bad=$((bad+1))
+        if [ $bad -le 4 ]; then
+          echo "== $f $opt -E '$secret'"
+          diff <(echo "$eo") <(echo "$ep") | head -6
+        fi
+      fi
+    done
+  done
+done <<'EOF'
+3des:0xzy
+3des:0x1y
+0x1@1.2.3.4
+x@1.2.3.4 3des:0x00
+1@::1:2 3des:0x00
+3des:0x
+foo:x
+3DES:x
+des-ede3-cbc:0x4043434545464649494a4a4c4c4f4f515152525454575758
+0x12345678@192.1.2.45 3des-cbc-hmac96:0x4043434545464649494a4a4c4c4f4f515152525454575758
+0x12345678@192.1.2.45 aes128-cbc-hmac96:0x00112233445566778899aabbccddeeff
+0x12345678@192.1.2.45 aes256:short
+0x12345678@192.1.2.45 bf-cbc:0x00112233445566778899aabbccddeeff
+file upstream/tests/esp-secrets.txt
+file upstream/tests/ikev2pI2-secrets.txt
+file upstream/tests/nosuchfile
+file upstream/tests
+ikev2 I 0x00
+ikev2 X 0x00 0x00 sha1:x aes128:x
+1@1.2.3.4.5 3des:x
+aes128:0x0011,des-ede3:k
+EOF
+echo "runs $n, differences $bad"

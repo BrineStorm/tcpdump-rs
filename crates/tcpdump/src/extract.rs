@@ -51,6 +51,13 @@ pub fn ttest_len(data: &[u8], offset: usize, len: usize) -> bool {
     tcheck_len(data, offset, len).is_ok()
 }
 
+/// `N` bytes from `offset` on as an array. `GET_CPY_BYTES`.
+pub fn get_array<const N: usize>(data: &[u8], offset: usize) -> Result<[u8; N], Truncated> {
+    get_bytes(data, offset, N)?
+        .try_into()
+        .map_err(|_| Truncated)
+}
+
 /// `GET_U_1`.
 pub fn get_u8(data: &[u8], offset: usize) -> Result<u8, Truncated> {
     data.get(offset).copied().ok_or(Truncated)

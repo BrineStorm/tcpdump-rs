@@ -170,6 +170,12 @@ esis_snpa_asan-3 esis_snpa_asan-3.out
 esis_snpa_asan-4 esis_snpa_asan-4.out
 esis_snpa_asan-5 esis_snpa_asan-5.out
 esp0 esp0.out
+esp1 esp1.out
+esp2 esp2.out
+esp3 esp1.out
+esp4 esp2.out
+esp5 esp5.out
+espudp1 espudp1.out
 evb evb.out
 extract_read2_asan extract_read2_asan.out
 fletcher-checksum-negative-shift fletcher-checksum-negative-shift.out
@@ -258,6 +264,7 @@ ikev2-id-short ikev2-id-short.out
 ikev2four ikev2four.out
 ikev2fourv ikev2fourv.out
 ikev2fourv4 ikev2fourv4.out
+ikev2pI2 ikev2pI2.out
 ikev2pI2-segfault ikev2pI2-segfault.out
 ikev2pI2-segfault-v ikev2pI2-segfault-v.out
 ip-snmp-leftshift-unsigned ip-snmp-leftshift-unsigned.out
@@ -307,6 +314,7 @@ isakmp-various-oobr isakmp-various-oobr.out
 isakmp1 isakmp1.out
 isakmp2 isakmp2.out
 isakmp3 isakmp3.out
+isakmp4 isakmp4.out
 isakmp5-v isakmp5-v.out
 isakmpv1-attr-oobr isakmpv1-attr-oobr.out
 isis-areaaddr-oobr-1 isis-areaaddr-oobr-1.out

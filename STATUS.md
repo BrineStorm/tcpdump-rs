@@ -3,9 +3,8 @@
 Upstream: tcpdump 4.99.7, tag `tcpdump-4.99.7`. Capture files are read the way libpcap 1.10.7
 reads them.
 
-Original test suite: 634 of 642 tests pass, 11 more are skipped by the build settings. The
-test run stands for a build with libcrypto. The 8 failing tests need ESP decryption
-with `-E`.
+Original test suite: 642 of 642 tests pass, 11 more are skipped by the build settings. The
+test run stands for a build with libcrypto.
 
 Filter tests of libpcap master: 2874 of 4357 accept tests pass, 164 more are skipped. 1080
 programs of master differ from those of libpcap 1.10.7 and 403 filters of master are
@@ -172,6 +171,9 @@ libpcap 1.10.7 pads an instruction without an operand. `tests/FILTER_DIFFERS.txt
 - Signatures. `-M` checks TCP-MD5, IS-IS HMAC-MD5 and RSVP integrity signatures with an MD5
   of the port. `maint/signed_pcaps.py` writes the signed captures of `tests/signed`, and their
   expected outputs come from a build of the original.
+- Decryption. `-E` reads secrets from the command line and from files, decrypts ESP with AES
+  and triple DES of the port and decrypts the encrypted payloads of IKEv2.
+  `maint/esp_probe.sh` compares bad secrets with a build of the original.
 
 ## Next
 
@@ -196,7 +198,8 @@ libpcap 1.10.7 pads an instruction without an operand. `tests/FILTER_DIFFERS.txt
   which any user can create.
 - 24 printers that no test of the original reaches are still missing, such as pflog, USB,
   Bluetooth, PPI, token ring and FDDI, and so are parts of the 802.15.4 printer.
-- ESP decryption with `-E` and the decryption in the IKE printer are still missing.
+- `-E` decrypts only AES and triple DES. Other ciphers of libcrypto print a
+  `** Not implemented` line. With Blowfish the build of the original crashes.
 - `--version` prints no OpenSSL version, since the cryptography of the port is its own.
 - SLL2 names the interface `?`. The original asks the machine that reads the file for the
   name of the interface index.

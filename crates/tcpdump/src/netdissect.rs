@@ -29,6 +29,7 @@ use std::io::{self, Write};
 use std::rc::Rc;
 
 use crate::pcap::{Timeval, TstampPrecision};
+use crate::print_esp::SaList;
 use crate::print_isakmp::CookieCache;
 use crate::print_nfs::XidMap;
 use crate::print_rx::RxCache;
@@ -51,6 +52,9 @@ pub enum Stop {
     /// The output could not be written. ndo_printf in print.c ends the
     /// program in this case.
     Write(io::Error),
+    /// A printer ends the program with an exit status and a message.
+    /// print.c, ndo_error.
+    Fatal(u8, Vec<u8>),
 }
 
 impl From<Truncated> for Stop {
@@ -263,6 +267,13 @@ pub struct Netdissect<'a> {
     pub aflag: u32,
     /// `-M`, the secret of TCP-MD5 and of the HMAC-MD5 signatures.
     pub sigsecret: Option<Vec<u8>>,
+    /// `-E`, the secrets of ESP until the first ESP or ISAKMP packet reads
+    /// them into `sa_list`.
+    pub espsecret: Option<Vec<u8>>,
+    pub(crate) sa_list: SaList,
+    /// The warnings for the standard error, which the program writes after
+    /// the packet. print.c, ndo_warning.
+    pub warnings: Vec<Vec<u8>>,
     /// The name of the protocol that is printed, for the truncation marker.
     pub protocol: &'static str,
     /// The length of the link-layer header, which `-x` and `-X` skip.
@@ -338,6 +349,9 @@ impl<'a> Netdissect<'a> {
             big_xflag: 0,
             aflag: 0,
             sigsecret: None,
+            espsecret: None,
+            sa_list: SaList::default(),
+            warnings: Vec::new(),
             protocol: "",
             ll_hdr_len: 0,
             tv_ref: Timeval { sec: 0, usec: 0 },
@@ -386,6 +400,11 @@ impl<'a> Netdissect<'a> {
     /// netdissect.c, nd_pop_packet_info.
     pub fn pop_packet_info(&mut self) {
         self.snapends.pop();
+    }
+
+    /// print.c, ndo_warning.
+    pub fn warning(&mut self, message: impl Into<Vec<u8>>) {
+        self.warnings.push(message.into());
     }
 
     pub fn print(&mut self, args: fmt::Arguments) -> PrintResult {

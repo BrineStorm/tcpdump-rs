@@ -88,7 +88,7 @@ pub fn ip_demux_print(
         length = length.wrapping_sub(advance);
     }
     match nh {
-        IPPROTO_ESP => esp_print(ndo, bp, length),
+        IPPROTO_ESP => esp_print(ndo, bp, length, iph, ver, fragmented, ttl_hl),
         IPPROTO_IPCOMP => ipcomp_print(ndo, bp),
         IPPROTO_SCTP => sctp_print(ndo, bp, iph, length),
         IPPROTO_DCCP => dccp_print(ndo, bp, iph, length),

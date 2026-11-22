@@ -50,7 +50,7 @@ use tcpdump_capture::{
 };
 
 use crate::getopt::{LongOption, Parsed, getopt_long};
-use crate::netdissect::{Netdissect, PacketType};
+use crate::netdissect::{Netdissect, PacketType, Stop as PrintStop};
 use crate::pcap::bpf::BpfInsn;
 use crate::pcap::bpf_dump::bpf_dump;
 use crate::pcap::bpf_filter::{bpf_filter, validate_filter};
@@ -72,7 +72,7 @@ use crate::{S_ERR_HOST_PROGRAM, S_ERR_ND_WRITE_FILE, S_SUCCESS};
 
 /// The short options of a Linux build with libcrypto. tcpdump.c,
 /// SHORTOPTS.
-const SHORTOPTS: &str = "aAbB:c:C:dDefF:gG:hHi:Ij:JKlLm:M:nNOpqQ:r:s:StT:uUvV:w:W:xXy:Yz:Z:#";
+const SHORTOPTS: &str = "aAbB:c:C:dDeE:fF:gG:hHi:Ij:JKlLm:M:nNOpqQ:r:s:StT:uUvV:w:W:xXy:Yz:Z:#";
 
 const OPTION_VERSION: i32 = 128;
 const OPTION_TSTAMP_PRECISION: i32 = 129;
@@ -251,7 +251,7 @@ fn version_text(program: &str) -> String {
 fn usage_text(program: &str) -> String {
     format!(
         "{}Usage: {program} [-AbdDefghHIJKlLnNOpqStuUvxX#] [ -B size ] [ -c count ] [--count]\n\
-         \t\t[ -C file_size ] [ -F file ] [ -G seconds ]\n\
+         \t\t[ -C file_size ] [ -E algo:secret ] [ -F file ] [ -G seconds ]\n\
          \t\t[ -i interface ] [ --immediate-mode ] [ -j tstamptype ]\n\
          \t\t[ -M secret ] [ --number ] [ --print ] [ -Q in|out|inout ]\n\
          \t\t[ -r file ] [ -s snaplen ] [ -T type ] [ --version ]\n\
@@ -734,6 +734,15 @@ fn warning(err: &mut dyn Write, program: &str, message: &str) {
     let _ = writeln!(err, "{program}: WARNING: {message}");
 }
 
+/// Writes a message of a printer after the name of the program. print.c,
+/// ndo_error and ndo_warning, which add a line break when the message has
+/// none at its end.
+fn nd_message(err: &mut dyn Write, program: &str, prefix: &[u8], message: &[u8]) {
+    let newline: &[u8] = if message.ends_with(b"\n") { b"" } else { b"\n" };
+    let line = [program.as_bytes(), b": ", prefix, message, newline].concat();
+    let _ = err.write_all(&line);
+}
+
 /// Reports a part of the original that the port lacks and ends the run.
 fn not_implemented(out: &mut dyn Write, what: &str) -> Exit {
     match writeln!(out, "** Not implemented: {what}") {
@@ -929,6 +938,7 @@ fn parse_options(
             }
             // The TCP-MD5 shared secret.
             _ if flag('M') => ndo.sigsecret = Some(value.as_encoded_bytes().to_vec()),
+            _ if flag('E') => ndo.espsecret = Some(value.as_encoded_bytes().to_vec()),
             _ if flag('O') => request.optimize = false,
             _ if flag('Q') => {
                 let text = value.to_string_lossy();
@@ -1828,14 +1838,29 @@ fn run(
                         }
                         None => !request.count_mode,
                     };
-                    if print
-                        && let Err(e) =
-                            pretty_print_packet(ndo, printer, &h, data, packets_captured)
-                    {
-                        // print.c, ndo_printf.
-                        let message = format!("Unable to write output: {}", errno_text(&e));
-                        let _ = error(err, program, &message);
-                        return Err(Exit(S_ERR_ND_WRITE_FILE));
+                    let printed = if print {
+                        pretty_print_packet(ndo, printer, &h, data, packets_captured)
+                    } else {
+                        Ok(())
+                    };
+                    for message in ndo.warnings.drain(..) {
+                        nd_message(err, program, b"WARNING: ", &message);
+                    }
+                    match printed {
+                        Ok(()) | Err(PrintStop::Truncated) => {}
+                        Err(PrintStop::Write(e)) => {
+                            // print.c, ndo_printf.
+                            let message = format!("Unable to write output: {}", errno_text(&e));
+                            let _ = error(err, program, &message);
+                            return Err(Exit(S_ERR_ND_WRITE_FILE));
+                        }
+                        Err(PrintStop::Fatal(status, message)) => {
+                            // print.c, ndo_error. exit writes out the printed
+                            // part of the packet.
+                            nd_message(err, program, b"", &message);
+                            let _ = ndo.out.flush();
+                            return Err(Exit(status));
+                        }
                     }
                     // tcpdump.c, main makes the standard output unbuffered for
                     // -l on Windows. On a terminal the C library writes out
@@ -2247,12 +2272,12 @@ mod tests {
 
     #[test]
     fn getopt_errors_name_the_whole_program_path() {
-        let (status, out, err) = run(&["-E"]);
+        let (status, out, err) = run(&["-k"]);
         assert_eq!(status, S_ERR_HOST_PROGRAM);
         let usage = USAGE.replace("PROGRAM", "tcpdump");
         assert_eq!(
             err,
-            format!("/usr/sbin/tcpdump: invalid option -- 'E'\n{usage}")
+            format!("/usr/sbin/tcpdump: invalid option -- 'k'\n{usage}")
         );
         assert_eq!(out, "");
     }
@@ -2263,7 +2288,7 @@ mod tests {
         libpcap version 1.10.7\n\
         64-bit build, 64-bit time_t\n\
         Usage: PROGRAM [-AbdDefghHIJKlLnNOpqStuUvxX#] [ -B size ] [ -c count ] [--count]\n\
-        \t\t[ -C file_size ] [ -F file ] [ -G seconds ]\n\
+        \t\t[ -C file_size ] [ -E algo:secret ] [ -F file ] [ -G seconds ]\n\
         \t\t[ -i interface ] [ --immediate-mode ] [ -j tstamptype ]\n\
         \t\t[ -M secret ] [ --number ] [ --print ] [ -Q in|out|inout ]\n\
         \t\t[ -r file ] [ -s snaplen ] [ -T type ] [ --version ]\n\

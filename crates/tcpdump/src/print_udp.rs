@@ -568,7 +568,7 @@ pub fn udp_print(
     length: u32,
     bp2: &[u8],
     fragmented: bool,
-    _ttl_hl: u8,
+    ttl_hl: u8,
 ) -> PrintResult {
     ndo.protocol = "udp";
     let (Ok(sport), Ok(dport)) = (get_be_u16(bp, UH_SPORT), get_be_u16(bp, UH_DPORT)) else {
@@ -674,7 +674,10 @@ pub fn udp_print(
         Some("bfd_print") => bfd_print(ndo, cp, length, dport),
         Some("cisco_autorp_print") => cisco_autorp_print(ndo, cp, length),
         Some("isakmp_print") => isakmp_print(ndo, cp, length, bp2),
-        Some("isakmp_rfc3948_print") => isakmp_rfc3948_print(ndo, cp, length, bp2),
+        Some("isakmp_rfc3948_print") => {
+            let ver = u32::from(get_u8(bp2, 0)? >> 4);
+            isakmp_rfc3948_print(ndo, cp, length, bp2, ver, fragmented, ttl_hl)
+        }
         Some("ntp_print") => ntp_print(ndo, cp, length),
         Some("radius_print") => radius_print(ndo, cp, length),
         Some("krb_print") => krb_print(ndo, cp),

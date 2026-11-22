@@ -6,10 +6,14 @@
 #![forbid(unsafe_code)]
 
 pub mod addrtoname;
+pub mod aes;
 pub mod af;
 pub mod chdlc;
 pub mod checksum;
+pub mod des;
 pub mod ethertype;
+pub mod evp;
+pub mod evp_names;
 pub mod extract;
 pub mod getopt;
 pub mod getservent;

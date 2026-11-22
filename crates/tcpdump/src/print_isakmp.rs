@@ -38,10 +38,10 @@
 #![allow(non_upper_case_globals)]
 
 use crate::addrtoname::{get_ip6addr_string, get_ipaddr_string};
-use crate::extract::{get_be_u16, get_be_u32, get_bytes, get_u8};
+use crate::extract::{get_array, get_be_u16, get_be_u32, get_bytes, get_u8};
 use crate::ipproto::netdb_protoname;
 use crate::netdissect::{Goto, Netdissect, PrintResult, Stop, nd_print, tcheck};
-use crate::print_esp::esp_print;
+use crate::print_esp::{esp_decodesecret_print, esp_decrypt_buffer_by_ikev2_print, esp_print};
 use crate::util_print::{ascii_or_dot, fn_print_char, nd_print_trunc};
 
 pub const ISAKMP_VERS_MAJOR: u8 = 0xf0;
@@ -737,6 +737,17 @@ type Next = Result<Option<usize>, Stop>;
 struct Sub {
     proto: u32,
     depth: usize,
+    /// The header of an IKEv2 message, for its encrypted payload.
+    base: Base,
+}
+
+/// The fields of the header that decrypt the encrypted payload of IKEv2,
+/// the base argument of the original.
+#[derive(Clone, Copy, Default)]
+struct Base {
+    flags: u8,
+    i_ck: [u8; COOKIE_LEN],
+    r_ck: [u8; COOKIE_LEN],
 }
 
 /// A printer of payloads, an entry of npfunc. It gets the message, the
@@ -1891,19 +1902,19 @@ fn ikev2_vid_body(
     Ok(Some(payload_after(ext, item_len)))
 }
 
-/// ikev2_e_print, the encrypted payload. A build of the original without
-/// libcrypto prints its length and from `-vvv` on its data. The payload
-/// ends the message, so its next payload type names the first payload
-/// inside it and the chain stops here.
+/// ikev2_e_print, the encrypted payload. It prints its length, from `-vvv`
+/// on its data, and with the secret of its SA from `-E` the payloads
+/// inside. The payload ends the message, so its next payload type names
+/// the first payload inside it and the chain stops here.
 fn ikev2_e_print(
     ndo: &mut Netdissect,
     bp: &[u8],
     tpay: u8,
     ext: usize,
     item_len: u32,
-    _: Sub,
+    sub: Sub,
 ) -> Next {
-    let result = ikev2_e_body(ndo, bp, tpay, ext, item_len);
+    let result = ikev2_e_body(ndo, bp, tpay, ext, item_len, sub);
     payload_end(ndo, tpay, result)
 }
 
@@ -1913,6 +1924,7 @@ fn ikev2_e_body(
     tpay: u8,
     ext: usize,
     item_len: u32,
+    sub: Sub,
 ) -> Result<Option<usize>, Goto> {
     tcheck(bp, ext, GEN_LEN)?;
     ikev2_pay_print(ndo, &npstr(tpay), bp, ext)?;
@@ -1923,7 +1935,22 @@ fn ikev2_e_body(
         nd_print!(ndo, " ")?;
         rawprint(ndo, bp, ext + GEN_LEN, dlen)?;
     }
-    tcheck(bp, ext + GEN_LEN, dlen)?;
+    let dat = get_bytes(bp, ext + GEN_LEN, dlen)?;
+
+    let np = get_u8(bp, ext)?;
+    let base = sub.base;
+    let initiator = base.flags & ISAKMP_FLAG_I != 0;
+    if let Some(pt) =
+        esp_decrypt_buffer_by_ikev2_print(ndo, initiator, &base.i_ck, &base.r_ck, dat)?
+    {
+        let sub = Sub {
+            depth: sub.depth + 1,
+            ..sub
+        };
+        ikev2_sub_print(ndo, &pt, np, 0, sub)?;
+        // The buffer that the decryption pushed.
+        ndo.pop_packet_info();
+    }
     Ok(None)
 }
 
@@ -2095,7 +2122,11 @@ fn ikev1_print(ndo: &mut Netdissect, bp: &[u8], length: u32, bp2: &[u8]) -> Prin
             // The payloads are encrypted.
             nd_print!(ndo, " [encrypted {}]", npstr(np))?;
         } else {
-            let sub = Sub { proto: 0, depth: 0 };
+            let sub = Sub {
+                proto: 0,
+                depth: 0,
+                base: Base::default(),
+            };
             ikev1_sub_print(ndo, bp, np, ISAKMP_LEN, sub)?;
         }
     }
@@ -2140,7 +2171,16 @@ fn ikev2_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResult {
             // The payloads are encrypted.
             nd_print!(ndo, " [encrypted {}]", npstr(np))?;
         } else {
-            let sub = Sub { proto: 0, depth: 0 };
+            let base = Base {
+                flags,
+                i_ck: get_array(bp, I_CK)?,
+                r_ck: get_array(bp, R_CK)?,
+            };
+            let sub = Sub {
+                proto: 0,
+                depth: 0,
+                base,
+            };
             ikev2_sub_print(ndo, bp, np, ISAKMP_LEN, sub)?;
         }
     }
@@ -2151,6 +2191,10 @@ fn ikev2_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResult {
 /// front of it. print-isakmp.c, isakmp_print.
 pub fn isakmp_print(ndo: &mut Netdissect, bp: &[u8], length: u32, bp2: &[u8]) -> PrintResult {
     ndo.protocol = "isakmp";
+    // The secrets of `-E` for the encrypted payloads of IKEv2.
+    if ndo.sa_list.is_empty() {
+        esp_decodesecret_print(ndo)?;
+    }
     if bp.len() < ISAKMP_LEN {
         return nd_print_trunc(ndo);
     }
@@ -2179,13 +2223,17 @@ pub fn isakmp_print(ndo: &mut Netdissect, bp: &[u8], length: u32, bp2: &[u8]) ->
 }
 
 /// Prints a UDP datagram on the port of NAT traversal, RFC 3948. It is a
-/// keepalive, an ISAKMP message behind four zero bytes, or ESP.
+/// keepalive, an ISAKMP message behind four zero bytes, or ESP. `bp2` is
+/// the IP header of version `ver`, the last arguments go to esp_print.
 /// print-isakmp.c, isakmp_rfc3948_print.
 pub fn isakmp_rfc3948_print(
     ndo: &mut Netdissect,
     bp: &[u8],
     length: u32,
     bp2: &[u8],
+    ver: u32,
+    fragmented: bool,
+    ttl_hl: u8,
 ) -> PrintResult {
     ndo.protocol = "isakmp_rfc3948";
     if length == 1 && get_u8(bp, 0)? == 0xff {
@@ -2199,7 +2247,7 @@ pub fn isakmp_rfc3948_print(
         return isakmp_print(ndo, bp.get(4..).unwrap_or_default(), length - 4, bp2);
     }
     nd_print!(ndo, "UDP-encap: ")?;
-    esp_print(ndo, bp, length)
+    esp_print(ndo, bp, length, bp2, ver, fragmented, ttl_hl)
 }
 
 #[cfg(test)]
@@ -2696,7 +2744,9 @@ mod tests {
     #[test]
     fn nat_traversal_datagrams() {
         let print = |data: &[u8], length: u32| {
-            output(0, |ndo| isakmp_rfc3948_print(ndo, data, length, &ip(1, 2)))
+            output(0, |ndo| {
+                isakmp_rfc3948_print(ndo, data, length, &ip(1, 2), 4, false, 64)
+            })
         };
         assert_eq!(print(&[0xff], 1), "isakmp-nat-keep-alive");
         assert_eq!(print(&[0xfe], 1), " [|isakmp_rfc3948]");
@@ -2946,7 +2996,9 @@ mod tests {
                 vec![0x60; 40]
             };
             let _ = output(v, |ndo| isakmp_print(ndo, &m, len(&m), &ip));
-            let _ = output(v, |ndo| isakmp_rfc3948_print(ndo, &m, len(&m), &ip));
+            let _ = output(v, |ndo| {
+                isakmp_rfc3948_print(ndo, &m, len(&m), &ip, 4, false, 64)
+            });
         }
     }
 }

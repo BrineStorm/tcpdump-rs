@@ -28,7 +28,6 @@
 
 #![deny(clippy::indexing_slicing)]
 
-use std::io;
 use std::rc::Rc;
 
 use crate::netdissect::{Netdissect, PrintResult, Stop, nd_print};
@@ -271,15 +270,15 @@ pub fn get_if_printer(dlt: u32) -> IfPrinter {
 
 /// Lets a write error through. The dumps get no more bytes than the packet
 /// has and cannot be truncated.
-fn written(result: PrintResult) -> io::Result<()> {
+fn written(result: PrintResult) -> PrintResult {
     match result {
-        Err(Stop::Write(e)) => Err(e),
         Ok(()) | Err(Stop::Truncated) => Ok(()),
+        Err(stop) => Err(stop),
     }
 }
 
 /// Prints the bad fields of a packet header. Returns whether there were any.
-fn print_invalid_header(ndo: &mut Netdissect, h: &PacketHeader) -> io::Result<bool> {
+fn print_invalid_header(ndo: &mut Netdissect, h: &PacketHeader) -> Result<bool, Stop> {
     let mut problems = Vec::new();
     if h.caplen == 0 {
         problems.push("caplen==0".to_owned());
@@ -308,14 +307,15 @@ fn print_invalid_header(ndo: &mut Netdissect, h: &PacketHeader) -> io::Result<bo
 }
 
 /// Prints one packet with its number, time stamp and dumps. `sp` is the
-/// captured part of the packet. print.c, pretty_print_packet.
+/// captured part of the packet. A truncated packet ends with the marker,
+/// and the other stops come back. print.c, pretty_print_packet.
 pub fn pretty_print_packet(
     ndo: &mut Netdissect,
     printer: IfPrinter,
     h: &PacketHeader,
     sp: &[u8],
     packets_captured: u32,
-) -> io::Result<()> {
+) -> PrintResult {
     if ndo.packet_number {
         written(nd_print!(ndo, "{packets_captured:5}  "))?;
     }
@@ -337,7 +337,7 @@ pub fn pretty_print_packet(
             written(nd_print_trunc(ndo))?;
             ndo.ll_hdr_len = 0;
         }
-        Err(Stop::Write(e)) => return Err(e),
+        Err(stop) => return Err(stop),
     }
     let hdrlen = ndo.ll_hdr_len;
 

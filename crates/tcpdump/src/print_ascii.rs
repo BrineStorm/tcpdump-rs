@@ -185,6 +185,7 @@ mod tests {
             Ok(()) => false,
             Err(Stop::Truncated) => true,
             Err(Stop::Write(e)) => panic!("{e}"),
+            Err(Stop::Fatal(..)) => panic!("a fatal error"),
         };
         (String::from_utf8(out).expect("text"), truncated)
     }
