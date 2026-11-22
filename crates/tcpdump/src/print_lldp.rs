@@ -1399,6 +1399,9 @@ pub fn lldp_print(ndo: &mut Netdissect, bp: &[u8], len: u32) -> PrintResult {
     // marker, and the printer that called this one goes on.
     trunc_here(ndo, |ndo| {
         while tlen >= 2 {
+            // ND_TCHECK_LEN goes to the label, which keeps the link-layer
+            // header out of the dump of `-x`.
+            tcheck(bp, tptr, 2)?;
             let tlv = get_be_u16(bp, tptr)?;
             let tlv_type = u32::from(tlv >> 9);
             let tlv_len = tlv & 0x01ff;
@@ -1970,7 +1973,9 @@ mod tests {
     fn a_short_tlv_ends_only_the_frame() {
         // The jumps to `trunc` in lldp_print print the marker and return to
         // the caller, which goes on with what follows the frame.
-        let cases: [(&[u8], u32, u32, &str); 3] = [
+        let cases: [(&[u8], u32, u32, &str); 4] = [
+            // The header of the next TLV cut by the capture.
+            (&[0x0a, 0x01, b'a', 0], 6, 0, ": a"),
             (
                 &[0x06, 0x01, 0x78],
                 3,
