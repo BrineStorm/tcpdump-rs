@@ -32,6 +32,7 @@ use crate::addrtoname::{get_ip6addr_string, get_ipaddr_string, tcpport_string};
 use crate::extract::{after, get_be_u16, get_be_u32, get_bytes, get_u8, tcheck_len};
 use crate::in_cksum::in_cksum_shouldbe;
 use crate::ipproto::IPPROTO_TCP;
+use crate::md5::Md5;
 use crate::netdissect::{Netdissect, PacketType, PrintResult, Stop, Truncated, nd_print};
 use crate::print::not_implemented;
 use crate::print_bgp::bgp_print;
@@ -54,6 +55,7 @@ use crate::print_telnet::telnet_print;
 use crate::print_whois::whois_print;
 use crate::print_zeromq::zmtp1_print;
 use crate::rpc_msg::{RM_DIRECTION, RM_XID, SUNRPC_CALL, SUNRPC_REPLY};
+use crate::signature::{CANT_CHECK_SIGNATURE, SIGNATURE_INVALID, SIGNATURE_VALID};
 use crate::tcp::*;
 use crate::util_print::{
     bittok2str_internal, fn_print_char, nd_print_invalid, nd_print_trunc, tok2str,
@@ -320,7 +322,16 @@ fn segment_print(
 
     if hlen > TCP_HDRLEN as u32 {
         let numbers = SackBase { rev, thseq, thack };
-        options_print(ndo, bp, hlen - TCP_HDRLEN as u32, numbers, flags, comma)?;
+        let seg = Segment { ip, length };
+        options_print(
+            ndo,
+            bp,
+            hlen - TCP_HDRLEN as u32,
+            numbers,
+            seg,
+            flags,
+            comma,
+        )?;
     }
 
     nd_print!(ndo, ", length {length}")?;
@@ -460,6 +471,7 @@ fn options_print(
     bp: &[u8],
     mut hlen: u32,
     base: SackBase,
+    seg: Segment,
     flags: u16,
     comma: &mut bool,
 ) -> Result<(), Goto> {
@@ -490,7 +502,13 @@ fn options_print(
             Some(name) => nd_print!(ndo, "{name}")?,
             None => nd_print!(ndo, "unknown-{opt}")?,
         }
-        let option = Opt { bp, cp, len, hlen };
+        let option = Opt {
+            bp,
+            cp,
+            len,
+            hlen,
+            seg,
+        };
         let datalen = option_print(ndo, option, opt, base, flags)?;
         cp += datalen as usize;
         // The data of an option never goes past the header, the checks of
@@ -518,6 +536,15 @@ struct Opt<'a> {
     cp: usize,
     len: u32,
     hlen: u32,
+    seg: Segment<'a>,
+}
+
+/// What a TCP-MD5 signature covers besides the TCP header, the IP header
+/// in front of it and the length of the data after it.
+#[derive(Clone, Copy)]
+struct Segment<'a> {
+    ip: &'a [u8],
+    length: u32,
 }
 
 impl Opt<'_> {
@@ -549,6 +576,65 @@ impl Opt<'_> {
 
 /// Prints the data of one option after its name and returns how many
 /// bytes of data the original takes from the header. print-tcp.c, tcp_print.
+/// Checks the TCP-MD5 signature at `rcvsig` in the segment `tp` with the
+/// secret of `-M`, RFC 2385. print-tcp.c, tcp_verify_signature.
+fn tcp_verify_signature(
+    ndo: &mut Netdissect,
+    seg: Segment,
+    tp: &[u8],
+    rcvsig: usize,
+) -> Result<u8, Goto> {
+    let off = usize::from(get_u8(tp, TH_OFFX2)? >> 4) * 4;
+    let Some(data) = tp.get(off..off + seg.length as usize) else {
+        nd_print!(ndo, "snaplen too short, ")?;
+        return Ok(CANT_CHECK_SIGNATURE);
+    };
+    let Some(secret) = ndo.sigsecret.clone() else {
+        nd_print!(ndo, "shared secret not supplied with -M, ")?;
+        return Ok(CANT_CHECK_SIGNATURE);
+    };
+    let ip = seg.ip;
+    let mut ctx = Md5::new();
+    // Step 1, the pseudo-header of IP.
+    match get_u8(ip, 0)? >> 4 {
+        4 => {
+            ctx.update(get_bytes(ip, IP_SRC, 4)?);
+            ctx.update(get_bytes(ip, IP_DST, 4)?);
+            ctx.update(&[0]);
+            ctx.update(&[get_u8(ip, 9)?]);
+            let ihl = u16::from(get_u8(ip, 0)? & 0x0f) * 4;
+            let tlen = get_be_u16(ip, 2)?.wrapping_sub(ihl);
+            ctx.update(&tlen.to_be_bytes());
+        }
+        6 => {
+            ctx.update(get_bytes(ip, IP6_SRC, 16)?);
+            ctx.update(get_bytes(ip, IP6_DST, 16)?);
+            ctx.update(&u32::from(get_be_u16(ip, 4)?).to_be_bytes());
+            ctx.update(&[0, 0, 0, IPPROTO_TCP]);
+        }
+        _ => {
+            nd_print!(ndo, "IP version not 4 or 6, ")?;
+            return Ok(CANT_CHECK_SIGNATURE);
+        }
+    }
+    // Step 2, the fixed TCP header with a zero checksum.
+    let mut header = [0u8; TCP_HDRLEN];
+    header.copy_from_slice(get_bytes(tp, 0, TCP_HDRLEN)?);
+    if let Some(sum) = header.get_mut(TH_SUM..TH_SUM + 2) {
+        sum.fill(0);
+    }
+    ctx.update(&header);
+    // Steps 3 and 4, the data and the secret.
+    ctx.update(data);
+    ctx.update(&secret);
+    let sig = ctx.finish();
+    if get_bytes(tp, rcvsig, TCP_SIGLEN)? == sig {
+        Ok(SIGNATURE_VALID)
+    } else {
+        Ok(SIGNATURE_INVALID)
+    }
+}
+
 fn option_print(
     ndo: &mut Netdissect,
     o: Opt,
@@ -599,8 +685,15 @@ fn option_print(
             let datalen = TCP_SIGLEN as u32;
             o.lencheck(datalen)?;
             nd_print!(ndo, " ")?;
-            for i in 0..datalen {
-                nd_print!(ndo, "{:02x}", o.u8_at(i)?)?;
+            match tcp_verify_signature(ndo, o.seg, o.bp, o.cp)? {
+                SIGNATURE_VALID => nd_print!(ndo, "valid")?,
+                SIGNATURE_INVALID => nd_print_invalid(ndo)?,
+                _ => {
+                    nd_print!(ndo, "can't check - ")?;
+                    for i in 0..datalen {
+                        nd_print!(ndo, "{:02x}", o.u8_at(i)?)?;
+                    }
+                }
             }
             datalen
         }
@@ -1147,7 +1240,7 @@ mod tests {
         md5.extend([1, 1]);
         assert_eq!(
             options(&md5),
-            "md5 000102030405060708090a0b0c0d0e0f,nop,nop]"
+            "md5 shared secret not supplied with -M, can't check - 000102030405060708090a0b0c0d0e0f,nop,nop]"
         );
         assert_eq!(
             options(&[34, 10, 1, 2, 3, 4, 5, 6, 7, 8, 1, 1]),

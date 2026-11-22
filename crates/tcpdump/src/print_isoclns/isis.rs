@@ -43,7 +43,7 @@ use crate::gmpls::{
 use crate::netdissect::{Goto, MAC_ADDR_LEN, Netdissect, PrintResult, Stop, nd_print, tcheck};
 use crate::nlpid::NLPID_VALUES;
 use crate::oui::OUI_VALUES;
-use crate::signature::{SIGNATURE_CHECK_VALUES, signature_verify};
+use crate::signature::{SIGNATURE_CHECK_VALUES, clear_field, signature_verify};
 use crate::util_print::{
     bittok2str, mask2plen, nd_print_invalid, nd_print_trunc, nd_printjnp, print_unknown_data,
     printf_fixed, tok2str,
@@ -1869,7 +1869,7 @@ fn isis_print_tlv(
                 tlen -= 16;
             }
         }
-        ISIS_TLV_AUTH => return print_tlv_auth(ndo, p, tptr, tlen),
+        ISIS_TLV_AUTH => return print_tlv_auth(ndo, p, tptr, tlen, length),
         ISIS_TLV_PTP_ADJ => {
             if tlen >= 1 {
                 let state = get_u8(p, tptr)?;
@@ -2161,6 +2161,7 @@ fn print_tlv_auth(
     p: &[u8],
     mut tptr: usize,
     mut tlen: u32,
+    length: u32,
 ) -> Result<Option<bool>, Goto> {
     if tlen < 1 {
         return Ok(None);
@@ -2182,7 +2183,16 @@ fn print_tlv_auth(
             if tlen != ISIS_SUBTLV_AUTH_MD5_LEN {
                 nd_print!(ndo, ", (invalid subTLV) ")?;
             }
-            let check = tok2str(SIGNATURE_CHECK_VALUES, signature_verify()).unwrap_or("Unknown");
+            // The signature covers the whole PDU with the checksum and
+            // the remaining lifetime of an LSP header cleared, at their
+            // places after the common header whatever the PDU type.
+            // print-isoclns.c, isis_clear_checksum_lifetime.
+            let sigcheck = signature_verify(ndo, p, 0, length as usize, tptr, |copy| {
+                let lsp = ISIS_COMMON_HEADER_SIZE;
+                clear_field(copy, lsp + 2, 2);
+                clear_field(copy, lsp + 4 + LSP_ID_LEN + 4, 2);
+            })?;
+            let check = tok2str(SIGNATURE_CHECK_VALUES, sigcheck).unwrap_or("Unknown");
             nd_print!(ndo, " ({check})")?;
         }
         ISIS_SUBTLV_AUTH_GENERIC => {

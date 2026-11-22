@@ -70,9 +70,9 @@ use crate::print::{MAXIMUM_SNAPLEN, get_if_printer, lookup_printer, pretty_print
 use crate::util_print::{bittok2str_or, localtime, strftime};
 use crate::{S_ERR_HOST_PROGRAM, S_ERR_ND_WRITE_FILE, S_SUCCESS};
 
-/// The short options of a Linux build without libcrypto, which has no `-E`
-/// and no `-M`. tcpdump.c, SHORTOPTS.
-const SHORTOPTS: &str = "aAbB:c:C:dDefF:gG:hHi:Ij:JKlLm:nNOpqQ:r:s:StT:uUvV:w:W:xXy:Yz:Z:#";
+/// The short options of a Linux build with libcrypto. tcpdump.c,
+/// SHORTOPTS.
+const SHORTOPTS: &str = "aAbB:c:C:dDefF:gG:hHi:Ij:JKlLm:M:nNOpqQ:r:s:StT:uUvV:w:W:xXy:Yz:Z:#";
 
 const OPTION_VERSION: i32 = 128;
 const OPTION_TSTAMP_PRECISION: i32 = 129;
@@ -235,8 +235,8 @@ const PCAP_D_INOUT: i32 = 0;
 const PCAP_D_IN: i32 = 1;
 const PCAP_D_OUT: i32 = 2;
 
-/// tcpdump.c, print_version. The port has no libcrypto, no libsmi and no
-/// sanitizer.
+/// tcpdump.c, print_version. The port has no libsmi and no sanitizer. Its
+/// cryptography is its own, so no version of OpenSSL follows.
 fn version_text(program: &str) -> String {
     format!(
         "{program} version {PACKAGE_VERSION}\n{PCAP_LIB_VERSION}\n\
@@ -247,13 +247,13 @@ fn version_text(program: &str) -> String {
 }
 
 /// tcpdump.c, print_usage, for the options of SHORTOPTS. The port has no
-/// libcrypto, no libsmi and no remote capture.
+/// libsmi and no remote capture.
 fn usage_text(program: &str) -> String {
     format!(
         "{}Usage: {program} [-AbdDefghHIJKlLnNOpqStuUvxX#] [ -B size ] [ -c count ] [--count]\n\
          \t\t[ -C file_size ] [ -F file ] [ -G seconds ]\n\
          \t\t[ -i interface ] [ --immediate-mode ] [ -j tstamptype ]\n\
-         \t\t[ --number ] [ --print ] [ -Q in|out|inout ]\n\
+         \t\t[ -M secret ] [ --number ] [ --print ] [ -Q in|out|inout ]\n\
          \t\t[ -r file ] [ -s snaplen ] [ -T type ] [ --version ]\n\
          \t\t[ -V file ] [ -w file ] [ -W filecount ] [ -y datalinktype ]\n\
          \t\t[ --time-stamp-precision precision ] [ --micro ] [ --nano ]\n\
@@ -927,6 +927,8 @@ fn parse_options(
                     "{program}: ignoring option '-m {module}' (no libsmi support)"
                 );
             }
+            // The TCP-MD5 shared secret.
+            _ if flag('M') => ndo.sigsecret = Some(value.as_encoded_bytes().to_vec()),
             _ if flag('O') => request.optimize = false,
             _ if flag('Q') => {
                 let text = value.to_string_lossy();
@@ -2256,14 +2258,14 @@ mod tests {
     }
 
     /// tcpdump.c, print_version and print_usage with the macros of a Linux
-    /// build without libcrypto and libsmi, on a 64-bit system.
+    /// build with libcrypto and without libsmi, on a 64-bit system.
     const USAGE: &str = "PROGRAM version 4.99.7\n\
         libpcap version 1.10.7\n\
         64-bit build, 64-bit time_t\n\
         Usage: PROGRAM [-AbdDefghHIJKlLnNOpqStuUvxX#] [ -B size ] [ -c count ] [--count]\n\
         \t\t[ -C file_size ] [ -F file ] [ -G seconds ]\n\
         \t\t[ -i interface ] [ --immediate-mode ] [ -j tstamptype ]\n\
-        \t\t[ --number ] [ --print ] [ -Q in|out|inout ]\n\
+        \t\t[ -M secret ] [ --number ] [ --print ] [ -Q in|out|inout ]\n\
         \t\t[ -r file ] [ -s snaplen ] [ -T type ] [ --version ]\n\
         \t\t[ -V file ] [ -w file ] [ -W filecount ] [ -y datalinktype ]\n\
         \t\t[ --time-stamp-precision precision ] [ --micro ] [ --nano ]\n\

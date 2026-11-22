@@ -15,6 +15,11 @@
 
 //! The check of packet signatures, after signature.c and signature.h.
 
+#![deny(clippy::indexing_slicing)]
+
+use crate::md5::hmac_md5;
+use crate::netdissect::{Netdissect, Stop, nd_print};
+
 pub const SIGNATURE_VALID: u8 = 0;
 pub const SIGNATURE_INVALID: u8 = 1;
 pub const CANT_ALLOCATE_COPY: u8 = 2;
@@ -28,12 +33,56 @@ pub const SIGNATURE_CHECK_VALUES: &[(u8, &str)] = &[
     (CANT_CHECK_SIGNATURE, "unchecked"),
 ];
 
-/// The result of the check of an HMAC-MD5 signature. signature.c,
-/// signature_verify. The original checks only with a secret from `-M`,
-/// which the port does not take yet, and reports the signature as
-/// unchecked without one.
-pub fn signature_verify() -> u8 {
-    CANT_CHECK_SIGNATURE
+/// The length of an HMAC-MD5 signature.
+const SIG_LEN: usize = 16;
+
+/// The result of the check of the HMAC-MD5 signature at `sig` in the
+/// `len` bytes of `data` from `start`, with the secret of `-M`. `clear`
+/// clears the other fields that the signature leaves out in a copy of these
+/// bytes. A signature that does not match is followed by the computed one.
+/// signature.c, signature_verify.
+pub fn signature_verify(
+    ndo: &mut Netdissect,
+    data: &[u8],
+    start: usize,
+    len: usize,
+    sig: usize,
+    clear: impl FnOnce(&mut [u8]),
+) -> Result<u8, Stop> {
+    let Some(secret) = ndo.sigsecret.as_deref() else {
+        return Ok(CANT_CHECK_SIGNATURE);
+    };
+    let Some(packet) = start.checked_add(len).and_then(|end| data.get(start..end)) else {
+        return Ok(CANT_CHECK_SIGNATURE);
+    };
+    let Some(received) = sig.checked_add(SIG_LEN).and_then(|end| data.get(sig..end)) else {
+        return Ok(CANT_CHECK_SIGNATURE);
+    };
+    // The signature lies inside the bytes that it signs.
+    let Some(at) = sig.checked_sub(start).filter(|at| at + SIG_LEN <= len) else {
+        return Ok(CANT_CHECK_SIGNATURE);
+    };
+    let mut copy = packet.to_vec();
+    if let Some(field) = copy.get_mut(at..at + SIG_LEN) {
+        field.fill(0);
+    }
+    clear(&mut copy);
+    let computed = hmac_md5(&copy, secret);
+    if received == computed {
+        return Ok(SIGNATURE_VALID);
+    }
+    for b in computed {
+        nd_print!(ndo, "{b:02x}")?;
+    }
+    Ok(SIGNATURE_INVALID)
+}
+
+/// Clears the bytes at `at` in a copy of a packet, where they are inside it.
+/// The callers of signature_verify clear a checksum or a lifetime.
+pub fn clear_field(copy: &mut [u8], at: usize, len: usize) {
+    if let Some(field) = at.checked_add(len).and_then(|end| copy.get_mut(at..end)) {
+        field.fill(0);
+    }
 }
 
 #[cfg(test)]

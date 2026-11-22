@@ -16,7 +16,7 @@ use std::time::{Duration, Instant};
 
 /// Build settings of the original that the port stands for. TESTrun takes
 /// them from config.h and from the `--fp-type` and `--time-t-size` options.
-const CONFIG: &[&str] = &["HAVE_FPTYPE1", "HAVE_TIME_T_64"];
+const CONFIG: &[&str] = &["HAVE_FPTYPE1", "HAVE_LIBCRYPTO", "HAVE_TIME_T_64"];
 
 /// A run that takes longer counts as a failure, so that an endless loop on a
 /// damaged packet cannot stall the suite.
@@ -451,6 +451,34 @@ fn t_sends_udp_to_the_printer_of_the_type() {
         let outcome = run_case(bin, &tests_dir, &new_dir, &case);
         assert_eq!(outcome, Outcome::Passed, "{args} on {name}");
     }
+}
+
+/// The tests of the original have no IS-IS or RSVP signature and no valid
+/// TCP-MD5 one. maint/signed_pcaps.py writes captures with them, and their
+/// expected outputs come from a build of the original.
+#[test]
+fn signatures_check_with_the_secret_of_m() {
+    let tests_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/signed");
+    let new_dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join("signed");
+    fs::create_dir_all(&new_dir).expect("directory for the output of the tests");
+    let bin = Path::new(env!("CARGO_BIN_EXE_tcpdump"));
+    let cases = fs::read_to_string(tests_dir.join("CASES")).expect("tests/signed/CASES");
+    let mut count = 0;
+    for line in cases.lines() {
+        let mut parts = line.splitn(4, ' ');
+        let mut next = || parts.next().unwrap_or_default().to_owned();
+        let case = TestCase {
+            name: next(),
+            input: next(),
+            output: next(),
+            args: next(),
+            ..TestCase::default()
+        };
+        let outcome = run_case(bin, &tests_dir, &new_dir, &case);
+        assert_eq!(outcome, Outcome::Passed, "{line}");
+        count += 1;
+    }
+    assert_eq!(count, 6);
 }
 
 #[test]

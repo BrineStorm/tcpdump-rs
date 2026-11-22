@@ -3,7 +3,9 @@
 Upstream: tcpdump 4.99.7, tag `tcpdump-4.99.7`. Capture files are read the way libpcap 1.10.7
 reads them.
 
-Original test suite: 634 of 634 tests pass, 19 more are skipped by the build settings.
+Original test suite: 634 of 642 tests pass, 11 more are skipped by the build settings. The
+test run stands for a build with libcrypto. The 8 failing tests need ESP decryption
+with `-E`.
 
 Filter tests of libpcap master: 2874 of 4357 accept tests pass, 164 more are skipped. 1080
 programs of master differ from those of libpcap 1.10.7 and 403 filters of master are
@@ -167,6 +169,9 @@ libpcap 1.10.7 pads an instruction without an operand. `tests/FILTER_DIFFERS.txt
   `--print` prints the written packets. `-C` starts a new file after the given size and `-W`
   cycles through that many files. `-G` starts a new file after the given seconds and names
   it by the time with `strftime`, and with `-W` alone it ends the run after that many files.
+- Signatures. `-M` checks TCP-MD5, IS-IS HMAC-MD5 and RSVP integrity signatures with an MD5
+  of the port. `maint/signed_pcaps.py` writes the signed captures of `tests/signed`, and their
+  expected outputs come from a build of the original.
 
 ## Next
 
@@ -191,8 +196,8 @@ libpcap 1.10.7 pads an instruction without an operand. `tests/FILTER_DIFFERS.txt
   which any user can create.
 - 24 printers that no test of the original reaches are still missing, such as pflog, USB,
   Bluetooth, PPI, token ring and FDDI, and so are parts of the 802.15.4 printer.
-- TCP-MD5 and IS-IS HMAC-MD5 signatures are printed without a check, like in a build of the
-  original without libcrypto.
+- ESP decryption with `-E` and the decryption in the IKE printer are still missing.
+- `--version` prints no OpenSSL version, since the cryptography of the port is its own.
 - SLL2 names the interface `?`. The original asks the machine that reads the file for the
   name of the interface index.
 - The encapsulation header that other printers put before Ethernet is still missing.
@@ -200,7 +205,6 @@ libpcap 1.10.7 pads an instruction without an operand. `tests/FILTER_DIFFERS.txt
   names them as missing.
 - On Windows, local times before 1970 and after the year 3000 print in UTC, since the C library
   refuses them.
-- Tests that need ESP decryption or the SMB printer are skipped, like in a build of the
-  original without them.
+- Tests that need the SMB printer are skipped, like in a build of the original without it.
 - The test run takes the build settings from a constant. The original asks the program
   through `--fp-type` and `--time-t-size`.

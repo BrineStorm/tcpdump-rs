@@ -26,7 +26,7 @@ use crate::extract::{get_be_u16, get_be_u24, get_be_u32, get_u8, tcheck_len};
 use crate::gmpls::{GMPLS_ENCODING_VALUES, GMPLS_PAYLOAD_VALUES, GMPLS_SWITCH_CAP_VALUES};
 use crate::netdissect::{Netdissect, PrintResult, Stop, nd_print};
 use crate::print_ether::ETHERTYPE_VALUES;
-use crate::signature::{SIGNATURE_CHECK_VALUES, signature_verify};
+use crate::signature::{SIGNATURE_CHECK_VALUES, clear_field, signature_verify};
 use crate::util_print::{
     bittok2str_or, fn_print_char, nd_print_invalid, nd_print_trunc, print_unknown_data,
     printf_alt_hex, printf_g, tok2str, tok2str_or_else,
@@ -677,9 +677,18 @@ fn rsvp_intserv_print(
 /// Prints the objects of a message from `tptr` on, `tlen` bytes, and
 /// returns false when an error ends the message. print-rsvp.c,
 /// rsvp_obj_print.
+/// The message that the objects belong to, which an integrity object
+/// signs. The pptr and plen arguments of rsvp_obj_print.
+#[derive(Clone, Copy)]
+struct Message {
+    start: usize,
+    len: usize,
+}
+
 fn rsvp_obj_print(
     ndo: &mut Netdissect,
     data: &[u8],
+    msg: Message,
     mut tptr: usize,
     indent: &str,
     mut tlen: u32,
@@ -725,7 +734,7 @@ fn rsvp_obj_print(
         tcheck_len(data, tptr, usize::from(obj_len))?;
         let obj_tptr = tptr + OBJECT_HEADER_LEN as usize;
         let obj_tlen = u32::from(obj_len) - OBJECT_HEADER_LEN;
-        let body = object_body(ndo, data, obj_tptr, obj_tlen, class_num, ctype, indent)?;
+        let body = object_body(ndo, data, msg, obj_tptr, obj_tlen, class_num, ctype, indent)?;
         match body {
             Body::Failed => return Ok(false),
             Body::Hexdump => {
@@ -745,9 +754,11 @@ fn rsvp_obj_print(
 
 /// Prints the body of an object, `t` bytes from `o` on, after its class
 /// and class type. print-rsvp.c, the switch of rsvp_obj_print.
+#[allow(clippy::too_many_arguments)]
 fn object_body(
     ndo: &mut Netdissect,
     data: &[u8],
+    msg: Message,
     o: usize,
     t: u32,
     class_num: u8,
@@ -786,7 +797,7 @@ fn object_body(
         RSVP_OBJ_MESSAGE_ID | RSVP_OBJ_MESSAGE_ID_ACK | RSVP_OBJ_MESSAGE_ID_LIST => {
             message_id(ndo, data, o, t, ctype, indent)
         }
-        RSVP_OBJ_INTEGRITY => integrity(ndo, data, o, t, ctype, indent),
+        RSVP_OBJ_INTEGRITY => integrity(ndo, data, msg, o, t, ctype, indent),
         RSVP_OBJ_ADMIN_STATUS => admin_status(ndo, data, o, t, ctype, indent),
         RSVP_OBJ_LABEL_SET => label_set(ndo, data, o, t, ctype, indent),
         RSVP_OBJ_S2L => sub_lsp(ndo, data, o, t, ctype, indent),
@@ -1830,6 +1841,7 @@ fn message_id(
 fn integrity(
     ndo: &mut Netdissect,
     data: &[u8],
+    msg: Message,
     o: usize,
     t: u32,
     ctype: u8,
@@ -1862,11 +1874,15 @@ fn integrity(
         get_be_u32(data, o + 24)?,
         get_be_u32(data, o + 28)?
     )?;
-    // Like a build of the original without libcrypto.
+    // The digest covers the message with its checksum cleared.
+    // print-rsvp.c, rsvp_clear_checksum.
+    let sigcheck = signature_verify(ndo, data, msg.start, msg.len, o + 16, |copy| {
+        clear_field(copy, 2, 2);
+    })?;
     nd_print!(
         ndo,
         " ({})",
-        tok2str(SIGNATURE_CHECK_VALUES, signature_verify()).unwrap_or("Unknown")
+        tok2str(SIGNATURE_CHECK_VALUES, sigcheck).unwrap_or("Unknown")
     )?;
     Ok(Body::Done)
 }
@@ -2037,6 +2053,7 @@ pub fn rsvp_print(ndo: &mut Netdissect, bp: &[u8], len: u32) -> PrintResult {
         );
     }
     let (msg_type, mut tlen) = common_header(ndo, bp, 0, "\n\t")?;
+    let plen = tlen;
     if tlen < COMMON_HEADER_LEN {
         return nd_print!(
             ndo,
@@ -2064,7 +2081,11 @@ pub fn rsvp_print(ndo: &mut Netdissect, bp: &[u8], len: u32) -> PrintResult {
                 }
                 let objects = tptr + usize::from(COMMON_HEADER_LEN);
                 let objects_len = u32::from(subtlen - COMMON_HEADER_LEN);
-                if !rsvp_obj_print(ndo, bp, objects, "\n\t    ", objects_len)? {
+                let msg = Message {
+                    start: tptr,
+                    len: subtlen.into(),
+                };
+                if !rsvp_obj_print(ndo, bp, msg, objects, "\n\t    ", objects_len)? {
                     return Ok(());
                 }
                 tptr += usize::from(subtlen);
@@ -2082,7 +2103,11 @@ pub fn rsvp_print(ndo: &mut Netdissect, bp: &[u8], len: u32) -> PrintResult {
         | RSVP_MSGTYPE_HELLO
         | RSVP_MSGTYPE_ACK
         | RSVP_MSGTYPE_SREFRESH => {
-            rsvp_obj_print(ndo, bp, tptr, "\n\t  ", u32::from(tlen))?;
+            let msg = Message {
+                start: 0,
+                len: plen.into(),
+            };
+            rsvp_obj_print(ndo, bp, msg, tptr, "\n\t  ", u32::from(tlen))?;
         }
         _ => {
             print_unknown_data(ndo, bp, tptr, "\n\t    ", u32::from(tlen))?;

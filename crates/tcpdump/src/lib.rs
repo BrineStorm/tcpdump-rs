@@ -18,6 +18,7 @@ pub mod in_cksum;
 pub mod ipproto;
 pub mod l2vpn;
 pub mod llc;
+pub mod md5;
 pub mod mib;
 pub mod mpls;
 pub mod netdissect;

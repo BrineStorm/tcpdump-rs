@@ -261,6 +261,8 @@ pub struct Netdissect<'a> {
     pub big_xflag: u32,
     /// `-A`, counted.
     pub aflag: u32,
+    /// `-M`, the secret of TCP-MD5 and of the HMAC-MD5 signatures.
+    pub sigsecret: Option<Vec<u8>>,
     /// The name of the protocol that is printed, for the truncation marker.
     pub protocol: &'static str,
     /// The length of the link-layer header, which `-x` and `-X` skip.
@@ -335,6 +337,7 @@ impl<'a> Netdissect<'a> {
             xflag: 0,
             big_xflag: 0,
             aflag: 0,
+            sigsecret: None,
             protocol: "",
             ll_hdr_len: 0,
             tv_ref: Timeval { sec: 0, usec: 0 },

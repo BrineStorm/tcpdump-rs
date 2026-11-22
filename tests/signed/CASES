@@ -1,0 +1,6 @@
+isis-md5-v isis-md5.pcap isis-md5-v.out -v
+isis-md5-m isis-md5.pcap isis-md5-m.out -v -M secret
+rsvp-md5-v rsvp-md5.pcap rsvp-md5-v.out -v
+rsvp-md5-m rsvp-md5.pcap rsvp-md5-m.out -v -M secret
+tcp-md5-v tcp-md5.pcap tcp-md5-v.out -v
+tcp-md5-m tcp-md5.pcap tcp-md5-m.out -v -M secret

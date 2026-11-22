@@ -45,8 +45,8 @@ bgp-4byte-asn bgp-4byte-asn.out
 bgp-addpath bgp-addpath.out
 bgp-aigp bgp-aigp.out
 bgp-aigp-2 bgp-aigp-2.out
-bgp-aigp-oobr-nossl bgp-aigp-oobr-nossl.out
-bgp-as-path-oobr-nossl bgp-as-path-oobr-nossl.out
+bgp-aigp-oobr-ssl bgp-aigp-oobr-ssl.out
+bgp-as-path-oobr-ssl bgp-as-path-oobr-ssl.out
 bgp-bgp_capabilities_print-oobr-1 bgp-bgp_capabilities_print-oobr-1.out
 bgp-bgp_capabilities_print-oobr-2 bgp-bgp_capabilities_print-oobr-2.out
 bgp-encap bgp-encap.out
