@@ -44,21 +44,12 @@ use tcpdump_sys::Service;
 /// than that, and a longer line goes on as the next one.
 const BUFSIZ: usize = 512;
 
-/// The services file. getservent.c, etc_path takes a file named `services`
-/// in the current directory when there is one, and else the one under
-/// `%SYSTEMROOT%`.
+/// The services file under `%SystemRoot%`. getservent.c, etc_path first
+/// takes a file named `services` in the current directory, which anyone
+/// who can write to that directory controls, so the port skips it.
 #[cfg(windows)]
 pub fn services() -> Vec<Service> {
-    const LOCAL: &str = "services";
-    let path = match std::env::var_os("SYSTEMROOT") {
-        Some(root) if std::fs::File::open(LOCAL).is_err() => {
-            let mut path = root;
-            path.push("\\System32\\drivers\\etc\\services");
-            std::path::PathBuf::from(path)
-        }
-        _ => std::path::PathBuf::from(LOCAL),
-    };
-    std::fs::read(path)
+    std::fs::read(crate::pcap::nametoaddr::windows_etc_path("services"))
         .map(|data| parse(&text_mode(&data)))
         .unwrap_or_default()
 }

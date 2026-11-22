@@ -1,7 +1,8 @@
 //! Damaged and hostile capture files that must not crash the program.
 
 use std::path::Path;
-use std::process::Command;
+use std::process::{Command, Stdio};
+use std::time::{Duration, Instant};
 
 /// A pcap file of one Ethernet frame with the given payload.
 fn ether_pcap(ethertype: u16, payload: &[u8]) -> Vec<u8> {
@@ -32,18 +33,38 @@ fn run_with(name: &str, file: &[u8], args: &[&str]) -> (Option<i32>, String) {
     std::fs::create_dir_all(&dir).expect("a directory for the test files");
     let path = dir.join(name);
     std::fs::write(&path, file).expect("the test file");
-    let output = Command::new(env!("CARGO_BIN_EXE_tcpdump"))
+    let out_path = dir.join(format!("{name}.out"));
+    let out = std::fs::File::create(&out_path).expect("a file for the output");
+    let mut child = Command::new(env!("CARGO_BIN_EXE_tcpdump"))
         .arg("-n")
         .args(args)
         .arg("-r")
         .arg(&path)
-        .output()
+        .stdin(Stdio::null())
+        .stdout(out)
+        .stderr(Stdio::null())
+        .spawn()
         .expect("the program runs");
-    (
-        output.status.code(),
-        String::from_utf8_lossy(&output.stdout).into_owned(),
-    )
+    // An endless loop on a damaged packet fails the test and does not
+    // stall the suite.
+    let started = Instant::now();
+    let status = loop {
+        if let Some(status) = child.try_wait().expect("the status of the program") {
+            break status;
+        }
+        if started.elapsed() > TIME_LIMIT {
+            let _ = child.kill();
+            let _ = child.wait();
+            panic!("{name} runs longer than {TIME_LIMIT:?}");
+        }
+        std::thread::sleep(Duration::from_millis(2));
+    };
+    let stdout = std::fs::read(&out_path).expect("the output");
+    (status.code(), String::from_utf8_lossy(&stdout).into_owned())
 }
+
+/// Far more than any of these files needs.
+const TIME_LIMIT: Duration = Duration::from_secs(60);
 
 #[test]
 fn deeply_nested_ip_packets_do_not_overflow_the_stack() {

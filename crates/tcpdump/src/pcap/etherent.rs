@@ -24,6 +24,28 @@
 /// `struct pcap_etherent`.
 const NAME_SIZE: usize = 121;
 
+/// The ethers file, read like fopen with mode "r". The original opens
+/// `/etc/ethers`, which on Windows is a folder at the root of the current
+/// drive that any user may create, so there the port reads the one in the
+/// system folder next to hosts and services.
+pub fn read_ethers() -> Option<Vec<u8>> {
+    if cfg!(windows) {
+        let data = std::fs::read(super::nametoaddr::windows_etc_path("ethers")).ok()?;
+        Some(crate::getservent::text_mode(&data))
+    } else {
+        std::fs::read("/etc/ethers").ok()
+    }
+}
+
+/// The address of the first entry with exactly the name.
+/// nametoaddr.c, pcap_ether_hostton.
+pub fn hostton(text: &[u8], name: &str) -> Option<[u8; 6]> {
+    etherents(text)
+        .into_iter()
+        .find(|(_, n)| n == name.as_bytes())
+        .map(|(addr, _)| addr)
+}
+
 /// The entries of an ethers file in its order, each a MAC address and a
 /// name. The file ends at the first entry that runs into its end.
 pub fn etherents(text: &[u8]) -> Vec<([u8; 6], Vec<u8>)> {
@@ -158,6 +180,16 @@ mod tests {
         let mut expected = one([0, 0x1b, 0x2c, 0x3d, 0x4e, 0x5f], "host1");
         expected.extend(one([0, 1, 2, 3, 4, 5], "host2#x"));
         assert_eq!(entries(text), expected);
+    }
+
+    /// strcmp in pcap_ether_hostton, and the first entry wins.
+    #[test]
+    fn hostton_takes_the_first_entry_with_exactly_the_name() {
+        let text = b"0:0:0:0:0:1 host\n0:0:0:0:0:2 host\n0:0:0:0:0:3 HOST2\n";
+        assert_eq!(hostton(text, "host"), Some([0, 0, 0, 0, 0, 1]));
+        assert_eq!(hostton(text, "HOST2"), Some([0, 0, 0, 0, 0, 3]));
+        assert_eq!(hostton(text, "host2"), None);
+        assert_eq!(hostton(text, "hos"), None);
     }
 
     #[test]

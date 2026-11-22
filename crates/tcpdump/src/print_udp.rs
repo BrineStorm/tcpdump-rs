@@ -389,7 +389,10 @@ fn packettype_print(
             udpipaddr_print(ndo, ip, Some(ports))?;
             return radius_print(ndo, cp, length);
         }
-        PacketType::Vxlan => "vxlan_print",
+        PacketType::Vxlan => {
+            udpipaddr_print(ndo, ip, Some(ports))?;
+            return vxlan_print(ndo, cp, length);
+        }
         PacketType::Pgm | PacketType::PgmZmtp1 => {
             udpipaddr_print(ndo, ip, Some(ports))?;
             return pgm_print(ndo, cp, length, ip);
@@ -402,7 +405,10 @@ fn packettype_print(
             udpipaddr_print(ndo, ip, Some(ports))?;
             return ptp_print(ndo, cp, length);
         }
-        PacketType::Someip => "someip_print",
+        PacketType::Someip => {
+            udpipaddr_print(ndo, ip, Some(ports))?;
+            return someip_print(ndo, cp, length);
+        }
         PacketType::Domain => {
             udpipaddr_print(ndo, ip, Some(ports))?;
             return domain_print(ndo, cp, length, false, false);

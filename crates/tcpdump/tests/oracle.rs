@@ -427,6 +427,32 @@ fn original_test_suite() {
     );
 }
 
+/// `-T` sends every UDP packet to the printer of the type. The ports of
+/// these files lead to the same printer, so the output stays that of the
+/// test. print-udp.c, udp_print.
+#[test]
+fn t_sends_udp_to_the_printer_of_the_type() {
+    let tests_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream/tests");
+    let new_dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join("packet-type");
+    fs::create_dir_all(&new_dir).expect("directory for the output of the tests");
+    let bin = Path::new(env!("CARGO_BIN_EXE_tcpdump"));
+    for (name, args) in [
+        ("vxlan", "-T vxlan -e"),
+        ("someip1", "-T someip"),
+        ("someip2", "-T someip"),
+    ] {
+        let case = TestCase {
+            name: name.to_owned(),
+            input: format!("{name}.pcap"),
+            output: format!("{name}.out"),
+            args: args.to_owned(),
+            ..TestCase::default()
+        };
+        let outcome = run_case(bin, &tests_dir, &new_dir, &case);
+        assert_eq!(outcome, Outcome::Passed, "{args} on {name}");
+    }
+}
+
 #[test]
 fn panics_and_system_stops_are_crashes() {
     assert!(!crashed(Some(0)));

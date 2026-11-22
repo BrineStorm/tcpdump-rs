@@ -43,7 +43,8 @@ pub trait Names: std::fmt::Debug {
 
 /// The databases of the system. The resolver of the system finds the
 /// hosts, and the port reads the ethers and networks files like glibc,
-/// which the expected outputs of tcpdump come from.
+/// which the expected outputs of tcpdump come from. On Windows the ethers
+/// file is read like libpcap reads it there.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct SystemNames;
 
@@ -56,7 +57,11 @@ impl Names for SystemNames {
     }
 
     fn ether_hostton(&self, name: &str) -> Option<[u8; 6]> {
-        find_ether(&system_file("/etc/ethers", "ethers"), name)
+        if cfg!(windows) {
+            super::etherent::hostton(&super::etherent::read_ethers()?, name)
+        } else {
+            find_ether(&system_file("/etc/ethers", "ethers"), name)
+        }
     }
 
     fn nametonetaddr(&self, name: &str) -> u32 {
@@ -148,12 +153,7 @@ impl Transport {
 /// getaddrinfo and getprotobyname.
 fn system_file(unix: &str, windows: &str) -> String {
     let path = if cfg!(windows) {
-        let root = std::env::var("SystemRoot").unwrap_or_else(|_| "C:\\Windows".to_string());
-        std::path::Path::new(&root)
-            .join("System32")
-            .join("drivers")
-            .join("etc")
-            .join(windows)
+        windows_etc_path(windows)
     } else {
         std::path::PathBuf::from(unix)
     };
@@ -161,6 +161,17 @@ fn system_file(unix: &str, windows: &str) -> String {
     std::fs::read(path)
         .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
         .unwrap_or_default()
+}
+
+/// A file of the system folder of Windows that has hosts, such as
+/// `services` or `ethers`. Only an administrator writes there.
+pub(crate) fn windows_etc_path(name: &str) -> std::path::PathBuf {
+    let root = std::env::var_os("SystemRoot").unwrap_or_else(|| "C:\\Windows".into());
+    std::path::Path::new(&root)
+        .join("System32")
+        .join("drivers")
+        .join("etc")
+        .join(name)
 }
 
 /// The port of a service for one transport protocol, or None. gencode.c,

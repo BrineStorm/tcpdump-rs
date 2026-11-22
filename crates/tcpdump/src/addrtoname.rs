@@ -77,25 +77,19 @@ pub fn etheraddr_string(ndo: &Netdissect, addr: &[u8; MAC_ADDR_LEN]) -> String {
 /// Fills the names of MAC addresses that the system gives at the start.
 /// addrtoname.c, init_etherarray.
 pub fn init_etherarray(ndo: &mut Netdissect) {
-    // Without ether_ntohost the original reads the whole ethers file. On
-    // Windows the path is relative to the root of the current drive.
+    // Without ether_ntohost the original reads the whole ethers file.
     let ethers = if tcpdump_sys::HAS_ETHER_NTOHOST {
         None
     } else {
-        std::fs::read("/etc/ethers").ok()
+        crate::pcap::etherent::read_ethers()
     };
     fill_ethers(ndo, ethers);
 }
 
 fn fill_ethers(ndo: &mut Netdissect, ethers: Option<Vec<u8>>) {
     let names = ndo.ether_names.get_mut();
-    if let Some(data) = ethers {
-        // fopen with mode "r", and a later line wins.
-        let text = if cfg!(windows) {
-            crate::getservent::text_mode(&data)
-        } else {
-            data
-        };
+    if let Some(text) = ethers {
+        // A later line wins.
         for (addr, name) in crate::pcap::etherent::etherents(&text) {
             names.insert(addr, String::from_utf8_lossy(&name).into_owned());
         }

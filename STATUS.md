@@ -186,11 +186,11 @@ libpcap 1.10.7 pads an instruction without an operand. `tests/FILTER_DIFFERS.txt
 
 ## Known gaps
 
-- On Windows filters on MAC names read the ethers file of the system folder by the rules of
-  glibc, while the printers read `/etc/ethers` like libpcap for Windows does.
-- The printers of IP payloads other than IPv4, IPv6, ICMP, UDP and TCP are still missing, and so
-  are the printers behind UDP and TCP ports.
-- The printers behind LLC and SNAP, such as the Cisco protocols, are still missing.
+- On Windows the ethers and services files are read from the system folder next to hosts. The
+  original reads `\etc\ethers` of the current drive and a `services` file of the current folder,
+  which any user can create.
+- 24 printers that no test of the original reaches are still missing, such as pflog, USB,
+  Bluetooth, PPI, token ring and FDDI, and so are parts of the 802.15.4 printer.
 - TCP-MD5 and IS-IS HMAC-MD5 signatures are printed without a check, like in a build of the
   original without libcrypto.
 - SLL2 names the interface `?`. The original asks the machine that reads the file for the
