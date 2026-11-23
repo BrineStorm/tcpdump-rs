@@ -155,6 +155,39 @@ unsafe extern "C" {
     fn localtime_r(time: *const std::ffi::c_long, tm: *mut CTm) -> *mut CTm;
 }
 
+#[cfg(unix)]
+unsafe extern "C" {
+    fn if_indextoname(
+        index: std::ffi::c_uint,
+        name: *mut std::ffi::c_char,
+    ) -> *mut std::ffi::c_char;
+}
+
+/// The name of the network interface with this index on this machine,
+/// `if_indextoname` of net/if.h. tcpdump for Windows is built without
+/// net/if.h, so there it is always `None`. print-sll.c, sll2_if_print.
+pub fn interface_name(index: u32) -> Option<Vec<u8>> {
+    #[cfg(unix)]
+    {
+        /// IF_NAMESIZE of net/if.h on Linux, the BSDs and macOS.
+        const IF_NAMESIZE: usize = 16;
+        let mut name = [0u8; IF_NAMESIZE];
+        // SAFETY: `name` has the IF_NAMESIZE bytes that the call may write,
+        // the NUL included.
+        let found = unsafe { if_indextoname(index, name.as_mut_ptr().cast()) };
+        if found.is_null() {
+            return None;
+        }
+        let name = std::ffi::CStr::from_bytes_until_nul(&name).ok()?;
+        Some(name.to_bytes().to_vec())
+    }
+    #[cfg(windows)]
+    {
+        let _ = index;
+        None
+    }
+}
+
 /// `tzset`. Reads the time zone of the machine, or the `TZ` variable when it
 /// is set, for the next calls of [`localtime`]. tcpdump.c, main. The zone
 /// is read once, since `_tzset` rewrites the names in place while another
@@ -332,6 +365,14 @@ mod tests {
 
     /// The test runs get `TZ=GMT0` from the cargo configuration, like the
     /// test script of the original.
+    #[test]
+    fn interface_names_come_from_the_system() {
+        // No machine has an interface with the index 0.
+        assert_eq!(interface_name(0), None);
+        #[cfg(target_os = "linux")]
+        assert_eq!(interface_name(1).as_deref(), Some(&b"lo"[..]));
+    }
+
     #[test]
     fn local_time_follows_the_tz_variable() {
         tz_set();

@@ -208,8 +208,6 @@ libpcap 1.10.7 pads an instruction without an operand. `tests/FILTER_DIFFERS.txt
 - `-E` decrypts only AES and triple DES. Other ciphers of libcrypto print a
   `** Not implemented` line. With Blowfish the build of the original crashes.
 - `--version` prints no OpenSSL version, since the cryptography of the port is its own.
-- SLL2 names the interface `?`. The original asks the machine that reads the file for the
-  name of the interface index.
 - On Windows, local times before 1970 and after the year 3000 print in UTC, since the C library
   refuses them.
 - Tests that need the SMB printer are skipped, like in a build of the original without it.

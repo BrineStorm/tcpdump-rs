@@ -157,11 +157,14 @@ pub fn sll_if_print(ndo: &mut Netdissect, h: &PacketHeader, p: &[u8]) -> PrintRe
 pub fn sll2_if_print(ndo: &mut Netdissect, h: &PacketHeader, p: &[u8]) -> PrintResult {
     ndo.protocol = "sll2";
     tcheck_len(p, 0, SLL2_HDR_LEN as usize)?;
-    // The original built with net/if.h, as on Linux, names the interface
-    // of the index with if_indextoname on the machine that reads the file.
-    // The port reads files of other machines, so it prints the "?" of an
-    // index that names no interface.
-    nd_print!(ndo, "{:<5} ", "?")?;
+    // The interface of the index on the machine that reads the file, as in
+    // the original built with net/if.h. The port has "?" on Windows too.
+    let if_index = get_be_u32(p, SLL2_IF_INDEX)?;
+    let ifname = (ndo.interface_name)(if_index).map_or_else(
+        || "?".to_owned(),
+        |name| String::from_utf8_lossy(&name).into_owned(),
+    );
+    nd_print!(ndo, "{ifname:<5} ")?;
     let name = pkttype_name(u16::from(get_u8(p, SLL2_PKTTYPE)?));
     nd_print!(ndo, "{name:<3} ")?;
     if ndo.eflag != 0 {
@@ -358,6 +361,12 @@ mod tests {
             )
         );
         assert_eq!(hdrlen, 20);
+        // The name of the interface comes from the machine that reads the
+        // file, padded to five places.
+        let (out, _) = print(sll2_if_print, &sll2(0x88b5, &[0xab, 0xcd]), |ndo| {
+            ndo.interface_name = |index| (index == 3).then(|| b"eth0".to_vec());
+        });
+        assert!(out.starts_with("eth0  B   ifindex 3 "), "{out}");
     }
 
     #[test]

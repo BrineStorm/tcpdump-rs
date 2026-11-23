@@ -1699,6 +1699,7 @@ fn run(
         ndo.f_localnet = localnet;
         ndo.f_netmask = netmask;
     }
+    ndo.interface_name = tcpdump_sys::interface_name;
     if ndo.nflag == 0 {
         ndo.host_name = tcpdump_sys::host_name;
         ndo.host_name6 = tcpdump_sys::host_name6;

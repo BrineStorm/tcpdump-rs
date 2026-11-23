@@ -314,6 +314,9 @@ pub struct Netdissect<'a> {
     pub(crate) host_name6: fn(&[u8; 16]) -> Option<Vec<u8>>,
     /// `ether_ntohost` of the system, set like `host_name`.
     pub(crate) ether_name: fn(&[u8; 6]) -> Option<Vec<u8>>,
+    /// `if_indextoname` of the system for SLL2. The program sets it, and
+    /// unit tests may put their own in.
+    pub(crate) interface_name: fn(u32) -> Option<Vec<u8>>,
     /// The captured packet that the printers see. A printer may reach
     /// past the end of the data it received, up to an end saved in
     /// `snapends`.
@@ -370,6 +373,7 @@ impl<'a> Netdissect<'a> {
             host_name: |_| None,
             host_name6: |_| None,
             ether_name: |_| None,
+            interface_name: |_| None,
             packet: Rc::from([]),
             snapends: Vec::new(),
         }
