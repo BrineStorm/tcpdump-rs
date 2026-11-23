@@ -36,6 +36,7 @@ use crate::print_babel::babel_print;
 use crate::print_bcm_li::bcm_li_print;
 use crate::print_bfd::bfd_print;
 use crate::print_bootp::bootp_print;
+use crate::print_cnfp::cnfp_print;
 use crate::print_dhcp6::dhcp6_print;
 use crate::print_domain::domain_print;
 use crate::print_geneve::geneve_print;
@@ -50,6 +51,7 @@ use crate::print_ldp::ldp_print;
 use crate::print_lisp::lisp_print;
 use crate::print_lmp::lmp_print;
 use crate::print_lspping::lspping_print;
+use crate::print_lwapp::{lwapp_control_print, lwapp_data_print};
 use crate::print_lwres::lwres_print;
 use crate::print_mpls::mpls_print;
 use crate::print_nfs::{nfsreply_noaddr_print, nfsreply_print, nfsreq_noaddr_print};
@@ -66,6 +68,7 @@ use crate::print_sflow::sflow_print;
 use crate::print_sip::sip_print;
 use crate::print_snmp::snmp_print;
 use crate::print_someip::someip_print;
+use crate::print_sunrpc::sunrpc_print;
 use crate::print_syslog::syslog_print;
 use crate::print_tftp::tftp_print;
 use crate::print_timed::timed_print;
@@ -344,22 +347,25 @@ fn packettype_print(
     ip: &[u8],
     ports: (u16, u16),
 ) -> PrintResult {
-    let name = match packettype {
+    match packettype {
         PacketType::Rpc => {
             // An RPC message prints its own addresses.
             if get_be_u32(cp, RM_DIRECTION)? == SUNRPC_CALL {
-                return not_implemented(ndo, "sunrpc_print");
+                return sunrpc_print(ndo, cp, length, ip);
             }
-            return nfsreply_print(ndo, cp, length, ip);
+            nfsreply_print(ndo, cp, length, ip)
         }
         PacketType::Vat => {
             udpipaddr_print(ndo, ip, Some(ports))?;
-            return vat_print(ndo, cp, length);
+            vat_print(ndo, cp, length)
         }
-        PacketType::Wb => "wb_print",
+        PacketType::Wb => {
+            udpipaddr_print(ndo, ip, Some(ports))?;
+            wb_print(ndo, cp, length)
+        }
         PacketType::Rtp => {
             udpipaddr_print(ndo, ip, Some(ports))?;
-            return rtp_print(ndo, cp, length);
+            rtp_print(ndo, cp, length)
         }
         PacketType::Rtcp => {
             udpipaddr_print(ndo, ip, Some(ports))?;
@@ -371,56 +377,54 @@ fn packettype_print(
                     None => break,
                 }
             }
-            return Ok(());
+            Ok(())
         }
         PacketType::Snmp => {
             udpipaddr_print(ndo, ip, Some(ports))?;
-            return snmp_print(ndo, cp, length);
+            snmp_print(ndo, cp, length)
         }
-        PacketType::Cnfp => "cnfp_print",
+        PacketType::Cnfp => {
+            udpipaddr_print(ndo, ip, Some(ports))?;
+            cnfp_print(ndo, cp)
+        }
         PacketType::Tftp => {
             udpipaddr_print(ndo, ip, Some(ports))?;
-            return tftp_print(ndo, cp, length);
+            tftp_print(ndo, cp, length)
         }
         PacketType::Aodv => {
             udpipaddr_print(ndo, ip, Some(ports))?;
-            return aodv_print(ndo, cp, length, get_u8(ip, 0)? >> 4 == 6);
+            aodv_print(ndo, cp, length, get_u8(ip, 0)? >> 4 == 6)
         }
         PacketType::Radius => {
             udpipaddr_print(ndo, ip, Some(ports))?;
-            return radius_print(ndo, cp, length);
+            radius_print(ndo, cp, length)
         }
         PacketType::Vxlan => {
             udpipaddr_print(ndo, ip, Some(ports))?;
-            return vxlan_print(ndo, cp, length);
+            vxlan_print(ndo, cp, length)
         }
         PacketType::Pgm | PacketType::PgmZmtp1 => {
             udpipaddr_print(ndo, ip, Some(ports))?;
-            return pgm_print(ndo, cp, length, ip);
+            pgm_print(ndo, cp, length, ip)
         }
         PacketType::Lmp => {
             udpipaddr_print(ndo, ip, Some(ports))?;
-            return lmp_print(ndo, cp, length);
+            lmp_print(ndo, cp, length)
         }
         PacketType::Ptp => {
             udpipaddr_print(ndo, ip, Some(ports))?;
-            return ptp_print(ndo, cp, length);
+            ptp_print(ndo, cp, length)
         }
         PacketType::Someip => {
             udpipaddr_print(ndo, ip, Some(ports))?;
-            return someip_print(ndo, cp, length);
+            someip_print(ndo, cp, length)
         }
         PacketType::Domain => {
             udpipaddr_print(ndo, ip, Some(ports))?;
-            return domain_print(ndo, cp, length, false, false);
+            domain_print(ndo, cp, length, false, false)
         }
-        PacketType::Carp | PacketType::Zmtp1 | PacketType::Resp => return Ok(()),
-    };
-    udpipaddr_print(ndo, ip, Some(ports))?;
-    if packettype == PacketType::Wb {
-        return wb_print(ndo, cp, length);
+        PacketType::Carp | PacketType::Zmtp1 | PacketType::Resp => Ok(()),
     }
-    not_implemented(ndo, name)
 }
 
 /// The printer for the ports of a datagram, in the order of the checks of
@@ -713,6 +717,10 @@ pub fn udp_print(
         Some("vqp_print") => vqp_print(ndo, cp, length),
         Some("rx_print") => rx_print(ndo, cp, length, sport, dport, bp2),
         Some("zep_print") => zep_print(ndo, cp, length),
+        Some("lwapp_control_print") => {
+            lwapp_control_print(ndo, cp, length, dport == LWAPP_CONTROL_PORT)
+        }
+        Some("lwapp_data_print") => lwapp_data_print(ndo, cp, length),
         Some("olsr_print") => olsr_print(ndo, cp, length, get_u8(bp2, 0)? >> 4 == 6),
         Some(name) => not_implemented(ndo, name),
         None => length_print(ndo, ulen, length, fragmented),
@@ -932,9 +940,14 @@ mod tests {
             print(&packet, 16, |ndo| ndo.packettype = Some(PacketType::Tftp)),
             "10.0.0.1.1 > 10.0.0.2.2: TFTP, length 8, tftp-#0"
         );
+        let call: Vec<u8> = [0x1234, 0, 2, 100_000, 2, 3, 0, 0]
+            .iter()
+            .flat_map(|w: &u32| w.to_be_bytes())
+            .collect();
+        let rpc = datagram(IPPROTO_UDP, &udp(1, 2, 40, 0, &call));
         assert_eq!(
-            print(&packet, 16, |ndo| ndo.packettype = Some(PacketType::Rpc)),
-            "** Not implemented: sunrpc_print"
+            print(&rpc, 40, |ndo| ndo.packettype = Some(PacketType::Rpc)),
+            "10.0.0.1.0x1234 > 10.0.0.2.0x6f: 32 getport 100000.2"
         );
         assert_eq!(
             print(&packet, 16, |ndo| ndo.packettype = Some(PacketType::Carp)),

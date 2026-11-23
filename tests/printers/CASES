@@ -28,3 +28,9 @@ mpcp mpcp.pcap mpcp.out
 mpcp-v mpcp.pcap mpcp-v.out -v
 realtek realtek.pcap realtek.out
 realtek-e realtek.pcap realtek-e.out -e
+rpc rpc.pcap rpc.out -T rpc
+rpc-v rpc.pcap rpc-v.out -T rpc -v
+cnfp cnfp.pcap cnfp.out -T cnfp
+cnfp-v cnfp.pcap cnfp-v.out -T cnfp -v
+lwapp lwapp.pcap lwapp.out
+lwapp-v lwapp.pcap lwapp-v.out -v

@@ -1,0 +1,188 @@
+    1  1970-01-01 00:16:40.000000 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 70)
+    10.0.0.1.12345 > 10.0.0.2.12223: LWAPPv0, Control frame, Radio-id 2, Flags [Control], Frag-id 9, length 30
+	AP identity: 00:0b:85:01:02:03
+	  Msg type: Discovery req (1), Seqnum: 7, Msg len: 4, Session: 0xdeadbeef
+	  Msg type: Echo req (22), Seqnum: 7, Msg len: 0, Session: 0xdeadbeef
+	  Msg type: Unknown (99), Seqnum: 7, Msg len: 2, Session: 0xdeadbeef
+    2  1970-01-01 00:16:41.000001 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 44)
+    10.0.0.1.12223 > 10.0.0.2.12345: LWAPPv0, Control frame, Radio-id 2, Flags [Not Last, Control], Frag-id 9, length 10
+	  Msg type: Discovery resp (2), Seqnum: 7, Msg len: 2, Session: 0xdeadbeef
+    3  1970-01-01 00:16:42.000002 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 52)
+    10.0.0.1.12345 > 10.0.0.2.12223: LWAPPv0, Control frame, Radio-id 2, Flags [Fragment, Control], Frag-id 9, length 10
+	AP identity: 00:0b:85:01:02:03
+	  Msg goes past end of PDU
+    4  1970-01-01 00:16:43.000003 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 40)
+    10.0.0.1.12345 > 10.0.0.2.12223: LWAPPv0, Control frame, Radio-id 2, Flags [Control], Frag-id 9, length 5
+	AP identity: 00:0b:85:01:02:03 [|lwapp_control]
+    5  1970-01-01 00:16:44.000004 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 40)
+    10.0.0.1.12345 > 10.0.0.2.12223: LWAPPv0, Control frame, Radio-id 2, Flags [Control], Frag-id 9, length 0
+	AP identity: 00:0b:85:01:02:03
+    6  1970-01-01 00:16:45.000005 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 40)
+    10.0.0.1.12345 > 10.0.0.2.12223: LWAPP version 1 packet not supported
+    7  1970-01-01 00:16:46.000006 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 48)
+    10.0.0.1.12345 > 10.0.0.2.12223: LWAPPv0, Control frame, Radio-id 2, Flags [Control], Frag-id 9, length 12
+	AP identity: 00:0b:85:01:02:03
+	  Msg type: Join req (3), Seqnum: 7, Msg len: 4, Session: 0xdeadbeef
+    8  1970-01-01 00:16:47.000007 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 32)
+    10.0.0.1.12345 > 10.0.0.2.12223:  [|lwapp_control]
+    9  1970-01-01 00:16:48.000008 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 58)
+    10.0.0.1.12222 > 10.0.0.2.12345: LWAPPv0, Data frame, Radio-id 2, Flags [none], Frag-id 9, length 30
+	0x0000:  0802 0000 0000 0000 0000 0000 0000 0000
+	0x0010:  0000 0000 0000 0000
+   10  1970-01-01 00:16:49.000009 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 34)
+    10.0.0.1.12345 > 10.0.0.2.12222: LWAPPv0, Data frame, Radio-id 2, Flags [Not Last], length 3 < transport header length
+   11  1970-01-01 00:16:50.000010 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 34)
+    10.0.0.1.12345 > 10.0.0.2.12222: LWAPP version 3 packet not supported
+   12  1970-01-01 00:16:51.000011 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 30)
+    10.0.0.1.12345 > 10.0.0.2.12222:  [|lwapp_data]
+   13  1970-01-01 00:16:52.000012 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 40)
+    10.0.0.1.12345 > 10.0.0.2.12222: LWAPPv0, Data frame, Radio-id 2, Flags [none], Frag-id 9, length 100
+	0x0000:  6162 6364 6566
+   14  1970-01-01 00:16:53.000013 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 70)
+    10.0.0.1.12345 > 10.0.0.2.12223:  [|lwapp_control]
+   15  1970-01-01 00:16:54.000014 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 70)
+    10.0.0.1.12345 > 10.0.0.2.12223:  [|lwapp_control]
+   16  1970-01-01 00:16:55.000015 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 70)
+    10.0.0.1.12345 > 10.0.0.2.12223:  [|lwapp_control]
+   17  1970-01-01 00:16:56.000016 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 70)
+    10.0.0.1.12345 > 10.0.0.2.12223:  [|lwapp_control]
+   18  1970-01-01 00:16:57.000017 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 70)
+    10.0.0.1.12345 > 10.0.0.2.12223:  [|lwapp_control]
+   19  1970-01-01 00:16:58.000018 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 70)
+    10.0.0.1.12345 > 10.0.0.2.12223:  [|lwapp_control]
+   20  1970-01-01 00:16:59.000019 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 70)
+    10.0.0.1.12345 > 10.0.0.2.12223:  [|lwapp_control]
+   21  1970-01-01 00:17:00.000020 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 70)
+    10.0.0.1.12345 > 10.0.0.2.12223:  [|lwapp_control]
+   22  1970-01-01 00:17:01.000021 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 70)
+    10.0.0.1.12345 > 10.0.0.2.12223:  [|lwapp_control]
+   23  1970-01-01 00:17:02.000022 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 70)
+    10.0.0.1.12345 > 10.0.0.2.12223:  [|lwapp_control]
+   24  1970-01-01 00:17:03.000023 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 70)
+    10.0.0.1.12345 > 10.0.0.2.12223:  [|lwapp_control]
+   25  1970-01-01 00:17:04.000024 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 70)
+    10.0.0.1.12345 > 10.0.0.2.12223:  [|lwapp_control]
+   26  1970-01-01 00:17:05.000025 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 70)
+    10.0.0.1.12345 > 10.0.0.2.12223: LWAPPv0, Control frame, Radio-id 2, Flags [Control], Frag-id 9, length 30
+	AP identity: 00:0b:85:01:02:03 [|lwapp_control]
+   27  1970-01-01 00:17:06.000026 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 70)
+    10.0.0.1.12345 > 10.0.0.2.12223: LWAPPv0, Control frame, Radio-id 2, Flags [Control], Frag-id 9, length 30
+	AP identity: 00:0b:85:01:02:03 [|lwapp_control]
+   28  1970-01-01 00:17:07.000027 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 70)
+    10.0.0.1.12345 > 10.0.0.2.12223: LWAPPv0, Control frame, Radio-id 2, Flags [Control], Frag-id 9, length 30
+	AP identity: 00:0b:85:01:02:03 [|lwapp_control]
+   29  1970-01-01 00:17:08.000028 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 70)
+    10.0.0.1.12345 > 10.0.0.2.12223: LWAPPv0, Control frame, Radio-id 2, Flags [Control], Frag-id 9, length 30
+	AP identity: 00:0b:85:01:02:03 [|lwapp_control]
+   30  1970-01-01 00:17:09.000029 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 70)
+    10.0.0.1.12345 > 10.0.0.2.12223: LWAPPv0, Control frame, Radio-id 2, Flags [Control], Frag-id 9, length 30
+	AP identity: 00:0b:85:01:02:03 [|lwapp_control]
+   31  1970-01-01 00:17:10.000030 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 70)
+    10.0.0.1.12345 > 10.0.0.2.12223: LWAPPv0, Control frame, Radio-id 2, Flags [Control], Frag-id 9, length 30
+	AP identity: 00:0b:85:01:02:03 [|lwapp_control]
+   32  1970-01-01 00:17:11.000031 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 70)
+    10.0.0.1.12345 > 10.0.0.2.12223: LWAPPv0, Control frame, Radio-id 2, Flags [Control], Frag-id 9, length 30
+	AP identity: 00:0b:85:01:02:03 [|lwapp_control]
+   33  1970-01-01 00:17:12.000032 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 70)
+    10.0.0.1.12345 > 10.0.0.2.12223: LWAPPv0, Control frame, Radio-id 2, Flags [Control], Frag-id 9, length 30
+	AP identity: 00:0b:85:01:02:03 [|lwapp_control]
+   34  1970-01-01 00:17:13.000033 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 70)
+    10.0.0.1.12345 > 10.0.0.2.12223: LWAPPv0, Control frame, Radio-id 2, Flags [Control], Frag-id 9, length 30
+	AP identity: 00:0b:85:01:02:03
+	  Msg type: Discovery req (1), Seqnum: 7, Msg len: 4, Session: 0xdeadbeef [|lwapp_control]
+   35  1970-01-01 00:17:14.000034 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 70)
+    10.0.0.1.12345 > 10.0.0.2.12223: LWAPPv0, Control frame, Radio-id 2, Flags [Control], Frag-id 9, length 30
+	AP identity: 00:0b:85:01:02:03
+	  Msg type: Discovery req (1), Seqnum: 7, Msg len: 4, Session: 0xdeadbeef [|lwapp_control]
+   36  1970-01-01 00:17:15.000035 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 70)
+    10.0.0.1.12345 > 10.0.0.2.12223: LWAPPv0, Control frame, Radio-id 2, Flags [Control], Frag-id 9, length 30
+	AP identity: 00:0b:85:01:02:03
+	  Msg type: Discovery req (1), Seqnum: 7, Msg len: 4, Session: 0xdeadbeef [|lwapp_control]
+   37  1970-01-01 00:17:16.000036 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 70)
+    10.0.0.1.12345 > 10.0.0.2.12223: LWAPPv0, Control frame, Radio-id 2, Flags [Control], Frag-id 9, length 30
+	AP identity: 00:0b:85:01:02:03
+	  Msg type: Discovery req (1), Seqnum: 7, Msg len: 4, Session: 0xdeadbeef [|lwapp_control]
+   38  1970-01-01 00:17:17.000037 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 70)
+    10.0.0.1.12345 > 10.0.0.2.12223: LWAPPv0, Control frame, Radio-id 2, Flags [Control], Frag-id 9, length 30
+	AP identity: 00:0b:85:01:02:03
+	  Msg type: Discovery req (1), Seqnum: 7, Msg len: 4, Session: 0xdeadbeef [|lwapp_control]
+   39  1970-01-01 00:17:18.000038 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 70)
+    10.0.0.1.12345 > 10.0.0.2.12223: LWAPPv0, Control frame, Radio-id 2, Flags [Control], Frag-id 9, length 30
+	AP identity: 00:0b:85:01:02:03
+	  Msg type: Discovery req (1), Seqnum: 7, Msg len: 4, Session: 0xdeadbeef [|lwapp_control]
+   40  1970-01-01 00:17:19.000039 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 70)
+    10.0.0.1.12345 > 10.0.0.2.12223: LWAPPv0, Control frame, Radio-id 2, Flags [Control], Frag-id 9, length 30
+	AP identity: 00:0b:85:01:02:03
+	  Msg type: Discovery req (1), Seqnum: 7, Msg len: 4, Session: 0xdeadbeef [|lwapp_control]
+   41  1970-01-01 00:17:20.000040 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 70)
+    10.0.0.1.12345 > 10.0.0.2.12223: LWAPPv0, Control frame, Radio-id 2, Flags [Control], Frag-id 9, length 30
+	AP identity: 00:0b:85:01:02:03
+	  Msg type: Discovery req (1), Seqnum: 7, Msg len: 4, Session: 0xdeadbeef [|lwapp_control]
+   42  1970-01-01 00:17:21.000041 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 70)
+    10.0.0.1.12345 > 10.0.0.2.12223: LWAPPv0, Control frame, Radio-id 2, Flags [Control], Frag-id 9, length 30
+	AP identity: 00:0b:85:01:02:03
+	  Msg type: Discovery req (1), Seqnum: 7, Msg len: 4, Session: 0xdeadbeef [|lwapp_control]
+   43  1970-01-01 00:17:22.000042 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 70)
+    10.0.0.1.12345 > 10.0.0.2.12223: LWAPPv0, Control frame, Radio-id 2, Flags [Control], Frag-id 9, length 30
+	AP identity: 00:0b:85:01:02:03
+	  Msg type: Discovery req (1), Seqnum: 7, Msg len: 4, Session: 0xdeadbeef [|lwapp_control]
+   44  1970-01-01 00:17:23.000043 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 70)
+    10.0.0.1.12345 > 10.0.0.2.12223: LWAPPv0, Control frame, Radio-id 2, Flags [Control], Frag-id 9, length 30
+	AP identity: 00:0b:85:01:02:03
+	  Msg type: Discovery req (1), Seqnum: 7, Msg len: 4, Session: 0xdeadbeef [|lwapp_control]
+   45  1970-01-01 00:17:24.000044 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 70)
+    10.0.0.1.12345 > 10.0.0.2.12223: LWAPPv0, Control frame, Radio-id 2, Flags [Control], Frag-id 9, length 30
+	AP identity: 00:0b:85:01:02:03
+	  Msg type: Discovery req (1), Seqnum: 7, Msg len: 4, Session: 0xdeadbeef [|lwapp_control]
+   46  1970-01-01 00:17:25.000045 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 70)
+    10.0.0.1.12345 > 10.0.0.2.12223: LWAPPv0, Control frame, Radio-id 2, Flags [Control], Frag-id 9, length 30
+	AP identity: 00:0b:85:01:02:03
+	  Msg type: Discovery req (1), Seqnum: 7, Msg len: 4, Session: 0xdeadbeef
+	  Msg type: Echo req (22), Seqnum: 7, Msg len: 0, Session: 0xdeadbeef [|lwapp_control]
+   47  1970-01-01 00:17:26.000046 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 70)
+    10.0.0.1.12345 > 10.0.0.2.12223: LWAPPv0, Control frame, Radio-id 2, Flags [Control], Frag-id 9, length 30
+	AP identity: 00:0b:85:01:02:03
+	  Msg type: Discovery req (1), Seqnum: 7, Msg len: 4, Session: 0xdeadbeef
+	  Msg type: Echo req (22), Seqnum: 7, Msg len: 0, Session: 0xdeadbeef [|lwapp_control]
+   48  1970-01-01 00:17:27.000047 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 70)
+    10.0.0.1.12345 > 10.0.0.2.12223: LWAPPv0, Control frame, Radio-id 2, Flags [Control], Frag-id 9, length 30
+	AP identity: 00:0b:85:01:02:03
+	  Msg type: Discovery req (1), Seqnum: 7, Msg len: 4, Session: 0xdeadbeef
+	  Msg type: Echo req (22), Seqnum: 7, Msg len: 0, Session: 0xdeadbeef [|lwapp_control]
+   49  1970-01-01 00:17:28.000048 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 70)
+    10.0.0.1.12345 > 10.0.0.2.12223: LWAPPv0, Control frame, Radio-id 2, Flags [Control], Frag-id 9, length 30
+	AP identity: 00:0b:85:01:02:03
+	  Msg type: Discovery req (1), Seqnum: 7, Msg len: 4, Session: 0xdeadbeef
+	  Msg type: Echo req (22), Seqnum: 7, Msg len: 0, Session: 0xdeadbeef [|lwapp_control]
+   50  1970-01-01 00:17:29.000049 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 70)
+    10.0.0.1.12345 > 10.0.0.2.12223: LWAPPv0, Control frame, Radio-id 2, Flags [Control], Frag-id 9, length 30
+	AP identity: 00:0b:85:01:02:03
+	  Msg type: Discovery req (1), Seqnum: 7, Msg len: 4, Session: 0xdeadbeef
+	  Msg type: Echo req (22), Seqnum: 7, Msg len: 0, Session: 0xdeadbeef [|lwapp_control]
+   51  1970-01-01 00:17:30.000050 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 70)
+    10.0.0.1.12345 > 10.0.0.2.12223: LWAPPv0, Control frame, Radio-id 2, Flags [Control], Frag-id 9, length 30
+	AP identity: 00:0b:85:01:02:03
+	  Msg type: Discovery req (1), Seqnum: 7, Msg len: 4, Session: 0xdeadbeef
+	  Msg type: Echo req (22), Seqnum: 7, Msg len: 0, Session: 0xdeadbeef [|lwapp_control]
+   52  1970-01-01 00:17:31.000051 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 70)
+    10.0.0.1.12345 > 10.0.0.2.12223: LWAPPv0, Control frame, Radio-id 2, Flags [Control], Frag-id 9, length 30
+	AP identity: 00:0b:85:01:02:03
+	  Msg type: Discovery req (1), Seqnum: 7, Msg len: 4, Session: 0xdeadbeef
+	  Msg type: Echo req (22), Seqnum: 7, Msg len: 0, Session: 0xdeadbeef [|lwapp_control]
+   53  1970-01-01 00:17:32.000052 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 70)
+    10.0.0.1.12345 > 10.0.0.2.12223: LWAPPv0, Control frame, Radio-id 2, Flags [Control], Frag-id 9, length 30
+	AP identity: 00:0b:85:01:02:03
+	  Msg type: Discovery req (1), Seqnum: 7, Msg len: 4, Session: 0xdeadbeef
+	  Msg type: Echo req (22), Seqnum: 7, Msg len: 0, Session: 0xdeadbeef [|lwapp_control]
+   54  1970-01-01 00:17:33.000053 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 70)
+    10.0.0.1.12345 > 10.0.0.2.12223: LWAPPv0, Control frame, Radio-id 2, Flags [Control], Frag-id 9, length 30
+	AP identity: 00:0b:85:01:02:03
+	  Msg type: Discovery req (1), Seqnum: 7, Msg len: 4, Session: 0xdeadbeef
+	  Msg type: Echo req (22), Seqnum: 7, Msg len: 0, Session: 0xdeadbeef
+	  Msg type: Unknown (99), Seqnum: 7, Msg len: 2, Session: 0xdeadbeef
+   55  1970-01-01 00:17:34.000054 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 70)
+    10.0.0.1.12345 > 10.0.0.2.12223: LWAPPv0, Control frame, Radio-id 2, Flags [Control], Frag-id 9, length 30
+	AP identity: 00:0b:85:01:02:03
+	  Msg type: Discovery req (1), Seqnum: 7, Msg len: 4, Session: 0xdeadbeef
+	  Msg type: Echo req (22), Seqnum: 7, Msg len: 0, Session: 0xdeadbeef
+	  Msg type: Unknown (99), Seqnum: 7, Msg len: 2, Session: 0xdeadbeef

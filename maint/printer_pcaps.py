@@ -305,8 +305,79 @@ def realtek():
     return DLT_EN10MB, frames, ['', '-e']
 
 
+def udp_ports(sport, dport, data):
+    """An IPv4 datagram with UDP between the ports."""
+    return ipv4(17, struct.pack('>HHHH', sport, dport, 8 + len(data), 0) + data)
+
+
+def rpc():
+    """print-sunrpc.c, after -T rpc."""
+    def call(proc, rpcvers=2):
+        return struct.pack('>8I', 0x1234abcd, 0, rpcvers, 100000, 2, proc, 0, 0)
+    payloads = [call(p) for p in (0, 1, 2, 3, 4, 5, 9)] + [call(3, 3), call(3)[:31]]
+    frames = [ether(0x0800, udp_ports(800, 111, p)) for p in payloads]
+    frames.append(ether(0x86dd, udp_ipv6(call(5))))
+    frames += cuts(frames[3], IP_START + 8)
+    return DLT_EN10MB, frames, ['-T rpc', '-T rpc -v']
+
+
+def cnfp():
+    """print-cnfp.c, after -T cnfp."""
+    def header(ver, count, uptime, extra=b''):
+        return struct.pack('>HHIII', ver, count, uptime, 1700000000, 5) + extra
+    def record(proto, flags, v1):
+        common = (b'\x0a\x01\x02\x03\xc0\xa8\x00\x01\x0a\x00\x00\xfe'
+                  + struct.pack('>HHIIII', 3, 4, 10, 1500, 12345, 67890)
+                  + struct.pack('>HH', 1025, 80))
+        if v1:
+            return common + b'\x00\x00' + bytes([proto, 0x10, flags]) + bytes(7)
+        return (common + bytes([0, flags, proto, 0x08]) + struct.pack('>HH', 65001, 65002)
+                + b'\x18\x10' + b'\x02\x03' + b'\x0a\x00\x00\x09')
+    recs1 = record(6, 0x12, True) + record(17, 0, True)
+    recs5 = record(6, 0x3f, False) + record(1, 0, False)
+    seq = struct.pack('>IBBH', 42, 1, 2, 0)
+    payloads = [
+        header(1, 0, (2 << 16) | 345) + recs1, header(1, 1, 999) + recs1,
+        header(5, 0, (2 << 16) | 7) + seq + recs5, header(6, 0, (2 << 16) | 7) + seq + recs5,
+        header(6, 0, (1 << 16)) + seq + record(6, 0, False), header(7, 0, 0),
+        header(1, 0, 0) + b'xyz', header(5, 0, 0),
+    ]
+    frames = [ether(0x0800, udp_ports(2055, 9996, p)) for p in payloads]
+    frames += cuts(frames[3], IP_START + 8)
+    return DLT_EN10MB, frames, ['-T cnfp', '-T cnfp -v']
+
+
+def lwapp():
+    """print-lwapp.c, after the UDP ports 12222 and 12223."""
+    ident = b'\x00\x0b\x85\x01\x02\x03'
+    def msg(mtype, body):
+        return struct.pack('>BBHI', mtype, 7, len(body), 0xdeadbeef) + body
+    def transport(flags, body, rid=2, length=None):
+        return struct.pack('>BBH', (rid << 3) | flags, 9,
+                           len(body) if length is None else length) + b'\x00\x00' + body
+    msgs = msg(1, b'abcd') + msg(22, b'') + msg(99, b'xy')
+    payloads = [
+        (12345, 12223, ident + transport(4, msgs)),
+        (12223, 12345, transport(5, msg(2, b'ok'))),
+        (12345, 12223, ident + transport(6, msg(3, b'abcd'), length=10)),
+        (12345, 12223, ident + transport(4, b'', length=5)),
+        (12345, 12223, ident + transport(4, b'')),
+        (12345, 12223, ident + b'\x40' + bytes(5)),
+        (12345, 12223, ident + transport(4, msg(3, b'abcd'))[:14]),
+        (12345, 12223, ident[:4]),
+        (12222, 12345, transport(0, b'\x08\x02' + bytes(22), length=30)),
+        (12345, 12222, transport(1, b'', length=3)),
+        (12345, 12222, b'\xc0' + bytes(5)),
+        (12345, 12222, b'\x00\x01'),
+        (12345, 12222, transport(0, b'abcdef', length=100)),
+    ]
+    frames = [ether(0x0800, udp_ports(s, d, p)) for s, d, p in payloads]
+    frames += cuts(frames[0], IP_START + 8)
+    return DLT_EN10MB, frames, ['', '-v']
+
+
 PRINTERS = [carp, mobile, egp, beep, msdp, ap1394, symantec, ipfc, enc, zep, mpcp,
-            realtek]
+            realtek, rpc, cnfp, lwapp]
 
 
 def case_name(printer, args):
