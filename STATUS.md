@@ -175,8 +175,8 @@ libpcap 1.10.7 pads an instruction without an operand. `tests/FILTER_DIFFERS.txt
   for CARP, EGP, minimal IP encapsulation, BEEP, MSDP, IP over FireWire and Fibre Channel,
   the Symantec firewall, the IPsec interface of OpenBSD, ZEP, MPCP, the Realtek protocols,
   calls of the portmapper, NetFlow, LWAPP, token ring, FDDI, the LAN Emulation of ATM, PPI,
-  Bluetooth, USB, pflog and the security header and commands of 802.15.4 into
-  `tests/printers`, and their expected outputs come from a build of the original.
+  Bluetooth, USB, pflog and the security header, commands and information elements of
+  802.15.4 into `tests/printers`, and their expected outputs come from a build of the original.
 - Decryption. `-E` reads secrets from the command line and from files, decrypts ESP with AES
   and triple DES of the port and decrypts the encrypted payloads of IKEv2.
   `maint/esp_probe.sh` compares bad secrets with a build of the original.
@@ -202,7 +202,7 @@ libpcap 1.10.7 pads an instruction without an operand. `tests/FILTER_DIFFERS.txt
 - On Windows the ethers and services files are read from the system folder next to hosts. The
   original reads `\etc\ethers` of the current drive and a `services` file of the current folder,
   which any user can create.
-- The 802.15.4 printer still lacks information elements and multipurpose frames.
+- The 802.15.4 printer still lacks multipurpose frames.
 - `-E` decrypts only AES and triple DES. Other ciphers of libcrypto print a
   `** Not implemented` line. With Blowfish the build of the original crashes.
 - `--version` prints no OpenSSL version, since the cryptography of the port is its own.

@@ -83,6 +83,16 @@ pub fn get_le_u16(data: &[u8], offset: usize) -> Result<u16, Truncated> {
     get_be_u16(data, offset).map(u16::swap_bytes)
 }
 
+/// `GET_LE_U_3`, `GET_LE_U_5` and `GET_LE_U_6`, a little-endian number of
+/// `len` bytes, at most 8.
+pub fn get_le_uint(data: &[u8], offset: usize, len: usize) -> Result<u64, Truncated> {
+    let bytes = get_bytes(data, offset, len)?;
+    Ok(bytes
+        .iter()
+        .rev()
+        .fold(0, |all, &b| all << 8 | u64::from(b)))
+}
+
 /// `GET_LE_U_4`.
 pub fn get_le_u32(data: &[u8], offset: usize) -> Result<u32, Truncated> {
     get_be_u32(data, offset).map(u32::swap_bytes)

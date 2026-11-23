@@ -551,9 +551,80 @@ def wpan():
     return 195, frames, ['', '-v', '-vv', '-vvv -e']
 
 
+def header_ie(element_id, data, type1=False):
+    return struct.pack('<H', len(data) | element_id << 7 | (0x8000 if type1 else 0)) + data
+
+
+def payload_ie(group_id, data, type0=False):
+    return struct.pack('<H', len(data) | group_id << 11 | (0 if type0 else 0x8000)) + data
+
+
+def mlme_ie(sub_id, data, long=False):
+    if long:
+        return struct.pack('<H', len(data) | sub_id << 11 | 0x8000) + data
+    return struct.pack('<H', len(data) | sub_id << 8) + data
+
+
+def wpan_ie():
+    """print-802_15_4.c, the header and payload IEs of version 2 frames."""
+    # A data frame with IEs, short addresses and the PAN of the destination.
+    head = struct.pack('<HB', 0xaa41, 5) + b'\x34\x12\x02\x00\x01\x00'
+    dsme = (b'\xff\xcf\x00\x5f' + bytes(range(1, 7)) + b'\x10\x00\x01\x00\x02\x00\xaa\xbb'
+            + b'\x03\x04\x05\x00\x01\x00')
+    dsme_ext = (b'\xff\xcf\x00\x0f\x1d' + bytes(range(1, 7)) + b'\x10\x00\x01\x00\x01\x00\xaa'
+                + b'\x03\x04\x05\x00\x00\x00' + b'\x02\x0b\x00\x0c\x00')
+    headers = b''.join([
+        header_ie(0x1a, b'\x01\x00\x02\x00'), header_ie(0x1a, b'\x01\x00\x02\x00\x03\x00'),
+        header_ie(0x1a, b'\x01\x00\x02\x00\x03'), header_ie(0x1a, b'\x01\x00'),
+        header_ie(0x1b, b'\x01\x02\x03\x00'), header_ie(0x1b, b'\x01\x02\x03'),
+        header_ie(0x1d, b'\x01\x00\x02\x00'), header_ie(0x1d, b'\x01\x00\x02'),
+        header_ie(0x1e, b'\x34\x02'), header_ie(0x1e, b'\x34\x8e'),
+        header_ie(0x00, b'\x00\x12\x4b\x01\x02'), header_ie(0x00, b'\x00\x12'),
+        header_ie(0x2a, b'\x01\x02'), header_ie(0x05, b''), header_ie(0x10, b'\x01', type1=True),
+        header_ie(0x7f, b''),
+    ])
+    slotframes = (b'\x02' + b'\x01\x65\x00\x02' + b'\x02\x00\x03\x00\x1f' + b'\x04\x00\x05\x00\x03'
+                  + b'\x02\x66\x00\x03' + b'\x06\x00\x07\x00\x01')
+    hopping = (b'\x01\x09\x0a\x00\x01\x02\x03\x04\xff\x03' + b'\x02\x00\x0b\x00\x0c\x00'
+               + b'\x05\x00')
+    mlme = b''.join([
+        mlme_ie(0x1a, b'\x01\x02\x03\x04\x05\x06'), mlme_ie(0x1a, b'\x01\x02\x03\x04'),
+        mlme_ie(0x1b, slotframes), mlme_ie(0x1c, b'\x07'), mlme_ie(0x1c, bytes(range(25))),
+        mlme_ie(0x1c, bytes(range(27))), mlme_ie(0x1c, b'\x01\x02\x03'),
+        mlme_ie(0x09, hopping, long=True), mlme_ie(0x09, b'\x04', long=True),
+        mlme_ie(0x09, b'\x04\x00\x01', long=True), mlme_ie(0x08, b'\x00\x12\x4b\x09', long=True),
+        mlme_ie(0x20, b'\x01\x02'), mlme_ie(0x21, b''),
+    ])
+    payloads = b''.join([
+        payload_ie(0x1, mlme), payload_ie(0x2, b'\x00\x12\x4b\x01'), payload_ie(0x2, b'\x00'),
+        payload_ie(0x3, b'\x08\x01\x02\xc0'), payload_ie(0x3, b'\x09\xc1'),
+        payload_ie(0x3, b'\x0a\x00\x10\x00\x02\x00\xc2'), payload_ie(0x3, b'\x0a\x01\xc3'),
+        payload_ie(0x3, b'\x0c\x02\xc4'), payload_ie(0x3, b'\x0a\x00\x10'),
+        payload_ie(0x3, b'\x0e'), payload_ie(0x3, b'\x0e\x00\x01'),
+        payload_ie(0x3, b'\x0e\x00\x01\x02'), payload_ie(0x3, b'\x0b\xc5'),
+        payload_ie(0x3, b'\x08\x01'), payload_ie(0x5, b'\x01\x02\x03'), payload_ie(0x0, b'\x01'),
+        payload_ie(0x4, b''), payload_ie(0xf, b''),
+    ])
+    frames = [
+        head + headers + b'data',
+        head + header_ie(0x1c, dsme) + header_ie(0x21, dsme_ext) + header_ie(0x1c, b'\xff\xcf')
+        + header_ie(0x21, dsme[:3]) + header_ie(0x7e, b'') + payloads + b'tail',
+        head + header_ie(0x7e, b'') + payload_ie(0x6, b'\x01', type0=True) + b'\x10\x88\x01',
+        head + header_ie(0x7e, b'') + payload_ie(0x1, b'\x01\x02\x03'),
+        head + header_ie(0x7e, b'') + payload_ie(0x1, mlme_ie(0x1a, b'\x01\x02\x03\x04') + b'\x00'),
+        head + header_ie(0x1a, b'\x01\x00\x02\x00')[:4],
+        head + header_ie(0x7e, b''),
+        struct.pack('<HB', 0xaa49, 5) + b'\x34\x12\x02\x00\x01\x00' + b'\x25\x01\x00\x00\x00'
+        + header_ie(0x7e, b'') + b'secret' + b'\x01\x02\x03\x04',
+    ]
+    frames = [wpan_fcs(f) for f in frames]
+    frames += cuts(frames[0], 9)
+    return 195, frames, ['', '-vvv', '-vvvv -e']
+
+
 PRINTERS = [carp, mobile, egp, beep, msdp, ap1394, symantec, ipfc, enc, zep, mpcp,
             realtek, rpc, cnfp, lwapp, token, fddi, lane, ppi, bt, usb, usb_mmapped, pflog,
-            wpan]
+            wpan, wpan_ie]
 
 
 def case_name(printer, args):

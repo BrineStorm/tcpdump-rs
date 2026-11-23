@@ -64,3 +64,6 @@ wpan wpan.pcap wpan.out
 wpan-v wpan.pcap wpan-v.out -v
 wpan-vv wpan.pcap wpan-vv.out -vv
 wpan-vvve wpan.pcap wpan-vvve.out -vvv -e
+wpan_ie wpan_ie.pcap wpan_ie.out
+wpan_ie-vvv wpan_ie.pcap wpan_ie-vvv.out -vvv
+wpan_ie-vvvve wpan_ie.pcap wpan_ie-vvvve.out -vvvv -e
