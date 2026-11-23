@@ -174,7 +174,8 @@ libpcap 1.10.7 pads an instruction without an operand. `tests/FILTER_DIFFERS.txt
 - Printers that no test of the original reaches. `maint/printer_pcaps.py` writes captures
   for CARP, EGP, minimal IP encapsulation, BEEP, MSDP, IP over FireWire and Fibre Channel,
   the Symantec firewall, the IPsec interface of OpenBSD, ZEP, MPCP, the Realtek protocols,
-  calls of the portmapper, NetFlow and LWAPP into `tests/printers`, and their expected outputs
+  calls of the portmapper, NetFlow, LWAPP, token ring and FDDI into `tests/printers`, and
+  their expected outputs
   come from a build of the original.
 - Decryption. `-E` reads secrets from the command line and from files, decrypts ESP with AES
   and triple DES of the port and decrypts the encrypted payloads of IKEv2.
@@ -201,8 +202,8 @@ libpcap 1.10.7 pads an instruction without an operand. `tests/FILTER_DIFFERS.txt
 - On Windows the ethers and services files are read from the system folder next to hosts. The
   original reads `\etc\ethers` of the current drive and a `services` file of the current folder,
   which any user can create.
-- 9 printers that no test of the original reaches are still missing, such as pflog, USB,
-  Bluetooth, PPI, token ring and FDDI, and so are parts of the 802.15.4 printer.
+- 5 printers that no test of the original reaches are still missing, pflog, USB, Bluetooth,
+  PPI and LANE, and so are parts of the 802.15.4 printer.
 - `-E` decrypts only AES and triple DES. Other ciphers of libcrypto print a
   `** Not implemented` line. With Blowfish the build of the original crashes.
 - `--version` prints no OpenSSL version, since the cryptography of the port is its own.

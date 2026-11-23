@@ -1,0 +1,44 @@
+    1  1970-01-01 00:16:40.000000 11:12:13:14:15:16 > 01:02:03:04:05:06, length 55: LLC, dsap SNAP (0xaa) Individual, ssap SNAP (0xaa) Command, ctrl 0x03: oui Ethernet (0x000000), ethertype IPv4 (0x0800), length 33: 10.0.0.1.1234 > 10.0.0.2.40000: UDP, length 5
+    2  1970-01-01 00:16:41.000001 11:12:13:14:15:16 > 01:02:03:04:05:06, length 61: rt = c6b0:11:22 (4472) LLC, dsap SNAP (0xaa) Individual, ssap SNAP (0xaa) Command, ctrl 0x03: oui Ethernet (0x000000), ethertype IPv4 (0x0800), length 33: 10.0.0.1.1234 > 10.0.0.2.40000: UDP, length 5
+    3  1970-01-01 00:16:42.000002 11:12:13:14:15:16 > 01:02:03:04:05:06, length 63: rt = 820:1234:fff1:abcd (2052) LLC, dsap SNAP (0xaa) Individual, ssap SNAP (0xaa) Command, ctrl 0x03: oui Ethernet (0x000000), ethertype IPv4 (0x0800), length 33: 10.0.0.1.1234 > 10.0.0.2.40000: UDP, length 5
+    4  1970-01-01 00:16:43.000003 11:12:13:14:15:16 > 01:02:03:04:05:06, length 57: rt = 0 (516) LLC, dsap Null (0x00) Individual, ssap Null (0x00) Command, ctrl 0xaaaa: Information, send seq 85, rcv seq 85, Flags [Command], length 43
+    5  1970-01-01 00:16:44.000004 11:12:13:14:15:16 > 01:02:03:04:05:06, length 58: rt = 170 (??) LLC, dsap Unknown (0x70) Individual, ssap Unknown (0x78) Command, ctrl 0xaaaa: Information, send seq 85, rcv seq 85, Flags [Command], length 43
+    6  1970-01-01 00:16:45.000005 11:12:13:14:15:16 > 01:02:03:04:05:06, length 57: rt = 2340 (8144) LLC, dsap SNAP (0xaa) Individual, ssap 802.1B I (0x02) Response, ctrl 0x0000: Information, send seq 0, rcv seq 0, Flags [Response], length 40
+    7  1970-01-01 00:16:46.000006 11:12:13:14:15:16 > 01:02:03:04:05:06, length 21: 
+    8  1970-01-01 00:16:47.000007 11:12:13:14:15:16 > 01:02:03:04:05:06, length 25: rt = 450:101 (11407) 
+    9  1970-01-01 00:16:48.000008 11:12:13:14:15:16 > 01:02:03:04:05:06, length 21: LLC, dsap STP (0x42) Individual, ssap STP (0x42) Command, ctrl 0x03: unknown STP version, length 4
+   10  1970-01-01 00:16:49.000009 11:12:13:14:15:16 > 01:02:03:04:05:06, length 16:  [|token-ring]
+   11  1970-01-01 00:16:50.000010  [|token-ring]
+   12  1970-01-01 00:16:51.000011 11:12:13:14:15:16 > 01:02:03:04:05:06, length 15:  [|token-ring]
+   13  1970-01-01 00:16:52.000012  [|token-ring]
+   14  1970-01-01 00:16:53.000013  [|token-ring]
+   15  1970-01-01 00:16:54.000014  [|token-ring]
+   16  1970-01-01 00:16:55.000015  [|token-ring]
+   17  1970-01-01 00:16:56.000016  [|token-ring]
+   18  1970-01-01 00:16:57.000017  [|token-ring]
+   19  1970-01-01 00:16:58.000018  [|token-ring]
+   20  1970-01-01 00:16:59.000019  [|token-ring]
+   21  1970-01-01 00:17:00.000020  [|token-ring]
+   22  1970-01-01 00:17:01.000021  [|token-ring]
+   23  1970-01-01 00:17:02.000022  [|token-ring]
+   24  1970-01-01 00:17:03.000023  [|token-ring]
+   25  1970-01-01 00:17:04.000024  [|token-ring]
+   26  1970-01-01 00:17:05.000025 11:12:13:14:15:16 > 01:02:03:04:05:06, length 61:  [|token-ring]
+   27  1970-01-01 00:17:06.000026 11:12:13:14:15:16 > 01:02:03:04:05:06, length 61:  [|token-ring]
+   28  1970-01-01 00:17:07.000027 11:12:13:14:15:16 > 01:02:03:04:05:06, length 61:  [|token-ring]
+   29  1970-01-01 00:17:08.000028 11:12:13:14:15:16 > 01:02:03:04:05:06, length 61:  [|token-ring]
+   30  1970-01-01 00:17:09.000029 11:12:13:14:15:16 > 01:02:03:04:05:06, length 61:  [|token-ring]
+   31  1970-01-01 00:17:10.000030 11:12:13:14:15:16 > 01:02:03:04:05:06, length 61:  [|token-ring]
+   32  1970-01-01 00:17:11.000031 11:12:13:14:15:16 > 01:02:03:04:05:06, length 61: rt = c6b0:11:22 (4472)  [|llc]
+   33  1970-01-01 00:17:12.000032 11:12:13:14:15:16 > 01:02:03:04:05:06, length 61: rt = c6b0:11:22 (4472)  [|llc]
+	0x0000:  aa                                       .
+   34  1970-01-01 00:17:13.000033 11:12:13:14:15:16 > 01:02:03:04:05:06, length 61: rt = c6b0:11:22 (4472)  [|llc]
+	0x0000:  aaaa                                     ..
+   35  1970-01-01 00:17:14.000034 11:12:13:14:15:16 > 01:02:03:04:05:06, length 61: rt = c6b0:11:22 (4472) LLC, dsap SNAP (0xaa) Individual, ssap SNAP (0xaa) Command, ctrl 0x03:  [|snap]
+   36  1970-01-01 00:17:15.000035 11:12:13:14:15:16 > 01:02:03:04:05:06, length 61: rt = c6b0:11:22 (4472) LLC, dsap SNAP (0xaa) Individual, ssap SNAP (0xaa) Command, ctrl 0x03:  [|snap]
+   37  1970-01-01 00:17:16.000036 11:12:13:14:15:16 > 01:02:03:04:05:06, length 61: rt = c6b0:11:22 (4472) LLC, dsap SNAP (0xaa) Individual, ssap SNAP (0xaa) Command, ctrl 0x03:  [|snap]
+   38  1970-01-01 00:17:17.000037 11:12:13:14:15:16 > 01:02:03:04:05:06, length 61: rt = c6b0:11:22 (4472) LLC, dsap SNAP (0xaa) Individual, ssap SNAP (0xaa) Command, ctrl 0x03:  [|snap]
+   39  1970-01-01 00:17:18.000038 11:12:13:14:15:16 > 01:02:03:04:05:06, length 61: rt = c6b0:11:22 (4472) LLC, dsap SNAP (0xaa) Individual, ssap SNAP (0xaa) Command, ctrl 0x03:  [|snap]
+   40  1970-01-01 00:17:19.000039 11:12:13:14:15:16 > 01:02:03:04:05:06, length 61: rt = c6b0:11:22 (4472) LLC, dsap SNAP (0xaa) Individual, ssap SNAP (0xaa) Command, ctrl 0x03: oui Ethernet (0x000000), ethertype IPv4 (0x0800), length 33:  [|ip]
+   41  1970-01-01 00:17:20.000040 11:12:13:14:15:16 > 01:02:03:04:05:06, length 61: rt = c6b0:11:22 (4472) LLC, dsap SNAP (0xaa) Individual, ssap SNAP (0xaa) Command, ctrl 0x03: oui Ethernet (0x000000), ethertype IPv4 (0x0800), length 33:  [|ip]
+   42  1970-01-01 00:17:21.000041 11:12:13:14:15:16 > 01:02:03:04:05:06, length 61: rt = c6b0:11:22 (4472) LLC, dsap SNAP (0xaa) Individual, ssap SNAP (0xaa) Command, ctrl 0x03: oui Ethernet (0x000000), ethertype IPv4 (0x0800), length 33:  [|ip]

@@ -376,8 +376,54 @@ def lwapp():
     return DLT_EN10MB, frames, ['', '-v']
 
 
+SNAP_IPV4 = b'\xaa\xaa\x03\x00\x00\x00\x08\x00'
+
+
+def token():
+    """print-token.c, the link type IEEE802."""
+    dhost, shost = bytes(range(1, 7)), bytes(range(0x11, 0x17))
+    snap = SNAP_IPV4 + udp_ipv4()
+    def frame(fc, body, route=None):
+        src = shost if route is None else bytes([shost[0] | 0x80]) + shost[1:]
+        return b'\x10' + bytes([fc]) + dhost + src + (route or b'') + body
+    frames = [
+        frame(0x40, snap),
+        frame(0x40, snap, struct.pack('>HHH', 0xc6b0, 0x0011, 0x0022)),
+        frame(0x41, snap, struct.pack('>HHHH', 0x0820, 0x1234, 0xfff1, 0xabcd)),
+        frame(0x40, snap, struct.pack('>H', 0x0000)),
+        frame(0x40, b'x' + snap, struct.pack('>H', 0x0170)),
+        frame(0x40, snap, struct.pack('>H', 0x2340)),
+        frame(0x00, b'macdata'),
+        frame(0x00, b'macdata', struct.pack('>HH', 0x0450, 0x0101)),
+        frame(0x40, b'\x42\x42\x03junk'),
+        frame(0x40, b'', struct.pack('>H', 0x1f00)),
+        frame(0x40, b'')[:10],
+        frame(0x40, b'', b'\x06'),
+    ]
+    frames += head_cuts(frames[1], 30)
+    return 6, frames, ['', '-e', '-v', '-e -q']
+
+
+def fddi():
+    """print-fddi.c, the link type FDDI."""
+    dhost, shost = bytes(range(1, 7)), bytes(range(0x11, 0x17))
+    snap = SNAP_IPV4 + udp_ipv4()
+    def frame(fc, body):
+        return bytes([fc]) + dhost + shost + body
+    ring = b'\x10\x40' + dhost + shost + snap
+    frames = [frame(0x50, snap), frame(0x57, b'\x42\x42\x03junk')]
+    frames += [frame(fc, b'abcd') for fc in (0x40, 0x41, 0x4f, 0x80, 0xc0, 0xc2, 0xc3, 0xc5,
+                                              0xd3, 0x61, 0xe2, 0x00, 0x9a)]
+    frames += [frame(0x50, b'\xaa\xaa\x03\x00\x80\xc2\x00\x09' + ring),
+               frame(0x50, b'\xaa\xaa\x03\x00\x80\xc2\x00\x0a\x00' + frame(0x50, snap)),
+               frame(0x50, b'\xaa\xaa\x03\x00\x80\xc2\x00\x0a'),
+               frame(0x50, b''), frame(0x50, b'')[:12]]
+    frames += head_cuts(frames[0], 22)
+    return 10, frames, ['', '-e', '-v', '-e -q']
+
+
 PRINTERS = [carp, mobile, egp, beep, msdp, ap1394, symantec, ipfc, enc, zep, mpcp,
-            realtek, rpc, cnfp, lwapp]
+            realtek, rpc, cnfp, lwapp, token, fddi]
 
 
 def case_name(printer, args):

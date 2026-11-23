@@ -34,3 +34,11 @@ cnfp cnfp.pcap cnfp.out -T cnfp
 cnfp-v cnfp.pcap cnfp-v.out -T cnfp -v
 lwapp lwapp.pcap lwapp.out
 lwapp-v lwapp.pcap lwapp-v.out -v
+token token.pcap token.out
+token-e token.pcap token-e.out -e
+token-v token.pcap token-v.out -v
+token-eq token.pcap token-eq.out -e -q
+fddi fddi.pcap fddi.out
+fddi-e fddi.pcap fddi-e.out -e
+fddi-v fddi.pcap fddi-v.out -v
+fddi-eq fddi.pcap fddi-eq.out -e -q

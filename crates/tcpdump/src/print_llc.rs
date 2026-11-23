@@ -29,14 +29,16 @@ use crate::extract::{after, get_be_u16, get_be_u24, get_le_u16, get_u8, tcheck_l
 use crate::llc::*;
 use crate::netdissect::{LladdrInfo, Netdissect, Stop, nd_print};
 use crate::oui::*;
-use crate::print::{nd_default_print, not_implemented};
+use crate::print::nd_default_print;
 use crate::print_cdp::cdp_print;
 use crate::print_dtp::dtp_print;
 use crate::print_ether::{ETHERTYPE_VALUES, ether_print, ethertype_print};
+use crate::print_fddi::fddi_print;
 use crate::print_ip::ip_print;
 use crate::print_ipx::ipx_print;
 use crate::print_isoclns::isoclns_print;
 use crate::print_stp::stp_print;
+use crate::print_token::token_print;
 use crate::print_udld::udld_print;
 use crate::print_vtp::vtp_print;
 use crate::util_print::{nd_print_trunc, tok2str};
@@ -459,14 +461,24 @@ pub fn snap_print(
         }
         // The padding goes, the Access Control field of Token Ring stays.
         (OUI_RFC2684, PID_RFC2684_802_5_FCS | PID_RFC2684_802_5_NOFCS) => {
-            return bridged(ndo, p, length, caplen, bridge_pad, |ndo, _, _, _| {
-                not_implemented(ndo, "token_print")
-            });
+            return bridged(
+                ndo,
+                p,
+                length,
+                caplen,
+                bridge_pad,
+                |ndo, p, length, caplen| token_print(ndo, p, length, caplen).map(|_| ()),
+            );
         }
         (OUI_RFC2684, PID_RFC2684_FDDI_FCS | PID_RFC2684_FDDI_NOFCS) => {
-            return bridged(ndo, p, length, caplen, bridge_pad + 1, |ndo, _, _, _| {
-                not_implemented(ndo, "fddi_print")
-            });
+            return bridged(
+                ndo,
+                p,
+                length,
+                caplen,
+                bridge_pad + 1,
+                |ndo, p, length, caplen| fddi_print(ndo, p, length, caplen).map(|_| ()),
+            );
         }
         _ => {}
     }

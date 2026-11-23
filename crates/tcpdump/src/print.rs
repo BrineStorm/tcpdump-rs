@@ -47,6 +47,7 @@ use crate::print_cip::cip_if_print;
 use crate::print_dsa::{dsa_if_print, edsa_if_print};
 use crate::print_enc::enc_if_print;
 use crate::print_ether::{ether_if_print, netanalyzer_if_print, netanalyzer_transparent_if_print};
+use crate::print_fddi::fddi_if_print;
 use crate::print_fr::{fr_if_print, mfr_if_print};
 use crate::print_ipfc::ipfc_if_print;
 use crate::print_ipnet::ipnet_if_print;
@@ -67,6 +68,7 @@ use crate::print_sl::{sl_bsdos_if_print, sl_if_print};
 use crate::print_sll::{sll_if_print, sll2_if_print};
 use crate::print_sunatm::sunatm_if_print;
 use crate::print_symantec::symantec_if_print;
+use crate::print_token::token_if_print;
 use crate::print_unsupported::unsupported_if_print;
 use crate::print_vsock::vsock_if_print;
 use crate::util_print::{nd_print_trunc, ts_print};
@@ -223,6 +225,8 @@ const PORTED: &[(&str, IfPrintFn)] = &[
     ("sll2_if_print", sll2_if_print),
     ("sunatm_if_print", sunatm_if_print),
     ("vsock_if_print", vsock_if_print),
+    ("token_if_print", token_if_print),
+    ("fddi_if_print", fddi_if_print),
 ];
 
 /// The printer that `get_if_printer` chose.
@@ -513,10 +517,10 @@ mod tests {
 
     #[test]
     fn missing_printers_are_reported() {
-        let printed = pretty(get_if_printer(6), &header(4, 4), b"abcd", |_| {});
+        let printed = pretty(get_if_printer(117), &header(4, 4), b"abcd", |_| {});
         assert_eq!(
             printed,
-            format!("{STAMP}** Not implemented: token_if_print\n")
+            format!("{STAMP}** Not implemented: pflog_if_print\n")
         );
         // Files written on OS X Mavericks give DLT_USER2 for PKTAP.
         assert!(matches!(get_if_printer(DLT_USER2), IfPrinter::Ported(_)));
