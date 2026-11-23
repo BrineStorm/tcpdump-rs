@@ -162,7 +162,7 @@ libpcap 1.10.7 pads an instruction without an operand. `tests/FILTER_DIFFERS.txt
 - Stage 3, syslog.
 - Stage 3, SOME/IP.
 - Stage 3, ATM with OAM cells and the SunATM header. LANE and ILMI wait for their printers.
-- Stage 3, UDLD, TIPC, ARCNET, AppleTalk, AARP, GRE, WB, CDP, vat, RTP, RTCP, OLSR, CFM, SCTP, M3UA, SNMP, Juniper, HNCP, sFlow, LMP, OSPF, AODV, lwres, PPTP, IPComp, Classical IP over ATM, IGRP, PKTAP, VQP, NFLOG, Geneve, RIPng, VXLAN, Kerberos, Zephyr, Telnet, Slow Protocols, L2TP, ESP, DECnet, AFS RX, ForCES, IEEE 802.15.4 and IEEE 802.11 with radiotap, AVS and Prism headers. The 802.15.4 security header, information elements, command data and multipurpose frames wait.
+- Stage 3, UDLD, TIPC, ARCNET, AppleTalk, AARP, GRE, WB, CDP, vat, RTP, RTCP, OLSR, CFM, SCTP, M3UA, SNMP, Juniper, HNCP, sFlow, LMP, OSPF, AODV, lwres, PPTP, IPComp, Classical IP over ATM, IGRP, PKTAP, VQP, NFLOG, Geneve, RIPng, VXLAN, Kerberos, Zephyr, Telnet, Slow Protocols, L2TP, ESP, DECnet, AFS RX, ForCES, IEEE 802.15.4 and IEEE 802.11 with radiotap, AVS and Prism headers.
 - Stage 4, writing. `-w` writes the packets of a capture file to a pcap file or the standard
   output with the header and error texts of libpcap. `-U` flushes it after every packet and
   `--print` prints the written packets. `-C` starts a new file after the given size and `-W`
@@ -175,8 +175,8 @@ libpcap 1.10.7 pads an instruction without an operand. `tests/FILTER_DIFFERS.txt
   for CARP, EGP, minimal IP encapsulation, BEEP, MSDP, IP over FireWire and Fibre Channel,
   the Symantec firewall, the IPsec interface of OpenBSD, ZEP, MPCP, the Realtek protocols,
   calls of the portmapper, NetFlow, LWAPP, token ring, FDDI, the LAN Emulation of ATM, PPI,
-  Bluetooth, USB, pflog and the security header, commands and information elements of
-  802.15.4 into `tests/printers`, and their expected outputs come from a build of the original.
+  Bluetooth, USB, pflog and the security header, commands, information elements and
+  multipurpose frames of 802.15.4 into `tests/printers`, and their expected outputs come from a build of the original.
 - Decryption. `-E` reads secrets from the command line and from files, decrypts ESP with AES
   and triple DES of the port and decrypts the encrypted payloads of IKEv2.
   `maint/esp_probe.sh` compares bad secrets with a build of the original.
@@ -202,7 +202,6 @@ libpcap 1.10.7 pads an instruction without an operand. `tests/FILTER_DIFFERS.txt
 - On Windows the ethers and services files are read from the system folder next to hosts. The
   original reads `\etc\ethers` of the current drive and a `services` file of the current folder,
   which any user can create.
-- The 802.15.4 printer still lacks multipurpose frames.
 - `-E` decrypts only AES and triple DES. Other ciphers of libcrypto print a
   `** Not implemented` line. With Blowfish the build of the original crashes.
 - `--version` prints no OpenSSL version, since the cryptography of the port is its own.

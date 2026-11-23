@@ -19,10 +19,6 @@
 // MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
 
 //! IEEE 802.15.4 frames. print-802_15_4.c.
-//!
-//! The frame header, the beacon of the old versions and the command ID are
-//! printed. The auxiliary security header, the information elements, the
-//! command data and the multipurpose frames print a line of the port.
 
 #![deny(clippy::indexing_slicing)]
 
@@ -30,7 +26,7 @@ use crate::addrtoname::get_le64addr_string;
 use crate::extract::{after, get_le_u16, get_le_u32, get_le_uint, get_u8, tcheck_len};
 use crate::netdissect::{Netdissect, PrintResult, Stop, Truncated, nd_print};
 use crate::pcap::PacketHeader;
-use crate::print::{nd_default_print, not_implemented};
+use crate::print::nd_default_print;
 use crate::util_print::{nd_print_invalid, nd_print_trunc};
 
 /// Frame types from Table 7-1 of 802.15.4-2015.
@@ -652,30 +648,235 @@ fn pan_ids(
     Ok((dst_pan, src_pan))
 }
 
-/// Beacon, Data, Acknowledgement and MAC Command frames. Returns 0 on an
-/// error and 1 otherwise. print-802_15_4.c, ieee802_15_4_std_frames.
-fn std_frames(ndo: &mut Netdissect, p: &[u8], mut caplen: u32, fc: u16) -> Result<u32, Stop> {
-    // The FCS length depends on the PHY, which the frame does not tell.
-    // A 4 byte FCS is tried first, then a 2 byte one. With neither the FCS
-    // may be missing from the capture, and nothing is removed.
-    let mut crc_check = 0;
-    let fcs;
-    if caplen < 4 {
-        fcs = 0;
-    } else {
-        let candidate = get_le_u32(p, caplen as usize - 4)?;
-        crc_check = crc32(p, caplen - 4)?;
-        if crc_check == candidate {
-            fcs = candidate;
-            caplen -= 4;
-        } else {
-            fcs = u32::from(get_le_u16(p, caplen as usize - 2)?);
-            crc_check = u32::from(crc16(p, caplen - 2)?);
-            if crc_check == fcs {
-                caplen -= 2;
-            }
+/// Removes the FCS from the end of the frame when it matches. The FCS
+/// length depends on the PHY, which the frame does not tell. A 4 byte FCS
+/// is tried first, then a 2 byte one. With neither the FCS may be missing
+/// from the capture, and nothing is removed. Returns the new length, the
+/// FCS and the CRC of the frame.
+/// print-802_15_4.c, ieee802_15_4_std_frames.
+fn strip_fcs(p: &[u8], caplen: u32, try_crc32: bool) -> Result<(u32, u32, u32), Stop> {
+    if try_crc32 {
+        let fcs = get_le_u32(p, caplen as usize - 4)?;
+        let crc_check = crc32(p, caplen - 4)?;
+        if crc_check == fcs {
+            return Ok((caplen - 4, fcs, crc_check));
         }
     }
+    let fcs = u32::from(get_le_u16(p, caplen as usize - 2)?);
+    let crc_check = u32::from(crc16(p, caplen - 2)?);
+    let caplen = if crc_check == fcs { caplen - 2 } else { caplen };
+    Ok((caplen, fcs, crc_check))
+}
+
+/// The auxiliary security header, the information elements and the MIC
+/// that follow the addresses. Returns the new offset and length, or None
+/// after an error. print-802_15_4.c, ieee802_15_4_std_frames.
+fn print_security_and_ies(
+    ndo: &mut Netdissect,
+    p: &[u8],
+    mut off: usize,
+    mut caplen: u32,
+    security_enabled: bool,
+    ie_present: bool,
+) -> Result<Option<(usize, u32)>, Stop> {
+    let mut security_level = 0;
+    if security_enabled {
+        let Some((len, level)) = print_aux_sec_header(ndo, p, off, caplen)? else {
+            return Ok(None);
+        };
+        tcheck_len(p, off, len as usize)?;
+        off += len as usize;
+        caplen -= len;
+        security_level = level;
+    }
+
+    // The levels from 4 on add encryption to the MIC of the same length.
+    let miclen: u32 = match security_level & 0x3 {
+        0 => 0,
+        1 => 4,
+        2 => 8,
+        _ => 16,
+    };
+    let mut mic_start = 0;
+    if miclen != 0 {
+        if caplen < miclen {
+            nd_print!(ndo, "[ERROR: Truncated before MIC]")?;
+            return Ok(None);
+        }
+        caplen -= miclen;
+        mic_start = off + caplen as usize;
+    }
+
+    let mut payload_ie_present = false;
+    if ie_present {
+        let Some((len, present)) = print_header_ie_list(ndo, p, off, caplen)? else {
+            return Ok(None);
+        };
+        off += len as usize;
+        caplen -= len;
+        payload_ie_present = present;
+    }
+    if payload_ie_present {
+        if security_level >= 4 {
+            nd_print!(ndo, "Payload IEs present, but encrypted, cannot print ")?;
+        } else {
+            let Some(len) = print_payload_ie_list(ndo, p, off, caplen)? else {
+                return Ok(None);
+            };
+            off += len as usize;
+            caplen -= len;
+        }
+    }
+
+    if ndo.vflag > 2 && miclen != 0 {
+        nd_print!(ndo, "\n\tMIC ")?;
+        for i in 0..miclen as usize {
+            let byte = get_u8(p, mic_start + i)?;
+            nd_print!(ndo, "{byte:02x}")?;
+        }
+        nd_print!(ndo, " ")?;
+    }
+    Ok(Some((off, caplen)))
+}
+
+/// print-802_15_4.c, ieee802_15_4_std_frames.
+fn print_fcs(ndo: &mut Netdissect, fcs: u32, crc_check: u32) -> PrintResult {
+    if ndo.vflag > 2 {
+        if crc_check == fcs {
+            nd_print!(ndo, "FCS {fcs:x} ")?;
+        } else {
+            nd_print!(
+                ndo,
+                "wrong FCS {fcs:x} vs {crc_check:x} (assume no FCS stored) "
+            )?;
+        }
+    }
+    Ok(())
+}
+
+/// Multipurpose frames, with a short or a long frame control. Returns 0 on
+/// an error and 1 otherwise. print-802_15_4.c, ieee802_15_4_mp_frame.
+fn mp_frame(ndo: &mut Netdissect, p: &[u8], caplen: u32, fc: u16) -> Result<u32, Stop> {
+    // A 4 byte FCS needs a frame of more than 4 bytes here.
+    let (mut caplen, fcs, crc_check) = if caplen < 3 {
+        (caplen, 0, 0)
+    } else {
+        strip_fcs(p, caplen, caplen > 4)?
+    };
+
+    let mut pan_id_present = false;
+    let mut ie_present = false;
+    let mut security_enabled = false;
+    let mut off: usize;
+    if check_bit(fc, 3) {
+        // The long frame control.
+        let frame_version = fc_frame_version(fc);
+        nd_print!(ndo, "v{frame_version} ")?;
+        pan_id_present = check_bit(fc, 8);
+        ie_present = check_bit(fc, 15);
+        security_enabled = check_bit(fc, 9);
+        let suppressed = check_bit(fc, 10);
+        if ndo.vflag > 2 {
+            for (set, name) in [
+                (security_enabled, "Security Enabled"),
+                (check_bit(fc, 11), "Frame Pending"),
+                (check_bit(fc, 14), "AR"),
+                (pan_id_present, "PAN ID Present"),
+                (suppressed, "Sequence Number Suppression"),
+                (ie_present, "IE present"),
+            ] {
+                if set {
+                    nd_print!(ndo, "{name}, ")?;
+                }
+            }
+        }
+        if suppressed {
+            if caplen < 2 {
+                nd_print_trunc(ndo)?;
+                return Ok(0);
+            }
+            off = 2;
+            caplen -= 2;
+        } else {
+            let seq = get_u8(p, 2)?;
+            if ndo.vflag != 0 {
+                nd_print!(ndo, "seq {seq:02x} ")?;
+            }
+            if caplen < 3 {
+                nd_print_trunc(ndo)?;
+                return Ok(0);
+            }
+            off = 3;
+            caplen -= 3;
+        }
+    } else {
+        // The short frame control of one byte, then the sequence number.
+        // The original does not check the length, so a frame of 3 bytes
+        // with a 2 byte FCS wraps it.
+        let seq = get_u8(p, 1)?;
+        off = 2;
+        caplen = caplen.wrapping_sub(2);
+        if ndo.vflag != 0 {
+            nd_print!(ndo, "seq {seq:02x} ")?;
+        }
+    }
+
+    let dst_addr_len = addr_len((fc >> 4) & 0x3);
+    let src_addr_len = addr_len((fc >> 6) & 0x3);
+    if src_addr_len < 0 {
+        nd_print!(ndo, "[ERROR: Invalid src address mode]")?;
+        return Ok(0);
+    }
+    if dst_addr_len < 0 {
+        nd_print!(ndo, "[ERROR: Invalid dst address mode]")?;
+        return Ok(0);
+    }
+
+    if pan_id_present {
+        if caplen < 2 {
+            nd_print!(ndo, "[ERROR: Truncated before dst_pan]")?;
+            return Ok(0);
+        }
+        let pan = get_le_u16(p, off)?;
+        nd_print!(ndo, "{pan:04x}:")?;
+        off += 2;
+        caplen -= 2;
+    } else {
+        nd_print!(ndo, "-:")?;
+    }
+    // The source has no PAN, and both sides print "dst" in their errors.
+    for (len, gap) in [(dst_addr_len, " <  -:"), (src_addr_len, " ")] {
+        let len_u = len.unsigned_abs();
+        if caplen < len_u {
+            nd_print!(ndo, "[ERROR: Truncated before dst_addr]")?;
+            return Ok(0);
+        }
+        print_addr(ndo, p, off, len)?;
+        nd_print!(ndo, "{gap}")?;
+        off += len_u as usize;
+        caplen -= len_u;
+    }
+
+    let Some((off, caplen)) =
+        print_security_and_ies(ndo, p, off, caplen, security_enabled, ie_present)?
+    else {
+        return Ok(0);
+    };
+    print_fcs(ndo, fcs, crc_check)?;
+    if ndo.suppress_default_print == 0 {
+        nd_default_print(ndo, after(p, off), caplen)?;
+    }
+    Ok(1)
+}
+
+/// Beacon, Data, Acknowledgement and MAC Command frames. Returns 0 on an
+/// error and 1 otherwise. print-802_15_4.c, ieee802_15_4_std_frames.
+fn std_frames(ndo: &mut Netdissect, p: &[u8], caplen: u32, fc: u16) -> Result<u32, Stop> {
+    let (mut caplen, fcs, crc_check) = if caplen < 4 {
+        (caplen, 0, 0)
+    } else {
+        strip_fcs(p, caplen, true)?
+    };
 
     let frame_version = fc_frame_version(fc);
     let frame_type = fc_frame_type(fc);
@@ -771,74 +972,14 @@ fn std_frames(ndo: &mut Netdissect, p: &[u8], mut caplen: u32, fc: u16) -> Resul
         caplen -= len_u;
     }
 
-    let mut security_level = 0;
-    if check_bit(fc, 3) {
-        let Some((len, level)) = print_aux_sec_header(ndo, p, off, caplen)? else {
-            return Ok(0);
-        };
-        tcheck_len(p, off, len as usize)?;
-        off += len as usize;
-        caplen -= len;
-        security_level = level;
-    }
-
-    // The levels from 4 on add encryption to the MIC of the same length.
-    let miclen: u32 = match security_level & 0x3 {
-        0 => 0,
-        1 => 4,
-        2 => 8,
-        _ => 16,
+    let Some((new_off, new_caplen)) =
+        print_security_and_ies(ndo, p, off, caplen, check_bit(fc, 3), check_bit(fc, 9))?
+    else {
+        return Ok(0);
     };
-    let mut mic_start = 0;
-    if miclen != 0 {
-        if caplen < miclen {
-            nd_print!(ndo, "[ERROR: Truncated before MIC]")?;
-            return Ok(0);
-        }
-        caplen -= miclen;
-        mic_start = off + caplen as usize;
-    }
-
-    let mut payload_ie_present = false;
-    if check_bit(fc, 9) {
-        let Some((len, present)) = print_header_ie_list(ndo, p, off, caplen)? else {
-            return Ok(0);
-        };
-        off += len as usize;
-        caplen -= len;
-        payload_ie_present = present;
-    }
-    if payload_ie_present {
-        if security_level >= 4 {
-            nd_print!(ndo, "Payload IEs present, but encrypted, cannot print ")?;
-        } else {
-            let Some(len) = print_payload_ie_list(ndo, p, off, caplen)? else {
-                return Ok(0);
-            };
-            off += len as usize;
-            caplen -= len;
-        }
-    }
-
-    if ndo.vflag > 2 && miclen != 0 {
-        nd_print!(ndo, "\n\tMIC ")?;
-        for i in 0..miclen as usize {
-            let byte = get_u8(p, mic_start + i)?;
-            nd_print!(ndo, "{byte:02x}")?;
-        }
-        nd_print!(ndo, " ")?;
-    }
-
-    if ndo.vflag > 2 {
-        if crc_check == fcs {
-            nd_print!(ndo, "FCS {fcs:x} ")?;
-        } else {
-            nd_print!(
-                ndo,
-                "wrong FCS {fcs:x} vs {crc_check:x} (assume no FCS stored) "
-            )?;
-        }
-    }
+    off = new_off;
+    caplen = new_caplen;
+    print_fcs(ndo, fcs, crc_check)?;
 
     match frame_type {
         0x00 => {
@@ -1853,10 +1994,7 @@ pub fn ieee802_15_4_print(ndo: &mut Netdissect, p: &[u8], caplen: u32) -> Result
     nd_print!(ndo, "IEEE 802.15.4 {name} packet ")?;
     match frame_type {
         0x00..=0x03 => std_frames(ndo, p, caplen, fc),
-        0x05 => {
-            not_implemented(ndo, "802.15.4 multipurpose frames")?;
-            Ok(0)
-        }
+        0x05 => mp_frame(ndo, p, caplen, fc),
         // The original prints nothing more for fragment frames, which need
         // the context of an earlier frame, and for the other types.
         _ => Ok(0),
@@ -2149,9 +2287,9 @@ mod tests {
         let (text, result, ll_hdr_len) = tap(&[0, 0, 4, 0, 0x05, 0x00]);
         assert_eq!(
             text,
-            "IEEE 802.15.4 Multipurpose packet ** Not implemented: 802.15.4 multipurpose frames"
+            "IEEE 802.15.4 Multipurpose packet seq 00 -:none <  -:none FCS 0 "
         );
         assert!(result.is_ok());
-        assert_eq!(ll_hdr_len, 4);
+        assert_eq!(ll_hdr_len, 5);
     }
 }

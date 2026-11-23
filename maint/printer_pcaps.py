@@ -622,9 +622,45 @@ def wpan_ie():
     return 195, frames, ['', '-vvv', '-vvvv -e']
 
 
+def wpan_mp():
+    """print-802_15_4.c, multipurpose frames with a short or a long frame control."""
+    src = bytes(range(1, 9))
+    # A short frame control with a short destination and a long source.
+    short = wpan_fcs(b'\xe5\x07' + b'\x02\x00' + src + b'data')
+    # A long frame control with the PAN and both addresses short, version 1.
+    long_head = struct.pack('<HB', 0x01ad | 0x5800, 9) + b'\x34\x12' + b'\x02\x00\x01\x00'
+    terminate = header_ie(0x7e, b'')
+    vendor = payload_ie(0x2, b'\x00\x12\x4b\x01')
+    frames = [
+        short,
+        b'\x05\x01' + b'data',
+        wpan_fcs(b'\x05'),
+        b'\x05\x00',
+        b'\x45\x01\x02\x00',
+        b'\x15\x01\x02\x00',
+        wpan_fcs(long_head + b'data'),
+        # Security level 1 with a MIC of 4 bytes, then IEs.
+        wpan_fcs(struct.pack('<H', 0x83ad) + b'\x0a\x34\x12\x02\x00\x01\x00'
+                 + b'\x09\x01\x00\x00\x00\x05' + terminate + vendor + b'abc' + b'\x01\x02\x03\x04'),
+        # Security level 5 encrypts the payload IEs.
+        wpan_fcs(struct.pack('<H', 0x83ad) + b'\x0b\x34\x12\x02\x00\x01\x00'
+                 + b'\x0d\x01\x00\x00\x00\x05' + terminate + vendor + b'\x01\x02\x03\x04'),
+        # The sequence number suppressed, no PAN and no addresses.
+        wpan_fcs(struct.pack('<H', 0x040d) + b'tail'),
+        struct.pack('<H', 0x040d),
+        struct.pack('<H', 0x000d),
+        struct.pack('<H', 0x01ad) + b'\x01\x34',
+        struct.pack('<H', 0x00ad) + b'\x01\x34\x12\x02',
+        struct.pack('<H', 0x80ad) + b'\x01\x34\x12\x02\x00' + header_ie(0x2a, b'\x01\x02'),
+        struct.pack('<H', 0x02ad) + b'\x01\x34\x12\x02\x00\x01',
+    ]
+    frames += cuts(frames[7], 3)
+    return 195, frames, ['', '-v', '-vvv -e']
+
+
 PRINTERS = [carp, mobile, egp, beep, msdp, ap1394, symantec, ipfc, enc, zep, mpcp,
             realtek, rpc, cnfp, lwapp, token, fddi, lane, ppi, bt, usb, usb_mmapped, pflog,
-            wpan, wpan_ie]
+            wpan, wpan_ie, wpan_mp]
 
 
 def case_name(printer, args):

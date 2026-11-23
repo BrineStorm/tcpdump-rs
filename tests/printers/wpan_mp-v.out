@@ -1,0 +1,110 @@
+    1  1970-01-01 00:16:40.000000 IEEE 802.15.4 Multipurpose packet seq 07 -:0002 <  -:08:07:06:05:04:03:02:01 
+	0x0000:  6461 7461                                data
+    2  1970-01-01 00:16:41.000001 IEEE 802.15.4 Multipurpose packet seq 01 -:none <  -:none 
+	0x0000:  6461 7461                                data
+    3  1970-01-01 00:16:42.000002 IEEE 802.15.4 Multipurpose packet seq ad -:none <  -:none 
+	0x0000:  57                                       W [|802.15.4]
+    4  1970-01-01 00:16:43.000003 IEEE 802.15.4 Multipurpose packet seq 00 -:none <  -:none 
+    5  1970-01-01 00:16:44.000004 IEEE 802.15.4 Multipurpose packet seq 01 [ERROR: Invalid src address mode]
+    6  1970-01-01 00:16:45.000005 IEEE 802.15.4 Multipurpose packet seq 01 [ERROR: Invalid dst address mode]
+    7  1970-01-01 00:16:46.000006 IEEE 802.15.4 Multipurpose packet v1 seq 09 1234:0002 <  -:0001 
+	0x0000:  6461 7461                                data
+    8  1970-01-01 00:16:47.000007 IEEE 802.15.4 Multipurpose packet v0 seq 0a 1234:0002 <  -:0001 
+	Security Level 1, Key Id Mode 1, 
+	Header Termination 1 IE [] 
+	Vendor Specific Nested IE [ length = 4, IE Data = 00 12 4b 01 ]
+	[ERROR: Payload IE with type 0] 
+	Reserved 0x0c [ length = 609, [ERROR: Truncated IE data]
+    9  1970-01-01 00:16:48.000008 IEEE 802.15.4 Multipurpose packet v0 seq 0b 1234:0002 <  -:0001 
+	Security Level 5, Key Id Mode 1, 
+	Header Termination 1 IE [] Payload IEs present, but encrypted, cannot print 
+	0x0000:  0490 0012 4b01                           ....K.
+   10  1970-01-01 00:16:49.000009 IEEE 802.15.4 Multipurpose packet v0 -:none <  -:none 
+	0x0000:  7461 696c                                tail
+   11  1970-01-01 00:16:50.000010 IEEE 802.15.4 Multipurpose packet v0 -:none <  -:none 
+   12  1970-01-01 00:16:51.000011 IEEE 802.15.4 Multipurpose packet v0  [|802.15.4]
+   13  1970-01-01 00:16:52.000012 IEEE 802.15.4 Multipurpose packet v0 seq 01 [ERROR: Truncated before dst_pan]
+   14  1970-01-01 00:16:53.000013 IEEE 802.15.4 Multipurpose packet v0 seq 01 -:1234 <  -:[ERROR: Truncated before dst_addr]
+   15  1970-01-01 00:16:54.000014 IEEE 802.15.4 Multipurpose packet v0 seq 01 -:1234 <  -:0002 
+	Omnibus Header IE [ length = 2, IE Data = 01 02 ] 
+   16  1970-01-01 00:16:55.000015 IEEE 802.15.4 Multipurpose packet v0 seq 01 -:1234 <  -:0002 
+	Security Level 1, Key Id Mode 0, [ERROR: Truncated before Frame Counter]
+   17  1970-01-01 00:16:56.000016 IEEE 802.15.4 Multipurpose packet v0 seq 0a [ERROR: Truncated before dst_pan]
+   18  1970-01-01 00:16:57.000017 IEEE 802.15.4 Multipurpose packet v0 seq 0a [ERROR: Truncated before dst_pan]
+   19  1970-01-01 00:16:58.000018 IEEE 802.15.4 Multipurpose packet v0 seq 0a 1234:[ERROR: Truncated before dst_addr]
+   20  1970-01-01 00:16:59.000019 IEEE 802.15.4 Multipurpose packet v0 seq 0a 1234:[ERROR: Truncated before dst_addr]
+   21  1970-01-01 00:17:00.000020 IEEE 802.15.4 Multipurpose packet v0 seq 0a 1234:0002 <  -:[ERROR: Truncated before dst_addr]
+   22  1970-01-01 00:17:01.000021 IEEE 802.15.4 Multipurpose packet v0 seq 0a 1234:0002 <  -:[ERROR: Truncated before dst_addr]
+   23  1970-01-01 00:17:02.000022 IEEE 802.15.4 Multipurpose packet v0 seq 0a 1234:0002 <  -:0001 [ERROR: Truncated before Aux Security Header]
+   24  1970-01-01 00:17:03.000023 IEEE 802.15.4 Multipurpose packet v0 seq 0a 1234:0002 <  -:0001 
+	Security Level 1, Key Id Mode 1, [ERROR: Truncated before Frame Counter]
+   25  1970-01-01 00:17:04.000024 IEEE 802.15.4 Multipurpose packet v0 seq 0a 1234:0002 <  -:0001 
+	Security Level 1, Key Id Mode 1, [ERROR: Truncated before Frame Counter]
+   26  1970-01-01 00:17:05.000025 IEEE 802.15.4 Multipurpose packet v0 seq 0a 1234:0002 <  -:0001 
+	Security Level 1, Key Id Mode 1, [ERROR: Truncated before Frame Counter]
+   27  1970-01-01 00:17:06.000026 IEEE 802.15.4 Multipurpose packet v0 seq 0a 1234:0002 <  -:0001 
+	Security Level 1, Key Id Mode 1, [ERROR: Truncated before Frame Counter]
+   28  1970-01-01 00:17:07.000027 IEEE 802.15.4 Multipurpose packet v0 seq 0a 1234:0002 <  -:0001 
+	Security Level 1, Key Id Mode 1, [ERROR: Truncated before Key Index]
+   29  1970-01-01 00:17:08.000028 IEEE 802.15.4 Multipurpose packet v0 seq 0a 1234:0002 <  -:0001 
+	Security Level 1, Key Id Mode 1, [ERROR: Truncated before MIC]
+   30  1970-01-01 00:17:09.000029 IEEE 802.15.4 Multipurpose packet v0 seq 0a 1234:0002 <  -:0001 
+	Security Level 1, Key Id Mode 1, [ERROR: Truncated before MIC]
+   31  1970-01-01 00:17:10.000030 IEEE 802.15.4 Multipurpose packet v0 seq 0a 1234:0002 <  -:0001 
+	Security Level 1, Key Id Mode 1, [ERROR: Truncated before MIC]
+   32  1970-01-01 00:17:11.000031 IEEE 802.15.4 Multipurpose packet v0 seq 0a 1234:0002 <  -:0001 
+	Security Level 1, Key Id Mode 1, [ERROR: Truncated before MIC]
+   33  1970-01-01 00:17:12.000032 IEEE 802.15.4 Multipurpose packet v0 seq 0a 1234:0002 <  -:0001 
+	Security Level 1, Key Id Mode 1, [ERROR: Truncated header IE]
+   34  1970-01-01 00:17:13.000033 IEEE 802.15.4 Multipurpose packet v0 seq 0a 1234:0002 <  -:0001 
+	Security Level 1, Key Id Mode 1, [ERROR: Truncated header IE]
+   35  1970-01-01 00:17:14.000034 IEEE 802.15.4 Multipurpose packet v0 seq 0a 1234:0002 <  -:0001 
+	Security Level 1, Key Id Mode 1, 
+	Header Termination 1 IE [] [ERROR: Truncated header IE]
+   36  1970-01-01 00:17:15.000035 IEEE 802.15.4 Multipurpose packet v0 seq 0a 1234:0002 <  -:0001 
+	Security Level 1, Key Id Mode 1, 
+	Header Termination 1 IE [] [ERROR: Truncated header IE]
+   37  1970-01-01 00:17:16.000036 IEEE 802.15.4 Multipurpose packet v0 seq 0a 1234:0002 <  -:0001 
+	Security Level 1, Key Id Mode 1, 
+	Header Termination 1 IE [] 
+	Vendor Specific Nested IE [ length = 4, [ERROR: Truncated IE data]
+   38  1970-01-01 00:17:17.000037 IEEE 802.15.4 Multipurpose packet v0 seq 0a 1234:0002 <  -:0001 
+	Security Level 1, Key Id Mode 1, 
+	Header Termination 1 IE [] 
+	Vendor Specific Nested IE [ length = 4, [ERROR: Truncated IE data]
+   39  1970-01-01 00:17:18.000038 IEEE 802.15.4 Multipurpose packet v0 seq 0a 1234:0002 <  -:0001 
+	Security Level 1, Key Id Mode 1, 
+	Header Termination 1 IE [] 
+	Vendor Specific Nested IE [ length = 4, [ERROR: Truncated IE data]
+   40  1970-01-01 00:17:19.000039 IEEE 802.15.4 Multipurpose packet v0 seq 0a 1234:0002 <  -:0001 
+	Security Level 1, Key Id Mode 1, 
+	Header Termination 1 IE [] 
+	Vendor Specific Nested IE [ length = 4, [ERROR: Truncated IE data]
+   41  1970-01-01 00:17:20.000040 IEEE 802.15.4 Multipurpose packet v0 seq 0a 1234:0002 <  -:0001 
+	Security Level 1, Key Id Mode 1, 
+	Header Termination 1 IE [] 
+	Vendor Specific Nested IE [ length = 4, IE Data = 00 12 4b 01 ]
+	
+   42  1970-01-01 00:17:21.000041 IEEE 802.15.4 Multipurpose packet v0 seq 0a 1234:0002 <  -:0001 
+	Security Level 1, Key Id Mode 1, 
+	Header Termination 1 IE [] 
+	Vendor Specific Nested IE [ length = 4, IE Data = 00 12 4b 01 ]
+	[ERROR: Truncated header IE]
+   43  1970-01-01 00:17:22.000042 IEEE 802.15.4 Multipurpose packet v0 seq 0a 1234:0002 <  -:0001 
+	Security Level 1, Key Id Mode 1, 
+	Header Termination 1 IE [] 
+	Vendor Specific Nested IE [ length = 4, IE Data = 00 12 4b 01 ]
+	[ERROR: Payload IE with type 0] 
+	Reserved 0x0c [ length = 609, [ERROR: Truncated IE data]
+   44  1970-01-01 00:17:23.000043 IEEE 802.15.4 Multipurpose packet v0 seq 0a 1234:0002 <  -:0001 
+	Security Level 1, Key Id Mode 1, 
+	Header Termination 1 IE [] 
+	Vendor Specific Nested IE [ length = 4, IE Data = 00 12 4b 01 ]
+	[ERROR: Payload IE with type 0] 
+	Reserved 0x0c [ length = 609, [ERROR: Truncated IE data]
+   45  1970-01-01 00:17:24.000044 IEEE 802.15.4 Multipurpose packet v0 seq 0a 1234:0002 <  -:0001 
+	Security Level 1, Key Id Mode 1, 
+	Header Termination 1 IE [] 
+	Vendor Specific Nested IE [ length = 4, IE Data = 00 12 4b 01 ]
+	[ERROR: Payload IE with type 0] 
+	Reserved 0x0c [ length = 609, [ERROR: Truncated IE data]
