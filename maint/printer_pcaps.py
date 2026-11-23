@@ -1,0 +1,222 @@
+"""Writes captures for the printers that no test of the original reaches.
+
+Usage, inside Linux from the root of the project:
+    sh maint/build-oracle.sh
+    python3 -I maint/printer_pcaps.py
+
+Writes tests/printers/<printer>.pcap and the list tests/printers/CASES,
+then the expected outputs with the build of the original. Each capture has
+well-formed packets, odd ones and copies cut at every length from the start
+of the printed protocol, since cut packets are where printers differ most.
+"""
+import os
+import shlex
+import struct
+import subprocess
+import sys
+
+sys.stdout.reconfigure(newline='\n')
+
+OUT = os.path.join('tests', 'printers')
+ORACLE = os.path.join('target', 'oracle', 'root', 'bin', 'tcpdump')
+
+DLT_EN10MB = 1
+
+
+class Cut(bytes):
+    """A packet captured up to `caplen` bytes of its length."""
+
+    def __new__(cls, data, caplen):
+        packet = super().__new__(cls, data)
+        packet.caplen = caplen
+        return packet
+
+
+def cuts(frame, start):
+    """Copies of the frame cut at every length from `start` on."""
+    return [Cut(frame, n) for n in range(start, len(frame))]
+
+
+def pcap(linktype, packets):
+    data = struct.pack('<IHHiIII', 0xa1b2c3d4, 2, 4, 0, 0, 262144, linktype)
+    for i, p in enumerate(packets):
+        caplen = p.caplen if isinstance(p, Cut) else len(p)
+        data += struct.pack('<IIII', 1000 + i, i, caplen, len(p)) + p[:caplen]
+    return data
+
+
+def cksum(data):
+    """The Internet checksum of RFC 1071."""
+    if len(data) % 2:
+        data += b'\x00'
+    total = sum(struct.unpack('>%dH' % (len(data) // 2), data))
+    while total >> 16:
+        total = (total & 0xffff) + (total >> 16)
+    return ~total & 0xffff
+
+
+def ether(ethertype, payload):
+    return b'\x00\x01\x02\x03\x04\x05\x00\x0a\x0b\x0c\x0d\x0e' + struct.pack('>H', ethertype) + payload
+
+
+def ipv4(proto, payload, ttl=64, src=b'\x0a\x00\x00\x01', dst=b'\x0a\x00\x00\x02'):
+    header = struct.pack('>BBHHHBBH', 0x45, 0, 20 + len(payload), 1, 0, ttl, proto, 0) + src + dst
+    header = header[:10] + struct.pack('>H', cksum(header)) + header[12:]
+    return header + payload
+
+
+def tcp(sport, dport, payload):
+    header = struct.pack('>HHIIBBHHH', sport, dport, 1, 2, 5 << 4, 0x18, 1000, 0, 0)
+    return header + payload
+
+
+IP_START = 14 + 20
+TCP_START = IP_START + 20
+
+
+def ip_frames(proto, payloads, ttl=64):
+    """Ethernet frames with the payloads over IPv4, and the last one cut."""
+    frames = [ether(0x0800, ipv4(proto, p, ttl)) for p in payloads]
+    return frames + cuts(frames[-1], IP_START)
+
+
+def with_cksum(data, at):
+    """The data with the Internet checksum stored at `at`."""
+    data = data[:at] + b'\x00\x00' + data[at + 2:]
+    return data[:at] + struct.pack('>H', cksum(data)) + data[at + 2:]
+
+
+def carp():
+    """print-carp.c, after the IPv4 protocol of VRRP and -T carp."""
+    adv = with_cksum(struct.pack('>BBBBBBH', 0x21, 7, 100, 7, 0, 1, 0) + struct.pack('>Q', 42)
+                     + bytes(20), 6)
+    bad = adv[:6] + b'\xde\xad' + adv[8:]
+    frames = [ether(0x0800, ipv4(112, p, 255)) for p in
+              [adv, bad, b'\x11' + adv[1:], b'\x22' + adv[1:]]]
+    frames.append(ether(0x0800, ipv4(112, adv, 1)))
+    frames += cuts(frames[0], IP_START)
+    return DLT_EN10MB, frames, ['-T carp', '-T carp -v']
+
+
+def mobile():
+    """print-mobile.c, after the IPv4 protocol 55."""
+    plain = with_cksum(struct.pack('>HH', 0x0400, 0) + b'\x0a\x00\x00\x09', 2)
+    source = with_cksum(struct.pack('>HH', 0x0680, 0) + b'\x0a\x00\x00\x09\x0a\x00\x00\x08', 2)
+    payloads = [plain + b'\x0a\x00\x00\x08', plain[:2] + b'\x12\x34' + plain[4:] + bytes(4),
+                source, source[:2] + b'\x00\x01' + source[4:], b'\x04\x00\x00',
+                plain + bytes(4) + b'data']
+    frames = [ether(0x0800, ipv4(55, p)) for p in payloads]
+    frames += cuts(frames[2], IP_START)
+    return DLT_EN10MB, frames, ['', '-v']
+
+
+def egp_header(type_, code, status, handg=b'\x00\x00', pands=b'\x00\x00\x00\x00'):
+    """The 16 bytes of struct egp_packet, with AS 65000 and sequence 77."""
+    return struct.pack('>BBBBHHH', 2, type_, code, status, 0, 65000, 77) + handg + pands
+
+
+def egp():
+    """print-egp.c, after the IPv4 protocol 8."""
+    hello_poll = struct.pack('>H', 30), struct.pack('>HH', 120, 0)
+    payloads = [egp_header(3, code, status, *hello_poll)
+                for code in range(6) for status in [0, 1, 2, 3, 4, 7, 9]]
+    payloads += [egp_header(5, code, status) for code in (0, 1, 2) for status in (0, 1, 2, 3)]
+    payloads += [egp_header(2, 0, 1, pands=b'\x0a\x01\x00\x00'), egp_header(2, 0, 7),
+                 egp_header(8, 0, 2, b'\x00\x03'), egp_header(8, 0, 9, b'\x00\x09'),
+                 egp_header(9, 0, 0), egp_header(1, 0, 2, b'\x00\x00')]
+    # Updates with gateways in source networks of every class: the host
+    # part of each gateway, then its distances and their networks.
+    updates = []
+    for net, host in [(b'\x0a\x00\x00\x00', b'\x00\x00\x05'), (b'\x80\x01\x00\x00', b'\x00\x06'),
+                      (b'\xc0\x00\x02\x00', b'\x07'), (b'\xe0\x00\x00\x00', b''),
+                      (b'\x0a\x00\x00\x81', b'\x09'), (b'\x0a\x00\x00\xc1', b'\x09')]:
+        internal = host + b'\x02' + b'\x01\x02' + b'\x0b' + b'\x81\x02' + b'\x03\x01' + b'\xc1\x02\x03'
+        external = host + b'\x01' + b'\x04\x01' + b'\x0c'
+        updates.append(egp_header(1, 0, 0x81, b'\x01\x01', net) + internal + external)
+    payloads += updates
+    # An update that ends in a gateway, a distance or a network.
+    payloads += [updates[0][:n] for n in range(16, len(updates[0]))]
+    payloads += [b'\x02\x01', b'\x03' + bytes(15), b'\x02' + bytes(14)]
+    frames = [ether(0x0800, ipv4(8, p)) for p in payloads]
+    frames += cuts(ether(0x0800, ipv4(8, updates[1])), IP_START)
+    return DLT_EN10MB, frames, ['', '-v']
+
+
+def beep():
+    """print-beep.c, after the TCP port 10288."""
+    words = [b'MSG 0 1 . 0 52\r\n', b'RPY 0 1 . 0 1\r\n', b'ERR 1', b'ANS 2', b'NUL 3', b'SEQ 4',
+             b'END\r\n', b'MSG', b'MSG\x00', b'END', b'XYZ 1', b'RPY', b'']
+    frames = [ether(0x0800, ipv4(6, tcp(10288, 4000, w))) for w in words]
+    frames.append(ether(0x0800, ipv4(6, tcp(4000, 10288, b'SEQ 1 2 3'))))
+    frames += cuts(frames[0], TCP_START)
+    return DLT_EN10MB, frames, ['']
+
+
+def msdp_sa(type_, entries, data=b''):
+    body = struct.pack('>B', entries) + b'\x0a\x00\x00\x63'
+    for i in range(entries):
+        body += struct.pack('>I', 32) + bytes([224, 1, 1, i]) + bytes([10, 9, 9, i])
+    body += data
+    return struct.pack('>BH', type_, 3 + len(body)) + body
+
+
+def msdp():
+    """print-msdp.c, after the TCP port 639."""
+    inner = ipv4(17, struct.pack('>HHHH', 53, 53, 12, 0) + b'abcd')
+    keepalive = b'\x04\x00\x03'
+    payloads = [
+        msdp_sa(1, 2), msdp_sa(3, 1), msdp_sa(1, 1, inner), msdp_sa(1, 0),
+        b'\x02\x00\x08\x00\xe0\x01\x02\x03', b'\x02\x00\x0a\x00\xe0\x01\x02\x03\x00\x00',
+        keepalive, b'\x04\x00\x05\x00\x00', b'\x05\x00\x07abcd', b'\x07\x00\x04x',
+        keepalive + keepalive + msdp_sa(1, 1),
+        b'\x00\x00\x03', b'\x08\x00\x03', b'\x04\x00\x02', b'\x04\x06\x00' + bytes(5),
+        b'\x04\x05\xdd' + bytes(1500), keepalive + b'\x05\x05\xdd' + bytes(1400),
+        keepalive + b'\x04\x00\x02', keepalive + b'\x04\x00\x09', keepalive + b'\x04',
+        b'\x01\x00\x03', b'\x01\x00\x05\x02\x00', b'\x02\x00\x03', b'\x02\x00\x05\x00\x00',
+        b'\x01\x00\x08\x05' + bytes(4),
+    ]
+    frames = [ether(0x0800, ipv4(6, tcp(639, 4000, p))) for p in payloads]
+    frames += cuts(frames[2], TCP_START)
+    frames += cuts(frames[10], TCP_START)
+    return DLT_EN10MB, frames, ['', '-v', '-vv']
+
+
+PRINTERS = [carp, mobile, egp, beep, msdp]
+
+
+def case_name(printer, args):
+    suffix = args.replace('-T ' + printer, '').replace(' ', '').replace('-', '')
+    return printer + ('-' + suffix if suffix else '')
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    cases = []
+    for make in PRINTERS:
+        linktype, packets, argsets = make()
+        name = make.__name__
+        with open(os.path.join(OUT, name + '.pcap'), 'wb') as f:
+            f.write(pcap(linktype, packets))
+        for args in argsets:
+            cases.append((case_name(name, args), name + '.pcap', case_name(name, args) + '.out', args))
+    with open(os.path.join(OUT, 'CASES'), 'w', newline='\n') as f:
+        for case in cases:
+            f.write(' '.join(case).rstrip() + '\n')
+    if not os.access(ORACLE, os.X_OK):
+        print('no build of the original, the expected outputs stay as they are')
+        return
+    env = dict(os.environ, TZ='GMT0')
+    for name, pcap_name, out, args in cases:
+        # The command line of TESTrun, runtest.
+        cmd = [ORACLE, '-#', '-n', '-r', os.path.join(OUT, pcap_name), '-tttt'] + shlex.split(args)
+        p = subprocess.run(cmd, env=env, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        output = p.stdout
+        if p.returncode:
+            code = p.returncode & 0xff
+            output += b'EXIT CODE %08x: dump:0 code: %d\n' % (code << 8, code)
+        with open(os.path.join(OUT, out), 'wb') as f:
+            f.write(output)
+    print(len(cases), 'cases written')
+
+
+main()

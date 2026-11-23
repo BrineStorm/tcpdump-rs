@@ -453,16 +453,16 @@ fn t_sends_udp_to_the_printer_of_the_type() {
     }
 }
 
-/// The tests of the original have no IS-IS or RSVP signature and no valid
-/// TCP-MD5 one. maint/signed_pcaps.py writes captures with them, and their
-/// expected outputs come from a build of the original.
-#[test]
-fn signatures_check_with_the_secret_of_m() {
-    let tests_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/signed");
-    let new_dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join("signed");
+/// Runs the cases of `tests/<dir>/CASES`, one per line with the name, the
+/// capture, the expected output and the options, and returns their number.
+fn run_extra_cases(dir: &str) -> usize {
+    let tests_dir = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../tests")
+        .join(dir);
+    let new_dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(dir);
     fs::create_dir_all(&new_dir).expect("directory for the output of the tests");
     let bin = Path::new(env!("CARGO_BIN_EXE_tcpdump"));
-    let cases = fs::read_to_string(tests_dir.join("CASES")).expect("tests/signed/CASES");
+    let cases = fs::read_to_string(tests_dir.join("CASES")).expect("CASES");
     let mut count = 0;
     for line in cases.lines() {
         let mut parts = line.splitn(4, ' ');
@@ -478,7 +478,23 @@ fn signatures_check_with_the_secret_of_m() {
         assert_eq!(outcome, Outcome::Passed, "{line}");
         count += 1;
     }
-    assert_eq!(count, 6);
+    count
+}
+
+/// The tests of the original have no IS-IS or RSVP signature and no valid
+/// TCP-MD5 one. maint/signed_pcaps.py writes captures with them, and their
+/// expected outputs come from a build of the original.
+#[test]
+fn signatures_check_with_the_secret_of_m() {
+    assert_eq!(run_extra_cases("signed"), 6);
+}
+
+/// The tests of the original never reach some printers.
+/// maint/printer_pcaps.py writes captures for them, and their expected
+/// outputs come from a build of the original.
+#[test]
+fn printers_without_original_tests_match_the_original() {
+    assert!(run_extra_cases("printers") >= 10);
 }
 
 #[test]

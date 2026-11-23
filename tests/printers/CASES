@@ -1,0 +1,10 @@
+carp carp.pcap carp.out -T carp
+carp-v carp.pcap carp-v.out -T carp -v
+mobile mobile.pcap mobile.out
+mobile-v mobile.pcap mobile-v.out -v
+egp egp.pcap egp.out
+egp-v egp.pcap egp-v.out -v
+beep beep.pcap beep.out
+msdp msdp.pcap msdp.out
+msdp-v msdp.pcap msdp-v.out -v
+msdp-vv msdp.pcap msdp-vv.out -vv

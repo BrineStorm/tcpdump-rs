@@ -25,9 +25,10 @@
 use crate::extract::{after, get_u8};
 use crate::ipproto::*;
 use crate::netdissect::{Netdissect, PacketType, PrintResult, nd_print};
-use crate::print::not_implemented;
 use crate::print_ah::ah_print;
+use crate::print_carp::carp_print;
 use crate::print_dccp::dccp_print;
+use crate::print_egp::egp_print;
 use crate::print_eigrp::eigrp_print;
 use crate::print_esp::esp_print;
 use crate::print_ether::ether_print;
@@ -39,6 +40,7 @@ use crate::print_igrp::igrp_print;
 use crate::print_ip::ip_print;
 use crate::print_ip6::ip6_print;
 use crate::print_ipcomp::ipcomp_print;
+use crate::print_mobile::mobile_print;
 use crate::print_ospf::ospf_print;
 use crate::print_ospf6::ospf6_print;
 use crate::print_pgm::pgm_print;
@@ -103,7 +105,7 @@ pub fn ip_demux_print(
         IPPROTO_PIGP => igrp_print(ndo, bp, length),
         IPPROTO_EIGRP => eigrp_print(ndo, bp, length),
         IPPROTO_ND => nd_print!(ndo, " nd {length}"),
-        IPPROTO_EGP => not_implemented(ndo, "egp_print"),
+        IPPROTO_EGP => egp_print(ndo, bp, length),
         IPPROTO_OSPF if ver == 6 => ospf6_print(ndo, bp, length),
         IPPROTO_OSPF => ospf_print(ndo, bp, length),
         IPPROTO_IGMP if ver == 4 => igmp_print(ndo, bp, length),
@@ -112,10 +114,10 @@ pub fn ip_demux_print(
         IPPROTO_IPV6 => ip6_print(ndo, bp, length),
         IPPROTO_RSVP => rsvp_print(ndo, bp, length),
         IPPROTO_GRE => gre_print(ndo, bp, length),
-        IPPROTO_MOBILE => not_implemented(ndo, "mobile_print"),
+        IPPROTO_MOBILE => mobile_print(ndo, bp, length),
         IPPROTO_PIM => pim_print(ndo, bp, length, iph),
         IPPROTO_VRRP if ndo.packettype == Some(PacketType::Carp) => {
-            not_implemented(ndo, "carp_print")
+            carp_print(ndo, bp, length, ttl_hl)
         }
         IPPROTO_VRRP => vrrp_print(ndo, bp, length, iph, ttl_hl, ver),
         IPPROTO_PGM => pgm_print(ndo, bp, length, iph),

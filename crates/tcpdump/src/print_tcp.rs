@@ -35,6 +35,7 @@ use crate::ipproto::IPPROTO_TCP;
 use crate::md5::Md5;
 use crate::netdissect::{Netdissect, PacketType, PrintResult, Stop, Truncated, nd_print};
 use crate::print::not_implemented;
+use crate::print_beep::beep_print;
 use crate::print_bgp::bgp_print;
 use crate::print_domain::domain_print;
 use crate::print_ftp::ftp_print;
@@ -43,6 +44,7 @@ use crate::print_ip::{IP_DST, IP_SRC, nextproto4_cksum};
 use crate::print_ip6::{IP6_DST, IP6_SRC, ip_next_proto, nextproto6_cksum};
 use crate::print_ldp::ldp_print;
 use crate::print_mptcp::mptcp_print;
+use crate::print_msdp::msdp_print;
 use crate::print_nfs::{nfsreply_noaddr_print, nfsreq_noaddr_print};
 use crate::print_openflow::openflow_print;
 use crate::print_pptp::pptp_print;
@@ -391,6 +393,8 @@ fn segment_print(
             "ldp_print" => ldp_print(ndo, bp, length)?,
             "resp_print" => resp_print(ndo, bp, length)?,
             "pptp_print" => pptp_print(ndo, bp)?,
+            "msdp_print" => msdp_print(ndo, bp, length)?,
+            "beep_print" => beep_print(ndo, bp, length)?,
             _ => not_implemented(ndo, name)?,
         }
         return Ok(());
