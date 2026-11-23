@@ -476,8 +476,6 @@ const PATH_MAX: usize = 4096;
 enum Stop {
     /// A message for `error` of tcpdump.c.
     Error(String),
-    /// A part that the port lacks.
-    Missing(String),
     /// `-G` has made as many files as `-W` allows.
     FileLimit,
 }
@@ -514,13 +512,11 @@ fn make_filename(
         Some(time) => {
             let tm =
                 localtime(time).ok_or_else(|| Stop::Error("MakeFilename: localtime".into()))?;
-            let text = strftime(&name.to_string_lossy(), &tm)
-                .map_err(|conversion| Stop::Missing(format!("strftime conversion {conversion}")))?;
             // strftime returns 0 when the text and its NUL do not fit in
             // PATH_MAX bytes, and for an empty text.
-            if text.is_empty() || text.len() >= PATH_MAX {
-                return Err(Stop::Error("MakeFilename: strftime".into()));
-            }
+            let text = strftime(&name.to_string_lossy(), &tm, PATH_MAX)
+                .filter(|text| !text.is_empty())
+                .ok_or_else(|| Stop::Error("MakeFilename: strftime".into()))?;
             text.into()
         }
         None => name.to_owned(),
@@ -713,7 +709,6 @@ fn stopped(
     let _ = out.flush();
     match stop {
         Stop::Error(message) => error(err, program, &message),
-        Stop::Missing(what) => not_implemented(out, &what),
         Stop::FileLimit => {
             let _ = writeln!(err, "Maximum file limit reached: {}", request.wflag);
             source.info(err, packets_captured);
@@ -2104,10 +2099,8 @@ mod tests {
             make_filename("d-%Y".as_ref(), None, 0, 0),
             Ok("d-%Y".into())
         );
-        assert_eq!(
-            name("d-%V", 0, 0),
-            Err(Stop::Missing("strftime conversion %V".into()))
-        );
+        assert_eq!(name("d-%G-W%V", 0, 0), Ok("d-2009-W07".into()));
+        assert_eq!(name("d-%_5d", 0, 0), Ok("d-   13".into()));
         // The text and its NUL must fit in PATH_MAX bytes.
         let long = "y".repeat(PATH_MAX - 1);
         assert_eq!(name(&long, 0, 0), Ok(long.clone().into()));

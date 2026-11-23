@@ -168,6 +168,8 @@ libpcap 1.10.7 pads an instruction without an operand. `tests/FILTER_DIFFERS.txt
   `--print` prints the written packets. `-C` starts a new file after the given size and `-W`
   cycles through that many files. `-G` starts a new file after the given seconds and names
   it by the time with `strftime`, and with `-W` alone it ends the run after that many files.
+  `strftime` follows glibc with its flags, widths and modifiers. `maint/strftime_cases.py`
+  writes its outputs for `tests/STRFTIME.txt`.
 - Signatures. `-M` checks TCP-MD5, IS-IS HMAC-MD5 and RSVP integrity signatures with an MD5
   of the port. `maint/signed_pcaps.py` writes the signed captures of `tests/signed`, and their
   expected outputs come from a build of the original.
@@ -176,7 +178,8 @@ libpcap 1.10.7 pads an instruction without an operand. `tests/FILTER_DIFFERS.txt
   the Symantec firewall, the IPsec interface of OpenBSD, ZEP, MPCP, the Realtek protocols,
   calls of the portmapper, NetFlow, LWAPP, token ring, FDDI, the LAN Emulation of ATM, PPI,
   Bluetooth, USB, pflog and the security header, commands, information elements and
-  multipurpose frames of 802.15.4 into `tests/printers`, and their expected outputs come from a build of the original.
+  multipurpose frames of 802.15.4 into `tests/printers`, and their expected outputs come
+  from a build of the original.
 - Decryption. `-E` reads secrets from the command line and from files, decrypts ESP with AES
   and triple DES of the port and decrypts the encrypted payloads of IKEv2.
   `maint/esp_probe.sh` compares bad secrets with a build of the original.
@@ -207,8 +210,6 @@ libpcap 1.10.7 pads an instruction without an operand. `tests/FILTER_DIFFERS.txt
 - `--version` prints no OpenSSL version, since the cryptography of the port is its own.
 - SLL2 names the interface `?`. The original asks the machine that reads the file for the
   name of the interface index.
-- `strftime` in file names of `-G` lacks flags, widths, modifiers and the ISO 8601 week, and
-  names them as missing.
 - On Windows, local times before 1970 and after the year 3000 print in UTC, since the C library
   refuses them.
 - Tests that need the SMB printer are skipped, like in a build of the original without it.

@@ -228,85 +228,305 @@ fn ts_date_hmsfrac_print(
     ts_frac_print(ndo, tv)
 }
 
-/// Formats `tm` like `strftime` in the C locale with the conversions
-/// `%Y`, `%m`, `%d`, `%e`, `%a`, `%b`, `%H`, `%M` and `%S` that the
-/// printers use, or tells that the time did not convert. util-print.c,
+/// Formats `tm` like `strftime`, or tells that the time did not convert.
+/// The formats of the printers always fit in their buffers. util-print.c,
 /// nd_format_time.
 pub(crate) fn nd_format_time(format: &str, tm: Option<&Tm>) -> String {
     let Some(tm) = tm else {
         return "[localtime() or gmtime() couldn't convert the date and time]".to_owned();
     };
-    // The formats of the printers use only the conversions of strftime.
-    strftime(format, tm).unwrap_or_else(|conversion| conversion)
+    strftime(format, tm, usize::MAX)
+        .filter(|text| !text.is_empty())
+        .unwrap_or_else(|| "[nd_format_time() buffer is too small]".to_owned())
 }
 
-/// `strftime` of glibc in the C locale and the GMT zone of the test suite.
-/// An unknown conversion is copied as it is, like glibc does. A conversion
-/// with flags, a width or a modifier, and the ones of the ISO 8601 week, are
-/// not ported and come back as the error.
-pub(crate) fn strftime(format: &str, tm: &Tm) -> Result<String, String> {
-    let mut text = String::new();
-    let mut chars = format.chars();
-    while let Some(c) = chars.next() {
-        if c != '%' {
-            text.push(c);
-            continue;
+/// `strftime` of glibc in the C locale, with its flags, widths and
+/// modifiers. An unknown conversion is copied as it is. `None` when the
+/// text and its NUL do not fit in `maxsize` bytes, where strftime returns
+/// 0. glibc, time/strftime_l.c, __strftime_internal.
+pub(crate) fn strftime(format: &str, tm: &Tm, maxsize: usize) -> Option<String> {
+    let mut out = TimeText {
+        text: Vec::new(),
+        maxsize,
+    };
+    out.format(format.as_bytes(), tm, false)?;
+    Some(String::from_utf8_lossy(&out.text).into_owned())
+}
+
+/// The flags and the width of one conversion of [`strftime`].
+#[derive(Clone, Copy, Default)]
+struct TimeSpec {
+    /// `_`, `-`, `0` or 0, the last of these flags.
+    pad: u8,
+    width: usize,
+    to_upper: bool,
+    to_lower: bool,
+}
+
+/// The text that [`strftime`] makes and its limit.
+struct TimeText {
+    text: Vec<u8>,
+    maxsize: usize,
+}
+
+impl TimeText {
+    /// Whether `len` more bytes leave room for the NUL.
+    fn fits(&self, len: usize) -> Option<()> {
+        (len < self.maxsize.saturating_sub(self.text.len())).then_some(())
+    }
+
+    /// `add`, the text padded on the left to the width, with zeros for the
+    /// `0` flag and with spaces otherwise.
+    fn add(&mut self, spec: TimeSpec, text: &[u8]) -> Option<()> {
+        let fill = spec.width.saturating_sub(text.len());
+        self.fits(text.len() + fill)?;
+        let byte = if spec.pad == b'0' { b'0' } else { b' ' };
+        self.text.resize(self.text.len() + fill, byte);
+        self.text.extend_from_slice(text);
+        Some(())
+    }
+
+    /// `cpy`, [`Self::add`] in the case that the flags ask for.
+    fn cpy(&mut self, spec: TimeSpec, text: &[u8]) -> Option<()> {
+        let mut text = text.to_vec();
+        if spec.to_lower {
+            text.make_ascii_lowercase();
+        } else if spec.to_upper {
+            text.make_ascii_uppercase();
         }
-        let Some(conversion) = chars.next() else {
-            text.push('%');
-            break;
+        self.add(spec, &text)
+    }
+
+    /// `DO_NUMBER`, a number of at least `digits` digits, or of the width
+    /// when it is wider.
+    fn number(&mut self, spec: TimeSpec, digits: usize, value: i64) -> Option<()> {
+        self.padded_number(spec, digits.max(spec.width), value)
+    }
+
+    /// `DO_NUMBER_SPACEPAD`, a number padded with spaces unless the flags
+    /// ask for zeros or for no padding.
+    fn spacepad_number(&mut self, mut spec: TimeSpec, digits: usize, value: i64) -> Option<()> {
+        if spec.pad != b'0' && spec.pad != b'-' {
+            spec.pad = b'_';
+        }
+        self.number(spec, digits, value)
+    }
+
+    /// `do_number_sign_and_padding`. The `-` flag drops the padding to
+    /// `digits`, the `_` flag pads with spaces and the others with zeros
+    /// after the sign. The width pads the result like [`Self::add`].
+    fn padded_number(&mut self, spec: TimeSpec, digits: usize, value: i64) -> Option<()> {
+        let sign = if value < 0 { "-" } else { "" };
+        let magnitude = value.unsigned_abs().to_string();
+        let len = sign.len() + magnitude.len();
+        let text = if spec.pad == b'-' || len >= digits {
+            format!("{sign}{magnitude}")
+        } else {
+            self.fits(digits)?;
+            if spec.pad == b'_' {
+                format!("{:>digits$}", format!("{sign}{magnitude}"))
+            } else {
+                format!("{sign}{magnitude:0>0$}", digits - sign.len())
+            }
         };
+        self.add(spec, text.as_bytes())
+    }
+
+    /// A conversion made of others, such as `%c`, padded as a whole and in
+    /// capitals with the `^` flag.
+    fn subformat(&mut self, spec: TimeSpec, format: &str, tm: &Tm) -> Option<()> {
+        let mut inner = Self {
+            text: Vec::new(),
+            maxsize: self.maxsize,
+        };
+        inner.format(format.as_bytes(), tm, spec.to_upper)?;
+        if spec.to_upper {
+            inner.text.make_ascii_uppercase();
+        }
+        self.add(spec, &inner.text)
+    }
+
+    /// The loop of __strftime_internal. `upcase` is set in the conversions
+    /// of a subformat with the `^` flag.
+    fn format(&mut self, format: &[u8], tm: &Tm, upcase: bool) -> Option<()> {
+        let mut i = 0;
+        while let Some(&c) = format.get(i) {
+            if c != b'%' {
+                self.add(TimeSpec::default(), &[c])?;
+                i += 1;
+                continue;
+            }
+            let start = i;
+            let mut spec = TimeSpec {
+                to_upper: upcase,
+                ..TimeSpec::default()
+            };
+            let mut change_case = false;
+            i += 1;
+            loop {
+                match format.get(i) {
+                    Some(&pad @ (b'_' | b'-' | b'0')) => spec.pad = pad,
+                    Some(b'^') => spec.to_upper = true,
+                    Some(b'#') => change_case = true,
+                    _ => break,
+                }
+                i += 1;
+            }
+            // A width past INT_MAX stays at INT_MAX.
+            while let Some(&digit @ b'0'..=b'9') = format.get(i) {
+                spec.width = spec
+                    .width
+                    .saturating_mul(10)
+                    .saturating_add(usize::from(digit - b'0'))
+                    .min(i32::MAX as usize);
+                i += 1;
+            }
+            let modifier = match format.get(i) {
+                Some(&modifier @ (b'E' | b'O')) => {
+                    i += 1;
+                    modifier
+                }
+                _ => 0,
+            };
+            let conversion = format.get(i).copied();
+            // A format that ends inside a conversion copies it up to the end.
+            let end = if conversion.is_some() { i + 1 } else { i };
+            if let Some(spec) = self.conversion(spec, change_case, modifier, conversion, tm)? {
+                // bad_format, in the case that the conversion has set.
+                self.cpy(spec, format.get(start..end).unwrap_or_default())?;
+            }
+            i = end;
+        }
+        Some(())
+    }
+
+    /// One conversion. `Some(Some(spec))` for an unknown one or a modifier
+    /// that it does not take, which `bad_format` copies with `spec`.
+    fn conversion(
+        &mut self,
+        mut spec: TimeSpec,
+        change_case: bool,
+        modifier: u8,
+        conversion: Option<u8>,
+        tm: &Tm,
+    ) -> Option<Option<TimeSpec>> {
         let hour12 = if tm.hour % 12 == 0 { 12 } else { tm.hour % 12 };
-        let part = match conversion {
-            '%' => "%".to_owned(),
-            'a' => name(&WEEKDAYS, tm.wday),
-            'A' => name(&WEEKDAY_NAMES, tm.wday),
-            'b' | 'h' => name(&MONTHS, i64::from(tm.month) - 1),
-            'B' => name(&MONTH_NAMES, i64::from(tm.month) - 1),
-            'c' => strftime("%a %b %e %H:%M:%S %Y", tm)?,
-            'C' => format!("{:02}", tm.year.div_euclid(100)),
-            'd' => format!("{:02}", tm.day),
-            'D' | 'x' => strftime("%m/%d/%y", tm)?,
-            'e' => format!("{:2}", tm.day),
-            'F' => strftime("%Y-%m-%d", tm)?,
-            'H' => format!("{:02}", tm.hour),
-            'I' => format!("{hour12:02}"),
-            'j' => format!("{:03}", tm.yday + 1),
-            'k' => format!("{:2}", tm.hour),
-            'l' => format!("{hour12:2}"),
-            'm' => format!("{:02}", tm.month),
-            'M' => format!("{:02}", tm.min),
-            'n' => "\n".to_owned(),
-            'p' => if tm.hour < 12 { "AM" } else { "PM" }.to_owned(),
-            'P' => if tm.hour < 12 { "am" } else { "pm" }.to_owned(),
-            'r' => strftime("%I:%M:%S %p", tm)?,
-            'R' => strftime("%H:%M", tm)?,
-            's' => tm.time.to_string(),
-            'S' => format!("{:02}", tm.sec),
-            't' => "\t".to_owned(),
-            'T' | 'X' => strftime("%H:%M:%S", tm)?,
-            'u' => (if tm.wday == 0 { 7 } else { tm.wday }).to_string(),
+        // Most numbers take the O modifier for the digits of the locale,
+        // which the C locale lacks, and not E.
+        let not_e = modifier != b'E';
+        let month = i64::from(tm.month) - 1;
+        match conversion {
+            Some(b'%') => self.add(spec, b"%")?,
+            Some(c @ (b'a' | b'A' | b'b' | b'h' | b'B')) => {
+                // `#` turns the names to capitals. The days check the
+                // modifier first and the months after.
+                if modifier == 0 || !matches!(c, b'a' | b'A') {
+                    spec.to_upper |= change_case;
+                }
+                let text = match c {
+                    b'a' if modifier == 0 => name(&WEEKDAYS, tm.wday),
+                    b'A' if modifier == 0 => name(&WEEKDAY_NAMES, tm.wday),
+                    b'b' | b'h' if not_e => name(&MONTHS, month),
+                    b'B' if not_e => name(&MONTH_NAMES, month),
+                    _ => return Some(Some(spec)),
+                };
+                self.cpy(spec, text.as_bytes())?;
+            }
+            Some(b'c') if modifier != b'O' => self.subformat(spec, "%a %b %e %H:%M:%S %Y", tm)?,
+            Some(b'C') => self.number(spec, 1, tm.year.div_euclid(100))?,
+            Some(b'd') if not_e => self.number(spec, 2, i64::from(tm.day))?,
+            Some(b'D') if modifier == 0 => self.subformat(spec, "%m/%d/%y", tm)?,
+            Some(b'e') if not_e => self.spacepad_number(spec, 2, i64::from(tm.day))?,
+            Some(b'F') if modifier == 0 => self.subformat(spec, "%Y-%m-%d", tm)?,
+            Some(c @ (b'g' | b'G' | b'V')) if not_e => {
+                let (year, week) = iso_week(tm);
+                match c {
+                    b'g' => self.number(spec, 2, year.rem_euclid(100))?,
+                    b'G' => self.number(spec, 1, year)?,
+                    _ => self.number(spec, 2, week)?,
+                }
+            }
+            Some(b'H') if not_e => self.number(spec, 2, tm.hour)?,
+            Some(b'I') if not_e => self.number(spec, 2, hour12)?,
+            Some(b'j') if not_e => self.number(spec, 3, tm.yday + 1)?,
+            Some(b'k') if not_e => self.spacepad_number(spec, 2, tm.hour)?,
+            Some(b'l') if not_e => self.spacepad_number(spec, 2, hour12)?,
+            Some(b'm') if not_e => self.number(spec, 2, i64::from(tm.month))?,
+            Some(b'M') if not_e => self.number(spec, 2, tm.min)?,
+            Some(b'n') => self.add(spec, b"\n")?,
+            Some(c @ (b'p' | b'P')) => {
+                // `#` turns the AM and PM of the locale to lower case, and
+                // `%P` is always in lower case.
+                if change_case || c == b'P' {
+                    spec.to_upper = false;
+                    spec.to_lower = true;
+                }
+                self.cpy(spec, if tm.hour < 12 { b"AM" } else { b"PM" })?;
+            }
+            Some(b'r') => self.subformat(spec, "%I:%M:%S %p", tm)?,
+            Some(b'R') => self.subformat(spec, "%H:%M", tm)?,
+            Some(b's') => self.padded_number(spec, 1, tm.time)?,
+            Some(b'S') if not_e => self.number(spec, 2, tm.sec)?,
+            Some(b't') => self.add(spec, b"\t")?,
+            Some(b'T') => self.subformat(spec, "%H:%M:%S", tm)?,
+            Some(b'u') => self.number(spec, 1, (tm.wday + 6) % 7 + 1)?,
             // Weeks that start on Sunday or on Monday, counted from the
             // first such day of the year.
-            'U' => format!("{:02}", (tm.yday - tm.wday + 7) / 7),
-            'W' => format!("{:02}", (tm.yday - (tm.wday + 6) % 7 + 7) / 7),
-            'w' => tm.wday.to_string(),
-            'y' => format!("{:02}", tm.year.rem_euclid(100)),
-            'Y' => tm.year.to_string(),
-            'z' => {
-                let sign = if tm.gmtoff < 0 { '-' } else { '+' };
+            Some(b'U') if not_e => self.number(spec, 2, (tm.yday - tm.wday + 7) / 7)?,
+            Some(b'W') if not_e => {
+                self.number(spec, 2, (tm.yday - (tm.wday + 6) % 7 + 7) / 7)?;
+            }
+            Some(b'w') if not_e => self.number(spec, 1, tm.wday)?,
+            Some(b'x') if modifier != b'O' => self.subformat(spec, "%m/%d/%y", tm)?,
+            Some(b'X') if modifier != b'O' => self.subformat(spec, "%H:%M:%S", tm)?,
+            Some(b'y') => self.number(spec, 2, tm.year.rem_euclid(100))?,
+            Some(b'Y') if modifier != b'O' => self.number(spec, 1, tm.year)?,
+            Some(b'z') => {
+                let sign: &[u8] = if tm.gmtoff < 0 { b"-" } else { b"+" };
+                self.add(spec, sign)?;
                 let minutes = tm.gmtoff.abs() / 60;
-                format!("{sign}{:02}{:02}", minutes / 60, minutes % 60)
+                self.number(spec, 4, minutes / 60 * 100 + minutes % 60)?;
             }
-            'Z' => tm.zone.clone(),
-            '_' | '-' | '0' | '^' | '#' | 'E' | 'O' | 'g' | 'G' | 'V' | '1'..='9' => {
-                return Err(format!("%{conversion}"));
+            Some(b'Z') => {
+                if change_case {
+                    spec.to_upper = false;
+                    spec.to_lower = true;
+                }
+                self.cpy(spec, tm.zone.as_bytes())?;
             }
-            other => format!("%{other}"),
-        };
-        text.push_str(&part);
+            _ => return Some(Some(spec)),
+        }
+        Some(None)
     }
-    Ok(text)
+}
+
+/// The year and the week of the ISO 8601 week date of `tm`. Week 1 is the
+/// one with the first Thursday of the year. glibc, time/strftime_l.c, %V.
+fn iso_week(tm: &Tm) -> (i64, i64) {
+    let is_leap = |year: i64| year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+    let mut year = tm.year;
+    let mut days = iso_week_days(tm.yday, tm.wday);
+    if days < 0 {
+        // The week belongs to the year before.
+        year -= 1;
+        days = iso_week_days(tm.yday + 365 + i64::from(is_leap(year)), tm.wday);
+    } else {
+        let next = iso_week_days(tm.yday - 365 - i64::from(is_leap(year)), tm.wday);
+        if next >= 0 {
+            year += 1;
+            days = next;
+        }
+    }
+    (year, days / 7 + 1)
+}
+
+/// The days from the Monday of the first ISO week to the day `yday` of
+/// the year, which is a `wday`. glibc, time/strftime_l.c, iso_week_days.
+fn iso_week_days(yday: i64, wday: i64) -> i64 {
+    // A multiple of 7 that keeps the left side of % positive for any day
+    // of the year before too.
+    let big_enough_multiple_of_7 = (366 / 7 + 2) * 7;
+    yday - (yday - wday + 4 + big_enough_multiple_of_7) % 7 + 4 - 1
 }
 
 /// The name at `index` of `names`, which gmtime keeps in range.
@@ -1088,41 +1308,86 @@ mod tests {
         );
     }
 
+    /// The escapes of tests/STRFTIME.txt undone.
+    fn unescape(text: &str) -> String {
+        let mut out = String::new();
+        let mut chars = text.chars();
+        while let Some(c) = chars.next() {
+            if c != '\\' {
+                out.push(c);
+                continue;
+            }
+            match chars.next() {
+                Some('t') => out.push('\t'),
+                Some('n') => out.push('\n'),
+                Some(other) => out.push(other),
+                None => out.push('\\'),
+            }
+        }
+        out
+    }
+
     #[test]
     fn strftime_follows_glibc_in_the_c_locale() {
-        // 2009-02-13 23:31:30, a Friday and day 44 of the year.
-        let tm = gmtime(1_234_567_890).expect("converts");
-        let format = |format| strftime(format, &tm);
-        assert_eq!(
-            format("%a %A %b %h %B %C %d %e %j %m %u %w %y %Y"),
-            Ok("Fri Friday Feb Feb February 20 13 13 044 02 5 5 09 2009".into())
-        );
-        assert_eq!(
-            format("%H %I %k %l %M %S %p %P %s %z %Z %%"),
-            Ok("23 11 23 11 31 30 PM pm 1234567890 +0000 GMT %".into())
-        );
-        assert_eq!(
-            format("%c|%D|%F|%r|%R|%T|%x|%X"),
-            Ok("Fri Feb 13 23:31:30 2009|02/13/09|2009-02-13|11:31:30 PM|23:31|23:31:30|02/13/09|23:31:30".into())
-        );
-        assert_eq!(format("%n%t"), Ok("\n\t".into()));
-        // The first Sunday of 2009 was January 4 and the first Monday
-        // January 5, so February 13 is in week 6 by both counts.
-        assert_eq!(format("%U %W"), Ok("06 06".into()));
-        let midnight = gmtime(946_684_800).expect("converts");
-        // 2000-01-01 was a Saturday before the first Sunday and Monday.
-        assert_eq!(
-            strftime("%I %l %p %U %W %j", &midnight),
-            Ok("12 12 AM 00 00 001".into())
-        );
-        // A Sunday starts week 1 of %U at once and stays in week 0 of %W.
-        let sunday = gmtime(946_771_200).expect("converts");
-        assert_eq!(strftime("%U %W %u", &sunday), Ok("01 00 7".into()));
-        assert_eq!(format("%q %"), Ok("%q %".into()));
-        for unported in ["%-d", "%_H", "%10Y", "%Ey", "%Od", "%V", "%G", "%g", "%^a"] {
-            let conversion = unported.get(..2).expect("two characters");
-            assert_eq!(format(unported), Err(conversion.into()), "{unported}");
+        // Formats with each conversion, flag, width and modifier, and what
+        // glibc makes of them for the times of the first line.
+        let corpus = include_str!("../../../tests/STRFTIME.txt");
+        let mut lines = corpus.lines();
+        let times: Vec<Tm> = lines
+            .next()
+            .expect("times")
+            .split('\t')
+            .skip(1)
+            .map(|t| gmtime(t.parse().expect("number")).expect("converts"))
+            .collect();
+        let mut checked = 0;
+        let mut wrong = Vec::new();
+        for line in lines {
+            let mut fields = line.split('\t');
+            let format = unescape(fields.next().expect("format"));
+            for (tm, expected) in times.iter().zip(fields) {
+                let text = strftime(&format, tm, 4096);
+                if text != Some(unescape(expected)) {
+                    wrong.push(format!(
+                        "{format:?} at {}: {text:?} for {expected:?}",
+                        tm.time
+                    ));
+                }
+                checked += 1;
+            }
         }
+        assert!(checked > 10_000, "{checked}");
+        assert!(
+            wrong.is_empty(),
+            "{} wrong:\n{}",
+            wrong.len(),
+            wrong.join("\n")
+        );
+    }
+
+    #[test]
+    fn strftime_stops_at_the_size_of_the_buffer() {
+        let tm = gmtime(1_234_567_890).expect("converts");
+        assert_eq!(strftime("%Y", &tm, 5), Some("2009".into()));
+        assert_eq!(strftime("%Y", &tm, 4), None);
+        assert_eq!(
+            strftime("%10c", &tm, 25),
+            Some("Fri Feb 13 23:31:30 2009".into())
+        );
+        assert_eq!(strftime("%30c", &tm, 30), None);
+        assert_eq!(strftime("", &tm, 0), Some(String::new()));
+        // Huge widths stop at the size before the padding is made.
+        for format in [
+            "%99999999999999999999d",
+            "%_2147483647e",
+            "%2147483647s",
+            "%-9999z",
+        ] {
+            assert_eq!(strftime(format, &tm, 4096), None, "{format}");
+        }
+        assert_eq!(strftime("%-99999d", &tm, 4096), None);
+        assert_eq!(strftime("%4096d", &tm, 4096), None);
+        assert_eq!(strftime("%4095d", &tm, 4096).map(|t| t.len()), Some(4095));
     }
 
     #[test]
