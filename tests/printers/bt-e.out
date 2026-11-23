@@ -1,0 +1,7 @@
+    1  1970-01-01 00:16:40.000000 bluetooth, hci length 4, direction in
+	0x0000:  0103 0c00                                ....
+    2  1970-01-01 00:16:41.000001 bluetooth, hci length 7, direction out
+	0x0000:  040e 0401 030c 00                        .......
+    3  1970-01-01 00:16:42.000002 bluetooth, hci length 0, direction out
+    4  1970-01-01 00:16:43.000003 bluetooth [|bluetooth]
+    5  [Invalid header: caplen==0, len==0]

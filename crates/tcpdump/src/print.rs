@@ -42,6 +42,7 @@ use crate::print_ascii::{ascii_print, hex_and_ascii_print, hex_print};
 use crate::print_atalk::ltalk_if_print;
 use crate::print_atm::atm_if_print;
 use crate::print_brcmtag::{brcm_tag_if_print, brcm_tag_prepend_if_print};
+use crate::print_bt::bt_if_print;
 use crate::print_chdlc::chdlc_if_print;
 use crate::print_cip::cip_if_print;
 use crate::print_dsa::{dsa_if_print, edsa_if_print};
@@ -61,6 +62,7 @@ use crate::print_juniper::{
 use crate::print_nflog::nflog_if_print;
 use crate::print_null::null_if_print;
 use crate::print_pktap::pktap_if_print;
+use crate::print_ppi::ppi_if_print;
 use crate::print_ppp::{ppp_bsdos_if_print, ppp_hdlc_if_print, ppp_if_print};
 use crate::print_pppoe::pppoe_if_print;
 use crate::print_raw::raw_if_print;
@@ -227,6 +229,8 @@ const PORTED: &[(&str, IfPrintFn)] = &[
     ("vsock_if_print", vsock_if_print),
     ("token_if_print", token_if_print),
     ("fddi_if_print", fddi_if_print),
+    ("ppi_if_print", ppi_if_print),
+    ("bt_if_print", bt_if_print),
 ];
 
 /// The printer that `get_if_printer` chose.

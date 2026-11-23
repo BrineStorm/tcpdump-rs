@@ -442,8 +442,35 @@ def lane():
     return 123, frames, ['', '-e', '-v']
 
 
+def ppi():
+    """print-ppi.c, the link type PPI."""
+    def header(dlt, extra=b'', ver=0, length=None):
+        size = 8 + len(extra) if length is None else length
+        return struct.pack('<BBHI', ver, 0, size, dlt) + extra
+    frame = ether(0x0800, udp_ipv4())
+    frames = [
+        header(1) + frame,
+        header(1, b'\x02\x00\x04\x00abcd') + frame,
+        header(9999, ver=3) + b'payload',
+        header(105, length=7) + frame,
+        header(1, length=65533) + frame,
+        header(1, length=40) + b'short',
+        header(1)[:6],
+        header(1) + frame[:10],
+    ]
+    frames += head_cuts(frames[0], 12)
+    return 192, frames, ['', '-e', '-e -q', '-x']
+
+
+def bt():
+    """print-bt.c, the link type of Bluetooth HCI H4 with the direction."""
+    frames = [b'\x00\x00\x00\x01\x01\x03\x0c\x00', b'\x00\x00\x00\x00\x04\x0e\x04\x01\x03\x0c\x00',
+              b'\x00\x00\x00\x00', b'\x00\x00\x01', b'']
+    return 201, frames, ['', '-e']
+
+
 PRINTERS = [carp, mobile, egp, beep, msdp, ap1394, symantec, ipfc, enc, zep, mpcp,
-            realtek, rpc, cnfp, lwapp, token, fddi, lane]
+            realtek, rpc, cnfp, lwapp, token, fddi, lane, ppi, bt]
 
 
 def case_name(printer, args):

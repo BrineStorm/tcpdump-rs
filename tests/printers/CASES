@@ -45,3 +45,9 @@ fddi-eq fddi.pcap fddi-eq.out -e -q
 lane lane.pcap lane.out
 lane-e lane.pcap lane-e.out -e
 lane-v lane.pcap lane-v.out -v
+ppi ppi.pcap ppi.out
+ppi-e ppi.pcap ppi-e.out -e
+ppi-eq ppi.pcap ppi-eq.out -e -q
+ppi-x ppi.pcap ppi-x.out -x
+bt bt.pcap bt.out
+bt-e bt.pcap bt-e.out -e
