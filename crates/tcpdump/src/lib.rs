@@ -178,6 +178,7 @@ pub mod print_token;
 pub mod print_udld;
 pub mod print_udp;
 pub mod print_unsupported;
+pub mod print_usb;
 pub mod print_vqp;
 pub mod print_vrrp;
 pub mod print_vsock;

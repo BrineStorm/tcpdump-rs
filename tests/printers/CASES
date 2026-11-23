@@ -51,3 +51,9 @@ ppi-eq ppi.pcap ppi-eq.out -e -q
 ppi-x ppi.pcap ppi-x.out -x
 bt bt.pcap bt.out
 bt-e bt.pcap bt-e.out -e
+usb usb.pcap usb.out
+usb-q usb.pcap usb-q.out -q
+usb-x usb.pcap usb-x.out -x
+usb_mmapped usb_mmapped.pcap usb_mmapped.out
+usb_mmapped-q usb_mmapped.pcap usb_mmapped-q.out -q
+usb_mmapped-x usb_mmapped.pcap usb_mmapped-x.out -x

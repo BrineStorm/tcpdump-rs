@@ -72,6 +72,7 @@ use crate::print_sunatm::sunatm_if_print;
 use crate::print_symantec::symantec_if_print;
 use crate::print_token::token_if_print;
 use crate::print_unsupported::unsupported_if_print;
+use crate::print_usb::{usb_linux_48_byte_if_print, usb_linux_64_byte_if_print};
 use crate::print_vsock::vsock_if_print;
 use crate::util_print::{nd_print_trunc, ts_print};
 
@@ -231,6 +232,8 @@ const PORTED: &[(&str, IfPrintFn)] = &[
     ("fddi_if_print", fddi_if_print),
     ("ppi_if_print", ppi_if_print),
     ("bt_if_print", bt_if_print),
+    ("usb_linux_48_byte_if_print", usb_linux_48_byte_if_print),
+    ("usb_linux_64_byte_if_print", usb_linux_64_byte_if_print),
 ];
 
 /// The printer that `get_if_printer` chose.

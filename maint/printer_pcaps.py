@@ -469,8 +469,29 @@ def bt():
     return 201, frames, ['', '-e']
 
 
+def usb_frames(header_len):
+    """USB captures of Linux with headers of `header_len` bytes."""
+    def urb(event, transfer, data=b''):
+        head = struct.pack('<QBBBBHBBqiiII', 0x1234, ord(event), transfer, 0x81, 5, 258, 0,
+                           0 if data else 1, 1000, 5, 0, len(data), len(data))
+        return head + bytes(header_len - len(head)) + data
+    frames = [urb(e, t) for t in (0, 1, 2, 3, 7) for e in 'SCEX']
+    frames += [urb('C', 3, b'\x01\x02\x03\x04'), urb('S', 2)[:header_len - 1]]
+    return frames
+
+
+def usb():
+    """print-usb.c, the link type USB_LINUX."""
+    return 189, usb_frames(48), ['', '-q', '-x']
+
+
+def usb_mmapped():
+    """print-usb.c, the link type USB_LINUX_MMAPPED."""
+    return 220, usb_frames(64), ['', '-q', '-x']
+
+
 PRINTERS = [carp, mobile, egp, beep, msdp, ap1394, symantec, ipfc, enc, zep, mpcp,
-            realtek, rpc, cnfp, lwapp, token, fddi, lane, ppi, bt]
+            realtek, rpc, cnfp, lwapp, token, fddi, lane, ppi, bt, usb, usb_mmapped]
 
 
 def case_name(printer, args):
