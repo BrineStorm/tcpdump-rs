@@ -195,12 +195,16 @@ libpcap 1.10.7 pads an instruction without an operand. `tests/FILTER_DIFFERS.txt
   compiled filter with `-d`, and `-O`, `-F`, `-s` and `-y` work. The apply tests run filters
   over the savefiles of libpcap, and BPF programs written by hand are validated, printed and
   run over a savefile.
-- Stage 4, capture from an interface. The crate `tcpdump-capture` loads the wpcap.dll of Npcap
-  when the program first needs it. `-D` lists the interfaces, and `-i` captures with `-p`,
-  `-I`, `-B` and `--immediate-mode`. The filter runs in Npcap, Ctrl+C ends the capture and the
-  statistics follow. Capture has no automatic tests, since they need Npcap and an interface.
+- Stage 4, capture from an interface. The crate `tcpdump-capture` loads libpcap when the
+  program first needs it. That is the wpcap.dll of Npcap on Windows and the shared libpcap of
+  the system elsewhere, `libpcap.so.1` or `libpcap.so.0.8` of Debian and Ubuntu. `-D` lists the
+  interfaces, and `-i` captures with `-p`, `-I`, `-B` and `--immediate-mode`. The filter runs
+  in libpcap, Ctrl+C ends the capture and the statistics follow. Capture has no automatic
+  tests, since they need libpcap, an interface and the right to capture.
 
 ## Known gaps
+
+- On Linux and other Unix systems `-Z` does not drop privileges after the capture opens.
 
 - On Windows the ethers and services files are read from the system folder next to hosts. The
   original reads `\etc\ethers` of the current drive and a `services` file of the current folder,

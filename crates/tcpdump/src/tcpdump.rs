@@ -955,7 +955,7 @@ fn parse_options(
                 return Err(Exit(S_ERR_HOST_PROGRAM));
             }
             // The original drops privileges to the user of -Z only on
-            // systems other than Windows.
+            // systems other than Windows. The port does not drop them yet.
             _ if flag('Z') => {}
             _ if flag('z') => request.zflag = Some(value),
             _ if flag('p') => request.pflag = true,
@@ -1157,7 +1157,7 @@ enum Read<'a> {
 }
 
 impl Source {
-    /// The next packet. The filter of a capture runs in Npcap, and the one
+    /// The next packet. The filter of a capture runs in libpcap, and the one
     /// of a file here, as pcap_offline_read of savefile.c runs it.
     fn read(&mut self, fcode: &[BpfInsn]) -> Read<'_> {
         match self {

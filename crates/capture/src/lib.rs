@@ -1,16 +1,16 @@
-//! Capture from network interfaces through the wpcap.dll of Npcap. This
-//! crate and the sys crate are the only crates of the project with unsafe
-//! code, and they give the program safe calls.
+//! Capture from network interfaces through libpcap, the wpcap.dll of Npcap
+//! on Windows and the shared libpcap of the system elsewhere. This crate and
+//! the sys crate are the only crates of the project with unsafe code, and
+//! they give the program safe calls.
 //!
 //! tcpdump for Windows links wpcap.dll as a delay-loaded DLL, so it starts
-//! without Npcap and needs it only to capture. This crate loads the DLL at
-//! the first call for the same reason. The calls and structures are those of
-//! pcap/pcap.h of libpcap. On other systems every call reports that capture
-//! is supported only on Windows.
+//! without Npcap and needs it only to capture. This crate loads libpcap at
+//! the first call for the same reason, on every system. The calls and
+//! structures are those of pcap/pcap.h of libpcap.
 
-mod npcap;
+mod pcap;
 
-pub use npcap::{Capture, break_loop};
+pub use pcap::{Capture, break_loop};
 
 /// A network interface that libpcap can capture from. The name and the
 /// description are in the code page of the system, since tcpdump does not
@@ -43,9 +43,9 @@ pub const PCAP_WARNING: i32 = 1;
 pub const PCAP_WARNING_PROMISC_NOTSUP: i32 = 2;
 
 /// The interfaces that libpcap can capture from, pcap_findalldevs. The error
-/// is the text of libpcap or the reason that Npcap can't be loaded.
+/// is the text of libpcap or the reason that libpcap can't be loaded.
 pub fn find_all_devices() -> Result<Vec<Device>, String> {
-    npcap::Npcap::get()?.find_all_devices()
+    pcap::Pcap::get()?.find_all_devices()
 }
 
 /// The header of a captured packet, struct pcap_pkthdr.
