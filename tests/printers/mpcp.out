@@ -1,0 +1,55 @@
+    1  1970-01-01 00:16:40.000000 MPCP, Opcode Pause, length 6
+    2  1970-01-01 00:16:41.000001 MPCP, Opcode Gate, Timestamp 123456 ticks, length 21
+    3  1970-01-01 00:16:42.000002 MPCP, Opcode Gate, Timestamp 123456 ticks, length 9
+    4  1970-01-01 00:16:43.000003 MPCP, Opcode Gate, Timestamp 123456 ticks, length 9
+    5  1970-01-01 00:16:44.000004 MPCP, Opcode Report, Timestamp 123456 ticks, length 18
+    6  1970-01-01 00:16:45.000005 MPCP, Opcode Report, Timestamp 123456 ticks, length 7
+    7  1970-01-01 00:16:46.000006 MPCP, Opcode Report, Timestamp 123456 ticks, length 7
+    8  1970-01-01 00:16:47.000007 MPCP, Opcode Register Request, Timestamp 123456 ticks, length 8
+    9  1970-01-01 00:16:48.000008 MPCP, Opcode Register Request, Timestamp 123456 ticks, length 8
+   10  1970-01-01 00:16:49.000009 MPCP, Opcode Register Request, Timestamp 123456 ticks, length 8
+   11  1970-01-01 00:16:50.000010 MPCP, Opcode Register, Timestamp 123456 ticks, length 12
+   12  1970-01-01 00:16:51.000011 MPCP, Opcode Register, Timestamp 123456 ticks, length 12
+   13  1970-01-01 00:16:52.000012 MPCP, Opcode Register, Timestamp 123456 ticks, length 12
+   14  1970-01-01 00:16:53.000013 MPCP, Opcode Register ACK, Timestamp 123456 ticks, length 11
+   15  1970-01-01 00:16:54.000014 MPCP, Opcode Register ACK, Timestamp 123456 ticks, length 11
+   16  1970-01-01 00:16:55.000015 MPCP, Opcode Unknown (9), Timestamp 123456 ticks, length 14
+   17  1970-01-01 00:16:56.000016  [|mpcp]
+   18  1970-01-01 00:16:57.000017  [|mpcp]
+   19  1970-01-01 00:16:58.000018  [|mpcp]
+   20  1970-01-01 00:16:59.000019  [|mpcp]
+   21  1970-01-01 00:17:00.000020  [|mpcp]
+   22  1970-01-01 00:17:01.000021  [|mpcp]
+   23  1970-01-01 00:17:02.000022 MPCP, Opcode Gate, Timestamp 123456 ticks, length 21
+   24  1970-01-01 00:17:03.000023 MPCP, Opcode Gate, Timestamp 123456 ticks, length 21
+   25  1970-01-01 00:17:04.000024 MPCP, Opcode Gate, Timestamp 123456 ticks, length 21
+   26  1970-01-01 00:17:05.000025 MPCP, Opcode Gate, Timestamp 123456 ticks, length 21
+   27  1970-01-01 00:17:06.000026 MPCP, Opcode Gate, Timestamp 123456 ticks, length 21
+   28  1970-01-01 00:17:07.000027 MPCP, Opcode Gate, Timestamp 123456 ticks, length 21
+   29  1970-01-01 00:17:08.000028 MPCP, Opcode Gate, Timestamp 123456 ticks, length 21
+   30  1970-01-01 00:17:09.000029 MPCP, Opcode Gate, Timestamp 123456 ticks, length 21
+   31  1970-01-01 00:17:10.000030 MPCP, Opcode Gate, Timestamp 123456 ticks, length 21
+   32  1970-01-01 00:17:11.000031 MPCP, Opcode Gate, Timestamp 123456 ticks, length 21
+   33  1970-01-01 00:17:12.000032 MPCP, Opcode Gate, Timestamp 123456 ticks, length 21
+   34  1970-01-01 00:17:13.000033 MPCP, Opcode Gate, Timestamp 123456 ticks, length 21
+   35  1970-01-01 00:17:14.000034 MPCP, Opcode Gate, Timestamp 123456 ticks, length 21
+   36  1970-01-01 00:17:15.000035 MPCP, Opcode Gate, Timestamp 123456 ticks, length 21
+   37  1970-01-01 00:17:16.000036 MPCP, Opcode Gate, Timestamp 123456 ticks, length 21
+   38  1970-01-01 00:17:17.000037  [|mpcp]
+   39  1970-01-01 00:17:18.000038  [|mpcp]
+   40  1970-01-01 00:17:19.000039  [|mpcp]
+   41  1970-01-01 00:17:20.000040  [|mpcp]
+   42  1970-01-01 00:17:21.000041  [|mpcp]
+   43  1970-01-01 00:17:22.000042  [|mpcp]
+   44  1970-01-01 00:17:23.000043 MPCP, Opcode Report, Timestamp 123456 ticks, length 18
+   45  1970-01-01 00:17:24.000044 MPCP, Opcode Report, Timestamp 123456 ticks, length 18
+   46  1970-01-01 00:17:25.000045 MPCP, Opcode Report, Timestamp 123456 ticks, length 18
+   47  1970-01-01 00:17:26.000046 MPCP, Opcode Report, Timestamp 123456 ticks, length 18
+   48  1970-01-01 00:17:27.000047 MPCP, Opcode Report, Timestamp 123456 ticks, length 18
+   49  1970-01-01 00:17:28.000048 MPCP, Opcode Report, Timestamp 123456 ticks, length 18
+   50  1970-01-01 00:17:29.000049 MPCP, Opcode Report, Timestamp 123456 ticks, length 18
+   51  1970-01-01 00:17:30.000050 MPCP, Opcode Report, Timestamp 123456 ticks, length 18
+   52  1970-01-01 00:17:31.000051 MPCP, Opcode Report, Timestamp 123456 ticks, length 18
+   53  1970-01-01 00:17:32.000052 MPCP, Opcode Report, Timestamp 123456 ticks, length 18
+   54  1970-01-01 00:17:33.000053 MPCP, Opcode Report, Timestamp 123456 ticks, length 18
+   55  1970-01-01 00:17:34.000054 MPCP, Opcode Report, Timestamp 123456 ticks, length 18

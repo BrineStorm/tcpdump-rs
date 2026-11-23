@@ -22,3 +22,9 @@ ipfc-v ipfc.pcap ipfc-v.out -v
 enc enc.pcap enc.out
 enc-v enc.pcap enc-v.out -v
 enc-e enc.pcap enc-e.out -e
+zep zep.pcap zep.out
+zep-v zep.pcap zep-v.out -v
+mpcp mpcp.pcap mpcp.out
+mpcp-v mpcp.pcap mpcp-v.out -v
+realtek realtek.pcap realtek.out
+realtek-e realtek.pcap realtek-e.out -e

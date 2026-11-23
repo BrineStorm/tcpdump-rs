@@ -1,0 +1,148 @@
+    1  1970-01-01 00:16:40.000000 MPCP, Opcode Pause, length 6
+    2  1970-01-01 00:16:41.000001 MPCP, Opcode Gate, Timestamp 123456 ticks, length 21
+	Grant Numbers 2, Flags [ Discovery ]
+	Grant #1, Start-Time 1000 ticks, duration 20 ticks
+	Grant #2, Start-Time 2000 ticks, duration 30 ticks
+	Sync-Time 7 ticks
+    3  1970-01-01 00:16:42.000002 MPCP, Opcode Gate, Timestamp 123456 ticks, length 9
+	Grant Numbers 0, Flags [ Force Grant #1, Force Grant #2, Force Grant #3, Force Grant #4 ]
+	Sync-Time 1 ticks
+    4  1970-01-01 00:16:43.000003 MPCP, Opcode Gate, Timestamp 123456 ticks, length 9
+	Grant Numbers 0, Flags [ ? ]
+	Sync-Time 9 ticks
+    5  1970-01-01 00:16:44.000004 MPCP, Opcode Report, Timestamp 123456 ticks, length 18
+	Total Queue-Sets 3
+	  Queue-Set #3, Report-Bitmap [ Q0, Q2 ]
+	    Q1 Report, Duration 1 ticks
+	    Q3 Report, Duration 2 ticks
+	  Queue-Set #3, Report-Bitmap [ Unknown ]
+    6  1970-01-01 00:16:45.000005 MPCP, Opcode Report, Timestamp 123456 ticks, length 7
+	Total Queue-Sets 1
+    7  1970-01-01 00:16:46.000006 MPCP, Opcode Report, Timestamp 123456 ticks, length 7
+	Total Queue-Sets 0
+    8  1970-01-01 00:16:47.000007 MPCP, Opcode Register Request, Timestamp 123456 ticks, length 8
+	Flags [ Register, De-Register ], Pending-Grants 4
+    9  1970-01-01 00:16:48.000008 MPCP, Opcode Register Request, Timestamp 123456 ticks, length 8
+	Flags [ Reserved ], Pending-Grants 1
+   10  1970-01-01 00:16:49.000009 MPCP, Opcode Register Request, Timestamp 123456 ticks, length 8
+	Flags [ Register ], Pending-Grants 2
+   11  1970-01-01 00:16:50.000010 MPCP, Opcode Register, Timestamp 123456 ticks, length 12
+	Assigned-Port 16, Flags [ NACK ]
+	Sync-Time 32 ticks, Echoed-Pending-Grants 5
+   12  1970-01-01 00:16:51.000011 MPCP, Opcode Register, Timestamp 123456 ticks, length 12
+	Assigned-Port 16, Flags [ Re-Register, De-Register, ACK ]
+	Sync-Time 32 ticks, Echoed-Pending-Grants 5
+   13  1970-01-01 00:16:52.000012 MPCP, Opcode Register, Timestamp 123456 ticks, length 12
+	Assigned-Port 16, Flags [ Reserved ]
+	Sync-Time 32 ticks, Echoed-Pending-Grants 5
+   14  1970-01-01 00:16:53.000013 MPCP, Opcode Register ACK, Timestamp 123456 ticks, length 11
+	Echoed-Assigned-Port 16, Flags [ ACK ]
+	Echoed-Sync-Time 32 ticks
+   15  1970-01-01 00:16:54.000014 MPCP, Opcode Register ACK, Timestamp 123456 ticks, length 11
+	Echoed-Assigned-Port 16, Flags [ Reserved ]
+	Echoed-Sync-Time 32 ticks
+   16  1970-01-01 00:16:55.000015 MPCP, Opcode Unknown (9), Timestamp 123456 ticks, length 14
+	0x0000:  0009 0001 e240 6162 6364 6566 6768
+   17  1970-01-01 00:16:56.000016  [|mpcp]
+   18  1970-01-01 00:16:57.000017  [|mpcp]
+   19  1970-01-01 00:16:58.000018  [|mpcp]
+   20  1970-01-01 00:16:59.000019  [|mpcp]
+   21  1970-01-01 00:17:00.000020  [|mpcp]
+   22  1970-01-01 00:17:01.000021  [|mpcp]
+   23  1970-01-01 00:17:02.000022 MPCP, Opcode Gate, Timestamp 123456 ticks, length 21 [|mpcp]
+   24  1970-01-01 00:17:03.000023 MPCP, Opcode Gate, Timestamp 123456 ticks, length 21
+	Grant Numbers 2, Flags [ Discovery ] [|mpcp]
+   25  1970-01-01 00:17:04.000024 MPCP, Opcode Gate, Timestamp 123456 ticks, length 21
+	Grant Numbers 2, Flags [ Discovery ] [|mpcp]
+   26  1970-01-01 00:17:05.000025 MPCP, Opcode Gate, Timestamp 123456 ticks, length 21
+	Grant Numbers 2, Flags [ Discovery ] [|mpcp]
+   27  1970-01-01 00:17:06.000026 MPCP, Opcode Gate, Timestamp 123456 ticks, length 21
+	Grant Numbers 2, Flags [ Discovery ] [|mpcp]
+   28  1970-01-01 00:17:07.000027 MPCP, Opcode Gate, Timestamp 123456 ticks, length 21
+	Grant Numbers 2, Flags [ Discovery ] [|mpcp]
+   29  1970-01-01 00:17:08.000028 MPCP, Opcode Gate, Timestamp 123456 ticks, length 21
+	Grant Numbers 2, Flags [ Discovery ] [|mpcp]
+   30  1970-01-01 00:17:09.000029 MPCP, Opcode Gate, Timestamp 123456 ticks, length 21
+	Grant Numbers 2, Flags [ Discovery ]
+	Grant #1, Start-Time 1000 ticks, duration 20 ticks [|mpcp]
+   31  1970-01-01 00:17:10.000030 MPCP, Opcode Gate, Timestamp 123456 ticks, length 21
+	Grant Numbers 2, Flags [ Discovery ]
+	Grant #1, Start-Time 1000 ticks, duration 20 ticks [|mpcp]
+   32  1970-01-01 00:17:11.000031 MPCP, Opcode Gate, Timestamp 123456 ticks, length 21
+	Grant Numbers 2, Flags [ Discovery ]
+	Grant #1, Start-Time 1000 ticks, duration 20 ticks [|mpcp]
+   33  1970-01-01 00:17:12.000032 MPCP, Opcode Gate, Timestamp 123456 ticks, length 21
+	Grant Numbers 2, Flags [ Discovery ]
+	Grant #1, Start-Time 1000 ticks, duration 20 ticks [|mpcp]
+   34  1970-01-01 00:17:13.000033 MPCP, Opcode Gate, Timestamp 123456 ticks, length 21
+	Grant Numbers 2, Flags [ Discovery ]
+	Grant #1, Start-Time 1000 ticks, duration 20 ticks [|mpcp]
+   35  1970-01-01 00:17:14.000034 MPCP, Opcode Gate, Timestamp 123456 ticks, length 21
+	Grant Numbers 2, Flags [ Discovery ]
+	Grant #1, Start-Time 1000 ticks, duration 20 ticks [|mpcp]
+   36  1970-01-01 00:17:15.000035 MPCP, Opcode Gate, Timestamp 123456 ticks, length 21
+	Grant Numbers 2, Flags [ Discovery ]
+	Grant #1, Start-Time 1000 ticks, duration 20 ticks
+	Grant #2, Start-Time 2000 ticks, duration 30 ticks [|mpcp]
+   37  1970-01-01 00:17:16.000036 MPCP, Opcode Gate, Timestamp 123456 ticks, length 21
+	Grant Numbers 2, Flags [ Discovery ]
+	Grant #1, Start-Time 1000 ticks, duration 20 ticks
+	Grant #2, Start-Time 2000 ticks, duration 30 ticks [|mpcp]
+   38  1970-01-01 00:17:17.000037  [|mpcp]
+   39  1970-01-01 00:17:18.000038  [|mpcp]
+   40  1970-01-01 00:17:19.000039  [|mpcp]
+   41  1970-01-01 00:17:20.000040  [|mpcp]
+   42  1970-01-01 00:17:21.000041  [|mpcp]
+   43  1970-01-01 00:17:22.000042  [|mpcp]
+   44  1970-01-01 00:17:23.000043 MPCP, Opcode Report, Timestamp 123456 ticks, length 18 [|mpcp]
+   45  1970-01-01 00:17:24.000044 MPCP, Opcode Report, Timestamp 123456 ticks, length 18
+	Total Queue-Sets 3 [|mpcp]
+   46  1970-01-01 00:17:25.000045 MPCP, Opcode Report, Timestamp 123456 ticks, length 18
+	Total Queue-Sets 3
+	  Queue-Set #3, Report-Bitmap [ Q0, Q2 ] [|mpcp]
+   47  1970-01-01 00:17:26.000046 MPCP, Opcode Report, Timestamp 123456 ticks, length 18
+	Total Queue-Sets 3
+	  Queue-Set #3, Report-Bitmap [ Q0, Q2 ] [|mpcp]
+   48  1970-01-01 00:17:27.000047 MPCP, Opcode Report, Timestamp 123456 ticks, length 18
+	Total Queue-Sets 3
+	  Queue-Set #3, Report-Bitmap [ Q0, Q2 ]
+	    Q1 Report, Duration 1 ticks [|mpcp]
+   49  1970-01-01 00:17:28.000048 MPCP, Opcode Report, Timestamp 123456 ticks, length 18
+	Total Queue-Sets 3
+	  Queue-Set #3, Report-Bitmap [ Q0, Q2 ]
+	    Q1 Report, Duration 1 ticks [|mpcp]
+   50  1970-01-01 00:17:29.000049 MPCP, Opcode Report, Timestamp 123456 ticks, length 18
+	Total Queue-Sets 3
+	  Queue-Set #3, Report-Bitmap [ Q0, Q2 ]
+	    Q1 Report, Duration 1 ticks
+	    Q3 Report, Duration 2 ticks [|mpcp]
+   51  1970-01-01 00:17:30.000050 MPCP, Opcode Report, Timestamp 123456 ticks, length 18
+	Total Queue-Sets 3
+	  Queue-Set #3, Report-Bitmap [ Q0, Q2 ]
+	    Q1 Report, Duration 1 ticks
+	    Q3 Report, Duration 2 ticks
+	  Queue-Set #3, Report-Bitmap [ Unknown ]
+   52  1970-01-01 00:17:31.000051 MPCP, Opcode Report, Timestamp 123456 ticks, length 18
+	Total Queue-Sets 3
+	  Queue-Set #3, Report-Bitmap [ Q0, Q2 ]
+	    Q1 Report, Duration 1 ticks
+	    Q3 Report, Duration 2 ticks
+	  Queue-Set #3, Report-Bitmap [ Unknown ]
+   53  1970-01-01 00:17:32.000052 MPCP, Opcode Report, Timestamp 123456 ticks, length 18
+	Total Queue-Sets 3
+	  Queue-Set #3, Report-Bitmap [ Q0, Q2 ]
+	    Q1 Report, Duration 1 ticks
+	    Q3 Report, Duration 2 ticks
+	  Queue-Set #3, Report-Bitmap [ Unknown ]
+   54  1970-01-01 00:17:33.000053 MPCP, Opcode Report, Timestamp 123456 ticks, length 18
+	Total Queue-Sets 3
+	  Queue-Set #3, Report-Bitmap [ Q0, Q2 ]
+	    Q1 Report, Duration 1 ticks
+	    Q3 Report, Duration 2 ticks
+	  Queue-Set #3, Report-Bitmap [ Unknown ]
+   55  1970-01-01 00:17:34.000054 MPCP, Opcode Report, Timestamp 123456 ticks, length 18
+	Total Queue-Sets 3
+	  Queue-Set #3, Report-Bitmap [ Q0, Q2 ]
+	    Q1 Report, Duration 1 ticks
+	    Q3 Report, Duration 2 ticks
+	  Queue-Set #3, Report-Bitmap [ Unknown ]

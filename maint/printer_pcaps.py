@@ -243,7 +243,70 @@ def enc():
     return 109, frames, ['', '-v', '-e']
 
 
-PRINTERS = [carp, mobile, egp, beep, msdp, ap1394, symantec, ipfc, enc]
+def udp_to(port, data):
+    """An IPv4 datagram with UDP to `port`."""
+    return ipv4(17, struct.pack('>HHHH', 40000, port, 8 + len(data), 0) + data)
+
+
+def zep():
+    """print-zep.c, after the UDP port 17754."""
+    # An 802.15.4 data frame with short addresses and one PAN, and an
+    # acknowledgement, both with the checksum.
+    data = b'\x41\x88\x05\x34\x12\xff\xff\x01\x00hi\x00\x00'
+    ack = b'\x02\x00\x05\x00\x00'
+    v1 = b'EX\x01\x0b\x12\x34\x00\xff' + bytes(7)
+    v2 = (b'EX\x02\x01\x0b\x12\x34\x00\xff' + struct.pack('>II', 0xe5a1b2c3, 0x80000000)
+          + struct.pack('>I', 77) + bytes(10))
+    payloads = [
+        v1 + bytes([len(data)]) + data, v1 + bytes([len(ack)]) + ack,
+        v1[:6] + b'\x01' + v1[7:] + bytes([len(ack)]) + ack, v1 + b'\x00' + b'tail',
+        v2 + bytes([len(data)]) + data, v2[:7] + b'\x01' + v2[8:] + bytes([len(ack)]) + ack,
+        v2 + b'\x00' + b'tail', v2[:3] + b'\x07' + v2[4:] + b'\x00',
+        b'EX\x02\x02' + struct.pack('>I', 99), b'EX\x02\x02' + struct.pack('>I', 99) + b'xy',
+        b'AB\x01', b'\xc1\x01\x01', b'EX\x01' + bytes(10), b'EX\x02\x02\x00',
+        b'EX\x02\x01' + bytes(20), v1 + b'\x40' + data,
+    ]
+    frames = [ether(0x0800, udp_to(17754, p)) for p in payloads]
+    frames += cuts(frames[4], IP_START + 8)
+    return DLT_EN10MB, frames, ['', '-v']
+
+
+def mpcp():
+    """print-mpcp.c, after the Ethernet type 0x8808."""
+    def frame(opcode, body):
+        return ether(0x8808, struct.pack('>HI', opcode, 123456) + body)
+    grants = struct.pack('>IH', 1000, 20) + struct.pack('>IH', 2000, 30)
+    payloads = [
+        frame(1, b''), frame(2, b'\x0a' + grants + b'\x00\x07'), frame(2, b'\xf0\x00\x01'),
+        frame(2, b'\x00\x00\x09'), frame(3, b'\x03\x05\x00\x01\x00\x02\x00\x81\x00\x03\x00\x04'),
+        frame(3, b'\x01'), frame(3, b'\x00'), frame(4, b'\x03\x04'), frame(4, b'\x00\x01'),
+        frame(4, b'\x01\x02'), frame(5, b'\x00\x10\x04\x00\x20\x05'),
+        frame(5, b'\x00\x10\x03\x00\x20\x05'), frame(5, b'\x00\x10\x00\x00\x20\x05'),
+        frame(6, b'\x01\x00\x10\x00\x20'), frame(6, b'\x00\x00\x10\x00\x20'),
+        frame(9, b'abcdefgh'),
+    ]
+    frames = payloads + cuts(payloads[1], 14) + cuts(payloads[4], 14)
+    return DLT_EN10MB, frames, ['', '-v']
+
+
+def realtek():
+    """print-realtek.c, after the Ethernet type 0x8899."""
+    mac = bytes(range(0x21, 0x27))
+    reply = b'\x01\x80\x23\x79\x01\x02' + mac + b'\x83\x16' + struct.pack('>I', 0x5ca1ab1e)
+    config = (b'\x23\x79' + struct.pack('<HI', 0x0218, 0x12345678)
+              + struct.pack('>II', 0x11111111, 0x22222222))
+    payloads = [
+        b'\x01\x00\x23\x79', reply, b'\x01\x01' + config, b'\x01\x82' + config,
+        b'\x01\x05\x23\x79', b'\x01\x00', b'\x02', b'\x03', b'\x23', b'\x04', b'\x91', b'\xa5',
+        b'\x77',
+    ]
+    frames = [ether(0x8899, p) for p in payloads]
+    frames += cuts(frames[1], 14) + cuts(frames[2], 14)
+    return DLT_EN10MB, frames, ['', '-e']
+
+
+PRINTERS = [carp, mobile, egp, beep, msdp, ap1394, symantec, ipfc, enc, zep, mpcp,
+            realtek]
 
 
 def case_name(printer, args):

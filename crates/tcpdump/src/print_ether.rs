@@ -32,7 +32,7 @@ use crate::netdissect::{
     Cmp, Invalid, LladdrInfo, MAC_ADDR_LEN, Netdissect, PrintResult, Stop, nd_icheckmsg_u, nd_print,
 };
 use crate::pcap::PacketHeader;
-use crate::print::{nd_default_print, not_implemented};
+use crate::print::nd_default_print;
 use crate::print_aoe::aoe_print;
 use crate::print_arista::arista_ethertype_print;
 use crate::print_arp::arp_print;
@@ -50,12 +50,14 @@ use crate::print_llc::llc_print;
 use crate::print_lldp::lldp_print;
 use crate::print_loopback::loopback_print;
 use crate::print_macsec::{Macsec, macsec_print};
+use crate::print_mpcp::mpcp_print;
 use crate::print_mpls::mpls_print;
 use crate::print_msnlb::msnlb_print;
 use crate::print_nsh::nsh_print;
 use crate::print_ppp::ppp_print;
 use crate::print_pppoe::pppoe_print;
 use crate::print_ptp::ptp_print;
+use crate::print_realtek::rtl_print;
 use crate::print_slow::slow_print;
 use crate::print_tipc::tipc_print;
 use crate::util_print::{nd_print_invalid, nd_print_trunc, tok2str};
@@ -468,40 +470,33 @@ pub fn ethertype_print(
     caplen: u32,
     src: Option<&LladdrInfo>,
     // The original passes it on only to the Realtek printer.
-    _dst: Option<&LladdrInfo>,
+    dst: Option<&LladdrInfo>,
 ) -> Result<bool, Stop> {
-    let printer = match ether_type {
+    match ether_type {
         ETHERTYPE_IP => {
             ip_print(ndo, p, length)?;
-            return Ok(true);
         }
         ETHERTYPE_IPV6 => {
             ip6_print(ndo, p, length)?;
-            return Ok(true);
         }
         ETHERTYPE_ARP | ETHERTYPE_REVARP => {
             arp_print(ndo, p, length, caplen)?;
-            return Ok(true);
         }
         ETHERTYPE_DN => {
             decnet_print(ndo, p, length, caplen)?;
-            return Ok(true);
         }
         ETHERTYPE_ATALK => {
             if ndo.vflag != 0 {
                 nd_print!(ndo, "et1 ")?;
             }
             atalk_print(ndo, p, length)?;
-            return Ok(true);
         }
         ETHERTYPE_AARP => {
             aarp_print(ndo, p, length)?;
-            return Ok(true);
         }
         ETHERTYPE_IPX => {
             nd_print!(ndo, "(NOV-ETHII) ")?;
             ipx_print(ndo, p, length)?;
-            return Ok(true);
         }
         ETHERTYPE_ISO => {
             if length == 0 || caplen == 0 {
@@ -512,79 +507,66 @@ pub fn ethertype_print(
             // The original skips one byte here without saying why.
             tcheck_len(p, 0, 1)?;
             isoclns_print(ndo, after(p, 1), length - 1)?;
-            return Ok(true);
         }
         ETHERTYPE_PPPOED | ETHERTYPE_PPPOES | ETHERTYPE_PPPOED2 | ETHERTYPE_PPPOES2 => {
             pppoe_print(ndo, p, length)?;
-            return Ok(true);
         }
         ETHERTYPE_EAPOL => {
             eapol_print(ndo, p)?;
-            return Ok(true);
         }
-        ETHERTYPE_REALTEK => "rtl_print",
+        ETHERTYPE_REALTEK => {
+            rtl_print(ndo, p, src, dst)?;
+        }
         ETHERTYPE_PPP => {
             if length == 0 {
                 return Ok(true);
             }
             nd_print!(ndo, ": ")?;
             ppp_print(ndo, p, length)?;
-            return Ok(true);
         }
-        ETHERTYPE_MPCP => "mpcp_print",
+        ETHERTYPE_MPCP => {
+            mpcp_print(ndo, p, length)?;
+        }
         ETHERTYPE_SLOW => {
             slow_print(ndo, p, length)?;
-            return Ok(true);
         }
         ETHERTYPE_CFM | ETHERTYPE_CFM_OLD => {
             cfm_print(ndo, p, length)?;
-            return Ok(true);
         }
         ETHERTYPE_LLDP => {
             lldp_print(ndo, p, length)?;
-            return Ok(true);
         }
         ETHERTYPE_NSH => {
             nsh_print(ndo, p, length)?;
-            return Ok(true);
         }
         ETHERTYPE_LOOPBACK => {
             loopback_print(ndo, p, length)?;
-            return Ok(true);
         }
         ETHERTYPE_MPLS | ETHERTYPE_MPLS_MULTI => {
             mpls_print(ndo, p, length)?;
-            return Ok(true);
         }
         ETHERTYPE_TIPC => {
             tipc_print(ndo, p)?;
-            return Ok(true);
         }
         ETHERTYPE_MS_NLB_HB => {
             msnlb_print(ndo, p)?;
-            return Ok(true);
         }
         ETHERTYPE_GEONET_OLD | ETHERTYPE_GEONET => {
             geonet_print(ndo, p, length, src)?;
-            return Ok(true);
         }
         ETHERTYPE_CALM_FAST => {
             calm_fast_print(ndo, p, length, src)?;
-            return Ok(true);
         }
         ETHERTYPE_AOE => {
             aoe_print(ndo, p, length)?;
-            return Ok(true);
         }
         ETHERTYPE_PTP => {
             ptp_print(ndo, p, length)?;
-            return Ok(true);
         }
         // LAT, SCA, MOPRC, MOPDL and IEEE 1905.1 get the default print,
         // like any other type.
         _ => return Ok(false),
-    };
-    not_implemented(ndo, printer)?;
+    }
     Ok(true)
 }
 
