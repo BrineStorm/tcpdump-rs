@@ -152,15 +152,19 @@ fn ether_type_print(ndo: &mut Netdissect, ether_type: u16) -> PrintResult {
 /// length of the tag.
 pub type SwitchTag = (fn(&mut Netdissect, &[u8]) -> PrintResult, u32);
 
+/// A printer of the header that encapsulates the frame, and the bytes
+/// that it reads.
+pub type EncapHeader<'a> = (fn(&mut Netdissect, &[u8]) -> PrintResult, &'a [u8]);
+
 /// Prints the Ethernet header and what it contains. Returns the length of
-/// the link-layer headers. print-ether.c, ether_common_print, still
-/// without the encapsulation header.
+/// the link-layer headers. print-ether.c, ether_common_print.
 fn ether_common_print(
     ndo: &mut Netdissect,
     mut p: &[u8],
     mut length: u32,
     mut caplen: u32,
     switch_tag: Option<SwitchTag>,
+    encap_header: Option<EncapHeader>,
 ) -> Result<u32, Stop> {
     if length < caplen {
         nd_print!(ndo, "[length {length} < caplen {caplen}]")?;
@@ -171,6 +175,9 @@ fn ether_common_print(
     if caplen < ETHER_HDRLEN + switch_tag_len {
         nd_print_trunc(ndo)?;
         return Ok(caplen);
+    }
+    if let Some((print_encap_header, arg)) = encap_header {
+        print_encap_header(ndo, arg)?;
     }
 
     let orig_length = length;
@@ -398,10 +405,23 @@ fn llc_and_payload_print(
     Ok(llc.len)
 }
 
-/// print-ether.c, ether_print, still without the encapsulation header.
+/// print-ether.c, ether_print, for a frame without an encapsulation
+/// header.
 pub fn ether_print(ndo: &mut Netdissect, p: &[u8], length: u32, caplen: u32) -> Result<u32, Stop> {
+    ether_encap_print(ndo, p, length, caplen, None)
+}
+
+/// print-ether.c, ether_print, with the header that encapsulates the
+/// frame, which prints in front of the Ethernet header.
+pub fn ether_encap_print(
+    ndo: &mut Netdissect,
+    p: &[u8],
+    length: u32,
+    caplen: u32,
+    encap_header: Option<EncapHeader>,
+) -> Result<u32, Stop> {
     ndo.protocol = "ether";
-    ether_common_print(ndo, p, length, caplen, None)
+    ether_common_print(ndo, p, length, caplen, None, encap_header)
 }
 
 /// Prints an Ethernet frame with a switch tag after the addresses and
@@ -414,7 +434,7 @@ pub fn ether_switch_tag_print(
     caplen: u32,
     switch_tag: SwitchTag,
 ) -> Result<u32, Stop> {
-    ether_common_print(ndo, p, length, caplen, Some(switch_tag))
+    ether_common_print(ndo, p, length, caplen, Some(switch_tag), None)
 }
 
 /// The printer for `DLT_EN10MB`. print-ether.c, ether_if_print.

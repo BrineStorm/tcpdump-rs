@@ -422,8 +422,28 @@ def fddi():
     return 10, frames, ['', '-e', '-v', '-e -q']
 
 
+def lane():
+    """print-lane.c, through the link type SUNATM."""
+    def cell(body, tx=False):
+        return bytes([0x81 if tx else 0x01, 1]) + struct.pack('>H', 100) + body
+    def control(opcode, rest=b''):
+        return b'\xff\x00\x01\x02' + struct.pack('>H', opcode) + rest
+    frames = [
+        cell(b'\x00\x07' + ether(0x0800, udp_ipv4())),
+        cell(control(0x0006, bytes(4)), tx=True),
+        cell(control(0x0109)),
+        cell(control(0x0200)),
+        cell(b'\xff\x00\x01\x02\x00'),
+        cell(b'\x12\x34' + ether(0x0800, udp_ipv4())[:10]),
+        cell(b'\x12'),
+        cell(b''),
+    ]
+    frames += head_cuts(frames[0], 24)
+    return 123, frames, ['', '-e', '-v']
+
+
 PRINTERS = [carp, mobile, egp, beep, msdp, ap1394, symantec, ipfc, enc, zep, mpcp,
-            realtek, rpc, cnfp, lwapp, token, fddi]
+            realtek, rpc, cnfp, lwapp, token, fddi, lane]
 
 
 def case_name(printer, args):

@@ -27,8 +27,9 @@ use crate::extract::{after, get_be_u16, get_be_u24, get_be_u32, get_u8, tcheck_l
 use crate::llc::{LLC_UI, LLCSAP_IP, LLCSAP_ISONS, LLCSAP_SNAP};
 use crate::netdissect::{Netdissect, PrintResult, Stop, nd_print};
 use crate::pcap::PacketHeader;
-use crate::print::{nd_default_print, not_implemented};
+use crate::print::nd_default_print;
 use crate::print_isoclns::isoclns_print;
+use crate::print_lane::lane_print;
 use crate::print_llc::llc_print;
 use crate::print_snmp::snmp_print;
 use crate::util_print::tok2str;
@@ -280,7 +281,7 @@ pub fn atm_print(
     }
     // Unknown traffic is taken for LLC.
     if traftype == ATM_LANE {
-        return not_implemented(ndo, "lane_print");
+        return lane_print(ndo, p, length, caplen);
     }
     atm_llc_print(ndo, p, length, caplen)?;
     Ok(())

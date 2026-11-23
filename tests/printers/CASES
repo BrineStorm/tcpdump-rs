@@ -42,3 +42,6 @@ fddi fddi.pcap fddi.out
 fddi-e fddi.pcap fddi-e.out -e
 fddi-v fddi.pcap fddi-v.out -v
 fddi-eq fddi.pcap fddi-eq.out -e -q
+lane lane.pcap lane.out
+lane-e lane.pcap lane-e.out -e
+lane-v lane.pcap lane-v.out -v
