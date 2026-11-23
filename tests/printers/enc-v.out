@@ -1,0 +1,40 @@
+    1  1970-01-01 00:16:40.000000 (unprotected): SPI 0x1234abcd: IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 33)
+    10.0.0.1.1234 > 10.0.0.2.40000: UDP, length 5
+    2  1970-01-01 00:16:41.000001 (authentic): SPI 0x1234abcd: IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 33)
+    10.0.0.1.1234 > 10.0.0.2.40000: UDP, length 5
+    3  1970-01-01 00:16:42.000002 (confidential): SPI 0x1234abcd: IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 33)
+    10.0.0.1.1234 > 10.0.0.2.40000: UDP, length 5
+    4  1970-01-01 00:16:43.000003 (authentic,confidential): SPI 0x1234abcd: IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 33)
+    10.0.0.1.1234 > 10.0.0.2.40000: UDP, length 5
+    5  1970-01-01 00:16:44.000004 (SPI 0x1234abcd: IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 33)
+    10.0.0.1.1234 > 10.0.0.2.40000: UDP, length 5
+    6  1970-01-01 00:16:45.000005 (authentic,SPI 0x1234abcd: IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 33)
+    10.0.0.1.1234 > 10.0.0.2.40000: UDP, length 5
+    7  1970-01-01 00:16:46.000006 (confidential,SPI 0x1234abcd: IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 33)
+    10.0.0.1.1234 > 10.0.0.2.40000: UDP, length 5
+    8  1970-01-01 00:16:47.000007 (authentic,confidential,SPI 0x1234abcd: IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 33)
+    10.0.0.1.1234 > 10.0.0.2.40000: UDP, length 5
+    9  1970-01-01 00:16:48.000008 (authentic,confidential): SPI 0x1234abcd: IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 33)
+    10.0.0.1.1234 > 10.0.0.2.40000: UDP, length 5
+   10  1970-01-01 00:16:49.000009 (authentic): SPI 0x1234abcd: IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 33)
+    10.0.0.1.1234 > 10.0.0.2.40000: UDP, length 5
+   11  1970-01-01 00:16:50.000010 (confidential): SPI 0x1234abcd: IP6 (hlim 64, next-header UDP (17), payload length 13) ::1.1234 > ::2.40000: [bad udp cksum 0x0000 -> 0x1aed!] UDP, length 5
+   12  1970-01-01 00:16:51.000011 (unprotected): SPI 0x1234abcd: IP6 (hlim 64, next-header UDP (17), payload length 13) ::1.1234 > ::2.40000: [bad udp cksum 0x0000 -> 0x1aed!] UDP, length 5
+   13  1970-01-01 00:16:52.000012 (unprotected): SPI 0x1234abcd: IP6 (hlim 64, next-header UDP (17), payload length 13) ::1.1234 > ::2.40000: [bad udp cksum 0x0000 -> 0x1aed!] UDP, length 5
+   14  1970-01-01 00:16:53.000013 (unprotected): SPI 0x1234abcd: 
+   15  1970-01-01 00:16:54.000014 (SPI 0x1234abcd: 
+   16  1970-01-01 00:16:55.000015 (authentic): SPI 0x1234abcd: 
+   17  1970-01-01 00:16:56.000016  [|enc]
+   18  1970-01-01 00:16:57.000017  [|enc]
+   19  1970-01-01 00:16:58.000018  [|enc]
+   20  1970-01-01 00:16:59.000019  [|enc]
+   21  1970-01-01 00:17:00.000020  [|enc]
+   22  1970-01-01 00:17:01.000021  [|enc]
+   23  1970-01-01 00:17:02.000022  [|enc]
+   24  1970-01-01 00:17:03.000023  [|enc]
+   25  1970-01-01 00:17:04.000024  [|enc]
+   26  1970-01-01 00:17:05.000025  [|enc]
+   27  1970-01-01 00:17:06.000026  [|enc]
+   28  1970-01-01 00:17:07.000027 (unprotected): SPI 0x1234abcd: IP  [|ip]
+   29  1970-01-01 00:17:08.000028 (unprotected): SPI 0x1234abcd: IP  [|ip]
+   30  1970-01-01 00:17:09.000029 (unprotected): SPI 0x1234abcd: IP  [|ip]

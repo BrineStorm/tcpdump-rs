@@ -36,6 +36,7 @@ use crate::print_802_11::{
     ieee802_11_if_print, ieee802_11_radio_avs_if_print, ieee802_11_radio_if_print, prism_if_print,
 };
 use crate::print_802_15_4::{ieee802_15_4_if_print, ieee802_15_4_tap_if_print};
+use crate::print_ap1394::ap1394_if_print;
 use crate::print_arcnet::{arcnet_if_print, arcnet_linux_if_print};
 use crate::print_ascii::{ascii_print, hex_and_ascii_print, hex_print};
 use crate::print_atalk::ltalk_if_print;
@@ -44,8 +45,10 @@ use crate::print_brcmtag::{brcm_tag_if_print, brcm_tag_prepend_if_print};
 use crate::print_chdlc::chdlc_if_print;
 use crate::print_cip::cip_if_print;
 use crate::print_dsa::{dsa_if_print, edsa_if_print};
+use crate::print_enc::enc_if_print;
 use crate::print_ether::{ether_if_print, netanalyzer_if_print, netanalyzer_transparent_if_print};
 use crate::print_fr::{fr_if_print, mfr_if_print};
+use crate::print_ipfc::ipfc_if_print;
 use crate::print_ipnet::ipnet_if_print;
 use crate::print_ipoib::ipoib_if_print;
 use crate::print_juniper::{
@@ -63,6 +66,7 @@ use crate::print_raw::raw_if_print;
 use crate::print_sl::{sl_bsdos_if_print, sl_if_print};
 use crate::print_sll::{sll_if_print, sll2_if_print};
 use crate::print_sunatm::sunatm_if_print;
+use crate::print_symantec::symantec_if_print;
 use crate::print_unsupported::unsupported_if_print;
 use crate::print_vsock::vsock_if_print;
 use crate::util_print::{nd_print_trunc, ts_print};
@@ -202,6 +206,10 @@ const PORTED: &[(&str, IfPrintFn)] = &[
         netanalyzer_transparent_if_print,
     ),
     ("nflog_if_print", nflog_if_print),
+    ("ap1394_if_print", ap1394_if_print),
+    ("symantec_if_print", symantec_if_print),
+    ("ipfc_if_print", ipfc_if_print),
+    ("enc_if_print", enc_if_print),
     ("null_if_print", null_if_print),
     ("pktap_if_print", pktap_if_print),
     ("ppp_bsdos_if_print", ppp_bsdos_if_print),

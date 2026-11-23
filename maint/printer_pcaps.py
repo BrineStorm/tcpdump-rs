@@ -181,7 +181,69 @@ def msdp():
     return DLT_EN10MB, frames, ['', '-v', '-vv']
 
 
-PRINTERS = [carp, mobile, egp, beep, msdp]
+def udp_ipv4(data=b'hello'):
+    """An IPv4 datagram with UDP from port 1234 to an unknown port."""
+    return ipv4(17, struct.pack('>HHHH', 1234, 40000, 8 + len(data), 0) + data)
+
+
+def udp_ipv6(data=b'hello'):
+    """An IPv6 datagram with UDP from port 1234 to an unknown port."""
+    payload = struct.pack('>HHHH', 1234, 40000, 8 + len(data), 0) + data
+    return (struct.pack('>IHBB', 0x60000000, len(payload), 17, 64)
+            + bytes(15) + b'\x01' + bytes(15) + b'\x02' + payload)
+
+
+def head_cuts(frame, n):
+    """Copies of the frame cut at the lengths from 1 to `n`."""
+    return [Cut(frame, k) for k in range(1, n + 1)]
+
+
+def ap1394():
+    """print-ap1394.c, the link type of IP over FireWire."""
+    def frame(type_, payload):
+        return bytes(range(1, 9)) + bytes(range(0x11, 0x19)) + struct.pack('>H', type_) + payload
+    frames = [frame(0x0800, udp_ipv4()), frame(0x86dd, udp_ipv6()), frame(0x1234, b'abcdef'),
+              frame(0x0600, b'xyz')]
+    frames += head_cuts(frames[0], 20)
+    return 138, frames, ['', '-e', '-e -q', '-q']
+
+
+def symantec():
+    """print-symantec.c, the link type of the Symantec firewall."""
+    def frame(type_, payload):
+        return bytes(range(6)) + struct.pack('>H', type_) + bytes(range(36)) + payload
+    frames = [frame(0x0800, udp_ipv4()), frame(0x86dd, udp_ipv6()), frame(0x1234, b'abcdef'),
+              frame(0x05dc, b'xyz'), frame(0x05dd, b'xyz')]
+    frames += head_cuts(frames[0], 46)
+    return 99, frames, ['', '-e', '-e -q', '-q']
+
+
+def ipfc():
+    """print-ipfc.c, the link type of IP over Fibre Channel."""
+    head = b'\x10\x00' + bytes(range(1, 7)) + b'\x10\x00' + bytes(range(0x11, 0x17))
+    snap = b'\xaa\xaa\x03\x00\x00\x00'
+    frames = [head + snap + b'\x08\x00' + udp_ipv4(), head + snap + b'\x12\x34' + b'abcdef',
+              head + b'\x12\x12\x03' + b'abcdef', head + b'\xaa']
+    frames += head_cuts(frames[0], 25)
+    return 122, frames, ['', '-e', '-v']
+
+
+def enc():
+    """print-enc.c, the link type of the IPsec interface of OpenBSD."""
+    def frame(af, flags, payload, order='<'):
+        return (struct.pack(order + 'I', af) + struct.pack('>I', 0x1234abcd)
+                + struct.pack(order + 'I', flags) + payload)
+    frames = [frame(2, flags, udp_ipv4()) for flags in
+              [0, 0x0800, 0x0400, 0x0c00, 0x1000, 0x1800, 0x1400, 0x1c00]]
+    frames += [frame(2, 0x0c00, udp_ipv4(), '>'), frame(2, 0x0800, udp_ipv4(), '>'),
+               frame(24, 0x0400, udp_ipv6()), frame(28, 0, udp_ipv6()), frame(30, 0, udp_ipv6()),
+               frame(99, 0, b'abc'), frame(0x00010001, 0x0800, b'abc'),
+               frame(0x00010001, 0x0800, b'abc', '>')]
+    frames += head_cuts(frames[0], 14)
+    return 109, frames, ['', '-v', '-e']
+
+
+PRINTERS = [carp, mobile, egp, beep, msdp, ap1394, symantec, ipfc, enc]
 
 
 def case_name(printer, args):

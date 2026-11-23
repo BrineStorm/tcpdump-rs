@@ -8,3 +8,17 @@ beep beep.pcap beep.out
 msdp msdp.pcap msdp.out
 msdp-v msdp.pcap msdp-v.out -v
 msdp-vv msdp.pcap msdp-vv.out -vv
+ap1394 ap1394.pcap ap1394.out
+ap1394-e ap1394.pcap ap1394-e.out -e
+ap1394-eq ap1394.pcap ap1394-eq.out -e -q
+ap1394-q ap1394.pcap ap1394-q.out -q
+symantec symantec.pcap symantec.out
+symantec-e symantec.pcap symantec-e.out -e
+symantec-eq symantec.pcap symantec-eq.out -e -q
+symantec-q symantec.pcap symantec-q.out -q
+ipfc ipfc.pcap ipfc.out
+ipfc-e ipfc.pcap ipfc-e.out -e
+ipfc-v ipfc.pcap ipfc-v.out -v
+enc enc.pcap enc.out
+enc-v enc.pcap enc-v.out -v
+enc-e enc.pcap enc-e.out -e
