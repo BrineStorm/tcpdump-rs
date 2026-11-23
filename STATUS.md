@@ -175,8 +175,8 @@ libpcap 1.10.7 pads an instruction without an operand. `tests/FILTER_DIFFERS.txt
   for CARP, EGP, minimal IP encapsulation, BEEP, MSDP, IP over FireWire and Fibre Channel,
   the Symantec firewall, the IPsec interface of OpenBSD, ZEP, MPCP, the Realtek protocols,
   calls of the portmapper, NetFlow, LWAPP, token ring, FDDI, the LAN Emulation of ATM, PPI,
-  Bluetooth and USB into `tests/printers`, and their expected outputs come from a build of the
-  original.
+  Bluetooth, USB and pflog into `tests/printers`, and their expected outputs come from a
+  build of the original.
 - Decryption. `-E` reads secrets from the command line and from files, decrypts ESP with AES
   and triple DES of the port and decrypts the encrypted payloads of IKEv2.
   `maint/esp_probe.sh` compares bad secrets with a build of the original.
@@ -202,14 +202,13 @@ libpcap 1.10.7 pads an instruction without an operand. `tests/FILTER_DIFFERS.txt
 - On Windows the ethers and services files are read from the system folder next to hosts. The
   original reads `\etc\ethers` of the current drive and a `services` file of the current folder,
   which any user can create.
-- The pflog printer, which no test of the original reaches, is still missing, and so are
-  parts of the 802.15.4 printer.
+- Parts of the 802.15.4 printer are still missing, such as the auxiliary security header,
+  header IEs, command data and multipurpose frames.
 - `-E` decrypts only AES and triple DES. Other ciphers of libcrypto print a
   `** Not implemented` line. With Blowfish the build of the original crashes.
 - `--version` prints no OpenSSL version, since the cryptography of the port is its own.
 - SLL2 names the interface `?`. The original asks the machine that reads the file for the
   name of the interface index.
-- The encapsulation header that other printers put before Ethernet is still missing.
 - `strftime` in file names of `-G` lacks flags, widths, modifiers and the ISO 8601 week, and
   names them as missing.
 - On Windows, local times before 1970 and after the year 3000 print in UTC, since the C library

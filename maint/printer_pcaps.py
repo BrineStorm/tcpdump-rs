@@ -490,8 +490,30 @@ def usb_mmapped():
     return 220, usb_frames(64), ['', '-q', '-x']
 
 
+def pflog():
+    """print-pflog.c, the link type PFLOG."""
+    def header(af, action=1, reason=0, direction=1, subrule=0xffffffff, length=61,
+               ruleset=b''):
+        head = struct.pack('>BBBB16s16sIIIiIiB3x', length, af, action, reason, b'em0\x00junk',
+                           ruleset, 7, subrule, 0, -1, 0, -1, direction)
+        return head + bytes(max(0, ((length + 3) & ~3) - len(head)))
+    frames = [
+        header(2) + udp_ipv4(),
+        header(24, 0, 3, 2, 4, ruleset=b'anchor') + udp_ipv6(),
+        header(28, 10, 14, 0) + udp_ipv6(),
+        header(30, 11, 15, 3, length=70) + udp_ipv6(),
+        header(99, 2, 99, 9) + b'payload',
+        header(2, length=60) + udp_ipv4(),
+        header(2, length=200)[:100],
+        header(2) + udp_ipv4()[:12],
+        b'\x40',
+    ]
+    frames += head_cuts(frames[0], 3)
+    return 117, frames, ['', '-e', '-v']
+
+
 PRINTERS = [carp, mobile, egp, beep, msdp, ap1394, symantec, ipfc, enc, zep, mpcp,
-            realtek, rpc, cnfp, lwapp, token, fddi, lane, ppi, bt, usb, usb_mmapped]
+            realtek, rpc, cnfp, lwapp, token, fddi, lane, ppi, bt, usb, usb_mmapped, pflog]
 
 
 def case_name(printer, args):

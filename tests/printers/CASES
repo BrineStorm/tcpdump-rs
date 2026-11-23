@@ -57,3 +57,6 @@ usb-x usb.pcap usb-x.out -x
 usb_mmapped usb_mmapped.pcap usb_mmapped.out
 usb_mmapped-q usb_mmapped.pcap usb_mmapped-q.out -q
 usb_mmapped-x usb_mmapped.pcap usb_mmapped-x.out -x
+pflog pflog.pcap pflog.out
+pflog-e pflog.pcap pflog-e.out -e
+pflog-v pflog.pcap pflog-v.out -v

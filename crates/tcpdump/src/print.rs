@@ -61,6 +61,7 @@ use crate::print_juniper::{
 };
 use crate::print_nflog::nflog_if_print;
 use crate::print_null::null_if_print;
+use crate::print_pflog::pflog_if_print;
 use crate::print_pktap::pktap_if_print;
 use crate::print_ppi::ppi_if_print;
 use crate::print_ppp::{ppp_bsdos_if_print, ppp_hdlc_if_print, ppp_if_print};
@@ -232,6 +233,7 @@ const PORTED: &[(&str, IfPrintFn)] = &[
     ("fddi_if_print", fddi_if_print),
     ("ppi_if_print", ppi_if_print),
     ("bt_if_print", bt_if_print),
+    ("pflog_if_print", pflog_if_print),
     ("usb_linux_48_byte_if_print", usb_linux_48_byte_if_print),
     ("usb_linux_64_byte_if_print", usb_linux_64_byte_if_print),
 ];
@@ -523,12 +525,13 @@ mod tests {
     }
 
     #[test]
-    fn missing_printers_are_reported() {
-        let printed = pretty(get_if_printer(117), &header(4, 4), b"abcd", |_| {});
-        assert_eq!(
-            printed,
-            format!("{STAMP}** Not implemented: pflog_if_print\n")
-        );
+    fn every_link_type_has_a_printer() {
+        for &(dlt, name) in IF_PRINTERS {
+            assert!(
+                matches!(get_if_printer(dlt), IfPrinter::Ported(_)),
+                "{name}"
+            );
+        }
         // Files written on OS X Mavericks give DLT_USER2 for PKTAP.
         assert!(matches!(get_if_printer(DLT_USER2), IfPrinter::Ported(_)));
         assert!(matches!(get_if_printer(147), IfPrinter::Ported(_)));
