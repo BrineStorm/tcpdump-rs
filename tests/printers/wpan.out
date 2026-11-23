@@ -1,0 +1,51 @@
+    1  1970-01-01 00:16:40.000000 IEEE 802.15.4 Data packet v0 1234:0002 < -:0001 
+	0x0000:  6461 7461                                data
+    2  1970-01-01 00:16:41.000001 IEEE 802.15.4 Data packet v0 1234:0002 < -:0001 
+	0x0000:  6461 7461                                data
+    3  1970-01-01 00:16:42.000002 IEEE 802.15.4 Data packet v0 1234:0002 < -:0001 
+	0x0000:  6461 7461                                data
+    4  1970-01-01 00:16:43.000003 IEEE 802.15.4 Data packet v0 1234:0002 < -:0001 
+	0x0000:  0607 080a 6461 7461                      ....data
+    5  1970-01-01 00:16:44.000004 IEEE 802.15.4 Data packet v0 1234:0002 < -:0001 [ERROR: Truncated before MIC]
+    6  1970-01-01 00:16:45.000005 IEEE 802.15.4 Data packet v0 1234:0002 < -:0001 [ERROR: Truncated before Key Source]
+    7  1970-01-01 00:16:46.000006 IEEE 802.15.4 Data packet v0 1234:0002 < -:0001 [ERROR: Truncated before Frame Counter]
+    8  1970-01-01 00:16:47.000007  [|802.15.4]
+    9  1970-01-01 00:16:48.000008 IEEE 802.15.4 Data packet v0  [|802.15.4]
+   10  1970-01-01 00:16:49.000009 IEEE 802.15.4 Data packet v0 [ERROR: Truncated before dst_pan]
+   11  1970-01-01 00:16:50.000010 IEEE 802.15.4 Data packet v0 [ERROR: Truncated before dst_pan]
+   12  1970-01-01 00:16:51.000011 IEEE 802.15.4 Data packet v0 1234:[ERROR: Truncated before dst_addr]
+   13  1970-01-01 00:16:52.000012 IEEE 802.15.4 Data packet v0 1234:[ERROR: Truncated before dst_addr]
+   14  1970-01-01 00:16:53.000013 IEEE 802.15.4 Data packet v0 1234:0002 < -:[ERROR: Truncated before dst_addr]
+   15  1970-01-01 00:16:54.000014 IEEE 802.15.4 Data packet v0 1234:0002 < -:[ERROR: Truncated before dst_addr]
+   16  1970-01-01 00:16:55.000015 IEEE 802.15.4 Data packet v0 1234:0002 < -:0001 [ERROR: Truncated before Aux Security Header]
+   17  1970-01-01 00:16:56.000016 IEEE 802.15.4 Data packet v0 1234:0002 < -:0001 [ERROR: Truncated before Key Source]
+   18  1970-01-01 00:16:57.000017 IEEE 802.15.4 Data packet v0 1234:0002 < -:0001 [ERROR: Truncated before Key Source]
+   19  1970-01-01 00:16:58.000018 IEEE 802.15.4 Data packet v0 1234:0002 < -:0001 [ERROR: Truncated before Key Source]
+   20  1970-01-01 00:16:59.000019 IEEE 802.15.4 Command packet v0 1234:0002 < -:0001 Command ID = Association Request command FFD, AC powered, Receiver on when idle, Fast association, Security supported, Allocate address, 
+   21  1970-01-01 00:17:00.000020 IEEE 802.15.4 Command packet v0 1234:0002 < -:0001 Command ID = Association Request command Invalid Association request command length
+	0x0000:  0203                                     ..
+   22  1970-01-01 00:17:01.000021 IEEE 802.15.4 Command packet v0 1234:0002 < -:0001 Command ID = Association Response command Short address = 1234, Association successful
+   23  1970-01-01 00:17:02.000022 IEEE 802.15.4 Command packet v0 1234:0002 < -:0001 Command ID = Association Response command Short address = 1234, Fast association successful
+   24  1970-01-01 00:17:03.000023 IEEE 802.15.4 Command packet v0 1234:0002 < -:0001 Command ID = Association Response command Short address = 1234, Status = 0x55
+   25  1970-01-01 00:17:04.000024 IEEE 802.15.4 Command packet v0 1234:0002 < -:0001 Command ID = Association Response command Invalid Association response command length
+	0x0000:  34                                       4
+   26  1970-01-01 00:17:05.000025 IEEE 802.15.4 Command packet v0 1234:0002 < -:0001 Command ID = Disassociation Notification command Reason = The coordinator wishes the device to leave PAN
+   27  1970-01-01 00:17:06.000026 IEEE 802.15.4 Command packet v0 1234:0002 < -:0001 Command ID = Disassociation Notification command Reason = The device wishes to leave the PAN
+   28  1970-01-01 00:17:07.000027 IEEE 802.15.4 Command packet v0 1234:0002 < -:0001 Command ID = Disassociation Notification command Reason = 0xf9
+   29  1970-01-01 00:17:08.000028 IEEE 802.15.4 Command packet v0 1234:0002 < -:0001 Command ID = Disassociation Notification command Reserved
+   30  1970-01-01 00:17:09.000029 IEEE 802.15.4 Command packet v0 1234:0002 < -:0001 Command ID = Data Request command 
+   31  1970-01-01 00:17:10.000030 IEEE 802.15.4 Command packet v0 1234:0002 < -:0001 Command ID = Data Request command 
+	0x0000:  7878                                     xx
+   32  1970-01-01 00:17:11.000031 IEEE 802.15.4 Command packet v0 1234:0002 < -:0001 Command ID = Coordinator realignment command Pan ID = 0x1234, Coordinator short address = 0001, Channel Number = 11, Short address = 0002
+   33  1970-01-01 00:17:12.000032 IEEE 802.15.4 Command packet v0 1234:0002 < -:0001 Command ID = Coordinator realignment command Pan ID = 0x1234, Coordinator short address = 0001, Channel Number = 267, Short address = 0002
+   34  1970-01-01 00:17:13.000033 IEEE 802.15.4 Command packet v0 1234:0002 < -:0001 Command ID = Coordinator realignment command Pan ID = 0x1234, Coordinator short address = 0001, Channel Number = 11, page = 2, Short address = 0002
+   35  1970-01-01 00:17:14.000034 IEEE 802.15.4 Command packet v0 1234:0002 < -:0001 Command ID = Coordinator realignment command Invalid Coordinator Realignment command length
+	0x0000:  3412                                     4.
+   36  1970-01-01 00:17:15.000035 IEEE 802.15.4 Command packet v0 1234:0002 < -:0001 Command ID = GTS request command GTS Length = 5, Receive-only GTS, GTS allocation
+   37  1970-01-01 00:17:16.000036 IEEE 802.15.4 Command packet v0 1234:0002 < -:0001 Command ID = GTS request command GTS Length = 2, Transmit-only GTS, GTS deallocations
+   38  1970-01-01 00:17:17.000037 IEEE 802.15.4 Command packet v0 1234:0002 < -:0001 Command ID = GTS request command 
+   39  1970-01-01 00:17:18.000038 IEEE 802.15.4 Command packet v0 1234:0002 < -:0001 Command ID = DSME Association Request command Command Data = 01 02 
+	0x0000:  0102                                     ..
+   40  1970-01-01 00:17:19.000039 IEEE 802.15.4 Command packet v0 1234:0002 < -:0001 Command ID = Reserved 0x40 Command Data = 01 02 
+	0x0000:  0102                                     ..
+   41  1970-01-01 00:17:20.000040 IEEE 802.15.4 Command packet v0 1234:0002 < -:0001 Command ID = Disassociation Notification command  [|802.15.4]

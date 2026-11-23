@@ -512,8 +512,48 @@ def pflog():
     return 117, frames, ['', '-e', '-v']
 
 
+def wpan_fcs(frame):
+    """The frame with its FCS, the CRC-16 of 802.15.4."""
+    crc = 0
+    for byte in frame:
+        crc ^= byte
+        for _ in range(8):
+            crc = (crc >> 1) ^ 0x8408 if crc & 1 else crc >> 1
+    return frame + struct.pack('<H', crc)
+
+
+def wpan():
+    """print-802_15_4.c, the auxiliary security header and command data."""
+    # Short addresses and one PAN, as with PAN ID compression before version 2.
+    addrs = b'\x34\x12\x02\x00\x01\x00'
+    secured = struct.pack('<HB', 0x8849, 7) + addrs
+    command = struct.pack('<HB', 0x8843, 9) + addrs
+    counter = b'\x04\x03\x02\x01'
+    frames = [
+        secured + b'\x05' + counter + b'data' + b'\xa1\xa2\xa3\xa4',
+        secured + b'\x0e' + counter + b'\x07' + b'data' + bytes(range(8)),
+        secured + b'\x17' + counter + b'\xcd\xab\x34\x12\x09' + b'data' + bytes(range(16)),
+        secured + b'\x3b' + b'\x01\x02\x03\x04\x05\x06\x07\x08\x0a' + b'data' + bytes(range(16)),
+        secured + b'\x02' + counter + b'abc',
+        secured + b'\x30',
+        secured + b'\x00' + b'\x01\x02',
+    ]
+    frames = [wpan_fcs(f) for f in frames]
+    frames += head_cuts(frames[3], 12)
+    for data in [b'\x01\xde', b'\x01\x02\x03', b'\x02\x34\x12\x00', b'\x02\x34\x12\x80',
+                 b'\x02\x34\x12\x55', b'\x02\x34', b'\x03\x01', b'\x03\x02', b'\x03\x07',
+                 b'\x03\x00', b'\x04', b'\x04xx', b'\x08\x34\x12\x01\x00\x0b\x02\x00',
+                 b'\x08\x34\x12\x01\x00\x0b\x02\x00\x81', b'\x08\x34\x12\x01\x00\x0b\x02\x00\x02',
+                 b'\x08\x34\x12', b'\x09\x35', b'\x09\x02', b'\x09', b'\x13\x01\x02',
+                 b'\x40\x01\x02']:
+        frames.append(wpan_fcs(command + data))
+    frames.append(command + b'\x03\x07')
+    return 195, frames, ['', '-v', '-vv', '-vvv -e']
+
+
 PRINTERS = [carp, mobile, egp, beep, msdp, ap1394, symantec, ipfc, enc, zep, mpcp,
-            realtek, rpc, cnfp, lwapp, token, fddi, lane, ppi, bt, usb, usb_mmapped, pflog]
+            realtek, rpc, cnfp, lwapp, token, fddi, lane, ppi, bt, usb, usb_mmapped, pflog,
+            wpan]
 
 
 def case_name(printer, args):

@@ -60,3 +60,7 @@ usb_mmapped-x usb_mmapped.pcap usb_mmapped-x.out -x
 pflog pflog.pcap pflog.out
 pflog-e pflog.pcap pflog-e.out -e
 pflog-v pflog.pcap pflog-v.out -v
+wpan wpan.pcap wpan.out
+wpan-v wpan.pcap wpan-v.out -v
+wpan-vv wpan.pcap wpan-vv.out -vv
+wpan-vvve wpan.pcap wpan-vvve.out -vvv -e

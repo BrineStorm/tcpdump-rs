@@ -27,7 +27,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::get_le64addr_string;
-use crate::extract::{after, get_le_u16, get_le_u32, get_u8};
+use crate::extract::{after, get_le_u16, get_le_u32, get_u8, tcheck_len};
 use crate::netdissect::{Netdissect, PrintResult, Stop, Truncated, nd_print};
 use crate::pcap::PacketHeader;
 use crate::print::{nd_default_print, not_implemented};
@@ -468,14 +468,46 @@ fn std_frames(ndo: &mut Netdissect, p: &[u8], mut caplen: u32, fc: u16) -> Resul
         caplen -= len_u;
     }
 
+    let mut security_level = 0;
     if check_bit(fc, 3) {
-        // The MIC at the end of the frame comes with the security level.
-        not_implemented(ndo, "802.15.4 auxiliary security header")?;
-        return Ok(0);
+        let Some((len, level)) = print_aux_sec_header(ndo, p, off, caplen)? else {
+            return Ok(0);
+        };
+        tcheck_len(p, off, len as usize)?;
+        off += len as usize;
+        caplen -= len;
+        security_level = level;
     }
+
+    // The levels from 4 on add encryption to the MIC of the same length.
+    let miclen: u32 = match security_level & 0x3 {
+        0 => 0,
+        1 => 4,
+        2 => 8,
+        _ => 16,
+    };
+    let mut mic_start = 0;
+    if miclen != 0 {
+        if caplen < miclen {
+            nd_print!(ndo, "[ERROR: Truncated before MIC]")?;
+            return Ok(0);
+        }
+        caplen -= miclen;
+        mic_start = off + caplen as usize;
+    }
+
     if check_bit(fc, 9) {
         not_implemented(ndo, "802.15.4 header IEs")?;
         return Ok(0);
+    }
+
+    if ndo.vflag > 2 && miclen != 0 {
+        nd_print!(ndo, "\n\tMIC ")?;
+        for i in 0..miclen as usize {
+            let byte = get_u8(p, mic_start + i)?;
+            nd_print!(ndo, "{byte:02x}")?;
+        }
+        nd_print!(ndo, " ")?;
     }
 
     if ndo.vflag > 2 {
@@ -506,9 +538,11 @@ fn std_frames(ndo: &mut Netdissect, p: &[u8], mut caplen: u32, fc: u16) -> Resul
                 }
                 off += 1;
                 caplen -= 1;
-                if caplen != 0 {
-                    not_implemented(ndo, "802.15.4 command data")?;
-                    return Ok(1);
+                if caplen != 0
+                    && let Some(len) = print_command_data(ndo, command_id, p, off, caplen)?
+                {
+                    off += len as usize;
+                    caplen -= len;
                 }
             }
         }
@@ -518,6 +552,227 @@ fn std_frames(ndo: &mut Netdissect, p: &[u8], mut caplen: u32, fc: u16) -> Resul
         nd_default_print(ndo, after(p, off), caplen)?;
     }
     Ok(1)
+}
+
+/// Returns the length of the auxiliary security header and the security
+/// level, or None after an error. The key source of the extended address
+/// mode moves on by 4 bytes, as in the original.
+/// print-802_15_4.c, ieee802_15_4_print_aux_sec_header.
+fn print_aux_sec_header(
+    ndo: &mut Netdissect,
+    p: &[u8],
+    mut off: usize,
+    mut caplen: u32,
+) -> Result<Option<(u32, u8)>, Stop> {
+    if caplen < 1 {
+        nd_print!(ndo, "[ERROR: Truncated before Aux Security Header]")?;
+        return Ok(None);
+    }
+    let sc = get_u8(p, off)?;
+    let mut len = 1;
+    let security_level = sc & 0x7;
+    let key_id_mode = (sc >> 3) & 0x3;
+    caplen -= 1;
+    off += 1;
+
+    if ndo.vflag > 0 {
+        nd_print!(
+            ndo,
+            "\n\tSecurity Level {security_level}, Key Id Mode {key_id_mode}, "
+        )?;
+    }
+    if sc & 0x20 == 0 {
+        if caplen < 4 {
+            nd_print!(ndo, "[ERROR: Truncated before Frame Counter]")?;
+            return Ok(None);
+        }
+        if ndo.vflag > 1 {
+            let counter = get_le_u32(p, off)?;
+            nd_print!(ndo, "Frame Counter 0x{counter:08x} ")?;
+        }
+        off += 4;
+        caplen -= 4;
+        len += 4;
+    }
+    match key_id_mode {
+        0x00 => {
+            if ndo.vflag > 1 {
+                nd_print!(ndo, "Implicit")?;
+            }
+            return Ok(Some((len, security_level)));
+        }
+        0x02 => {
+            if caplen < 4 {
+                nd_print!(ndo, "[ERROR: Truncated before Key Source]")?;
+                return Ok(None);
+            }
+            if ndo.vflag > 1 {
+                // The original has %0x4x for the second half.
+                let pan = get_le_u16(p, off)?;
+                let short = get_le_u16(p, off + 2)?;
+                nd_print!(ndo, "KeySource 0x{pan:04x}:{short:x}4x, ")?;
+            }
+            off += 4;
+            caplen -= 4;
+            len += 4;
+        }
+        0x03 => {
+            if caplen < 8 {
+                nd_print!(ndo, "[ERROR: Truncated before Key Source]")?;
+                return Ok(None);
+            }
+            if ndo.vflag > 1 {
+                let source = get_le64addr_string(p, off)?;
+                nd_print!(ndo, "KeySource {source}, ")?;
+            }
+            off += 4;
+            caplen -= 4;
+            len += 4;
+        }
+        _ => {}
+    }
+    if caplen < 1 {
+        nd_print!(ndo, "[ERROR: Truncated before Key Index]")?;
+        return Ok(None);
+    }
+    if ndo.vflag > 1 {
+        let index = get_u8(p, off)?;
+        nd_print!(ndo, "KeyIndex 0x{index:02x}, ")?;
+    }
+    Ok(Some((len + 1, security_level)))
+}
+
+/// Returns the bytes of the command data that were used, or None after an
+/// error. print-802_15_4.c, ieee802_15_4_print_command_data.
+fn print_command_data(
+    ndo: &mut Netdissect,
+    command_id: u8,
+    p: &[u8],
+    off: usize,
+    caplen: u32,
+) -> Result<Option<u32>, Stop> {
+    match command_id {
+        0x01 => {
+            if caplen != 1 {
+                nd_print!(ndo, "Invalid Association request command length")?;
+                return Ok(None);
+            }
+            let cap_info = get_u8(p, off)?;
+            nd_print!(
+                ndo,
+                "{}",
+                if cap_info & 0x02 != 0 {
+                    "FFD, "
+                } else {
+                    "RFD, "
+                }
+            )?;
+            for (mask, name) in [
+                (0x04, "AC powered, "),
+                (0x08, "Receiver on when idle, "),
+                (0x10, "Fast association, "),
+                (0x40, "Security supported, "),
+                (0x80, "Allocate address, "),
+            ] {
+                if cap_info & mask != 0 {
+                    nd_print!(ndo, "{name}")?;
+                }
+            }
+            Ok(Some(caplen))
+        }
+        0x02 => {
+            if caplen != 3 {
+                nd_print!(ndo, "Invalid Association response command length")?;
+                return Ok(None);
+            }
+            nd_print!(ndo, "Short address = ")?;
+            print_addr(ndo, p, off, 2)?;
+            match get_u8(p, off + 2)? {
+                0x00 => nd_print!(ndo, ", Association successful")?,
+                0x01 => nd_print!(ndo, ", PAN at capacity")?,
+                0x02 => nd_print!(ndo, ", PAN access denied")?,
+                0x03 => nd_print!(ndo, ", Hooping sequence offset duplication")?,
+                0x80 => nd_print!(ndo, ", Fast association successful")?,
+                status => nd_print!(ndo, ", Status = 0x{status:02x}")?,
+            }
+            Ok(Some(caplen))
+        }
+        0x03 => {
+            if caplen != 1 {
+                nd_print!(ndo, "Invalid Disassociation Notification command length")?;
+                return Ok(None);
+            }
+            match get_u8(p, off)? {
+                0x00 => nd_print!(ndo, "Reserved")?,
+                0x01 => nd_print!(
+                    ndo,
+                    "Reason = The coordinator wishes the device to leave PAN"
+                )?,
+                0x02 => nd_print!(ndo, "Reason = The device wishes to leave the PAN")?,
+                _ => {
+                    // The original prints the byte 2 places further on.
+                    let reason = get_u8(p, off + 2)?;
+                    nd_print!(ndo, "Reason = 0x{reason:02x}")?;
+                }
+            }
+            Ok(Some(caplen))
+        }
+        // These commands have no data.
+        0x04..=0x07 => Ok(Some(0)),
+        0x08 => {
+            if !(7..=8).contains(&caplen) {
+                nd_print!(ndo, "Invalid Coordinator Realignment command length")?;
+                return Ok(None);
+            }
+            let pan = get_le_u16(p, off)?;
+            nd_print!(ndo, "Pan ID = 0x{pan:04x}, Coordinator short address = ")?;
+            print_addr(ndo, p, off + 2, 2)?;
+            let mut channel = u16::from(get_u8(p, off + 4)?);
+            let page = if caplen == 8 {
+                u16::from(get_u8(p, off + 7)?)
+            } else {
+                0x80
+            };
+            if check_bit(page, 7) {
+                // Without a page the byte has the high bits of the channel.
+                channel |= (page & 0x7f) << 8;
+                nd_print!(ndo, ", Channel Number = {channel}")?;
+            } else {
+                nd_print!(ndo, ", Channel Number = {channel}, page = {page}")?;
+            }
+            nd_print!(ndo, ", Short address = ")?;
+            print_addr(ndo, p, off + 5, 2)?;
+            Ok(Some(caplen))
+        }
+        0x09 => {
+            if caplen != 1 {
+                nd_print!(ndo, "Invalid GTS Request command length")?;
+                return Ok(None);
+            }
+            let gts = get_u8(p, off)?;
+            let direction = if gts & 0x10 != 0 {
+                "Receive-only GTS"
+            } else {
+                "Transmit-only GTS"
+            };
+            let kind = if gts & 0x20 != 0 {
+                "GTS allocation"
+            } else {
+                "GTS deallocations"
+            };
+            nd_print!(ndo, "GTS Length = {}, {direction}, {kind}", gts & 0xf)?;
+            Ok(Some(caplen))
+        }
+        // The original dumps the data of the other commands.
+        _ => {
+            nd_print!(ndo, "Command Data = ")?;
+            for i in 0..caplen as usize {
+                let byte = get_u8(p, off + i)?;
+                nd_print!(ndo, "{byte:02x} ")?;
+            }
+            Ok(Some(0))
+        }
+    }
 }
 
 /// The superframe specification, GTS info and pending addresses of a
