@@ -4,7 +4,9 @@ use std::io::Read;
 
 use super::dlt::{linktype_to_dlt, max_snaplen_for_dlt};
 use super::sf_pcap::adjust_snapshot;
-use super::{FileHeader, Format, PacketHeader, Timeval, TstampPrecision, read_error, read_full};
+use super::{
+    FileHeader, Format, PacketHeader, Timeval, TstampPrecision, read_error, read_full, read_pieces,
+};
 
 /// Section Header Block. The value reads the same in both byte orders.
 const BT_SHB: u32 = 0x0a0d_0d0a;
@@ -140,11 +142,11 @@ fn read_bytes(
     buffer: &mut Vec<u8>,
     bytes_to_read: u32,
 ) -> Result<(), String> {
-    let amt_read = input
-        .take(u64::from(bytes_to_read))
-        .read_to_end(buffer)
-        .map_err(read_error)?;
-    if amt_read as u64 != u64::from(bytes_to_read) {
+    let amt_read = read_pieces(input, u64::from(bytes_to_read), |piece| {
+        buffer.extend_from_slice(piece);
+    })
+    .map_err(read_error)?;
+    if amt_read != u64::from(bytes_to_read) {
         return Err(format!(
             "truncated pcapng dump file; tried to read {bytes_to_read} bytes, only got {amt_read}"
         ));

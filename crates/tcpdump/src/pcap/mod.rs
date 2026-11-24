@@ -185,18 +185,37 @@ impl Savefile {
 }
 
 /// `fread` of C. Reads until the buffer is full or the input ends and returns
-/// the count of bytes read.
+/// the count of bytes read. Like `fread`, it fails on a read that a signal
+/// interrupts, so Ctrl+C ends a read that waits on a pipe.
 fn read_full(input: &mut dyn Read, buf: &mut [u8]) -> io::Result<usize> {
     let mut filled = 0;
     while let Some(rest) = buf.get_mut(filled..).filter(|rest| !rest.is_empty()) {
-        match input.read(rest) {
-            Ok(0) => break,
-            Ok(n) => filled += n,
-            Err(e) if e.kind() == io::ErrorKind::Interrupted => {}
-            Err(e) => return Err(e),
+        match input.read(rest)? {
+            0 => break,
+            n => filled += n,
         }
     }
     Ok(filled)
+}
+
+/// `fread` of `len` bytes in pieces, which go to `sink` as they come in. A
+/// damaged length thus cannot ask for memory that the file does not fill.
+/// Returns the count of bytes read. Unlike `read_to_end` of std, it fails on
+/// a read that a signal interrupts, like [`read_full`].
+fn read_pieces(input: &mut dyn Read, len: u64, mut sink: impl FnMut(&[u8])) -> io::Result<u64> {
+    let mut piece = [0u8; 64 * 1024];
+    let mut total = 0;
+    while total < len {
+        let want = usize::try_from(len - total).map_or(piece.len(), |left| left.min(piece.len()));
+        let part = piece.get_mut(..want).unwrap_or_default();
+        let n = read_full(input, part)?;
+        sink(part.get(..n).unwrap_or_default());
+        total += n as u64;
+        if n < want {
+            break;
+        }
+    }
+    Ok(total)
 }
 
 /// The text of the original for a failed read.
@@ -211,6 +230,7 @@ pub(crate) fn errno_text(e: &io::Error) -> String {
         io::ErrorKind::PermissionDenied => "Permission denied".to_owned(),
         io::ErrorKind::IsADirectory => "Is a directory".to_owned(),
         io::ErrorKind::BrokenPipe => "Broken pipe".to_owned(),
+        io::ErrorKind::Interrupted => "Interrupted system call".to_owned(),
         io::ErrorKind::StorageFull => "No space left on device".to_owned(),
         _ => e.to_string(),
     }
@@ -276,5 +296,33 @@ mod tests {
             Some(4)
         );
         assert_eq!(buf, [1, 2, 3, 4]);
+    }
+
+    #[test]
+    fn read_pieces_stops_at_the_length_or_the_end() {
+        let data: Vec<u8> = (0..=255).cycle().take(200_000).collect();
+        let mut got = Vec::new();
+        let n = read_pieces(&mut data.as_slice(), 150_000, |p| got.extend_from_slice(p));
+        assert_eq!(n.ok(), Some(150_000));
+        assert_eq!(got.as_slice(), data.get(..150_000).unwrap_or_default());
+        got.clear();
+        let n = read_pieces(&mut data.as_slice(), 300_000, |p| got.extend_from_slice(p));
+        assert_eq!(n.ok(), Some(200_000));
+        assert_eq!(got, data);
+    }
+
+    #[test]
+    fn an_interrupted_read_fails_like_fread() {
+        struct Interrupted;
+        impl Read for Interrupted {
+            fn read(&mut self, _: &mut [u8]) -> io::Result<usize> {
+                Err(io::ErrorKind::Interrupted.into())
+            }
+        }
+        let e = read_full(&mut Interrupted, &mut [0; 4]).expect_err("interrupted");
+        assert_eq!(
+            read_error(e),
+            "error reading dump file: Interrupted system call"
+        );
     }
 }

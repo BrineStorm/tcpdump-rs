@@ -298,7 +298,9 @@ static ON_INTERRUPT: OnceLock<fn()> = OnceLock::new();
 ///
 /// On Windows the C runtime sets the default action back before it calls
 /// the handler, so the second Ctrl+C ends the program. On Unix the handler
-/// stays, like setsignal of the original leaves it.
+/// stays, like setsignal of the original leaves it, and the signals
+/// interrupt a read of the thread that calls this function, as they do in
+/// the one thread of the original.
 pub fn catch_interrupt(on_interrupt: fn()) {
     if ON_INTERRUPT.set(on_interrupt).is_ok() {
         interrupt::install();
@@ -358,29 +360,58 @@ mod interrupt {
     /// signal.h, SIG_DFL.
     const SIG_DFL: usize = 0;
 
+    /// pthread.h, pthread_t.
+    #[cfg(any(target_os = "illumos", target_os = "solaris"))]
+    type PthreadT = std::ffi::c_uint;
+    #[cfg(not(any(target_os = "illumos", target_os = "solaris")))]
+    type PthreadT = usize;
+
     unsafe extern "C" {
         /// The handler is a function pointer or SIG_DFL or SIG_IGN.
         fn signal(signum: c_int, handler: usize) -> usize;
+        /// setsignal.c of the original installs with sigaction and without
+        /// SA_RESTART, so a signal ends a read that waits.
+        fn siginterrupt(signum: c_int, flag: c_int) -> c_int;
+        safe fn pthread_self() -> PthreadT;
+        fn pthread_kill(thread: PthreadT, signum: c_int) -> c_int;
     }
 
-    extern "C" fn handler(_signum: c_int) {
+    /// The thread that installs the handler and reads the packets.
+    static READER: OnceLock<PthreadT> = OnceLock::new();
+
+    use std::sync::OnceLock;
+
+    extern "C" fn handler(signum: c_int) {
         if let Some(on_interrupt) = super::ON_INTERRUPT.get() {
             on_interrupt();
+        }
+        // Another thread caught the signal, so the reader gets it too, and
+        // its read ends.
+        if let Some(&reader) = READER.get()
+            && reader != pthread_self()
+        {
+            // SAFETY: the reader runs as long as the program reads, and
+            // pthread_kill may run in a signal handler.
+            unsafe { pthread_kill(reader, signum) };
         }
     }
 
     pub(super) fn install() {
+        let _ = READER.set(pthread_self());
         let handler = handler as extern "C" fn(c_int) as usize;
         // SAFETY: the handler is a function that lives as long as the
-        // program, and it only reads a value that is set before. A handler
+        // program, and it only reads values that are set before. A handler
         // put back is one that `signal` gave.
         unsafe {
-            signal(SIGPIPE, handler);
-            signal(SIGTERM, handler);
-            signal(SIGINT, handler);
+            for signum in [SIGPIPE, SIGTERM, SIGINT] {
+                signal(signum, handler);
+                siginterrupt(signum, 1);
+            }
             // tcpdump.c, main cooperates with nohup.
             let old = signal(SIGHUP, handler);
-            if old != SIG_DFL {
+            if old == SIG_DFL {
+                siginterrupt(SIGHUP, 1);
+            } else {
                 signal(SIGHUP, old);
             }
         }

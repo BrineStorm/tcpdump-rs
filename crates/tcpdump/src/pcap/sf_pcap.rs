@@ -7,7 +7,7 @@ use std::io::{self, BufWriter, Read, Write};
 use super::dlt::{DLT_EN10MB, dlt_to_linktype, linktype_to_dlt, max_snaplen_for_dlt};
 use super::{
     FileHeader, Format, INT_MAX, PacketHeader, Savefile, Timeval, TstampPrecision, errno_text,
-    read_error, read_full,
+    read_error, read_full, read_pieces,
 };
 
 /// Standard libpcap format.
@@ -250,8 +250,7 @@ pub(super) fn next_packet(
             return Err(truncated(snapshot, amt_read as u64));
         }
         let bytes_to_discard = u64::from(caplen - snapshot);
-        let discarded =
-            io::copy(&mut input.take(bytes_to_discard), &mut io::sink()).map_err(read_error)?;
+        let discarded = read_pieces(input, bytes_to_discard, |_| {}).map_err(read_error)?;
         if discarded != bytes_to_discard {
             return Err(truncated(caplen, u64::from(snapshot) + discarded));
         }
@@ -275,10 +274,11 @@ pub(super) fn next_packet(
 /// cannot ask for memory that the file does not fill.
 fn read_growing(input: &mut dyn Read, buffer: &mut Vec<u8>, len: u32) -> Result<usize, String> {
     buffer.clear();
-    input
-        .take(u64::from(len))
-        .read_to_end(buffer)
-        .map_err(read_error)
+    read_pieces(input, u64::from(len), |piece| {
+        buffer.extend_from_slice(piece)
+    })
+    .map(|n| n as usize)
+    .map_err(read_error)
 }
 
 /// Where a dump file goes.

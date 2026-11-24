@@ -211,4 +211,6 @@ libpcap 1.10.7 pads an instruction without an operand. `tests/FILTER_DIFFERS.txt
   ciphers of the legacy provider of OpenSSL 3, such as Blowfish, and the port decrypts them
   like OpenSSL with that provider loaded.
 - `--version` prints no OpenSSL version, since the cryptography of the port is its own.
+- On Unix with the standard output closed the port prints nothing and exits 0, since Rust opens
+  `/dev/null` in its place at start. The original ends with `Bad file descriptor`.
 - Tests that need the SMB printer are skipped, like in a build of the original without it.

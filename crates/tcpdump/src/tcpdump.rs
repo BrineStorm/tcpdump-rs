@@ -699,6 +699,13 @@ fn fail(
     error(err, program, message)
 }
 
+/// print.c, ndo_printf. A failed write ends the run.
+fn write_failed(err: &mut dyn Write, program: &str, e: &io::Error) -> Exit {
+    let message = format!("Unable to write output: {}", errno_text(e));
+    let _ = error(err, program, &message);
+    Exit(S_ERR_ND_WRITE_FILE)
+}
+
 fn stopped(
     stop: Stop,
     out: &mut dyn Write,
@@ -1891,12 +1898,7 @@ fn run(
                     }
                     match printed {
                         Ok(()) | Err(PrintStop::Truncated) => {}
-                        Err(PrintStop::Write(e)) => {
-                            // print.c, ndo_printf.
-                            let message = format!("Unable to write output: {}", errno_text(&e));
-                            let _ = error(err, program, &message);
-                            return Err(Exit(S_ERR_ND_WRITE_FILE));
-                        }
+                        Err(PrintStop::Write(e)) => return Err(write_failed(err, program, &e)),
                         Err(PrintStop::Fatal(status, message)) => {
                             // print.c, ndo_error. exit writes out the printed
                             // part of the packet.
@@ -1909,8 +1911,8 @@ fn run(
                     // -l on Windows. On a terminal the C library writes out
                     // each line by itself, and the short timeout above counts
                     // on that.
-                    if line_flush {
-                        let _ = ndo.out.flush();
+                    if line_flush && let Err(e) = ndo.out.flush() {
+                        return Err(write_failed(err, program, &e));
                     }
                 }
                 Read::Error(message) => {
