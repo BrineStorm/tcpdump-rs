@@ -9,14 +9,41 @@ use std::fs::{self, File};
 use std::io;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
-use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Mutex, OnceLock};
 use std::thread;
 use std::time::{Duration, Instant};
 
-/// Build settings of the original that the port stands for. TESTrun takes
-/// them from config.h and from the `--fp-type` and `--time-t-size` options.
-const CONFIG: &[&str] = &["HAVE_FPTYPE1", "HAVE_LIBCRYPTO", "HAVE_TIME_T_64"];
+/// Build settings of config.h that the port stands for. TESTrun reads them
+/// from config.h, and the port has no such file.
+const CONFIG_H: &[&str] = &["HAVE_LIBCRYPTO"];
+
+/// The build settings of a run. TESTrun, loadconfighash, adds to config.h
+/// what the program answers to `--fp-type` and `--time-t-size`.
+fn config(bin: &Path) -> &'static [String] {
+    static CONFIG: OnceLock<Vec<String>> = OnceLock::new();
+    CONFIG.get_or_init(|| {
+        let ask = |option: &str| {
+            let out = Command::new(bin)
+                .arg(option)
+                .output()
+                .unwrap_or_else(|e| panic!("{} {option}: {e}", bin.display()));
+            String::from_utf8_lossy(&out.stdout).trim().to_owned()
+        };
+        let mut config: Vec<String> = CONFIG_H.iter().map(|&k| k.to_owned()).collect();
+        // Perl compares the line with `==`, as numbers.
+        let fp_type = ask("--fp-type").parse::<f64>().ok();
+        config.push(if fp_type == Some(9877.895) {
+            "HAVE_FPTYPE1".to_owned()
+        } else {
+            "HAVE_FPTYPE2".to_owned()
+        });
+        if ask("--time-t-size").parse::<f64>().ok() == Some(64.0) {
+            config.push("HAVE_TIME_T_64".to_owned());
+        }
+        config
+    })
+}
 
 /// A run that takes longer counts as a failure, so that an endless loop on a
 /// damaged packet cannot stall the suite.
@@ -44,8 +71,11 @@ impl TestCase {
     }
 
     /// TESTrun, runOneComplexTest.
-    fn is_skipped(&self, config: &[&str]) -> bool {
-        let has = |key: &Option<String>| key.as_deref().is_some_and(|k| config.contains(&k));
+    fn is_skipped<S: AsRef<str>>(&self, config: &[S]) -> bool {
+        let has = |key: &Option<String>| {
+            key.as_deref()
+                .is_some_and(|k| config.iter().any(|c| c.as_ref() == k))
+        };
         (self.config_set.is_some() && !has(&self.config_set)) || has(&self.config_unset)
     }
 
@@ -289,7 +319,7 @@ pub(crate) fn update_record(path: &Path, passed: &BTreeSet<String>) -> Result<()
 
 /// TESTrun, runtest.
 fn run_case(bin: &Path, tests_dir: &Path, new_dir: &Path, case: &TestCase) -> Outcome {
-    if case.is_skipped(CONFIG) {
+    if case.is_skipped(config(bin)) {
         return Outcome::Skipped;
     }
     let expected_path = tests_dir.join(&case.output);

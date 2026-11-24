@@ -212,6 +212,10 @@ struct Request {
     direction: Option<i32>,
     /// The command of `-z` for each dump file that rotation closes.
     zflag: Option<OsString>,
+    /// `-Z`, the user that a program run as root becomes. tcpdump for
+    /// Windows takes the option and does nothing with it.
+    #[cfg_attr(windows, allow(dead_code))]
+    username: Option<OsString>,
 }
 
 /// The link type in the line about a file being read, by name when libpcap
@@ -724,6 +728,38 @@ fn error(err: &mut dyn Write, program: &str, message: &str) -> Exit {
     Exit(S_ERR_HOST_PROGRAM)
 }
 
+/// Makes the process the user of `-Z`. A build without libcap-ng and
+/// without a chroot directory, the default. tcpdump.c, droproot.
+#[cfg(unix)]
+fn droproot(username: &OsStr, err: &mut dyn Write, program: &str) -> Result<(), Exit> {
+    use std::os::unix::ffi::OsStrExt;
+    let name = username.as_bytes();
+    // `%.32s` keeps at most 32 bytes of the name.
+    let short = name.get(..32).unwrap_or(name);
+    let Some(user) = tcpdump_sys::find_user(name) else {
+        let line = [b"Couldn't find user '", short, b"'"].concat();
+        return Err(error_bytes(err, program, &line));
+    };
+    match tcpdump_sys::become_user(&user) {
+        Ok(()) => {
+            let _ = err.write_all(&[b"dropped privs to ", name, b"\n"].concat());
+            Ok(())
+        }
+        Err(text) => {
+            let ids = format!("' uid={} gid={}: {text}", user.uid, user.gid);
+            let line = [b"Couldn't change to '", short, ids.as_bytes()].concat();
+            Err(error_bytes(err, program, &line))
+        }
+    }
+}
+
+/// `error` for a message that may not be UTF-8, such as a user name.
+#[cfg(unix)]
+fn error_bytes(err: &mut dyn Write, program: &str, message: &[u8]) -> Exit {
+    let _ = err.write_all(&[program.as_bytes(), b": ", message, b"\n"].concat());
+    Exit(S_ERR_HOST_PROGRAM)
+}
+
 /// Writes a warning after the name of the program. tcpdump.c, warning.
 fn warning(err: &mut dyn Write, program: &str, message: &str) {
     let _ = writeln!(err, "{program}: WARNING: {message}");
@@ -835,6 +871,7 @@ fn parse_options(
         list_tstamp_types: false,
         direction: None,
         zflag: None,
+        username: None,
     };
     for option in parsed.options {
         let (code, value) = match option {
@@ -954,9 +991,7 @@ fn parse_options(
                 let _ = err.write_all(usage_text(program).as_bytes());
                 return Err(Exit(S_ERR_HOST_PROGRAM));
             }
-            // The original drops privileges to the user of -Z only on
-            // systems other than Windows. The port does not drop them yet.
-            _ if flag('Z') => {}
+            _ if flag('Z') => request.username = Some(value),
             _ if flag('z') => request.zflag = Some(value),
             _ if flag('p') => request.pflag = true,
             _ if flag('q') => {
@@ -1561,6 +1596,12 @@ fn open_live(
                 .map_err(|ebuf| error(err, program, &ebuf))?
         }
     };
+    // tcpdump.c, main gives a set-user-ID program back to its user once
+    // the device is open.
+    #[cfg(unix)]
+    if !tcpdump_sys::drop_set_ids() {
+        let _ = err.write_all(b"Warning: setgid/setuid failed !\n");
+    }
     let name = String::from_utf8_lossy(&device).into_owned();
     if request.list_dlts {
         let monitor_mode = supports_monitor_mode.then_some(request.monitor_mode);
@@ -1725,6 +1766,12 @@ fn run(
     // tcpdump.c, main sets cleanup for SIGINT, and on Unix for SIGPIPE,
     // SIGTERM and SIGHUP, whatever the source.
     tcpdump_sys::catch_interrupt(cleanup);
+    #[cfg(unix)]
+    if let Some(username) = &request.username
+        && tcpdump_sys::is_root()
+    {
+        droproot(username, err, program)?;
+    }
     match &source {
         Source::File(_) => {
             // pcap_setfilter, pcapint_install_bpf_program of optimize.c.
@@ -2161,6 +2208,7 @@ mod tests {
             list_tstamp_types: false,
             direction: None,
             zflag: None,
+            username: None,
         };
         let format = DumpFormat::for_tests(1, 65535);
         let mut out = Vec::new();

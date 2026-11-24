@@ -151,10 +151,7 @@ fn days_from_civil(year: i64, month: u32, day: u32) -> i64 {
 /// `localtime`, in the time zone of the machine or of the `TZ` variable,
 /// which the C library knows.
 ///
-/// The C library of Windows refuses times before 1970 and after the year
-/// 3000, where the original prints that the time did not convert. The test
-/// suite comes from Linux, where glibc converts them, and in its GMT zone
-/// they are UTC. So the port takes UTC for them.
+/// A time whose year does not fit the C library is taken as UTC.
 pub(crate) fn localtime(t: i64) -> Option<Tm> {
     let Some(c) = tcpdump_sys::localtime(t) else {
         return gmtime(t);

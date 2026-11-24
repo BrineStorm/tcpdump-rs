@@ -204,16 +204,10 @@ libpcap 1.10.7 pads an instruction without an operand. `tests/FILTER_DIFFERS.txt
 
 ## Known gaps
 
-- On Linux and other Unix systems `-Z` does not drop privileges after the capture opens.
-
 - On Windows the ethers and services files are read from the system folder next to hosts. The
   original reads `\etc\ethers` of the current drive and a `services` file of the current folder,
   which any user can create.
 - `-E` decrypts only AES and triple DES. Other ciphers of libcrypto print a
   `** Not implemented` line. With Blowfish the build of the original crashes.
 - `--version` prints no OpenSSL version, since the cryptography of the port is its own.
-- On Windows, local times before 1970 and after the year 3000 print in UTC, since the C library
-  refuses them.
 - Tests that need the SMB printer are skipped, like in a build of the original without it.
-- The test run takes the build settings from a constant. The original asks the program
-  through `--fp-type` and `--time-t-size`.

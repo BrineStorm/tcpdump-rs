@@ -11,6 +11,11 @@ use std::ffi::c_int;
 use std::sync::{Once, OnceLock};
 
 mod netdb;
+#[cfg(unix)]
+mod privileges;
+
+#[cfg(unix)]
+pub use privileges::{User, become_user, drop_set_ids, find_user, is_root};
 
 #[cfg(unix)]
 pub use netdb::services;
@@ -202,17 +207,40 @@ pub fn tz_set() {
     });
 }
 
-/// `localtime`. `None` when the C library cannot convert the time. The C
-/// library of Windows refuses times before 1970 and after the year 3000.
+/// `localtime_s` of Windows for any year. The C library of Windows refuses
+/// times before 1970 and after the year 3000, where glibc converts them. 400
+/// years of the Gregorian calendar have the same leap years and weekdays
+/// every time, and the C library of Windows takes the same rules of
+/// daylight time for every year. So such a time moves by whole cycles of
+/// 400 years into the years 2000 to 2399, and its year moves back after.
+#[cfg(windows)]
+fn localtime_s(time: i64, tm: &mut CTm) -> Option<()> {
+    /// 400 years in seconds.
+    const CYCLE: i64 = 146_097 * 86_400;
+    /// 2000-01-01 00:00:00 UTC.
+    const Y2000: i64 = 946_684_800;
+    // SAFETY: Both pointers come from references to live values of the
+    // types that the function takes.
+    if unsafe { _localtime64_s(tm, &time) } == 0 {
+        return Some(());
+    }
+    let cycles = time.checked_sub(Y2000)?.div_euclid(CYCLE);
+    let moved = time - cycles * CYCLE;
+    // SAFETY: As above.
+    if unsafe { _localtime64_s(tm, &moved) } != 0 {
+        return None;
+    }
+    let years = c_int::try_from(cycles.checked_mul(400)?).ok()?;
+    tm.tm_year = tm.tm_year.checked_add(years)?;
+    Some(())
+}
+
+/// `localtime`. `None` when the year does not fit the C library.
 pub fn localtime(time: i64) -> Option<Tm> {
     let mut tm = CTm::new();
     #[cfg(windows)]
     let zone = {
-        // SAFETY: Both pointers come from references to live values of the
-        // types that the function takes.
-        if unsafe { _localtime64_s(&mut tm, &time) } != 0 {
-            return None;
-        }
+        localtime_s(time, &mut tm)?;
         let index = usize::from(tm.tm_isdst > 0);
         // SAFETY: `_tzname` is an array of two pointers that the C runtime
         // keeps for as long as the program runs, and _tzset fills it with
@@ -391,5 +419,32 @@ mod tests {
             zone: "GMT".to_string(),
         };
         assert_eq!(tm, Some(expected));
+    }
+
+    /// glibc converts every year, and the C library of Windows needs the
+    /// times outside 1970 to 3000 moved for it.
+    #[test]
+    fn local_time_has_every_year() {
+        tz_set();
+        let date = |t| {
+            localtime(t).map(|tm| {
+                let Tm {
+                    year,
+                    mon,
+                    mday,
+                    hour,
+                    min,
+                    sec,
+                    wday,
+                    yday,
+                    ..
+                } = tm;
+                [year + 1900, mon + 1, mday, hour, min, sec, wday, yday]
+            })
+        };
+        assert_eq!(date(-1), Some([1969, 12, 31, 23, 59, 59, 3, 364]));
+        assert_eq!(date(-11_628_572_277), Some([1601, 7, 4, 1, 2, 3, 3, 184]));
+        assert_eq!(date(32_540_356_800), Some([3001, 3, 1, 12, 0, 0, 0, 59]));
+        assert_eq!(date(i64::MIN), None);
     }
 }
