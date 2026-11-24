@@ -52,7 +52,9 @@
 //! built with libcrypto. The tests run such a build, and so does the port.
 //! It decrypts every cipher that libcrypto names. The build of the original
 //! crashes on the ciphers of the legacy provider of OpenSSL 3, and the port
-//! decrypts them like OpenSSL with that provider loaded.
+//! decrypts them like OpenSSL with that provider loaded. Without the provider
+//! `EVP_DecryptInit_ex` returns 0, and `do_decrypt` checks only for a
+//! negative result.
 
 #![deny(clippy::indexing_slicing)]
 

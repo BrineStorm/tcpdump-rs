@@ -214,7 +214,10 @@ libpcap 1.10.7 pads an instruction without an operand. `tests/FILTER_DIFFERS.txt
   which any user can create.
 - `-E` decrypts every cipher that libcrypto names. The build of the original crashes on the
   ciphers of the legacy provider of OpenSSL 3, such as Blowfish, and the port decrypts them
-  like OpenSSL with that provider loaded.
+  like OpenSSL with that provider loaded. OpenSSL 3 leaves that provider unloaded by default,
+  so `EVP_DecryptInit_ex` returns 0 for those ciphers. `do_decrypt` of `print-esp.c` treats
+  only a negative result as a failure and goes on with a cipher that never started. The
+  check is the same on `master`.
 - `--version` prints no OpenSSL version, since the cryptography of the port is its own.
 - On Unix with the standard output closed the port prints nothing and exits 0, since Rust opens
   `/dev/null` in its place at start. The original ends with `Bad file descriptor`.
