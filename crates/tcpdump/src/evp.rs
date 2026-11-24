@@ -3,17 +3,23 @@
 //! a `** Not implemented` line.
 
 use crate::aes::Aes;
+use crate::aria::Aria;
+use crate::camellia::Camellia;
 use crate::des::{Des, Des3, DesX};
 use crate::evp_names::EVP_NAMES;
 use crate::modes::{self, BlockCipher, array};
+use crate::sm4::Sm4;
 
 /// A block cipher with the length of its key.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Block {
     Aes(usize),
+    Aria(usize),
+    Camellia(usize),
     Des,
     Des3(usize),
     DesX,
+    Sm4,
 }
 
 /// A mode of a block cipher.
@@ -48,7 +54,8 @@ impl Block {
     /// The length of the key, two keys for XTS.
     fn key_len(self) -> usize {
         match self {
-            Block::Aes(n) | Block::Des3(n) => n,
+            Block::Aes(n) | Block::Aria(n) | Block::Camellia(n) | Block::Des3(n) => n,
+            Block::Sm4 => 16,
             Block::Des => 8,
             Block::DesX => 24,
         }
@@ -56,7 +63,7 @@ impl Block {
 
     fn size(self) -> usize {
         match self {
-            Block::Aes(_) => 16,
+            Block::Aes(_) | Block::Aria(_) | Block::Camellia(_) | Block::Sm4 => 16,
             Block::Des | Block::Des3(_) | Block::DesX => 8,
         }
     }
@@ -85,7 +92,7 @@ fn mode(name: &str) -> Option<Mode> {
 /// The cipher of an algorithm name of libcrypto, such as `AES-128-CBC`.
 fn algorithm(name: &str) -> Option<Cipher> {
     let block = |b, m| Some(Cipher::Block(b, mode(m)?));
-    let aes_bits = |bits: &str| Some(Block::Aes(bits.parse::<usize>().ok()? / 8));
+    let bytes = |bits: &str| Some(bits.parse::<usize>().ok()? / 8);
     match name {
         "DES-EDE" => return block(Block::Des3(16), "ECB"),
         "DES-EDE3" => return block(Block::Des3(24), "ECB"),
@@ -95,19 +102,22 @@ fn algorithm(name: &str) -> Option<Cipher> {
     }
     if let Some(rest) = name.strip_prefix("ID-AES") {
         let (bits, m) = rest.split_once('-')?;
-        return block(aes_bits(bits)?, m);
+        return block(Block::Aes(bytes(bits)?), m);
     }
     let (family, rest) = name.split_once('-')?;
     match family {
-        "AES" => {
+        "AES" | "ARIA" | "CAMELLIA" => {
             let (bits, m) = rest.split_once('-')?;
-            let Block::Aes(n) = aes_bits(bits)? else {
-                return None;
-            };
-            // XTS takes two keys.
-            let n = if m == "XTS" { 2 * n } else { n };
-            block(Block::Aes(n), m)
+            let n = bytes(bits)?;
+            match family {
+                // XTS takes two keys.
+                "AES" if m == "XTS" => block(Block::Aes(2 * n), m),
+                "AES" => block(Block::Aes(n), m),
+                "ARIA" => block(Block::Aria(n), m),
+                _ => block(Block::Camellia(n), m),
+            }
         }
+        "SM4" => block(Block::Sm4, rest),
         "DES" => match rest.split_once('-') {
             Some(("EDE", m)) => block(Block::Des3(16), m),
             Some(("EDE3", m)) => block(Block::Des3(24), m),
@@ -167,6 +177,9 @@ impl Cipher {
                 modes::xts(&half(data), &half(tweak), array(iv), ct)
             }
             Block::Aes(_) => run::<16>(&Aes::new(key), mode, iv, ct),
+            Block::Aria(_) => run::<16>(&Aria::new(key), mode, iv, ct),
+            Block::Camellia(_) => run::<16>(&Camellia::new(key), mode, iv, ct),
+            Block::Sm4 => run::<16>(&Sm4::new(key), mode, iv, ct),
             Block::Des => run::<8>(&Des::new(array(key)), mode, iv, ct),
             Block::Des3(_) => run::<8>(&Des3::new(key), mode, iv, ct),
             Block::DesX => run::<8>(&DesX::new(key), mode, iv, ct),
@@ -219,14 +232,22 @@ impl<B: BlockCipher<8>> Modes<8> for B {
     }
 }
 
-impl BlockCipher<16> for Aes {
-    fn encrypt(&self, block: &mut [u8; 16]) {
-        self.encrypt_block(block);
-    }
-    fn decrypt(&self, block: &mut [u8; 16]) {
-        self.decrypt_block(block);
-    }
+/// The ciphers whose blocks are arrays of bytes.
+macro_rules! block_cipher {
+    ($n:literal: $($cipher:ty),*) => {$(
+        impl BlockCipher<$n> for $cipher {
+            fn encrypt(&self, block: &mut [u8; $n]) {
+                self.encrypt_block(block);
+            }
+            fn decrypt(&self, block: &mut [u8; $n]) {
+                self.decrypt_block(block);
+            }
+        }
+    )*};
 }
+
+block_cipher!(16: Aes, Aria, Camellia, Sm4);
+block_cipher!(8: Des3, DesX);
 
 impl BlockCipher<8> for Des {
     fn encrypt(&self, block: &mut [u8; 8]) {
@@ -234,24 +255,6 @@ impl BlockCipher<8> for Des {
     }
     fn decrypt(&self, block: &mut [u8; 8]) {
         *block = self.decrypt_block(u64::from_be_bytes(*block)).to_be_bytes();
-    }
-}
-
-impl BlockCipher<8> for Des3 {
-    fn encrypt(&self, block: &mut [u8; 8]) {
-        self.encrypt_block(block);
-    }
-    fn decrypt(&self, block: &mut [u8; 8]) {
-        self.decrypt_block(block);
-    }
-}
-
-impl BlockCipher<8> for DesX {
-    fn encrypt(&self, block: &mut [u8; 8]) {
-        self.encrypt_block(block);
-    }
-    fn decrypt(&self, block: &mut [u8; 8]) {
-        self.decrypt_block(block);
     }
 }
 

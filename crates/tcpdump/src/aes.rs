@@ -55,8 +55,8 @@ const fn inv_sbox(sbox: &[u8; 256]) -> [u8; 256] {
     table
 }
 
-const SBOX: [u8; 256] = sbox();
-const INV_SBOX: [u8; 256] = inv_sbox(&SBOX);
+pub const SBOX: [u8; 256] = sbox();
+pub const INV_SBOX: [u8; 256] = inv_sbox(&SBOX);
 
 /// An AES key expanded into its round keys.
 pub struct Aes {
