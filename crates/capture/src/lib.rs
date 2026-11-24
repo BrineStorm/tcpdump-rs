@@ -8,6 +8,14 @@
 //! the first call for the same reason, on every system. The calls and
 //! structures are those of pcap/pcap.h of libpcap.
 
+// `struct timeval` of the packet header is two `long` fields on 64-bit Unix
+// systems. 32-bit systems may have a 64-bit `time_t`, and NetBSD has an
+// `int` for the microseconds.
+#[cfg(all(unix, any(not(target_pointer_width = "64"), target_os = "netbsd")))]
+compile_error!(
+    "the layout of struct timeval is checked only on 64-bit Unix systems other than NetBSD"
+);
+
 mod pcap;
 
 pub use pcap::{Capture, break_loop};

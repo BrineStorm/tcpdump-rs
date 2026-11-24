@@ -5,6 +5,9 @@ version = 4
 [[package]]
 name = "tcpdump-capture"
 version = "0.0.0"
+dependencies = [
+ "tcpdump-sys",
+]
 
 [[package]]
 name = "tcpdump-rs"

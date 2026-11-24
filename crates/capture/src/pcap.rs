@@ -31,7 +31,8 @@ struct PcapIf {
 }
 
 /// The `struct timeval` of the system. Both fields are a `long`, except
-/// on macOS, where the microseconds are an `int`.
+/// on macOS, where the microseconds are an `int`. The crate refuses to
+/// build for the Unix systems where this layout is unchecked.
 #[repr(C)]
 struct Timeval {
     tv_sec: c_long,
@@ -623,34 +624,61 @@ fn error_text(errbuf: &[c_char]) -> String {
 #[cfg(windows)]
 mod sys {
     use std::ffi::{CStr, c_char, c_void};
-    use std::io;
+    use std::{io, ptr};
 
     /// The library that has libpcap.
     pub(super) const LIBRARY: &str = "wpcap.dll";
 
     #[link(name = "kernel32")]
     unsafe extern "system" {
-        fn GetSystemDirectoryW(buffer: *mut u16, size: u32) -> u32;
         fn SetDllDirectoryW(path: *const u16) -> i32;
-        fn LoadLibraryW(name: *const u16) -> *mut c_void;
+        fn LoadLibraryExW(name: *const u16, file: *mut c_void, flags: u32) -> *mut c_void;
         fn GetProcAddress(module: *mut c_void, name: *const c_char) -> *mut c_void;
+    }
+
+    /// libloaderapi.h. The folder of the DLL comes first in the search for
+    /// the DLLs that it loads.
+    const LOAD_WITH_ALTERED_SEARCH_PATH: u32 = 0x8;
+    /// libloaderapi.h. Only the system folder is searched.
+    const LOAD_LIBRARY_SEARCH_SYSTEM32: u32 = 0x800;
+
+    /// A path as UTF-16 with a NUL at the end.
+    fn wide(path: &std::path::Path) -> Vec<u16> {
+        use std::os::windows::ffi::OsStrExt;
+        path.as_os_str().encode_wide().chain([0]).collect()
     }
 
     /// tcpdump.c, main adds the folder of Npcap in the system folder to the
     /// DLL search path before wpcap.dll loads. Npcap keeps wpcap.dll and
     /// packet.dll there, and System32 has them only in the mode compatible
-    /// with WinPcap.
+    /// with WinPcap. The original loads wpcap.dll by name, so a DLL of that
+    /// name in the folder of the program or in PATH loads first. The port
+    /// takes only the two folders under the system folder.
     pub(super) fn load() -> Result<*mut c_void, String> {
-        let mut folder = system_directory()?;
-        folder.extend("\\Npcap".encode_utf16());
-        folder.push(0);
+        let folder = tcpdump_sys::system_directory()
+            .ok_or("GetSystemDirectoryW() failed")?
+            .join("Npcap");
         // SAFETY: the path ends with a NUL.
-        if unsafe { SetDllDirectoryW(folder.as_ptr()) } == 0 {
+        if unsafe { SetDllDirectoryW(wide(&folder).as_ptr()) } == 0 {
             return Err("SetDllDirectory failed".to_string());
         }
-        let name: Vec<u16> = "wpcap.dll\0".encode_utf16().collect();
-        // SAFETY: the name ends with a NUL.
-        let module = unsafe { LoadLibraryW(name.as_ptr()) };
+        let path = wide(&folder.join("wpcap.dll"));
+        // SAFETY: the path ends with a NUL, and the file argument must be
+        // null.
+        let mut module = unsafe {
+            LoadLibraryExW(
+                path.as_ptr(),
+                ptr::null_mut(),
+                LOAD_WITH_ALTERED_SEARCH_PATH,
+            )
+        };
+        if module.is_null() {
+            let name = wide(std::path::Path::new("wpcap.dll"));
+            // SAFETY: as above.
+            module = unsafe {
+                LoadLibraryExW(name.as_ptr(), ptr::null_mut(), LOAD_LIBRARY_SEARCH_SYSTEM32)
+            };
+        }
         if module.is_null() {
             let e = io::Error::last_os_error();
             return Err(format!(
@@ -664,26 +692,6 @@ mod sys {
     pub(super) fn symbol(module: *mut c_void, name: &CStr) -> *mut c_void {
         // SAFETY: the module is loaded and the name ends with a NUL.
         unsafe { GetProcAddress(module, name.as_ptr()) }
-    }
-
-    /// The system folder, GetSystemDirectoryW.
-    pub(super) fn system_directory() -> Result<Vec<u16>, String> {
-        let mut buffer: Vec<u16> = Vec::new();
-        loop {
-            let size = u32::try_from(buffer.len()).map_err(|_| "GetSystemDirectoryW() failed")?;
-            // SAFETY: the buffer has `size` units.
-            let len = unsafe { GetSystemDirectoryW(buffer.as_mut_ptr(), size) };
-            if len == 0 {
-                return Err("GetSystemDirectoryW() failed".to_string());
-            }
-            // The length counts the NUL only when the buffer is too small.
-            let len = len as usize;
-            if len < buffer.len() {
-                buffer.truncate(len);
-                return Ok(buffer);
-            }
-            buffer.resize(len + 1, 0);
-        }
     }
 }
 
@@ -744,17 +752,6 @@ mod sys {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[cfg(windows)]
-    #[test]
-    fn the_system_folder_is_found() {
-        let folder = String::from_utf16(&sys::system_directory().expect("the system folder"))
-            .expect("a UTF-16 path");
-        assert!(
-            folder.to_ascii_lowercase().ends_with("\\system32"),
-            "{folder}"
-        );
-    }
 
     #[test]
     fn an_error_buffer_ends_at_the_nul() {

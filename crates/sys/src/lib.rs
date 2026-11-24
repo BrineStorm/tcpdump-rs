@@ -7,6 +7,12 @@
 #[cfg(not(any(windows, unix)))]
 compile_error!("the program calls the C library of Windows or of a Unix");
 
+// The bindings take `time_t` and `suseconds_t` as `long`. That holds on
+// 64-bit Unix systems. 32-bit systems may have a 64-bit `time_t`, and
+// NetBSD has an `int` for the microseconds and renames `localtime_r`.
+#[cfg(all(unix, any(not(target_pointer_width = "64"), target_os = "netbsd")))]
+compile_error!("the C bindings are checked only on 64-bit Unix systems other than NetBSD");
+
 use std::ffi::c_int;
 use std::sync::{Once, OnceLock};
 
@@ -103,6 +109,7 @@ unsafe extern "C" {
 #[cfg(windows)]
 #[link(name = "kernel32")]
 unsafe extern "system" {
+    fn GetSystemDirectoryW(buffer: *mut u16, size: u32) -> u32;
     fn MultiByteToWideChar(
         code_page: u32,
         flags: u32,
@@ -192,6 +199,34 @@ pub fn interface_name(index: u32) -> Option<Vec<u8>> {
         let _ = index;
         None
     }
+}
+
+/// The system folder of Windows, `GetSystemDirectoryW`. Only an
+/// administrator writes there, and the environment cannot move it. Other
+/// systems have none.
+pub fn system_directory() -> Option<std::path::PathBuf> {
+    #[cfg(windows)]
+    {
+        use std::os::windows::ffi::OsStringExt;
+        let mut buffer: Vec<u16> = Vec::new();
+        loop {
+            let size = u32::try_from(buffer.len()).ok()?;
+            // SAFETY: the buffer has `size` units.
+            let len = unsafe { GetSystemDirectoryW(buffer.as_mut_ptr(), size) };
+            if len == 0 {
+                return None;
+            }
+            // The length counts the NUL only when the buffer is too small.
+            let len = len as usize;
+            if len < buffer.len() {
+                buffer.truncate(len);
+                return Some(std::ffi::OsString::from_wide(&buffer).into());
+            }
+            buffer.resize(len + 1, 0);
+        }
+    }
+    #[cfg(unix)]
+    None
 }
 
 /// `tzset`. Reads the time zone of the machine, or the `TZ` variable when it
@@ -425,6 +460,19 @@ mod tests {
 
     /// The test runs get `TZ=GMT0` from the cargo configuration, like the
     /// test script of the original.
+    #[test]
+    fn the_system_folder_is_system32_on_windows() {
+        let folder = system_directory();
+        #[cfg(windows)]
+        {
+            let folder = folder.expect("the system folder");
+            let text = folder.to_string_lossy().to_ascii_lowercase();
+            assert!(text.ends_with("\\system32"), "{text}");
+        }
+        #[cfg(unix)]
+        assert_eq!(folder, None);
+    }
+
     #[test]
     fn interface_names_come_from_the_system() {
         // No machine has an interface with the index 0.

@@ -9,6 +9,13 @@ the original byte for byte, and packets are parsed in safe code.
 
 Early work. [STATUS.md](STATUS.md) lists what is done and what comes next.
 
+## Windows
+
+The port reads `services` and `ethers` only from `System32\drivers\etc`, where only an
+administrator writes. The original also reads a `services` file in the current folder and
+`\etc\ethers` on the current drive, and any user may create both. The capture loads
+`wpcap.dll` only from the Npcap folder or the system folder.
+
 ## Tests
 
 The test suite of the original decides what is correct. Clone the release tag named in

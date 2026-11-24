@@ -30,7 +30,7 @@ const NAME_SIZE: usize = 121;
 /// system folder next to hosts and services.
 pub fn read_ethers() -> Option<Vec<u8>> {
     if cfg!(windows) {
-        let data = std::fs::read(super::nametoaddr::windows_etc_path("ethers")).ok()?;
+        let data = super::nametoaddr::read_windows_etc("ethers")?;
         Some(crate::getservent::text_mode(&data))
     } else {
         std::fs::read("/etc/ethers").ok()

@@ -152,26 +152,26 @@ impl Transport {
 /// The files of the system resolver. The C library reads them for
 /// getaddrinfo and getprotobyname.
 fn system_file(unix: &str, windows: &str) -> String {
-    let path = if cfg!(windows) {
-        windows_etc_path(windows)
+    let bytes = if cfg!(windows) {
+        read_windows_etc(windows)
     } else {
-        std::path::PathBuf::from(unix)
+        std::fs::read(unix).ok()
     };
     // A missing file finds no names, as with the resolver.
-    std::fs::read(path)
+    bytes
         .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
         .unwrap_or_default()
 }
 
-/// A file of the system folder of Windows that has hosts, such as
-/// `services` or `ethers`. Only an administrator writes there.
-pub(crate) fn windows_etc_path(name: &str) -> std::path::PathBuf {
-    let root = std::env::var_os("SystemRoot").unwrap_or_else(|| "C:\\Windows".into());
-    std::path::Path::new(&root)
-        .join("System32")
+/// A file of the folder of Windows that has hosts, such as `services` or
+/// `ethers`. Only an administrator writes there. The folder comes from the
+/// system, since `%SystemRoot%` is a variable that any caller may set.
+pub(crate) fn read_windows_etc(name: &str) -> Option<Vec<u8>> {
+    let path = tcpdump_sys::system_directory()?
         .join("drivers")
         .join("etc")
-        .join(name)
+        .join(name);
+    std::fs::read(path).ok()
 }
 
 /// The port of a service for one transport protocol, or None. gencode.c,
