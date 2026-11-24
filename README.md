@@ -9,6 +9,12 @@ the original byte for byte, and packets are parsed in safe code.
 
 Early work. [STATUS.md](STATUS.md) lists what is done and what comes next.
 
+## Cryptography
+
+`-E` and `-M` use ciphers and hashes of the port in place of libcrypto.
+[CRYPTO.md](CRYPTO.md) lists the standards they follow and the tests that compare them with
+libcrypto.
+
 ## Windows
 
 The port reads `services` and `ethers` only from `System32\drivers\etc`, where only an

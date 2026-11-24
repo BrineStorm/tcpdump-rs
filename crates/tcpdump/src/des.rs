@@ -232,7 +232,6 @@ mod tests {
         }
     }
 
-    /// The worked example of DES with the key 133457799BBCDFF1.
     #[test]
     fn keys_of_other_lengths_are_refused() {
         for len in [0, 8, 15, 17, 23, 25, 32] {
@@ -245,6 +244,7 @@ mod tests {
         assert!(DesX::new(&[0; 24]).is_some());
     }
 
+    /// The worked example of DES with the key 133457799BBCDFF1.
     #[test]
     fn a_block_goes_both_ways() {
         let des = Des::new(0x1334_5779_9bbc_dff1u64.to_be_bytes());
