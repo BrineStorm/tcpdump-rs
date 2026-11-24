@@ -41,12 +41,13 @@ pub fn zep_print(ndo: &mut Netdissect, bp: &[u8], len: u32) -> PrintResult {
 }
 
 fn zep_body(ndo: &mut Netdissect, bp: &[u8], mut len: u32) -> Result<(), Invalid> {
-    // The preamble must be "EX".
-    let (e, x) = (get_u8(bp, 0)?, get_u8(bp, 1)?);
-    if e != b'E' || x != b'X' {
+    // The preamble must be "EX". The original reads the second byte only
+    // when the first is right, and again while it prints the code, so a cut
+    // second byte still leaves the start of the code in the output.
+    if get_u8(bp, 0)? != b'E' || get_u8(bp, 1)? != b'X' {
         nd_print!(ndo, " [Preamble Code: ")?;
-        fn_print_char(ndo, e)?;
-        fn_print_char(ndo, x)?;
+        fn_print_char(ndo, get_u8(bp, 0)?)?;
+        fn_print_char(ndo, get_u8(bp, 1)?)?;
         nd_print!(ndo, "]")?;
         return Err(Invalid::Jump);
     }
@@ -106,4 +107,36 @@ fn zep_body(ndo: &mut Netdissect, bp: &[u8], mut len: u32) -> Result<(), Invalid
         nd_default_print(ndo, bp, len)?;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::netdissect::Stop;
+
+    fn print(data: &[u8], len: u32) -> (String, PrintResult) {
+        let mut out = Vec::new();
+        let result;
+        {
+            let mut ndo = Netdissect::new(&mut out);
+            result = zep_print(&mut ndo, data, len);
+        }
+        (String::from_utf8(out).expect("text"), result)
+    }
+
+    #[test]
+    fn a_bad_preamble_is_printed_up_to_the_cut() {
+        let (out, result) = print(b"AB", 2);
+        assert_eq!(out, "ZEP [Preamble Code: AB] (invalid)");
+        assert!(result.is_ok());
+        // A wrong first byte prints the start of the code before the
+        // second byte is read.
+        let (out, result) = print(b"A", 2);
+        assert_eq!(out, "ZEP [Preamble Code: A");
+        assert!(matches!(result, Err(Stop::Truncated)));
+        // A right first byte reads the second one first.
+        let (out, result) = print(b"E", 2);
+        assert_eq!(out, "ZEP");
+        assert!(matches!(result, Err(Stop::Truncated)));
+    }
 }
