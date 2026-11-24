@@ -490,7 +490,8 @@ fn op_name(table: &[(u32, &'static str)], op: u32) -> String {
 
 /// The arguments of a call or a reply, read in turn like the macros
 /// FIDOUT, STROUT and the others of print-rx.c move `bp`. Each method
-/// prints `label` before the value.
+/// prints `label` first, like the ND_PRINT before the macro, so a cut
+/// value still leaves its label in the output.
 struct Args<'a> {
     bp: &'a [u8],
     off: usize,
@@ -514,20 +515,22 @@ impl Args<'_> {
 
     /// FIDOUT.
     fn fid(&mut self, ndo: &mut Netdissect, label: &str) -> Step {
+        nd_print!(ndo, "{label}")?;
         self.check(12)?;
         let (volume, vnode, unique) = (self.u32()?, self.u32()?, self.u32()?);
-        nd_print!(ndo, "{label} fid {volume}/{vnode}/{unique}")?;
+        nd_print!(ndo, " fid {volume}/{vnode}/{unique}")?;
         Ok(())
     }
 
     /// STROUT, a counted string of at most `max` bytes padded to 4 bytes.
     fn string(&mut self, ndo: &mut Netdissect, label: &str, max: u32) -> Step {
+        nd_print!(ndo, "{label}")?;
         let len = get_be_u32(self.bp, self.off)?;
         if len > max {
             return Err(Goto::Trunc);
         }
         self.off += 4;
-        nd_print!(ndo, "{label} \"")?;
+        nd_print!(ndo, " \"")?;
         if !nd_printn(ndo, self.bp, self.off, len)? {
             return Err(Goto::Trunc);
         }
@@ -538,31 +541,35 @@ impl Args<'_> {
 
     /// INTOUT.
     fn int(&mut self, ndo: &mut Netdissect, label: &str) -> Step {
+        nd_print!(ndo, "{label}")?;
         let value = self.u32()? as i32;
-        nd_print!(ndo, "{label} {value}")?;
+        nd_print!(ndo, " {value}")?;
         Ok(())
     }
 
     /// UINTOUT.
     fn uint(&mut self, ndo: &mut Netdissect, label: &str) -> Step {
+        nd_print!(ndo, "{label}")?;
         let value = self.u32()?;
-        nd_print!(ndo, "{label} {value}")?;
+        nd_print!(ndo, " {value}")?;
         Ok(())
     }
 
     /// UINT64OUT.
     fn uint64(&mut self, ndo: &mut Netdissect, label: &str) -> Step {
+        nd_print!(ndo, "{label}")?;
         let value = get_be_u64(self.bp, self.off)?;
         self.off += 8;
-        nd_print!(ndo, "{label} {value}")?;
+        nd_print!(ndo, " {value}")?;
         Ok(())
     }
 
     /// DATEOUT, in local time.
     fn date(&mut self, ndo: &mut Netdissect, label: &str) -> Step {
+        nd_print!(ndo, "{label}")?;
         let time = i64::from(self.u32()? as i32);
         let text = nd_format_time("%Y-%m-%d %H:%M:%S", localtime(time).as_ref());
-        nd_print!(ndo, "{label} {text}")?;
+        nd_print!(ndo, " {text}")?;
         Ok(())
     }
 
@@ -603,16 +610,18 @@ impl Args<'_> {
 
     /// UBIK_VERSIONOUT.
     fn ubik_version(&mut self, ndo: &mut Netdissect, label: &str) -> Step {
+        nd_print!(ndo, "{label}")?;
         self.check(8)?;
         let (epoch, counter) = (self.u32()?, self.u32()?);
-        nd_print!(ndo, "{label} {epoch}.{counter}")?;
+        nd_print!(ndo, " {epoch}.{counter}")?;
         Ok(())
     }
 
     /// AFSUUIDOUT.
     fn afsuuid(&mut self, ndo: &mut Netdissect, label: &str) -> Step {
+        nd_print!(ndo, "{label}")?;
         self.check(44)?;
-        nd_print!(ndo, "{label} {:08x}", self.u32()?)?;
+        nd_print!(ndo, " {:08x}", self.u32()?)?;
         nd_print!(ndo, "{:04x}", self.u32()?)?;
         nd_print!(ndo, "{:04x}", self.u32()?)?;
         for _ in 0..8 {
@@ -623,12 +632,13 @@ impl Args<'_> {
 
     /// VECOUT, a string of `max` characters with one in each 32-bit word.
     fn vector(&mut self, ndo: &mut Netdissect, label: &str, max: usize) -> Step {
+        nd_print!(ndo, "{label}")?;
         self.check(max * 4)?;
         let mut text = Vec::with_capacity(max);
         for _ in 0..max {
             text.push(self.u32()? as u8);
         }
-        nd_print!(ndo, "{label} \"")?;
+        nd_print!(ndo, " \"")?;
         fn_print_str(ndo, &text)?;
         nd_print!(ndo, "\"")?;
         Ok(())
@@ -2137,7 +2147,8 @@ mod tests {
             print(0, &[to(FS_RX_PORT, &call(148, &cut))]),
             " rx data fs call get-vlinfo \"abc [|fs] (39)"
         );
-        // A read past the data ends the packet, which the caller marks.
+        // A read past the data ends the packet, which the caller marks. The
+        // label comes before the read, like the ND_PRINT before UINTOUT.
         let mut out = Vec::new();
         {
             let mut ndo = Netdissect::new(&mut out);
@@ -2148,7 +2159,7 @@ mod tests {
         }
         assert_eq!(
             String::from_utf8(out).expect("text"),
-            " rx data fs call get-vlstats"
+            " rx data fs call get-vlstats volid"
         );
     }
 

@@ -18,8 +18,8 @@
 
 use crate::addrtoname::{get_etheraddr_string, get_ip6addr_string, get_ipaddr_string};
 use crate::af::{AF_VALUES, AFNUM_INET, AFNUM_INET6};
-use crate::extract::{get_be_u16, get_be_u24, get_be_u32, get_bytes, get_u8, tcheck_len};
-use crate::netdissect::{Netdissect, PrintResult, Stop, nd_print};
+use crate::extract::{get_be_u16, get_be_u24, get_be_u32, get_bytes, get_u8};
+use crate::netdissect::{Goto, Netdissect, PrintResult, Stop, nd_print, tcheck, trunc_here};
 use crate::oui::OUI_VALUES;
 use crate::print_ascii::hex_print;
 use crate::util_print::{
@@ -421,16 +421,25 @@ fn tooshort(ndo: &mut Netdissect) -> PrintResult {
 
 /// print-cfm.c, cfm_print.
 pub fn cfm_print(ndo: &mut Netdissect, pptr: &[u8], length: u32) -> PrintResult {
+    // ND_TCHECK goes to the label, which marks the cut and returns to the
+    // caller, so the dump of `-x` leaves out the link-layer header.
+    trunc_here(ndo, |ndo| cfm_print_body(ndo, pptr, length))
+}
+
+fn cfm_print_body(ndo: &mut Netdissect, pptr: &[u8], length: u32) -> Result<(), Goto> {
     ndo.protocol = "cfm";
     if length < Size::COMMON_HEADER {
-        return tooshort(ndo);
+        return Ok(tooshort(ndo)?);
     }
-    tcheck_len(pptr, 0, Size::COMMON_HEADER as usize)?;
+    tcheck(pptr, 0, Size::COMMON_HEADER as usize)?;
 
     let mdlevel_version = get_u8(pptr, 0)?;
     let version = mdlevel_version & 0x1f;
     if version != CFM_VERSION {
-        return nd_print!(ndo, "CFMv{version} not supported, length {length}");
+        return Ok(nd_print!(
+            ndo,
+            "CFMv{version} not supported, length {length}"
+        )?);
     }
     let opcode = get_u8(pptr, 1)?;
     nd_print!(
@@ -450,7 +459,7 @@ pub fn cfm_print(ndo: &mut Netdissect, pptr: &[u8], length: u32) -> PrintResult 
     let mut tptr = Size::COMMON_HEADER as usize;
     let mut tlen = length - Size::COMMON_HEADER;
     if first_tlv_offset > tlen {
-        return nd_print!(ndo, " (too large, must be <= {tlen})");
+        return Ok(nd_print!(ndo, " (too large, must be <= {tlen})")?);
     }
 
     match opcode {
@@ -461,12 +470,12 @@ pub fn cfm_print(ndo: &mut Netdissect, pptr: &[u8], length: u32) -> PrintResult 
                 _ => (Size::LTR, 5),
             };
             if first_tlv_offset < size {
-                return nd_print!(ndo, " (too small {which}, must be >= {size})");
+                return Ok(nd_print!(ndo, " (too small {which}, must be >= {size})")?);
             }
             if tlen < size {
-                return tooshort(ndo);
+                return Ok(tooshort(ndo)?);
             }
-            tcheck_len(pptr, tptr, size as usize)?;
+            tcheck(pptr, tptr, size as usize)?;
             match opcode {
                 CFM_OPCODE_CCM => {
                     if !ccm_print(ndo, pptr, tptr, flags)? {
@@ -532,23 +541,23 @@ pub fn cfm_print(ndo: &mut Netdissect, pptr: &[u8], length: u32) -> PrintResult 
             return Ok(());
         }
         if tlen < Size::TLV_HEADER {
-            return tooshort(ndo);
+            return Ok(tooshort(ndo)?);
         }
-        tcheck_len(pptr, tptr, Size::TLV_HEADER as usize)?;
+        tcheck(pptr, tptr, Size::TLV_HEADER as usize)?;
         let mut tlv_len = u32::from(get_be_u16(pptr, tptr + 1)?);
         nd_print!(ndo, ", length {tlv_len}")?;
         tptr += Size::TLV_HEADER as usize;
         tlen -= Size::TLV_HEADER;
         let tlv_ptr = tptr;
         if tlen < tlv_len {
-            return tooshort(ndo);
+            return Ok(tooshort(ndo)?);
         }
-        tcheck_len(pptr, tptr, tlv_len as usize)?;
+        tcheck(pptr, tptr, tlv_len as usize)?;
 
         let hexdump = match tlv_type {
             CFM_TLV_PORT_STATUS | CFM_TLV_INTERFACE_STATUS => {
                 if tlv_len < 1 {
-                    return nd_print!(ndo, " (too short, must be >= 1)");
+                    return Ok(nd_print!(ndo, " (too short, must be >= 1)")?);
                 }
                 let table = if tlv_type == CFM_TLV_PORT_STATUS {
                     CFM_TLV_PORT_STATUS_VALUES
@@ -565,7 +574,7 @@ pub fn cfm_print(ndo: &mut Netdissect, pptr: &[u8], length: u32) -> PrintResult 
             }
             CFM_TLV_PRIVATE => {
                 if tlv_len < 4 {
-                    return nd_print!(ndo, " (too short, must be >= 4)");
+                    return Ok(nd_print!(ndo, " (too short, must be >= 4)")?);
                 }
                 let oui = get_be_u24(pptr, tptr)?;
                 nd_print!(
@@ -653,9 +662,10 @@ mod tests {
             print(&[0, 4, 0, 5, 0, 0, 0, 0, 0], 9, 1).0,
             "CFMv0 Linktrace Reply, MD Level 0, length 9\n\tFirst TLV offset 5 (too small 5, must be >= 6)"
         );
-        // A captured header that stops before its last byte.
+        // A captured header that stops before its last byte. ND_TCHECK goes
+        // to the label, which marks the cut and returns normally.
         let (out, ok) = print(&[0, 1, 0], 4, 1);
-        assert_eq!((out.as_str(), ok), ("", false));
+        assert_eq!((out.as_str(), ok), (" [|cfm]", true));
     }
 
     fn ccm(flags: u8, names: &[u8]) -> Vec<u8> {
@@ -710,7 +720,7 @@ mod tests {
         let mut short = ccm(0, &[]);
         short.truncate(60);
         let (out, ok) = print(&short, 74, 1);
-        assert!(!ok && out.ends_with("First TLV offset 70"), "{out}");
+        assert!(ok && out.ends_with("First TLV offset 70 [|cfm]"), "{out}");
     }
 
     #[test]

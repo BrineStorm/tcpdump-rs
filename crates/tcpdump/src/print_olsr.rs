@@ -23,8 +23,8 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::{get_ip6addr_string, get_ipaddr_string};
-use crate::extract::{get_be_u16, get_be_u32, get_bytes, get_u8, tcheck_len};
-use crate::netdissect::{Netdissect, PrintResult, Truncated, nd_print};
+use crate::extract::{get_be_u16, get_be_u32, get_bytes, get_u8};
+use crate::netdissect::{Goto, Netdissect, PrintResult, Truncated, nd_print, tcheck, trunc_here};
 use crate::util_print::{
     mask2plen, mask62plen, nd_print_protocol_caps, nd_printn_get, print_unknown_data, printf_fixed,
     tok2str,
@@ -123,7 +123,7 @@ fn olsr_print_lq_neighbor(
     mut off: usize,
     mut hello_len: u32,
     is_ipv6: bool,
-) -> PrintResult {
+) -> Result<(), Goto> {
     let size = if is_ipv6 {
         OLSR_LQ_NEIGHBOR6_SIZE
     } else {
@@ -131,7 +131,7 @@ fn olsr_print_lq_neighbor(
     };
     let addr_size = size - 4;
     while hello_len as usize >= size {
-        tcheck_len(data, off, size)?;
+        tcheck(data, off, size)?;
         let neighbor = if is_ipv6 {
             get_ip6addr_string(ndo, data, off)?
         } else {
@@ -172,13 +172,24 @@ fn olsr_print_neighbor(
 
 /// Prints an OLSR packet of `length` bytes. print-olsr.c, olsr_print.
 pub fn olsr_print(ndo: &mut Netdissect, pptr: &[u8], length: u32, is_ipv6: bool) -> PrintResult {
+    // ND_TCHECK goes to the label, which marks the cut and returns to the
+    // caller, so the dump of `-x` leaves out the link-layer header.
+    trunc_here(ndo, |ndo| olsr_print_body(ndo, pptr, length, is_ipv6))
+}
+
+fn olsr_print_body(
+    ndo: &mut Netdissect,
+    pptr: &[u8],
+    length: u32,
+    is_ipv6: bool,
+) -> Result<(), Goto> {
     ndo.protocol = "olsr";
     nd_print_protocol_caps(ndo)?;
     nd_print!(ndo, "v{}", if is_ipv6 { 6 } else { 4 })?;
     if (length as usize) < OLSR_COMMON_SIZE {
-        return Err(Truncated.into());
+        return Err(Goto::Trunc);
     }
-    tcheck_len(pptr, 0, OLSR_COMMON_SIZE)?;
+    tcheck(pptr, 0, OLSR_COMMON_SIZE)?;
     let length = length.min(u32::from(get_be_u16(pptr, 0)?));
     nd_print!(ndo, ", seq 0x{:04x}, length {length}", get_be_u16(pptr, 2)?)?;
     // Without -v only the version is printed.
@@ -193,7 +204,7 @@ pub fn olsr_print(ndo: &mut Netdissect, pptr: &[u8], length: u32, is_ipv6: bool)
     };
     let mut tptr = OLSR_COMMON_SIZE;
     while tptr < length as usize {
-        tcheck_len(pptr, tptr, msg_size)?;
+        tcheck(pptr, tptr, msg_size)?;
         let msg_type = get_u8(pptr, tptr)?;
         let msg_len = u32::from(get_be_u16(pptr, tptr + 2)?);
         let msg_len_valid = msg_len >= msg_size as u32 && msg_len <= length;
@@ -230,9 +241,9 @@ pub fn olsr_print(ndo: &mut Netdissect, pptr: &[u8], length: u32, is_ipv6: bool)
             }
             OLSR_TC_MSG | OLSR_TC_LQ_MSG => {
                 if (msg_tlen as usize) < OLSR_TC_SIZE {
-                    return Err(Truncated.into());
+                    return Err(Goto::Trunc);
                 }
-                tcheck_len(pptr, msg_data, OLSR_TC_SIZE)?;
+                tcheck(pptr, msg_data, OLSR_TC_SIZE)?;
                 nd_print!(
                     ndo,
                     "\n\t    advertised neighbor seq 0x{:04x}",
@@ -248,7 +259,7 @@ pub fn olsr_print(ndo: &mut Netdissect, pptr: &[u8], length: u32, is_ipv6: bool)
             OLSR_MID_MSG => {
                 let (mut data, mut tlen) = (msg_data, msg_tlen);
                 while tlen as usize >= addr_size {
-                    tcheck_len(pptr, data, addr_size)?;
+                    tcheck(pptr, data, addr_size)?;
                     let address = if is_ipv6 {
                         get_ip6addr_string(ndo, pptr, data)?
                     } else {
@@ -280,11 +291,11 @@ fn hello_print(
     mut msg_tlen: u32,
     msg_type: u8,
     is_ipv6: bool,
-) -> PrintResult {
+) -> Result<(), Goto> {
     if (msg_tlen as usize) < OLSR_HELLO_SIZE {
-        return Err(Truncated.into());
+        return Err(Goto::Trunc);
     }
-    tcheck_len(pptr, msg_data, OLSR_HELLO_SIZE)?;
+    tcheck(pptr, msg_data, OLSR_HELLO_SIZE)?;
     nd_print!(
         ndo,
         "\n\t  hello-time {}s, MPR willingness {}",
@@ -296,7 +307,7 @@ fn hello_print(
 
     let link_size = OLSR_HELLO_LINK_SIZE as u32;
     while msg_tlen >= link_size {
-        tcheck_len(pptr, msg_data, OLSR_HELLO_LINK_SIZE)?;
+        tcheck(pptr, msg_data, OLSR_HELLO_LINK_SIZE)?;
         let mut hello_len = u32::from(get_be_u16(pptr, msg_data + 2)?);
         let link_code = get_u8(pptr, msg_data)?;
         let hello_len_valid = hello_len <= msg_tlen && hello_len >= link_size;
@@ -313,7 +324,7 @@ fn hello_print(
         msg_data += OLSR_HELLO_LINK_SIZE;
         msg_tlen -= link_size;
         hello_len -= link_size;
-        tcheck_len(pptr, msg_data, hello_len as usize)?;
+        tcheck(pptr, msg_data, hello_len as usize)?;
         if msg_type == OLSR_HELLO_MSG {
             olsr_print_neighbor(ndo, pptr, msg_data, hello_len)?;
         } else {
@@ -333,7 +344,7 @@ fn hna_print(
     mut msg_data: usize,
     mut msg_tlen: u32,
     is_ipv6: bool,
-) -> PrintResult {
+) -> Result<(), Goto> {
     let size = if is_ipv6 {
         OLSR_HNA6_SIZE
     } else {
@@ -346,7 +357,7 @@ fn hna_print(
     )?;
     let mut col = 0;
     while msg_tlen as usize >= size {
-        tcheck_len(pptr, msg_data, size)?;
+        tcheck(pptr, msg_data, size)?;
         if is_ipv6 {
             // The original never counts the entries.
             let network = get_ip6addr_string(ndo, pptr, msg_data)?;
@@ -400,9 +411,9 @@ fn nameservice_print(
     mut msg_data: usize,
     mut msg_tlen: u32,
     is_ipv6: bool,
-) -> PrintResult {
+) -> Result<(), Goto> {
     if msg_tlen < 4 {
-        return Err(Truncated.into());
+        return Err(Goto::Trunc);
     }
     let name_entries = u32::from(get_be_u16(pptr, msg_data + 2)?);
     let addr_size: u32 = if is_ipv6 { 16 } else { 4 };
@@ -445,9 +456,9 @@ fn nameservice_print(
         let padding = (4 - name_entry_len % 4) % 4;
         let entry = addr_size + name_entry_len + padding;
         if msg_tlen < entry {
-            return Err(Truncated.into());
+            return Err(Goto::Trunc);
         }
-        tcheck_len(pptr, msg_data, entry as usize)?;
+        tcheck(pptr, msg_data, entry as usize)?;
         let address = if is_ipv6 {
             get_ip6addr_string(ndo, pptr, msg_data)?
         } else {
@@ -569,11 +580,11 @@ mod tests {
         assert_eq!(print(&data, 100, 0, false), (format!("{HEAD}20"), true));
         assert_eq!(
             print(data.get(..3).expect("cut"), 3, 0, false),
-            ("OLSRv4".into(), false)
+            ("OLSRv4 [|olsr]".into(), true)
         );
         assert_eq!(
             print(data.get(..3).expect("cut"), 4, 0, true),
-            ("OLSRv6".into(), false)
+            ("OLSRv6 [|olsr]".into(), true)
         );
     }
 
@@ -595,11 +606,12 @@ mod tests {
         assert_eq!(print(&data, 16, 1, false), (expected, true));
         data.splice(7..8, [0]);
         assert_eq!(print(&data, 16, 1, false), (format!("{HEAD}16"), true));
-        // The header of a message is cut.
+        // The header of a message is cut. Every check of the original goes
+        // to the label, which marks the cut and returns normally.
         let data = packet4(&[(OLSR_MID_MSG, &[])]);
         assert_eq!(
             print(data.get(..15).expect("cut"), 16, 1, false),
-            (format!("{HEAD}16"), false)
+            (format!("{HEAD}16 [|olsr]"), true)
         );
     }
 
@@ -619,7 +631,8 @@ mod tests {
         );
         assert_eq!(print(&data, 36, 1, false), (expected, true));
         let short = packet4(&[(OLSR_HELLO_MSG, &body[..3])]);
-        assert!(!print(&short, 19, 1, false).1);
+        let (out, ok) = print(&short, 19, 1, false);
+        assert!(ok && out.ends_with(" [|olsr]"), "{out}");
     }
 
     #[test]
@@ -667,7 +680,8 @@ mod tests {
         assert_eq!(print(&data, 32, 1, false), (expected, true));
         // The padding of the name is missing.
         let data = packet4(&[(OLSR_NAMESERVICE_MSG, &body[..15])]);
-        assert!(!print(&data, 31, 1, false).1);
+        let (out, ok) = print(&data, 31, 1, false);
+        assert!(ok && out.ends_with(" [|olsr]"), "{out}");
         let data = packet4(&[(OLSR_NAMESERVICE_MSG, &body[..4])]);
         let (out, ok) = print(&data, 20, 1, false);
         assert!(ok && out.ends_with("Version 1, Entries 1 (invalid)"));

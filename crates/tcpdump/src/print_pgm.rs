@@ -20,9 +20,11 @@ use crate::addrtoname::{
     addrtostr, addrtostr6, get_ip6addr_string, get_ipaddr_string, tcpport_string,
 };
 use crate::af::{AFNUM_INET, AFNUM_INET6};
-use crate::extract::{after, get_be_u16, get_be_u32, get_bytes, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u16, get_be_u32, get_bytes, get_u8};
 use crate::ipproto::IPPROTO_PGM;
-use crate::netdissect::{Netdissect, PacketType, PrintResult, Stop, Truncated, nd_print};
+use crate::netdissect::{
+    Goto, Netdissect, PacketType, PrintResult, Truncated, nd_print, tcheck, trunc_here,
+};
 use crate::print_ip::{IP_DST, IP_SRC};
 use crate::print_ip6::{IP6_DST, IP6_SRC, ip_next_proto};
 use crate::print_zeromq::zmtp1_datagram_print;
@@ -97,29 +99,36 @@ const PGM_OPT_PGMCC_FEEDBACK_FIXED_LEN: u8 = 12;
 
 /// The size of an address of the family `afi`. Another family ends the
 /// packet like the `goto trunc` of the original.
-fn nla_size(afi: u16) -> Result<u8, Truncated> {
+fn nla_size(afi: u16) -> Result<u8, Goto> {
     match afi {
         AFNUM_INET => Ok(4),
         AFNUM_INET6 => Ok(16),
-        _ => Err(Truncated),
+        _ => Err(Goto::Trunc),
     }
 }
 
 /// The text of the address of `size` bytes at `off`, printed without a
-/// lookup like addrtostr and addrtostr6.
-fn nla_string(data: &[u8], off: usize, size: u8) -> Result<String, Truncated> {
-    let bytes = get_bytes(data, off, size.into())?;
+/// lookup like addrtostr and addrtostr6. The original checks the bytes
+/// with ND_TCHECK.
+fn nla_string(data: &[u8], off: usize, size: u8) -> Result<String, Goto> {
+    let bytes = checked(data, off, size.into())?;
     match <[u8; 4]>::try_from(bytes) {
         Ok(v4) => Ok(addrtostr(v4)),
         Err(_) => <&[u8; 16]>::try_from(bytes)
             .map(addrtostr6)
-            .map_err(|_| Truncated),
+            .map_err(|_| Goto::Trunc),
     }
+}
+
+/// The `len` bytes at `off`, checked with ND_TCHECK.
+fn checked(data: &[u8], off: usize, len: usize) -> Result<&[u8], Goto> {
+    tcheck(data, off, len)?;
+    Ok(get_bytes(data, off, len)?)
 }
 
 /// The address of the family at `afi_off` that starts at `off`, and the
 /// offset after it.
-fn nla_at(data: &[u8], afi_off: usize, off: usize) -> Result<(String, usize), Truncated> {
+fn nla_at(data: &[u8], afi_off: usize, off: usize) -> Result<(String, usize), Goto> {
     let size = nla_size(get_be_u16(data, afi_off)?)?;
     Ok((nla_string(data, off, size)?, off + usize::from(size)))
 }
@@ -129,6 +138,12 @@ fn nla_at(data: &[u8], afi_off: usize, off: usize) -> Result<(String, usize), Tr
 /// pgm_print.
 pub fn pgm_print(ndo: &mut Netdissect, bp: &[u8], length: u32, ip: &[u8]) -> PrintResult {
     ndo.protocol = "pgm";
+    // ND_TCHECK goes to the label, which marks the cut and returns to the
+    // caller, so the dump of `-x` leaves out the link-layer header.
+    trunc_here(ndo, |ndo| pgm_print_body(ndo, bp, length, ip))
+}
+
+fn pgm_print_body(ndo: &mut Netdissect, bp: &[u8], length: u32, ip: &[u8]) -> Result<(), Goto> {
     let ip6 = get_u8(ip, 0)? >> 4 == 6;
     let addresses = |ndo: &mut Netdissect| -> Result<(String, String), Truncated> {
         if ip6 {
@@ -139,10 +154,10 @@ pub fn pgm_print(ndo: &mut Netdissect, bp: &[u8], length: u32, ip: &[u8]) -> Pri
             Ok((src, get_ipaddr_string(ndo, ip, IP_DST)?))
         }
     };
-    if tcheck_len(bp, 2, 2).is_err() {
+    if tcheck(bp, 2, 2).is_err() {
         let (src, dst) = addresses(ndo)?;
         nd_print!(ndo, "{src} > {dst}:")?;
-        return Err(Truncated.into());
+        return Err(Goto::Trunc);
     }
     let sport = tcpport_string(ndo, get_be_u16(bp, 0)?);
     let dport = tcpport_string(ndo, get_be_u16(bp, 2)?);
@@ -155,7 +170,7 @@ pub fn pgm_print(ndo: &mut Netdissect, bp: &[u8], length: u32, ip: &[u8]) -> Pri
         nd_print!(ndo, "{sport} > {dport}: ")?;
     }
 
-    let header = get_bytes(bp, 0, HEADER_LEN)?;
+    let header = checked(bp, 0, HEADER_LEN)?;
     nd_print!(ndo, "PGM, length {}", get_be_u16(header, 14)?)?;
     if ndo.vflag == 0 {
         return Ok(());
@@ -172,7 +187,7 @@ pub fn pgm_print(ndo: &mut Netdissect, bp: &[u8], length: u32, ip: &[u8]) -> Pri
     let mut off = 0;
     match pgm_type {
         PGM_SPM => {
-            let spm = get_bytes(bp, HEADER_LEN, SPM_LEN)?;
+            let spm = checked(bp, HEADER_LEN, SPM_LEN)?;
             let nla;
             (nla, off) = nla_at(bp, HEADER_LEN + 12, HEADER_LEN + SPM_LEN)?;
             let (seq, trail, lead) = (
@@ -183,7 +198,7 @@ pub fn pgm_print(ndo: &mut Netdissect, bp: &[u8], length: u32, ip: &[u8]) -> Pri
             nd_print!(ndo, "SPM seq {seq} trail {trail} lead {lead} nla {nla}")?;
         }
         PGM_POLL => {
-            let poll = get_bytes(bp, HEADER_LEN, POLL_LEN)?;
+            let poll = checked(bp, HEADER_LEN, POLL_LEN)?;
             let (nla, end) = nla_at(bp, HEADER_LEN + 8, HEADER_LEN + POLL_LEN)?;
             let (ivl, rnd, mask) = (
                 get_be_u32(bp, end)?,
@@ -198,13 +213,13 @@ pub fn pgm_print(ndo: &mut Netdissect, bp: &[u8], length: u32, ip: &[u8]) -> Pri
             )?;
         }
         PGM_POLR => {
-            let polr = get_bytes(bp, HEADER_LEN, POLR_LEN)?;
+            let polr = checked(bp, HEADER_LEN, POLR_LEN)?;
             let (seq, round) = (get_be_u32(polr, 0)?, get_be_u16(polr, 4)?);
             nd_print!(ndo, "POLR seq {seq} round {round}")?;
             off = HEADER_LEN + POLR_LEN;
         }
         PGM_ODATA | PGM_RDATA => {
-            let data = get_bytes(bp, HEADER_LEN, DATA_LEN)?;
+            let data = checked(bp, HEADER_LEN, DATA_LEN)?;
             let name = if pgm_type == PGM_ODATA {
                 "ODATA"
             } else {
@@ -215,7 +230,7 @@ pub fn pgm_print(ndo: &mut Netdissect, bp: &[u8], length: u32, ip: &[u8]) -> Pri
             off = HEADER_LEN + DATA_LEN;
         }
         PGM_NAK | PGM_NULLNAK | PGM_NCF => {
-            let nak = get_bytes(bp, HEADER_LEN, NAK_LEN)?;
+            let nak = checked(bp, HEADER_LEN, NAK_LEN)?;
             let (source, end) = nla_at(bp, HEADER_LEN + 4, HEADER_LEN + NAK_LEN)?;
             // The original skips the family of the group and reads the
             // group address as its family.
@@ -230,7 +245,7 @@ pub fn pgm_print(ndo: &mut Netdissect, bp: &[u8], length: u32, ip: &[u8]) -> Pri
             nd_print!(ndo, "{name} ({source} -> {group}), seq {seq}")?;
         }
         PGM_ACK => {
-            let ack = get_bytes(bp, HEADER_LEN, ACK_LEN)?;
+            let ack = checked(bp, HEADER_LEN, ACK_LEN)?;
             nd_print!(ndo, "ACK seq {}", get_be_u32(ack, 0)?)?;
             off = HEADER_LEN + ACK_LEN;
         }
@@ -257,8 +272,8 @@ pub fn pgm_print(ndo: &mut Netdissect, bp: &[u8], length: u32, ip: &[u8]) -> Pri
 /// Prints the options at `off`, which start with the OPT_LENGTH option.
 /// Gives the offset after them, or `None` where the original returns.
 /// print-pgm.c, pgm_print.
-fn options_print(ndo: &mut Netdissect, bp: &[u8], mut off: usize) -> Result<Option<usize>, Stop> {
-    tcheck_len(bp, off, PGM_MIN_OPT_LEN.into())?;
+fn options_print(ndo: &mut Netdissect, bp: &[u8], mut off: usize) -> Result<Option<usize>, Goto> {
+    tcheck(bp, off, PGM_MIN_OPT_LEN.into())?;
     // RFC 3208, section 9.1, makes OPT_LENGTH the first option.
     let opt_type = get_u8(bp, off)? & PGM_OPT_MASK;
     if opt_type != PGM_OPT_LENGTH {
@@ -299,7 +314,7 @@ fn options_print(ndo: &mut Netdissect, bp: &[u8], mut off: usize) -> Result<Opti
             nd_print!(ndo, "{no_room}")?;
             return Ok(None);
         }
-        tcheck_len(bp, off, usize::from(opt_len - 2))?;
+        tcheck(bp, off, usize::from(opt_len - 2))?;
 
         let kind = opt_type & PGM_OPT_MASK;
         if let Some((name, size)) = fixed_option(kind) {
@@ -416,7 +431,7 @@ fn nla_option_print(
     off: usize,
     kind: u8,
     opt_len: u8,
-) -> Result<Option<(usize, u32)>, Stop> {
+) -> Result<Option<(usize, u32)>, Goto> {
     // The name in the message of a short option differs for FEEDBACK.
     let (name, short_name, label, fixed) = match kind {
         PGM_OPT_REDIRECT => (
@@ -474,6 +489,7 @@ fn nla_option_print(
 mod tests {
     use super::*;
     use crate::ipproto::IPPROTO_UDP;
+    use crate::netdissect::Stop;
     use crate::upstream_test::{c_constants, c_enums, module_constants, read};
 
     #[test]

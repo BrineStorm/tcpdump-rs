@@ -28,8 +28,8 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::{get_ip6addr_string, get_ipaddr_string};
-use crate::extract::{after, get_be_u16, get_be_u32, get_bytes, get_u8, tcheck_len};
-use crate::netdissect::{Netdissect, PrintResult, Stop, nd_print};
+use crate::extract::{after, get_be_u16, get_be_u32, get_bytes, get_u8};
+use crate::netdissect::{Goto, Netdissect, PrintResult, Stop, nd_print, tcheck, trunc_here};
 use crate::ospf::*;
 use crate::print_ospf::{ospf_grace_lsa_print, ospf_te_lsa_print};
 use crate::util_print::{bittok2str_or, print_unknown_data, tok2str, tok2str_or_else};
@@ -268,9 +268,14 @@ fn ospf6_print_ls_type(
 
 /// Prints the LSA header at `lsh`, which must end before `dataend`.
 /// print-ospf6.c, ospf6_print_lshdr.
-fn ospf6_print_lshdr(ndo: &mut Netdissect, bp: &[u8], lsh: usize, dataend: usize) -> PrintResult {
+fn ospf6_print_lshdr(
+    ndo: &mut Netdissect,
+    bp: &[u8],
+    lsh: usize,
+    dataend: usize,
+) -> Result<(), Goto> {
     if lsh + LSA_HDR_LEN > dataend {
-        return Err(Stop::Truncated);
+        return Err(Goto::Trunc);
     }
     let ls_length = get_be_u16(bp, lsh + LS_LENGTH)?;
     if usize::from(ls_length) < LSA_HDR_LEN {
@@ -278,7 +283,7 @@ fn ospf6_print_lshdr(ndo: &mut Netdissect, bp: &[u8], lsh: usize, dataend: usize
             ndo,
             "\n\t\t  Bogus length {ls_length} < header ({LSA_HDR_LEN})"
         )?;
-        return Err(Stop::Truncated);
+        return Err(Goto::Trunc);
     }
     let router = get_ipaddr_string(ndo, bp, lsh + LS_ROUTER)?;
     let seq = get_be_u32(bp, lsh + LS_SEQ)?;
@@ -289,7 +294,7 @@ fn ospf6_print_lshdr(ndo: &mut Netdissect, bp: &[u8], lsh: usize, dataend: usize
         usize::from(ls_length) - LSA_HDR_LEN
     )?;
     let ls_type = get_be_u16(bp, lsh + LS_TYPE)?;
-    ospf6_print_ls_type(ndo, ls_type, bp, lsh + LS_STATEID)
+    Ok(ospf6_print_ls_type(ndo, ls_type, bp, lsh + LS_STATEID)?)
 }
 
 /// Prints the prefix at `tptr` with `lsa_length` bytes left in the LSA and
@@ -299,19 +304,19 @@ fn ospf6_print_lsaprefix(
     bp: &[u8],
     tptr: usize,
     lsa_length: u32,
-) -> Result<u32, Stop> {
+) -> Result<u32, Goto> {
     let Some(lsa_length) = lsa_length.checked_sub(LSA6_PREFIX_LEN) else {
-        return Err(Stop::Truncated);
+        return Err(Goto::Trunc);
     };
-    tcheck_len(bp, tptr, LSA6_PREFIX_LEN as usize)?;
+    tcheck(bp, tptr, LSA6_PREFIX_LEN as usize)?;
     let prefix_len = get_u8(bp, tptr)?;
     let wordlen = u32::from(prefix_len).div_ceil(32);
     if wordlen * 4 > IPV6_ADDR_LEN {
         nd_print!(ndo, " bogus prefixlen /{prefix_len}")?;
-        return Err(Stop::Truncated);
+        return Err(Goto::Trunc);
     }
     if lsa_length < wordlen * 4 {
-        return Err(Stop::Truncated);
+        return Err(Goto::Trunc);
     }
     let mut prefix = [0; IPV6_ADDR_LEN as usize];
     let bytes = get_bytes(bp, tptr + LSA6_PREFIX_LEN as usize, wordlen as usize * 4)?;
@@ -337,7 +342,7 @@ fn print_prefixes(
     mut tptr: usize,
     mut lsa_length: u32,
     count: Option<u32>,
-) -> Result<u32, Stop> {
+) -> Result<u32, Goto> {
     let mut left = count;
     loop {
         match &mut left {
@@ -356,39 +361,42 @@ fn print_prefixes(
 
 /// Prints the LSA at `lsap`, which must end before `dataend`.
 /// print-ospf6.c, ospf6_print_lsa.
-fn ospf6_print_lsa(ndo: &mut Netdissect, bp: &[u8], lsap: usize, dataend: usize) -> PrintResult {
+fn ospf6_print_lsa(
+    ndo: &mut Netdissect,
+    bp: &[u8],
+    lsap: usize,
+    dataend: usize,
+) -> Result<(), Goto> {
     ospf6_print_lshdr(ndo, bp, lsap, dataend)?;
     let length = get_be_u16(bp, lsap + LS_LENGTH)?;
     // The length includes the header.
     if usize::from(length) < LSA_HDR_LEN || lsap + usize::from(length) > dataend {
-        return Err(Stop::Truncated);
+        return Err(Goto::Trunc);
     }
     let mut lsa_length = u32::from(length) - LSA_HDR_LEN as u32;
     let tptr = lsap + LSA_HDR_LEN;
 
     match get_be_u16(bp, lsap + LS_TYPE)? {
         t if t == LS_TYPE_ROUTER | LS_SCOPE_AREA => {
-            lsa_length = lsa_length.checked_sub(4).ok_or(Stop::Truncated)?;
+            lsa_length = lsa_length.checked_sub(4).ok_or(Goto::Trunc)?;
             nd_print!(ndo, "\n\t      Options [{}]", options(bp, tptr)?)?;
             let flags = get_u8(bp, tptr)?;
             let flags = bittok2str_or(OSPF6_RLA_FLAG_VALUES, u32::from(flags), "none");
             nd_print!(ndo, ", RLA-Flags [{flags}]")?;
             let mut rlp = tptr + 4;
             while lsa_length != 0 {
-                lsa_length = lsa_length
-                    .checked_sub(RLALINK6_LEN)
-                    .ok_or(Stop::Truncated)?;
-                tcheck_len(bp, rlp, RLALINK6_LEN as usize)?;
+                lsa_length = lsa_length.checked_sub(RLALINK6_LEN).ok_or(Goto::Trunc)?;
+                tcheck(bp, rlp, RLALINK6_LEN as usize)?;
                 let link_type = get_u8(bp, rlp)?;
                 let label = match link_type {
                     RLA_TYPE_VIRTUAL => "Virtual Link: Neighbor Router-ID",
                     RLA_TYPE_ROUTER => "Neighbor Router-ID",
                     RLA_TYPE_TRANSIT => "Neighbor Network-ID",
                     _ => {
-                        return nd_print!(
+                        return Ok(nd_print!(
                             ndo,
                             "\n\t      Unknown Router Links Type 0x{link_type:02x}"
-                        );
+                        )?);
                     }
                 };
                 let nrtid = get_ipaddr_string(ndo, bp, rlp + 12)?;
@@ -403,25 +411,25 @@ fn ospf6_print_lsa(ndo: &mut Netdissect, bp: &[u8], lsap: usize, dataend: usize)
             }
         }
         t if t == LS_TYPE_NETWORK | LS_SCOPE_AREA => {
-            lsa_length = lsa_length.checked_sub(4).ok_or(Stop::Truncated)?;
+            lsa_length = lsa_length.checked_sub(4).ok_or(Goto::Trunc)?;
             nd_print!(ndo, "\n\t      Options [{}]", options(bp, tptr)?)?;
             nd_print!(ndo, "\n\t      Connected Routers:")?;
             let mut ap = tptr + 4;
             while lsa_length != 0 {
-                lsa_length = lsa_length.checked_sub(4).ok_or(Stop::Truncated)?;
+                lsa_length = lsa_length.checked_sub(4).ok_or(Goto::Trunc)?;
                 let router = get_ipaddr_string(ndo, bp, ap)?;
                 nd_print!(ndo, "\n\t\t{router}")?;
                 ap += 4;
             }
         }
         t if t == LS_TYPE_INTER_AP | LS_SCOPE_AREA => {
-            lsa_length = lsa_length.checked_sub(4).ok_or(Stop::Truncated)?;
+            lsa_length = lsa_length.checked_sub(4).ok_or(Goto::Trunc)?;
             let metric = get_be_u32(bp, tptr)? & SLA_MASK_METRIC;
             nd_print!(ndo, ", metric {metric}")?;
             print_prefixes(ndo, bp, tptr + 4, lsa_length, None)?;
         }
         t if t == LS_TYPE_ASE | LS_SCOPE_AS => {
-            lsa_length = lsa_length.checked_sub(4).ok_or(Stop::Truncated)?;
+            lsa_length = lsa_length.checked_sub(4).ok_or(Goto::Trunc)?;
             let flags32 = get_be_u32(bp, tptr)?;
             let flags = bittok2str_or(OSPF6_ASLA_FLAG_VALUES, flags32, "none");
             nd_print!(ndo, "\n\t     Flags [{flags}]")?;
@@ -431,15 +439,13 @@ fn ospf6_print_lsa(ndo: &mut Netdissect, bp: &[u8], lsap: usize, dataend: usize)
             lsa_length -= bytelen;
             let mut tptr = lsapp + bytelen as usize;
             if flags32 & ASLA_FLAG_FWDADDR != 0 {
-                lsa_length = lsa_length
-                    .checked_sub(IPV6_ADDR_LEN)
-                    .ok_or(Stop::Truncated)?;
+                lsa_length = lsa_length.checked_sub(IPV6_ADDR_LEN).ok_or(Goto::Trunc)?;
                 let forward = get_ip6addr_string(ndo, bp, tptr)?;
                 nd_print!(ndo, " forward {forward}")?;
                 tptr += IPV6_ADDR_LEN as usize;
             }
             if flags32 & ASLA_FLAG_ROUTETAG != 0 {
-                lsa_length = lsa_length.checked_sub(4).ok_or(Stop::Truncated)?;
+                lsa_length = lsa_length.checked_sub(4).ok_or(Goto::Trunc)?;
                 let tag = get_ipaddr_string(ndo, bp, tptr)?;
                 nd_print!(ndo, " tag {tag}")?;
                 tptr += 4;
@@ -447,18 +453,18 @@ fn ospf6_print_lsa(ndo: &mut Netdissect, bp: &[u8], lsap: usize, dataend: usize)
             // The original tests the first byte of the metric of the
             // prefix, where RFC 5340 has the type of the referenced LSA.
             if get_u8(bp, lsapp + 2)? != 0 {
-                lsa_length.checked_sub(4).ok_or(Stop::Truncated)?;
+                lsa_length.checked_sub(4).ok_or(Goto::Trunc)?;
                 let id = get_ipaddr_string(ndo, bp, tptr)?;
                 nd_print!(ndo, " RefLSID: {id}")?;
             }
         }
         LS_TYPE_LINK => {
-            lsa_length = lsa_length.checked_sub(4).ok_or(Stop::Truncated)?;
-            tcheck_len(bp, tptr, 4)?;
+            lsa_length = lsa_length.checked_sub(4).ok_or(Goto::Trunc)?;
+            tcheck(bp, tptr, 4)?;
             nd_print!(ndo, "\n\t      Options [{}]", options(bp, tptr)?)?;
             lsa_length = lsa_length
                 .checked_sub(IPV6_ADDR_LEN + 4)
-                .ok_or(Stop::Truncated)?;
+                .ok_or(Goto::Trunc)?;
             let prefixes = get_be_u32(bp, tptr + 20)?;
             let priority = get_u8(bp, tptr)?;
             let lladdr = get_ip6addr_string(ndo, bp, tptr + 4)?;
@@ -472,28 +478,28 @@ fn ospf6_print_lsa(ndo: &mut Netdissect, bp: &[u8], lsap: usize, dataend: usize)
             // The original takes only the router ID and the count of
             // prefixes from the length, 6 of the 12 bytes before the
             // prefixes.
-            lsa_length = lsa_length.checked_sub(4).ok_or(Stop::Truncated)?;
-            tcheck_len(bp, tptr + 8, 4)?;
+            lsa_length = lsa_length.checked_sub(4).ok_or(Goto::Trunc)?;
+            tcheck(bp, tptr + 8, 4)?;
             let ls_type = get_be_u16(bp, tptr + 2)?;
             ospf6_print_ls_type(ndo, ls_type, bp, tptr + 4)?;
-            lsa_length = lsa_length.checked_sub(2).ok_or(Stop::Truncated)?;
+            lsa_length = lsa_length.checked_sub(2).ok_or(Goto::Trunc)?;
             let prefixes = get_be_u16(bp, tptr)?;
             nd_print!(ndo, "\n\t      Prefixes {prefixes}:")?;
             print_prefixes(ndo, bp, tptr + 12, lsa_length, Some(u32::from(prefixes)))?;
         }
         t if t == LS_TYPE_GRACE | LS_SCOPE_LINKLOCAL => {
             if !ospf_grace_lsa_print(ndo, bp, tptr, lsa_length)? {
-                return Err(Stop::Truncated);
+                return Err(Goto::Trunc);
             }
         }
         t if t == LS_TYPE_INTRA_ATE | LS_SCOPE_LINKLOCAL => {
             if !ospf_te_lsa_print(ndo, bp, tptr, lsa_length)? {
-                return Err(Stop::Truncated);
+                return Err(Goto::Trunc);
             }
         }
         _ => {
             if !print_unknown_data(ndo, bp, tptr, "\n\t      ", lsa_length)? {
-                return Err(Stop::Truncated);
+                return Err(Goto::Trunc);
             }
         }
     }
@@ -502,7 +508,7 @@ fn ospf6_print_lsa(ndo: &mut Netdissect, bp: &[u8], lsap: usize, dataend: usize)
 
 /// Prints the packet after the main header up to `dataend`.
 /// print-ospf6.c, ospf6_decode_v3.
-fn ospf6_decode_v3(ndo: &mut Netdissect, bp: &[u8], dataend: usize) -> PrintResult {
+fn ospf6_decode_v3(ndo: &mut Netdissect, bp: &[u8], dataend: usize) -> Result<(), Goto> {
     match get_u8(bp, OSPF6_TYPE)? {
         OSPF_TYPE_HELLO => {
             nd_print!(ndo, "\n\tOptions [{}]", options(bp, HELLO_OPTIONS)?)?;
@@ -547,7 +553,7 @@ fn ospf6_decode_v3(ndo: &mut Netdissect, bp: &[u8], dataend: usize) -> PrintResu
         OSPF_TYPE_LS_REQ if ndo.vflag > 1 => {
             let mut lsrp = OSPF6HDR_LEN;
             while lsrp < dataend {
-                tcheck_len(bp, lsrp, LSR6_LEN)?;
+                tcheck(bp, lsrp, LSR6_LEN)?;
                 let router = get_ipaddr_string(ndo, bp, lsrp + 8)?;
                 nd_print!(ndo, "\n\t  Advertising Router {router}")?;
                 let ls_type = get_be_u16(bp, lsrp + 2)?;
@@ -573,7 +579,12 @@ fn ospf6_decode_v3(ndo: &mut Netdissect, bp: &[u8], dataend: usize) -> PrintResu
 }
 
 /// Prints the LSA headers from `lshp` up to `dataend`.
-fn print_lshdrs(ndo: &mut Netdissect, bp: &[u8], mut lshp: usize, dataend: usize) -> PrintResult {
+fn print_lshdrs(
+    ndo: &mut Netdissect,
+    bp: &[u8],
+    mut lshp: usize,
+    dataend: usize,
+) -> Result<(), Goto> {
     while lshp < dataend {
         ospf6_print_lshdr(ndo, bp, lshp, dataend)?;
         lshp += LSA_HDR_LEN;
@@ -584,31 +595,31 @@ fn print_lshdrs(ndo: &mut Netdissect, bp: &[u8], mut lshp: usize, dataend: usize
 /// Prints the link-local signaling data of `len` bytes at the start of
 /// `cp` and returns its length, RFC 5613 section 2.2 without the TLVs.
 /// print-ospf6.c, ospf6_print_lls.
-fn ospf6_print_lls(ndo: &mut Netdissect, cp: &[u8], len: u32) -> Result<u32, Stop> {
+fn ospf6_print_lls(ndo: &mut Netdissect, cp: &[u8], len: u32) -> Result<u32, Goto> {
     if len == 0 {
         return Ok(0);
     }
     if len < OSPF_LLS_HDRLEN {
-        return Err(Stop::Truncated);
+        return Err(Goto::Trunc);
     }
     nd_print!(ndo, "\n\tLLS Checksum 0x{:04x}", get_be_u16(cp, 0)?)?;
     let llsdatalen = get_be_u16(cp, 2)?;
     nd_print!(ndo, ", Data Length {llsdatalen}")?;
     if u32::from(llsdatalen) < OSPF_LLS_HDRLEN || u32::from(llsdatalen) > len {
-        return Err(Stop::Truncated);
+        return Err(Goto::Trunc);
     }
-    tcheck_len(cp, 4, usize::from(llsdatalen) - OSPF_LLS_HDRLEN as usize)?;
+    tcheck(cp, 4, usize::from(llsdatalen) - OSPF_LLS_HDRLEN as usize)?;
     Ok(u32::from(llsdatalen))
 }
 
 /// Prints the authentication trailer of `len` bytes at the start of `cp`.
 /// RFC 6506 section 4.1. print-ospf6.c, ospf6_decode_at.
-fn ospf6_decode_at(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintResult {
+fn ospf6_decode_at(ndo: &mut Netdissect, cp: &[u8], len: u32) -> Result<(), Goto> {
     if len == 0 {
         return Ok(());
     }
     if len < OSPF6_AT_HDRLEN {
-        return Err(Stop::Truncated);
+        return Err(Goto::Trunc);
     }
     let auth_type = tok2str_or_else(OSPF6_AUTH_TYPE_STR, get_be_u16(cp, 0)?, |t| {
         format!("unknown (0x{t:04x})")
@@ -617,14 +628,14 @@ fn ospf6_decode_at(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintResult {
     let authdatalen = get_be_u16(cp, 2)?;
     nd_print!(ndo, ", Length {authdatalen}")?;
     if u32::from(authdatalen) < OSPF6_AT_HDRLEN || u32::from(authdatalen) > len {
-        return Err(Stop::Truncated);
+        return Err(Goto::Trunc);
     }
     nd_print!(ndo, ", SAID {}", get_be_u16(cp, 6)?)?;
     nd_print!(ndo, ", CSN 0x{:08x}", get_be_u32(cp, 8)?)?;
     nd_print!(ndo, ":{:08x}", get_be_u32(cp, 12)?)?;
     let datalen = u32::from(authdatalen) - OSPF6_AT_HDRLEN;
     let data = OSPF6_AT_HDRLEN as usize;
-    tcheck_len(cp, data, datalen as usize)?;
+    tcheck(cp, data, datalen as usize)?;
     if ndo.vflag > 1 {
         print_unknown_data(ndo, cp, data, "\n\tAuthentication Data ", datalen)?;
     }
@@ -636,7 +647,12 @@ fn ospf6_decode_at(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintResult {
 /// the L bit. An authentication trailer may follow in any packet, so it is
 /// decoded whatever the AT bit says.
 /// print-ospf6.c, ospf6_decode_v3_trailer.
-fn ospf6_decode_v3_trailer(ndo: &mut Netdissect, bp: &[u8], cp: &[u8], len: u32) -> PrintResult {
+fn ospf6_decode_v3_trailer(
+    ndo: &mut Netdissect,
+    bp: &[u8],
+    cp: &[u8],
+    len: u32,
+) -> Result<(), Goto> {
     let lls = match get_u8(bp, OSPF6_TYPE)? {
         OSPF_TYPE_HELLO => get_be_u32(bp, HELLO_OPTIONS)? & OSPF6_OPTION_L != 0,
         OSPF_TYPE_DD => get_be_u32(bp, DB_OPTIONS)? & OSPF6_OPTION_L != 0,
@@ -653,14 +669,20 @@ fn ospf6_decode_v3_trailer(ndo: &mut Netdissect, bp: &[u8], cp: &[u8], len: u32)
 /// Prints an OSPFv3 packet of `length` bytes. print-ospf6.c, ospf6_print.
 pub fn ospf6_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResult {
     ndo.protocol = "ospf3";
+    // A cut goes to the label of ospf6_print, which marks it and returns to
+    // the caller, so the dump of `-x` leaves out the link-layer header.
+    trunc_here(ndo, |ndo| ospf6_print_body(ndo, bp, length))
+}
+
+fn ospf6_print_body(ndo: &mut Netdissect, bp: &[u8], length: u32) -> Result<(), Goto> {
     let packet_type = get_u8(bp, OSPF6_TYPE)?;
     let name = tok2str(OSPF6_TYPE_VALUES, packet_type);
     let version = get_u8(bp, OSPF6_VERSION)?;
     let Some(name) = name else {
-        return nd_print!(
+        return Ok(nd_print!(
             ndo,
             "OSPFv{version}, unknown packet type ({packet_type}), length {length}"
-        );
+        )?);
     };
     nd_print!(ndo, "OSPFv{version}, {name}, length {length}")?;
     if ndo.vflag == 0 {
@@ -670,7 +692,7 @@ pub fn ospf6_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResult 
     // The OSPFv3 data comes first, optional trailing data may follow.
     let datalen = get_be_u16(bp, OSPF6_LEN)?;
     if u32::from(datalen) > length {
-        return nd_print!(ndo, " [len {datalen}]");
+        return Ok(nd_print!(ndo, " [len {datalen}]")?);
     }
     let dataend = usize::from(datalen);
 
@@ -897,6 +919,27 @@ mod tests {
             run(&data[..39], 40, 2),
             format!("{PREFIX}, LS-Request, length 40{ROUTER}{one} [|ospf3]")
         );
+    }
+
+    #[test]
+    fn checks_go_to_the_label_and_reads_jump_out() {
+        // ND_TCHECK goes to the label of ospf6_print, which marks the cut
+        // and returns normally. A failed read jumps to the caller.
+        let mut data = header(3, 28);
+        data.extend_from_slice(&[0, 0, 0x20, 1, 0, 0, 0, 0, 1, 1, 1, 1]);
+        let mut out = Vec::new();
+        let mut ndo = Netdissect::new(&mut out);
+        ndo.nflag = 1;
+        ndo.vflag = 2;
+        assert!(ospf6_print(&mut ndo, &data[..27], 28).is_ok());
+        assert!(matches!(
+            ospf6_print(&mut ndo, &data[..10], 28),
+            Err(Stop::Truncated)
+        ));
+        let text = String::from_utf8(out).expect("text");
+        assert!(text.starts_with("OSPFv3, LS-Request, length 28"), "{text}");
+        assert!(text.contains(ROUTER), "{text}");
+        assert!(text.contains(" [|ospf3]OSPFv3"), "{text}");
     }
 
     /// An update with the LSAs `lsas`.

@@ -17,8 +17,8 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::get_ipaddr_string;
-use crate::extract::{after, get_be_u16, get_be_u24, get_be_u32, get_bytes, get_u8, tcheck_len};
-use crate::netdissect::{Netdissect, PrintResult, Stop, nd_print};
+use crate::extract::{after, get_be_u16, get_be_u24, get_be_u32, get_bytes, get_u8};
+use crate::netdissect::{Goto, Netdissect, PrintResult, Stop, nd_print, tcheck, trunc_here};
 use crate::util_print::{bittok2str, print_unknown_data, tok2str};
 
 const EIGRP_VERSION: u8 = 2;
@@ -98,11 +98,20 @@ const INDENT: &str = "\n\t    ";
 /// Prints an EIGRP packet. print-eigrp.c, eigrp_print.
 pub fn eigrp_print(ndo: &mut Netdissect, pptr: &[u8], len: u32) -> PrintResult {
     ndo.protocol = "eigrp";
-    tcheck_len(pptr, 0, COMMON_HEADER_LEN as usize)?;
+    // ND_TCHECK goes to the label, which marks the cut and returns to the
+    // caller, so the dump of `-x` leaves out the link-layer header.
+    trunc_here(ndo, |ndo| eigrp_body(ndo, pptr, len))
+}
+
+fn eigrp_body(ndo: &mut Netdissect, pptr: &[u8], len: u32) -> Result<(), Goto> {
+    tcheck(pptr, 0, COMMON_HEADER_LEN as usize)?;
 
     let version = get_u8(pptr, 0)?;
     if version != EIGRP_VERSION {
-        return nd_print!(ndo, "EIGRP version {version} packet not supported");
+        return Ok(nd_print!(
+            ndo,
+            "EIGRP version {version} packet not supported"
+        )?);
     }
     let opcode = get_u8(pptr, 1)?;
     let opcode_name = tok2str(EIGRP_OPCODE_VALUES, opcode);
@@ -110,15 +119,15 @@ pub fn eigrp_print(ndo: &mut Netdissect, pptr: &[u8], len: u32) -> PrintResult {
     // Without -v only the type of the message.
     if ndo.vflag < 1 {
         let name = opcode_name.map_or_else(|| format!("unknown ({opcode})"), str::to_string);
-        return nd_print!(ndo, "EIGRP {name}, length: {len}");
+        return Ok(nd_print!(ndo, "EIGRP {name}, length: {len}")?);
     }
 
     if len < COMMON_HEADER_LEN {
         let name = opcode_name.map_or_else(|| format!("unknown ({opcode})"), str::to_string);
-        return nd_print!(
+        return Ok(nd_print!(
             ndo,
             "EIGRP {name}, length: {len} (too short, < {COMMON_HEADER_LEN})"
-        );
+        )?);
     }
     let mut tlen = len - COMMON_HEADER_LEN;
 
@@ -138,7 +147,7 @@ pub fn eigrp_print(ndo: &mut Netdissect, pptr: &[u8], len: u32) -> PrintResult {
 
     let mut tptr = after(pptr, COMMON_HEADER_LEN as usize);
     while tlen > 0 {
-        tcheck_len(tptr, 0, TLV_HEADER_LEN as usize)?;
+        tcheck(tptr, 0, TLV_HEADER_LEN as usize)?;
         let tlv_len = u32::from(get_be_u16(tptr, 2)?);
         let tlv_type = get_be_u16(tptr, 0)?;
 
@@ -156,7 +165,7 @@ pub fn eigrp_print(ndo: &mut Netdissect, pptr: &[u8], len: u32) -> PrintResult {
         // already rules out.
         let tlv = after(tptr, TLV_HEADER_LEN as usize);
         let tlv_tlen = tlv_len - TLV_HEADER_LEN;
-        tcheck_len(tptr, 0, tlv_len as usize)?;
+        tcheck(tptr, 0, tlv_len as usize)?;
 
         tlv_print(ndo, tlv_type, tlv, tlv_tlen)?;
 

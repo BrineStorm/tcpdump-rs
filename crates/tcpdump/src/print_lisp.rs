@@ -30,8 +30,8 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::{get_ip6addr_string, get_ipaddr_string};
-use crate::extract::{after, get_be_u16, get_be_u32, get_be_u64, get_u8, tcheck_len};
-use crate::netdissect::{Netdissect, PrintResult, nd_print};
+use crate::extract::{after, get_be_u16, get_be_u32, get_be_u64, get_u8};
+use crate::netdissect::{Goto, Netdissect, PrintResult, nd_print, tcheck, trunc_here};
 use crate::print_ascii::hex_print;
 use crate::util_print::{bittok2str, nd_print_invalid, tok2str};
 
@@ -92,8 +92,14 @@ const MAP_REGISTER_LOC_LEN: u16 = 8;
 
 /// Prints a LISP control message. print-lisp.c, lisp_print.
 pub fn lisp_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResult {
+    // ND_TCHECK goes to the label, which marks the cut and returns to the
+    // caller, so the dump of `-x` leaves out the link-layer header.
+    trunc_here(ndo, |ndo| lisp_print_body(ndo, bp, length))
+}
+
+fn lisp_print_body(ndo: &mut Netdissect, bp: &[u8], length: u32) -> Result<(), Goto> {
     ndo.protocol = "lisp";
-    tcheck_len(bp, 0, MAP_REGISTER_HDR_LEN.into())?;
+    tcheck(bp, 0, MAP_REGISTER_HDR_LEN.into())?;
     let type_and_flag = get_u8(bp, 0)?;
     let ty = type_and_flag >> TYPE_INDEX;
     lisp_hdr_flag(ndo, bp, ty)?;
@@ -128,13 +134,13 @@ pub fn lisp_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResult {
     offset = offset.wrapping_add(auth_data_len);
 
     if record_count == 0 {
-        return nd_print_invalid(ndo);
+        return Ok(nd_print_invalid(ndo)?);
     }
 
     while length > u32::from(offset) && record_count != 0 {
         record_count -= 1;
         let eid = after(bp, offset.into());
-        tcheck_len(eid, 0, MAP_REGISTER_EID_LEN.into())?;
+        tcheck(eid, 0, MAP_REGISTER_EID_LEN.into())?;
         nd_print!(ndo, "\n")?;
         offset = offset.wrapping_add(MAP_REGISTER_EID_LEN);
         let mask_len = get_u8(eid, 5)?;
@@ -169,7 +175,7 @@ pub fn lisp_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResult {
         while loc_count != 0 {
             loc_count -= 1;
             let loc = after(bp, offset.into());
-            tcheck_len(loc, 0, MAP_REGISTER_LOC_LEN.into())?;
+            tcheck(loc, 0, MAP_REGISTER_LOC_LEN.into())?;
             offset = offset.wrapping_add(MAP_REGISTER_LOC_LEN);
             let loc_afi = get_be_u16(loc, 6)?;
 
@@ -182,11 +188,13 @@ pub fn lisp_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResult {
             let addr_at = usize::from(MAP_REGISTER_LOC_LEN);
             match loc_afi {
                 IPV4_AFI => {
+                    tcheck(loc, addr_at, 4)?;
                     let addr = get_ipaddr_string(ndo, loc, addr_at)?;
                     nd_print!(ndo, " LOC {addr}")?;
                     offset = offset.wrapping_add(4);
                 }
                 IPV6_AFI => {
+                    tcheck(loc, addr_at, 16)?;
                     let addr = get_ip6addr_string(ndo, loc, addr_at)?;
                     nd_print!(ndo, " LOC {addr}")?;
                     offset = offset.wrapping_add(16);
@@ -210,8 +218,8 @@ pub fn lisp_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResult {
     // The xTR-ID and the Site-ID, or else the rest of the captured data.
     let rest = after(bp, offset.into());
     if xtr_present {
-        if tcheck_len(rest, 0, 24).is_err() {
-            return nd_print_invalid(ndo);
+        if tcheck(rest, 0, 24).is_err() {
+            return Ok(nd_print_invalid(ndo)?);
         }
         hex_print(ndo, "\n    xTR-ID: ", rest, 16)?;
         let site_id = get_be_u64(rest, 16)?;

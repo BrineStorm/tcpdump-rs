@@ -19,8 +19,8 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::ethertype::ETHERTYPE_TEB;
-use crate::extract::{after, get_be_u16, get_be_u24, get_be_u32, get_u8, tcheck_len};
-use crate::netdissect::{Netdissect, PrintResult, nd_print};
+use crate::extract::{after, get_be_u16, get_be_u24, get_be_u32, get_u8};
+use crate::netdissect::{Goto, Netdissect, PrintResult, nd_print, tcheck, trunc_here};
 use crate::print_ether::{ETHERTYPE_VALUES, ether_print, ethertype_print};
 use crate::util_print::{bittok2str_nosep, nd_print_invalid, tok2str};
 
@@ -89,7 +89,7 @@ fn geneve_opts_print(ndo: &mut Netdissect, bp: &[u8], mut len: u32) -> PrintResu
             }
         )?;
         if opt_len > len {
-            return nd_print!(ndo, " [bad length]");
+            return Ok(nd_print!(ndo, " [bad length]")?);
         }
         if ndo.vflag > 1 && opt_len > 4 {
             nd_print!(ndo, " data")?;
@@ -107,17 +107,23 @@ fn geneve_opts_print(ndo: &mut Netdissect, bp: &[u8], mut len: u32) -> PrintResu
 /// Prints a Geneve header and the packet after it. print-geneve.c,
 /// geneve_print.
 pub fn geneve_print(ndo: &mut Netdissect, bp: &[u8], len: u32) -> PrintResult {
+    // ND_TCHECK goes to the label, which marks the cut and returns to the
+    // caller, so the dump of `-x` leaves out the link-layer header.
+    trunc_here(ndo, |ndo| geneve_print_body(ndo, bp, len))
+}
+
+fn geneve_print_body(ndo: &mut Netdissect, bp: &[u8], len: u32) -> Result<(), Goto> {
     ndo.protocol = "geneve";
     nd_print!(ndo, "Geneve")?;
     if len < GENEVE_HDR_LEN {
         nd_print!(ndo, " [length {len} < 8]")?;
-        return nd_print_invalid(ndo);
+        return Ok(nd_print_invalid(ndo)?);
     }
-    tcheck_len(bp, 0, GENEVE_HDR_LEN as usize)?;
+    tcheck(bp, 0, GENEVE_HDR_LEN as usize)?;
     let ver_opt = get_u8(bp, 0)?;
     let version = ver_opt >> VER_SHIFT;
     if version != 0 {
-        return nd_print!(ndo, " ERROR: unknown-version {version}");
+        return Ok(nd_print!(ndo, " ERROR: unknown-version {version}")?);
     }
     let flags = get_u8(bp, 1)?;
     let prot = get_be_u16(bp, 2)?;
@@ -136,10 +142,14 @@ pub fn geneve_print(ndo: &mut Netdissect, bp: &[u8], len: u32) -> PrintResult {
     }
     let opts_len = u32::from(ver_opt & HDR_OPTS_LEN_MASK) * 4;
     if len < opts_len {
-        return nd_print!(ndo, " truncated-geneve - {} bytes missing", opts_len - len);
+        return Ok(nd_print!(
+            ndo,
+            " truncated-geneve - {} bytes missing",
+            opts_len - len
+        )?);
     }
     let bp = after(bp, GENEVE_HDR_LEN as usize);
-    tcheck_len(bp, 0, opts_len as usize)?;
+    tcheck(bp, 0, opts_len as usize)?;
     if opts_len > 0 {
         nd_print!(ndo, ", options [")?;
         if ndo.vflag != 0 {
@@ -166,7 +176,6 @@ pub fn geneve_print(ndo: &mut Netdissect, bp: &[u8], len: u32) -> PrintResult {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::netdissect::Stop;
     use crate::upstream_test::{c_constants, c_table_values, module_constants, read, values};
 
     fn print(data: &[u8], len: u32, vflag: u32, eflag: u32) -> (String, PrintResult) {
@@ -248,7 +257,9 @@ mod tests {
             "Geneve, Flags [OCR1R2R3R4R5R6], vni 0x1, rsvd 0x9 truncated-geneve - 10 bytes missing"
         );
         let (out, result) = print(&[1, 0, 0x12, 0x34, 0, 0, 1, 0, 0], 12, 0, 0);
-        assert_eq!(out, "Geneve, Flags [none], vni 0x1");
-        assert!(matches!(result, Err(Stop::Truncated)));
+        // ND_TCHECK_LEN goes to the label, which marks the cut and returns
+        // normally.
+        assert_eq!(out, "Geneve, Flags [none], vni 0x1 [|geneve]");
+        assert!(result.is_ok());
     }
 }

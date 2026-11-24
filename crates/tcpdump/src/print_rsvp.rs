@@ -15,8 +15,9 @@
 
 //! Resource ReSerVation Protocol, RSVP, RFC 2205. print-rsvp.c.
 //!
-//! The original ends the packet with the mark of a cut in `rsvp_obj_print`
-//! the same way as a failed read, so both return `Stop::Truncated` here.
+//! A failed ND_TCHECK goes to the label `trunc`, which marks the cut and
+//! returns normally, so the dump of `-x` leaves out the link-layer header.
+//! A failed read ends the packet with `Stop::Truncated`.
 
 #![deny(clippy::indexing_slicing)]
 
@@ -537,6 +538,8 @@ enum Body {
     Hexdump,
     /// An error is printed, and the message ends here.
     Failed,
+    /// ND_TCHECK failed. The message ends with the mark of a cut.
+    Trunc,
 }
 
 /// Prints `text` after an error and ends the message.
@@ -694,7 +697,10 @@ fn rsvp_obj_print(
     mut tlen: u32,
 ) -> Result<bool, Stop> {
     while tlen >= OBJECT_HEADER_LEN {
-        tcheck_len(data, tptr, OBJECT_HEADER_LEN as usize)?;
+        if tcheck_len(data, tptr, OBJECT_HEADER_LEN as usize).is_err() {
+            nd_print_trunc(ndo)?;
+            return Ok(false);
+        }
         let obj_len = get_be_u16(data, tptr)?;
         let ctype = get_u8(data, tptr + 3)?;
         if obj_len % 4 != 0 {
@@ -731,12 +737,19 @@ fn rsvp_obj_print(
             nd_print!(ndo, "{indent}ERROR: object goes past end of objects TLV")?;
             return Ok(false);
         }
-        tcheck_len(data, tptr, usize::from(obj_len))?;
+        if tcheck_len(data, tptr, usize::from(obj_len)).is_err() {
+            nd_print_trunc(ndo)?;
+            return Ok(false);
+        }
         let obj_tptr = tptr + OBJECT_HEADER_LEN as usize;
         let obj_tlen = u32::from(obj_len) - OBJECT_HEADER_LEN;
         let body = object_body(ndo, data, msg, obj_tptr, obj_tlen, class_num, ctype, indent)?;
         match body {
             Body::Failed => return Ok(false),
+            Body::Trunc => {
+                nd_print_trunc(ndo)?;
+                return Ok(false);
+            }
             Body::Hexdump => {
                 print_unknown_data(ndo, data, obj_tptr, "\n\t    ", obj_tlen)?;
             }
@@ -1218,7 +1231,9 @@ fn route(
         return Ok(Body::Hexdump);
     }
     while t >= 4 {
-        tcheck_len(data, o, 4)?;
+        if tcheck_len(data, o, 4).is_err() {
+            return Ok(Body::Trunc);
+        }
         let length = get_u8(data, o + 1)?;
         let subobject = get_u8(data, o)? & 0x7f;
         nd_print!(
@@ -1241,7 +1256,9 @@ fn route(
                     nd_print!(ndo, " ERROR: length != 8")?;
                     return invalid(ndo);
                 }
-                tcheck_len(data, o, 8)?;
+                if tcheck_len(data, o, 8).is_err() {
+                    return Ok(Body::Trunc);
+                }
                 let prefix_length = get_u8(data, o + 6)?;
                 if prefix_length != 32 {
                     nd_print!(ndo, " ERROR: Prefix length {prefix_length} != 32")?;
@@ -1269,7 +1286,9 @@ fn route(
                     nd_print!(ndo, " ERROR: length != 8")?;
                     return invalid(ndo);
                 }
-                tcheck_len(data, o, 8)?;
+                if tcheck_len(data, o, 8).is_err() {
+                    return Ok(Body::Trunc);
+                }
                 let flags = get_u8(data, o + 2)?;
                 let label_ctype = get_u8(data, o + 3)?;
                 nd_print!(
@@ -2026,9 +2045,12 @@ fn common_header(
 }
 
 /// Checks the common header at `offset` and prints the error of an
-/// unknown version. print-rsvp.c, rsvp_print.
+/// unknown version or the mark of a cut. print-rsvp.c, rsvp_print.
 fn version_ok(ndo: &mut Netdissect, data: &[u8], offset: usize) -> Result<bool, Stop> {
-    tcheck_len(data, offset, usize::from(COMMON_HEADER_LEN))?;
+    if tcheck_len(data, offset, usize::from(COMMON_HEADER_LEN)).is_err() {
+        nd_print_trunc(ndo)?;
+        return Ok(false);
+    }
     let version = get_u8(data, offset)? >> 4;
     if version != RSVP_VERSION {
         nd_print!(ndo, "ERROR: RSVP version {version} packet not supported")?;

@@ -27,7 +27,7 @@ env = dict(os.environ, TZ='GMT0')
 FLAGSETS = [
     '', '-v', '-vv', '-vvv', '-e', '-e -vv', '-q', '-q -e', '-x', '-xx -v', '-X', '-A',
     '-t', '-tt', '-ttt', '-ttttt', '-S -v', '-N -v', '-K -v', '-u -vv', '-H -v', '-b -v',
-    '-g -v', '--nano -v',
+    '-g -v', '--nano -v', '-v -x', '-vvv -e -x', '-v -X',
 ]
 
 

@@ -24,7 +24,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::extract::{after, get_be_u16, get_u8};
-use crate::netdissect::{Netdissect, PrintResult, nd_print};
+use crate::netdissect::{Netdissect, PrintResult, Stop, nd_print};
 use crate::pcap::PacketHeader;
 use crate::print::nd_default_print;
 use crate::print_arp::arp_print;
@@ -32,7 +32,7 @@ use crate::print_atalk::atalk_print;
 use crate::print_ip::ip_print;
 use crate::print_ip6::ip6_print;
 use crate::print_ipx::ipx_print;
-use crate::util_print::{nd_print_trunc, tok2str};
+use crate::util_print::tok2str;
 
 const ARC_HDRLEN: u32 = 3;
 const ARC_HDRNEWLEN: u32 = 6;
@@ -116,10 +116,11 @@ fn arcnet_print(
 }
 
 /// The end of a header cut by the capture. print-arcnet.c,
-/// nd_trunc_longjmp in arcnet_if_print and arcnet_linux_if_print.
-fn trunc(ndo: &mut Netdissect, caplen: u32) -> PrintResult {
-    ndo.ll_hdr_len = ndo.ll_hdr_len.wrapping_add(caplen);
-    nd_print_trunc(ndo)
+/// nd_trunc_longjmp in arcnet_if_print and arcnet_linux_if_print. The jump
+/// goes to pretty_print_packet, which marks the cut and dumps the whole
+/// packet for `-x`.
+const fn trunc() -> PrintResult {
+    Err(Stop::Truncated)
 }
 
 /// The printer for `DLT_ARCNET`. print-arcnet.c, arcnet_if_print.
@@ -127,7 +128,7 @@ pub fn arcnet_if_print(ndo: &mut Netdissect, h: &PacketHeader, p: &[u8]) -> Prin
     let (length, caplen) = (h.len, h.caplen);
     ndo.protocol = "arcnet";
     if caplen < ARC_HDRLEN {
-        return trunc(ndo, caplen);
+        return trunc();
     }
     let arc_type = get_u8(p, ARC_TYPE)?;
     // Only the old types have no fragmentation header.
@@ -140,7 +141,7 @@ pub fn arcnet_if_print(ndo: &mut Netdissect, h: &PacketHeader, p: &[u8]) -> Prin
         if caplen < ARC_HDRNEWLEN {
             arcnet_print(ndo, p, length, false, 0, 0)?;
             nd_print!(ndo, " phds")?;
-            return trunc(ndo, caplen);
+            return trunc();
         }
         flag = get_u8(p, 3)?;
         if flag == 0xff {
@@ -148,7 +149,7 @@ pub fn arcnet_if_print(ndo: &mut Netdissect, h: &PacketHeader, p: &[u8]) -> Prin
             if caplen < ARC_HDRNEWLEN_EXC {
                 arcnet_print(ndo, p, length, false, 0, 0)?;
                 nd_print!(ndo, " phds extended")?;
-                return trunc(ndo, caplen);
+                return trunc();
             }
             flag = get_u8(p, 7)?;
             seqid = get_be_u16(p, 8)?;
@@ -182,12 +183,12 @@ pub fn arcnet_linux_if_print(ndo: &mut Netdissect, h: &PacketHeader, p: &[u8]) -
     let (length, caplen) = (h.len, h.caplen);
     ndo.protocol = "arcnet_linux";
     if caplen < ARC_LINUX_HDRLEN {
-        return trunc(ndo, caplen);
+        return trunc();
     }
     let arc_type = get_u8(p, 4)?;
     let archdrlen = match arc_type {
         ARCTYPE_IP_OLD | ARCTYPE_ARP_OLD | ARCTYPE_DIAGNOSE => ARC_LINUX_HDRLEN,
-        _ if caplen < ARC_LINUX_HDRNEWLEN => return trunc(ndo, caplen),
+        _ if caplen < ARC_LINUX_HDRNEWLEN => return trunc(),
         _ => ARC_LINUX_HDRNEWLEN,
     };
     if ndo.eflag != 0 {
@@ -211,7 +212,7 @@ fn arcnet_encap_print(
     p: &[u8],
     length: u32,
     caplen: u32,
-) -> Result<bool, crate::netdissect::Stop> {
+) -> Result<bool, Stop> {
     match arctype {
         ARCTYPE_IP_OLD | ARCTYPE_IP => ip_print(ndo, p, length)?,
         ARCTYPE_INET6 => ip6_print(ndo, p, length)?,
@@ -233,7 +234,11 @@ fn arcnet_encap_print(
 mod tests {
     use super::*;
     use crate::upstream_test::{c_constants, c_table_values, module_constants, read, values};
+    use crate::util_print::nd_print_trunc;
 
+    /// Prints a frame and returns the text and the length of the link-layer
+    /// header. A jump to pretty_print_packet marks the cut there and sets
+    /// the length to 0, so `-x` dumps the whole frame.
     fn print(linux: bool, data: &[u8], len: u32, eflag: u32, qflag: u32) -> (String, u32) {
         let mut out = Vec::new();
         let hdr_len;
@@ -251,8 +256,14 @@ mod tests {
             } else {
                 arcnet_if_print(&mut ndo, &h, data)
             };
-            assert!(result.is_ok());
-            hdr_len = ndo.ll_hdr_len;
+            hdr_len = match result {
+                Ok(()) => ndo.ll_hdr_len,
+                Err(stop) => {
+                    assert!(matches!(stop, Stop::Truncated));
+                    nd_print_trunc(&mut ndo).expect("output");
+                    0
+                }
+            };
         }
         (String::from_utf8(out).expect("text"), hdr_len)
     }
@@ -316,14 +327,14 @@ mod tests {
     #[test]
     fn short_headers() {
         let (text, hdr_len) = print(false, &[1, 2], 2, 1, 0);
-        assert_eq!((text.as_str(), hdr_len), (" [|arcnet]", 2));
+        assert_eq!((text.as_str(), hdr_len), (" [|arcnet]", 0));
         let (text, hdr_len) = print(false, &[1, 2, 0x99, 0], 4, 0, 0);
-        assert_eq!((text.as_str(), hdr_len), ("01 02 99 4:  phds [|arcnet]", 4));
+        assert_eq!((text.as_str(), hdr_len), ("01 02 99 4:  phds [|arcnet]", 0));
         let (text, _) = print(false, &[1, 2, 0x99, 0xff, 0, 0], 6, 0, 0);
         assert_eq!(text, "01 02 99 6:  phds extended [|arcnet]");
         let (text, hdr_len) = print(true, &[1, 2, 0, 0], 4, 1, 0);
-        assert_eq!((text.as_str(), hdr_len), (" [|arcnet_linux]", 4));
+        assert_eq!((text.as_str(), hdr_len), (" [|arcnet_linux]", 0));
         let (text, hdr_len) = print(true, &[1, 2, 0, 0, 0x99, 0, 0], 7, 1, 0);
-        assert_eq!((text.as_str(), hdr_len), (" [|arcnet_linux]", 7));
+        assert_eq!((text.as_str(), hdr_len), (" [|arcnet_linux]", 0));
     }
 }

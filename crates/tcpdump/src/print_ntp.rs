@@ -32,10 +32,10 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::get_ipaddr_string;
-use crate::extract::{get_be_u16, get_be_u32, get_u8, tcheck_len};
-use crate::netdissect::{Netdissect, PrintResult, Truncated, nd_print};
+use crate::extract::{get_be_u16, get_be_u32, get_u8};
+use crate::netdissect::{Goto, Netdissect, PrintResult, nd_print, tcheck, trunc_here};
 use crate::ntp::{fraction_ppb, p_ntp_time};
-use crate::util_print::nd_print_invalid_tcheck;
+use crate::util_print::nd_print_invalid;
 use crate::util_print::{nd_printn, tok2str};
 
 /// A time message without the key and the digest.
@@ -119,7 +119,7 @@ pub fn ntp_print(ndo: &mut Netdissect, cp: &[u8], length: u32) -> PrintResult {
     let mode = status & MODEMASK;
     let mode_name = tok2str(NTP_MODE_VALUES, mode).unwrap_or("Unknown mode");
     if ndo.vflag == 0 {
-        return nd_print!(ndo, ", {mode_name}, length {length}");
+        return Ok(nd_print!(ndo, ", {mode_name}, length {length}")?);
     }
     nd_print!(ndo, ", {mode_name}, length {length}\n")?;
     let leapind = status & LEAPMASK;
@@ -140,8 +140,15 @@ pub fn ntp_print(ndo: &mut Netdissect, cp: &[u8], length: u32) -> PrintResult {
 
 /// Prints a time request or response. print-ntp.c, ntp_time_print.
 fn ntp_time_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResult {
+    // ND_TCHECK goes to the label, which marks the cut and returns to the
+    // caller, so the dump of `-x` leaves out the link-layer header.
+    trunc_here(ndo, |ndo| ntp_time_print_body(ndo, bp, length))
+}
+
+fn ntp_time_print_body(ndo: &mut Netdissect, bp: &[u8], length: u32) -> Result<(), Goto> {
     if length < NTP_TIMEMSG_MINLEN {
-        return nd_print_invalid_tcheck(ndo, bp, 0, length as usize);
+        nd_print_invalid(ndo)?;
+        return tcheck(bp, 0, length as usize);
     }
     let stratum = get_u8(bp, STRATUM)?;
     let stratum_name =
@@ -156,21 +163,21 @@ fn ntp_time_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResult {
     p_poll(ndo, ppoll)?;
     nd_print!(ndo, ", precision {}", get_u8(bp, PRECISION)? as i8)?;
 
-    tcheck_len(bp, ROOT_DELAY, 4)?;
+    tcheck(bp, ROOT_DELAY, 4)?;
     nd_print!(ndo, "\n\tRoot Delay: ")?;
     p_sfix(ndo, bp, ROOT_DELAY)?;
-    tcheck_len(bp, ROOT_DISPERSION, 4)?;
+    tcheck(bp, ROOT_DISPERSION, 4)?;
     nd_print!(ndo, ", Root dispersion: ")?;
     p_sfix(ndo, bp, ROOT_DISPERSION)?;
 
-    tcheck_len(bp, REFID, 4)?;
+    tcheck(bp, REFID, 4)?;
     nd_print!(ndo, ", Reference-ID: ")?;
     // What the reference identifies depends on the stratum.
     match stratum {
         UNSPECIFIED => nd_print!(ndo, "(unspec)")?,
         PRIM_REF => {
             if !nd_printn(ndo, bp, REFID, 4)? {
-                return Err(Truncated.into());
+                return Err(Goto::Trunc);
             }
         }
         INFO_QUERY | INFO_REPLY => {
@@ -181,7 +188,7 @@ fn ntp_time_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResult {
                 "INFO_REPLY"
             };
             // The original prints nothing more of these.
-            return nd_print!(ndo, "{refid} {what}");
+            return Ok(nd_print!(ndo, "{refid} {what}")?);
         }
         // An IPv4 address, or the first 32 bits of the MD5 sum of an IPv6
         // address in NTPv4.
@@ -194,7 +201,7 @@ fn ntp_time_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResult {
         (REC_TIMESTAMP, "\n\t  Receive Timestamp:    "),
         (XMT_TIMESTAMP, "\n\t  Transmit Timestamp:   "),
     ] {
-        tcheck_len(bp, offset, 8)?;
+        tcheck(bp, offset, 8)?;
         nd_print!(ndo, "{label}")?;
         p_ntp_time(ndo, bp, offset)?;
     }
@@ -210,11 +217,11 @@ fn ntp_time_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResult {
         4 => 0,
         20 => 4,
         24 => 5,
-        more => return nd_print!(ndo, "\n\t({more} more bytes after the header)"),
+        more => return Ok(nd_print!(ndo, "\n\t({more} more bytes after the header)")?),
     };
     nd_print!(ndo, "\n\tKey id: {}", get_be_u32(bp, KEY_ID)?)?;
     if digest_words != 0 {
-        tcheck_len(bp, MESSAGE_DIGEST, 4 * digest_words)?;
+        tcheck(bp, MESSAGE_DIGEST, 4 * digest_words)?;
         nd_print!(ndo, "\n\tAuthentication: ")?;
         for word in 0..digest_words {
             nd_print!(ndo, "{:08x}", get_be_u32(bp, MESSAGE_DIGEST + 4 * word)?)?;
@@ -225,8 +232,15 @@ fn ntp_time_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResult {
 
 /// Prints a control message. print-ntp.c, ntp_control_print.
 fn ntp_control_print(ndo: &mut Netdissect, cd: &[u8], length: u32) -> PrintResult {
+    // ND_TCHECK goes to the label, which marks the cut and returns to the
+    // caller, so the dump of `-x` leaves out the link-layer header.
+    trunc_here(ndo, |ndo| ntp_control_print_body(ndo, cd, length))
+}
+
+fn ntp_control_print_body(ndo: &mut Netdissect, cd: &[u8], length: u32) -> Result<(), Goto> {
     if length < NTP_CTRLMSG_MINLEN {
-        return nd_print_invalid_tcheck(ndo, cd, 0, length as usize);
+        nd_print_invalid(ndo)?;
+        return tcheck(cd, 0, length as usize);
     }
     let control = get_u8(cd, 1)?;
     nd_print!(
@@ -254,10 +268,11 @@ fn ntp_control_print(ndo: &mut Netdissect, cd: &[u8], length: u32) -> PrintResul
     let count = get_be_u16(cd, 10)?;
     nd_print!(ndo, ", Count={count}")?;
     if NTP_CTRLMSG_MINLEN + u32::from(count) > length {
-        return nd_print_invalid_tcheck(ndo, cd, 0, length as usize);
+        nd_print_invalid(ndo)?;
+        return tcheck(cd, 0, length as usize);
     }
     if count != 0 {
-        tcheck_len(cd, NTP_CTRLMSG_MINLEN as usize, usize::from(count))?;
+        tcheck(cd, NTP_CTRLMSG_MINLEN as usize, usize::from(count))?;
         nd_print!(ndo, "\n\tTO-BE-DONE: data not interpreted")?;
     }
     Ok(())
