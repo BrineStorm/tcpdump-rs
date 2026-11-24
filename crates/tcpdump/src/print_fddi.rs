@@ -22,7 +22,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::get_etheraddr_string;
-use crate::extract::{after, get_bytes, get_u8};
+use crate::extract::{after, get_array, get_u8};
 use crate::netdissect::{LladdrInfo, Netdissect, PrintResult, Stop, nd_print};
 use crate::pcap::PacketHeader;
 use crate::print::nd_default_print;
@@ -81,9 +81,7 @@ fn print_fddi_fc(ndo: &mut Netdissect, fc: u8) -> PrintResult {
 /// extract_fddi_addrs. The original swaps the bits of each byte on some
 /// systems, though not on Linux, whose build makes the expected outputs.
 fn fddi_addr(fddip: &[u8], offset: usize) -> Result<[u8; 6], Stop> {
-    let mut addr = [0; 6];
-    addr.copy_from_slice(get_bytes(fddip, offset, 6)?);
-    Ok(addr)
+    Ok(get_array(fddip, offset)?)
 }
 
 /// print-fddi.c, fddi_hdr_print.

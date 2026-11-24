@@ -524,7 +524,7 @@ fn signatures_check_with_the_secret_of_m() {
 /// outputs come from a build of the original.
 #[test]
 fn printers_without_original_tests_match_the_original() {
-    assert!(run_extra_cases("printers") >= 10);
+    assert_eq!(run_extra_cases("printers"), 72);
 }
 
 #[test]

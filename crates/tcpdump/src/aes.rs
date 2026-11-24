@@ -65,9 +65,12 @@ pub struct Aes {
 }
 
 impl Aes {
-    /// The key schedule of FIPS 197, section 5.2. The key has 16, 24 or 32
-    /// bytes.
-    pub fn new(key: &[u8]) -> Self {
+    /// The key schedule of FIPS 197, section 5.2, or none unless the key
+    /// has 16, 24 or 32 bytes.
+    pub fn new(key: &[u8]) -> Option<Self> {
+        if !matches!(key.len(), 16 | 24 | 32) {
+            return None;
+        }
         let nk = key.len() / 4;
         let rounds = nk + 6;
         let mut words: Vec<[u8; 4]> = key.as_chunks::<4>().0.to_vec();
@@ -91,7 +94,7 @@ impl Aes {
             .iter()
             .map(|w| std::array::from_fn(|j| w[j / 4][j % 4]))
             .collect();
-        Aes { round_keys }
+        Some(Aes { round_keys })
     }
 
     /// The inverse cipher of FIPS 197, section 5.3, on one block.
@@ -203,6 +206,13 @@ mod tests {
 
     /// FIPS 197, appendix C.
     #[test]
+    fn keys_of_other_lengths_are_refused() {
+        for len in [0, 4, 15, 17, 28, 33] {
+            assert!(Aes::new(&vec![0; len]).is_none(), "{len}");
+        }
+    }
+
+    #[test]
     fn blocks_go_both_ways_like_the_examples_of_fips_197() {
         let plain = hex("00112233445566778899aabbccddeeff");
         let key = hex("000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f");
@@ -213,7 +223,7 @@ mod tests {
         ];
         for (len, cipher) in cases {
             let mut block: [u8; 16] = hex(cipher).try_into().expect("block");
-            let aes = Aes::new(&key[..len]);
+            let aes = Aes::new(&key[..len]).expect("key");
             aes.decrypt_block(&mut block);
             assert_eq!(block.to_vec(), plain, "{len}");
             aes.encrypt_block(&mut block);

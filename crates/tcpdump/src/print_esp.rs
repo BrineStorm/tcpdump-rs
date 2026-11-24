@@ -572,7 +572,9 @@ fn decode_secret_file(ndo: &mut Netdissect, filename: &[u8], depth: usize) -> Pr
             ));
         }
     };
-    let data = text_mode(data);
+    // The file is opened with fopen in text mode.
+    #[cfg(windows)]
+    let data = crate::getservent::text_mode(&data);
     let mut rest = data.as_slice();
     let mut lineno = 0;
     while !rest.is_empty() {
@@ -597,26 +599,6 @@ fn decode_secret_file(ndo: &mut Netdissect, filename: &[u8], depth: usize) -> Pr
         decode_onesecret(ndo, line, filename, lineno, depth + 1)?;
     }
     Ok(())
-}
-
-/// The text mode of fopen on Windows reads CRLF as LF and stops at
-/// Ctrl+Z.
-#[cfg(windows)]
-fn text_mode(data: Vec<u8>) -> Vec<u8> {
-    let data = data.split(|&b| b == 0x1a).next().unwrap_or_default();
-    let mut out = Vec::with_capacity(data.len());
-    let mut bytes = data.iter().peekable();
-    while let Some(&b) = bytes.next() {
-        if b != b'\r' || bytes.peek() != Some(&&b'\n') {
-            out.push(b);
-        }
-    }
-    out
-}
-
-#[cfg(not(windows))]
-fn text_mode(data: Vec<u8>) -> Vec<u8> {
-    data
 }
 
 /// esp_print_decode_onesecret, one secret of `-E` or of a file:

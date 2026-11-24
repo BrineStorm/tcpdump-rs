@@ -2095,6 +2095,16 @@ mod tests {
         }
         assert_eq!(FTYPES.to_vec(), c_strings(&source, "ftypes"));
         assert_eq!(MAC_C_NAMES.to_vec(), c_strings(&source, "mac_c_names"));
+        assert_eq!(H_IE_NAMES.to_vec(), c_strings(&source, "h_ie_names"));
+        assert_eq!(P_IE_NAMES.to_vec(), c_strings(&source, "p_ie_names"));
+        assert_eq!(
+            P_MLME_SHORT_NAMES.to_vec(),
+            c_strings(&source, "p_mlme_short_names")
+        );
+        assert_eq!(
+            P_MLME_LONG_NAMES.to_vec(),
+            c_strings(&source, "p_mlme_long_names")
+        );
     }
 
     #[test]

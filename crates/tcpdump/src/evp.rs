@@ -210,18 +210,17 @@ impl Cipher {
         let key = secret.get(..n).unwrap_or_default();
         match block {
             Block::Aes(_) if mode == Mode::Xts => {
-                let half = |k: &[u8]| Aes::new(k);
                 let (data, tweak) = key.split_at(n / 2);
-                modes::xts(&half(data), &half(tweak), array(iv), ct)
+                modes::xts(&Aes::new(data)?, &Aes::new(tweak)?, array(iv), ct)
             }
-            Block::Aes(_) => run::<16>(&Aes::new(key), mode, iv, ct),
+            Block::Aes(_) => run::<16>(&Aes::new(key)?, mode, iv, ct),
             Block::Aria(_) => run::<16>(&Aria::new(key), mode, iv, ct),
             Block::Camellia(_) => run::<16>(&Camellia::new(key), mode, iv, ct),
             Block::Seed => run::<16>(&Seed::new(key), mode, iv, ct),
             Block::Sm4 => run::<16>(&Sm4::new(key), mode, iv, ct),
             Block::Des => run::<8>(&Des::new(array(key)), mode, iv, ct),
-            Block::Des3(_) => run::<8>(&Des3::new(key), mode, iv, ct),
-            Block::DesX => run::<8>(&DesX::new(key), mode, iv, ct),
+            Block::Des3(_) => run::<8>(&Des3::new(key)?, mode, iv, ct),
+            Block::DesX => run::<8>(&DesX::new(key)?, mode, iv, ct),
             Block::Blowfish => run::<8>(&Blowfish::new(key), mode, iv, ct),
             Block::Cast5 => run::<8>(&Cast5::new(key), mode, iv, ct),
             Block::Rc2(_, bits) => run::<8>(&Rc2::new(key, bits), mode, iv, ct),

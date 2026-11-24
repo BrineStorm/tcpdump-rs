@@ -174,11 +174,12 @@ unsafe extern "C" {
 pub fn interface_name(index: u32) -> Option<Vec<u8>> {
     #[cfg(unix)]
     {
-        /// IF_NAMESIZE of net/if.h on Linux, the BSDs and macOS.
-        const IF_NAMESIZE: usize = 16;
-        let mut name = [0u8; IF_NAMESIZE];
-        // SAFETY: `name` has the IF_NAMESIZE bytes that the call may write,
-        // the NUL included.
+        /// More than IF_NAMESIZE of net/if.h on every Unix. It is 16 on
+        /// Linux, the BSDs and macOS and 32 on illumos and Solaris.
+        const NAME_BUF: usize = 64;
+        let mut name = [0u8; NAME_BUF];
+        // SAFETY: `name` has more than the IF_NAMESIZE bytes that the call
+        // may write, the NUL included.
         let found = unsafe { if_indextoname(index, name.as_mut_ptr().cast()) };
         if found.is_null() {
             return None;

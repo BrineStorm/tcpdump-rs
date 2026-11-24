@@ -1,6 +1,7 @@
 #!/bin/bash
 # Compares the port with the build of the original on -E secrets. Run in WSL
-# after maint/build-oracle.sh and a release build into target/wsl.
+# from the root of the project after maint/build-oracle.sh and a release
+# build into target/wsl.
 export TZ=GMT0
 O=target/oracle/root/bin/tcpdump
 P=target/wsl/release/tcpdump

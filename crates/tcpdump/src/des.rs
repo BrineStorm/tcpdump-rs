@@ -154,17 +154,18 @@ pub struct Des3 {
 }
 
 impl Des3 {
-    /// The key has 16 or 24 bytes.
-    pub fn new(key: &[u8]) -> Self {
-        let part = |i: usize| -> [u8; 8] {
-            let start = if i == 2 && key.len() < 24 { 0 } else { 8 * i };
-            key.get(start..start + 8)
-                .and_then(|k| k.try_into().ok())
-                .unwrap_or_default()
+    /// The keys, or none unless the key has 16 or 24 bytes.
+    pub fn new(key: &[u8]) -> Option<Self> {
+        let part = |i: usize| -> Option<[u8; 8]> {
+            let start = if i == 2 && key.len() == 16 { 0 } else { 8 * i };
+            key.get(start..start + 8)?.try_into().ok()
         };
-        Des3 {
-            keys: [Des::new(part(0)), Des::new(part(1)), Des::new(part(2))],
+        if !matches!(key.len(), 16 | 24) {
+            return None;
         }
+        Some(Des3 {
+            keys: [Des::new(part(0)?), Des::new(part(1)?), Des::new(part(2)?)],
+        })
     }
 
     pub fn encrypt_block(&self, block: &mut [u8; 8]) {
@@ -189,18 +190,16 @@ pub struct DesX {
 }
 
 impl DesX {
-    /// The key has 24 bytes.
-    pub fn new(key: &[u8]) -> Self {
-        let part = |i: usize| -> [u8; 8] {
-            key.get(8 * i..8 * i + 8)
-                .and_then(|k| k.try_into().ok())
-                .unwrap_or_default()
+    /// The keys, or none unless the key has 24 bytes.
+    pub fn new(key: &[u8]) -> Option<Self> {
+        let [k, input, output] = <&[u8; 24]>::try_from(key).ok()?.as_chunks::<8>().0 else {
+            return None;
         };
-        DesX {
-            des: Des::new(part(0)),
-            input: u64::from_be_bytes(part(1)),
-            output: u64::from_be_bytes(part(2)),
-        }
+        Some(DesX {
+            des: Des::new(*k),
+            input: u64::from_be_bytes(*input),
+            output: u64::from_be_bytes(*output),
+        })
     }
 
     pub fn encrypt_block(&self, block: &mut [u8; 8]) {
@@ -234,6 +233,18 @@ mod tests {
     }
 
     /// The worked example of DES with the key 133457799BBCDFF1.
+    #[test]
+    fn keys_of_other_lengths_are_refused() {
+        for len in [0, 8, 15, 17, 23, 25, 32] {
+            assert!(Des3::new(&vec![0; len]).is_none(), "{len}");
+        }
+        assert!(Des3::new(&[0; 16]).is_some() && Des3::new(&[0; 24]).is_some());
+        for len in [0, 8, 16, 23, 25] {
+            assert!(DesX::new(&vec![0; len]).is_none(), "{len}");
+        }
+        assert!(DesX::new(&[0; 24]).is_some());
+    }
+
     #[test]
     fn a_block_goes_both_ways() {
         let des = Des::new(0x1334_5779_9bbc_dff1u64.to_be_bytes());

@@ -27,7 +27,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::get_etheraddr_string;
-use crate::extract::{after, get_be_u16, get_bytes, get_u8};
+use crate::extract::{after, get_array, get_be_u16, get_u8};
 use crate::netdissect::{LladdrInfo, Netdissect, PrintResult, Stop, nd_print};
 use crate::pcap::PacketHeader;
 use crate::print::nd_default_print;
@@ -86,12 +86,6 @@ fn token_hdr_print(
     nd_print!(ndo, "{srcname} > {dstname}, length {length}: ")
 }
 
-fn mac(trp: &[u8], offset: usize) -> Result<[u8; 6], Stop> {
-    let mut addr = [0; 6];
-    addr.copy_from_slice(get_bytes(trp, offset, 6)?);
-    Ok(addr)
-}
-
 /// Prints a Token Ring frame and returns the length of its headers.
 /// print-token.c, token_print.
 pub fn token_print(
@@ -109,8 +103,8 @@ pub fn token_print(
         return Ok(hdr_len);
     }
 
-    let dstmac = mac(trp, TOKEN_DHOST)?;
-    let mut srcmac = mac(trp, TOKEN_SHOST)?;
+    let dstmac: [u8; 6] = get_array(trp, TOKEN_DHOST)?;
+    let mut srcmac: [u8; 6] = get_array(trp, TOKEN_SHOST)?;
     if srcmac[0] & 0x80 != 0 {
         // The frame is source-routed. The bit goes from the address.
         srcmac[0] &= 0x7f;
