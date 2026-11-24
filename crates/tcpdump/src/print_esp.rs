@@ -50,8 +50,9 @@
 //!
 //! The original decrypts the payload with the secrets of `-E` when it is
 //! built with libcrypto. The tests run such a build, and so does the port.
-//! It decrypts AES and triple DES and prints a `** Not implemented` line
-//! for the other ciphers of libcrypto.
+//! It decrypts every cipher that libcrypto names. The build of the original
+//! crashes on the ciphers of the legacy provider of OpenSSL 3, and the port
+//! decrypts them like OpenSSL with that provider loaded.
 
 #![deny(clippy::indexing_slicing)]
 
@@ -63,7 +64,6 @@ use crate::evp::Cipher;
 use crate::extract::{after, get_array, get_be_u16, get_be_u32, get_bytes, get_u8};
 use crate::netdissect::{Netdissect, PrintResult, Stop, nd_print};
 use crate::pcap::errno_text;
-use crate::print::not_implemented;
 use crate::print_ip_demux::ip_demux_print;
 use crate::util_print::nd_print_trunc;
 use crate::{S_ERR_ND_ESP_SECRET, S_ERR_ND_OPEN_FILE};
@@ -709,11 +709,6 @@ fn do_decrypt(
     iv: &[u8],
     ct: &[u8],
 ) -> Result<Option<Vec<u8>>, Stop> {
-    if let Cipher::Unported(name) = key.cipher {
-        nd_print!(ndo, " ")?;
-        not_implemented(ndo, &format!("ESP decryption with {name}"))?;
-        return Ok(None);
-    }
     let block_size = key.cipher.block_size();
     if !ct.len().is_multiple_of(block_size) {
         ndo.warning(format!(

@@ -1,15 +1,18 @@
 //! The ciphers of libcrypto that `-E` names, `EVP_get_cipherbyname` and
-//! `EVP_DecryptUpdate` without padding. Ciphers that the port lacks print
-//! a `** Not implemented` line.
+//! `EVP_DecryptUpdate` without padding.
 
 use crate::aes::Aes;
 use crate::aria::Aria;
+use crate::blowfish::Blowfish;
 use crate::camellia::Camellia;
+use crate::cast5::Cast5;
 use crate::chacha20::chacha20;
 use crate::des::{Des, Des3, DesX};
 use crate::evp_names::EVP_NAMES;
 use crate::modes::{self, BlockCipher, array};
+use crate::rc2::Rc2;
 use crate::rc4::rc4;
+use crate::seed::Seed;
 use crate::sm4::Sm4;
 
 /// A block cipher with the length of its key.
@@ -17,10 +20,15 @@ use crate::sm4::Sm4;
 pub enum Block {
     Aes(usize),
     Aria(usize),
+    Blowfish,
     Camellia(usize),
+    Cast5,
     Des,
     Des3(usize),
     DesX,
+    /// RC2 with the length of its key and its effective bits.
+    Rc2(usize, usize),
+    Seed,
     Sm4,
 }
 
@@ -53,9 +61,6 @@ pub enum Cipher {
     ChaCha20 {
         poly1305: bool,
     },
-    /// A cipher of libcrypto that the port lacks, by the name of its
-    /// algorithm.
-    Unported(&'static str),
 }
 
 impl Block {
@@ -63,7 +68,8 @@ impl Block {
     fn key_len(self) -> usize {
         match self {
             Block::Aes(n) | Block::Aria(n) | Block::Camellia(n) | Block::Des3(n) => n,
-            Block::Sm4 => 16,
+            Block::Rc2(n, _) => n,
+            Block::Blowfish | Block::Cast5 | Block::Seed | Block::Sm4 => 16,
             Block::Des => 8,
             Block::DesX => 24,
         }
@@ -71,8 +77,13 @@ impl Block {
 
     fn size(self) -> usize {
         match self {
-            Block::Aes(_) | Block::Aria(_) | Block::Camellia(_) | Block::Sm4 => 16,
-            Block::Des | Block::Des3(_) | Block::DesX => 8,
+            Block::Aes(_) | Block::Aria(_) | Block::Camellia(_) | Block::Seed | Block::Sm4 => 16,
+            Block::Blowfish
+            | Block::Cast5
+            | Block::Des
+            | Block::Des3(_)
+            | Block::DesX
+            | Block::Rc2(..) => 8,
         }
     }
 }
@@ -110,6 +121,8 @@ fn algorithm(name: &str) -> Option<Cipher> {
         "DES-EDE" => return block(Block::Des3(16), "ECB"),
         "DES-EDE3" => return block(Block::Des3(24), "ECB"),
         "DESX-CBC" => return block(Block::DesX, "CBC"),
+        "RC2-40-CBC" => return block(Block::Rc2(5, 40), "CBC"),
+        "RC2-64-CBC" => return block(Block::Rc2(8, 64), "CBC"),
         "ID-SMIME-ALG-CMS3DESWRAP" => return Some(Cipher::Block(Block::Des3(24), Mode::CmsWrap)),
         _ => {}
     }
@@ -130,6 +143,10 @@ fn algorithm(name: &str) -> Option<Cipher> {
                 _ => block(Block::Camellia(n), m),
             }
         }
+        "BF" => block(Block::Blowfish, rest),
+        "CAST5" => block(Block::Cast5, rest),
+        "RC2" => block(Block::Rc2(16, 128), rest),
+        "SEED" => block(Block::Seed, rest),
         "SM4" => block(Block::Sm4, rest),
         "DES" => match rest.split_once('-') {
             Some(("EDE", m)) => block(Block::Des3(16), m),
@@ -148,7 +165,7 @@ impl Cipher {
             .binary_search_by(|(n, _)| n.as_bytes().cmp(&name))
             .ok()?;
         let &(_, algorithm_name) = EVP_NAMES.get(i)?;
-        Some(algorithm(algorithm_name).unwrap_or(Cipher::Unported(algorithm_name)))
+        algorithm(algorithm_name)
     }
 
     /// `EVP_CIPHER_CTX_block_size`. The modes that run as a stream have
@@ -157,7 +174,7 @@ impl Cipher {
         match self {
             Cipher::Block(b, Mode::Ecb | Mode::Cbc) => b.size(),
             Cipher::Block(_, Mode::Ocb) => 16,
-            Cipher::Block(_, Mode::Wrap | Mode::WrapPad | Mode::CmsWrap) | Cipher::Unported(_) => 8,
+            Cipher::Block(_, Mode::Wrap | Mode::WrapPad | Mode::CmsWrap) => 8,
             Cipher::Block(..) | Cipher::Rc4(_) | Cipher::ChaCha20 { .. } => 1,
         }
     }
@@ -165,7 +182,7 @@ impl Cipher {
     /// `EVP_CIPHER_iv_length`.
     pub fn iv_len(self) -> usize {
         match self {
-            Cipher::Block(_, Mode::Ecb | Mode::CmsWrap) | Cipher::Rc4(_) | Cipher::Unported(_) => 0,
+            Cipher::Block(_, Mode::Ecb | Mode::CmsWrap) | Cipher::Rc4(_) => 0,
             Cipher::ChaCha20 { poly1305: false } => 16,
             Cipher::ChaCha20 { poly1305: true } => 12,
             Cipher::Block(_, Mode::Gcm | Mode::Ccm | Mode::Ocb) => 12,
@@ -188,7 +205,6 @@ impl Cipher {
                 return Some(chacha20(secret, &[&[1, 0, 0, 0], iv].concat(), ct));
             }
             Cipher::ChaCha20 { poly1305: false } => return Some(chacha20(secret, iv, ct)),
-            Cipher::Unported(_) => return None,
         };
         let n = block.key_len();
         let key = secret.get(..n).unwrap_or_default();
@@ -201,10 +217,14 @@ impl Cipher {
             Block::Aes(_) => run::<16>(&Aes::new(key), mode, iv, ct),
             Block::Aria(_) => run::<16>(&Aria::new(key), mode, iv, ct),
             Block::Camellia(_) => run::<16>(&Camellia::new(key), mode, iv, ct),
+            Block::Seed => run::<16>(&Seed::new(key), mode, iv, ct),
             Block::Sm4 => run::<16>(&Sm4::new(key), mode, iv, ct),
             Block::Des => run::<8>(&Des::new(array(key)), mode, iv, ct),
             Block::Des3(_) => run::<8>(&Des3::new(key), mode, iv, ct),
             Block::DesX => run::<8>(&DesX::new(key), mode, iv, ct),
+            Block::Blowfish => run::<8>(&Blowfish::new(key), mode, iv, ct),
+            Block::Cast5 => run::<8>(&Cast5::new(key), mode, iv, ct),
+            Block::Rc2(_, bits) => run::<8>(&Rc2::new(key, bits), mode, iv, ct),
         }
     }
 }
@@ -268,8 +288,8 @@ macro_rules! block_cipher {
     )*};
 }
 
-block_cipher!(16: Aes, Aria, Camellia, Sm4);
-block_cipher!(8: Des3, DesX);
+block_cipher!(16: Aes, Aria, Camellia, Seed, Sm4);
+block_cipher!(8: Blowfish, Cast5, Des3, DesX, Rc2);
 
 impl BlockCipher<8> for Des {
     fn encrypt(&self, block: &mut [u8; 8]) {
@@ -295,6 +315,16 @@ mod tests {
     #[test]
     fn the_names_are_sorted_for_the_search() {
         assert!(EVP_NAMES.windows(2).all(|w| w[0].0 < w[1].0));
+    }
+
+    #[test]
+    fn every_name_of_libcrypto_has_a_cipher() {
+        for (name, algorithm_name) in EVP_NAMES {
+            assert!(
+                Cipher::by_name(name.as_bytes()).is_some(),
+                "{algorithm_name}"
+            );
+        }
     }
 
     #[test]
@@ -346,9 +376,6 @@ mod tests {
             let name = fields[0];
             let (alias, _) = EVP_NAMES.iter().find(|(_, a)| *a == name).expect(name);
             let cipher = Cipher::by_name(alias.as_bytes()).expect(name);
-            if let Cipher::Unported(_) = cipher {
-                continue;
-            }
             match fields[1..] {
                 ["iv", iv, "block", block] => {
                     let expected = (iv.parse().expect("iv"), block.parse().expect("block"));
