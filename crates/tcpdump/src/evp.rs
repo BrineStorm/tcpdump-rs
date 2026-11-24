@@ -5,9 +5,11 @@
 use crate::aes::Aes;
 use crate::aria::Aria;
 use crate::camellia::Camellia;
+use crate::chacha20::chacha20;
 use crate::des::{Des, Des3, DesX};
 use crate::evp_names::EVP_NAMES;
 use crate::modes::{self, BlockCipher, array};
+use crate::rc4::rc4;
 use crate::sm4::Sm4;
 
 /// A block cipher with the length of its key.
@@ -45,6 +47,12 @@ pub enum Mode {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Cipher {
     Block(Block, Mode),
+    /// RC4 with the length of its key.
+    Rc4(usize),
+    /// ChaCha20, alone or as the cipher of the AEAD of RFC 8439.
+    ChaCha20 {
+        poly1305: bool,
+    },
     /// A cipher of libcrypto that the port lacks, by the name of its
     /// algorithm.
     Unported(&'static str),
@@ -94,6 +102,11 @@ fn algorithm(name: &str) -> Option<Cipher> {
     let block = |b, m| Some(Cipher::Block(b, mode(m)?));
     let bytes = |bits: &str| Some(bits.parse::<usize>().ok()? / 8);
     match name {
+        // The stitched cipher decrypts like RC4 when no TLS record is set.
+        "RC4" | "RC4-HMAC-MD5" => return Some(Cipher::Rc4(16)),
+        "RC4-40" => return Some(Cipher::Rc4(5)),
+        "CHACHA20" => return Some(Cipher::ChaCha20 { poly1305: false }),
+        "CHACHA20-POLY1305" => return Some(Cipher::ChaCha20 { poly1305: true }),
         "DES-EDE" => return block(Block::Des3(16), "ECB"),
         "DES-EDE3" => return block(Block::Des3(24), "ECB"),
         "DESX-CBC" => return block(Block::DesX, "CBC"),
@@ -145,14 +158,16 @@ impl Cipher {
             Cipher::Block(b, Mode::Ecb | Mode::Cbc) => b.size(),
             Cipher::Block(_, Mode::Ocb) => 16,
             Cipher::Block(_, Mode::Wrap | Mode::WrapPad | Mode::CmsWrap) | Cipher::Unported(_) => 8,
-            Cipher::Block(..) => 1,
+            Cipher::Block(..) | Cipher::Rc4(_) | Cipher::ChaCha20 { .. } => 1,
         }
     }
 
     /// `EVP_CIPHER_iv_length`.
     pub fn iv_len(self) -> usize {
         match self {
-            Cipher::Block(_, Mode::Ecb | Mode::CmsWrap) | Cipher::Unported(_) => 0,
+            Cipher::Block(_, Mode::Ecb | Mode::CmsWrap) | Cipher::Rc4(_) | Cipher::Unported(_) => 0,
+            Cipher::ChaCha20 { poly1305: false } => 16,
+            Cipher::ChaCha20 { poly1305: true } => 12,
             Cipher::Block(_, Mode::Gcm | Mode::Ccm | Mode::Ocb) => 12,
             Cipher::Block(_, Mode::Xts) => 16,
             Cipher::Block(_, Mode::Wrap) => 8,
@@ -165,8 +180,15 @@ impl Cipher {
     /// the first bytes of `secret` as the key. The buffer of print-esp.c,
     /// do_decrypt, or none when `EVP_DecryptUpdate` fails.
     pub fn decrypt(self, secret: &[u8; 256], iv: &[u8], ct: &[u8]) -> Option<Vec<u8>> {
-        let Cipher::Block(block, mode) = self else {
-            return None;
+        let (block, mode) = match self {
+            Cipher::Block(block, mode) => (block, mode),
+            Cipher::Rc4(n) => return Some(rc4(secret.get(..n).unwrap_or_default(), ct)),
+            // The AEAD keeps the block of counter 0 for the key of Poly1305.
+            Cipher::ChaCha20 { poly1305: true } => {
+                return Some(chacha20(secret, &[&[1, 0, 0, 0], iv].concat(), ct));
+            }
+            Cipher::ChaCha20 { poly1305: false } => return Some(chacha20(secret, iv, ct)),
+            Cipher::Unported(_) => return None,
         };
         let n = block.key_len();
         let key = secret.get(..n).unwrap_or_default();
