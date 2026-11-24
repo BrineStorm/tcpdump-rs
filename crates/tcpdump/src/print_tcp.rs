@@ -388,6 +388,10 @@ fn segment_print(
             "whois_print" => whois_print(ndo, bp, length)?,
             "http_print" => http_print(ndo, bp, length)?,
             "rpki_rtr_print" => rpki_rtr_print(ndo, bp, length)?,
+            #[cfg(feature = "smb")]
+            "nbt_tcp_print" => crate::print_smb::nbt_tcp_print(ndo, bp, length)?,
+            #[cfg(feature = "smb")]
+            "smb_tcp_print" => crate::print_smb::smb_tcp_print(ndo, bp, length)?,
             "rtsp_print" => rtsp_print(ndo, bp, length)?,
             "openflow_print" => openflow_print(ndo, bp, length)?,
             "ldp_print" => ldp_print(ndo, bp, length)?,
@@ -795,8 +799,8 @@ fn option_print(
 /// the original, with whether a colon comes first. print-tcp.c, tcp_print.
 fn port_printer(sport: u16, dport: u16) -> Option<(bool, &'static str)> {
     let is = |port: u16| sport == port || dport == port;
-    // A build with SMB checks NETBIOS_SSN_PORT after HTTP_PORT and SMB_PORT
-    // after RPKI_RTR_PORT. The tests of the original without SMB apply here.
+    // The NetBIOS and SMB ports print only with the feature `smb`, like the
+    // original with ENABLE_SMB.
     let printer = if is(FTP_PORT) {
         (true, "ftp_print")
     } else if is(SSH_PORT) {
@@ -811,10 +815,14 @@ fn port_printer(sport: u16, dport: u16) -> Option<(bool, &'static str)> {
         (false, "domain_print")
     } else if is(HTTP_PORT) {
         (true, "http_print")
+    } else if cfg!(feature = "smb") && is(NETBIOS_SSN_PORT) {
+        (false, "nbt_tcp_print")
     } else if is(BGP_PORT) {
         (false, "bgp_print")
     } else if is(RPKI_RTR_PORT) {
         (false, "rpki_rtr_print")
+    } else if cfg!(feature = "smb") && is(SMB_PORT) {
+        (false, "smb_tcp_print")
     } else if is(RTSP_PORT) {
         (true, "rtsp_print")
     } else if is(MSDP_PORT) {
@@ -1413,7 +1421,13 @@ mod tests {
                 .ends_with("length 1: OpenFlow\tversion unknown (0x78) (end of TCP payload)")
         );
         assert!(with(80, 9, b"").ends_with("length 0"));
-        assert!(with(139, 9, b"x").ends_with("length 1"));
+        // nbt_tcp_print needs four bytes.
+        let netbios = if cfg!(feature = "smb") {
+            "length 1 [|nbt_tcp]"
+        } else {
+            "length 1"
+        };
+        assert!(with(139, 9, b"x").ends_with(netbios));
 
         let call = [0x80, 0, 0, 8, 0, 0, 0, 7, 0, 0, 0, 0];
         assert!(with(900, 2049, &call).ends_with("length 12: NFS request xid 7 8 [|nfs]"));

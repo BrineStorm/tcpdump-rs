@@ -441,8 +441,11 @@ fn port_printer(sport: u16, dport: u16, cp: &[u8]) -> Option<&'static str> {
         "krb_print"
     } else if is(NTP_PORT) {
         "ntp_print"
+    } else if cfg!(feature = "smb") && is(NETBIOS_NS_PORT) {
+        "nbt_udp137_print"
+    } else if cfg!(feature = "smb") && is(NETBIOS_DGRAM_PORT) {
+        "nbt_udp138_print"
     } else if is(SNMP_PORT) || is(SNMPTRAP_PORT) {
-        // The NetBIOS ports come before SNMP in a build with SMB.
         "snmp_print"
     } else if is(PTP_EVENT_PORT) || is(PTP_GENERAL_PORT) {
         "ptp_print"
@@ -709,6 +712,10 @@ pub fn udp_print(
         Some("lmp_print") => lmp_print(ndo, cp, length),
         Some("sflow_print") => sflow_print(ndo, cp, length),
         Some("hncp_print") => hncp_print(ndo, cp, length),
+        #[cfg(feature = "smb")]
+        Some("nbt_udp137_print") => crate::print_smb::nbt_udp137_print(ndo, cp, length),
+        #[cfg(feature = "smb")]
+        Some("nbt_udp138_print") => crate::print_smb::nbt_udp138_print(ndo, cp, length),
         Some("snmp_print") => snmp_print(ndo, cp, length),
         Some("vat_print") => vat_print(ndo, cp, length),
         Some("aodv_print") => aodv_print(ndo, cp, length, get_u8(bp2, 0)? >> 4 == 6),

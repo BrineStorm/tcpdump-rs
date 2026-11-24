@@ -5,12 +5,18 @@ Usage, inside Linux from the root of the project:
     CARGO_TARGET_DIR=target/wsl cargo build --release
     python3 -I maint/matrix.py [workers]
 
+For the SMB printer, build both with it and set SMB=1.
+    SMB=1 sh maint/build-oracle.sh
+    CARGO_TARGET_DIR=target/wsl cargo build --release --features smb
+    SMB=1 python3 -I maint/matrix.py [workers]
+
 Runs both programs on every capture of upstream/tests with option sets that
 TESTLIST mostly leaves out. A capture counts only when the build of the
 original gives the expected outputs of its tests. Prints a summary and
 writes it to target/matrix-report.txt.
 """
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -19,9 +25,11 @@ from concurrent.futures import ThreadPoolExecutor
 proj = os.getcwd()
 workers = int(sys.argv[1]) if len(sys.argv) > 1 else os.cpu_count() or 4
 tests = os.path.join(proj, 'upstream', 'tests')
-orig = os.path.join(proj, 'target', 'oracle', 'root', 'bin', 'tcpdump')
+smb = os.environ.get('SMB') == '1'
+oracle = 'oracle-smb' if smb else 'oracle'
+orig = os.path.join(proj, 'target', oracle, 'root', 'bin', 'tcpdump')
 port = os.path.join(proj, 'target', 'wsl', 'release', 'tcpdump')
-report_path = os.path.join(proj, 'target', 'matrix-report.txt')
+report_path = os.path.join(proj, 'target', 'matrix-smb-report.txt' if smb else 'matrix-report.txt')
 env = dict(os.environ, TZ='GMT0')
 
 FLAGSETS = [
@@ -56,6 +64,14 @@ def testlist():
             continue
         args = shlex.split(parts[3]) if len(parts) > 3 else []
         by_input.setdefault(parts[1], []).append((parts[2], args))
+    if smb:
+        # The tests of the SMB printer are in smb.tests, as Perl hashes.
+        text = open(os.path.join(tests, 'smb.tests'), encoding='latin-1').read()
+        for entry in re.findall(r'\{(.*?)\}', text, re.S):
+            fields = dict(re.findall(r"(\w+)\s*=>\s*'([^']*)'", entry))
+            if fields.get('config_set') == 'ENABLE_SMB':
+                args = shlex.split(fields.get('args', ''))
+                by_input.setdefault(fields['input'], []).append((fields['output'], args))
     return by_input
 
 

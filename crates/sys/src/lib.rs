@@ -104,6 +104,7 @@ unsafe extern "C" {
 unsafe extern "C" {
     safe fn _tzset();
     fn _localtime64_s(tm: *mut CTm, time: *const i64) -> c_int;
+    fn _mktime64(tm: *mut CTm) -> i64;
 }
 
 #[cfg(windows)]
@@ -165,6 +166,8 @@ fn from_ansi(text: &[u8]) -> String {
 unsafe extern "C" {
     safe fn tzset();
     fn localtime_r(time: *const std::ffi::c_long, tm: *mut CTm) -> *mut CTm;
+    #[link_name = "mktime"]
+    fn c_mktime(tm: *mut CTm) -> std::ffi::c_long;
 }
 
 #[cfg(unix)]
@@ -321,6 +324,32 @@ pub fn localtime(time: i64) -> Option<Tm> {
         isdst: tm.tm_isdst,
         zone,
     })
+}
+
+/// `mktime` of the date and time in `tm` in the local time zone. Only the
+/// fields from `sec` to `year` and `isdst` count, and the C library moves
+/// fields out of their range into the next ones. -1 when the C library
+/// cannot convert the time. smbutil.c, int_unix_date.
+pub fn mktime(tm: &Tm) -> i64 {
+    let mut c = CTm::new();
+    c.tm_sec = tm.sec;
+    c.tm_min = tm.min;
+    c.tm_hour = tm.hour;
+    c.tm_mday = tm.mday;
+    c.tm_mon = tm.mon;
+    c.tm_year = tm.year;
+    c.tm_isdst = tm.isdst;
+    // SAFETY: The pointer comes from a reference to a live `struct tm`.
+    #[cfg(windows)]
+    let time = unsafe { _mktime64(&mut c) };
+    #[cfg(unix)]
+    #[allow(
+        clippy::useless_conversion,
+        reason = "c_long has 32 bits on some Unix targets"
+    )]
+    // SAFETY: As above.
+    let time = i64::from(unsafe { c_mktime(&mut c) });
+    time
 }
 
 /// The function of [`catch_interrupt`].

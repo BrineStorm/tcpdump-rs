@@ -35,6 +35,8 @@ use crate::print_nfs::XidMap;
 use crate::print_rx::RxCache;
 use crate::print_sl::SlipState;
 use crate::print_tcp::TcpSeqHash;
+#[cfg(feature = "smb")]
+use crate::smbutil::SmbState;
 
 /// The length of a MAC-48 address.
 pub const MAC_ADDR_LEN: usize = 6;
@@ -291,6 +293,9 @@ pub struct Netdissect<'a> {
     pub(crate) rx_cache: RxCache,
     /// The compressed SLIP connections.
     pub(crate) sl: SlipState,
+    /// What the SMB printers keep from one packet to the next.
+    #[cfg(feature = "smb")]
+    pub(crate) smb: SmbState,
     /// The network and the mask of the interface with `-f`. Addresses
     /// outside it keep their numbers. Both are 0 otherwise, which takes in
     /// every address. f_localnet and f_netmask of addrtoname.c, in the
@@ -363,6 +368,8 @@ impl<'a> Netdissect<'a> {
             nfs_xid_map: XidMap::new(),
             rx_cache: RxCache::new(),
             sl: SlipState::new(),
+            #[cfg(feature = "smb")]
+            smb: SmbState::default(),
             f_localnet: 0,
             f_netmask: 0,
             ipv4_names: RefCell::new(HashMap::new()),

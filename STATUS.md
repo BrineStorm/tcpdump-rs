@@ -4,7 +4,8 @@ Upstream: tcpdump 4.99.7, tag `tcpdump-4.99.7`. Capture files are read the way l
 reads them.
 
 Original test suite: 642 of 642 tests pass, 11 more are skipped by the build settings. The
-test run stands for a build with libcrypto.
+test run stands for a build with libcrypto. With the feature `smb` it stands for a build with
+the SMB printer, and all 642 of its tests pass too. `tests/PASSING_SMB.txt` records them.
 
 Filter tests of libpcap master: 2874 of 4357 accept tests pass, 164 more are skipped. 1080
 programs of master differ from those of libpcap 1.10.7 and 403 filters of master are
@@ -183,6 +184,10 @@ libpcap 1.10.7 pads an instruction without an operand. `tests/FILTER_DIFFERS.txt
 - Decryption. `-E` reads secrets from the command line and from files, decrypts ESP with AES
   and triple DES of the port and decrypts the encrypted payloads of IKEv2.
   `maint/esp_probe.sh` compares bad secrets with a build of the original.
+- SMB. SMB over NetBIOS sessions and TCP port 445, the NetBIOS name and datagram services,
+  NetBEUI and IPX NetBIOS. The feature `smb` builds it, like `ENABLE_SMB` of the original.
+  `maint/smb_tables.py` writes its tables, and tests compare them with the sources of the
+  original.
 
 ## Next
 
@@ -213,4 +218,3 @@ libpcap 1.10.7 pads an instruction without an operand. `tests/FILTER_DIFFERS.txt
 - `--version` prints no OpenSSL version, since the cryptography of the port is its own.
 - On Unix with the standard output closed the port prints nothing and exits 0, since Rust opens
   `/dev/null` in its place at start. The original ends with `Bad file descriptor`.
-- Tests that need the SMB printer are skipped, like in a build of the original without it.

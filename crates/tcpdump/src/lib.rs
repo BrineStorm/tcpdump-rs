@@ -167,6 +167,8 @@ pub mod print_sip;
 pub mod print_sl;
 pub mod print_sll;
 pub mod print_slow;
+#[cfg(feature = "smb")]
+pub mod print_smb;
 pub mod print_smtp;
 pub mod print_snmp;
 pub mod print_someip;
@@ -205,6 +207,8 @@ pub mod seed;
 pub mod sha1;
 pub mod signature;
 pub mod sm4;
+#[cfg(feature = "smb")]
+pub mod smbutil;
 pub mod tcp;
 pub mod tcpdump;
 pub mod udp;

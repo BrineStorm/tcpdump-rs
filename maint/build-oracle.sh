@@ -4,12 +4,19 @@
 # Needs cmake, flex, bison, a C compiler and the headers of libcrypto.
 # The result is target/oracle/root/bin/tcpdump, linked with libpcap
 # statically, like the build that the expected outputs come from.
+# With SMB=1 the build has the SMB printer and goes to target/oracle-smb.
 #
 # Usage: sh maint/build-oracle.sh   (from the root of the project)
 set -eu
 
 root=$(pwd)
-out="$root/target/oracle"
+if [ "${SMB:-0}" = 1 ]; then
+    out="$root/target/oracle-smb"
+    smb=ON
+else
+    out="$root/target/oracle"
+    smb=OFF
+fi
 jobs=$(nproc)
 
 cmake -S "$root/upstream-libpcap" -B "$out/libpcap" \
@@ -25,7 +32,8 @@ cmake -S "$root/upstream" -B "$out/tcpdump" \
     -DCMAKE_BUILD_TYPE=RelWithDebInfo \
     -DCMAKE_INSTALL_PREFIX="$out/root" \
     -DCMAKE_PREFIX_PATH="$out/root" \
-    -DWITH_CRYPTO=ON
+    -DWITH_CRYPTO=ON \
+    -DENABLE_SMB=$smb
 cmake --build "$out/tcpdump" -j "$jobs"
 cmake --install "$out/tcpdump"
 

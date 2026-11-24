@@ -1,8 +1,9 @@
 //! Runs the test suite of the original the way its `tests/TESTrun` script
 //! does and compares the output with the expected files byte for byte.
 //!
-//! The tests that pass are recorded in `tests/PASSING.txt`. The record only
-//! grows. A recorded test that fails breaks the run.
+//! The tests that pass are recorded in `tests/PASSING.txt`, and in
+//! `tests/PASSING_SMB.txt` for the build with the feature `smb`. The record
+//! only grows. A recorded test that fails breaks the run.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs::{self, File};
@@ -16,7 +17,18 @@ use std::time::{Duration, Instant};
 
 /// Build settings of config.h that the port stands for. TESTrun reads them
 /// from config.h, and the port has no such file.
+#[cfg(not(feature = "smb"))]
 const CONFIG_H: &[&str] = &["HAVE_LIBCRYPTO"];
+#[cfg(feature = "smb")]
+const CONFIG_H: &[&str] = &["HAVE_LIBCRYPTO", "ENABLE_SMB"];
+
+/// The record of passing tests. The build with SMB skips the tests of the
+/// build without it, so it has a record of its own.
+const RECORD: &str = if cfg!(feature = "smb") {
+    "tests/PASSING_SMB.txt"
+} else {
+    "tests/PASSING.txt"
+};
 
 /// The build settings of a run. TESTrun, loadconfighash, adds to config.h
 /// what the program answers to `--fp-type` and `--time-t-size`.
@@ -443,7 +455,7 @@ fn original_test_suite() {
         println!("  {}: {why}", case.id());
     }
 
-    if let Err(e) = update_record(&root.join("tests/PASSING.txt"), &passed) {
+    if let Err(e) = update_record(&root.join(RECORD), &passed) {
         panic!("{e}");
     }
     assert!(

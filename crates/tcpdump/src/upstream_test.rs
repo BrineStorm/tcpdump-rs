@@ -368,3 +368,163 @@ mod tests {
         );
     }
 }
+
+/// A leaf of a C initializer, a string with its escapes undone or any other
+/// token as written.
+#[derive(Debug, Clone, PartialEq)]
+pub enum CLeaf {
+    Str(String),
+    Tok(String),
+}
+
+impl CLeaf {
+    pub fn tok(text: &str) -> Self {
+        Self::Tok(text.to_owned())
+    }
+
+    /// NULL for `None`, the string for `Some`.
+    pub fn opt_str(text: Option<&str>) -> Self {
+        text.map_or_else(|| Self::tok("NULL"), |s| Self::Str(s.to_owned()))
+    }
+}
+
+/// The text of a C string literal without its quotes.
+fn c_unescape(literal: &str) -> String {
+    let mut out = String::new();
+    let mut chars = literal.chars().peekable();
+    while let Some(c) = chars.next() {
+        if c != '\\' {
+            out.push(c);
+            continue;
+        }
+        match chars.next() {
+            Some('n') => out.push('\n'),
+            Some('t') => out.push('\t'),
+            Some('r') => out.push('\r'),
+            Some(d @ '0'..='7') => {
+                let mut value = d.to_digit(8).expect("octal");
+                for _ in 0..2 {
+                    match chars.peek().and_then(|c| c.to_digit(8)) {
+                        Some(v) => {
+                            value = value * 8 + v;
+                            chars.next();
+                        }
+                        None => break,
+                    }
+                }
+                out.push(char::from_u32(value).expect("octal"));
+            }
+            Some(other) => out.push(other),
+            None => panic!("escape at the end of {literal}"),
+        }
+    }
+    out
+}
+
+/// The rows of the array `name` of a C source, each flattened into its
+/// leaves. Adjacent strings are joined as in C. Macros stay tokens.
+pub fn c_initializer(source: &str, name: &str) -> Vec<Vec<CLeaf>> {
+    let start = source
+        .match_indices(name)
+        .find_map(|(at, _)| {
+            let before = source.get(..at)?.chars().next_back()?;
+            if before.is_ascii_alphanumeric() || before == '_' {
+                return None;
+            }
+            let rest = source.get(at + name.len()..)?.trim_start();
+            let rest = rest.strip_prefix('[')?;
+            let (_, rest) = rest.split_once(']')?;
+            let rest = rest.trim_start().strip_prefix('=')?.trim_start();
+            rest.strip_prefix('{')
+        })
+        .expect(name);
+    let mut rows = Vec::new();
+    let mut row = Vec::new();
+    let mut depth = 1;
+    let mut joined = false;
+    let mut rest = start;
+    while depth > 0 {
+        let c = rest.chars().next().expect("end of the initializer");
+        if let Some(after) = rest.strip_prefix("/*") {
+            rest = after.split_once("*/").expect("comment").1;
+            continue;
+        }
+        if let Some(after) = rest.strip_prefix("//") {
+            rest = after.split_once('\n').map_or("", |(_, r)| r);
+            continue;
+        }
+        if c == '"' {
+            let body = rest.get(1..).expect("string");
+            let mut end = 0;
+            let mut escaped = false;
+            for (i, c) in body.char_indices() {
+                if escaped {
+                    escaped = false;
+                } else if c == '\\' {
+                    escaped = true;
+                } else if c == '"' {
+                    end = i;
+                    break;
+                }
+            }
+            let text = c_unescape(body.get(..end).expect("string"));
+            rest = body.get(end + 1..).expect("string");
+            match row.last_mut() {
+                Some(CLeaf::Str(prev)) if joined => prev.push_str(&text),
+                _ => row.push(CLeaf::Str(text)),
+            }
+            joined = true;
+            continue;
+        }
+        if !c.is_whitespace() {
+            joined = false;
+        }
+        if c.is_ascii_alphanumeric() || c == '_' || c == '-' {
+            let len = rest
+                .find(|c: char| !(c.is_ascii_alphanumeric() || c == '_' || c == '-'))
+                .unwrap_or(rest.len());
+            row.push(CLeaf::tok(rest.get(..len).expect("token")));
+            rest = rest.get(len..).expect("token");
+            continue;
+        }
+        match c {
+            '{' => depth += 1,
+            '}' => {
+                depth -= 1;
+                if depth == 1 {
+                    rows.push(std::mem::take(&mut row));
+                }
+            }
+            ',' => {}
+            c if c.is_whitespace() => {}
+            other => panic!("{name}: unexpected {other:?}"),
+        }
+        rest = rest.get(c.len_utf8()..).expect("char");
+    }
+    rows
+}
+
+#[test]
+fn c_initializer_flattens_rows() {
+    let source = r#"
+static const struct x table[] = {
+    { 1, "a" "b", { NULL, -1 } }, /* note } */
+    // line comment {
+    { DEF, "q\"\101\n" },
+    { 0, NULL }
+};"#;
+    let rows = c_initializer(source, "table");
+    assert_eq!(
+        rows,
+        vec![
+            vec![
+                CLeaf::tok("1"),
+                CLeaf::opt_str(Some("ab")),
+                CLeaf::tok("NULL"),
+                CLeaf::tok("-1")
+            ],
+            vec![CLeaf::tok("DEF"), CLeaf::opt_str(Some("q\"A\n"))],
+            vec![CLeaf::tok("0"), CLeaf::opt_str(None)],
+        ]
+    );
+}

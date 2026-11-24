@@ -79,17 +79,33 @@ fn ipxaddr_string(data: &[u8], offset: usize) -> Result<String, Truncated> {
     Ok(format!("{net:08x}.{}", node.join(":")))
 }
 
+/// The SMB inside NetBIOS and NWLink, which the original prints only with
+/// ENABLE_SMB. print-ipx.c, ipx_decode.
+#[cfg(feature = "smb")]
+fn ipx_netbios(ndo: &mut Netdissect, datap: &[u8], length: u32) -> PrintResult {
+    crate::print_smb::ipx_netbios_print(ndo, datap, length)
+}
+
+#[cfg(not(feature = "smb"))]
+fn ipx_netbios(_ndo: &mut Netdissect, _datap: &[u8], _length: u32) -> PrintResult {
+    Ok(())
+}
+
 /// print-ipx.c, ipx_decode.
 fn ipx_decode(ndo: &mut Netdissect, dst_skt: u16, datap: &[u8], length: u32) -> PrintResult {
-    // The SMB printer of NetBIOS and NWLink is left out of the build, like
-    // the original without ENABLE_SMB.
     let result = match dst_skt {
         IPX_SKT_NCP => return nd_print!(ndo, "ipx-ncp {length}"),
         IPX_SKT_SAP => ipx_sap_print(ndo, datap, length),
         IPX_SKT_RIP => ipx_rip_print(ndo, datap, length),
-        IPX_SKT_NETBIOS => return nd_print!(ndo, "ipx-netbios {length}"),
+        IPX_SKT_NETBIOS => {
+            nd_print!(ndo, "ipx-netbios {length}")?;
+            return ipx_netbios(ndo, datap, length);
+        }
         IPX_SKT_DIAGNOSTICS => return nd_print!(ndo, "ipx-diags {length}"),
-        IPX_SKT_NWLINK_DGM => return nd_print!(ndo, "ipx-nwlink-dgm {length}"),
+        IPX_SKT_NWLINK_DGM => {
+            nd_print!(ndo, "ipx-nwlink-dgm {length}")?;
+            return ipx_netbios(ndo, datap, length);
+        }
         IPX_SKT_EIGRP => return eigrp_print(ndo, datap, length),
         _ => return nd_print!(ndo, "ipx-#{dst_skt:x} {length}"),
     };

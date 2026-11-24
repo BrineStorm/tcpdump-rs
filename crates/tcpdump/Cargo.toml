@@ -19,6 +19,10 @@ path = "tests/main.rs"
 [lints]
 workspace = true
 
+[features]
+# The SMB printer, which the original builds with ENABLE_SMB.
+smb = []
+
 [dependencies]
 tcpdump-capture = { path = "../capture" }
 tcpdump-sys = { path = "../sys" }

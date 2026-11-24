@@ -15,6 +15,12 @@ Early work. [STATUS.md](STATUS.md) lists what is done and what comes next.
 [CRYPTO.md](CRYPTO.md) lists the standards they follow and the tests that compare them with
 libcrypto.
 
+## SMB
+
+The SMB printer is built only with `cargo build --features smb`, like the `ENABLE_SMB` option
+of the original. The original leaves it out by default and calls it possibly buggy.
+`cargo test --features smb` runs the tests of the original for that build.
+
 ## Windows
 
 The port reads `services` and `ethers` only from `System32\drivers\etc`, where only an

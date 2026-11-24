@@ -261,6 +261,17 @@ pub fn llc_print(
         });
     }
 
+    // The SMB printer handles many SMB in NetBEUI frames. Only I frames and
+    // UI frames go to it. print-llc.c, llc_print, with ENABLE_SMB.
+    #[cfg(feature = "smb")]
+    if ssap == LLCSAP_NETBEUI
+        && dsap == LLCSAP_NETBEUI
+        && (control & LLC_S_FMT == 0 || control == LLC_U_FMT)
+    {
+        crate::print_smb::netbeui_print(ndo, control, p, length)?;
+        return Ok(LlcHeader::printed(hdrlen));
+    }
+
     if ssap == dsap && control == LLC_UI {
         match ssap {
             LLCSAP_8021D => {
@@ -280,8 +291,6 @@ pub fn llc_print(
                 ipx_print(ndo, p, length)?;
                 return Ok(LlcHeader::printed(hdrlen));
             }
-            // NetBEUI goes to the SMB printer only with ENABLE_SMB, which
-            // the build of the test suite leaves out.
             LLCSAP_ISONS => {
                 isoclns_print(ndo, p, length)?;
                 return Ok(LlcHeader::printed(hdrlen));
@@ -541,6 +550,17 @@ mod tests {
 
     /// Prints `p` with llc_print, numeric addresses and the given `-e`.
     fn print(p: &[u8], length: u32, eflag: u32, addresses: bool) -> (String, LlcHeader) {
+        let (out, header) = try_print(p, length, eflag, addresses);
+        (out, header.expect("printed"))
+    }
+
+    /// [`print`] that also returns a cut packet.
+    fn try_print(
+        p: &[u8],
+        length: u32,
+        eflag: u32,
+        addresses: bool,
+    ) -> (String, Result<LlcHeader, Stop>) {
         let mut out = Vec::new();
         let mut ndo = Netdissect::new(&mut out);
         ndo.nflag = 1;
@@ -558,7 +578,7 @@ mod tests {
         } else {
             (None, None)
         };
-        let header = llc_print(&mut ndo, p, length, p.len() as u32, src, dst).expect("printed");
+        let header = llc_print(&mut ndo, p, length, p.len() as u32, src, dst);
         (String::from_utf8(out).expect("text"), header)
     }
 
@@ -680,14 +700,22 @@ mod tests {
             "SNA Supervisory, Receiver not Ready, rcv seq 1, Flags [Poll], length 4"
         );
         assert_eq!(header, LlcHeader::printed(4));
-        // N(S) 5, N(R) 2, final, with a byte of payload for the caller.
-        let (out, header) = print(&[0xf0, 0xf1, 0x0a, 0x05, 0xaa], 5, 1, false);
-        assert_eq!(
-            out,
-            "LLC, dsap NetBeui (0xf0) Individual, ssap NetBeui (0xf0) Response, \
-             ctrl 0x050a: Information, send seq 5, rcv seq 2, Flags [Final], length 5"
-        );
-        assert_eq!(header, LlcHeader::unknown(4));
+        // N(S) 5, N(R) 2, final, with a byte of payload.
+        let (out, header) = try_print(&[0xf0, 0xf1, 0x0a, 0x05, 0xaa], 5, 1, false);
+        let ctrl = "LLC, dsap NetBeui (0xf0) Individual, ssap NetBeui (0xf0) Response, \
+                    ctrl 0x050a: ";
+        // Without SMB the caller gets the payload. With SMB netbeui_print
+        // takes it and is cut at its length field.
+        if cfg!(feature = "smb") {
+            assert_eq!(out, ctrl);
+            assert!(matches!(header, Err(Stop::Truncated)));
+        } else {
+            assert_eq!(
+                out,
+                format!("{ctrl}Information, send seq 5, rcv seq 2, Flags [Final], length 5")
+            );
+            assert_eq!(header.ok(), Some(LlcHeader::unknown(4)));
+        }
     }
 
     #[test]
