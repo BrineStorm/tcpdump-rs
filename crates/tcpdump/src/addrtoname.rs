@@ -25,7 +25,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::extract::{after, get_bytes};
-use crate::netdissect::{MAC_ADDR_LEN, Netdissect, Truncated};
+use crate::netdissect::{MAC_ADDR_LEN, Netdissect, Truncated, name_text};
 use crate::oui::OUI_VALUES;
 use crate::print_fr::q922_string;
 use crate::util_print::tok2str;
@@ -55,7 +55,7 @@ pub fn etheraddr_string(ndo: &Netdissect, addr: &[u8; MAC_ADDR_LEN]) -> String {
         None
     };
     let name = match found {
-        Some(name) => String::from_utf8_lossy(&name).into_owned(),
+        Some(name) => name_text(&name),
         None => {
             let mut text = addr
                 .iter()
@@ -91,17 +91,14 @@ fn fill_ethers(ndo: &mut Netdissect, ethers: Option<Vec<u8>>) {
     if let Some(text) = ethers {
         // A later line wins.
         for (addr, name) in crate::pcap::etherent::etherents(&text) {
-            names.insert(addr, String::from_utf8_lossy(&name).into_owned());
+            names.insert(addr, name_text(&name));
         }
     }
     // etherlist. The name from the system goes first.
     const BROADCAST: [u8; MAC_ADDR_LEN] = [0xff; MAC_ADDR_LEN];
     let ether_name = ndo.ether_name;
     names.entry(BROADCAST).or_insert_with(|| {
-        ether_name(&BROADCAST).map_or_else(
-            || "Broadcast".into(),
-            |n| String::from_utf8_lossy(&n).into_owned(),
-        )
+        ether_name(&BROADCAST).map_or_else(|| "Broadcast".into(), |n| name_text(&n))
     });
 }
 
@@ -196,7 +193,7 @@ fn host_text(ndo: &Netdissect, name: &[u8]) -> String {
         Some(dot) if ndo.big_nflag != 0 => name.get(..dot).unwrap_or_default(),
         _ => name,
     };
-    String::from_utf8_lossy(name).into_owned()
+    name_text(name)
 }
 
 /// An IPv4 address in dotted notation. addrtostr.c, addrtostr, and
@@ -356,7 +353,7 @@ fn fill_ports(ndo: &mut Netdissect, services: Vec<tcpdump_sys::Service>) {
         };
         table
             .entry(service.port)
-            .or_insert_with(|| String::from_utf8_lossy(&service.name).into_owned());
+            .or_insert_with(|| name_text(&service.name));
     }
 }
 
@@ -650,6 +647,19 @@ mod tests {
         // A name stays once found.
         ndo.ether_name = |_| Some(b"other".to_vec());
         assert_eq!(etheraddr_string(&ndo, &[0xaa, 0, 0, 0, 0, 1]), "macaa");
+    }
+
+    /// The original prints a name with `%s`, so its bytes go out as they
+    /// are, and `%-8s` pads to 8 bytes.
+    #[test]
+    fn names_print_as_their_bytes() {
+        let mut out = Vec::new();
+        let mut ndo = Netdissect::new(&mut out);
+        ndo.ether_name = |_| Some(b"a\xe9\xff".to_vec());
+        let latin1 = etheraddr_string(&ndo, &[0xaa, 0, 0, 0, 0, 1]);
+        let utf8 = name_text("\u{e9}".as_bytes());
+        crate::netdissect::nd_print!(ndo, "{latin1:<8}|{utf8:<8}|\u{e9}").expect("printed");
+        assert_eq!(out, b"a\xe9\xff     |\xc3\xa9      |\xc3\xa9");
     }
 
     #[test]

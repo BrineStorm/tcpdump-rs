@@ -411,8 +411,68 @@ impl<'a> Netdissect<'a> {
         self.warnings.push(message.into());
     }
 
+    /// Writes the text with the characters of [`name_text`] back as the
+    /// bytes they stand for.
     pub fn print(&mut self, args: fmt::Arguments) -> PrintResult {
-        Ok(self.out.write_fmt(args)?)
+        let mut out = RawBytes {
+            out: &mut *self.out,
+            error: None,
+        };
+        if fmt::write(&mut out, args).is_err() {
+            let error = out
+                .error
+                .unwrap_or_else(|| io::Error::other("formatter error"));
+            return Err(error.into());
+        }
+        Ok(())
+    }
+}
+
+/// The first of the private characters that stand for the bytes 0x80 to
+/// 0xFF of a name. They are the last 128 characters of Unicode.
+const RAW_BYTE_BASE: u32 = 0x10_FF00;
+
+/// A name from a file or from the system as text that prints as its bytes.
+/// The original prints such names with `%s`, so bytes outside UTF-8 go out
+/// unchanged, and a width counts bytes. Each byte above 0x7F becomes one
+/// private character here, so both stay as in C.
+pub fn name_text(name: &[u8]) -> String {
+    name.iter()
+        .map(|&b| {
+            if b.is_ascii() {
+                char::from(b)
+            } else {
+                char::from_u32(RAW_BYTE_BASE + u32::from(b)).unwrap_or('?')
+            }
+        })
+        .collect()
+}
+
+/// The output of [`Netdissect::print`].
+struct RawBytes<'b> {
+    out: &'b mut dyn Write,
+    error: Option<io::Error>,
+}
+
+impl fmt::Write for RawBytes<'_> {
+    fn write_str(&mut self, s: &str) -> fmt::Result {
+        // UTF-8 starts the characters of the last plane with 0xF4.
+        let result = if s.as_bytes().contains(&0xf4) {
+            let mut bytes = Vec::with_capacity(s.len());
+            for c in s.chars() {
+                match u32::from(c).checked_sub(RAW_BYTE_BASE) {
+                    Some(b @ 0x80..=0xff) => bytes.push(b as u8),
+                    _ => bytes.extend_from_slice(c.encode_utf8(&mut [0; 4]).as_bytes()),
+                }
+            }
+            self.out.write_all(&bytes)
+        } else {
+            self.out.write_all(s.as_bytes())
+        };
+        result.map_err(|e| {
+            self.error = Some(e);
+            fmt::Error
+        })
     }
 }
 

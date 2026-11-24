@@ -25,7 +25,7 @@
 use crate::addrtoname::{get_etheraddr_string, ieee8021q_tci_string};
 use crate::ethertype::{ETHERTYPE_8021Q, MAX_ETHERNET_LENGTH_VAL};
 use crate::extract::{after, get_be_u16, get_be_u32, get_u8, tcheck_len};
-use crate::netdissect::{MAC_ADDR_LEN, Netdissect, PrintResult, nd_print};
+use crate::netdissect::{MAC_ADDR_LEN, Netdissect, PrintResult, name_text, nd_print};
 use crate::pcap::PacketHeader;
 use crate::print::nd_default_print;
 use crate::print_802_11::ieee802_11_radio_print;
@@ -160,10 +160,8 @@ pub fn sll2_if_print(ndo: &mut Netdissect, h: &PacketHeader, p: &[u8]) -> PrintR
     // The interface of the index on the machine that reads the file, as in
     // the original built with net/if.h. The port has "?" on Windows too.
     let if_index = get_be_u32(p, SLL2_IF_INDEX)?;
-    let ifname = (ndo.interface_name)(if_index).map_or_else(
-        || "?".to_owned(),
-        |name| String::from_utf8_lossy(&name).into_owned(),
-    );
+    let ifname =
+        (ndo.interface_name)(if_index).map_or_else(|| "?".to_owned(), |name| name_text(&name));
     nd_print!(ndo, "{ifname:<5} ")?;
     let name = pkttype_name(u16::from(get_u8(p, SLL2_PKTTYPE)?));
     nd_print!(ndo, "{name:<3} ")?;
