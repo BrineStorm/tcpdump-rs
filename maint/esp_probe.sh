@@ -14,8 +14,8 @@ while IFS= read -r secret; do
       ep=$($P $opt -r $T/$f -E "$secret" 2>target/esp_p.err; echo "exit $?"; cat target/esp_p.err)
       if [ "$eo" != "$ep" ]; then
         bad=$((bad+1))
+        echo "== $f $opt -E '$secret'"
         if [ $bad -le 4 ]; then
-          echo "== $f $opt -E '$secret'"
           diff <(echo "$eo") <(echo "$ep") | head -6
         fi
       fi
@@ -43,5 +43,16 @@ ikev2 I 0x00
 ikev2 X 0x00 0x00 sha1:x aes128:x
 1@1.2.3.4.5 3des:x
 aes128:0x0011,des-ede3:k
+aes-128-ctr:0x00112233445566778899aabbccddeeff
+aes-256-gcm:0x00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff
+aes-128-ocb:0x00112233445566778899aabbccddeeff
+aes-128-xts:0x00112233445566778899aabbccddeeff00112233445566778899aabbccddeef0
+aes-128-ccm:0x00112233445566778899aabbccddeeff
+des-ede3-cfb1:0x4043434545464649494a4a4c4c4f4f515152525454575758
+des-ede-ofb:0x4043434545464649494a4a4c4c4f4f51
+aes-192-cfb8:0x00112233445566778899aabbccddeeff0011223344556677
+id-aes128-wrap:0x00112233445566778899aabbccddeeff
+aes128-wrap-pad:0x00112233445566778899aabbccddeeff
+id-smime-alg-cms3deswrap:0x4043434545464649494a4a4c4c4f4f515152525454575758
 EOF
 echo "runs $n, differences $bad"

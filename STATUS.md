@@ -207,7 +207,7 @@ libpcap 1.10.7 pads an instruction without an operand. `tests/FILTER_DIFFERS.txt
 - On Windows the ethers and services files are read from the system folder next to hosts. The
   original reads `\etc\ethers` of the current drive and a `services` file of the current folder,
   which any user can create.
-- `-E` decrypts only AES and triple DES. Other ciphers of libcrypto print a
+- `-E` decrypts AES, DES, triple DES and DESX in every mode of libcrypto. Other ciphers print a
   `** Not implemented` line. With Blowfish the build of the original crashes.
 - `--version` prints no OpenSSL version, since the cryptography of the port is its own.
 - Tests that need the SMB printer are skipped, like in a build of the original without it.

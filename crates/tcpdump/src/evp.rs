@@ -1,22 +1,120 @@
 //! The ciphers of libcrypto that `-E` names, `EVP_get_cipherbyname` and
-//! `EVP_DecryptUpdate` without padding. The port decrypts AES and triple
-//! DES in the CBC and ECB modes. The other ciphers that libcrypto finds
-//! print a `** Not implemented` line.
+//! `EVP_DecryptUpdate` without padding. Ciphers that the port lacks print
+//! a `** Not implemented` line.
 
 use crate::aes::Aes;
-use crate::des::Des3;
+use crate::des::{Des, Des3, DesX};
 use crate::evp_names::EVP_NAMES;
+use crate::modes::{self, BlockCipher, array};
+
+/// A block cipher with the length of its key.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Block {
+    Aes(usize),
+    Des,
+    Des3(usize),
+    DesX,
+}
+
+/// A mode of a block cipher.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Mode {
+    Ecb,
+    Cbc,
+    Cfb,
+    Cfb1,
+    Cfb8,
+    Ofb,
+    Ctr,
+    Gcm,
+    Ccm,
+    Ocb,
+    Xts,
+    Wrap,
+    WrapPad,
+    CmsWrap,
+}
 
 /// A cipher found by its name.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Cipher {
-    /// AES with a key of 16, 24 or 32 bytes.
-    Aes { key_len: usize, cbc: bool },
-    /// Triple DES with a key of 16 or 24 bytes.
-    Des3 { key_len: usize, cbc: bool },
+    Block(Block, Mode),
     /// A cipher of libcrypto that the port lacks, by the name of its
     /// algorithm.
     Unported(&'static str),
+}
+
+impl Block {
+    /// The length of the key, two keys for XTS.
+    fn key_len(self) -> usize {
+        match self {
+            Block::Aes(n) | Block::Des3(n) => n,
+            Block::Des => 8,
+            Block::DesX => 24,
+        }
+    }
+
+    fn size(self) -> usize {
+        match self {
+            Block::Aes(_) => 16,
+            Block::Des | Block::Des3(_) | Block::DesX => 8,
+        }
+    }
+}
+
+fn mode(name: &str) -> Option<Mode> {
+    Some(match name {
+        "ECB" => Mode::Ecb,
+        // The stitched ciphers decrypt like CBC when no TLS record is set.
+        "CBC" | "CBC-HMAC-SHA1" | "CBC-HMAC-SHA256" => Mode::Cbc,
+        "CFB" => Mode::Cfb,
+        "CFB1" => Mode::Cfb1,
+        "CFB8" => Mode::Cfb8,
+        "OFB" => Mode::Ofb,
+        "CTR" => Mode::Ctr,
+        "GCM" => Mode::Gcm,
+        "CCM" => Mode::Ccm,
+        "OCB" => Mode::Ocb,
+        "XTS" => Mode::Xts,
+        "WRAP" => Mode::Wrap,
+        "WRAP-PAD" => Mode::WrapPad,
+        _ => return None,
+    })
+}
+
+/// The cipher of an algorithm name of libcrypto, such as `AES-128-CBC`.
+fn algorithm(name: &str) -> Option<Cipher> {
+    let block = |b, m| Some(Cipher::Block(b, mode(m)?));
+    let aes_bits = |bits: &str| Some(Block::Aes(bits.parse::<usize>().ok()? / 8));
+    match name {
+        "DES-EDE" => return block(Block::Des3(16), "ECB"),
+        "DES-EDE3" => return block(Block::Des3(24), "ECB"),
+        "DESX-CBC" => return block(Block::DesX, "CBC"),
+        "ID-SMIME-ALG-CMS3DESWRAP" => return Some(Cipher::Block(Block::Des3(24), Mode::CmsWrap)),
+        _ => {}
+    }
+    if let Some(rest) = name.strip_prefix("ID-AES") {
+        let (bits, m) = rest.split_once('-')?;
+        return block(aes_bits(bits)?, m);
+    }
+    let (family, rest) = name.split_once('-')?;
+    match family {
+        "AES" => {
+            let (bits, m) = rest.split_once('-')?;
+            let Block::Aes(n) = aes_bits(bits)? else {
+                return None;
+            };
+            // XTS takes two keys.
+            let n = if m == "XTS" { 2 * n } else { n };
+            block(Block::Aes(n), m)
+        }
+        "DES" => match rest.split_once('-') {
+            Some(("EDE", m)) => block(Block::Des3(16), m),
+            Some(("EDE3", m)) => block(Block::Des3(24), m),
+            _ => block(Block::Des, rest),
+        },
+        _ => None,
+    }
 }
 
 impl Cipher {
@@ -26,114 +124,141 @@ impl Cipher {
         let i = EVP_NAMES
             .binary_search_by(|(n, _)| n.as_bytes().cmp(&name))
             .ok()?;
-        let (_, algorithm) = EVP_NAMES.get(i)?;
-        Some(match *algorithm {
-            "AES-128-CBC" => Cipher::Aes {
-                key_len: 16,
-                cbc: true,
-            },
-            "AES-192-CBC" => Cipher::Aes {
-                key_len: 24,
-                cbc: true,
-            },
-            "AES-256-CBC" => Cipher::Aes {
-                key_len: 32,
-                cbc: true,
-            },
-            "AES-128-ECB" => Cipher::Aes {
-                key_len: 16,
-                cbc: false,
-            },
-            "AES-192-ECB" => Cipher::Aes {
-                key_len: 24,
-                cbc: false,
-            },
-            "AES-256-ECB" => Cipher::Aes {
-                key_len: 32,
-                cbc: false,
-            },
-            "DES-EDE3-CBC" => Cipher::Des3 {
-                key_len: 24,
-                cbc: true,
-            },
-            "DES-EDE3" => Cipher::Des3 {
-                key_len: 24,
-                cbc: false,
-            },
-            "DES-EDE-CBC" => Cipher::Des3 {
-                key_len: 16,
-                cbc: true,
-            },
-            "DES-EDE" => Cipher::Des3 {
-                key_len: 16,
-                cbc: false,
-            },
-            other => Cipher::Unported(other),
-        })
+        let &(_, algorithm_name) = EVP_NAMES.get(i)?;
+        Some(algorithm(algorithm_name).unwrap_or(Cipher::Unported(algorithm_name)))
     }
 
-    /// `EVP_CIPHER_block_size`.
+    /// `EVP_CIPHER_CTX_block_size`. The modes that run as a stream have
+    /// blocks of 1 byte.
     pub fn block_size(self) -> usize {
         match self {
-            Cipher::Aes { .. } => 16,
-            Cipher::Des3 { .. } | Cipher::Unported(_) => 8,
+            Cipher::Block(b, Mode::Ecb | Mode::Cbc) => b.size(),
+            Cipher::Block(_, Mode::Ocb) => 16,
+            Cipher::Block(_, Mode::Wrap | Mode::WrapPad | Mode::CmsWrap) | Cipher::Unported(_) => 8,
+            Cipher::Block(..) => 1,
         }
     }
 
-    /// `EVP_CIPHER_iv_length`. The ECB mode has no IV.
+    /// `EVP_CIPHER_iv_length`.
     pub fn iv_len(self) -> usize {
         match self {
-            Cipher::Aes { cbc: true, .. } | Cipher::Des3 { cbc: true, .. } => self.block_size(),
-            _ => 0,
+            Cipher::Block(_, Mode::Ecb | Mode::CmsWrap) | Cipher::Unported(_) => 0,
+            Cipher::Block(_, Mode::Gcm | Mode::Ccm | Mode::Ocb) => 12,
+            Cipher::Block(_, Mode::Xts) => 16,
+            Cipher::Block(_, Mode::Wrap) => 8,
+            Cipher::Block(_, Mode::WrapPad) => 4,
+            Cipher::Block(b, _) => b.size(),
         }
     }
 
     /// Decrypts `ct`, whose length is a multiple of the block size, with
-    /// the first bytes of `secret` as the key. print-esp.c, do_decrypt.
-    pub fn decrypt(self, secret: &[u8; 256], iv: &[u8], ct: &[u8]) -> Vec<u8> {
-        match self {
-            Cipher::Aes { key_len, cbc } => {
-                let aes = Aes::new(secret.get(..key_len).unwrap_or_default());
-                blocks::<16>(ct, iv, cbc, |b| aes.decrypt_block(b))
+    /// the first bytes of `secret` as the key. The buffer of print-esp.c,
+    /// do_decrypt, or none when `EVP_DecryptUpdate` fails.
+    pub fn decrypt(self, secret: &[u8; 256], iv: &[u8], ct: &[u8]) -> Option<Vec<u8>> {
+        let Cipher::Block(block, mode) = self else {
+            return None;
+        };
+        let n = block.key_len();
+        let key = secret.get(..n).unwrap_or_default();
+        match block {
+            Block::Aes(_) if mode == Mode::Xts => {
+                let half = |k: &[u8]| Aes::new(k);
+                let (data, tweak) = key.split_at(n / 2);
+                modes::xts(&half(data), &half(tweak), array(iv), ct)
             }
-            Cipher::Des3 { key_len, cbc } => {
-                let des = Des3::new(secret.get(..key_len).unwrap_or_default());
-                blocks::<8>(ct, iv, cbc, |b| des.decrypt_block(b))
-            }
-            Cipher::Unported(_) => Vec::new(),
+            Block::Aes(_) => run::<16>(&Aes::new(key), mode, iv, ct),
+            Block::Des => run::<8>(&Des::new(array(key)), mode, iv, ct),
+            Block::Des3(_) => run::<8>(&Des3::new(key), mode, iv, ct),
+            Block::DesX => run::<8>(&DesX::new(key), mode, iv, ct),
         }
     }
 }
 
-/// Decrypts the blocks of `ct` in the CBC or ECB mode.
-fn blocks<const N: usize>(
-    ct: &[u8],
-    iv: &[u8],
-    cbc: bool,
-    decrypt: impl Fn(&mut [u8; N]),
-) -> Vec<u8> {
-    let mut previous: [u8; N] = iv
-        .get(..N)
-        .and_then(|v| v.try_into().ok())
-        .unwrap_or([0; N]);
-    let mut pt = Vec::with_capacity(ct.len());
-    for block in ct.as_chunks::<N>().0 {
-        let mut out = *block;
-        decrypt(&mut out);
-        if cbc {
-            for (o, p) in out.iter_mut().zip(&previous) {
-                *o ^= p;
-            }
-            previous = *block;
+/// The modes that work with blocks of any size.
+fn run<const N: usize>(c: &impl Modes<N>, mode: Mode, iv: &[u8], ct: &[u8]) -> Option<Vec<u8>> {
+    let iv_n: [u8; N] = array(iv);
+    Some(match mode {
+        Mode::Ecb => modes::ecb_cbc(c, None, ct),
+        Mode::Cbc => modes::ecb_cbc(c, Some(iv_n), ct),
+        Mode::Cfb => modes::cfb(c, iv_n, ct),
+        Mode::Cfb1 => modes::cfb1(c, iv_n, ct),
+        Mode::Cfb8 => modes::cfb8(c, iv_n, ct),
+        Mode::Ofb => modes::ofb(c, iv_n, ct),
+        Mode::Ctr => modes::ctr(c, iv_n, ct, false),
+        // libcrypto wants the length of the message before CCM decrypts.
+        Mode::Ccm => return None,
+        Mode::Gcm | Mode::Ocb | Mode::Xts | Mode::Wrap | Mode::WrapPad | Mode::CmsWrap => {
+            return c.special(mode, iv, ct);
         }
-        pt.extend_from_slice(&out);
+    })
+}
+
+/// The modes that need a certain block size.
+trait Modes<const N: usize>: BlockCipher<N> {
+    fn special(&self, mode: Mode, iv: &[u8], ct: &[u8]) -> Option<Vec<u8>>;
+}
+
+impl<B: BlockCipher<16>> Modes<16> for B {
+    fn special(&self, mode: Mode, iv: &[u8], ct: &[u8]) -> Option<Vec<u8>> {
+        match mode {
+            Mode::Gcm => Some(modes::gcm(self, iv, ct)),
+            Mode::Ocb => Some(modes::ocb(self, iv, ct)),
+            Mode::Wrap => modes::unwrap(self, iv, ct),
+            Mode::WrapPad => modes::unwrap_pad(self, iv, ct),
+            _ => None,
+        }
     }
-    pt
+}
+
+impl<B: BlockCipher<8>> Modes<8> for B {
+    fn special(&self, mode: Mode, _iv: &[u8], ct: &[u8]) -> Option<Vec<u8>> {
+        match mode {
+            Mode::CmsWrap => modes::cms_unwrap(self, ct),
+            _ => None,
+        }
+    }
+}
+
+impl BlockCipher<16> for Aes {
+    fn encrypt(&self, block: &mut [u8; 16]) {
+        self.encrypt_block(block);
+    }
+    fn decrypt(&self, block: &mut [u8; 16]) {
+        self.decrypt_block(block);
+    }
+}
+
+impl BlockCipher<8> for Des {
+    fn encrypt(&self, block: &mut [u8; 8]) {
+        *block = self.encrypt_block(u64::from_be_bytes(*block)).to_be_bytes();
+    }
+    fn decrypt(&self, block: &mut [u8; 8]) {
+        *block = self.decrypt_block(u64::from_be_bytes(*block)).to_be_bytes();
+    }
+}
+
+impl BlockCipher<8> for Des3 {
+    fn encrypt(&self, block: &mut [u8; 8]) {
+        self.encrypt_block(block);
+    }
+    fn decrypt(&self, block: &mut [u8; 8]) {
+        self.decrypt_block(block);
+    }
+}
+
+impl BlockCipher<8> for DesX {
+    fn encrypt(&self, block: &mut [u8; 8]) {
+        self.encrypt_block(block);
+    }
+    fn decrypt(&self, block: &mut [u8; 8]) {
+        self.decrypt_block(block);
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::md5::md5;
 
     fn hex(s: &str) -> Vec<u8> {
         (0..s.len())
@@ -149,86 +274,91 @@ mod tests {
 
     #[test]
     fn names_are_found_regardless_of_case() {
-        let aes = Cipher::Aes {
-            key_len: 16,
-            cbc: true,
-        };
+        let aes = Cipher::Block(Block::Aes(16), Mode::Cbc);
         assert_eq!(Cipher::by_name(b"AES128"), Some(aes));
         assert_eq!(Cipher::by_name(b"Aes-128-Cbc"), Some(aes));
         assert_eq!(Cipher::by_name(b"2.16.840.1.101.3.4.1.2"), Some(aes));
-        let des3 = Cipher::Des3 {
-            key_len: 24,
-            cbc: true,
-        };
+        let des3 = Cipher::Block(Block::Des3(24), Mode::Cbc);
         assert_eq!(Cipher::by_name(b"des3"), Some(des3));
         assert_eq!(Cipher::by_name(b"des-ede3-cbc"), Some(des3));
         assert_eq!(
             Cipher::by_name(b"des-ede3-ecb"),
-            Some(Cipher::Des3 {
-                key_len: 24,
-                cbc: false
-            })
+            Some(Cipher::Block(Block::Des3(24), Mode::Ecb))
         );
         assert_eq!(
-            Cipher::by_name(b"camellia128"),
-            Some(Cipher::Unported("CAMELLIA-128-CBC"))
+            Cipher::by_name(b"aes-256-xts"),
+            Some(Cipher::Block(Block::Aes(64), Mode::Xts))
         );
         // print-esp.c strips "-cbc", and libcrypto has no such name.
         assert_eq!(Cipher::by_name(b"aes-128"), None);
         assert_eq!(Cipher::by_name(b"3des"), None);
     }
 
-    /// Made with `openssl enc -nopad` of the build of the original, the key
-    /// 000102...1f cut to the key length and the IV f0e0d0...00.
+    /// The patterns of maint/esp_vectors.py.
+    fn pattern_secret() -> [u8; 256] {
+        std::array::from_fn(|i| if i < 64 { (i * 7 + 3) as u8 } else { 0 })
+    }
+
+    fn pattern_iv(n: usize) -> Vec<u8> {
+        (0..n).map(|i| (i * 13 + 5) as u8).collect()
+    }
+
+    fn pattern_ct(n: usize) -> Vec<u8> {
+        (0..n)
+            .map(|j| ((j * 29 + n * 11 + 17) % 256) as u8)
+            .collect()
+    }
+
+    /// tests/esp_vectors.txt, written by maint/esp_vectors.py with the
+    /// libcrypto of the build of the original.
     #[test]
     fn decryption_matches_libcrypto() {
-        let mut secret = [0u8; 256];
-        for (i, b) in secret.iter_mut().take(32).enumerate() {
-            *b = i as u8;
+        let vectors = include_str!("../../../tests/esp_vectors.txt");
+        let mut failures = Vec::new();
+        let mut checked = 0;
+        for line in vectors.lines() {
+            let fields: Vec<&str> = line.split(' ').collect();
+            let name = fields[0];
+            let (alias, _) = EVP_NAMES.iter().find(|(_, a)| *a == name).expect(name);
+            let cipher = Cipher::by_name(alias.as_bytes()).expect(name);
+            if let Cipher::Unported(_) = cipher {
+                continue;
+            }
+            match fields[1..] {
+                ["iv", iv, "block", block] => {
+                    let expected = (iv.parse().expect("iv"), block.parse().expect("block"));
+                    if (cipher.iv_len(), cipher.block_size()) != expected {
+                        failures.push(format!("{name}: iv and block {expected:?}"));
+                    }
+                }
+                [secret, ct, result] => {
+                    let secret = if secret == "a" {
+                        pattern_secret()
+                    } else {
+                        [0; 256]
+                    };
+                    let ct = match ct.strip_prefix("hex:") {
+                        Some(h) => hex(h),
+                        None => pattern_ct(ct.parse().expect("length")),
+                    };
+                    let pt = cipher.decrypt(&secret, &pattern_iv(cipher.iv_len()), &ct);
+                    let got = pt.map_or("!update".to_owned(), |pt| {
+                        assert_eq!(pt.len(), ct.len(), "{line}");
+                        md5(&pt).iter().map(|b| format!("{b:02x}")).collect()
+                    });
+                    if got != result {
+                        failures.push(line.to_owned());
+                    }
+                    checked += 1;
+                }
+                _ => panic!("{line}"),
+            }
         }
-        let iv = hex("f0e0d0c0b0a090807060504030201000");
-        let cases = [
-            (
-                "aes128",
-                "9bbb360da006de2611736ac3aad9a40c95ec3a0691c3de276b5ca14042a08c95",
-            ),
-            (
-                "aes192",
-                "1c8cda24fb39017fea09930f8566e53063040c9a6c09492ebaa90b3db43f1503",
-            ),
-            (
-                "aes256",
-                "4ff940b891a431d59bcc45144396b13c6e2bb22cd375f1de8cbc950a06250430",
-            ),
-            (
-                "aes-128-ecb",
-                "f7021c01de43c8147cd2477a7eba55b3698dc29f6db0d5eda4eec682b3393abb",
-            ),
-            (
-                "aes-256-ecb",
-                "bce46469e2f7ab6b7ea767bd3252529afc8479b8d96cc17664e5f0b76b9550ea",
-            ),
-            (
-                "des3",
-                "71db13729f10fd011636f468010c3c51417e4d50c48f98057049b5c64e316bc1",
-            ),
-            (
-                "des-ede-cbc",
-                "645a46a0666a83c468fbd21ef575420b6c4a23e58f21292d6a265fb76f5653b0",
-            ),
-            (
-                "des-ede3",
-                "1769dcad83ebde934f5e6af96c5b12d3a2566b52395e5bb7c3115273951d7381",
-            ),
-            (
-                "des-ede",
-                "e66f125248f829ab7531c3070055db039493fa57c81408147970d7de8922da5f",
-            ),
-        ];
-        for (name, ct) in cases {
-            let cipher = Cipher::by_name(name.as_bytes()).expect(name);
-            let pt = cipher.decrypt(&secret, &iv[..cipher.iv_len()], &hex(ct));
-            assert_eq!(pt, b"The quick brown fox jumps over t", "{name}");
-        }
+        assert!(
+            failures.is_empty(),
+            "{} of {checked}: {:#?}",
+            failures.len(),
+            &failures[..failures.len().min(12)]
+        );
     }
 }

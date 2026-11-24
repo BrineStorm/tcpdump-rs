@@ -1,5 +1,5 @@
-//! The DES block cipher of FIPS 46-3 for triple DES, decryption only. The
-//! original takes it from libcrypto to decrypt ESP with `-E`.
+//! The DES block cipher of FIPS 46-3, triple DES and DESX. The original takes
+//! them from libcrypto to decrypt ESP with `-E`.
 
 /// The initial permutation. The tables number the bits from 1, the most
 /// significant first.
@@ -167,10 +167,54 @@ impl Des3 {
         }
     }
 
+    pub fn encrypt_block(&self, block: &mut [u8; 8]) {
+        let [k1, k2, k3] = &self.keys;
+        let x = k1.encrypt_block(u64::from_be_bytes(*block));
+        *block = k3.encrypt_block(k2.decrypt_block(x)).to_be_bytes();
+    }
+
     pub fn decrypt_block(&self, block: &mut [u8; 8]) {
         let [k1, k2, k3] = &self.keys;
         let x = k3.decrypt_block(u64::from_be_bytes(*block));
         *block = k1.decrypt_block(k2.encrypt_block(x)).to_be_bytes();
+    }
+}
+
+/// DESX of RSA, DES with a key of its first 8 bytes between two whitening
+/// keys. libcrypto, e_xcbc_d.c.
+pub struct DesX {
+    des: Des,
+    input: u64,
+    output: u64,
+}
+
+impl DesX {
+    /// The key has 24 bytes.
+    pub fn new(key: &[u8]) -> Self {
+        let part = |i: usize| -> [u8; 8] {
+            key.get(8 * i..8 * i + 8)
+                .and_then(|k| k.try_into().ok())
+                .unwrap_or_default()
+        };
+        DesX {
+            des: Des::new(part(0)),
+            input: u64::from_be_bytes(part(1)),
+            output: u64::from_be_bytes(part(2)),
+        }
+    }
+
+    pub fn encrypt_block(&self, block: &mut [u8; 8]) {
+        let x = self
+            .des
+            .encrypt_block(u64::from_be_bytes(*block) ^ self.input);
+        *block = (x ^ self.output).to_be_bytes();
+    }
+
+    pub fn decrypt_block(&self, block: &mut [u8; 8]) {
+        let x = self
+            .des
+            .decrypt_block(u64::from_be_bytes(*block) ^ self.output);
+        *block = (x ^ self.input).to_be_bytes();
     }
 }
 

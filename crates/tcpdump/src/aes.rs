@@ -1,5 +1,5 @@
-//! The AES block cipher of FIPS 197, decryption only. The original takes it
-//! from libcrypto to decrypt ESP with `-E`.
+//! The AES block cipher of FIPS 197. The original takes it from libcrypto to
+//! decrypt ESP with `-E`.
 
 /// Multiplication in GF(2^8) modulo x^8 + x^4 + x^3 + x + 1.
 const fn gf_mul(a: u8, b: u8) -> u8 {
@@ -95,6 +95,24 @@ impl Aes {
     }
 
     /// The inverse cipher of FIPS 197, section 5.3, on one block.
+    pub fn encrypt_block(&self, block: &mut [u8; 16]) {
+        let mut keys = self.round_keys.iter();
+        if let Some(key) = keys.next() {
+            add_round_key(block, key);
+        }
+        let last = self.round_keys.len().saturating_sub(2);
+        for (round, key) in keys.enumerate() {
+            for b in block.iter_mut() {
+                *b = SBOX[usize::from(*b)];
+            }
+            shift_rows(block);
+            if round < last {
+                mix_columns(block);
+            }
+            add_round_key(block, key);
+        }
+    }
+
     pub fn decrypt_block(&self, block: &mut [u8; 16]) {
         let mut keys = self.round_keys.iter().rev();
         if let Some(key) = keys.next() {
@@ -122,6 +140,27 @@ fn add_round_key(block: &mut [u8; 16], key: &[u8; 16]) {
 
 /// Row `r` of the state, the bytes `r`, `r + 4`, `r + 8` and `r + 12`,
 /// moves `r` columns to the right.
+fn shift_rows(block: &mut [u8; 16]) {
+    let state = *block;
+    for (i, b) in block.iter_mut().enumerate() {
+        let (row, column) = (i % 4, i / 4);
+        *b = state[row + 4 * ((column + row) % 4)];
+    }
+}
+
+fn mix_columns(block: &mut [u8; 16]) {
+    for column in block.as_chunks_mut::<4>().0 {
+        let [a, b, c, d] = *column;
+        let mix = |w, x, y, z| gf_mul(w, 2) ^ gf_mul(x, 3) ^ y ^ z;
+        *column = [
+            mix(a, b, c, d),
+            mix(b, c, d, a),
+            mix(c, d, a, b),
+            mix(d, a, b, c),
+        ];
+    }
+}
+
 fn inv_shift_rows(block: &mut [u8; 16]) {
     let state = *block;
     for (i, b) in block.iter_mut().enumerate() {
@@ -164,7 +203,7 @@ mod tests {
 
     /// FIPS 197, appendix C.
     #[test]
-    fn blocks_decrypt_like_the_examples_of_fips_197() {
+    fn blocks_go_both_ways_like_the_examples_of_fips_197() {
         let plain = hex("00112233445566778899aabbccddeeff");
         let key = hex("000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f");
         let cases = [
@@ -174,8 +213,11 @@ mod tests {
         ];
         for (len, cipher) in cases {
             let mut block: [u8; 16] = hex(cipher).try_into().expect("block");
-            Aes::new(&key[..len]).decrypt_block(&mut block);
+            let aes = Aes::new(&key[..len]);
+            aes.decrypt_block(&mut block);
             assert_eq!(block.to_vec(), plain, "{len}");
+            aes.encrypt_block(&mut block);
+            assert_eq!(block.to_vec(), hex(cipher), "{len}");
         }
     }
 }

@@ -701,7 +701,7 @@ pub(crate) fn esp_decodesecret_print(ndo: &mut Netdissect) -> PrintResult {
 }
 
 /// do_decrypt. The plaintext, or none after a warning when the length of
-/// the ciphertext is not a multiple of the block size.
+/// the ciphertext is not a multiple of the block size or libcrypto fails.
 fn do_decrypt(
     ndo: &mut Netdissect,
     caller: &str,
@@ -722,7 +722,11 @@ fn do_decrypt(
         ));
         return Ok(None);
     }
-    Ok(Some(key.cipher.decrypt(&key.secret, iv, ct)))
+    let pt = key.cipher.decrypt(&key.secret, iv, ct);
+    if pt.is_none() {
+        ndo.warning(format!("{caller}: EVP_DecryptUpdate failed"));
+    }
+    Ok(pt)
 }
 
 /// Decrypts the encrypted payload `buf` of an IKEv2 message with the SA of
@@ -855,6 +859,7 @@ pub fn esp_print(
 #[allow(clippy::indexing_slicing)]
 mod tests {
     use super::*;
+    use crate::evp::{Block, Mode};
     use crate::upstream_test::{c_struct_size, read};
 
     fn print(data: &[u8], length: u32) -> String {
@@ -1090,25 +1095,13 @@ mod tests {
         // The last default SA wins.
         assert_eq!(default, Some(1));
         let aes = &sas[0].key;
-        assert_eq!(
-            aes.cipher,
-            Cipher::Aes {
-                key_len: 16,
-                cbc: true
-            }
-        );
+        assert_eq!(aes.cipher, Cipher::Block(Block::Aes(16), Mode::Cbc));
         assert_eq!((aes.authlen, &aes.secret[..3]), (12, &[1, 2, 0][..]));
         assert_eq!(&sas[1].key.secret[..3], b"k1\0");
         assert!(sas[2].spi == 0x10 && sas[2].daddr == Daddr::V6(strtoaddr6(b"::1").expect("::1")));
         assert_eq!(&sas[2].key.secret[..4], b"key ");
         assert!(sas[3].spi == 7 && sas[3].daddr == Daddr::V4([1, 2, 3, 4]));
-        assert_eq!(
-            sas[3].key.cipher,
-            Cipher::Des3 {
-                key_len: 24,
-                cbc: false
-            }
-        );
+        assert_eq!(sas[3].key.cipher, Cipher::Block(Block::Des3(24), Mode::Ecb));
         assert_eq!(sas[3].key.authlen, 12);
 
         let (_, sas, default) =
