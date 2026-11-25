@@ -145,6 +145,7 @@ functions! {
     pcap_list_tstamp_types: fn(*mut PcapT, *mut *mut c_int) -> c_int;
     pcap_free_tstamp_types: fn(*mut c_int);
     pcap_setdirection: fn(*mut PcapT, c_int) -> c_int;
+    pcap_lib_version: fn() -> *const c_char;
 }
 
 /// libpcap, loaded at the first call.
@@ -193,6 +194,13 @@ impl Pcap {
             unsafe { (self.pcap_freealldevs)(list) };
         }
         Ok(devices)
+    }
+
+    /// pcap_lib_version.
+    pub(crate) fn lib_version(&self) -> String {
+        // SAFETY: the function takes no arguments.
+        self.text(unsafe { (self.pcap_lib_version)() })
+            .unwrap_or_default()
     }
 
     /// A text from libpcap that has no error buffer, such as the name of a

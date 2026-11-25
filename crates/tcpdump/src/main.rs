@@ -29,8 +29,15 @@ fn main() -> ExitCode {
 fn run() -> ExitCode {
     let args: Vec<_> = std::env::args_os().collect();
     let stdout = io::stdout();
+    // The original on Windows has the text mode of the C runtime.
+    #[cfg(windows)]
+    let mut out = io::BufWriter::new(tcpdump_rs::TextMode::stdout(stdout.lock()));
+    #[cfg(not(windows))]
     let mut out = io::BufWriter::new(stdout.lock());
     // Unlocked, since the thread of `-v -w` writes to it during a capture.
+    #[cfg(windows)]
+    let mut err = tcpdump_rs::TextMode::stderr(io::stderr());
+    #[cfg(not(windows))]
     let mut err = io::stderr();
     let status = tcpdump_rs::run(&args, &mut out, &mut err);
     // The original leaves the last flush of stdout to exit(), which ignores

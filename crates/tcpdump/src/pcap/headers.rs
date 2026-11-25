@@ -119,10 +119,15 @@ pub(super) const IPPROTO_IGMP: u32 = 2;
 pub(super) const IPPROTO_TCP: u32 = 6;
 pub(super) const IPPROTO_UDP: u32 = 17;
 
-/// The address families of Linux, where the expected programs of the
-/// tests come from. The headers of libpcap don't define them.
+/// AF_INET of every system but Haiku. The headers of libpcap don't
+/// define it.
 pub(super) const AF_INET: u32 = 2;
-pub(super) const AF_INET6: u32 = 10;
+
+/// The values of AF_INET6 in a savefile of DLT_NULL, DLT_LOOP or DLT_ENC.
+/// gencode.c checks them all, because the systems differ.
+pub(super) const BSD_AFNUM_INET6_BSD: u32 = 24;
+pub(super) const BSD_AFNUM_INET6_FREEBSD: u32 = 28;
+pub(super) const BSD_AFNUM_INET6_DARWIN: u32 = 30;
 
 /// The offset of `af` in `struct pfloghdr`, pflog.h. The field `length`
 /// of one byte comes before it.
@@ -258,6 +263,9 @@ mod tests {
                 &[
                     ("ETHERMTU", ETHERMTU),
                     ("GENEVE_PORT", GENEVE_PORT),
+                    ("BSD_AFNUM_INET6_BSD", BSD_AFNUM_INET6_BSD),
+                    ("BSD_AFNUM_INET6_FREEBSD", BSD_AFNUM_INET6_FREEBSD),
+                    ("BSD_AFNUM_INET6_DARWIN", BSD_AFNUM_INET6_DARWIN),
                     ("IPPROTO_IGRP", IPPROTO_IGRP),
                     ("IPPROTO_HOPOPTS", IPPROTO_HOPOPTS),
                     ("IPPROTO_ROUTING", IPPROTO_ROUTING),

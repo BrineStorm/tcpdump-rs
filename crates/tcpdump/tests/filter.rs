@@ -16,7 +16,7 @@ use tcpdump_rs::pcap::bpf::BpfInsn;
 use tcpdump_rs::pcap::bpf_dump::bpf_dump;
 use tcpdump_rs::pcap::bpf_filter::{bpf_filter, validate_filter};
 use tcpdump_rs::pcap::dlt::pcap_datalink_name_to_val;
-use tcpdump_rs::pcap::gencode::compile_with_names;
+use tcpdump_rs::pcap::gencode::{Handle, compile_with_names};
 use tcpdump_rs::pcap::nametoaddr::{Names, find_ether, find_network};
 use tcpdump_rs::pcap::{Savefile, TstampPrecision};
 
@@ -431,6 +431,7 @@ fn run_accept(test: &AcceptTest, names: &TestNames) -> Result<String, String> {
     };
     let prog = compile_with_names(
         test.expr.as_bytes(),
+        Handle::LINUX,
         dlt,
         test.snaplen,
         test.optimize,
@@ -630,6 +631,11 @@ fn run_apply(
     let netmask = parse_netmask(&block.netmask)?;
     let prog = compile_with_names(
         block.expr.as_bytes(),
+        Handle {
+            savefile: true,
+            swapped: file.is_swapped(),
+            ..Handle::LINUX
+        },
         file.datalink(),
         file.snapshot(),
         optimize,
@@ -877,6 +883,7 @@ fn run_reject(root: &Path, test: &RejectTest, names: &TestNames) -> Option<Strin
     };
     let prog = match compile_with_names(
         test.expr.as_bytes(),
+        Handle::LINUX,
         dlt,
         MAXIMUM_SNAPLEN,
         true,

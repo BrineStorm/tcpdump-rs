@@ -56,6 +56,12 @@ pub fn find_all_devices() -> Result<Vec<Device>, String> {
     pcap::Pcap::get()?.find_all_devices()
 }
 
+/// The name and version of the libpcap that the capture loads,
+/// pcap_lib_version. The error is the reason that libpcap can't be loaded.
+pub fn lib_version() -> Result<String, String> {
+    Ok(pcap::Pcap::get()?.lib_version())
+}
+
 /// The header of a captured packet, struct pcap_pkthdr.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Header {

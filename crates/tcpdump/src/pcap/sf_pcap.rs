@@ -426,6 +426,7 @@ impl Dumper {
             ));
         };
         let (output, position, shown) = if name == "-" {
+            crate::set_stdout_binmode();
             (Output::Stdout, stdout_ftell(), "standard output".into())
         } else {
             match File::create(name) {

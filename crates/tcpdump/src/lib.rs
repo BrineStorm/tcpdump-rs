@@ -218,7 +218,8 @@ pub mod util_print;
 mod upstream_test;
 
 use std::ffi::OsString;
-use std::io::Write;
+use std::io::{self, Write};
+use std::sync::atomic::{AtomicBool, Ordering};
 
 /// Exit statuses of the original, `status_exit_codes_t` in status-exit-codes.h.
 pub const S_SUCCESS: u8 = 0;
@@ -236,4 +237,74 @@ pub const S_ERR_ND_ESP_SECRET: u8 = 15;
 /// test that depends on a missing part fails in the comparison.
 pub fn run(args: &[OsString], out: &mut dyn Write, err: &mut dyn Write) -> u8 {
     tcpdump::main(args, out, err)
+}
+
+/// Whether the standard output has turned binary. sf-pcap.c,
+/// pcap_setup_dump, does that with SET_BINMODE on Windows before it writes
+/// a dump file to the standard output.
+static STDOUT_BINARY: AtomicBool = AtomicBool::new(false);
+
+/// Turns the standard output binary from here on, SET_BINMODE(stdout).
+pub(crate) fn set_stdout_binmode() {
+    STDOUT_BINARY.store(true, Ordering::Relaxed);
+}
+
+/// A stream in the text mode of the C runtime of Windows, where the
+/// original writes every line feed as CR LF. The standard output leaves the
+/// text mode once a dump file goes there.
+#[derive(Debug)]
+pub struct TextMode<W> {
+    inner: W,
+    stdout: bool,
+}
+
+impl<W: Write> TextMode<W> {
+    /// The standard output, which a dump file turns binary.
+    pub fn stdout(inner: W) -> TextMode<W> {
+        TextMode {
+            inner,
+            stdout: true,
+        }
+    }
+
+    /// The standard error, which stays in the text mode.
+    pub fn stderr(inner: W) -> TextMode<W> {
+        TextMode {
+            inner,
+            stdout: false,
+        }
+    }
+}
+
+impl<W: Write> Write for TextMode<W> {
+    fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+        if self.stdout && STDOUT_BINARY.load(Ordering::Relaxed) {
+            return self.inner.write(buf);
+        }
+        let mut text = Vec::with_capacity(buf.len() + buf.len() / 32);
+        for &byte in buf {
+            if byte == b'\n' {
+                text.push(b'\r');
+            }
+            text.push(byte);
+        }
+        self.inner.write_all(&text)?;
+        Ok(buf.len())
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        self.inner.flush()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn text_mode_writes_line_feeds_as_cr_lf() {
+        let mut err = TextMode::stderr(Vec::new());
+        write!(err, "a\nb\r\n\nGot 3\r").expect("a write to memory");
+        assert_eq!(err.inner, b"a\r\nb\r\r\n\r\nGot 3\r");
+    }
 }

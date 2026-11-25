@@ -377,11 +377,17 @@ fn run_case(bin: &Path, tests_dir: &Path, new_dir: &Path, case: &TestCase) -> Ou
     }
     let mut actual = fs::read(&out_path).expect("output of a test");
     if let Some(line) = exit_line(status.code().unwrap_or(-1)) {
-        actual.extend(line.bytes());
+        actual.extend(crate::text(&line).bytes());
     }
     match fs::read(&expected_path) {
-        Ok(expected) if expected == actual => Outcome::Passed,
-        Ok(expected) => Outcome::Failed(first_difference(&expected, &actual)),
+        Ok(expected) => {
+            let expected = crate::text_bytes(&expected);
+            if expected == actual {
+                Outcome::Passed
+            } else {
+                Outcome::Failed(first_difference(&expected, &actual))
+            }
+        }
         Err(e) => Outcome::Failed(format!("{}: {e}", expected_path.display())),
     }
 }

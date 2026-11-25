@@ -149,7 +149,10 @@ fn the_standard_output_takes_the_dump_and_print_adds_the_packets() {
     assert_eq!(output.status.code(), Some(1));
     assert_eq!(output.stdout, pcap(0xa1b2_c3d4, 1)[..24]);
     let err = String::from_utf8_lossy(&output.stderr);
-    assert!(err.ends_with(": ftell fails on output file\n"), "{err}");
+    assert!(
+        err.ends_with(&crate::text(": ftell fails on output file\n")),
+        "{err}"
+    );
 
     // --print writes the packet and then prints it, tcpdump.c, dump_packet.
     let out = scratch("three-print.pcap");
@@ -179,7 +182,10 @@ fn the_standard_output_takes_the_dump_and_print_adds_the_packets() {
         "--count".as_ref(),
         "-U".as_ref(),
     ]);
-    assert_eq!(String::from_utf8_lossy(&output.stdout), "3 packets\n");
+    assert_eq!(
+        String::from_utf8_lossy(&output.stdout),
+        crate::text("3 packets\n")
+    );
 }
 
 #[test]
@@ -329,7 +335,10 @@ fn local_time_follows_the_zone() {
         .output()
         .expect("the program runs");
     assert_eq!(output.status.code(), Some(0));
-    assert_eq!(String::from_utf8_lossy(&output.stdout), shifted);
+    assert_eq!(
+        String::from_utf8_lossy(&output.stdout),
+        crate::text(&shifted)
+    );
     assert!(dir.join("z_+0330.pcap").exists());
 }
 
@@ -359,7 +368,10 @@ fn mac_addresses_get_their_vendor_without_n() {
         .output()
         .expect("the program runs");
     assert_eq!(output.status.code(), Some(0));
-    assert_eq!(String::from_utf8_lossy(&output.stdout), expected);
+    assert_eq!(
+        String::from_utf8_lossy(&output.stdout),
+        crate::text(&expected)
+    );
 }
 
 #[test]
@@ -434,7 +446,10 @@ fn v_reads_the_files_of_a_list_like_in_the_original() {
         renumbered(&edsa_out, 4),
         renumbered(&dsa_out, 8),
     ];
-    assert_eq!(String::from_utf8_lossy(&output.stdout), expected.concat());
+    assert_eq!(
+        String::from_utf8_lossy(&output.stdout),
+        crate::text(&expected.concat())
+    );
     // Each file is reported with the line of -r.
     let mut err = Vec::new();
     for name in names {
@@ -453,10 +468,16 @@ fn v_reads_the_files_of_a_list_like_in_the_original() {
         first_two(&edsa_out, 2),
         first_two(&dsa_out, 4),
     ];
-    assert_eq!(String::from_utf8_lossy(&output.stdout), expected.concat());
+    assert_eq!(
+        String::from_utf8_lossy(&output.stdout),
+        crate::text(&expected.concat())
+    );
 
     let output = run(&["--count"]);
-    assert_eq!(String::from_utf8_lossy(&output.stdout), "12 packets\n");
+    assert_eq!(
+        String::from_utf8_lossy(&output.stdout),
+        crate::text("12 packets\n")
+    );
 
     // ts_frac_print of util-print.c prints the microseconds of the later
     // files with nine digits.
@@ -484,7 +505,7 @@ fn v_reads_the_files_of_a_list_like_in_the_original() {
     assert_eq!(output.status.code(), Some(1));
     let err = String::from_utf8_lossy(&output.stderr);
     let message = format!(": {}: new dlt does not match original\n", edsa.display());
-    assert!(err.ends_with(&message), "{err}");
+    assert!(err.ends_with(&crate::text(&message)), "{err}");
     let single = scratch("single.pcap");
     tcpdump(&[
         "-r".as_ref(),
@@ -500,17 +521,20 @@ fn v_reads_the_files_of_a_list_like_in_the_original() {
     std::fs::write(&list, format!("{}\n{}\n", dsa.display(), missing.display())).expect("the list");
     let output = run(&[]);
     assert_eq!(output.status.code(), Some(1));
-    assert_eq!(String::from_utf8_lossy(&output.stdout), dsa_out);
+    assert_eq!(
+        String::from_utf8_lossy(&output.stdout),
+        crate::text(&dsa_out)
+    );
     let err = String::from_utf8_lossy(&output.stderr);
     let message = format!(": {}: No such file or directory\n", missing.display());
-    assert!(err.ends_with(&message), "{err}");
+    assert!(err.ends_with(&crate::text(&message)), "{err}");
 
     std::fs::write(&list, "").expect("the list");
     let output = run(&[]);
     assert_eq!(output.status.code(), Some(1));
     let err = String::from_utf8_lossy(&output.stderr);
     assert!(
-        err.ends_with(&format!(": Nothing in {}\n", list.display())),
+        err.ends_with(&crate::text(&format!(": Nothing in {}\n", list.display()))),
         "{err}"
     );
 
@@ -518,7 +542,9 @@ fn v_reads_the_files_of_a_list_like_in_the_original() {
     assert_eq!(output.status.code(), Some(1));
     let err = String::from_utf8_lossy(&output.stderr);
     assert!(
-        err.ends_with(": Unable to open file: No such file or directory\n"),
+        err.ends_with(&crate::text(
+            ": Unable to open file: No such file or directory\n"
+        )),
         "{err}"
     );
 }

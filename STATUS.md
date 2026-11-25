@@ -201,19 +201,22 @@ libpcap 1.10.7 pads an instruction without an operand. `tests/FILTER_DIFFERS.txt
   reject tests check that every error is one that libpcap 1.10.7 can print. The program filters
   the packets it reads and prints the compiled filter with `-d`, and `-O`, `-F`, `-s` and `-y`
   work. The apply tests run filters over the savefiles of libpcap, and BPF programs written by
-  hand are validated, printed and run over a savefile.
+  hand are validated, printed and run over a savefile. The filters of NULL, LOOP and ENC
+  savefiles check every value of `AF_INET6`, and a live capture takes the value of its system.
 - Stage 4, capture from an interface. The crate `tcpdump-capture` loads libpcap when the
   program first needs it. That is the wpcap.dll of Npcap on Windows and the shared libpcap of
   the system elsewhere, `libpcap.so.1` or `libpcap.so.0.8` of Debian and Ubuntu. `-D` lists the
   interfaces, and `-i` captures with `-p`, `-I`, `-B` and `--immediate-mode`. The filter runs
   in libpcap, Ctrl+C ends the capture and the statistics follow. Capture has no automatic
   tests, since they need libpcap, an interface and the right to capture.
+- Windows. Lines end with CR LF like in the text mode of the original, and a dump file turns the
+  standard output binary. `-z` is an invalid option like in the Windows build of the original.
 
 ## Next
 
 - Publishing on crates.io.
 
-## Known gaps
+## Deliberate differences
 
 - On Windows the ethers and services files are read from the system folder next to hosts. The
   original reads `\etc\ethers` of the current drive and a `services` file of the current folder,
@@ -224,21 +227,22 @@ libpcap 1.10.7 pads an instruction without an operand. `tests/FILTER_DIFFERS.txt
   so `EVP_DecryptInit_ex` returns 0 for those ciphers. `do_decrypt` of `print-esp.c` treats
   only a negative result as a failure and goes on with a cipher that never started. The
   check is the same on `master`.
+- A file of secrets for `-E` may name other files 16 levels deep. The original has no limit and
+  crashes on a file that names itself.
 - `--version` prints no OpenSSL version, since the cryptography of the port is its own.
+
+## Differences of the system
+
+- The libpcap line of `--version` names the libpcap that the capture loads. Without one it
+  names libpcap 1.10.7, whose reading of capture files the port follows.
+- RPC program names print as numbers with `#`, like the build of the original on Ubuntu, which
+  has no `rpc/rpc.h`. A build with that header prints the names from `/etc/rpc`.
 - On Unix with the standard output closed the port prints nothing and exits 0, since Rust opens
   `/dev/null` in its place at start. The original also exits 0 unless `-l` makes it flush after
   each packet. With `-l` it ends with `Bad file descriptor` and the status 14.
-- The libpcap line of `--version` names libpcap 1.10.7 without the details of its build, such as
-  `(64-bit time_t, with TPACKET_V3)`, even when the capture loads another libpcap.
-- RPC program names print as numbers with `#`, like a build of the original without
-  `getrpcbynumber`.
-- `-z` works on Windows too. The original builds it only on systems with `fork`, so its Windows
-  build rejects the option.
-- On Windows lines end with LF. The original writes the standard output in text mode, where the
-  C library of Windows turns each LF into CR LF.
-- A file of secrets for `-E` may name other files 16 levels deep. The original has no limit and
-  crashes on a file that names itself.
-- Without a capture file the filters of the link types NULL, LOOP and ENC take `AF_INET6` of
-  Linux on every system. The original takes the value of the system it runs on.
 - The build stops on 32-bit Unix systems and on NetBSD, where the C bindings of the port are
   unchecked.
+
+## Known gaps
+
+None.

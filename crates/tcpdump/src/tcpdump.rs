@@ -58,7 +58,7 @@ use crate::pcap::dlt::{
     DLT_EN10MB, DLT_LINUX_SLL2, pcap_datalink_name_to_val, pcap_datalink_val_to_description_or_dlt,
     pcap_datalink_val_to_name,
 };
-use crate::pcap::gencode::compile;
+use crate::pcap::gencode::{Handle, compile};
 use crate::pcap::tstamp::{
     pcap_tstamp_type_name_to_val, pcap_tstamp_type_val_to_description, pcap_tstamp_type_val_to_name,
 };
@@ -72,7 +72,18 @@ use crate::{S_ERR_HOST_PROGRAM, S_ERR_ND_WRITE_FILE, S_SUCCESS};
 
 /// The short options of a Linux build with libcrypto. tcpdump.c,
 /// SHORTOPTS.
+#[cfg(not(windows))]
 const SHORTOPTS: &str = "aAbB:c:C:dDeE:fF:gG:hHi:Ij:JKlLm:M:nNOpqQ:r:s:StT:uUvV:w:W:xXy:Yz:Z:#";
+/// Windows has neither fork nor vfork, so tcpdump.c leaves out z_FLAG.
+#[cfg(windows)]
+const SHORTOPTS: &str = "aAbB:c:C:dDeE:fF:gG:hHi:Ij:JKlLm:M:nNOpqQ:r:s:StT:uUvV:w:W:xXy:YZ:#";
+
+/// tcpdump.c, z_FLAG_USAGE.
+const Z_FLAG_USAGE: &str = if cfg!(windows) {
+    ""
+} else {
+    "[ -z postrotate-command ] "
+};
 
 const OPTION_VERSION: i32 = 128;
 const OPTION_TSTAMP_PRECISION: i32 = 129;
@@ -243,11 +254,19 @@ const PCAP_D_OUT: i32 = 2;
 /// cryptography is its own, so no version of OpenSSL follows.
 fn version_text(program: &str) -> String {
     format!(
-        "{program} version {PACKAGE_VERSION}\n{PCAP_LIB_VERSION}\n\
+        "{program} version {PACKAGE_VERSION}\n{}\n\
          {}-bit build, {}-bit time_t\n",
+        pcap_lib_version(),
         usize::BITS,
         i64::BITS
     )
+}
+
+/// pcap_lib_version. The libpcap of the system that the capture loads
+/// names itself. Without one the line names the libpcap whose reading of
+/// capture files the port follows.
+fn pcap_lib_version() -> String {
+    tcpdump_capture::lib_version().unwrap_or_else(|_| PCAP_LIB_VERSION.to_owned())
 }
 
 /// tcpdump.c, print_usage, for the options of SHORTOPTS. The port has no
@@ -261,7 +280,7 @@ fn usage_text(program: &str) -> String {
          \t\t[ -r file ] [ -s snaplen ] [ -T type ] [ --version ]\n\
          \t\t[ -V file ] [ -w file ] [ -W filecount ] [ -y datalinktype ]\n\
          \t\t[ --time-stamp-precision precision ] [ --micro ] [ --nano ]\n\
-         \t\t[ -z postrotate-command ] [ -Z user ] [ expression ]\n",
+         \t\t{Z_FLAG_USAGE}[ -Z user ] [ expression ]\n",
         version_text(program)
     )
 }
@@ -1759,7 +1778,11 @@ fn run(
         Some(name) => read_infile(name).map_err(|message| error(err, program, &message))?,
         None => copy_argv(&request.expression),
     };
-    let mut fcode = compile(&cmdbuf, dlt, snaplen, request.optimize, netmask)
+    let handle = match &source {
+        Some(Source::File(file)) => Handle::savefile(file.is_swapped()),
+        _ => Handle::LIVE,
+    };
+    let mut fcode = compile(&cmdbuf, handle, dlt, snaplen, request.optimize, netmask)
         .map_err(|message| error(err, program, &message))?;
     if request.dflag > 0 {
         // bpf_dump writes with printf and ignores errors.
@@ -1960,8 +1983,16 @@ fn run(
             }
             dlt = new_dlt;
             printer = get_if_printer(dlt);
-            fcode = compile(&cmdbuf, dlt, file.snapshot(), request.optimize, netmask)
-                .map_err(|message| error(err, program, &message))?;
+            let handle = Handle::savefile(file.is_swapped());
+            fcode = compile(
+                &cmdbuf,
+                handle,
+                dlt,
+                file.snapshot(),
+                request.optimize,
+                netmask,
+            )
+            .map_err(|message| error(err, program, &message))?;
         }
         // pcap_setfilter.
         if !validate_filter(&fcode) {
@@ -2318,7 +2349,7 @@ mod tests {
     fn getopt_errors_name_the_whole_program_path() {
         let (status, out, err) = run(&["-k"]);
         assert_eq!(status, S_ERR_HOST_PROGRAM);
-        let usage = USAGE.replace("PROGRAM", "tcpdump");
+        let usage = usage("tcpdump");
         assert_eq!(
             err,
             format!("/usr/sbin/tcpdump: invalid option -- 'k'\n{usage}")
@@ -2329,7 +2360,7 @@ mod tests {
     /// tcpdump.c, print_version and print_usage with the macros of a Linux
     /// build with libcrypto and without libsmi, on a 64-bit system.
     const USAGE: &str = "PROGRAM version 4.99.7\n\
-        libpcap version 1.10.7\n\
+        LIBPCAP\n\
         64-bit build, 64-bit time_t\n\
         Usage: PROGRAM [-AbdDefghHIJKlLnNOpqStuUvxX#] [ -B size ] [ -c count ] [--count]\n\
         \t\t[ -C file_size ] [ -E algo:secret ] [ -F file ] [ -G seconds ]\n\
@@ -2338,14 +2369,32 @@ mod tests {
         \t\t[ -r file ] [ -s snaplen ] [ -T type ] [ --version ]\n\
         \t\t[ -V file ] [ -w file ] [ -W filecount ] [ -y datalinktype ]\n\
         \t\t[ --time-stamp-precision precision ] [ --micro ] [ --nano ]\n\
-        \t\t[ -z postrotate-command ] [ -Z user ] [ expression ]\n";
+        \t\tZ_USAGE[ -Z user ] [ expression ]\n";
+
+    /// The usage of this system, named `program`.
+    fn usage(program: &str) -> String {
+        USAGE
+            .replace("PROGRAM", program)
+            .replace("LIBPCAP", &pcap_lib_version())
+            .replace("Z_USAGE", Z_FLAG_USAGE)
+    }
+
+    #[test]
+    fn the_libpcap_line_names_the_loaded_libpcap() {
+        let line = pcap_lib_version();
+        match tcpdump_capture::lib_version() {
+            Ok(version) => assert_eq!(line, version),
+            Err(_) => assert_eq!(line, "libpcap version 1.10.7"),
+        }
+        assert!(line.starts_with("libpcap version ") || line.starts_with("Npcap version "));
+    }
 
     #[test]
     fn help_and_version_print_on_the_standard_output() {
-        let usage = USAGE.replace("PROGRAM", "tcpdump");
-        assert_eq!(run(&["-h"]), (S_SUCCESS, usage.clone(), String::new()));
-        assert_eq!(run(&["--he"]), (S_SUCCESS, usage.clone(), String::new()));
-        let version = usage.split("Usage").next().expect("version").to_owned();
+        let text = usage("tcpdump");
+        assert_eq!(run(&["-h"]), (S_SUCCESS, text.clone(), String::new()));
+        assert_eq!(run(&["--he"]), (S_SUCCESS, text.clone(), String::new()));
+        let version = text.split("Usage").next().expect("version").to_owned();
         assert_eq!(run(&["--version"]), (S_SUCCESS, version, String::new()));
         // The versions are those of the sources the port follows.
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
@@ -2363,7 +2412,7 @@ mod tests {
         );
         // Options before -h still apply, and -m only warns without libsmi.
         let (status, out, err) = run(&["-m", "mib", "-h"]);
-        assert_eq!((status, out), (S_SUCCESS, usage));
+        assert_eq!((status, out), (S_SUCCESS, text));
         assert_eq!(
             err,
             "tcpdump: ignoring option '-m mib' (no libsmi support)\n"
@@ -2371,14 +2420,21 @@ mod tests {
         // -Y is in SHORTOPTS, but its case is built only with YYDEBUG.
         assert_eq!(
             run(&["-Y", "-h"]),
-            (
-                S_ERR_HOST_PROGRAM,
-                String::new(),
-                USAGE.replace("PROGRAM", "tcpdump")
-            )
+            (S_ERR_HOST_PROGRAM, String::new(), usage("tcpdump"))
         );
     }
 
+    #[cfg(windows)]
+    #[test]
+    fn z_is_an_invalid_option_on_windows() {
+        let (status, out, err) = run(&["-z", "gzip"]);
+        assert_eq!(status, S_ERR_HOST_PROGRAM);
+        assert_eq!(out, "");
+        let message = "/usr/sbin/tcpdump: invalid option -- 'z'\n";
+        assert_eq!(err, format!("{message}{}", usage("tcpdump")));
+    }
+
+    #[cfg(not(windows))]
     #[test]
     fn z_needs_rotated_dump_files() {
         let message = "tcpdump: -z cannot be used without -w and (-C or -G).\n";

@@ -426,10 +426,79 @@ struct Ports {
     v6: bool,
 }
 
+/// What gencode.c learns from the handle it compiles for, which differs
+/// between a savefile and a live capture or a dead handle.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Handle {
+    /// Whether the handle reads a savefile, `bpf_pcap->rfile`.
+    pub savefile: bool,
+    /// Whether the savefile has the other byte order, `bpf_pcap->swapped`.
+    pub swapped: bool,
+    /// AF_INET6 of the system, which DLT_PFLOG has.
+    pub af_inet6: Option<u32>,
+    /// The value that DLT_NULL, DLT_LOOP and DLT_ENC have for IPv6 in a
+    /// live capture. Npcap takes 24 on Windows, where AF_INET6 is 23.
+    pub loopback_af_inet6: Option<u32>,
+}
+
+impl Handle {
+    /// A live capture or a dead handle on this system.
+    pub const LIVE: Handle = Handle {
+        savefile: false,
+        swapped: false,
+        af_inet6: HOST_AF_INET6,
+        loopback_af_inet6: if cfg!(windows) {
+            Some(BSD_AFNUM_INET6_BSD)
+        } else {
+            HOST_AF_INET6
+        },
+    };
+
+    /// A live capture or a dead handle on Linux, where the expected programs
+    /// of the tests come from.
+    pub const LINUX: Handle = Handle {
+        savefile: false,
+        swapped: false,
+        af_inet6: Some(10),
+        loopback_af_inet6: Some(10),
+    };
+
+    /// A savefile on this system.
+    pub const fn savefile(swapped: bool) -> Handle {
+        Handle {
+            savefile: true,
+            swapped,
+            ..Handle::LIVE
+        }
+    }
+}
+
+/// AF_INET6 of the system headers.
+const HOST_AF_INET6: Option<u32> = if cfg!(any(target_os = "linux", target_os = "android")) {
+    Some(10)
+} else if cfg!(target_vendor = "apple") {
+    Some(30)
+} else if cfg!(any(target_os = "freebsd", target_os = "dragonfly")) {
+    Some(28)
+} else if cfg!(any(
+    target_os = "netbsd",
+    target_os = "openbsd",
+    target_os = "aix"
+)) {
+    Some(24)
+} else if cfg!(windows) {
+    Some(23)
+} else if cfg!(any(target_os = "solaris", target_os = "illumos")) {
+    Some(26)
+} else {
+    None
+};
+
 /// `compiler_state_t`, the state of one compilation.
 #[derive(Debug)]
 pub struct Compiler<'a> {
     names: &'a dyn Names,
+    handle: Handle,
     pub(super) ic: Icode,
     arths: Vec<Arth>,
     error: Option<String>,
@@ -466,31 +535,41 @@ pub struct Compiler<'a> {
     curreg: usize,
 }
 
-/// Compiles a filter expression for a dead handle with the given link-layer
+/// Compiles a filter expression for `handle` with the given link-layer
 /// type and snapshot length, and gives the program or the error message.
 /// Names of hosts and networks come from the databases of the system.
 ///
 /// gencode.c, pcap_compile.
 pub fn compile(
     expr: &[u8],
+    handle: Handle,
     linktype: u32,
     snaplen: u32,
     optimize: bool,
     netmask: u32,
 ) -> Result<Vec<BpfInsn>, String> {
-    compile_with_names(expr, linktype, snaplen, optimize, netmask, &SystemNames)
+    compile_with_names(
+        expr,
+        handle,
+        linktype,
+        snaplen,
+        optimize,
+        netmask,
+        &SystemNames,
+    )
 }
 
 /// The same as `compile` with the names of hosts and networks from `names`.
 pub fn compile_with_names(
     expr: &[u8],
+    handle: Handle,
     linktype: u32,
     snaplen: u32,
     optimize: bool,
     netmask: u32,
     names: &dyn Names,
 ) -> Result<Vec<BpfInsn>, String> {
-    let mut cs = Compiler::new(netmask, snaplen, names);
+    let mut cs = Compiler::new(netmask, snaplen, names, handle);
     if snaplen == 0 {
         return Err("snaplen of 0 rejects all packets".to_string());
     }
@@ -514,9 +593,10 @@ pub fn compile_with_names(
 }
 
 impl<'a> Compiler<'a> {
-    fn new(netmask: u32, snaplen: u32, names: &'a dyn Names) -> Compiler<'a> {
+    fn new(netmask: u32, snaplen: u32, names: &'a dyn Names, handle: Handle) -> Compiler<'a> {
         Compiler {
             names,
+            handle,
             ic: Icode::default(),
             arths: Vec::new(),
             error: None,
@@ -1736,8 +1816,13 @@ impl<'a> Compiler<'a> {
     /// value. The compiler of the port works without a file, like the
     /// tests of libpcap.
     fn gen_loopback_linktype(&mut self, ll_proto: u32) -> R<usize> {
+        // DLT_NULL and DLT_ENC have the value in the byte order of the host
+        // that wrote it, and the BPF machine loads words in network order.
         let ll_proto = match self.linktype {
-            DLT_NULL | DLT_ENC => ll_proto.swap_bytes(),
+            DLT_NULL | DLT_ENC if self.handle.savefile && self.handle.swapped => {
+                ll_proto.swap_bytes().to_be()
+            }
+            DLT_NULL | DLT_ENC => ll_proto.to_be(),
             _ => ll_proto,
         };
         self.gen_cmp(OffRel::LinkHdr, 0, BPF_W, ll_proto)
@@ -2015,16 +2100,28 @@ impl<'a> Compiler<'a> {
                     self.gen_cmp(OffRel::LinkType, 0, BPF_H, ppptype)
                 }
             }
-            // The original takes AF_INET6 of the platform when it compiles
-            // without a capture file. The port takes the value of Linux.
+            // A savefile may come from any system, so its filter checks
+            // every value of AF_INET6. A live capture checks the value of
+            // this system.
             DLT_NULL | DLT_LOOP | DLT_ENC => match ll_proto {
                 ETHERTYPE_IP => self.gen_loopback_linktype(AF_INET),
-                ETHERTYPE_IPV6 => self.gen_loopback_linktype(AF_INET6),
+                ETHERTYPE_IPV6 if self.handle.savefile => {
+                    let b0 = self.gen_loopback_linktype(BSD_AFNUM_INET6_BSD)?;
+                    let b1 = self.gen_loopback_linktype(BSD_AFNUM_INET6_FREEBSD)?;
+                    self.or(b0, b1);
+                    let b0 = self.gen_loopback_linktype(BSD_AFNUM_INET6_DARWIN)?;
+                    self.or(b0, b1);
+                    Ok(b1)
+                }
+                ETHERTYPE_IPV6 => match self.handle.loopback_af_inet6 {
+                    Some(af) => self.gen_loopback_linktype(af),
+                    None => Ok(self.gen_false()),
+                },
                 _ => Ok(self.gen_false()),
             },
-            DLT_PFLOG => match ll_proto {
-                ETHERTYPE_IP => self.gen_cmp(OffRel::LinkHdr, PFLOGHDR_AF, BPF_B, AF_INET),
-                ETHERTYPE_IPV6 => self.gen_cmp(OffRel::LinkHdr, PFLOGHDR_AF, BPF_B, AF_INET6),
+            DLT_PFLOG => match (ll_proto, self.handle.af_inet6) {
+                (ETHERTYPE_IP, _) => self.gen_cmp(OffRel::LinkHdr, PFLOGHDR_AF, BPF_B, AF_INET),
+                (ETHERTYPE_IPV6, Some(af)) => self.gen_cmp(OffRel::LinkHdr, PFLOGHDR_AF, BPF_B, af),
                 _ => Ok(self.gen_false()),
             },
             DLT_ARCNET | DLT_ARCNET_LINUX => match ll_proto {
@@ -4474,10 +4571,54 @@ mod tests {
     }
 
     fn program(expr: &str, linktype: u32) -> Result<String, String> {
-        let prog = compile(expr.as_bytes(), linktype, 262_144, true, 0)?;
+        let prog = compile(expr.as_bytes(), Handle::LINUX, linktype, 262_144, true, 0)?;
         let mut out = Vec::new();
         crate::pcap::bpf_dump::bpf_dump(&prog, 1, &mut out).expect("a write to memory");
         Ok(String::from_utf8(out).expect("text"))
+    }
+
+    /// gen_linktype of gencode.c checks every BSD value of AF_INET6 in a
+    /// savefile, in the byte order of the file, and only the value of the
+    /// system in a live capture. The program of the savefile is that of the
+    /// original on icmpv6-RFC2894-RR.pcap.
+    #[test]
+    fn ip6_on_null_checks_every_af_inet6_of_a_savefile() {
+        let ip6 = |handle| {
+            let prog = compile(b"ip6", handle, DLT_NULL, 65535, true, 0)?;
+            let mut out = Vec::new();
+            crate::pcap::bpf_dump::bpf_dump(&prog, 1, &mut out).expect("a write to memory");
+            Ok::<_, String>(String::from_utf8(out).expect("text"))
+        };
+        let savefile = |swapped| Handle {
+            savefile: true,
+            swapped,
+            ..Handle::LINUX
+        };
+        assert_eq!(
+            ip6(savefile(false)).as_deref(),
+            Ok("(000) ld       [0]\n\
+                (001) jeq      #0x1e000000      jt 4\tjf 2\n\
+                (002) jeq      #0x18000000      jt 4\tjf 3\n\
+                (003) jeq      #0x1c000000      jt 4\tjf 5\n\
+                (004) ret      #65535\n\
+                (005) ret      #0\n")
+        );
+        assert_eq!(
+            ip6(savefile(true)).as_deref(),
+            Ok("(000) ld       [0]\n\
+                (001) jeq      #0x1e            jt 4\tjf 2\n\
+                (002) jeq      #0x18            jt 4\tjf 3\n\
+                (003) jeq      #0x1c            jt 4\tjf 5\n\
+                (004) ret      #65535\n\
+                (005) ret      #0\n")
+        );
+        assert_eq!(
+            ip6(Handle::LINUX).as_deref(),
+            Ok("(000) ld       [0]\n\
+                (001) jeq      #0xa000000       jt 2\tjf 3\n\
+                (002) ret      #65535\n\
+                (003) ret      #0\n")
+        );
     }
 
     /// The loop of gen_protochain in gencode.c of libpcap 1.10.7, which
@@ -4615,7 +4756,15 @@ mod tests {
     }
 
     fn named_program(expr: &str, linktype: u32) -> Result<String, String> {
-        let prog = compile_with_names(expr.as_bytes(), linktype, 262_144, false, 0, &FixedNames)?;
+        let prog = compile_with_names(
+            expr.as_bytes(),
+            Handle::LINUX,
+            linktype,
+            262_144,
+            false,
+            0,
+            &FixedNames,
+        )?;
         let mut out = Vec::new();
         crate::pcap::bpf_dump::bpf_dump(&prog, 1, &mut out).expect("a write to memory");
         Ok(String::from_utf8(out).expect("text"))
