@@ -1,0 +1,4317 @@
+    1  1970-01-01 00:16:40.000000 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 79)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x881d), seq 0:39, ack 1, win 8192, length 39
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=35 (0x23)
+
+SMB PACKET: SMBmkdir (REQUEST)
+SMB Command   =  0x0
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+    2  1970-01-01 00:16:41.000001 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 141)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0xfb98), seq 1:102, ack 1, win 8192, length 101
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=97 (0x61)
+
+SMB PACKET: SMBmkdir (REQUEST)
+SMB Command   =  0x0
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  0 (0x0)
+Proc ID       =  0 (0x0)
+UID           =  0 (0x0)
+MID           =  0 (0x0)
+Word Count    =  17 (0x11)
+smb_vwv[0]=0 (0x0)
+smb_vwv[1]=11 (0xB)
+smb_vwv[2]=0 (0x0)
+smb_vwv[3]=0 (0x0)
+smb_vwv[4]=0 (0x0)
+smb_vwv[5]=0 (0x0)
+smb_vwv[6]=1000 (0x3E8)
+smb_vwv[7]=0 (0x0)
+smb_vwv[8]=0 (0x0)
+smb_vwv[9]=0 (0x0)
+smb_vwv[10]=0 (0x0)
+smb_vwv[11]=11 (0xB)
+smb_vwv[12]=86 (0x56)
+smb_vwv[13]=3 (0x3)
+smb_vwv[14]=1 (0x1)
+smb_vwv[15]=1 (0x1)
+smb_vwv[16]=2 (0x2)
+smb_bcc=28
+Path=Error! ASCIIZ buffer of type 92
+
+    3  1970-01-01 00:16:42.000002 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 126)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0xd871), seq 2:88, ack 1, win 8192, length 86
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=82 (0x52)
+
+SMB PACKET: SMBrmdir (REPLY)
+SMB Command   =  0x1
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  8 (0x8)
+smb_vwv[0]=24070 (0x5E06)
+smb_vwv[1]=19468 (0x4C0C)
+smb_vwv[2]=58146 (0xE322)
+smb_vwv[3]=5928 (0x1728)
+smb_vwv[4]=5058 (0x13C2)
+smb_vwv[5]=2528 (0x9E0)
+smb_vwv[6]=44665 (0xAE79)
+smb_vwv[7]=25125 (0x6225)
+smb_bcc=31
+smb_buf[]=
+[000] 9F DA AF 55 69 0E 5A DD  C8 CA 56 44 73 FF D7 12  M-^_M-ZM-/Ui^NZM-] M-HM-JVDsM-^?M-W^R
+[010] 57 0F 20 1A D5 D4 5D 96  B6 99 75 06 6A 60 50     W^O ^ZM-UM-T]M-^V M-6M-^Yu^Fj`P
+
+    4  1970-01-01 00:16:43.000003 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 183)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x38d3), seq 3:146, ack 1, win 8192, length 143
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=139 (0x8b)
+
+SMB PACKET: SMBopen (REQUEST)
+SMB Command   =  0x2
+Error class   =  0x3F
+Error code    =  43976 (0xabc8)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  11 (0xb)
+NTError = 0xabc82e3f
+Mode=0xF4C
+Attribute=READONLY SYSTEM VOLUME 
+Data: (18 bytes)
+[000] 8B A3 16 85 A4 C1 C4 3B  CD E2 F5 1D D7 6E 06 8E  M-^KM-#^VM-^EM-$M-AM-D; M-MM-bM-u^]M-Wn^FM-^N
+[010] 6B 41                                             kA 
+smb_bcc=82
+Path=Error! ASCIIZ buffer of type 114
+
+    5  1970-01-01 00:16:44.000004 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 79)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x8499), seq 4:43, ack 1, win 8192, length 39
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=35 (0x23)
+
+SMB PACKET: SMBcreate (REQUEST)
+SMB Command   =  0x3
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+    6  1970-01-01 00:16:45.000005 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 141)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0xf894), seq 5:106, ack 1, win 8192, length 101
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=97 (0x61)
+
+SMB PACKET: SMBcreate (REQUEST)
+SMB Command   =  0x3
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  0 (0x0)
+Proc ID       =  0 (0x0)
+UID           =  0 (0x0)
+MID           =  0 (0x0)
+Word Count    =  17 (0x11)
+Attrib=
+Time=1979-12-11 00:00:00
+Data: (28 bytes)
+[000] 00 00 00 00 00 00 E8 03  00 00 00 00 00 00 00 00  ^@^@^@^@^@^@M-h^C ^@^@^@^@^@^@^@^@
+[010] 0B 00 56 00 03 00 01 00  01 00 02 00              ^K^@V^@^C^@^A^@ ^A^@^B^@
+smb_bcc=28
+Path=Error! ASCIIZ buffer of type 92
+
+    7  1970-01-01 00:16:46.000006 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 107)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0xec3c), seq 6:73, ack 1, win 8192, length 67
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=63 (0x3f)
+
+SMB PACKET: SMBclose (REPLY)
+SMB Command   =  0x4
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  6 (0x6)
+smb_vwv[0]=58318 (0xE3CE)
+smb_vwv[1]=14319 (0x37EF)
+smb_vwv[2]=40025 (0x9C59)
+smb_vwv[3]=8613 (0x21A5)
+smb_vwv[4]=45399 (0xB157)
+smb_vwv[5]=48271 (0xBC8F)
+smb_bcc=16
+smb_buf[]=
+[000] F0 5C 6C 4E 16 25 AA 89  D3 51 C5 1F 24 E1 13 9C  M-p\lN^V%M-*M-^I M-SQM-E^_$M-a^SM-^\
+
+    8  1970-01-01 00:16:47.000007 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 114)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x1698), seq 7:81, ack 1, win 8192, length 74
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=70 (0x46)
+
+SMB PACKET: SMBflush (REQUEST)
+SMB Command   =  0x5
+Error class   =  0x97
+Error code    =  48513 (0xbd81)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  5 (0x5)
+SMBError = ERROR: Unknown error (151,48513)
+Handle=42254 (0xa50e)
+Data: (8 bytes)
+[000] 09 0B 00 DD E6 3D FE 98                           ^I^K^@M-]M-f=M-~M-^X 
+smb_bcc=25
+smb_buf[]=
+[000] 1B 18 F0 78 CF 8D B0 F2  98 FB 01 E8 DC 80 73 91  ^[^XM-pxM-OM-^MM-0M-r M-^XM-{^AM-hM-\M-^@sM-^Q
+[010] 5F 14 BD 6A 33 BC 84 DC  3D                       _^TM-=j3M-<M-^DM-\ =
+
+    9  1970-01-01 00:16:48.000008 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 79)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x8055), seq 8:47, ack 1, win 8192, length 39
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=35 (0x23)
+
+SMB PACKET: SMBunlink (REQUEST)
+SMB Command   =  0x6
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x1
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+   10  1970-01-01 00:16:49.000009 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 141)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0xf590), seq 9:110, ack 1, win 8192, length 101
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=97 (0x61)
+
+SMB PACKET: SMBunlink (REQUEST)
+SMB Command   =  0x6
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  0 (0x0)
+Proc ID       =  0 (0x0)
+UID           =  0 (0x0)
+MID           =  0 (0x0)
+Word Count    =  17 (0x11)
+Attrib=
+Data: (32 bytes)
+[000] 0B 00 00 00 00 00 00 00  00 00 E8 03 00 00 00 00  ^K^@^@^@^@^@^@^@ ^@^@M-h^C^@^@^@^@
+[010] 00 00 00 00 0B 00 56 00  03 00 01 00 01 00 02 00  ^@^@^@^@^K^@V^@ ^C^@^A^@^A^@^B^@
+smb_bcc=28
+Path=Error! ASCIIZ buffer of type 92
+
+   11  1970-01-01 00:16:50.000010 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 139)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x4e45), seq 10:109, ack 1, win 8192, length 99
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=95 (0x5f)
+
+SMB PACKET: SMBmv (REPLY)
+SMB Command   =  0x7
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  11 (0xb)
+smb_vwv[0]=61026 (0xEE62)
+smb_vwv[1]=56087 (0xDB17)
+smb_vwv[2]=25416 (0x6348)
+smb_vwv[3]=28082 (0x6DB2)
+smb_vwv[4]=30808 (0x7858)
+smb_vwv[5]=18021 (0x4665)
+smb_vwv[6]=8701 (0x21FD)
+smb_vwv[7]=34556 (0x86FC)
+smb_vwv[8]=51953 (0xCAF1)
+smb_vwv[9]=25148 (0x623C)
+smb_vwv[10]=34745 (0x87B9)
+smb_bcc=38
+smb_buf[]=
+[000] D6 1E 1E E0 D6 F7 02 42  E2 B3 FF EC 45 91 B6 79  M-V^^^^M-`M-VM-w^BB M-bM-3M-^?M-lEM-^QM-6y
+[010] 4B 9B 0E 76 76 70 1C 98  F8 1F D8 58 46 2D E9 ED  KM-^[^Nvvp^\M-^X M-x^_M-XXF-M-iM-m
+[020] 02 CD 5E 91 1F 7E                                 ^BM-M^M-^Q^_~ 
+
+   12  1970-01-01 00:16:51.000011 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 117)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0xdcc9), seq 11:88, ack 1, win 8192, length 77
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=73 (0x49)
+
+SMB PACKET: SMBgetatr (REQUEST)
+SMB Command   =  0x8
+Error class   =  0x8
+Error code    =  24944 (0x6170)
+Flags1        =  0x0
+Flags2        =  0x1
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  8 (0x8)
+NTError = 0x61701908
+smb_vwv[0]=56911 (0xDE4F)
+smb_vwv[1]=10190 (0x27CE)
+smb_vwv[2]=24906 (0x614A)
+smb_vwv[3]=16973 (0x424D)
+smb_vwv[4]=12170 (0x2F8A)
+smb_vwv[5]=26980 (0x6964)
+smb_vwv[6]=12521 (0x30E9)
+smb_vwv[7]=2277 (0x8E5)
+smb_bcc=22
+Path=Error! ASCIIZ buffer of type 63
+
+   13  1970-01-01 00:16:52.000012 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 79)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x7f11), seq 12:51, ack 1, win 8192, length 39
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=35 (0x23)
+
+SMB PACKET: SMBsetatr (REQUEST)
+SMB Command   =  0x9
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+   14  1970-01-01 00:16:53.000013 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 141)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0xf28c), seq 13:114, ack 1, win 8192, length 101
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=97 (0x61)
+
+SMB PACKET: SMBsetatr (REQUEST)
+SMB Command   =  0x9
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  0 (0x0)
+Proc ID       =  0 (0x0)
+UID           =  0 (0x0)
+MID           =  0 (0x0)
+Word Count    =  17 (0x11)
+Attribute=
+Time=1979-12-11 00:00:00
+Res=(0x0,0x0,0x0,0x3E8,0x0)
+Data: (18 bytes)
+[000] 00 00 00 00 00 00 0B 00  56 00 03 00 01 00 01 00  ^@^@^@^@^@^@^K^@ V^@^C^@^A^@^A^@
+[010] 02 00                                             ^B^@ 
+smb_bcc=28
+Path=Error! ASCIIZ buffer of type 92
+
+   15  1970-01-01 00:16:54.000014 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 111)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0xf41a), seq 14:85, ack 1, win 8192, length 71
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=67 (0x43)
+
+SMB PACKET: SMBread (REPLY)
+SMB Command   =  0xA
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  16 (0x10)
+Count=58866 (0xe5f2)
+Res=(0x55EA,0x3464,0x3956,0x5F1E)
+Data: (22 bytes)
+[000] 80 DA BD 61 01 04 02 1B  6A D5 54 14 F1 EF FC DF  M-^@M-ZM-=a^A^D^B^[ jM-UT^TM-qM-oM-|M-_
+[010] 8A 4B D4 8B B0 83                                 M-^JKM-TM-^KM-0M-^C 
+smb_bcc=0
+
+   16  1970-01-01 00:16:55.000015 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 178)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0xecd0), seq 15:153, ack 1, win 8192, length 138
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=134 (0x86)
+
+SMB PACKET: SMBwrite (REQUEST)
+SMB Command   =  0xB
+Error class   =  0x5C
+Error code    =  39349 (0x99b5)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  12 (0xc)
+SMBError = ERROR: Unknown error (92,39349)
+Handle=46809 (0xb6d9)
+ByteCount=2089 (0x829)
+Offset=-1804154621 (0x9476c903)
+CountLeft=37070 (0x90ce)
+Data: (14 bytes)
+[000] D3 F1 8B BE 6E 2F 55 3A  34 83 F3 D0 83 5D        M-SM-qM-^KM->n/U: 4M-^CM-sM-PM-^C]
+smb_bcc=75
+smb_buf[]=
+[000] 3C 4A 89 3B A3 1C A2 D0  52 13 76 60 5D E0 2A 8C  <JM-^I;M-#^\M-"M-P R^Sv`]M-`*M-^L
+[010] EA 5F 42 6C C3 13 A7 50  93 B4 DF D3 BF CF 09 6F  M-j_BlM-C^SM-'P M-^SM-4M-_M-SM-?M-O^Io
+[020] 45 6F 95 30 EA A5 0F 5D  56 D8 B8 22 90 2E 63 B5  EoM-^U0M-jM-%^O] VM-XM-8"M-^P.cM-5
+[030] 1A 5A A8 03 42 54 0D 01  D4 DD 62 4C E6 75 33 BD  ^ZZM-(^CBT^M^A M-TM-]bLM-fu3M-=
+[040] 37 67 53 CD D9 83 D6 24  68 3E F2                 7gSM-MM-YM-^CM-V$ h>M-r
+
+   17  1970-01-01 00:16:56.000016 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 79)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x7a4d), seq 16:55, ack 1, win 8192, length 39
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=35 (0x23)
+
+SMB PACKET: SMBlock (REQUEST)
+SMB Command   =  0xC
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x1
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+   18  1970-01-01 00:16:57.000017 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 141)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0xef88), seq 17:118, ack 1, win 8192, length 101
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=97 (0x61)
+
+SMB PACKET: SMBlock (REQUEST)
+SMB Command   =  0xC
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  0 (0x0)
+Proc ID       =  0 (0x0)
+UID           =  0 (0x0)
+MID           =  0 (0x0)
+Word Count    =  17 (0x11)
+Handle=0 (0x0)
+Count=11 (0xb)
+Offset=0 (0x0)
+Data: (24 bytes)
+[000] 00 00 E8 03 00 00 00 00  00 00 00 00 0B 00 56 00  ^@^@M-h^C^@^@^@^@ ^@^@^@^@^K^@V^@
+[010] 03 00 01 00 01 00 02 00                           ^C^@^A^@^A^@^B^@ 
+smb_bcc=28
+smb_buf[]=
+[000] 5C 4D 41 49 4C 53 4C 4F  54 5C 42 52 4F 57 53 45  \MAILSLO T\BROWSE
+[010] 00 02 00 44 4A 50 39 35  53 30 4A 00              ^@^B^@DJP95 S0J^@
+
+   19  1970-01-01 00:16:58.000018 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0xdac0), seq 18:121, ack 1, win 8192, length 103
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=99 (0x63)
+
+SMB PACKET: SMBunlock (REPLY)
+SMB Command   =  0xD
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  17 (0x11)
+smb_vwv[0]=30060 (0x756C)
+smb_vwv[1]=45901 (0xB34D)
+smb_vwv[2]=30898 (0x78B2)
+smb_vwv[3]=38813 (0x979D)
+smb_vwv[4]=17855 (0x45BF)
+smb_vwv[5]=50032 (0xC370)
+smb_vwv[6]=1406 (0x57E)
+smb_vwv[7]=42038 (0xA436)
+smb_vwv[8]=35304 (0x89E8)
+smb_vwv[9]=29974 (0x7516)
+smb_vwv[10]=1807 (0x70F)
+smb_vwv[11]=38602 (0x96CA)
+smb_vwv[12]=42904 (0xA798)
+smb_vwv[13]=37599 (0x92DF)
+smb_vwv[14]=42170 (0xA4BA)
+smb_vwv[15]=33666 (0x8382)
+smb_vwv[16]=58077 (0xE2DD)
+smb_bcc=30
+smb_buf[]=
+[000] A6 40 36 1E 50 8D E8 FF  1B 34 98 4D 65 43 BE 9A  M-&@6^^PM-^MM-hM-^? ^[4M-^XMeCM->M-^Z
+[010] B1 01 F0 57 BA 47 02 F4  AA 19 3F 93 1C 31        M-1^AM-pWM-:G^BM-t M-*^Y?M-^S^\1
+
+   20  1970-01-01 00:16:59.000019 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 178)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x9feb), seq 19:157, ack 1, win 8192, length 138
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=134 (0x86)
+
+SMB PACKET: SMBctemp (REQUEST)
+SMB Command   =  0xE
+Error class   =  0xD4
+Error code    =  43590 (0xaa46)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  22 (0x16)
+NTError = 0xaa465cd4
+smb_vwv[0]=58801 (0xE5B1)
+smb_vwv[1]=39115 (0x98CB)
+smb_vwv[2]=13320 (0x3408)
+smb_vwv[3]=57123 (0xDF23)
+smb_vwv[4]=51579 (0xC97B)
+smb_vwv[5]=63762 (0xF912)
+smb_vwv[6]=24786 (0x60D2)
+smb_vwv[7]=43747 (0xAAE3)
+smb_vwv[8]=48413 (0xBD1D)
+smb_vwv[9]=12392 (0x3068)
+smb_vwv[10]=42810 (0xA73A)
+smb_vwv[11]=1216 (0x4C0)
+smb_vwv[12]=12652 (0x316C)
+smb_vwv[13]=19888 (0x4DB0)
+smb_vwv[14]=33613 (0x834D)
+smb_vwv[15]=13539 (0x34E3)
+smb_vwv[16]=8401 (0x20D1)
+smb_vwv[17]=41767 (0xA327)
+smb_vwv[18]=11388 (0x2C7C)
+smb_vwv[19]=65233 (0xFED1)
+smb_vwv[20]=56664 (0xDD58)
+smb_vwv[21]=62641 (0xF4B1)
+smb_bcc=55
+smb_buf[]=
+[000] D3 E7 A5 FA 99 D9 FD 85  C7 FA F7 88 FC A0 14 D9  M-SM-gM-%M-zM-^YM-YM-}M-^E M-GM-zM-wM-^HM-|M- ^TM-Y
+[010] C2 27 90 6D 72 7F 64 51  00 DC D9 65 60 94 C4 62  M-B'M-^Pmr^?dQ ^@M-\M-Ye`M-^TM-Db
+[020] C8 24 DE A7 C9 D7 70 0D  FF 47 B7 F2 4F B4 53 D8  M-H$M-^M-'M-IM-Wp^M M-^?GM-7M-rOM-4SM-X
+[030] 4B 68 B8 58 6C B0 02                              KhM-8XlM-0^B 
+
+   21  1970-01-01 00:17:00.000020 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 79)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x78c9), seq 20:59, ack 1, win 8192, length 39
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=35 (0x23)
+
+SMB PACKET: SMBmknew (REQUEST)
+SMB Command   =  0xF
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+   22  1970-01-01 00:17:01.000021 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 141)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0xec84), seq 21:122, ack 1, win 8192, length 101
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=97 (0x61)
+
+SMB PACKET: SMBmknew (REQUEST)
+SMB Command   =  0xF
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  0 (0x0)
+Proc ID       =  0 (0x0)
+UID           =  0 (0x0)
+MID           =  0 (0x0)
+Word Count    =  17 (0x11)
+Attrib=
+Time=1979-12-11 00:00:00
+Data: (28 bytes)
+[000] 00 00 00 00 00 00 E8 03  00 00 00 00 00 00 00 00  ^@^@^@^@^@^@M-h^C ^@^@^@^@^@^@^@^@
+[010] 0B 00 56 00 03 00 01 00  01 00 02 00              ^K^@V^@^C^@^A^@ ^A^@^B^@
+smb_bcc=28
+Path=Error! ASCIIZ buffer of type 92
+
+   23  1970-01-01 00:17:02.000022 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 120)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x36a3), seq 22:102, ack 1, win 8192, length 80
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=76 (0x4c)
+
+SMB PACKET: SMBchkpth (REPLY)
+SMB Command   =  0x10
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  18 (0x12)
+smb_vwv[0]=63201 (0xF6E1)
+smb_vwv[1]=35190 (0x8976)
+smb_vwv[2]=16070 (0x3EC6)
+smb_vwv[3]=27522 (0x6B82)
+smb_vwv[4]=2324 (0x914)
+smb_vwv[5]=55287 (0xD7F7)
+smb_vwv[6]=38624 (0x96E0)
+smb_vwv[7]=65332 (0xFF34)
+smb_vwv[8]=15212 (0x3B6C)
+smb_vwv[9]=41483 (0xA20B)
+smb_vwv[10]=47468 (0xB96C)
+smb_vwv[11]=1200 (0x4B0)
+smb_vwv[12]=10251 (0x280B)
+smb_vwv[13]=7817 (0x1E89)
+smb_vwv[14]=41434 (0xA1DA)
+smb_vwv[15]=63923 (0xF9B3)
+smb_vwv[16]=47573 (0xB9D5)
+smb_vwv[17]=3941 (0xF65)
+smb_bcc=5
+smb_buf[]=
+[000] 21 4D 77 F7 FF                                    !MwM-wM-^? 
+
+   24  1970-01-01 00:17:03.000023 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 171)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x632a), seq 23:154, ack 1, win 8192, length 131
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=127 (0x7f)
+
+SMB PACKET: SMBexit (REQUEST)
+SMB Command   =  0x11
+Error class   =  0xE4
+Error code    =  6647 (0x19f7)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  3 (0x3)
+NTError = 0x19f721e4
+smb_vwv[0]=62684 (0xF4DC)
+smb_vwv[1]=19303 (0x4B67)
+smb_vwv[2]=45662 (0xB25E)
+smb_bcc=86
+smb_buf[]=
+[000] 13 22 48 93 E8 56 84 81  B2 22 F0 47 20 62 AA F5  ^S"HM-^SM-hVM-^DM-^A M-2"M-pG bM-*M-u
+[010] FF 90 FD 54 AB D3 1E E7  86 09 C5 A3 12 4C 66 64  M-^?M-^PM-}TM-+M-S^^M-g M-^F^IM-EM-#^RLfd
+[020] 08 C0 AD A3 5A DF EE 9C  C3 30 41 AC A2 7D 9D A0  ^HM-@M--M-#ZM-_M-nM-^\ M-C0AM-,M-"}M-^]M- 
+[030] E6 68 E3 1F FC A6 72 05  AA 73 9A 27 3B F3 76 07  M-fhM-c^_M-|M-&r^E M-*sM-^Z';M-sv^G
+[040] 1F 9F 0F 4C 1F 31 E6 C0  6B 62 7F FE E3 04 38 55  ^_M-^_^OL^_1M-fM-@ kb^?M-~M-c^D8U
+[050] C3 DA 02 7E D7 FA                                 M-CM-Z^B~M-WM-z 
+
+   25  1970-01-01 00:17:04.000024 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 79)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x75c5), seq 24:63, ack 1, win 8192, length 39
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=35 (0x23)
+
+SMB PACKET: SMBlseek (REQUEST)
+SMB Command   =  0x12
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+   26  1970-01-01 00:17:05.000025 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 141)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0xe980), seq 25:126, ack 1, win 8192, length 101
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=97 (0x61)
+
+SMB PACKET: SMBlseek (REQUEST)
+SMB Command   =  0x12
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  0 (0x0)
+Proc ID       =  0 (0x0)
+UID           =  0 (0x0)
+MID           =  0 (0x0)
+Word Count    =  17 (0x11)
+Handle=0 (0x0)
+Mode=0xB
+Offset=0 (0x0)
+Data: (26 bytes)
+[000] 00 00 00 00 E8 03 00 00  00 00 00 00 00 00 0B 00  ^@^@^@^@M-h^C^@^@ ^@^@^@^@^@^@^K^@
+[010] 56 00 03 00 01 00 01 00  02 00                    V^@^C^@^A^@^A^@ ^B^@
+smb_bcc=28
+Offset=1229016412 (0x49414d5c)
+Data: (24 bytes)
+[000] 4C 53 4C 4F 54 5C 42 52  4F 57 53 45 00 02 00 44  LSLOT\BR OWSE^@^B^@D
+[010] 4A 50 39 35 53 30 4A 00                           JP95S0J^@ 
+
+   27  1970-01-01 00:17:06.000026 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 103)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x5a2b), seq 26:89, ack 1, win 8192, length 63
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=59 (0x3b)
+
+SMB PACKET: SMBlockread (REPLY)
+SMB Command   =  0x13
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  5 (0x5)
+Count=22821 (0x5925)
+Res=(0xF473,0x103F,0xEC83,0xBB6E)
+smb_bcc=14
+smb_buf[]=
+[000] D7 01 4E 7E 67 97 16 B1  47 82 D8 06 4B BD        M-W^AN~gM-^W^VM-1 GM-^BM-X^FKM-=
+
+   28  1970-01-01 00:17:07.000027 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 132)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x06d1), seq 27:119, ack 1, win 8192, length 92
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=88 (0x58)
+
+SMB PACKET: SMBwriteunlock (REQUEST)
+SMB Command   =  0x14
+Error class   =  0xE3
+Error code    =  63702 (0xf8d6)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  4 (0x4)
+SMBError = ERRRMX3 - 63702
+Handle=51162 (0xc7da)
+ByteCount=41059 (0xa063)
+Offset=1679314706 (0x64184f12)
+CountLeft=smb_bcc=45
+smb_buf[]=
+[000] 7E 2B 99 F3 4B 75 2C 92  F6 5E AA E0 5D D7 37 2B  ~+M-^YM-sKu,M-^R M-v^M-*M-`]M-W7+
+[010] 66 99 FD 00 E1 73 06 1F  BA AD 64 16 97 23 67 13  fM-^YM-}^@M-as^F^_ M-:M--d^VM-^W#g^S
+[020] F6 4F C2 D0 3F FA 03 33  EB 87 43 6F 1D           M-vOM-BM-P?M-z^C3 M-kM-^GCo^]
+
+   29  1970-01-01 00:17:08.000028 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 79)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x6dc1), seq 28:67, ack 1, win 8192, length 39
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=35 (0x23)
+
+SMB PACKET: SMBreadbraw (REQUEST)
+SMB Command   =  0x1A
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+   30  1970-01-01 00:17:09.000029 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 141)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0xe17c), seq 29:130, ack 1, win 8192, length 101
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=97 (0x61)
+
+SMB PACKET: SMBreadbraw (REQUEST)
+SMB Command   =  0x1A
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  0 (0x0)
+Proc ID       =  0 (0x0)
+UID           =  0 (0x0)
+MID           =  0 (0x0)
+Word Count    =  17 (0x11)
+Handle=0 (0x0)
+Offset=11 (0xb)
+MaxCount=0 (0x0)
+MinCount=0 (0x0)
+TimeOut=65536000 (0x3e80000)
+Res=0 (0x0)
+Data: (18 bytes)
+[000] 00 00 00 00 00 00 0B 00  56 00 03 00 01 00 01 00  ^@^@^@^@^@^@^K^@ V^@^C^@^A^@^A^@
+[010] 02 00                                             ^B^@ 
+smb_bcc=28
+smb_buf[]=
+[000] 5C 4D 41 49 4C 53 4C 4F  54 5C 42 52 4F 57 53 45  \MAILSLO T\BROWSE
+[010] 00 02 00 44 4A 50 39 35  53 30 4A 00              ^@^B^@DJP95 S0J^@
+
+   31  1970-01-01 00:17:10.000030 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 124)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0xf397), seq 30:114, ack 1, win 8192, length 84
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=80 (0x50)
+
+SMB PACKET: SMBreadBmpx (REPLY)
+SMB Command   =  0x1B
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  16 (0x10)
+Offset=-270902080 (0xefda5cc0)
+TotCount=21003 (0x520b)
+Remaining=988 (0x3dc)
+Res=(0x60AA,0x91A1)
+DataSize=54693 (0xd5a5)
+DataOff=32462 (0x7ece)
+Data: (16 bytes)
+[000] 39 50 31 7D A6 C7 14 95  BD AE F7 7C 1F 8D B7 8D  9P1}M-&M-G^TM-^U M-=M-.M-w|^_M-^MM-7M-^M
+smb_bcc=13
+smb_buf[]=
+[000] B5 E9 15 14 F1 BE 8E BC  6F 9E C6 F5 C9           M-5M-i^U^TM-qM->M-^NM-< oM-^^M-FM-uM-I
+
+   32  1970-01-01 00:17:11.000031 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 152)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0xd964), seq 31:143, ack 1, win 8192, length 112
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=108 (0x6c)
+
+SMB PACKET: SMBreadBs (REQUEST)
+SMB Command   =  0x1C
+Error class   =  0xD4
+Error code    =  23215 (0x5aaf)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  30 (0x1e)
+SMBError = ERROR: Unknown error (212,23215)
+smb_vwv[0]=15597 (0x3CED)
+smb_vwv[1]=7917 (0x1EED)
+smb_vwv[2]=10579 (0x2953)
+smb_vwv[3]=9680 (0x25D0)
+smb_vwv[4]=59796 (0xE994)
+smb_vwv[5]=59743 (0xE95F)
+smb_vwv[6]=12134 (0x2F66)
+smb_vwv[7]=23520 (0x5BE0)
+smb_vwv[8]=12621 (0x314D)
+smb_vwv[9]=51943 (0xCAE7)
+smb_vwv[10]=29536 (0x7360)
+smb_vwv[11]=10109 (0x277D)
+smb_vwv[12]=21604 (0x5464)
+smb_vwv[13]=8043 (0x1F6B)
+smb_vwv[14]=15259 (0x3B9B)
+smb_vwv[15]=49775 (0xC26F)
+smb_vwv[16]=60751 (0xED4F)
+smb_vwv[17]=57549 (0xE0CD)
+smb_vwv[18]=44442 (0xAD9A)
+smb_vwv[19]=35187 (0x8973)
+smb_vwv[20]=19770 (0x4D3A)
+smb_vwv[21]=42207 (0xA4DF)
+smb_vwv[22]=31646 (0x7B9E)
+smb_vwv[23]=64797 (0xFD1D)
+smb_vwv[24]=30396 (0x76BC)
+smb_vwv[25]=5146 (0x141A)
+smb_vwv[26]=65319 (0xFF27)
+smb_vwv[27]=10889 (0x2A89)
+smb_vwv[28]=11960 (0x2EB8)
+smb_vwv[29]=58088 (0xE2E8)
+smb_bcc=13
+smb_buf[]=
+[000] 9E 31 B7 1B 4D AD A0 7A  D9 4D FF A1 09           M-^^1M-7^[MM--M- z M-YMM-^?M-!^I
+
+   33  1970-01-01 00:17:12.000032 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 79)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x693d), seq 32:71, ack 1, win 8192, length 39
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=35 (0x23)
+
+SMB PACKET: SMBwritebraw (REQUEST)
+SMB Command   =  0x1D
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x1
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+   34  1970-01-01 00:17:13.000033 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 141)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0xde78), seq 33:134, ack 1, win 8192, length 101
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=97 (0x61)
+
+SMB PACKET: SMBwritebraw (REQUEST)
+SMB Command   =  0x1D
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  0 (0x0)
+Proc ID       =  0 (0x0)
+UID           =  0 (0x0)
+MID           =  0 (0x0)
+Word Count    =  17 (0x11)
+Handle=0 (0x0)
+TotalCount=11 (0xb)
+Res=0x0
+Offset=0 (0x0)
+TimeOut=65536000 (0x3e80000)
+WMode=0x0
+Res2=0x0
+DataSize=0 (0x0)
+DataOff=11 (0xb)
+Data: (10 bytes)
+[000] 56 00 03 00 01 00 01 00  02 00                    V^@^C^@^A^@^A^@ ^B^@
+smb_bcc=28
+smb_buf[]=
+[000] 5C 4D 41 49 4C 53 4C 4F  54 5C 42 52 4F 57 53 45  \MAILSLO T\BROWSE
+[010] 00 02 00 44 4A 50 39 35  53 30 4A 00              ^@^B^@DJP95 S0J^@
+
+   35  1970-01-01 00:17:14.000034 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 116)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0xad0e), seq 34:110, ack 1, win 8192, length 76
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=72 (0x48)
+
+SMB PACKET: SMBwriteBmpx (REPLY)
+SMB Command   =  0x1E
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  2 (0x2)
+Remaining=22011 (0x55fb)
+Data: (2 bytes)
+[000] 6F E9                                             oM-i 
+smb_bcc=33
+smb_buf[]=
+[000] A3 95 44 C4 76 30 9E 74  00 E8 1F 1E 4E 83 F3 E8  M-#M-^UDM-Dv0M-^^t ^@M-h^_^^NM-^CM-sM-h
+[010] 79 78 2E AB ED 43 91 64  7C E2 7F 2A 68 24 CE 0A  yx.M-+M-mCM-^Qd |M-b^?*h$M-N^J
+[020] DE                                                M-^ 
+
+   36  1970-01-01 00:17:15.000035 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 127)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0xa031), seq 35:122, ack 1, win 8192, length 87
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=83 (0x53)
+
+SMB PACKET: SMBwriteBs (REQUEST)
+SMB Command   =  0x1F
+Error class   =  0xD7
+Error code    =  39869 (0x9bbd)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  16 (0x10)
+SMBError = ERROR: Unknown error (215,39869)
+Handle=63517 (0xf81d)
+TotCount=27836 (0x6cbc)
+Offset=-1013984561 (0xc38fd2cf)
+Res=0x76E6B10F
+DataSize=58357 (0xe3f5)
+DataOff=8750 (0x222e)
+Data: (16 bytes)
+[000] 16 27 5F 47 27 3F BB 44  CF 6D 79 11 49 D8 90 AB  ^V'_G'?M-;D M-Omy^QIM-XM-^PM-+
+smb_bcc=16
+smb_buf[]=
+[000] 8F 23 12 26 25 EE 89 20  37 25 06 BF 20 28 C5 9C  M-^O#^R&%M-nM-^I  7%^FM-? (M-EM-^\
+
+   37  1970-01-01 00:17:16.000036 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 79)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x6779), seq 36:75, ack 1, win 8192, length 39
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=35 (0x23)
+
+SMB PACKET: SMBwritec (REQUEST)
+SMB Command   =  0x20
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+   38  1970-01-01 00:17:17.000037 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 141)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0xdb74), seq 37:138, ack 1, win 8192, length 101
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=97 (0x61)
+
+SMB PACKET: SMBwritec (REQUEST)
+SMB Command   =  0x20
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  0 (0x0)
+Proc ID       =  0 (0x0)
+UID           =  0 (0x0)
+MID           =  0 (0x0)
+Word Count    =  17 (0x11)
+smb_vwv[0]=0 (0x0)
+smb_vwv[1]=11 (0xB)
+smb_vwv[2]=0 (0x0)
+smb_vwv[3]=0 (0x0)
+smb_vwv[4]=0 (0x0)
+smb_vwv[5]=0 (0x0)
+smb_vwv[6]=1000 (0x3E8)
+smb_vwv[7]=0 (0x0)
+smb_vwv[8]=0 (0x0)
+smb_vwv[9]=0 (0x0)
+smb_vwv[10]=0 (0x0)
+smb_vwv[11]=11 (0xB)
+smb_vwv[12]=86 (0x56)
+smb_vwv[13]=3 (0x3)
+smb_vwv[14]=1 (0x1)
+smb_vwv[15]=1 (0x1)
+smb_vwv[16]=2 (0x2)
+smb_bcc=28
+smb_buf[]=
+[000] 5C 4D 41 49 4C 53 4C 4F  54 5C 42 52 4F 57 53 45  \MAILSLO T\BROWSE
+[010] 00 02 00 44 4A 50 39 35  53 30 4A 00              ^@^B^@DJP95 S0J^@
+
+   39  1970-01-01 00:17:18.000038 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 101)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x5f2a), seq 38:99, ack 1, win 8192, length 61
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=57 (0x39)
+
+SMB PACKET: SMBsetattrE (REPLY)
+SMB Command   =  0x22
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  7 (0x7)
+smb_vwv[0]=19914 (0x4DCA)
+smb_vwv[1]=6296 (0x1898)
+smb_vwv[2]=22458 (0x57BA)
+smb_vwv[3]=22878 (0x595E)
+smb_vwv[4]=34386 (0x8652)
+smb_vwv[5]=7539 (0x1D73)
+smb_vwv[6]=54970 (0xD6BA)
+smb_bcc=8
+smb_buf[]=
+[000] 4C 80 F6 DB A4 1C 35 F4                           LM-^@M-vM-[M-$^\5M-t 
+
+   40  1970-01-01 00:17:19.000039 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 193)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0xf3e7), seq 39:192, ack 1, win 8192, length 153
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=149 (0x95)
+
+SMB PACKET: SMBgetattrE (REQUEST)
+SMB Command   =  0x23
+Error class   =  0xA4
+Error code    =  4078 (0xfee)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  15 (0xf)
+SMBError = ERROR: Unknown error (164,4078)
+Handle=50200 (0xc418)
+Data: (28 bytes)
+[000] FA DF E4 0C B3 30 3A 01  34 59 C3 31 EE CC AE 78  M-zM-_M-d^LM-30:^A 4YM-C1M-nM-LM-.x
+[010] AF 30 CF 85 F5 53 F0 89  D2 C3 2F E5              M-/0M-OM-^EM-uSM-pM-^I M-RM-C/M-e
+smb_bcc=84
+smb_buf[]=
+[000] FC 18 19 03 52 E0 B1 29  03 4C CF 7D 7C 1E F4 65  M-|^X^Y^CRM-`M-1) ^CLM-O}|^^M-te
+[010] 92 CF 42 E5 A5 3F F0 45  E8 E6 5D 80 FA C8 30 2D  M-^RM-OBM-eM-%?M-pE M-hM-f]M-^@M-zM-H0-
+[020] 75 3F BB 6E 85 7E 40 AF  80 2B 5E 68 8D EE A2 53  u?M-;nM-^E~@M-/ M-^@+^hM-^MM-nM-"S
+[030] 21 61 6C 3C 6D D0 D1 24  D7 24 4B D8 B1 46 D6 C9  !al<mM-PM-Q$ M-W$KM-XM-1FM-VM-I
+[040] 21 47 C1 65 80 D4 08 5F  A6 22 BC 90 5F 70 C7 10  !GM-AeM-^@M-T^H_ M-&"M-<M-^P_pM-G^P
+[050] 97 27 9F C4                                       M-^W'M-^_M-D 
+
+   41  1970-01-01 00:17:20.000040 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 79)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x6375), seq 40:79, ack 1, win 8192, length 39
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=35 (0x23)
+
+SMB PACKET: SMBlockingX (REQUEST)
+SMB Command   =  0x24
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+ [|smb]
+   42  1970-01-01 00:17:21.000041 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 141)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0xd770), seq 41:142, ack 1, win 8192, length 101
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=97 (0x61)
+
+SMB PACKET: SMBlockingX (REQUEST)
+SMB Command   =  0x24
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  0 (0x0)
+Proc ID       =  0 (0x0)
+UID           =  0 (0x0)
+MID           =  0 (0x0)
+Word Count    =  17 (0x11)
+Com2=0x0
+Off2=11 (0xb)
+Handle=0 (0x0)
+LockType=0x0
+TimeOut=0 (0x0)
+UnlockCount=1000 (0x3e8)
+LockCount=0 (0x0)
+Data: (18 bytes)
+[000] 00 00 00 00 00 00 0B 00  56 00 03 00 01 00 01 00  ^@^@^@^@^@^@^K^@ V^@^C^@^A^@^A^@
+[010] 02 00                                             ^B^@ 
+smb_bcc=28
+Process=19804 (0x4d5c)
+Offset=1397508417 (0x534c4941)
+Length=1549029196 (0x5c544f4c)
+Process=21058 (0x5242)
+Offset=1163089743 (0x4553574f)
+Length=1140851200 (0x44000200)
+Process=20554 (0x504a)
+Offset=810759481 (0x30533539)
+Length= [|smb]
+   43  1970-01-01 00:17:22.000042 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 138)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x5dfb), seq 42:140, ack 1, win 8192, length 98
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=94 (0x5e)
+
+SMB PACKET: SMBtrans (REPLY)
+SMB Command   =  0x25
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  16 (0x10)
+TotParamCnt=65365 (0xff55)
+TotDataCnt=16892 (0x41fc)
+Res1=15661 (0x3d2d)
+ParamCnt=7641 (0x1dd9)
+ParamOff=30502 (0x7726)
+Res2=14005 (0x36b5)
+DataCnt=34304 (0x8600)
+DataOff=27488 (0x6b60)
+Res3=7357 (0x1cbd)
+Lsetup=9063 (0x2367)
+smb_bcc=27
+
+   44  1970-01-01 00:17:23.000043 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 216)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x57b9), seq 43:219, ack 1, win 8192, length 176
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=172 (0xac)
+
+SMB PACKET: SMBtranss (REQUEST)
+SMB Command   =  0x26
+Error class   =  0x8F
+Error code    =  22566 (0x5826)
+Flags1        =  0x0
+Flags2        =  0x1
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  11 (0xb)
+NTError = 0x5826ed8f
+smb_vwv[0]=44016 (0xABF0)
+smb_vwv[1]=56893 (0xDE3D)
+smb_vwv[2]=13762 (0x35C2)
+smb_vwv[3]=29236 (0x7234)
+smb_vwv[4]=57899 (0xE22B)
+smb_vwv[5]=32626 (0x7F72)
+smb_vwv[6]=17744 (0x4550)
+smb_vwv[7]=57275 (0xDFBB)
+smb_vwv[8]=53816 (0xD238)
+smb_vwv[9]=10915 (0x2AA3)
+smb_vwv[10]=28211 (0x6E33)
+smb_bcc=115
+smb_buf[]=
+[000] A3 F5 05 8C 17 F6 F7 D6  B2 3E 13 EC DC 05 84 FE  M-#M-u^EM-^L^WM-vM-wM-V M-2>^SM-lM-\^EM-^DM-~
+[010] 79 82 FB FE 97 DE 7A 1F  B0 4E 5D 4B 6C C4 01 04  yM-^BM-{M-~M-^WM-^z^_ M-0N]KlM-D^A^D
+[020] 70 0E D7 06 0E A2 28 21  6A E1 ED E0 ED 4B 1A 07  p^NM-W^F^NM-"(! jM-aM-mM-`M-mK^Z^G
+[030] 00 47 00 D8 19 AB B7 7B  F3 4F 22 E8 26 F9 55 B4  ^@G^@M-X^YM-+M-7{ M-sO"M-h&M-yUM-4
+[040] 7D 99 B8 C8 5B 81 B7 E3  A6 35 FD E3 A9 5B 58 E0  }M-^YM-8M-H[M-^AM-7M-c M-&5M-}M-cM-)[XM-`
+[050] F7 D6 9B 0A 08 E4 4F 5F  9E A4 9C 1F F1 8C 26 C5  M-wM-VM-^[^J^HM-dO_ M-^^M-$M-^\^_M-qM-^L&M-E
+[060] 5E 7D 3A A6 C9 16 2D 3B  A9 19 0A A7 39 11 DE 5B  ^}:M-&M-I^V-; M-)^Y^JM-'9^QM-^[
+[070] 6E 1D 41                                          n^]A 
+
+   45  1970-01-01 00:17:24.000044 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 79)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x6071), seq 44:83, ack 1, win 8192, length 39
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=35 (0x23)
+
+SMB PACKET: SMBioctl (REQUEST)
+SMB Command   =  0x27
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+   46  1970-01-01 00:17:25.000045 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 141)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0xd46c), seq 45:146, ack 1, win 8192, length 101
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=97 (0x61)
+
+SMB PACKET: SMBioctl (REQUEST)
+SMB Command   =  0x27
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  0 (0x0)
+Proc ID       =  0 (0x0)
+UID           =  0 (0x0)
+MID           =  0 (0x0)
+Word Count    =  17 (0x11)
+smb_vwv[0]=0 (0x0)
+smb_vwv[1]=11 (0xB)
+smb_vwv[2]=0 (0x0)
+smb_vwv[3]=0 (0x0)
+smb_vwv[4]=0 (0x0)
+smb_vwv[5]=0 (0x0)
+smb_vwv[6]=1000 (0x3E8)
+smb_vwv[7]=0 (0x0)
+smb_vwv[8]=0 (0x0)
+smb_vwv[9]=0 (0x0)
+smb_vwv[10]=0 (0x0)
+smb_vwv[11]=11 (0xB)
+smb_vwv[12]=86 (0x56)
+smb_vwv[13]=3 (0x3)
+smb_vwv[14]=1 (0x1)
+smb_vwv[15]=1 (0x1)
+smb_vwv[16]=2 (0x2)
+smb_bcc=28
+smb_buf[]=
+[000] 5C 4D 41 49 4C 53 4C 4F  54 5C 42 52 4F 57 53 45  \MAILSLO T\BROWSE
+[010] 00 02 00 44 4A 50 39 35  53 30 4A 00              ^@^B^@DJP95 S0J^@
+
+   47  1970-01-01 00:17:26.000046 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 110)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x7a08), seq 46:116, ack 1, win 8192, length 70
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=66 (0x42)
+
+SMB PACKET: SMBioctls (REPLY)
+SMB Command   =  0x28
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x1
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  10 (0xa)
+smb_vwv[0]=41559 (0xA257)
+smb_vwv[1]=7431 (0x1D07)
+smb_vwv[2]=21580 (0x544C)
+smb_vwv[3]=36928 (0x9040)
+smb_vwv[4]=31469 (0x7AED)
+smb_vwv[5]=29846 (0x7496)
+smb_vwv[6]=54308 (0xD424)
+smb_vwv[7]=26313 (0x66C9)
+smb_vwv[8]=50382 (0xC4CE)
+smb_vwv[9]=55121 (0xD751)
+smb_bcc=11
+smb_buf[]=
+[000] 7E 67 23 FE AD 3C CC DA  32 F1 90                 ~g#M-~M--<M-LM-Z 2M-qM-^P
+
+   48  1970-01-01 00:17:27.000047 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 207)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x1901), seq 47:214, ack 1, win 8192, length 167
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=163 (0xa3)
+
+SMB PACKET: SMBcopy (REQUEST)
+SMB Command   =  0x29
+Error class   =  0xEA
+Error code    =  44786 (0xaef2)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  28 (0x1c)
+NTError = 0xaef211ea
+TreeID2=36571 (0x8edb)
+OFun=0xD088
+Flags=0x3608
+smb_bcc=72
+Path=..e.S.U...b......w_....-.#Y....s..I...^.`.
+NewPath= [|smb]
+   49  1970-01-01 00:17:28.000048 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 79)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x5ded), seq 48:87, ack 1, win 8192, length 39
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=35 (0x23)
+
+SMB PACKET: SMBmove (REQUEST)
+SMB Command   =  0x2A
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+   50  1970-01-01 00:17:29.000049 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 141)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0xd168), seq 49:150, ack 1, win 8192, length 101
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=97 (0x61)
+
+SMB PACKET: SMBmove (REQUEST)
+SMB Command   =  0x2A
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  0 (0x0)
+Proc ID       =  0 (0x0)
+UID           =  0 (0x0)
+MID           =  0 (0x0)
+Word Count    =  17 (0x11)
+TreeID2=0 (0x0)
+OFun=0xB
+Flags=0x0
+smb_bcc=28
+Path=\MAILSLOT\BROWSE
+NewPath=.
+
+   51  1970-01-01 00:17:30.000050 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 122)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0xfab5), seq 50:132, ack 1, win 8192, length 82
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=78 (0x4e)
+
+SMB PACKET: SMBecho (REPLY)
+SMB Command   =  0x2B
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  15 (0xf)
+SequenceNum=47276 (0xb8ac)
+smb_bcc=13
+smb_buf[]=
+[000] 19 82 A5 D7 F3 1C 42 84  64 45 38 7E 45           ^YM-^BM-%M-WM-s^\BM-^D dE8~E
+
+   52  1970-01-01 00:17:31.000051 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 230)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x4379), seq 51:241, ack 1, win 8192, length 190
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=186 (0xba)
+
+SMB PACKET: SMBwriteclose (REQUEST)
+SMB Command   =  0x2C
+Error class   =  0x57
+Error code    =  48090 (0xbbda)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  16 (0x10)
+NTError = 0xbbdaa757
+Handle=46716 (0xb67c)
+Count=9899 (0x26ab)
+Offset=-1041986420 (0xc1e48c8c)
+Time=2073-07-30 22:04:04
+Res=(0xFA08,0xE314,0x1FEC,0x69F6,0xDABA,0xA555)smb_bcc=119
+smb_buf[]=
+[000] AE 38 D8 92 8D 0D 37 E1  25 34 DE 68 BE 1E F0 9B  M-.8M-XM-^RM-^M^M7M-a %4M-^hM->^^M-pM-^[
+[010] FA A9 9A 82 4D 22 CA 73  0D F3 16 AA 8A 55 9D 08  M-zM-)M-^ZM-^BM"M-Js ^MM-s^VM-*M-^JUM-^]^H
+[020] 47 E3 50 8C 34 34 54 8A  2F A4 E9 D0 B3 20 1E 6E  GM-cPM-^L44TM-^J /M-$M-iM-PM-3 ^^n
+[030] 2E EE 18 BF 78 C1 94 3F  10 5B 06 C7 BF 63 1D D4  .M-n^XM-?xM-AM-^T? ^P[^FM-GM-?c^]M-T
+[040] 82 6F 05 04 F3 20 08 BF  67 74 25 66 1B 4E EC 74  M-^Bo^E^DM-s ^HM-? gt%f^[NM-lt
+[050] F6 EA B5 CE E6 41 F6 45  C4 FE 8B 0E EE 1A 07 F8  M-vM-jM-5M-NM-fAM-vE M-DM-~M-^K^NM-n^Z^GM-x
+[060] EA F8 DD 52 06 FF 83 3D  A3 5C BB 23 78 9C E9 25  M-jM-xM-]R^FM-^?M-^C= M-#\M-;#xM-^\M-i%
+[070] DD F4 44 D2 41 9D 65                              M-]M-tDM-RAM-^]e 
+
+   53  1970-01-01 00:17:32.000052 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 79)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x5aa9), seq 52:91, ack 1, win 8192, length 39
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=35 (0x23)
+
+SMB PACKET: SMBopenX (REQUEST)
+SMB Command   =  0x2D
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+   54  1970-01-01 00:17:33.000053 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 141)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0xce64), seq 53:154, ack 1, win 8192, length 101
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=97 (0x61)
+
+SMB PACKET: SMBopenX (REQUEST)
+SMB Command   =  0x2D
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  0 (0x0)
+Proc ID       =  0 (0x0)
+UID           =  0 (0x0)
+MID           =  0 (0x0)
+Word Count    =  17 (0x11)
+Com2=0x0
+Off2=11 (0xb)
+Flags=0x0
+Mode=0x0
+SearchAttrib=
+Attrib=
+Time=1982-03-08 00:00:00
+OFun=0x0
+Size=0 (0x0)
+TimeOut=5636107 (0x56000b)
+Res=0x10003
+smb_bcc=28
+Path=\MAILSLOT\BROWSE
+
+SMB PACKET: SMBmkdir (REQUEST) (CHAINED)
+Bad andX offset: 11 <= 32
+
+   55  1970-01-01 00:17:34.000054 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 115)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x18db), seq 54:129, ack 1, win 8192, length 75
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=71 (0x47)
+
+SMB PACKET: SMBreadX (REPLY)
+SMB Command   =  0x2E
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  10 (0xa)
+Com2=0x16B2
+Off2=29762 (0x7442)
+Remaining=42540 (0xa62c)
+Res=0x30E3511C
+DataSize=18292 (0x4774)
+DataOff=27666 (0x6c12)
+Res=(0x61FC,0x9743,0x5EC9END OF BUFFER
+)
+smb_bcc=16
+smb_buf[]=
+[000] 10 62 5A 2F 75 1C 70 6E  A1 AC D9 E6 69 AB CE 1B  ^PbZ/u^\pn M-!M-,M-YM-fiM-+M-N^[
+
+SMB PACKET: SMBunknown (REPLY) (CHAINED)
+ [|smb]
+   56  1970-01-01 00:17:35.000055 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 159)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x1ccd), seq 55:174, ack 1, win 8192, length 119
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=115 (0x73)
+
+SMB PACKET: SMBwriteX (REQUEST)
+SMB Command   =  0x2F
+Error class   =  0x1D
+Error code    =  27503 (0x6b6f)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  17 (0x11)
+NTError = 0x6b6f791d
+Com2=0x45CD
+Off2=63689 (0xf8c9)
+Handle=38128 (0x94f0)
+Offset=1165728336 (0x457b9a50)
+TimeOut=1260136914 (0x4b1c29d2)
+WMode=0x1481
+CountLeft=19972 (0x4e04)
+Res=0x55EF
+DataSize=26792 (0x68a8)
+DataOff=44283 (0xacfb)
+smb_bcc=46
+smb_buf[]=
+[000] 96 FC E3 90 DA 6F CD A1  FF D0 27 69 7A 0D F5 F3  M-^VM-|M-cM-^PM-ZoM-MM-! M-^?M-P'iz^MM-uM-s
+[010] 15 90 3C E3 36 C6 D6 51  2B A5 52 28 78 F4 C6 92  ^UM-^P<M-c6M-FM-VQ +M-%R(xM-tM-FM-^R
+[020] C3 D9 21 ED E2 BF 60 E1  34 99 7E 7D D5 C1        M-CM-Y!M-mM-bM-?`M-a 4M-^Y~}M-UM-A
+
+SMB PACKET: SMBunknown (REQUEST) (CHAINED)
+ [|smb]
+   57  1970-01-01 00:17:36.000056 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 79)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x55a5), seq 56:95, ack 1, win 8192, length 39
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=35 (0x23)
+
+SMB PACKET: SMBtrans2 (REQUEST)
+SMB Command   =  0x32
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+ [|smb]
+   58  1970-01-01 00:17:37.000057 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 141)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0xc960), seq 57:158, ack 1, win 8192, length 101
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=97 (0x61)
+
+SMB PACKET: SMBtrans2 (REQUEST)
+SMB Command   =  0x32
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  0 (0x0)
+Proc ID       =  0 (0x0)
+UID           =  0 (0x0)
+MID           =  0 (0x0)
+Word Count    =  17 (0x11)
+TRANSACT2_FINDFIRST param_length=0 data_length=11
+TotParam=0 (0x0)
+TotData=11 (0xb)
+MaxParam=0 (0x0)
+MaxData=0 (0x0)
+MaxSetup=0 (0x0)
+Flags=0x0
+TimeOut=1000 (0x3e8)
+Res1=0x0
+ParamCnt=0 (0x0)
+ParamOff=0 (0x0)
+DataCnt=11 (0xb)
+DataOff=86 (0x56)
+SetupCnt=3 (0x3)
+smb_bcc=28
+Attribute=data:
+[000] 02 00 44 4A 50 39 35 53  30 4A 00                 ^B^@DJP95S 0J^@
+
+   59  1970-01-01 00:17:38.000058 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 106)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0xcd62), seq 58:124, ack 1, win 8192, length 66
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=62 (0x3e)
+
+SMB PACKET: SMBtranss2 (REPLY)
+SMB Command   =  0x33
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  2 (0x2)
+smb_vwv[0]=46342 (0xB506)
+smb_vwv[1]=53976 (0xD2D8)
+smb_bcc=23
+smb_buf[]=
+[000] 99 77 90 F9 A9 F9 5D ED  63 A2 B5 67 0F B2 89 59  M-^YwM-^PM-yM-)M-y]M-m cM-"M-5g^OM-2M-^IY
+[010] E7 E2 F2 25 4E 85 87                              M-gM-bM-r%NM-^EM-^G 
+
+   60  1970-01-01 00:17:39.000059 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 148)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0xd2dd), seq 59:167, ack 1, win 8192, length 108
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=104 (0x68)
+
+SMB PACKET: SMBfindclose (REQUEST)
+SMB Command   =  0x34
+Error class   =  0x5E
+Error code    =  440 (0x1b8)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  23 (0x17)
+NTError = 0x01b8605e
+Handle=50087 (0xc3a7)
+smb_bcc=23
+smb_buf[]=
+[000] F5 62 60 DC DB B2 16 28  4C 31 10 70 F8 78 90 5B  M-ub`M-\M-[M-2^V( L1^PpM-xxM-^P[
+[010] 44 E3 4A 70 B2 11 D2                              DM-cJpM-2^QM-R 
+
+   61  1970-01-01 00:17:40.000060 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 79)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x5261), seq 60:99, ack 1, win 8192, length 39
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=35 (0x23)
+
+SMB PACKET: SMBfindnclose (REQUEST)
+SMB Command   =  0x35
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+   62  1970-01-01 00:17:41.000061 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 141)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0xc65c), seq 61:162, ack 1, win 8192, length 101
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=97 (0x61)
+
+SMB PACKET: SMBfindnclose (REQUEST)
+SMB Command   =  0x35
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  0 (0x0)
+Proc ID       =  0 (0x0)
+UID           =  0 (0x0)
+MID           =  0 (0x0)
+Word Count    =  17 (0x11)
+Handle=0 (0x0)
+smb_bcc=28
+smb_buf[]=
+[000] 5C 4D 41 49 4C 53 4C 4F  54 5C 42 52 4F 57 53 45  \MAILSLO T\BROWSE
+[010] 00 02 00 44 4A 50 39 35  53 30 4A 00              ^@^B^@DJP95 S0J^@
+
+   63  1970-01-01 00:17:42.000062 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 153)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x1712), seq 62:175, ack 1, win 8192, length 113
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=109 (0x6d)
+
+SMB PACKET: SMBtcon (REPLY)
+SMB Command   =  0x70
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x1
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  18 (0x12)
+MaxXmit=60865 (0xedc1)
+TreeId=6173 (0x181d)
+smb_bcc=38
+smb_buf[]=
+[000] 92 BD 6C 11 DB 64 5B 9F  BD B7 DA BE 45 5E 7D 6A  M-^RM-=l^QM-[d[M-^_ M-=M-7M-ZM->E^}j
+[010] D6 00 BF A9 B8 C3 0A 04  4F 4B C8 D9 0E F6 E4 03  M-V^@M-?M-)M-8M-C^J^D OKM-HM-Y^NM-vM-d^C
+[020] CB 38 01 49 B6 83                                 M-K8^AIM-6M-^C 
+
+   64  1970-01-01 00:17:43.000063 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 181)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0xfd1b), seq 63:204, ack 1, win 8192, length 141
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=137 (0x89)
+
+SMB PACKET: SMBtdis (REQUEST)
+SMB Command   =  0x71
+Error class   =  0x3D
+Error code    =  8570 (0x217a)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  29 (0x1d)
+SMBError = ERROR: Unknown error (61,8570)
+smb_vwv[0]=44287 (0xACFF)
+smb_vwv[1]=9826 (0x2662)
+smb_vwv[2]=36344 (0x8DF8)
+smb_vwv[3]=38865 (0x97D1)
+smb_vwv[4]=49968 (0xC330)
+smb_vwv[5]=29241 (0x7239)
+smb_vwv[6]=41251 (0xA123)
+smb_vwv[7]=47310 (0xB8CE)
+smb_vwv[8]=46335 (0xB4FF)
+smb_vwv[9]=24236 (0x5EAC)
+smb_vwv[10]=19168 (0x4AE0)
+smb_vwv[11]=41828 (0xA364)
+smb_vwv[12]=60026 (0xEA7A)
+smb_vwv[13]=56431 (0xDC6F)
+smb_vwv[14]=59828 (0xE9B4)
+smb_vwv[15]=23851 (0x5D2B)
+smb_vwv[16]=28580 (0x6FA4)
+smb_vwv[17]=57238 (0xDF96)
+smb_vwv[18]=51768 (0xCA38)
+smb_vwv[19]=33118 (0x815E)
+smb_vwv[20]=48549 (0xBDA5)
+smb_vwv[21]=30605 (0x778D)
+smb_vwv[22]=55147 (0xD76B)
+smb_vwv[23]=57162 (0xDF4A)
+smb_vwv[24]=61643 (0xF0CB)
+smb_vwv[25]=51274 (0xC84A)
+smb_vwv[26]=36269 (0x8DAD)
+smb_vwv[27]=64611 (0xFC63)
+smb_vwv[28]=45244 (0xB0BC)
+smb_bcc=44
+smb_buf[]=
+[000] 96 27 F0 AF D8 48 94 70  76 FF DF E5 5B 90 A1 08  M-^V'M-pM-/M-XHM-^Tp vM-^?M-_M-e[M-^PM-!^H
+[010] E1 55 FD F9 8E 51 C7 92  67 C1 5D 0B DC 0F 2E 3A  M-aUM-}M-yM-^NQM-GM-^R gM-A]^KM-\^O.:
+[020] 13 BA 74 D6 42 22 25 F0  07 BC E8 D2              ^SM-:tM-VB"%M-p ^GM-<M-hM-R
+
+   65  1970-01-01 00:17:44.000064 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 79)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x141d), seq 64:103, ack 1, win 8192, length 39
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=35 (0x23)
+
+SMB PACKET: SMBnegprot (REQUEST)
+SMB Command   =  0x72
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x1
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+   66  1970-01-01 00:17:45.000065 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 141)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x8958), seq 65:166, ack 1, win 8192, length 101
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=97 (0x61)
+
+SMB PACKET: SMBnegprot (REQUEST)
+SMB Command   =  0x72
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  0 (0x0)
+Proc ID       =  0 (0x0)
+UID           =  0 (0x0)
+MID           =  0 (0x0)
+Word Count    =  17 (0x11)
+[000] 00 00 0B 00 00 00 00 00  00 00 00 00 E8 03 00 00  ^@^@^K^@^@^@^@^@ ^@^@^@^@M-h^C^@^@
+[010] 00 00 00 00 00 00 0B 00  56 00 03 00 01 00 01 00  ^@^@^@^@^@^@^K^@ V^@^C^@^A^@^A^@
+[020] 02 00                                             ^B^@ 
+smb_bcc=28
+Dialect=Error! ASCIIZ buffer of type 92
+
+   67  1970-01-01 00:17:46.000066 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 104)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0xe339), seq 66:130, ack 1, win 8192, length 64
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=60 (0x3c)
+
+SMB PACKET: SMBsesssetupX (REPLY)
+SMB Command   =  0x73
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  7 (0x7)
+[000] F6 55 D7 AF 9C 41 F4 2D  E2 84 8A 31 16 90        M-vUM-WM-/M-^\AM-t- M-bM-^DM-^J1^VM-^P
+smb_bcc=11
+[000] 51 E5 55 37 01 01 B3 D6  AC 78 BA                 QM-eU7^A^AM-3M-V M-,xM-:
+
+SMB PACKET: SMBunknown (REPLY) (CHAINED)
+ [|smb]
+   68  1970-01-01 00:17:47.000067 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 185)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x6e81), seq 67:212, ack 1, win 8192, length 145
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=141 (0x8d)
+
+SMB PACKET: SMBulogoffX (REQUEST)
+SMB Command   =  0x74
+Error class   =  0x6A
+Error code    =  45188 (0xb084)
+Flags1        =  0x0
+Flags2        =  0x1
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  8 (0x8)
+NTError = 0xb084176a
+smb_vwv[0]=14143 (0x373F)
+smb_vwv[1]=28546 (0x6F82)
+smb_vwv[2]=52562 (0xCD52)
+smb_vwv[3]=53572 (0xD144)
+smb_vwv[4]=4319 (0x10DF)
+smb_vwv[5]=57068 (0xDEEC)
+smb_vwv[6]=7644 (0x1DDC)
+smb_vwv[7]=49391 (0xC0EF)
+smb_bcc=90
+smb_buf[]=
+[000] B2 A3 B4 F7 C2 38 60 A6  D6 F2 FC 1F A9 1D C6 F5  M-2M-#M-4M-wM-B8`M-& M-VM-rM-|^_M-)^]M-FM-u
+[010] C9 52 17 FE 2D 19 72 A5  00 EC 27 51 B0 89 26 43  M-IR^WM-~-^YrM-% ^@M-l'QM-0M-^I&C
+[020] CE 36 A8 D6 78 28 91 89  F2 0D 83 6A 26 79 88 DE  M-N6M-(M-Vx(M-^QM-^I M-r^MM-^Cj&yM-^HM-^
+[030] BE 37 96 F0 E6 25 B1 47  73 87 48 B2 31 6F 0A DA  M->7M-^VM-pM-f%M-1G sM-^GHM-21o^JM-Z
+[040] 04 F7 72 F2 BB 37 55 05  1C 23 73 76 97 01 21 16  ^DM-wrM-rM-;7U^E ^\#svM-^W^A!^V
+[050] CD B6 EA 18 6B AB B0 89  0E 7F                    M-MM-6M-j^XkM-+M-0M-^I ^N^?
+
+SMB PACKET: SMBunknown (REQUEST) (CHAINED)
+ [|smb]
+   69  1970-01-01 00:17:48.000068 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 79)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x1299), seq 68:107, ack 1, win 8192, length 39
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=35 (0x23)
+
+SMB PACKET: SMBtconX (REQUEST)
+SMB Command   =  0x75
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+   70  1970-01-01 00:17:49.000069 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 141)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x8654), seq 69:170, ack 1, win 8192, length 101
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=97 (0x61)
+
+SMB PACKET: SMBtconX (REQUEST)
+SMB Command   =  0x75
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  0 (0x0)
+Proc ID       =  0 (0x0)
+UID           =  0 (0x0)
+MID           =  0 (0x0)
+Word Count    =  17 (0x11)
+Com2=0x0
+Off2=11 (0xb)
+Flags=0x0
+PassLen=0 (0x0)
+Passwd&Path&Device=
+smb_bcc=28
+smb_buf[]=
+[000] 5C 4D 41 49 4C 53 4C 4F  54 5C 42 52 4F 57 53 45  \MAILSLO T\BROWSE
+[010] 00 02 00 44 4A 50 39 35  53 30 4A 00              ^@^B^@DJP95 S0J^@
+
+SMB PACKET: SMBmkdir (REQUEST) (CHAINED)
+Bad andX offset: 11 <= 32
+
+   71  1970-01-01 00:17:50.000070 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 110)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x2bd2), seq 70:140, ack 1, win 8192, length 70
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=66 (0x42)
+
+SMB PACKET: SMBdskattr (REPLY)
+SMB Command   =  0x80
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  9 (0x9)
+TotalUnits=33492 (0x82d4)
+BlocksPerUnit=52799 (0xce3f)
+BlockSize=50845 (0xc69d)
+FreeUnits=55025 (0xd6f1)
+Media=0x9ACB
+smb_bcc=13
+smb_buf[]=
+[000] 59 C3 27 9D 40 C7 DA B2  1D 04 92 72 DA           YM-C'M-^]@M-GM-ZM-2 ^]^DM-^RrM-Z
+
+   72  1970-01-01 00:17:51.000071 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 219)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x55f0), seq 71:250, ack 1, win 8192, length 179
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=175 (0xaf)
+
+SMB PACKET: SMBsearch (REQUEST)
+SMB Command   =  0x81
+Error class   =  0xD
+Error code    =  11093 (0x2b55)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  27 (0x1b)
+NTError = 0x2b553f0d
+Count=7085 (0x1bad)
+Attrib=READONLY HIDDEN DIR ARCHIVE 
+smb_bcc=86
+Path=Error! ASCIIZ buffer of type 135
+BlkType=
+   73  1970-01-01 00:17:52.000072 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 79)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x05d5), seq 72:111, ack 1, win 8192, length 39
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=35 (0x23)
+
+SMB PACKET: SMBffirst (REQUEST)
+SMB Command   =  0x82
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+   74  1970-01-01 00:17:53.000073 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 141)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x7950), seq 73:174, ack 1, win 8192, length 101
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=97 (0x61)
+
+SMB PACKET: SMBffirst (REQUEST)
+SMB Command   =  0x82
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  0 (0x0)
+Proc ID       =  0 (0x0)
+UID           =  0 (0x0)
+MID           =  0 (0x0)
+Word Count    =  17 (0x11)
+Count=0 (0x0)
+Attrib=READONLY HIDDEN VOLUME 
+smb_bcc=28
+Path=Error! ASCIIZ buffer of type 92
+BlkType=
+   75  1970-01-01 00:17:54.000074 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 130)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x2520), seq 74:164, ack 1, win 8192, length 90
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=86 (0x56)
+
+SMB PACKET: SMBfunique (REPLY)
+SMB Command   =  0x83
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  17 (0x11)
+Count=8144 (0x1fd0)
+smb_bcc=17
+BlkType=0xBC
+BlkLen=23277 (0x5aed)
+
+Res1=0x6C
+Mask=▄б>Т$жI1ше
+Srv1=0x58
+DirIndex= [|smb]
+   76  1970-01-01 00:17:55.000075 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 224)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x1738), seq 75:259, ack 1, win 8192, length 184
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=180 (0xb4)
+
+SMB PACKET: SMBfclose (REQUEST)
+SMB Command   =  0x84
+Error class   =  0x1E
+Error code    =  56919 (0xde57)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  16 (0x10)
+SMBError = ERROR: Unknown error (30,56919)
+Count=44106 (0xac4a)
+Attrib=READONLY SYSTEM 
+smb_bcc=113
+Path=Error! ASCIIZ buffer of type 240
+BlkType=
+   77  1970-01-01 00:17:56.000076 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 79)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0xe610), seq 76:115, ack 1, win 8192, length 39
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=35 (0x23)
+
+SMB PACKET: SMBnttrans (REQUEST)
+SMB Command   =  0xA0
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x1
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+   78  1970-01-01 00:17:57.000077 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 141)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x5b4c), seq 77:178, ack 1, win 8192, length 101
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=97 (0x61)
+
+SMB PACKET: SMBnttrans (REQUEST)
+SMB Command   =  0xA0
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  0 (0x0)
+Proc ID       =  0 (0x0)
+UID           =  0 (0x0)
+MID           =  0 (0x0)
+Word Count    =  17 (0x11)
+smb_vwv[0]=0 (0x0)
+smb_vwv[1]=11 (0xB)
+smb_vwv[2]=0 (0x0)
+smb_vwv[3]=0 (0x0)
+smb_vwv[4]=0 (0x0)
+smb_vwv[5]=0 (0x0)
+smb_vwv[6]=1000 (0x3E8)
+smb_vwv[7]=0 (0x0)
+smb_vwv[8]=0 (0x0)
+smb_vwv[9]=0 (0x0)
+smb_vwv[10]=0 (0x0)
+smb_vwv[11]=11 (0xB)
+smb_vwv[12]=86 (0x56)
+smb_vwv[13]=3 (0x3)
+smb_vwv[14]=1 (0x1)
+smb_vwv[15]=1 (0x1)
+smb_vwv[16]=2 (0x2)
+smb_bcc=28
+smb_buf[]=
+[000] 5C 4D 41 49 4C 53 4C 4F  54 5C 42 52 4F 57 53 45  \MAILSLO T\BROWSE
+[010] 00 02 00 44 4A 50 39 35  53 30 4A 00              ^@^B^@DJP95 S0J^@
+
+   79  1970-01-01 00:17:58.000078 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 136)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x7a68), seq 78:174, ack 1, win 8192, length 96
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=92 (0x5c)
+
+SMB PACKET: SMBnttranss (REPLY)
+SMB Command   =  0xA1
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x1
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  13 (0xd)
+smb_vwv[0]=57891 (0xE223)
+smb_vwv[1]=42131 (0xA493)
+smb_vwv[2]=50639 (0xC5CF)
+smb_vwv[3]=47089 (0xB7F1)
+smb_vwv[4]=23293 (0x5AFD)
+smb_vwv[5]=12676 (0x3184)
+smb_vwv[6]=1898 (0x76A)
+smb_vwv[7]=20464 (0x4FF0)
+smb_vwv[8]=47985 (0xBB71)
+smb_vwv[9]=23981 (0x5DAD)
+smb_vwv[10]=10015 (0x271F)
+smb_vwv[11]=7017 (0x1B69)
+smb_vwv[12]=43920 (0xAB90)
+smb_bcc=31
+smb_buf[]=
+[000] 71 EC 4F 88 F2 B7 7D 46  11 7D 0F 4F 4C B1 6A 16  qM-lOM-^HM-rM-7}F ^Q}^OOLM-1j^V
+[010] F5 6B 81 60 A3 6C 8B 81  BD 83 5C B3 B6 73 89     M-ukM-^A`M-#lM-^KM-^A M-=M-^C\M-3M-6sM-^I
+
+   80  1970-01-01 00:17:59.000079 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 127)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x45bb), seq 79:166, ack 1, win 8192, length 87
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=83 (0x53)
+
+SMB PACKET: SMBntcreateX (REQUEST)
+SMB Command   =  0xA2
+Error class   =  0xD0
+Error code    =  29332 (0x7294)
+Flags1        =  0x0
+Flags2        =  0x1
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  17 (0x11)
+NTError = 0x72948ed0
+Com2=0x8DA9
+Off2=12994 (0x32c2)
+Res=152 (0x98)
+NameLen=12184
+Flags=0x91E8002C
+RootDirectoryFid=1543452096 (0x5bff35c0)
+AccessMask=0xB8924B6B
+AllocationSize=2650411034121788575 (0x24c826cb059adc9f)
+ExtFileAttributes=0x26E3F692
+ShareAccess=0xE42C4B3
+CreateDisposition=smb_bcc=14
+Path= [|smb]
+   81  1970-01-01 00:18:00.000080 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 79)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0xe38c), seq 80:119, ack 1, win 8192, length 39
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=35 (0x23)
+
+SMB PACKET: SMBntcancel (REQUEST)
+SMB Command   =  0xA4
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+   82  1970-01-01 00:18:01.000081 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 141)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x5748), seq 81:182, ack 1, win 8192, length 101
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=97 (0x61)
+
+SMB PACKET: SMBntcancel (REQUEST)
+SMB Command   =  0xA4
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  0 (0x0)
+Proc ID       =  0 (0x0)
+UID           =  0 (0x0)
+MID           =  0 (0x0)
+Word Count    =  17 (0x11)
+smb_vwv[0]=0 (0x0)
+smb_vwv[1]=11 (0xB)
+smb_vwv[2]=0 (0x0)
+smb_vwv[3]=0 (0x0)
+smb_vwv[4]=0 (0x0)
+smb_vwv[5]=0 (0x0)
+smb_vwv[6]=1000 (0x3E8)
+smb_vwv[7]=0 (0x0)
+smb_vwv[8]=0 (0x0)
+smb_vwv[9]=0 (0x0)
+smb_vwv[10]=0 (0x0)
+smb_vwv[11]=11 (0xB)
+smb_vwv[12]=86 (0x56)
+smb_vwv[13]=3 (0x3)
+smb_vwv[14]=1 (0x1)
+smb_vwv[15]=1 (0x1)
+smb_vwv[16]=2 (0x2)
+smb_bcc=28
+smb_buf[]=
+[000] 5C 4D 41 49 4C 53 4C 4F  54 5C 42 52 4F 57 53 45  \MAILSLO T\BROWSE
+[010] 00 02 00 44 4A 50 39 35  53 30 4A 00              ^@^B^@DJP95 S0J^@
+
+   83  1970-01-01 00:18:02.000082 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 142)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x903e), seq 82:184, ack 1, win 8192, length 102
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=98 (0x62)
+
+SMB PACKET: SMBsplopen (REPLY)
+SMB Command   =  0xC0
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  15 (0xf)
+Handle=15693 (0x3d4d)
+smb_bcc=33
+smb_buf[]=
+[000] CC CD AE E3 88 6B 9E 74  3E 3E FF 3E DD 9B E8 D3  M-LM-MM-.M-cM-^HkM-^^t >>M-^?>M-]M-^[M-hM-S
+[010] 6C 7E C1 4E 76 5D 6D 00  59 5F 6E 7D 17 F1 B9 AA  l~M-ANv]m^@ Y_n}^WM-qM-9M-*
+[020] 1B                                                ^[ 
+
+   84  1970-01-01 00:18:03.000083 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 226)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x329e), seq 83:269, ack 1, win 8192, length 186
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=182 (0xb6)
+
+SMB PACKET: SMBsplwr (REQUEST)
+SMB Command   =  0xC1
+Error class   =  0xD9
+Error code    =  22556 (0x581c)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  15 (0xf)
+NTError = 0x581c30d9
+Handle=51762 (0xca32)
+smb_bcc=117
+smb_buf[]=
+[000] 05 15 CA 8E C9 79 19 5F  7B 4C 08 A3 EA 27 45 79  ^E^UM-JM-^NM-Iy^Y_ {L^HM-#M-j'Ey
+[010] F0 52 A8 9D 3D 3E CD 3B  81 1A D5 72 82 88 5D 13  M-pRM-(M-^]=>M-M; M-^A^ZM-UrM-^BM-^H]^S
+[020] FD 59 25 3D 12 ED 8A 6B  57 BA A9 7E 1F A3 41 25  M-}Y%=^RM-mM-^Jk WM-:M-)~^_M-#A%
+[030] 88 76 F9 59 3A BA FC E9  22 EA BC 3D 15 6A 98 B5  M-^HvM-yY:M-:M-|M-i "M-jM-<=^UjM-^XM-5
+[040] 6E 19 D4 76 4E 76 3D 47  91 07 F7 45 69 36 69 07  n^YM-TvNv=G M-^Q^GM-wEi6i^G
+[050] D9 10 14 42 09 F5 E1 47  EA 69 84 EB DE 61 C8 CE  M-Y^P^TB^IM-uM-aG M-jiM-^DM-kM-^aM-HM-N
+[060] 30 2A BE 59 82 FE E2 B8  82 60 C4 4A 09 A5 96 E3  0*M->YM-^BM-~M-bM-8 M-^B`M-DJ^IM-%M-^VM-c
+[070] B2 B1 2B B5 BB                                    M-2M-1+M-5M-; 
+
+   85  1970-01-01 00:18:04.000084 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 79)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0xc548), seq 84:123, ack 1, win 8192, length 39
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=35 (0x23)
+
+SMB PACKET: SMBsplclose (REQUEST)
+SMB Command   =  0xC2
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+   86  1970-01-01 00:18:05.000085 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 141)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x3944), seq 85:186, ack 1, win 8192, length 101
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=97 (0x61)
+
+SMB PACKET: SMBsplclose (REQUEST)
+SMB Command   =  0xC2
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  0 (0x0)
+Proc ID       =  0 (0x0)
+UID           =  0 (0x0)
+MID           =  0 (0x0)
+Word Count    =  17 (0x11)
+Handle=0 (0x0)
+smb_bcc=28
+smb_buf[]=
+[000] 5C 4D 41 49 4C 53 4C 4F  54 5C 42 52 4F 57 53 45  \MAILSLO T\BROWSE
+[010] 00 02 00 44 4A 50 39 35  53 30 4A 00              ^@^B^@DJP95 S0J^@
+
+   87  1970-01-01 00:18:06.000086 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 93)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x2a2a), seq 86:139, ack 1, win 8192, length 53
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=49 (0x31)
+
+SMB PACKET: SMBsplretq (REPLY)
+SMB Command   =  0xC3
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  7 (0x7)
+Count=61840 (0xf190)
+Index=529 (0x211)
+smb_bcc=0
+
+   88  1970-01-01 00:18:07.000087 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 216)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0xcd73), seq 87:263, ack 1, win 8192, length 176
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=172 (0xac)
+
+SMB PACKET: SMBsends (REQUEST)
+SMB Command   =  0xD0
+Error class   =  0x1F
+Error code    =  9683 (0x25d3)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  15 (0xf)
+SMBError = ERROR: Unknown error (31,9683)
+smb_vwv[0]=28919 (0x70F7)
+smb_vwv[1]=35 (0x23)
+smb_vwv[2]=46530 (0xB5C2)
+smb_vwv[3]=17343 (0x43BF)
+smb_vwv[4]=49535 (0xC17F)
+smb_vwv[5]=46345 (0xB509)
+smb_vwv[6]=24816 (0x60F0)
+smb_vwv[7]=32922 (0x809A)
+smb_vwv[8]=4484 (0x1184)
+smb_vwv[9]=3011 (0xBC3)
+smb_vwv[10]=35250 (0x89B2)
+smb_vwv[11]=59228 (0xE75C)
+smb_vwv[12]=38233 (0x9559)
+smb_vwv[13]=52745 (0xCE09)
+smb_vwv[14]=31846 (0x7C66)
+smb_bcc=107
+Source=Error! ASCIIZ buffer of type 26
+Dest=
+   89  1970-01-01 00:18:08.000088 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 79)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0xb684), seq 88:127, ack 1, win 8192, length 39
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=35 (0x23)
+
+SMB PACKET: SMBsendb (REQUEST)
+SMB Command   =  0xD1
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+   90  1970-01-01 00:18:09.000089 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 141)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x2a40), seq 89:190, ack 1, win 8192, length 101
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=97 (0x61)
+
+SMB PACKET: SMBsendb (REQUEST)
+SMB Command   =  0xD1
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  0 (0x0)
+Proc ID       =  0 (0x0)
+UID           =  0 (0x0)
+MID           =  0 (0x0)
+Word Count    =  17 (0x11)
+smb_vwv[0]=0 (0x0)
+smb_vwv[1]=11 (0xB)
+smb_vwv[2]=0 (0x0)
+smb_vwv[3]=0 (0x0)
+smb_vwv[4]=0 (0x0)
+smb_vwv[5]=0 (0x0)
+smb_vwv[6]=1000 (0x3E8)
+smb_vwv[7]=0 (0x0)
+smb_vwv[8]=0 (0x0)
+smb_vwv[9]=0 (0x0)
+smb_vwv[10]=0 (0x0)
+smb_vwv[11]=11 (0xB)
+smb_vwv[12]=86 (0x56)
+smb_vwv[13]=3 (0x3)
+smb_vwv[14]=1 (0x1)
+smb_vwv[15]=1 (0x1)
+smb_vwv[16]=2 (0x2)
+smb_bcc=28
+Source=Error! ASCIIZ buffer of type 92
+Dest=
+   91  1970-01-01 00:18:10.000090 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 99)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x56cd), seq 90:149, ack 1, win 8192, length 59
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=55 (0x37)
+
+SMB PACKET: SMBfwdname (REPLY)
+SMB Command   =  0xD2
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  5 (0x5)
+smb_vwv[0]=12312 (0x3018)
+smb_vwv[1]=65176 (0xFE98)
+smb_vwv[2]=7990 (0x1F36)
+smb_vwv[3]=50689 (0xC601)
+smb_vwv[4]=6748 (0x1A5C)
+smb_bcc=10
+smb_buf[]=
+[000] 11 6A 6A A1 AA 6F 89 96  0E 19                    ^QjjM-!M-*oM-^IM-^V ^N^Y
+
+   92  1970-01-01 00:18:11.000091 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 188)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x34b2), seq 91:239, ack 1, win 8192, length 148
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=144 (0x90)
+
+SMB PACKET: SMBcancelf (REQUEST)
+SMB Command   =  0xD3
+Error class   =  0x7C
+Error code    =  37731 (0x9363)
+Flags1        =  0x0
+Flags2        =  0x1
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  5 (0x5)
+NTError = 0x9363f87c
+smb_vwv[0]=63469 (0xF7ED)
+smb_vwv[1]=59199 (0xE73F)
+smb_vwv[2]=37088 (0x90E0)
+smb_vwv[3]=5178 (0x143A)
+smb_vwv[4]=831 (0x33F)
+smb_bcc=99
+smb_buf[]=
+[000] C6 F2 0D 0C 6E 36 80 4D  D7 BC 64 61 9A 7D F1 05  M-FM-r^M^Ln6M-^@M M-WM-<daM-^Z}M-q^E
+[010] 65 32 CB 1B 25 F8 82 9C  D2 F7 47 D3 0E 67 EB B6  e2M-K^[%M-xM-^BM-^\ M-RM-wGM-S^NgM-kM-6
+[020] AB 2B 2A B2 A5 D6 E3 12  16 3D DF E8 65 2C ED 9E  M-++*M-2M-%M-VM-c^R ^V=M-_M-he,M-mM-^^
+[030] 9B 17 DA A8 48 5A C4 EA  05 76 5D FA B5 0D 05 CD  M-^[^WM-ZM-(HZM-DM-j ^Ev]M-zM-5^M^EM-M
+[040] A5 69 7D 9E 96 E2 38 23  FF F5 54 95 DE 43 08 AE  M-%i}M-^^M-^VM-b8# M-^?M-uTM-^UM-^C^HM-.
+[050] 5E 24 06 D6 74 25 11 40  99 C1 D7 EF F5 13 68 7D  ^$^FM-Vt%^Q@ M-^YM-AM-WM-oM-u^Sh}
+[060] D5 3C 2D                                          M-U<- 
+
+   93  1970-01-01 00:18:12.000092 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 79)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0xb3c0), seq 92:131, ack 1, win 8192, length 39
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=35 (0x23)
+
+SMB PACKET: SMBgetmac (REQUEST)
+SMB Command   =  0xD4
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+   94  1970-01-01 00:18:13.000093 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 141)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x273c), seq 93:194, ack 1, win 8192, length 101
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=97 (0x61)
+
+SMB PACKET: SMBgetmac (REQUEST)
+SMB Command   =  0xD4
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  0 (0x0)
+Proc ID       =  0 (0x0)
+UID           =  0 (0x0)
+MID           =  0 (0x0)
+Word Count    =  17 (0x11)
+smb_vwv[0]=0 (0x0)
+smb_vwv[1]=11 (0xB)
+smb_vwv[2]=0 (0x0)
+smb_vwv[3]=0 (0x0)
+smb_vwv[4]=0 (0x0)
+smb_vwv[5]=0 (0x0)
+smb_vwv[6]=1000 (0x3E8)
+smb_vwv[7]=0 (0x0)
+smb_vwv[8]=0 (0x0)
+smb_vwv[9]=0 (0x0)
+smb_vwv[10]=0 (0x0)
+smb_vwv[11]=11 (0xB)
+smb_vwv[12]=86 (0x56)
+smb_vwv[13]=3 (0x3)
+smb_vwv[14]=1 (0x1)
+smb_vwv[15]=1 (0x1)
+smb_vwv[16]=2 (0x2)
+smb_bcc=28
+smb_buf[]=
+[000] 5C 4D 41 49 4C 53 4C 4F  54 5C 42 52 4F 57 53 45  \MAILSLO T\BROWSE
+[010] 00 02 00 44 4A 50 39 35  53 30 4A 00              ^@^B^@DJP95 S0J^@
+
+   95  1970-01-01 00:18:14.000094 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 103)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x4079), seq 94:157, ack 1, win 8192, length 63
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=59 (0x3b)
+
+SMB PACKET: SMBsendstrt (REPLY)
+SMB Command   =  0xD5
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=24
+smb_buf[]=
+[000] B1 89 2D 0A C3 EE AC DC  1E 82 46 01 35 86 5F 81  M-1M-^I-^JM-CM-nM-,M-\ ^^M-^BF^A5M-^F_M-^A
+[010] 51 F3 EB 30 C1 33 36 2F                           QM-sM-k0M-A36/ 
+
+   96  1970-01-01 00:18:15.000095 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 181)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x5005), seq 95:236, ack 1, win 8192, length 141
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=137 (0x89)
+
+SMB PACKET: SMBsendend (REQUEST)
+SMB Command   =  0xD6
+Error class   =  0x3B
+Error code    =  13665 (0x3561)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  24 (0x18)
+SMBError = ERROR: Unknown error (59,13665)
+GroupID=32724 (0x7fd4)
+smb_bcc=54
+smb_buf[]=
+[000] 91 F4 81 55 D8 2E E3 F9  7D D2 A6 72 01 A6 50 A5  M-^QM-tM-^AUM-X.M-cM-y }M-RM-&r^AM-&PM-%
+[010] 96 C1 35 00 00 F6 D2 FC  4A 77 0F 5F 4B 5C 35 4E  M-^VM-A5^@^@M-vM-RM-| Jw^O_K\5N
+[020] 9C 49 C0 4E 2F FD 7F 34  3B 67 DD FC B9 F6 A7 95  M-^\IM-@N/M-}^?4 ;gM-]M-|M-9M-vM-'M-^U
+[030] A9 5B 74 E8 51 24                                 M-)[tM-hQ$ 
+
+   97  1970-01-01 00:18:16.000096 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 79)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0xb0bc), seq 96:135, ack 1, win 8192, length 39
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=35 (0x23)
+
+SMB PACKET: SMBsendtxt (REQUEST)
+SMB Command   =  0xD7
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+   98  1970-01-01 00:18:17.000097 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 141)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x2438), seq 97:198, ack 1, win 8192, length 101
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=97 (0x61)
+
+SMB PACKET: SMBsendtxt (REQUEST)
+SMB Command   =  0xD7
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  0 (0x0)
+Proc ID       =  0 (0x0)
+UID           =  0 (0x0)
+MID           =  0 (0x0)
+Word Count    =  17 (0x11)
+GroupID=0 (0x0)
+smb_bcc=28
+smb_buf[]=
+[000] 5C 4D 41 49 4C 53 4C 4F  54 5C 42 52 4F 57 53 45  \MAILSLO T\BROWSE
+[010] 00 02 00 44 4A 50 39 35  53 30 4A 00              ^@^B^@DJP95 S0J^@
+
+   99  1970-01-01 00:18:18.000098 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 117)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x1e7b), seq 98:175, ack 1, win 8192, length 77
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=73 (0x49)
+
+SMB PACKET: SMBunknown (REPLY)
+SMB Command   =  0x99
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x1
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  14 (0xe)
+smb_vwv[0]=9479 (0x2507)
+smb_vwv[1]=10665 (0x29A9)
+smb_vwv[2]=1204 (0x4B4)
+smb_vwv[3]=1280 (0x500)
+smb_vwv[4]=52714 (0xCDEA)
+smb_vwv[5]=9664 (0x25C0)
+smb_vwv[6]=2789 (0xAE5)
+smb_vwv[7]=20956 (0x51DC)
+smb_vwv[8]=17520 (0x4470)
+smb_vwv[9]=32166 (0x7DA6)
+smb_vwv[10]=21694 (0x54BE)
+smb_vwv[11]=37587 (0x92D3)
+smb_vwv[12]=57198 (0xDF6E)
+smb_vwv[13]=21784 (0x5518)
+smb_bcc=10
+smb_buf[]=
+[000] C8 7F 1A 5E AA E4 5A 1C  C1 59                    M-H^?^Z^M-*M-dZ^\ M-AY
+
+  100  1970-01-01 00:18:19.000099 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 181)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x0301), seq 99:240, ack 1, win 8192, length 141
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=137 (0x89)
+
+SMB PACKET: SMBunknown (REQUEST)
+SMB Command   =  0xFE
+Error class   =  0x16
+Error code    =  35911 (0x8c47)
+Flags1        =  0x0
+Flags2        =  0x1
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  18 (0x12)
+NTError = 0x8c475816
+smb_vwv[0]=19224 (0x4B18)
+smb_vwv[1]=18986 (0x4A2A)
+smb_vwv[2]=26096 (0x65F0)
+smb_vwv[3]=43292 (0xA91C)
+smb_vwv[4]=24162 (0x5E62)
+smb_vwv[5]=64011 (0xFA0B)
+smb_vwv[6]=55024 (0xD6F0)
+smb_vwv[7]=42998 (0xA7F6)
+smb_vwv[8]=49801 (0xC289)
+smb_vwv[9]=55733 (0xD9B5)
+smb_vwv[10]=18165 (0x46F5)
+smb_vwv[11]=55706 (0xD99A)
+smb_vwv[12]=52022 (0xCB36)
+smb_vwv[13]=62036 (0xF254)
+smb_vwv[14]=59745 (0xE961)
+smb_vwv[15]=17884 (0x45DC)
+smb_vwv[16]=29727 (0x741F)
+smb_vwv[17]=46649 (0xB639)
+smb_bcc=66
+smb_buf[]=
+[000] 05 CD F6 4E F7 7F 1D 1D  99 39 64 B0 96 77 0D E9  ^EM-MM-vNM-w^?^]^] M-^Y9dM-0M-^Vw^MM-i
+[010] 26 BE A0 7E E3 28 8A 43  FA E1 BA 18 97 24 C1 EB  &M->M- ~M-c(M-^JC M-zM-aM-:^XM-^W$M-AM-k
+[020] 2E B5 72 06 8D 4A E5 CB  40 83 EA 25 08 53 1F 43  .M-5r^FM-^MJM-eM-K @M-^CM-j%^HS^_C
+[030] D6 1B 49 39 8E 6A 3B 6D  28 28 EF E3 85 C8 1F 7D  M-V^[I9M-^Nj;m ((M-oM-cM-^EM-H^_}
+[040] F1 F5                                             M-qM-u 
+
+  101  1970-01-01 00:18:20.000100 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 105)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x5956), seq 100:165, ack 1, win 8192, length 65
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=61 (0x3d)
+
+SMB PACKET: SMBsesssetupX (REQUEST)
+SMB Command   =  0x73
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  4 (0x4)
+Com2=0xFF
+Res1=0x0
+Off2=185 (0xb9)
+MaxBuffer=19544 (0x4c58)
+MaxMpx=37717 (0x9355)
+VcNumber=smb_bcc=6
+[000] C9 A1 10 60 39 CC                                 M-IM-!^P`9M-L 
+
+  102  1970-01-01 00:18:21.000101 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 125)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0xb0ff), seq 101:186, ack 1, win 8192, length 85
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=81 (0x51)
+
+SMB PACKET: SMBsesssetupX (REPLY)
+SMB Command   =  0x73
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  14 (0xe)
+[000] 75 00 45 00 3B 17 24 51  B1 91 51 D2 A4 78 B3 97  u^@E^@;^W$Q M-1M-^QQM-RM-$xM-3M-^W
+[010] 82 4F B6 0E 47 EF 84 A9  B2 50 98 5A              M-^BOM-6^NGM-oM-^DM-) M-2PM-^XZ
+smb_bcc=6
+[000] 34 01 65 D9 FF 4D                                 4^AeM-YM-^?M 
+
+SMB PACKET: SMBtconX (REPLY) (CHAINED)
+Com2=0x794E
+Off2=54363 (0xd45b)
+smb_bcc=5
+ServiceType= [|smb]
+  103  1970-01-01 00:18:22.000102 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 105)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x2988), seq 102:167, ack 1, win 8192, length 65
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=61 (0x3d)
+
+SMB PACKET: SMBtconX (REQUEST)
+SMB Command   =  0x75
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  4 (0x4)
+Com2=0x2E
+Off2=160 (0xa0)
+Flags=0x2497
+PassLen=806 (0x326)
+Passwd&Path&Device=
+smb_bcc=6
+smb_buf[]=
+[000] F9 40 86 15 B2 D5                                 M-y@M-^F^UM-2M-U 
+
+SMB PACKET: SMBreadX (REQUEST) (CHAINED)
+ [|smb]
+  104  1970-01-01 00:18:23.000103 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 107)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x97dc), seq 103:170, ack 1, win 8192, length 67
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=63 (0x3f)
+
+SMB PACKET: SMBtconX (REPLY)
+SMB Command   =  0x75
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  5 (0x5)
+Com2=0x73
+Off2=212 (0xd4)
+smb_bcc=6
+ServiceType=`....<..J...
+
+SMB PACKET: SMBsesssetupX (REPLY) (CHAINED)
+ [|smb]
+  105  1970-01-01 00:18:24.000104 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 123)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x934f), seq 104:187, ack 1, win 8192, length 83
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=79 (0x4f)
+
+SMB PACKET: SMBopenX (REQUEST)
+SMB Command   =  0x2D
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  13 (0xd)
+Com2=0x0
+Off2=67 (0x43)
+Flags=0xA7F9
+Mode=0xFF1F
+SearchAttrib=READONLY HIDDEN SYSTEM VOLUME ARCHIVE 
+Attrib=READONLY HIDDEN SYSTEM VOLUME ARCHIVE 
+Time=2046-01-30 06:48:16
+OFun=0x664B
+Size=1433066062 (0x556ada4e)
+TimeOut=937956939 (0x37e8164b)
+Res=smb_bcc=6
+Path=b.uW.E.t....
+
+SMB PACKET: SMBmkdir (REQUEST) (CHAINED)
+smb_vwv[0]=60020 (0xEA74)
+smb_vwv[1]=43519 (0xA9FF)
+smb_bcc=5
+Path=Error! ASCIIZ buffer of type 66
+
+  106  1970-01-01 00:18:25.000105 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 125)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x40d6), seq 105:190, ack 1, win 8192, length 85
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=81 (0x51)
+
+SMB PACKET: SMBreadX (REQUEST)
+SMB Command   =  0x2E
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  14 (0xe)
+Com2=0xFF
+Off2=123 (0x7b)
+Handle=16363 (0x3feb)
+Offset=1330112400 (0x4f47e790)
+MaxCount=39952 (0x9c10)
+MinCount=5573 (0x15c5)
+TimeOut=1623233679 (0x60c0948f)
+CountLeft=8046 (0x1f6e)
+smb_bcc=6
+smb_buf[]=
+[000] EC 48 19 90 1D 27                                 M-lH^YM-^P^]' 
+
+  107  1970-01-01 00:18:26.000106 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 107)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0xa05c), seq 106:173, ack 1, win 8192, length 67
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=63 (0x3f)
+
+SMB PACKET: SMBreadX (REPLY)
+SMB Command   =  0x2E
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  5 (0x5)
+Com2=0x75
+Off2=70 (0x46)
+Remaining=38372 (0x95e4)
+Res=0x971447FA
+DataSize=smb_bcc=6
+smb_buf[]=
+[000] 95 B7 2A A5 25 51                                 M-^UM-7*M-%%Q 
+
+SMB PACKET: SMBtconX (REPLY) (CHAINED)
+ [|smb]
+  108  1970-01-01 00:18:27.000107 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 117)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x3aa5), seq 107:184, ack 1, win 8192, length 77
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=73 (0x49)
+
+SMB PACKET: SMBwriteX (REQUEST)
+SMB Command   =  0x2F
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  10 (0xa)
+Com2=0x2E
+Off2=61 (0x3d)
+Handle=25314 (0x62e2)
+Offset=-619566487 (0xdb122a69)
+TimeOut=446000767 (0x1a956e7f)
+WMode=0x742A
+CountLeft=7225 (0x1c39)
+Res=0xC860
+DataSize=smb_bcc=6
+smb_buf[]=
+[000] DF BE 8C EC 9B 2C                                 M-_M->M-^LM-lM-^[, 
+
+SMB PACKET: SMBreadX (REQUEST) (CHAINED)
+Com2=0xDC3C
+Off2=17855 (0x45bf)
+Handle=smb_bcc=5
+smb_buf[]=
+[000] 4E 52 9A 9A 07                                    NRM-^ZM-^Z^G 
+
+SMB PACKET: SMBunknown (REQUEST) (CHAINED)
+ [|smb]
+  109  1970-01-01 00:18:28.000108 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 113)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x3216), seq 108:181, ack 1, win 8192, length 73
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=69 (0x45)
+
+SMB PACKET: SMBwriteX (REPLY)
+SMB Command   =  0x2F
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  8 (0x8)
+Com2=0x73
+Off2=86 (0x56)
+Count=20406 (0x4fb6)
+Remaining=61560 (0xf078)
+Res=0xE022AEBC
+smb_bcc=6
+smb_buf[]=
+[000] 44 38 46 62 BF BE                                 D8FbM-?M-> 
+
+SMB PACKET: SMBsesssetupX (REPLY) (CHAINED)
+ [|smb]
+  110  1970-01-01 00:18:29.000109 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 115)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x6b36), seq 109:184, ack 1, win 8192, length 75
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=71 (0x47)
+
+SMB PACKET: SMBlockingX (REQUEST)
+SMB Command   =  0x24
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  9 (0x9)
+Com2=0x0
+Off2=139 (0x8b)
+Handle=45276 (0xb0dc)
+LockType=0xDFFD
+TimeOut=-327658238 (0xec785502)
+UnlockCount=65493 (0xffd5)
+LockCount=16618 (0x40ea)
+smb_bcc=6
+Process=16592 (0x40d0)
+Offset=4540262559218398213 (0x3f0240be0537f405)
+Length=
+SMB PACKET: SMBmkdir (REQUEST) (CHAINED)
+ [|smb]
+  111  1970-01-01 00:18:30.000110 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 117)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x1cdf), seq 110:187, ack 1, win 8192, length 77
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=73 (0x49)
+
+SMB PACKET: SMBntcreateX (REQUEST)
+SMB Command   =  0xA2
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  10 (0xa)
+Com2=0xFF
+Off2=61 (0x3d)
+Res=208 (0xd0)
+NameLen=16781
+Flags=0x707C8CA6
+RootDirectoryFid=1161706098 (0x453e3a72)
+AccessMask=0x97FC26B5
+AllocationSize=14113252344862869106 (0xc3dc583b81000672)
+ExtFileAttributes=smb_bcc=6
+Path=.;X..q...... [|smb]
+
+  112  1970-01-01 00:18:31.000111 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 115)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0xe79a), seq 111:186, ack 1, win 8192, length 75
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=71 (0x47)
+
+SMB PACKET: SMBntcreateX (REPLY)
+SMB Command   =  0xA2
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  9 (0x9)
+Com2=0x75
+Off2=142 (0x8e)
+OplockLevel=240 (0xf0)
+Fid=17276 (0x437c)
+CreateAction=0x27BD3B84
+CreateTime=3042-07-19 01:28:30
+LastAccessTime=smb_bcc=6
+smb_buf[]=
+[000] 03 AD 34 6B 2A 27                                 ^CM--4k*' 
+
+SMB PACKET: SMBtconX (REPLY) (CHAINED)
+ [|smb]
+  113  1970-01-01 00:18:32.000112 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 111)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x6123), seq 112:183, ack 1, win 8192, length 71
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=67 (0x43)
+
+SMB PACKET: SMBulogoffX (REQUEST)
+SMB Command   =  0x74
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  7 (0x7)
+smb_vwv[0]=46 (0x2E)
+smb_vwv[1]=55 (0x37)
+smb_vwv[2]=58128 (0xE310)
+smb_vwv[3]=5718 (0x1656)
+smb_vwv[4]=43125 (0xA875)
+smb_vwv[5]=43617 (0xAA61)
+smb_vwv[6]=12499 (0x30D3)
+smb_bcc=6
+smb_buf[]=
+[000] D8 0A 43 B8 D9 63                                 M-X^JCM-8M-Yc 
+
+SMB PACKET: SMBreadX (REQUEST) (CHAINED)
+Com2=0xEF21
+Off2=54303 (0xd41f)
+Handle=smb_bcc=5
+smb_buf[]=
+[000] 09 A3 BA 6E FC                                    ^IM-#M-:nM-| 
+
+SMB PACKET: SMBunknown (REQUEST) (CHAINED)
+ [|smb]
+  114  1970-01-01 00:18:33.000113 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 127)
+    10.0.0.1.139 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x1b20), seq 113:200, ack 1, win 8192, length 87
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=83 (0x53)
+
+SMB PACKET: SMBulogoffX (REPLY)
+SMB Command   =  0x74
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  15 (0xf)
+smb_vwv[0]=115 (0x73)
+smb_vwv[1]=71 (0x47)
+smb_vwv[2]=5281 (0x14A1)
+smb_vwv[3]=14017 (0x36C1)
+smb_vwv[4]=21530 (0x541A)
+smb_vwv[5]=7282 (0x1C72)
+smb_vwv[6]=6820 (0x1AA4)
+smb_vwv[7]=52270 (0xCC2E)
+smb_vwv[8]=12928 (0x3280)
+smb_vwv[9]=42991 (0xA7EF)
+smb_vwv[10]=41954 (0xA3E2)
+smb_vwv[11]=39194 (0x991A)
+smb_vwv[12]=37339 (0x91DB)
+smb_vwv[13]=10161 (0x27B1)
+smb_vwv[14]=28928 (0x7100)
+smb_bcc=6
+smb_buf[]=
+[000] A4 9B 79 80 65 F0                                 M-$M-^[yM-^@eM-p 
+
+SMB PACKET: SMBsesssetupX (REPLY) (CHAINED)
+[000] 8A 23 FB DF                                       M-^J#M-{M-_ 
+smb_bcc=5
+[000] 30 49 A5 5C 96                                    0IM-%\M-^V 
+
+SMB PACKET: SMBunknown (REPLY) (CHAINED)
+ [|smb]
+  115  1970-01-01 00:18:34.000114 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 44)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x5df2), seq 7:11, ack 1, win 8192, length 4
+>>> NBT Session Packet
+NBT Session Request
+Flags=0x0
+Length=0 (0x0)
+Destination=
+  116  1970-01-01 00:18:35.000115 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 44)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x5de8), seq 0:4, ack 1, win 8192, length 4
+>>> NBT Session Packet
+NBT Session Request
+Flags=0x1
+Length=9 (0x9)
+Destination=
+  117  1970-01-01 00:18:36.000116 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 44)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x5df2), seq 0:4, ack 1, win 8192, length 4
+>>> NBT Session Packet
+NBT Session Request
+Flags=0x0
+Length=0 (0x0)
+Destination=
+  118  1970-01-01 00:18:37.000117 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 45)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x02f0), seq 0:5, ack 1, win 8192, length 5
+>>> NBT Session Packet
+NBT Session Request
+Flags=0x0
+Length=1 (0x1)
+Destination= [|nbt_tcp]
+
+  119  1970-01-01 00:18:38.000118 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 45)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x02e6), seq 0:5, ack 1, win 8192, length 5
+>>> NBT Session Packet
+NBT Session Request
+Flags=0x1
+Length=10 (0xa)
+Destination= [|nbt_tcp]
+
+  120  1970-01-01 00:18:39.000119 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 45)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x02f1), seq 0:5, ack 1, win 8192, length 5
+>>> NBT Session Packet
+NBT Session Request
+Flags=0x0
+Length=0 (0x0)
+Destination= [|nbt_tcp]
+
+  121  1970-01-01 00:18:40.000120 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 48)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x638f), seq 0:8, ack 1, win 8192, length 8
+>>> NBT Session Packet
+NBT Session Request
+Flags=0x0
+Length=4 (0x4)
+Destination= [|nbt_tcp]
+
+  122  1970-01-01 00:18:41.000121 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 48)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x6385), seq 0:8, ack 1, win 8192, length 8
+>>> NBT Session Packet
+NBT Session Request
+Flags=0x1
+Length=13 (0xd)
+Destination= [|nbt_tcp]
+
+  123  1970-01-01 00:18:42.000122 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 48)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x6391), seq 0:8, ack 1, win 8192, length 8
+>>> NBT Session Packet
+NBT Session Request
+Flags=0x0
+Length=2 (0x2)
+Destination= [|nbt_tcp]
+
+  124  1970-01-01 00:18:43.000123 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 78)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x3659), seq 0:38, ack 1, win 8192, length 38
+>>> NBT Session Packet
+NBT Session Request
+Flags=0x0
+Length=34 (0x22)
+Destination= [|nbt_tcp]
+
+  125  1970-01-01 00:18:44.000124 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 78)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x364f), seq 0:38, ack 1, win 8192, length 38
+>>> NBT Session Packet
+NBT Session Request
+Flags=0x1
+Length=43 (0x2b)
+Destination= [|nbt_tcp]
+
+  126  1970-01-01 00:18:45.000125 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 78)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x365b), seq 0:38, ack 1, win 8192, length 38
+>>> NBT Session Packet
+NBT Session Request
+Flags=0x0
+Length=32 (0x20)
+Destination= [|nbt_tcp]
+
+  127  1970-01-01 00:18:46.000126 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 112)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x5629), seq 0:72, ack 1, win 8192, length 72
+>>> NBT Session Packet
+NBT Session Request
+Flags=0x0
+Length=68 (0x44)
+Destination= [|nbt_tcp]
+
+  128  1970-01-01 00:18:47.000127 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 112)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x561f), seq 0:72, ack 1, win 8192, length 72
+>>> NBT Session Packet
+NBT Session Request
+Flags=0x1
+Length=77 (0x4d)
+Destination= [|nbt_tcp]
+
+  129  1970-01-01 00:18:48.000128 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 112)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x562b), seq 0:72, ack 1, win 8192, length 72
+>>> NBT Session Packet
+NBT Session Request
+Flags=0x0
+Length=66 (0x42)
+Destination= [|nbt_tcp]
+
+  130  1970-01-01 00:18:49.000129 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 116)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x16e1), seq 0:76, ack 1, win 8192, length 76
+>>> NBT Session Packet
+NBT Session Request
+Flags=0x0
+Length=72 (0x48)
+Destination= [|nbt_tcp]
+
+  131  1970-01-01 00:18:50.000130 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 116)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x16d7), seq 0:76, ack 1, win 8192, length 76
+>>> NBT Session Packet
+NBT Session Request
+Flags=0x1
+Length=81 (0x51)
+Destination= [|nbt_tcp]
+
+  132  1970-01-01 00:18:51.000131 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 116)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x16e3), seq 0:76, ack 1, win 8192, length 76
+>>> NBT Session Packet
+NBT Session Request
+Flags=0x0
+Length=70 (0x46)
+Destination= [|nbt_tcp]
+
+  133  1970-01-01 00:18:52.000132 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 44)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x5cf2), seq 0:4, ack 1, win 8192, length 4
+>>> NBT Session Packet
+NBT Session Granted
+Flags=0x0
+Length=0 (0x0)
+
+  134  1970-01-01 00:18:53.000133 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 44)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x5ce8), seq 0:4, ack 1, win 8192, length 4
+>>> NBT Session Packet
+NBT Session Granted
+Flags=0x1
+Length=9 (0x9)
+
+  135  1970-01-01 00:18:54.000134 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 44)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x5cf2), seq 0:4, ack 1, win 8192, length 4
+>>> NBT Session Packet
+NBT Session Granted
+Flags=0x0
+Length=0 (0x0)
+
+  136  1970-01-01 00:18:55.000135 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 45)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x3ff0), seq 0:5, ack 1, win 8192, length 5
+>>> NBT Session Packet
+NBT Session Granted
+Flags=0x0
+Length=1 (0x1)
+
+  137  1970-01-01 00:18:56.000136 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 45)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x3fe6), seq 0:5, ack 1, win 8192, length 5
+>>> NBT Session Packet
+NBT Session Granted
+Flags=0x1
+Length=10 (0xa)
+
+  138  1970-01-01 00:18:57.000137 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 45)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x3ff1), seq 0:5, ack 1, win 8192, length 5
+>>> NBT Session Packet
+NBT Session Granted
+Flags=0x0
+Length=0 (0x0)
+
+  139  1970-01-01 00:18:58.000138 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 48)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x9976), seq 0:8, ack 1, win 8192, length 8
+>>> NBT Session Packet
+NBT Session Granted
+Flags=0x0
+Length=4 (0x4)
+
+  140  1970-01-01 00:18:59.000139 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 48)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x996c), seq 0:8, ack 1, win 8192, length 8
+>>> NBT Session Packet
+NBT Session Granted
+Flags=0x1
+Length=13 (0xd)
+
+  141  1970-01-01 00:19:00.000140 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 48)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x9978), seq 0:8, ack 1, win 8192, length 8
+>>> NBT Session Packet
+NBT Session Granted
+Flags=0x0
+Length=2 (0x2)
+
+  142  1970-01-01 00:19:01.000141 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 78)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x4203), seq 0:38, ack 1, win 8192, length 38
+>>> NBT Session Packet
+NBT Session Granted
+Flags=0x0
+Length=34 (0x22)
+
+  143  1970-01-01 00:19:02.000142 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 78)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x41f9), seq 0:38, ack 1, win 8192, length 38
+>>> NBT Session Packet
+NBT Session Granted
+Flags=0x1
+Length=43 (0x2b)
+
+  144  1970-01-01 00:19:03.000143 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 78)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x4205), seq 0:38, ack 1, win 8192, length 38
+>>> NBT Session Packet
+NBT Session Granted
+Flags=0x0
+Length=32 (0x20)
+
+  145  1970-01-01 00:19:04.000144 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 112)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0xd20e), seq 0:72, ack 1, win 8192, length 72
+>>> NBT Session Packet
+NBT Session Granted
+Flags=0x0
+Length=68 (0x44)
+
+  146  1970-01-01 00:19:05.000145 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 112)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0xd204), seq 0:72, ack 1, win 8192, length 72
+>>> NBT Session Packet
+NBT Session Granted
+Flags=0x1
+Length=77 (0x4d)
+
+  147  1970-01-01 00:19:06.000146 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 112)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0xd210), seq 0:72, ack 1, win 8192, length 72
+>>> NBT Session Packet
+NBT Session Granted
+Flags=0x0
+Length=66 (0x42)
+
+  148  1970-01-01 00:19:07.000147 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 116)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x8799), seq 0:76, ack 1, win 8192, length 76
+>>> NBT Session Packet
+NBT Session Granted
+Flags=0x0
+Length=72 (0x48)
+
+  149  1970-01-01 00:19:08.000148 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 116)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x878f), seq 0:76, ack 1, win 8192, length 76
+>>> NBT Session Packet
+NBT Session Granted
+Flags=0x1
+Length=81 (0x51)
+
+  150  1970-01-01 00:19:09.000149 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 116)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x879b), seq 0:76, ack 1, win 8192, length 76
+>>> NBT Session Packet
+NBT Session Granted
+Flags=0x0
+Length=70 (0x46)
+
+  151  1970-01-01 00:19:10.000150 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 44)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x5bf2), seq 0:4, ack 1, win 8192, length 4
+>>> NBT Session Packet
+NBT SessionReject
+Flags=0x0
+Length=0 (0x0)
+Reason=
+  152  1970-01-01 00:19:11.000151 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 44)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x5be8), seq 0:4, ack 1, win 8192, length 4
+>>> NBT Session Packet
+NBT SessionReject
+Flags=0x1
+Length=9 (0x9)
+Reason=
+  153  1970-01-01 00:19:12.000152 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 44)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x5bf2), seq 0:4, ack 1, win 8192, length 4
+>>> NBT Session Packet
+NBT SessionReject
+Flags=0x0
+Length=0 (0x0)
+Reason=
+  154  1970-01-01 00:19:13.000153 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 45)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0xcaef), seq 0:5, ack 1, win 8192, length 5
+>>> NBT Session Packet
+NBT SessionReject
+Flags=0x0
+Length=1 (0x1)
+Reason=0x91
+Unspecified error 0x91
+
+  155  1970-01-01 00:19:14.000154 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 45)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0xcae5), seq 0:5, ack 1, win 8192, length 5
+>>> NBT Session Packet
+NBT SessionReject
+Flags=0x1
+Length=10 (0xa)
+Reason=0x91
+Unspecified error 0x91
+
+  156  1970-01-01 00:19:15.000155 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 45)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0xcaf0), seq 0:5, ack 1, win 8192, length 5
+>>> NBT Session Packet
+NBT SessionReject
+Flags=0x0
+Length=0 (0x0)
+Reason=0x91
+
+  157  1970-01-01 00:19:16.000156 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 48)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x20e0), seq 0:8, ack 1, win 8192, length 8
+>>> NBT Session Packet
+NBT SessionReject
+Flags=0x0
+Length=4 (0x4)
+Reason=0x39
+Unspecified error 0x39
+
+  158  1970-01-01 00:19:17.000157 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 48)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x20d6), seq 0:8, ack 1, win 8192, length 8
+>>> NBT Session Packet
+NBT SessionReject
+Flags=0x1
+Length=13 (0xd)
+Reason=0x39
+Unspecified error 0x39
+
+  159  1970-01-01 00:19:18.000158 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 48)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x20e2), seq 0:8, ack 1, win 8192, length 8
+>>> NBT Session Packet
+NBT SessionReject
+Flags=0x0
+Length=2 (0x2)
+Reason=0x39
+Unspecified error 0x39
+
+  160  1970-01-01 00:19:19.000159 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 78)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0xb55e), seq 0:38, ack 1, win 8192, length 38
+>>> NBT Session Packet
+NBT SessionReject
+Flags=0x0
+Length=34 (0x22)
+Reason=0x5A
+Unspecified error 0x5A
+
+  161  1970-01-01 00:19:20.000160 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 78)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0xb554), seq 0:38, ack 1, win 8192, length 38
+>>> NBT Session Packet
+NBT SessionReject
+Flags=0x1
+Length=43 (0x2b)
+Reason=0x5A
+Unspecified error 0x5A
+
+  162  1970-01-01 00:19:21.000161 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 78)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0xb560), seq 0:38, ack 1, win 8192, length 38
+>>> NBT Session Packet
+NBT SessionReject
+Flags=0x0
+Length=32 (0x20)
+Reason=0x5A
+Unspecified error 0x5A
+
+  163  1970-01-01 00:19:22.000162 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 112)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x5e03), seq 0:72, ack 1, win 8192, length 72
+>>> NBT Session Packet
+NBT SessionReject
+Flags=0x0
+Length=68 (0x44)
+Reason=0x9E
+Unspecified error 0x9E
+
+  164  1970-01-01 00:19:23.000163 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 112)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x5df9), seq 0:72, ack 1, win 8192, length 72
+>>> NBT Session Packet
+NBT SessionReject
+Flags=0x1
+Length=77 (0x4d)
+Reason=0x9E
+Unspecified error 0x9E
+
+  165  1970-01-01 00:19:24.000164 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 112)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x5e05), seq 0:72, ack 1, win 8192, length 72
+>>> NBT Session Packet
+NBT SessionReject
+Flags=0x0
+Length=66 (0x42)
+Reason=0x9E
+Unspecified error 0x9E
+
+  166  1970-01-01 00:19:25.000165 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 116)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0xd19f), seq 0:76, ack 1, win 8192, length 76
+>>> NBT Session Packet
+NBT SessionReject
+Flags=0x0
+Length=72 (0x48)
+Reason=0xEB
+Unspecified error 0xEB
+
+  167  1970-01-01 00:19:26.000166 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 116)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0xd195), seq 0:76, ack 1, win 8192, length 76
+>>> NBT Session Packet
+NBT SessionReject
+Flags=0x1
+Length=81 (0x51)
+Reason=0xEB
+Unspecified error 0xEB
+
+  168  1970-01-01 00:19:27.000167 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 116)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0xd1a1), seq 0:76, ack 1, win 8192, length 76
+>>> NBT Session Packet
+NBT SessionReject
+Flags=0x0
+Length=70 (0x46)
+Reason=0xEB
+Unspecified error 0xEB
+
+  169  1970-01-01 00:19:28.000168 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 44)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x5af2), seq 0:4, ack 1, win 8192, length 4
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x84
+
+  170  1970-01-01 00:19:29.000169 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 44)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x5ae8), seq 0:4, ack 1, win 8192, length 4
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x84
+
+  171  1970-01-01 00:19:30.000170 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 44)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x5af2), seq 0:4, ack 1, win 8192, length 4
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x84
+
+  172  1970-01-01 00:19:31.000171 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 45)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x5af0), seq 0:5, ack 1, win 8192, length 5
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x84
+
+  173  1970-01-01 00:19:32.000172 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 45)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x5ae6), seq 0:5, ack 1, win 8192, length 5
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x84
+
+  174  1970-01-01 00:19:33.000173 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 45)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x5af1), seq 0:5, ack 1, win 8192, length 5
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x84
+
+  175  1970-01-01 00:19:34.000174 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 48)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0xf5d4), seq 0:8, ack 1, win 8192, length 8
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x84
+
+  176  1970-01-01 00:19:35.000175 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 48)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0xf5ca), seq 0:8, ack 1, win 8192, length 8
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x84
+
+  177  1970-01-01 00:19:36.000176 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 48)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0xf5d6), seq 0:8, ack 1, win 8192, length 8
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x84
+
+  178  1970-01-01 00:19:37.000177 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 78)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x959c), seq 0:38, ack 1, win 8192, length 38
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x84
+
+  179  1970-01-01 00:19:38.000178 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 78)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x9592), seq 0:38, ack 1, win 8192, length 38
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x84
+
+  180  1970-01-01 00:19:39.000179 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 78)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x959e), seq 0:38, ack 1, win 8192, length 38
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x84
+
+  181  1970-01-01 00:19:40.000180 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 112)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x6e76), seq 0:72, ack 1, win 8192, length 72
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x84
+
+  182  1970-01-01 00:19:41.000181 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 112)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x6e6c), seq 0:72, ack 1, win 8192, length 72
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x84
+
+  183  1970-01-01 00:19:42.000182 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 112)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x6e78), seq 0:72, ack 1, win 8192, length 72
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x84
+
+  184  1970-01-01 00:19:43.000183 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 116)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0xd10d), seq 0:76, ack 1, win 8192, length 76
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x84
+
+  185  1970-01-01 00:19:44.000184 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 116)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0xd103), seq 0:76, ack 1, win 8192, length 76
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x84
+
+  186  1970-01-01 00:19:45.000185 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 116)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0xd10f), seq 0:76, ack 1, win 8192, length 76
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x84
+
+  187  1970-01-01 00:19:46.000186 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 44)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x59f2), seq 0:4, ack 1, win 8192, length 4
+>>> NBT Session Packet
+NBT Session Keepalive
+Flags=0x0
+Length=0 (0x0)
+
+  188  1970-01-01 00:19:47.000187 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 44)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x59e8), seq 0:4, ack 1, win 8192, length 4
+>>> NBT Session Packet
+NBT Session Keepalive
+Flags=0x1
+Length=9 (0x9)
+
+  189  1970-01-01 00:19:48.000188 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 44)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x59f2), seq 0:4, ack 1, win 8192, length 4
+>>> NBT Session Packet
+NBT Session Keepalive
+Flags=0x0
+Length=0 (0x0)
+
+  190  1970-01-01 00:19:49.000189 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 45)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0xc7ef), seq 0:5, ack 1, win 8192, length 5
+>>> NBT Session Packet
+NBT Session Keepalive
+Flags=0x0
+Length=1 (0x1)
+
+  191  1970-01-01 00:19:50.000190 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 45)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0xc7e5), seq 0:5, ack 1, win 8192, length 5
+>>> NBT Session Packet
+NBT Session Keepalive
+Flags=0x1
+Length=10 (0xa)
+
+  192  1970-01-01 00:19:51.000191 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 45)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0xc7f0), seq 0:5, ack 1, win 8192, length 5
+>>> NBT Session Packet
+NBT Session Keepalive
+Flags=0x0
+Length=0 (0x0)
+
+  193  1970-01-01 00:19:52.000192 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 48)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x01ec), seq 0:8, ack 1, win 8192, length 8
+>>> NBT Session Packet
+NBT Session Keepalive
+Flags=0x0
+Length=4 (0x4)
+
+  194  1970-01-01 00:19:53.000193 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 48)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x01e2), seq 0:8, ack 1, win 8192, length 8
+>>> NBT Session Packet
+NBT Session Keepalive
+Flags=0x1
+Length=13 (0xd)
+
+  195  1970-01-01 00:19:54.000194 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 48)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x01ee), seq 0:8, ack 1, win 8192, length 8
+>>> NBT Session Packet
+NBT Session Keepalive
+Flags=0x0
+Length=2 (0x2)
+
+  196  1970-01-01 00:19:55.000195 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 78)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x49c9), seq 0:38, ack 1, win 8192, length 38
+>>> NBT Session Packet
+NBT Session Keepalive
+Flags=0x0
+Length=34 (0x22)
+
+  197  1970-01-01 00:19:56.000196 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 78)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x49bf), seq 0:38, ack 1, win 8192, length 38
+>>> NBT Session Packet
+NBT Session Keepalive
+Flags=0x1
+Length=43 (0x2b)
+
+  198  1970-01-01 00:19:57.000197 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 78)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x49cb), seq 0:38, ack 1, win 8192, length 38
+>>> NBT Session Packet
+NBT Session Keepalive
+Flags=0x0
+Length=32 (0x20)
+
+  199  1970-01-01 00:19:58.000198 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 112)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0xe347), seq 0:72, ack 1, win 8192, length 72
+>>> NBT Session Packet
+NBT Session Keepalive
+Flags=0x0
+Length=68 (0x44)
+
+  200  1970-01-01 00:19:59.000199 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 112)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0xe33d), seq 0:72, ack 1, win 8192, length 72
+>>> NBT Session Packet
+NBT Session Keepalive
+Flags=0x1
+Length=77 (0x4d)
+
+  201  1970-01-01 00:20:00.000200 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 112)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0xe349), seq 0:72, ack 1, win 8192, length 72
+>>> NBT Session Packet
+NBT Session Keepalive
+Flags=0x0
+Length=66 (0x42)
+
+  202  1970-01-01 00:20:01.000201 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 116)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x3a84), seq 0:76, ack 1, win 8192, length 76
+>>> NBT Session Packet
+NBT Session Keepalive
+Flags=0x0
+Length=72 (0x48)
+
+  203  1970-01-01 00:20:02.000202 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 116)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x3a7a), seq 0:76, ack 1, win 8192, length 76
+>>> NBT Session Packet
+NBT Session Keepalive
+Flags=0x1
+Length=81 (0x51)
+
+  204  1970-01-01 00:20:03.000203 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 116)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x3a86), seq 0:76, ack 1, win 8192, length 76
+>>> NBT Session Packet
+NBT Session Keepalive
+Flags=0x0
+Length=70 (0x46)
+
+  205  1970-01-01 00:20:04.000204 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 44)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x58f2), seq 0:4, ack 1, win 8192, length 4
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x86
+
+  206  1970-01-01 00:20:05.000205 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 44)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x58e8), seq 0:4, ack 1, win 8192, length 4
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x86
+
+  207  1970-01-01 00:20:06.000206 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 44)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x58f2), seq 0:4, ack 1, win 8192, length 4
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x86
+
+  208  1970-01-01 00:20:07.000207 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 45)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x32f0), seq 0:5, ack 1, win 8192, length 5
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x86
+
+  209  1970-01-01 00:20:08.000208 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 45)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x32e6), seq 0:5, ack 1, win 8192, length 5
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x86
+
+  210  1970-01-01 00:20:09.000209 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 45)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x32f1), seq 0:5, ack 1, win 8192, length 5
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x86
+
+  211  1970-01-01 00:20:10.000210 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 48)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x558f), seq 0:8, ack 1, win 8192, length 8
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x86
+
+  212  1970-01-01 00:20:11.000211 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 48)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x5585), seq 0:8, ack 1, win 8192, length 8
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x86
+
+  213  1970-01-01 00:20:12.000212 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 48)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x5591), seq 0:8, ack 1, win 8192, length 8
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x86
+
+  214  1970-01-01 00:20:13.000213 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 78)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x3f3c), seq 0:38, ack 1, win 8192, length 38
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x86
+
+  215  1970-01-01 00:20:14.000214 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 78)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x3f32), seq 0:38, ack 1, win 8192, length 38
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x86
+
+  216  1970-01-01 00:20:15.000215 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 78)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x3f3e), seq 0:38, ack 1, win 8192, length 38
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x86
+
+  217  1970-01-01 00:20:16.000216 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 112)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x5266), seq 0:72, ack 1, win 8192, length 72
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x86
+
+  218  1970-01-01 00:20:17.000217 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 112)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x525c), seq 0:72, ack 1, win 8192, length 72
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x86
+
+  219  1970-01-01 00:20:18.000218 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 112)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x5268), seq 0:72, ack 1, win 8192, length 72
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x86
+
+  220  1970-01-01 00:20:19.000219 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 116)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x1868), seq 0:76, ack 1, win 8192, length 76
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x86
+
+  221  1970-01-01 00:20:20.000220 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 116)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x185e), seq 0:76, ack 1, win 8192, length 76
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x86
+
+  222  1970-01-01 00:20:21.000221 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 116)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x186a), seq 0:76, ack 1, win 8192, length 76
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x86
+
+  223  1970-01-01 00:20:22.000222 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 44)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0xdef2), seq 0:4, ack 1, win 8192, length 4
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=0 (0x0)
+Session packet:(raw data or continuation?)
+
+  224  1970-01-01 00:20:23.000223 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 44)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0xdee8), seq 0:4, ack 1, win 8192, length 4
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x1
+Length=9 (0x9)
+Session packet:(raw data or continuation?)
+
+  225  1970-01-01 00:20:24.000224 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 44)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0xdef2), seq 0:4, ack 1, win 8192, length 4
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=0 (0x0)
+Session packet:(raw data or continuation?)
+
+  226  1970-01-01 00:20:25.000225 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 45)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x8ef0), seq 0:5, ack 1, win 8192, length 5
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=1 (0x1)
+Session packet:(raw data or continuation?)
+
+  227  1970-01-01 00:20:26.000226 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 45)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x8ee6), seq 0:5, ack 1, win 8192, length 5
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x1
+Length=10 (0xa)
+Session packet:(raw data or continuation?)
+
+  228  1970-01-01 00:20:27.000227 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 45)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x8ef1), seq 0:5, ack 1, win 8192, length 5
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=0 (0x0)
+Session packet:(raw data or continuation?)
+
+  229  1970-01-01 00:20:28.000228 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 48)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0xc635), seq 0:8, ack 1, win 8192, length 8
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=4 (0x4)
+Session packet:(raw data or continuation?)
+
+  230  1970-01-01 00:20:29.000229 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 48)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0xc62b), seq 0:8, ack 1, win 8192, length 8
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x1
+Length=13 (0xd)
+Session packet:(raw data or continuation?)
+
+  231  1970-01-01 00:20:30.000230 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 48)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0xc637), seq 0:8, ack 1, win 8192, length 8
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=2 (0x2)
+Session packet:(raw data or continuation?)
+
+  232  1970-01-01 00:20:31.000231 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 78)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0xb029), seq 0:38, ack 1, win 8192, length 38
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=34 (0x22)
+Session packet:(raw data or continuation?)
+
+  233  1970-01-01 00:20:32.000232 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 78)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0xb01f), seq 0:38, ack 1, win 8192, length 38
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x1
+Length=43 (0x2b)
+Session packet:(raw data or continuation?)
+
+  234  1970-01-01 00:20:33.000233 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 78)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0xb02b), seq 0:38, ack 1, win 8192, length 38
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=32 (0x20)
+Session packet:(raw data or continuation?)
+
+  235  1970-01-01 00:20:34.000234 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 112)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0xb71e), seq 0:72, ack 1, win 8192, length 72
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=68 (0x44)
+Session packet:(raw data or continuation?)
+
+  236  1970-01-01 00:20:35.000235 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 112)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0xb714), seq 0:72, ack 1, win 8192, length 72
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x1
+Length=77 (0x4d)
+Session packet:(raw data or continuation?)
+
+  237  1970-01-01 00:20:36.000236 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 112)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0xb720), seq 0:72, ack 1, win 8192, length 72
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=66 (0x42)
+Session packet:(raw data or continuation?)
+
+  238  1970-01-01 00:20:37.000237 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 116)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x333e), seq 0:76, ack 1, win 8192, length 76
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=72 (0x48)
+Session packet:(raw data or continuation?)
+
+  239  1970-01-01 00:20:38.000238 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 116)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x3334), seq 0:76, ack 1, win 8192, length 76
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x1
+Length=81 (0x51)
+Session packet:(raw data or continuation?)
+
+  240  1970-01-01 00:20:39.000239 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 116)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x3340), seq 0:76, ack 1, win 8192, length 76
+>>> NBT Session Packet
+NBT Session Message
+Flags=0x0
+Length=70 (0x46)
+Session packet:(raw data or continuation?)
+
+  241  1970-01-01 00:20:40.000240 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 44)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x5ff2), seq 0:4, ack 1, win 8192, length 4
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x7F
+
+  242  1970-01-01 00:20:41.000241 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 44)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x5fe8), seq 0:4, ack 1, win 8192, length 4
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x7F
+
+  243  1970-01-01 00:20:42.000242 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 44)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x5ff2), seq 0:4, ack 1, win 8192, length 4
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x7F
+
+  244  1970-01-01 00:20:43.000243 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 45)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x08f0), seq 0:5, ack 1, win 8192, length 5
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x7F
+
+  245  1970-01-01 00:20:44.000244 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 45)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x08e6), seq 0:5, ack 1, win 8192, length 5
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x7F
+
+  246  1970-01-01 00:20:45.000245 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 45)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x08f1), seq 0:5, ack 1, win 8192, length 5
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x7F
+
+  247  1970-01-01 00:20:46.000246 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 48)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x3be4), seq 0:8, ack 1, win 8192, length 8
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x7F
+
+  248  1970-01-01 00:20:47.000247 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 48)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x3bda), seq 0:8, ack 1, win 8192, length 8
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x7F
+
+  249  1970-01-01 00:20:48.000248 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 48)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x3be6), seq 0:8, ack 1, win 8192, length 8
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x7F
+
+  250  1970-01-01 00:20:49.000249 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 78)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x93a7), seq 0:38, ack 1, win 8192, length 38
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x7F
+
+  251  1970-01-01 00:20:50.000250 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 78)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x939d), seq 0:38, ack 1, win 8192, length 38
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x7F
+
+  252  1970-01-01 00:20:51.000251 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 78)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x93a9), seq 0:38, ack 1, win 8192, length 38
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x7F
+
+  253  1970-01-01 00:20:52.000252 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 112)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x1889), seq 0:72, ack 1, win 8192, length 72
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x7F
+
+  254  1970-01-01 00:20:53.000253 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 112)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x187f), seq 0:72, ack 1, win 8192, length 72
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x7F
+
+  255  1970-01-01 00:20:54.000254 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 112)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x188b), seq 0:72, ack 1, win 8192, length 72
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x7F
+
+  256  1970-01-01 00:20:55.000255 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 116)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x4ac4), seq 0:76, ack 1, win 8192, length 76
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x7F
+
+  257  1970-01-01 00:20:56.000256 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 116)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x4aba), seq 0:76, ack 1, win 8192, length 76
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x7F
+
+  258  1970-01-01 00:20:57.000257 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 116)
+    10.0.0.1.40000 > 10.0.0.2.139: Flags [P.], cksum 0x0000 (incorrect -> 0x4ac6), seq 0:76, ack 1, win 8192, length 76
+>>> NBT Session Packet
+NBT - Unknown packet type
+Type=0x7F
+

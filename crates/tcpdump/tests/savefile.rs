@@ -139,25 +139,25 @@ fn packets_match_the_expected_output() {
 
 #[test]
 fn packet_lines_are_found() {
-    let output = b"    1  2005-07-06 03:57:35.938066 IP 1.2.3.4 > 5.6.7.8\n\
+    let output = b"    1  2001-02-03 04:05:06.938066 IP 1.2.3.4 > 5.6.7.8\n\
                    \t0x0000:  4500 003c\n\
-                   \x20   2  2005-07-06 03:57:35.938122 IP truncated\n\
-                   12345  2005-07-06 03:57:35.938122 IP\n\
+                   \x20   2  2001-02-03 04:05:06.938122 IP truncated\n\
+                   12345  2001-02-03 04:05:06.938122 IP\n\
                    \x20   7  not a date\n\
-                   \x20   8 2005-07-06 one space\n";
+                   \x20   8 2001-02-03 one space\n";
     let stamp = |s: &str| Some(s.to_owned());
     assert_eq!(
         packet_lines(output),
         [
-            (1, stamp("2005-07-06 03:57:35.938066")),
-            (2, stamp("2005-07-06 03:57:35.938122")),
-            (12345, stamp("2005-07-06 03:57:35.938122")),
+            (1, stamp("2001-02-03 04:05:06.938066")),
+            (2, stamp("2001-02-03 04:05:06.938122")),
+            (12345, stamp("2001-02-03 04:05:06.938122")),
         ]
     );
-    let output = b"    1  2023-11-18 11:13:40.999999 FRF.16\n    2  [Invalid header: caplen==0]\n";
+    let output = b"    1  2002-03-04 05:06:07.999999 FRF.16\n    2  [Invalid header: caplen==0]\n";
     assert_eq!(
         packet_lines(output),
-        [(1, stamp("2023-11-18 11:13:40.999999")), (2, None)]
+        [(1, stamp("2002-03-04 05:06:07.999999")), (2, None)]
     );
     assert_eq!(packet_lines(b""), []);
 }

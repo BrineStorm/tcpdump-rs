@@ -3,6 +3,12 @@
 //! returns the buffer of print-esp.c, do_decrypt, which has the length of
 //! the ciphertext and zeros after the plaintext, or none when libcrypto
 //! fails.
+//!
+//! ECB, CBC, OFB, CTR and CFB with segments of 1, 8 and the block size
+//! follow NIST SP 800-38A. GCM follows SP 800-38D, XTS follows IEEE 1619
+//! and SP 800-38E, and OCB follows RFC 7253. The key wraps follow RFC 3394,
+//! RFC 5649 and, for triple DES, RFC 3217. CCM always fails, since
+//! libcrypto needs the length of the message before it decrypts.
 
 #![deny(clippy::indexing_slicing)]
 

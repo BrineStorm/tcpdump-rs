@@ -257,4 +257,75 @@ mod tests {
             0x0123_4567_89ab_cdef
         );
     }
+
+    /// The example of three-key triple DES in ECB mode of NIST SP 800-67
+    /// revision 2, appendix B.
+    #[test]
+    fn triple_des_follows_sp_800_67() {
+        let key = [
+            0x0123_4567_89ab_cdefu64,
+            0x2345_6789_abcd_ef01,
+            0x4567_89ab_cdef_0123,
+        ]
+        .map(u64::to_be_bytes)
+        .concat();
+        let des3 = Des3::new(&key).unwrap();
+        let plain = b"The qufck brown fox jump";
+        let cipher = [
+            0xa826_fd8c_e53b_855fu64,
+            0xcce2_1c81_1225_6fe6,
+            0x68d5_c05d_d9b6_b900,
+        ];
+        for (block, expected) in plain.as_chunks::<8>().0.iter().zip(cipher) {
+            let mut x = *block;
+            des3.encrypt_block(&mut x);
+            assert_eq!(u64::from_be_bytes(x), expected);
+            des3.decrypt_block(&mut x);
+            assert_eq!(&x, block);
+        }
+    }
+
+    /// Two-key triple DES takes k1 again as k3, and equal keys give DES.
+    #[test]
+    fn triple_des_keys_of_16_bytes_and_equal_keys() {
+        let (k1, k2) = (0x0123_4567_89ab_cdefu64, 0x2345_6789_abcd_ef01u64);
+        let short = Des3::new(&[k1, k2].map(u64::to_be_bytes).concat()).unwrap();
+        let long = Des3::new(&[k1, k2, k1].map(u64::to_be_bytes).concat()).unwrap();
+        let same = Des3::new(&[k1; 3].map(u64::to_be_bytes).concat()).unwrap();
+        let des = Des::new(k1.to_be_bytes());
+        let block = 0x5468_6520_7175_6663u64;
+        let (mut a, mut b, mut c) = (
+            block.to_be_bytes(),
+            block.to_be_bytes(),
+            block.to_be_bytes(),
+        );
+        short.encrypt_block(&mut a);
+        long.encrypt_block(&mut b);
+        same.encrypt_block(&mut c);
+        assert_eq!(a, b);
+        assert_eq!(u64::from_be_bytes(c), des.encrypt_block(block));
+    }
+
+    /// DESX XORs the block with the second 8 bytes of the key before DES
+    /// and with the last 8 bytes after it. RSA, the DESX construction of
+    /// Rivest, as libcrypto, e_xcbc_d.c, runs it.
+    #[test]
+    fn desx_whitens_around_des() {
+        let (k, input, output) = (
+            0x0123_4567_89ab_cdefu64,
+            0xfedc_ba98_7654_3210u64,
+            0x0f1e_2d3c_4b5a_6978u64,
+        );
+        let desx = DesX::new(&[k, input, output].map(u64::to_be_bytes).concat()).unwrap();
+        let des = Des::new(k.to_be_bytes());
+        let block = 0x4e6f_7720_6973_2074u64;
+        let mut x = block.to_be_bytes();
+        desx.encrypt_block(&mut x);
+        assert_eq!(
+            u64::from_be_bytes(x),
+            des.encrypt_block(block ^ input) ^ output
+        );
+        desx.decrypt_block(&mut x);
+        assert_eq!(u64::from_be_bytes(x), block);
+    }
 }

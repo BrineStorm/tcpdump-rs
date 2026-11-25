@@ -162,7 +162,7 @@ libpcap 1.10.7 pads an instruction without an operand. `tests/FILTER_DIFFERS.txt
 - Stage 3, RIP versions 1 and 2.
 - Stage 3, syslog.
 - Stage 3, SOME/IP.
-- Stage 3, ATM with OAM cells and the SunATM header. LANE and ILMI wait for their printers.
+- Stage 3, ATM with OAM cells, ILMI, LANE and the SunATM header.
 - Stage 3, UDLD, TIPC, ARCNET, AppleTalk, AARP, GRE, WB, CDP, vat, RTP, RTCP, OLSR, CFM, SCTP, M3UA, SNMP, Juniper, HNCP, sFlow, LMP, OSPF, AODV, lwres, PPTP, IPComp, Classical IP over ATM, IGRP, PKTAP, VQP, NFLOG, Geneve, RIPng, VXLAN, Kerberos, Zephyr, Telnet, Slow Protocols, L2TP, ESP, DECnet, AFS RX, ForCES, IEEE 802.15.4 and IEEE 802.11 with radiotap, AVS and Prism headers.
 - Stage 4, writing. `-w` writes the packets of a capture file to a pcap file or the standard
   output with the header and error texts of libpcap. `-U` flushes it after every packet and
@@ -181,31 +181,37 @@ libpcap 1.10.7 pads an instruction without an operand. `tests/FILTER_DIFFERS.txt
   Bluetooth, USB, pflog and the security header, commands, information elements and
   multipurpose frames of 802.15.4 into `tests/printers`, and their expected outputs come
   from a build of the original.
-- Decryption. `-E` reads secrets from the command line and from files, decrypts ESP with AES
-  and triple DES of the port and decrypts the encrypted payloads of IKEv2.
+- Decryption. `-E` reads secrets from the command line and from files, decrypts ESP with every
+  cipher that libcrypto names and decrypts the encrypted payloads of IKEv2. The ciphers are the
+  code of the port, and `CRYPTO.md` shows how they are checked.
   `maint/esp_probe.sh` compares bad secrets with a build of the original.
 - SMB. SMB over NetBIOS sessions and TCP port 445, the NetBIOS name and datagram services,
   NetBEUI and IPX NetBIOS. The feature `smb` builds it, like `ENABLE_SMB` of the original.
   `maint/smb_tables.py` writes its tables, and tests compare them with the sources of the
-  original.
-
-## Next
-
-- Stage 4, filters. A port of the libpcap 1.10.7 compiler. Done are the BPF interpreter, the
-  validator, the `-d` formats, the scanner, the grammar, the core of gencode, the
-  link-layer types, protocols, hosts, networks and ports given by numbers, networks with masks, MAC and ARCnet addresses, broadcast and multicast, direction and interface, VLAN, MPLS and PPPoE, LLC, pflog fields, ATM fields and signalling, MTP2 signal units, protocol chains, Geneve, host and network names, MTP3 fields, variable-length link-layer headers, ports and protocols given by names, the optimizer and the conversion
-  into a program. The filter tests read host, MAC and network names from the lines that the
-  test script of libpcap asks the system to have. The reject tests check that every error is
-  one that libpcap 1.10.7 can print. The program filters the packets it reads and prints the
-  compiled filter with `-d`, and `-O`, `-F`, `-s` and `-y` work. The apply tests run filters
-  over the savefiles of libpcap, and BPF programs written by hand are validated, printed and
-  run over a savefile.
+  original. `maint/smb_pcaps.py` writes captures of every SMB command and of cut packets into
+  `tests/smb`, and their expected outputs come from the SMB build of the original.
+- Stage 4, filters. A port of the libpcap 1.10.7 compiler with the BPF interpreter, the
+  validator, the `-d` formats, the scanner, the grammar, the core of gencode, the link-layer
+  types, protocols, hosts, networks and ports given by numbers, networks with masks, MAC and
+  ARCnet addresses, broadcast and multicast, direction and interface, VLAN, MPLS and PPPoE, LLC,
+  pflog fields, ATM fields and signalling, MTP2 signal units, protocol chains, Geneve, host and
+  network names, MTP3 fields, variable-length link-layer headers, ports and protocols given by
+  names, the optimizer and the conversion into a program. The filter tests read host, MAC and
+  network names from the lines that the test script of libpcap asks the system to have. The
+  reject tests check that every error is one that libpcap 1.10.7 can print. The program filters
+  the packets it reads and prints the compiled filter with `-d`, and `-O`, `-F`, `-s` and `-y`
+  work. The apply tests run filters over the savefiles of libpcap, and BPF programs written by
+  hand are validated, printed and run over a savefile.
 - Stage 4, capture from an interface. The crate `tcpdump-capture` loads libpcap when the
   program first needs it. That is the wpcap.dll of Npcap on Windows and the shared libpcap of
   the system elsewhere, `libpcap.so.1` or `libpcap.so.0.8` of Debian and Ubuntu. `-D` lists the
   interfaces, and `-i` captures with `-p`, `-I`, `-B` and `--immediate-mode`. The filter runs
   in libpcap, Ctrl+C ends the capture and the statistics follow. Capture has no automatic
   tests, since they need libpcap, an interface and the right to capture.
+
+## Next
+
+- Publishing on crates.io.
 
 ## Known gaps
 
@@ -220,4 +226,19 @@ libpcap 1.10.7 pads an instruction without an operand. `tests/FILTER_DIFFERS.txt
   check is the same on `master`.
 - `--version` prints no OpenSSL version, since the cryptography of the port is its own.
 - On Unix with the standard output closed the port prints nothing and exits 0, since Rust opens
-  `/dev/null` in its place at start. The original ends with `Bad file descriptor`.
+  `/dev/null` in its place at start. The original also exits 0 unless `-l` makes it flush after
+  each packet. With `-l` it ends with `Bad file descriptor` and the status 14.
+- The libpcap line of `--version` names libpcap 1.10.7 without the details of its build, such as
+  `(64-bit time_t, with TPACKET_V3)`, even when the capture loads another libpcap.
+- RPC program names print as numbers with `#`, like a build of the original without
+  `getrpcbynumber`.
+- `-z` works on Windows too. The original builds it only on systems with `fork`, so its Windows
+  build rejects the option.
+- On Windows lines end with LF. The original writes the standard output in text mode, where the
+  C library of Windows turns each LF into CR LF.
+- A file of secrets for `-E` may name other files 16 levels deep. The original has no limit and
+  crashes on a file that names itself.
+- Without a capture file the filters of the link types NULL, LOOP and ENC take `AF_INET6` of
+  Linux on every system. The original takes the value of the system it runs on.
+- The build stops on 32-bit Unix systems and on NetBSD, where the C bindings of the port are
+  unchecked.

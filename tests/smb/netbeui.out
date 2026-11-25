@@ -1,0 +1,476 @@
+    1  1970-01-01 00:16:40.000000 NBF Packet: Add Group Name Query, Name to add=
+    2  1970-01-01 00:16:41.000001 NBF Packet: Add Group Name Query, Name to add=ïxf»Tﬁìõˇ?˛qr NameType=0xEC (Unknown)
+    3  1970-01-01 00:16:42.000002 NBF Packet: Datagram
+    4  1970-01-01 00:16:43.000003 NBF Packet: Datagram
+    5  1970-01-01 00:16:44.000004 NBF Packet: Name Query, Name=áòˇSMB         NameType=0x00 (Workstation)
+    6  1970-01-01 00:16:45.000005 NBF Packet: Name Query, Name=;J‹ú≥‘è‰UEÅÛ NameType=0xBD (Unknown)
+    7  1970-01-01 00:16:46.000006 NBF Packet: Name Recognized
+    8  1970-01-01 00:16:47.000007 NBF Packet: Name Recognized
+    9  1970-01-01 00:16:48.000008 NBF Packet: Data Ack
+   10  1970-01-01 00:16:49.000009 NBF Packet: Data Ack
+   11  1970-01-01 00:16:50.000010 NBF Packet: Data First/Middle
+   12  1970-01-01 00:16:51.000011 NBF Packet: Data First/Middle
+   13  1970-01-01 00:16:52.000012 NBF Packet: Data Only/Last
+   14  1970-01-01 00:16:53.000013 NBF Packet: Data Only/Last
+   15  1970-01-01 00:16:54.000014 NBF Packet: Session Alive
+   16  1970-01-01 00:16:55.000015 NBF Packet: Session Alive
+   17  1970-01-01 00:16:56.000016 NBF Packet: Unknown NBF Command
+   18  1970-01-01 00:16:57.000017 NBF Packet: Unknown NBF Command
+   19  1970-01-01 00:16:58.000018 NBF Packet: Add Group Name Query, Name to add=
+   20  1970-01-01 00:16:59.000019 NBF Packet: Add Group Name Query, Name to add=¥»∏∆[\uX+H‡í NameType=0x6C (Unknown)
+   21  1970-01-01 00:17:00.000020 NBF Packet: Datagram
+   22  1970-01-01 00:17:01.000021 NBF Packet: Datagram
+   23  1970-01-01 00:17:02.000022 NBF Packet: Name Query, Name=€PˇSMB         NameType=0x00 (Workstation)
+   24  1970-01-01 00:17:03.000023 NBF Packet: Name Query, Name=î               NameType=0x3D (Unknown)
+   25  1970-01-01 00:17:04.000024 NBF Packet: Name Recognized
+   26  1970-01-01 00:17:05.000025 NBF Packet: Name Recognized
+   27  1970-01-01 00:17:06.000026 NBF Packet: Data Ack
+   28  1970-01-01 00:17:07.000027 NBF Packet: Data Ack
+   29  1970-01-01 00:17:08.000028 NBF Packet: Data First/Middle
+   30  1970-01-01 00:17:09.000029 NBF Packet: Data First/Middle
+   31  1970-01-01 00:17:10.000030 NBF Packet: Data Only/Last
+   32  1970-01-01 00:17:11.000031 NBF Packet: Data Only/Last
+   33  1970-01-01 00:17:12.000032 NBF Packet: Session Alive
+   34  1970-01-01 00:17:13.000033 NBF Packet: Session Alive
+   35  1970-01-01 00:17:14.000034 NBF Packet: Unknown NBF Command
+   36  1970-01-01 00:17:15.000035 NBF Packet: Unknown NBF Command
+   37  1970-01-01 00:17:16.000036 NBF Packet: Add Group Name Query, Name to add=
+   38  1970-01-01 00:17:17.000037 NBF Packet: Add Group Name Query, Name to add={†(¥åWÊº≈çΩDJ NameType=0x6F (Unknown)
+   39  1970-01-01 00:17:18.000038 NBF Packet: Datagram
+   40  1970-01-01 00:17:19.000039 NBF Packet: Datagram
+   41  1970-01-01 00:17:20.000040 NBF Packet: Name Query, Name=–ÀˇSMB
+         NameType=0x00 (Workstation)
+   42  1970-01-01 00:17:21.000041 NBF Packet: Name Query, Name=x≈¶÷¿úd«±‘GU™ NameType=0xBF (Unknown)
+   43  1970-01-01 00:17:22.000042 NBF Packet: Name Recognized
+   44  1970-01-01 00:17:23.000043 NBF Packet: Name Recognized
+   45  1970-01-01 00:17:24.000044 NBF Packet: Data Ack
+   46  1970-01-01 00:17:25.000045 NBF Packet: Data Ack
+   47  1970-01-01 00:17:26.000046 NBF Packet: Data First/Middle
+   48  1970-01-01 00:17:27.000047 NBF Packet: Data First/Middle
+   49  1970-01-01 00:17:28.000048 NBF Packet: Data Only/Last
+   50  1970-01-01 00:17:29.000049 NBF Packet: Data Only/Last
+   51  1970-01-01 00:17:30.000050 NBF Packet: Session Alive
+   52  1970-01-01 00:17:31.000051 NBF Packet: Session Alive
+   53  1970-01-01 00:17:32.000052 NBF Packet: Unknown NBF Command
+   54  1970-01-01 00:17:33.000053 NBF Packet: Unknown NBF Command
+   55  1970-01-01 00:17:34.000054 NBF Packet: Add Group Name Query, Name to add=
+   56  1970-01-01 00:17:35.000055 NBF Packet: Add Group Name Query, Name to add=~—¯ﬁ¶Ã}U—ñÏ∞üNÏ NameType=0x4B (Unknown)
+   57  1970-01-01 00:17:36.000056 NBF Packet: Datagram
+   58  1970-01-01 00:17:37.000057 NBF Packet: Datagram
+   59  1970-01-01 00:17:38.000058 NBF Packet: Name Query, Name=O›ˇSMB         NameType=0x00 (Workstation)
+   60  1970-01-01 00:17:39.000059 NBF Packet: Name Query, Name=M!(*Ñ
+®<2°x NameType=0xBB (Unknown)
+   61  1970-01-01 00:17:40.000060 NBF Packet: Name Recognized
+   62  1970-01-01 00:17:41.000061 NBF Packet: Name Recognized
+   63  1970-01-01 00:17:42.000062 NBF Packet: Data Ack
+   64  1970-01-01 00:17:43.000063 NBF Packet: Data Ack
+   65  1970-01-01 00:17:44.000064 NBF Packet: Data First/Middle
+   66  1970-01-01 00:17:45.000065 NBF Packet: Data First/Middle
+   67  1970-01-01 00:17:46.000066 NBF Packet: Data Only/Last
+   68  1970-01-01 00:17:47.000067 NBF Packet: Data Only/Last
+   69  1970-01-01 00:17:48.000068 NBF Packet: Session Alive
+   70  1970-01-01 00:17:49.000069 NBF Packet: Session Alive
+   71  1970-01-01 00:17:50.000070 NBF Packet: Unknown NBF Command
+   72  1970-01-01 00:17:51.000071 NBF Packet: Unknown NBF Command
+   73  1970-01-01 00:17:52.000072 NBF Packet: Add Group Name Query, Name to add=
+   74  1970-01-01 00:17:53.000073 NBF Packet: Add Group Name Query, Name to add=rZ>∂T°¥¥°^\K
+ NameType=0x24 (Unknown)
+   75  1970-01-01 00:17:54.000074 NBF Packet: Datagram
+   76  1970-01-01 00:17:55.000075 NBF Packet: Datagram
+   77  1970-01-01 00:17:56.000076 NBF Packet: Name Query, Name=RˇSMB         NameType=0x00 (Workstation)
+   78  1970-01-01 00:17:57.000077 NBF Packet: Name Query, Name=Ø0†{∏≠       NameType=0xD6 (Unknown)
+   79  1970-01-01 00:17:58.000078 NBF Packet: Name Recognized
+   80  1970-01-01 00:17:59.000079 NBF Packet: Name Recognized
+   81  1970-01-01 00:18:00.000080 NBF Packet: Data Ack
+   82  1970-01-01 00:18:01.000081 NBF Packet: Data Ack
+   83  1970-01-01 00:18:02.000082 NBF Packet: Data First/Middle
+   84  1970-01-01 00:18:03.000083 NBF Packet: Data First/Middle
+   85  1970-01-01 00:18:04.000084 NBF Packet: Data Only/Last
+   86  1970-01-01 00:18:05.000085 NBF Packet: Data Only/Last
+   87  1970-01-01 00:18:06.000086 NBF Packet: Session Alive
+   88  1970-01-01 00:18:07.000087 NBF Packet: Session Alive
+   89  1970-01-01 00:18:08.000088 NBF Packet: Unknown NBF Command
+   90  1970-01-01 00:18:09.000089 NBF Packet: Unknown NBF Command
+   91  1970-01-01 00:18:10.000090 NBF Packet: Add Group Name Query, Name to add=
+   92  1970-01-01 00:18:11.000091 NBF Packet: Add Group Name Query, Name to add=&a˝çóííıMÓ≈ˇ≈Á NameType=0x46 (Unknown)
+   93  1970-01-01 00:18:12.000092 NBF Packet: Datagram
+   94  1970-01-01 00:18:13.000093 NBF Packet: Datagram
+   95  1970-01-01 00:18:14.000094 NBF Packet: Name Query, Name=¨ƒˇSMB         NameType=0x00 (Workstation)
+   96  1970-01-01 00:18:15.000095 NBF Packet: Name Query, Name=√Òû¿}	≥2ÂÃÅ◊   NameType=0x0A (Unknown)
+   97  1970-01-01 00:18:16.000096 NBF Packet: Name Recognized
+   98  1970-01-01 00:18:17.000097 NBF Packet: Name Recognized
+   99  1970-01-01 00:18:18.000098 NBF Packet: Data Ack
+  100  1970-01-01 00:18:19.000099 NBF Packet: Data Ack
+  101  1970-01-01 00:18:20.000100 NBF Packet: Data First/Middle
+  102  1970-01-01 00:18:21.000101 NBF Packet: Data First/Middle
+  103  1970-01-01 00:18:22.000102 NBF Packet: Data Only/Last
+  104  1970-01-01 00:18:23.000103 NBF Packet: Data Only/Last
+  105  1970-01-01 00:18:24.000104 NBF Packet: Session Alive
+  106  1970-01-01 00:18:25.000105 NBF Packet: Session Alive
+  107  1970-01-01 00:18:26.000106 NBF Packet: Unknown NBF Command
+  108  1970-01-01 00:18:27.000107 NBF Packet: Unknown NBF Command
+  109  1970-01-01 00:18:28.000108 NBF Packet: Add Group Name Query, Name to add=
+  110  1970-01-01 00:18:29.000109 NBF Packet: Add Group Name Query, Name to add=»˙Fkúby;‚öø] NameType=0xF9 (Unknown)
+  111  1970-01-01 00:18:30.000110 NBF Packet: Datagram
+  112  1970-01-01 00:18:31.000111 NBF Packet: Datagram
+  113  1970-01-01 00:18:32.000112 NBF Packet: Name Query, Name=
+EˇSMB"         NameType=0x00 (Workstation)
+  114  1970-01-01 00:18:33.000113 NBF Packet: Name Query, Name=ı]’õ8π¢y]‡r?Ì NameType=0xC4 (Unknown)
+  115  1970-01-01 00:18:34.000114 NBF Packet: Name Recognized
+  116  1970-01-01 00:18:35.000115 NBF Packet: Name Recognized
+  117  1970-01-01 00:18:36.000116 NBF Packet: Data Ack
+  118  1970-01-01 00:18:37.000117 NBF Packet: Data Ack
+  119  1970-01-01 00:18:38.000118 NBF Packet: Data First/Middle
+  120  1970-01-01 00:18:39.000119 NBF Packet: Data First/Middle
+  121  1970-01-01 00:18:40.000120 NBF Packet: Data Only/Last
+  122  1970-01-01 00:18:41.000121 NBF Packet: Data Only/Last
+  123  1970-01-01 00:18:42.000122 NBF Packet: Session Alive
+  124  1970-01-01 00:18:43.000123 NBF Packet: Session Alive
+  125  1970-01-01 00:18:44.000124 NBF Packet: Unknown NBF Command
+  126  1970-01-01 00:18:45.000125 NBF Packet: Unknown NBF Command
+  127  1970-01-01 00:18:46.000126 NBF Packet: Add Group Name Query, Name to add=
+  128  1970-01-01 00:18:47.000127 NBF Packet: Add Group Name Query, Name to add=l√T≥√DÂÎ∫!$æ NameType=0x3D (Unknown)
+  129  1970-01-01 00:18:48.000128 NBF Packet: Datagram
+  130  1970-01-01 00:18:49.000129 NBF Packet: Datagram
+  131  1970-01-01 00:18:50.000130 NBF Packet: Name Query, Name=ö@ˇSMB&         NameType=0x00 (Workstation)
+  132  1970-01-01 00:18:51.000131 NBF Packet: Name Query, Name=7•œwÒç◊hEº1ƒW NameType=0x76 (Unknown)
+  133  1970-01-01 00:18:52.000132 NBF Packet: Name Recognized
+  134  1970-01-01 00:18:53.000133 NBF Packet: Name Recognized
+  135  1970-01-01 00:18:54.000134 NBF Packet: Data Ack
+  136  1970-01-01 00:18:55.000135 NBF Packet: Data Ack
+  137  1970-01-01 00:18:56.000136 NBF Packet: Data First/Middle
+  138  1970-01-01 00:18:57.000137 NBF Packet: Data First/Middle
+  139  1970-01-01 00:18:58.000138 NBF Packet: Data Only/Last
+  140  1970-01-01 00:18:59.000139 NBF Packet: Data Only/Last
+  141  1970-01-01 00:19:00.000140 NBF Packet: Session Alive
+  142  1970-01-01 00:19:01.000141 NBF Packet: Session Alive
+  143  1970-01-01 00:19:02.000142 NBF Packet: Unknown NBF Command
+  144  1970-01-01 00:19:03.000143 NBF Packet: Unknown NBF Command
+  145  1970-01-01 00:19:04.000144 NBF Packet: Add Group Name Query, Name to add=
+  146  1970-01-01 00:19:05.000145 NBF Packet: Add Group Name Query, Name to add=¬N5‚ÁI,6ÛÁw3¬1 NameType=0xFF (Unknown)
+  147  1970-01-01 00:19:06.000146 NBF Packet: Datagram
+  148  1970-01-01 00:19:07.000147 NBF Packet: Datagram
+  149  1970-01-01 00:19:08.000148 NBF Packet: Name Query, Name=Ï6ˇSMB+         NameType=0x00 (Workstation)
+  150  1970-01-01 00:19:09.000149 NBF Packet: Name Query, Name=í(‘˛1+˜ó ?õ> NameType=0x10 (Unknown)
+  151  1970-01-01 00:19:10.000150 NBF Packet: Name Recognized
+  152  1970-01-01 00:19:11.000151 NBF Packet: Name Recognized
+  153  1970-01-01 00:19:12.000152 NBF Packet: Data Ack
+  154  1970-01-01 00:19:13.000153 NBF Packet: Data Ack
+  155  1970-01-01 00:19:14.000154 NBF Packet: Data First/Middle
+  156  1970-01-01 00:19:15.000155 NBF Packet: Data First/Middle
+  157  1970-01-01 00:19:16.000156 NBF Packet: Data Only/Last
+  158  1970-01-01 00:19:17.000157 NBF Packet: Data Only/Last
+  159  1970-01-01 00:19:18.000158 NBF Packet: Session Alive
+  160  1970-01-01 00:19:19.000159 NBF Packet: Session Alive
+  161  1970-01-01 00:19:20.000160 NBF Packet: Unknown NBF Command
+  162  1970-01-01 00:19:21.000161 NBF Packet: Unknown NBF Command
+  163  1970-01-01 00:19:22.000162 NBF Packet: Add Group Name Query, Name to add=
+  164  1970-01-01 00:19:23.000163 NBF Packet: Add Group Name Query, Name to add=‡Úì,•F∫ mπœÄ	 NameType=0x3A (Unknown)
+  165  1970-01-01 00:19:24.000164 NBF Packet: Datagram
+  166  1970-01-01 00:19:25.000165 NBF Packet: Datagram
+  167  1970-01-01 00:19:26.000166 NBF Packet: Name Query, Name=àáˇSMB/         NameType=0x00 (Workstation)
+  168  1970-01-01 00:19:27.000167 NBF Packet: Name Query, Name=À¸BÜõ‡_†u+«èuµ⁄ NameType=0xFB (Unknown)
+  169  1970-01-01 00:19:28.000168 NBF Packet: Name Recognized
+  170  1970-01-01 00:19:29.000169 NBF Packet: Name Recognized
+  171  1970-01-01 00:19:30.000170 NBF Packet: Data Ack
+  172  1970-01-01 00:19:31.000171 NBF Packet: Data Ack
+  173  1970-01-01 00:19:32.000172 NBF Packet: Data First/Middle
+  174  1970-01-01 00:19:33.000173 NBF Packet: Data First/Middle
+  175  1970-01-01 00:19:34.000174 NBF Packet: Data Only/Last
+  176  1970-01-01 00:19:35.000175 NBF Packet: Data Only/Last
+  177  1970-01-01 00:19:36.000176 NBF Packet: Session Alive
+  178  1970-01-01 00:19:37.000177 NBF Packet: Session Alive
+  179  1970-01-01 00:19:38.000178 NBF Packet: Unknown NBF Command
+  180  1970-01-01 00:19:39.000179 NBF Packet: Unknown NBF Command
+  181  1970-01-01 00:19:40.000180 NBF Packet: Add Group Name Query, Name to add=
+  182  1970-01-01 00:19:41.000181 NBF Packet: Add Group Name Query, Name to add=Ñê„ñ‹uÿŸzAì NameType=0x94 (Unknown)
+  183  1970-01-01 00:19:42.000182 NBF Packet: Datagram
+  184  1970-01-01 00:19:43.000183 NBF Packet: Datagram
+  185  1970-01-01 00:19:44.000184 NBF Packet: Name Query, Name=¨?ˇSMBp         NameType=0x00 (Workstation)
+  186  1970-01-01 00:19:45.000185 NBF Packet: Name Query, Name=V“5d∂-ä´©&n NameType=0xF6 (Unknown)
+  187  1970-01-01 00:19:46.000186 NBF Packet: Name Recognized
+  188  1970-01-01 00:19:47.000187 NBF Packet: Name Recognized
+  189  1970-01-01 00:19:48.000188 NBF Packet: Data Ack
+  190  1970-01-01 00:19:49.000189 NBF Packet: Data Ack
+  191  1970-01-01 00:19:50.000190 NBF Packet: Data First/Middle
+  192  1970-01-01 00:19:51.000191 NBF Packet: Data First/Middle
+  193  1970-01-01 00:19:52.000192 NBF Packet: Data Only/Last
+  194  1970-01-01 00:19:53.000193 NBF Packet: Data Only/Last
+  195  1970-01-01 00:19:54.000194 NBF Packet: Session Alive
+  196  1970-01-01 00:19:55.000195 NBF Packet: Session Alive
+  197  1970-01-01 00:19:56.000196 NBF Packet: Unknown NBF Command
+  198  1970-01-01 00:19:57.000197 NBF Packet: Unknown NBF Command
+  199  1970-01-01 00:19:58.000198 NBF Packet: Add Group Name Query, Name to add=
+  200  1970-01-01 00:19:59.000199 NBF Packet: Add Group Name Query, Name to add=!‰yÉî]∆«¨/#‡ NameType=0xDF (Unknown)
+  201  1970-01-01 00:20:00.000200 NBF Packet: Datagram
+  202  1970-01-01 00:20:01.000201 NBF Packet: Datagram
+  203  1970-01-01 00:20:02.000202 NBF Packet: Name Query, Name=∆&ˇSMBt         NameType=0x00 (Workstation)
+  204  1970-01-01 00:20:03.000203 NBF Packet: Name Query, Name=£h‘∑—Y˛:ÆÇˆë‡N NameType=0x74 (Unknown)
+  205  1970-01-01 00:20:04.000204 NBF Packet: Name Recognized
+  206  1970-01-01 00:20:05.000205 NBF Packet: Name Recognized
+  207  1970-01-01 00:20:06.000206 NBF Packet: Data Ack
+  208  1970-01-01 00:20:07.000207 NBF Packet: Data Ack
+  209  1970-01-01 00:20:08.000208 NBF Packet: Data First/Middle
+  210  1970-01-01 00:20:09.000209 NBF Packet: Data First/Middle
+  211  1970-01-01 00:20:10.000210 NBF Packet: Data Only/Last
+  212  1970-01-01 00:20:11.000211 NBF Packet: Data Only/Last
+  213  1970-01-01 00:20:12.000212 NBF Packet: Session Alive
+  214  1970-01-01 00:20:13.000213 NBF Packet: Session Alive
+  215  1970-01-01 00:20:14.000214 NBF Packet: Unknown NBF Command
+  216  1970-01-01 00:20:15.000215 NBF Packet: Unknown NBF Command
+  217  1970-01-01 00:20:16.000216 NBF Packet: Add Group Name Query, Name to add=
+  218  1970-01-01 00:20:17.000217 NBF Packet: Add Group Name Query, Name to add=f¢Ò‰‹ÕKLœY˛dx NameType=0x1A (Unknown)
+  219  1970-01-01 00:20:18.000218 NBF Packet: Datagram
+  220  1970-01-01 00:20:19.000219 NBF Packet: Datagram
+  221  1970-01-01 00:20:20.000220 NBF Packet: Name Query, Name=ûˇSMBÉ         NameType=0x00 (Workstation)
+  222  1970-01-01 00:20:21.000221 NBF Packet: Name Query, Name=Tœd!O9B.Âî% NameType=0xDD (Unknown)
+  223  1970-01-01 00:20:22.000222 NBF Packet: Name Recognized
+  224  1970-01-01 00:20:23.000223 NBF Packet: Name Recognized
+  225  1970-01-01 00:20:24.000224 NBF Packet: Data Ack
+  226  1970-01-01 00:20:25.000225 NBF Packet: Data Ack
+  227  1970-01-01 00:20:26.000226 NBF Packet: Data First/Middle
+  228  1970-01-01 00:20:27.000227 NBF Packet: Data First/Middle
+  229  1970-01-01 00:20:28.000228 NBF Packet: Data Only/Last
+  230  1970-01-01 00:20:29.000229 NBF Packet: Data Only/Last
+  231  1970-01-01 00:20:30.000230 NBF Packet: Session Alive
+  232  1970-01-01 00:20:31.000231 NBF Packet: Session Alive
+  233  1970-01-01 00:20:32.000232 NBF Packet: Unknown NBF Command
+  234  1970-01-01 00:20:33.000233 NBF Packet: Unknown NBF Command
+  235  1970-01-01 00:20:34.000234 NBF Packet: Add Group Name Query, Name to add=
+  236  1970-01-01 00:20:35.000235 NBF Packet: Add Group Name Query, Name to add=÷Dõ+æˇ1vg√Üx NameType=0x5A (Unknown)
+  237  1970-01-01 00:20:36.000236 NBF Packet: Datagram
+  238  1970-01-01 00:20:37.000237 NBF Packet: Datagram
+  239  1970-01-01 00:20:38.000238 NBF Packet: Name Query, Name=–ˇSMB¢         NameType=0x00 (Workstation)
+  240  1970-01-01 00:20:39.000239 NBF Packet: Name Query, Name=qñˇV.(	À'ÓêÌ NameType=0x4F (Unknown)
+  241  1970-01-01 00:20:40.000240 NBF Packet: Name Recognized
+  242  1970-01-01 00:20:41.000241 NBF Packet: Name Recognized
+  243  1970-01-01 00:20:42.000242 NBF Packet: Data Ack
+  244  1970-01-01 00:20:43.000243 NBF Packet: Data Ack
+  245  1970-01-01 00:20:44.000244 NBF Packet: Data First/Middle
+  246  1970-01-01 00:20:45.000245 NBF Packet: Data First/Middle
+  247  1970-01-01 00:20:46.000246 NBF Packet: Data Only/Last
+  248  1970-01-01 00:20:47.000247 NBF Packet: Data Only/Last
+  249  1970-01-01 00:20:48.000248 NBF Packet: Session Alive
+  250  1970-01-01 00:20:49.000249 NBF Packet: Session Alive
+  251  1970-01-01 00:20:50.000250 NBF Packet: Unknown NBF Command
+  252  1970-01-01 00:20:51.000251 NBF Packet: Unknown NBF Command
+  253  1970-01-01 00:20:52.000252 NBF Packet: Add Group Name Query, Name to add=
+  254  1970-01-01 00:20:53.000253 NBF Packet: Add Group Name Query, Name to add=è6CÖ˝ÖØ-Æ´Ù2=Ö NameType=0x2A (Unknown)
+  255  1970-01-01 00:20:54.000254 NBF Packet: Datagram
+  256  1970-01-01 00:20:55.000255 NBF Packet: Datagram
+  257  1970-01-01 00:20:56.000256 NBF Packet: Name Query, Name=‰ñˇSMB√         NameType=0x00 (Workstation)
+  258  1970-01-01 00:20:57.000257 NBF Packet: Name Query, Name=Ïi^;4T<ÊnÓFg§ß˙ NameType=0x48 (Unknown)
+  259  1970-01-01 00:20:58.000258 NBF Packet: Name Recognized
+  260  1970-01-01 00:20:59.000259 NBF Packet: Name Recognized
+  261  1970-01-01 00:21:00.000260 NBF Packet: Data Ack
+  262  1970-01-01 00:21:01.000261 NBF Packet: Data Ack
+  263  1970-01-01 00:21:02.000262 NBF Packet: Data First/Middle
+  264  1970-01-01 00:21:03.000263 NBF Packet: Data First/Middle
+  265  1970-01-01 00:21:04.000264 NBF Packet: Data Only/Last
+  266  1970-01-01 00:21:05.000265 NBF Packet: Data Only/Last
+  267  1970-01-01 00:21:06.000266 NBF Packet: Session Alive
+  268  1970-01-01 00:21:07.000267 NBF Packet: Session Alive
+  269  1970-01-01 00:21:08.000268 NBF Packet: Unknown NBF Command
+  270  1970-01-01 00:21:09.000269 NBF Packet: Unknown NBF Command
+  271  1970-01-01 00:21:10.000270 NBF Packet: Add Group Name Query, Name to add=
+  272  1970-01-01 00:21:11.000271 NBF Packet: Add Group Name Query, Name to add=$KtLŸ-#Ö“Ä‡4BÀD NameType=0xDB (Unknown)
+  273  1970-01-01 00:21:12.000272 NBF Packet: Datagram
+  274  1970-01-01 00:21:13.000273 NBF Packet: Datagram
+  275  1970-01-01 00:21:14.000274 NBF Packet: Name Query, Name=∞ΩˇSMB”         NameType=0x00 (Workstation)
+  276  1970-01-01 00:21:15.000275 NBF Packet: Name Query, Name=©"≤i_ÿiïÁvπG'i NameType=0xC2 (Unknown)
+  277  1970-01-01 00:21:16.000276 NBF Packet: Name Recognized
+  278  1970-01-01 00:21:17.000277 NBF Packet: Name Recognized
+  279  1970-01-01 00:21:18.000278 NBF Packet: Data Ack
+  280  1970-01-01 00:21:19.000279 NBF Packet: Data Ack
+  281  1970-01-01 00:21:20.000280 NBF Packet: Data First/Middle
+  282  1970-01-01 00:21:21.000281 NBF Packet: Data First/Middle
+  283  1970-01-01 00:21:22.000282 NBF Packet: Data Only/Last
+  284  1970-01-01 00:21:23.000283 NBF Packet: Data Only/Last
+  285  1970-01-01 00:21:24.000284 NBF Packet: Session Alive
+  286  1970-01-01 00:21:25.000285 NBF Packet: Session Alive
+  287  1970-01-01 00:21:26.000286 NBF Packet: Unknown NBF Command
+  288  1970-01-01 00:21:27.000287 NBF Packet: Unknown NBF Command
+  289  1970-01-01 00:21:28.000288 NBF Packet: Add Group Name Query, Name to add=
+  290  1970-01-01 00:21:29.000289 NBF Packet: Add Group Name Query, Name to add=˜”+ê˝J^´ßΩüŸ¢ NameType=0x46 (Unknown)
+  291  1970-01-01 00:21:30.000290 NBF Packet: Datagram
+  292  1970-01-01 00:21:31.000291 NBF Packet: Datagram
+  293  1970-01-01 00:21:32.000292 NBF Packet: Name Query, Name=ˇSMBô         NameType=0x00 (Workstation)
+  294  1970-01-01 00:21:33.000293 NBF Packet: Name Query, Name=Rh.é»	ˆ»(˜&≠Bì NameType=0x4A (Unknown)
+  295  1970-01-01 00:21:34.000294 NBF Packet: Name Recognized
+  296  1970-01-01 00:21:35.000295 NBF Packet: Name Recognized
+  297  1970-01-01 00:21:36.000296 NBF Packet: Data Ack
+  298  1970-01-01 00:21:37.000297 NBF Packet: Data Ack
+  299  1970-01-01 00:21:38.000298 NBF Packet: Data First/Middle
+  300  1970-01-01 00:21:39.000299 NBF Packet: Data First/Middle
+  301  1970-01-01 00:21:40.000300 NBF Packet: Data Only/Last
+  302  1970-01-01 00:21:41.000301 NBF Packet: Data Only/Last
+  303  1970-01-01 00:21:42.000302 NBF Packet: Session Alive
+  304  1970-01-01 00:21:43.000303 NBF Packet: Session Alive
+  305  1970-01-01 00:21:44.000304 NBF Packet: Unknown NBF Command
+  306  1970-01-01 00:21:45.000305 NBF Packet: Unknown NBF Command
+  307  1970-01-01 00:21:46.000306 NBF Packet: Add Group Name Query, Name to add=
+  308  1970-01-01 00:21:47.000307 NBF Packet: Add Group Name Query, Name to add=•°‚ÈHÖ˛îÇË36ê NameType=0x84 (Unknown)
+  309  1970-01-01 00:21:48.000308 NBF Packet: Datagram
+  310  1970-01-01 00:21:49.000309 NBF Packet: Datagram
+  311  1970-01-01 00:21:50.000310 NBF Packet: Name Query, Name=˙{ˇSMB-         NameType=0x00 (Workstation)
+  312  1970-01-01 00:21:51.000311 NBF Packet: Name Query, Name=8zÀãFS»ßÆ
+faÔ˛ NameType=0x7C (Unknown)
+  313  1970-01-01 00:21:52.000312 NBF Packet: Name Recognized
+  314  1970-01-01 00:21:53.000313 NBF Packet: Name Recognized
+  315  1970-01-01 00:21:54.000314 NBF Packet: Data Ack
+  316  1970-01-01 00:21:55.000315 NBF Packet: Data Ack
+  317  1970-01-01 00:21:56.000316 NBF Packet: Data First/Middle
+  318  1970-01-01 00:21:57.000317 NBF Packet: Data First/Middle
+  319  1970-01-01 00:21:58.000318 NBF Packet: Data Only/Last
+  320  1970-01-01 00:21:59.000319 NBF Packet: Data Only/Last
+  321  1970-01-01 00:22:00.000320 NBF Packet: Session Alive
+  322  1970-01-01 00:22:01.000321 NBF Packet: Session Alive
+  323  1970-01-01 00:22:02.000322 NBF Packet: Unknown NBF Command
+  324  1970-01-01 00:22:03.000323 NBF Packet: Unknown NBF Command
+  325  1970-01-01 00:22:04.000324 NBF Packet: Add Group Name Query, Name to add=
+  326  1970-01-01 00:22:05.000325 NBF Packet: Add Group Name Query, Name to add=˜–{Ú/”Ëw⁄à*<4° NameType=0x0E (Unknown)
+  327  1970-01-01 00:22:06.000326 NBF Packet: Datagram
+  328  1970-01-01 00:22:07.000327 NBF Packet: Datagram
+  329  1970-01-01 00:22:08.000328 NBF Packet: Name Query, Name=ÅÑˇSMB$         NameType=0x00 (Workstation)
+  330  1970-01-01 00:22:09.000329 NBF Packet: Name Query, Name={B—‹ˆ‹&Pñ+Õ> NameType=0x7B (Unknown)
+  331  1970-01-01 00:22:10.000330 NBF Packet: Name Recognized
+  332  1970-01-01 00:22:11.000331 NBF Packet: Name Recognized
+  333  1970-01-01 00:22:12.000332 NBF Packet: Data Ack
+  334  1970-01-01 00:22:13.000333 NBF Packet: Data Ack
+  335  1970-01-01 00:22:14.000334 NBF Packet: Data First/Middle
+  336  1970-01-01 00:22:15.000335 NBF Packet: Data First/Middle
+  337  1970-01-01 00:22:16.000336 NBF Packet: Data Only/Last
+  338  1970-01-01 00:22:17.000337 NBF Packet: Data Only/Last
+  339  1970-01-01 00:22:18.000338 NBF Packet: Session Alive
+  340  1970-01-01 00:22:19.000339 NBF Packet: Session Alive
+  341  1970-01-01 00:22:20.000340 NBF Packet: Add Group Name Query, 
+  342  1970-01-01 00:22:21.000341 NBF Packet: Add Group Name Query,  [|netbeui]
+  343  1970-01-01 00:22:22.000342 NBF Packet: Add Group Name Query, Name to add==«Sé∆ yr˝B∞ NameType=0xEF (Unknown)
+  344  1970-01-01 00:22:23.000343 NBF Packet: Add Group Name Query, Name to add=`˚7Ô\ÏﬂuöÊÇ NameType=0x82 (Unknown)
+  345  1970-01-01 00:22:24.000344 NBF Packet: Add Name Query, 
+  346  1970-01-01 00:22:25.000345 NBF Packet: Add Name Query,  [|netbeui]
+  347  1970-01-01 00:22:26.000346 NBF Packet: Add Name Query, Name to add=ÂÑ"„¯îä‘Eu£t! NameType=0x1B (Domain Controller)
+  348  1970-01-01 00:22:27.000347 NBF Packet: Add Name Query, Name to add=0)yôS€?V‘V÷
+ª NameType=0xAF (Unknown)
+  349  1970-01-01 00:22:28.000348 NBF Packet: Name In Conflict
+  350  1970-01-01 00:22:29.000349 NBF Packet: Name In Conflict
+  351  1970-01-01 00:22:30.000350 NBF Packet: Name In Conflict
+  352  1970-01-01 00:22:31.000351 NBF Packet: Name In Conflict
+  353  1970-01-01 00:22:32.000352 NBF Packet: Status Query
+  354  1970-01-01 00:22:33.000353 NBF Packet: Status Query
+  355  1970-01-01 00:22:34.000354 NBF Packet: Status Query
+  356  1970-01-01 00:22:35.000355 NBF Packet: Status Query
+  357  1970-01-01 00:22:36.000356 NBF Packet: Unknown NBF Command
+  358  1970-01-01 00:22:37.000357 NBF Packet: Unknown NBF Command
+  359  1970-01-01 00:22:38.000358 NBF Packet: Unknown NBF Command
+  360  1970-01-01 00:22:39.000359 NBF Packet: Unknown NBF Command
+  361  1970-01-01 00:22:40.000360 NBF Packet: Unknown NBF Command
+  362  1970-01-01 00:22:41.000361 NBF Packet: Unknown NBF Command
+  363  1970-01-01 00:22:42.000362 NBF Packet: Unknown NBF Command
+  364  1970-01-01 00:22:43.000363 NBF Packet: Unknown NBF Command
+  365  1970-01-01 00:22:44.000364 NBF Packet: Unknown NBF Command
+  366  1970-01-01 00:22:45.000365 NBF Packet: Unknown NBF Command
+  367  1970-01-01 00:22:46.000366 NBF Packet: Unknown NBF Command
+  368  1970-01-01 00:22:47.000367 NBF Packet: Unknown NBF Command
+  369  1970-01-01 00:22:48.000368 NBF Packet: Terminate Trace
+  370  1970-01-01 00:22:49.000369 NBF Packet: Terminate Trace
+  371  1970-01-01 00:22:50.000370 NBF Packet: Terminate Trace
+  372  1970-01-01 00:22:51.000371 NBF Packet: Terminate Trace
+  373  1970-01-01 00:22:52.000372 NBF Packet: Datagram
+  374  1970-01-01 00:22:53.000373 NBF Packet: Datagram
+  375  1970-01-01 00:22:54.000374 NBF Packet: Datagram
+  376  1970-01-01 00:22:55.000375 NBF Packet: Datagram
+  377  1970-01-01 00:22:56.000376 NBF Packet: Broadcast Datagram
+  378  1970-01-01 00:22:57.000377 NBF Packet: Broadcast Datagram
+  379  1970-01-01 00:22:58.000378 NBF Packet: Broadcast Datagram
+  380  1970-01-01 00:22:59.000379 NBF Packet: Broadcast Datagram
+  381  1970-01-01 00:23:00.000380 NBF Packet: Name Query, 
+  382  1970-01-01 00:23:01.000381 NBF Packet: Name Query, Name= [|netbeui]
+  383  1970-01-01 00:23:02.000382 NBF Packet: Name Query, Name=πbë”Û]—õãC]uÃ NameType=0x11 (Unknown)
+  384  1970-01-01 00:23:03.000383 NBF Packet: Name Query, Name=üp∞ß…%0˛G`ãx⁄|) NameType=0x6B (Unknown)
+  385  1970-01-01 00:23:04.000384 NBF Packet: Unknown NBF Command
+  386  1970-01-01 00:23:05.000385 NBF Packet: Unknown NBF Command
+  387  1970-01-01 00:23:06.000386 NBF Packet: Unknown NBF Command
+  388  1970-01-01 00:23:07.000387 NBF Packet: Unknown NBF Command
+  389  1970-01-01 00:23:08.000388 NBF Packet: Unknown NBF Command
+  390  1970-01-01 00:23:09.000389 NBF Packet: Unknown NBF Command
+  391  1970-01-01 00:23:10.000390 NBF Packet: Unknown NBF Command
+  392  1970-01-01 00:23:11.000391 NBF Packet: Unknown NBF Command
+  393  1970-01-01 00:23:12.000392 NBF Packet: Add Name Response, 
+  394  1970-01-01 00:23:13.000393 NBF Packet: Add Name Response, GroupName=0xDD4C Destination= [|netbeui]
+  395  1970-01-01 00:23:14.000394 NBF Packet: Add Name Response, GroupName=0xCFD5 Destination=øƒıl?ÒO˜mëèw NameType=0x24 (Unknown) Source=Ô®	—ËÁΩË       NameType=0x00 (Workstation)
+  396  1970-01-01 00:23:15.000395 NBF Packet: Add Name Response, GroupName=0xB86A Destination=óáMS¸pv–
+LI}N§n NameType=0x39 (Unknown) Source=¨16–#ı
+öM.˜Q/   NameType=0x71 (Unknown)
+  397  1970-01-01 00:23:16.000396 NBF Packet: Name Recognized
+  398  1970-01-01 00:23:17.000397 NBF Packet: Name Recognized
+  399  1970-01-01 00:23:18.000398 NBF Packet: Name Recognized
+  400  1970-01-01 00:23:19.000399 NBF Packet: Name Recognized
+  401  1970-01-01 00:23:20.000400 NBF Packet: Status Response
+  402  1970-01-01 00:23:21.000401 NBF Packet: Status Response
+  403  1970-01-01 00:23:22.000402 NBF Packet: Status Response
+  404  1970-01-01 00:23:23.000403 NBF Packet: Status Response
+  405  1970-01-01 00:23:24.000404 NBF Packet: Unknown NBF Command
+  406  1970-01-01 00:23:25.000405 NBF Packet: Unknown NBF Command
+  407  1970-01-01 00:23:26.000406 NBF Packet: Unknown NBF Command
+  408  1970-01-01 00:23:27.000407 NBF Packet: Unknown NBF Command
+  409  1970-01-01 00:23:28.000408 NBF Packet: Unknown NBF Command
+  410  1970-01-01 00:23:29.000409 NBF Packet: Unknown NBF Command
+  411  1970-01-01 00:23:30.000410 NBF Packet: Unknown NBF Command
+  412  1970-01-01 00:23:31.000411 NBF Packet: Unknown NBF Command
+  413  1970-01-01 00:23:32.000412 NBF Packet: Unknown NBF Command
+  414  1970-01-01 00:23:33.000413 NBF Packet: Unknown NBF Command
+  415  1970-01-01 00:23:34.000414 NBF Packet: Unknown NBF Command
+  416  1970-01-01 00:23:35.000415 NBF Packet: Unknown NBF Command
+  417  1970-01-01 00:23:36.000416 NBF Packet: Terminate Trace
+  418  1970-01-01 00:23:37.000417 NBF Packet: Terminate Trace
+  419  1970-01-01 00:23:38.000418 NBF Packet: Terminate Trace
+  420  1970-01-01 00:23:39.000419 NBF Packet: Terminate Trace
+  421  1970-01-01 00:23:40.000420 NBF Packet: Data Ack
+  422  1970-01-01 00:23:41.000421 NBF Packet: Data Ack
+  423  1970-01-01 00:23:42.000422 NBF Packet: Data Ack
+  424  1970-01-01 00:23:43.000423 NBF Packet: Data Ack
+  425  1970-01-01 00:23:44.000424 NBF Packet: Data First/Middle
+  426  1970-01-01 00:23:45.000425 NBF Packet: Data First/Middle
+  427  1970-01-01 00:23:46.000426 NBF Packet: Data First/Middle
+  428  1970-01-01 00:23:47.000427 NBF Packet: Data First/Middle
+  429  1970-01-01 00:23:48.000428 NBF Packet: Data Only/Last
+  430  1970-01-01 00:23:49.000429 NBF Packet: Data Only/Last
+  431  1970-01-01 00:23:50.000430 NBF Packet: Data Only/Last
+  432  1970-01-01 00:23:51.000431 NBF Packet: Data Only/Last
+  433  1970-01-01 00:23:52.000432 NBF Packet: Session Confirm
+  434  1970-01-01 00:23:53.000433 NBF Packet: Session Confirm
+  435  1970-01-01 00:23:54.000434 NBF Packet: Session Confirm
+  436  1970-01-01 00:23:55.000435 NBF Packet: Session Confirm
+  437  1970-01-01 00:23:56.000436 NBF Packet: Session End
+  438  1970-01-01 00:23:57.000437 NBF Packet: Session End
+  439  1970-01-01 00:23:58.000438 NBF Packet: Session End
+  440  1970-01-01 00:23:59.000439 NBF Packet: Session End
+  441  1970-01-01 00:24:00.000440 NBF Packet: Session Initialize
+  442  1970-01-01 00:24:01.000441 NBF Packet: Session Initialize
+  443  1970-01-01 00:24:02.000442 NBF Packet: Session Initialize
+  444  1970-01-01 00:24:03.000443 NBF Packet: Session Initialize
+  445  1970-01-01 00:24:04.000444 NBF Packet: No Receive
+  446  1970-01-01 00:24:05.000445 NBF Packet: No Receive
+  447  1970-01-01 00:24:06.000446 NBF Packet: No Receive
+  448  1970-01-01 00:24:07.000447 NBF Packet: No Receive
+  449  1970-01-01 00:24:08.000448 NBF Packet: Receive Outstanding
+  450  1970-01-01 00:24:09.000449 NBF Packet: Receive Outstanding
+  451  1970-01-01 00:24:10.000450 NBF Packet: Receive Outstanding
+  452  1970-01-01 00:24:11.000451 NBF Packet: Receive Outstanding
+  453  1970-01-01 00:24:12.000452 NBF Packet: Receive Continue
+  454  1970-01-01 00:24:13.000453 NBF Packet: Receive Continue
+  455  1970-01-01 00:24:14.000454 NBF Packet: Receive Continue
+  456  1970-01-01 00:24:15.000455 NBF Packet: Receive Continue
+  457  1970-01-01 00:24:16.000456 NBF Packet: Unknown NBF Command
+  458  1970-01-01 00:24:17.000457 NBF Packet: Unknown NBF Command
+  459  1970-01-01 00:24:18.000458 NBF Packet: Unknown NBF Command
+  460  1970-01-01 00:24:19.000459 NBF Packet: Unknown NBF Command
+  461  1970-01-01 00:24:20.000460 NBF Packet: Unknown NBF Command
+  462  1970-01-01 00:24:21.000461 NBF Packet: Unknown NBF Command
+  463  1970-01-01 00:24:22.000462 NBF Packet: Unknown NBF Command
+  464  1970-01-01 00:24:23.000463 NBF Packet: Unknown NBF Command
+  465  1970-01-01 00:24:24.000464 NBF Packet: Session Alive
+  466  1970-01-01 00:24:25.000465 NBF Packet: Session Alive
+  467  1970-01-01 00:24:26.000466 NBF Packet: Session Alive
+  468  1970-01-01 00:24:27.000467 NBF Packet: Session Alive

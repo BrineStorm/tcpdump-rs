@@ -1,5 +1,6 @@
 //! The RC4 stream cipher. The original takes it from libcrypto to decrypt
-//! ESP with `-E`.
+//! ESP with `-E`. RC4 has no standard of its own. RFC 6229 describes it and
+//! gives its test vectors.
 
 /// XORs `data` with the key stream of `key`.
 pub fn rc4(key: &[u8], data: &[u8]) -> Vec<u8> {

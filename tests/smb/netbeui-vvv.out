@@ -1,0 +1,5816 @@
+    1  1970-01-01 00:16:40.000000 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x0
+Add Group Name Query:
+ResponseCorrelator=0xC54B
+Name to add=
+    2  1970-01-01 00:16:41.000001 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x0
+Add Group Name Query:
+ResponseCorrelator=0xFF75
+Name to add=ïxf»Tﬁìõˇ?˛qr NameType=0xEC (Unknown)
+
+    3  1970-01-01 00:16:42.000002 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x8
+Datagram:
+Destination=ˇSMB          NameType=0x00 (Workstation)
+Source=
+SMB PACKET: SMBmkdir (REPLY)
+SMB Command   =  0x0
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  3 (0x3)
+smb_vwv[0]=31265 (0x7A21)
+smb_vwv[1]=4391 (0x1127)
+smb_vwv[2]=7936 (0x1F00)
+smb_bcc=17
+smb_buf[]=
+[000] 05 24 71 75 9A 08 BA 93  C3 D7 0A 81 27 8B 72 74  ^E$quM-^Z^HM-:M-^S M-CM-W^JM-^A'M-^Krt
+[010] A5                                                M-% 
+
+    4  1970-01-01 00:16:43.000003 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x8
+Datagram:
+Destination=‹í∂Ò…VüWÏ¡›(˛¢… NameType=0x58 (Unknown)
+Source=—[ó\[h¢:©
+T$˚ﬂ NameType=0xF8 (Unknown)
+
+SMB PACKET: SMBmkdir (REPLY)
+SMB Command   =  0x0
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  3 (0x3)
+smb_vwv[0]=31265 (0x7A21)
+smb_vwv[1]=4391 (0x1127)
+smb_vwv[2]=7936 (0x1F00)
+smb_bcc=17
+smb_buf[]=
+[000] 05 24 71 75 9A 08 BA 93  C3 D7 0A 81 27 8B 72 74  ^E$quM-^Z^HM-:M-^S M-CM-W^JM-^A'M-^Krt
+[010] A5                                                M-% 
+
+    5  1970-01-01 00:16:44.000004 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0xA
+Name Query:
+SessionNumber=0x83
+NameType=0x95
+ResponseCorrelator=0xB7B6
+Name=áòˇSMB         NameType=0x00 (Workstation)
+Name of sender=
+    6  1970-01-01 00:16:45.000005 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0xA
+Name Query:
+SessionNumber=0xDF
+NameType=0x69
+ResponseCorrelator=0xBCEA
+Name=;J‹ú≥‘è‰UEÅÛ NameType=0xBD (Unknown)
+Name of sender=b›~Í{(È∫≥`1|πw NameType=0xDF (Unknown)
+
+    7  1970-01-01 00:16:46.000006 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0xE
+Name Recognized:
+Data2=0x4BEB
+TransmitCorrelator=0x777F
+ResponseCorelator=0xD000
+Destination=†ˇSMB         NameType=0x00 (Workstation)
+Source=
+    8  1970-01-01 00:16:47.000007 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0xE
+Name Recognized:
+Data2=0x4025
+TransmitCorrelator=0x147F
+ResponseCorelator=0x5B0C
+Destination=_D¢ª—Aä‰í2P;ƒ¶ NameType=0x32 (Unknown)
+Source=Æ	¨öÁÂ˙7œX)3\â NameType=0x00 (Workstation)
+
+    9  1970-01-01 00:16:48.000008 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x14
+Data Ack:
+TransmitCorrelator=0xA74F
+RemoteSessionNumber=0x4C
+LocalSessionNumber=0x5B
+
+   10  1970-01-01 00:16:49.000009 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x14
+Data Ack:
+TransmitCorrelator=0x7C07
+RemoteSessionNumber=0x7D
+LocalSessionNumber=0xD4
+Data: (30 bytes)
+[000] B4 A9 5F 4B 1B DC D0 2A  95 E3 B3 F3 B9 7B E8 29  M-4M-)_K^[M-\M-P* M-^UM-cM-3M-sM-9{M-h)
+[010] 6E 70 A6 A5 74 53 D8 EB  DE 8B 83 FA 35 15        npM-&M-%tSM-XM-k M-^M-^KM-^CM-z5^U
+
+   11  1970-01-01 00:16:50.000010 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x15
+Data First/Middle:
+Flags=
+ResyncIndicator=0x102F
+ResponseCorelator=0x7D60
+RemoteSessionNumber=0x10
+LocalSessionNumber=0x94
+
+SMB PACKET: SMBopen (REPLY)
+SMB Command   =  0x2
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  2 (0x2)
+Handle=1486 (0x5ce)
+OAttrib=ARCHIVE 
+Time=smb_bcc=23
+smb_buf[]=
+[000] A4 C2 3F 84 C4 D8 CC 98  D3 99 6C 4D 55 F1 6E B5  M-$M-B?M-^DM-DM-XM-LM-^X M-SM-^YlMUM-qnM-5
+[010] E9 63 2B 0D D3 3F 73                              M-ic+^MM-S?s 
+
+   12  1970-01-01 00:16:51.000011 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x15
+Data First/Middle:
+Flags=NO_ACK 
+ResyncIndicator=0xA21F
+ResponseCorelator=0xD11C
+RemoteSessionNumber=0xA9
+LocalSessionNumber=0xD
+Data: (30 bytes)
+[000] 7A B6 26 56 FF A1 2C 90  89 37 53 0F 17 F7 85 22  zM-6&VM-^?M-!,M-^P M-^I7S^O^WM-wM-^E"
+[010] 7B 44 EF 9C 2A 1D 51 C2  DD E8 9C C1 DF 5C        {DM-oM-^\*^]QM-B M-]M-hM-^\M-AM-_\
+
+SMB PACKET: SMBopen (REPLY)
+SMB Command   =  0x2
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  2 (0x2)
+Handle=1486 (0x5ce)
+OAttrib=ARCHIVE 
+Time=smb_bcc=23
+smb_buf[]=
+[000] A4 C2 3F 84 C4 D8 CC 98  D3 99 6C 4D 55 F1 6E B5  M-$M-B?M-^DM-DM-XM-LM-^X M-SM-^YlMUM-qnM-5
+[010] E9 63 2B 0D D3 3F 73                              M-ic+^MM-S?s 
+
+   13  1970-01-01 00:16:52.000012 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x16
+Data Only/Last:
+Flags=PIGGYBACK_ACK_ALLOWED PIGGYBACK_ACK_INCLUDED 
+ResyncIndicator=0x10CC
+ResponseCorelator=0xB69
+RemoteSessionNumber=0x26
+LocalSessionNumber=0x42
+
+SMB PACKET: SMBcreate (REQUEST)
+SMB Command   =  0x3
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+   14  1970-01-01 00:16:53.000013 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x16
+Data Only/Last:
+Flags=
+ResyncIndicator=0x447E
+ResponseCorelator=0xE2D4
+RemoteSessionNumber=0xF9
+LocalSessionNumber=0xD9
+Data: (30 bytes)
+[000] F0 39 2B C9 EE 05 C7 E9  13 60 07 AC C8 5B D2 30  M-p9+M-IM-n^EM-GM-i ^S`^GM-,M-H[M-R0
+[010] E0 F4 50 A5 2A 73 A3 9E  2C 3D FB EB 68 4D        M-`M-tPM-%*sM-#M-^^ ,=M-{M-khM
+
+SMB PACKET: SMBcreate (REQUEST)
+SMB Command   =  0x3
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+   15  1970-01-01 00:16:54.000014 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x1F
+Session Alive:
+
+
+   16  1970-01-01 00:16:55.000015 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x1F
+Session Alive:
+
+
+   17  1970-01-01 00:16:56.000016 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x99
+Unknown NBF Command
+Data: (9 bytes)
+[000] 8E B3 51 43 9C E0 C4 BF  1A                       M-^NM-3QCM-^\M-`M-DM-? ^Z
+
+   18  1970-01-01 00:16:57.000017 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x99
+Unknown NBF Command
+Data: (39 bytes)
+[000] 9A C6 D4 3B FE 14 98 38  99 8B 48 CC 6D BF 9B DE  M-^ZM-FM-T;M-~^TM-^X8 M-^YM-^KHM-LmM-?M-^[M-^
+[010] 16 89 0D B8 2C 16 E7 96  58 7F 07 C1 0D 71 9A 03  ^VM-^I^MM-8,^VM-gM-^V X^?^GM-A^MqM-^Z^C
+[020] 02 93 91 82 DD 50 8A                              ^BM-^SM-^QM-^BM-]PM-^J 
+
+   19  1970-01-01 00:16:58.000018 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x0
+Add Group Name Query:
+ResponseCorrelator=0x6E70
+Name to add=
+   20  1970-01-01 00:16:59.000019 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x0
+Add Group Name Query:
+ResponseCorrelator=0x7B8E
+Name to add=¥»∏∆[\uX+H‡í NameType=0x6C (Unknown)
+
+   21  1970-01-01 00:17:00.000020 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x8
+Datagram:
+Destination=∆'ˇSMB         NameType=0x00 (Workstation)
+Source=
+SMB PACKET: SMBflush (REQUEST)
+SMB Command   =  0x5
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+   22  1970-01-01 00:17:01.000021 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x8
+Datagram:
+Destination=T~i$¶îBh∑àG[ü NameType=0x04 (Unknown)
+Source=P‘ÏûŸ¬–mƒ…w1v˘ NameType=0x93 (Unknown)
+
+SMB PACKET: SMBflush (REQUEST)
+SMB Command   =  0x5
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+   23  1970-01-01 00:17:02.000022 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0xA
+Name Query:
+SessionNumber=0x58
+NameType=0x8A
+ResponseCorrelator=0xD016
+Name=€PˇSMB         NameType=0x00 (Workstation)
+Name of sender=
+   24  1970-01-01 00:17:03.000023 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0xA
+Name Query:
+SessionNumber=0x17
+NameType=0xE5
+ResponseCorrelator=0xA79E
+Name=î               NameType=0x3D (Unknown)
+Name of sender=1=&eF˙Î‚ùÆpËÇ NameType=0x6B (Unknown)
+
+   25  1970-01-01 00:17:04.000024 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0xE
+Name Recognized:
+Data2=0x3A97
+TransmitCorrelator=0xF726
+ResponseCorelator=0x45D6
+Destination=⁄ˇSMB         NameType=0x00 (Workstation)
+Source=
+   26  1970-01-01 00:17:05.000025 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0xE
+Name Recognized:
+Data2=0x5366
+TransmitCorrelator=0x12FF
+ResponseCorelator=0x4776
+Destination=8+‹.	§¯≠e›oO∂i NameType=0x2F (Unknown)
+Source= Q8˘cáHF∆!^˘ˇ NameType=0xEA (Unknown)
+
+   27  1970-01-01 00:17:06.000026 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x14
+Data Ack:
+TransmitCorrelator=0xC188
+RemoteSessionNumber=0x4F
+LocalSessionNumber=0xDC
+
+   28  1970-01-01 00:17:07.000027 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x14
+Data Ack:
+TransmitCorrelator=0xE5E4
+RemoteSessionNumber=0x88
+LocalSessionNumber=0x47
+Data: (30 bytes)
+[000] 1E F7 D3 ED 02 D2 AB 64  9F A2 D4 95 18 3C B7 B9  ^^M-wM-SM-m^BM-RM-+d M-^_M-"M-TM-^U^X<M-7M-9
+[010] F0 19 BF AD A7 EB CB 5F  22 88 76 5F AA 48        M-p^YM-?M--M-'M-kM-K_ "M-^Hv_M-*H
+
+   29  1970-01-01 00:17:08.000028 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x15
+Data First/Middle:
+Flags=RECEIVE_CONTINUE NO_ACK 
+ResyncIndicator=0xA1B3
+ResponseCorelator=0xC2D3
+RemoteSessionNumber=0xFD
+LocalSessionNumber=0x19
+
+SMB PACKET: SMBmv (REQUEST)
+SMB Command   =  0x7
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+   30  1970-01-01 00:17:09.000029 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x15
+Data First/Middle:
+Flags=RECEIVE_CONTINUE 
+ResyncIndicator=0x675
+ResponseCorelator=0x8F6A
+RemoteSessionNumber=0x8
+LocalSessionNumber=0x9B
+Data: (30 bytes)
+[000] 14 D9 5A F8 A2 FD 7F 77  DC D0 6D 04 0C 36 0C 2F  ^TM-YZM-xM-"M-}^?w M-\M-Pm^D^L6^L/
+[010] D8 14 E1 61 DE 6A D9 B1  1E CB 4D 09 D9 47        M-X^TM-aaM-^jM-YM-1 ^^M-KM^IM-YG
+
+SMB PACKET: SMBmv (REQUEST)
+SMB Command   =  0x7
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+   31  1970-01-01 00:17:10.000030 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x16
+Data Only/Last:
+Flags=NO_ACK PIGGYBACK_ACK_ALLOWED PIGGYBACK_ACK_INCLUDED 
+ResyncIndicator=0xBC90
+ResponseCorelator=0xFA85
+RemoteSessionNumber=0x5E
+LocalSessionNumber=0xD2
+
+SMB PACKET: SMBmv (REPLY)
+SMB Command   =  0x7
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  11 (0xb)
+smb_vwv[0]=61026 (0xEE62)
+smb_vwv[1]=56087 (0xDB17)
+smb_vwv[2]=25416 (0x6348)
+smb_vwv[3]=28082 (0x6DB2)
+smb_vwv[4]=30808 (0x7858)
+smb_vwv[5]=18021 (0x4665)
+smb_vwv[6]=8701 (0x21FD)
+smb_vwv[7]=34556 (0x86FC)
+smb_vwv[8]=51953 (0xCAF1)
+smb_vwv[9]=25148 (0x623C)
+smb_vwv[10]=34745 (0x87B9)
+smb_bcc=38
+smb_buf[]=
+[000] D6 1E 1E E0 D6 F7 02 42  E2 B3 FF EC 45 91 B6 79  M-V^^^^M-`M-VM-w^BB M-bM-3M-^?M-lEM-^QM-6y
+[010] 4B 9B 0E 76 76 70 1C 98  F8 1F D8 58 46 2D E9 ED  KM-^[^Nvvp^\M-^X M-x^_M-XXF-M-iM-m
+[020] 02 CD 5E 91 1F 7E                                 ^BM-M^M-^Q^_~ 
+
+   32  1970-01-01 00:17:11.000031 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x16
+Data Only/Last:
+Flags=PIGGYBACK_ACK_ALLOWED PIGGYBACK_ACK_INCLUDED 
+ResyncIndicator=0xDFAE
+ResponseCorelator=0x93B
+RemoteSessionNumber=0xC2
+LocalSessionNumber=0x7B
+Data: (30 bytes)
+[000] 25 87 DB EB 74 47 3D 70  D2 8A 2B 59 E9 33 47 37  %M-^GM-[M-ktG=p M-RM-^J+YM-i3G7
+[010] B1 3C 11 D4 C0 BE 6B AB  60 B0 1F A6 4F 8E        M-1<^QM-TM-@M->kM-+ `M-0^_M-&OM-^N
+
+SMB PACKET: SMBmv (REPLY)
+SMB Command   =  0x7
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  11 (0xb)
+smb_vwv[0]=61026 (0xEE62)
+smb_vwv[1]=56087 (0xDB17)
+smb_vwv[2]=25416 (0x6348)
+smb_vwv[3]=28082 (0x6DB2)
+smb_vwv[4]=30808 (0x7858)
+smb_vwv[5]=18021 (0x4665)
+smb_vwv[6]=8701 (0x21FD)
+smb_vwv[7]=34556 (0x86FC)
+smb_vwv[8]=51953 (0xCAF1)
+smb_vwv[9]=25148 (0x623C)
+smb_vwv[10]=34745 (0x87B9)
+smb_bcc=38
+smb_buf[]=
+[000] D6 1E 1E E0 D6 F7 02 42  E2 B3 FF EC 45 91 B6 79  M-V^^^^M-`M-VM-w^BB M-bM-3M-^?M-lEM-^QM-6y
+[010] 4B 9B 0E 76 76 70 1C 98  F8 1F D8 58 46 2D E9 ED  KM-^[^Nvvp^\M-^X M-x^_M-XXF-M-iM-m
+[020] 02 CD 5E 91 1F 7E                                 ^BM-M^M-^Q^_~ 
+
+   33  1970-01-01 00:17:12.000032 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x1F
+Session Alive:
+
+
+   34  1970-01-01 00:17:13.000033 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x1F
+Session Alive:
+
+
+   35  1970-01-01 00:17:14.000034 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x99
+Unknown NBF Command
+Data: (9 bytes)
+[000] 0E 26 3D 8B BC 6E BB B9  4E                       ^N&=M-^KM-<nM-;M-9 N
+
+   36  1970-01-01 00:17:15.000035 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x99
+Unknown NBF Command
+Data: (39 bytes)
+[000] C2 46 11 FB F5 DD EB EF  87 61 07 6D 5F 7B F8 D1  M-BF^QM-{M-uM-]M-kM-o M-^Ga^Gm_{M-xM-Q
+[010] 04 EB 8A 04 15 91 E6 74  36 FE FD F0 29 65 20 6D  ^DM-kM-^J^D^UM-^QM-ft 6M-~M-}M-p)e m
+[020] 01 AE C8 D3 15 2C A8                              ^AM-.M-HM-S^U,M-( 
+
+   37  1970-01-01 00:17:16.000036 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x0
+Add Group Name Query:
+ResponseCorrelator=0x9B15
+Name to add=
+   38  1970-01-01 00:17:17.000037 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x0
+Add Group Name Query:
+ResponseCorrelator=0x4EF7
+Name to add={†(¥åWÊº≈çΩDJ NameType=0x6F (Unknown)
+
+   39  1970-01-01 00:17:18.000038 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x8
+Datagram:
+Destination={ÍˇSMB	         NameType=0x00 (Workstation)
+Source=
+SMB PACKET: SMBsetatr (REPLY)
+SMB Command   =  0x9
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  3 (0x3)
+smb_vwv[0]=30401 (0x76C1)
+smb_vwv[1]=54402 (0xD482)
+smb_vwv[2]=51719 (0xCA07)
+smb_bcc=19
+smb_buf[]=
+[000] BD 7E B7 D3 84 F7 AC 2A  3C 22 1D 07 E3 32 D1 B9  M-=~M-7M-SM-^DM-wM-,* <"^]^GM-c2M-QM-9
+[010] E7 4E 07                                          M-gN^G 
+
+   40  1970-01-01 00:17:19.000039 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x8
+Datagram:
+Destination=”˛ë{]C˚*4N NameType=0xEB (Unknown)
+Source=Y©:—'ÄÃ∆R&å˜Ò NameType=0x9B (Unknown)
+
+SMB PACKET: SMBsetatr (REPLY)
+SMB Command   =  0x9
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  3 (0x3)
+smb_vwv[0]=30401 (0x76C1)
+smb_vwv[1]=54402 (0xD482)
+smb_vwv[2]=51719 (0xCA07)
+smb_bcc=19
+smb_buf[]=
+[000] BD 7E B7 D3 84 F7 AC 2A  3C 22 1D 07 E3 32 D1 B9  M-=~M-7M-SM-^DM-wM-,* <"^]^GM-c2M-QM-9
+[010] E7 4E 07                                          M-gN^G 
+
+   41  1970-01-01 00:17:20.000040 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0xA
+Name Query:
+SessionNumber=0x83
+NameType=0xF2
+ResponseCorrelator=0xC69C
+Name=–ÀˇSMB
+         NameType=0x00 (Workstation)
+Name of sender=
+   42  1970-01-01 00:17:21.000041 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0xA
+Name Query:
+SessionNumber=0x40
+NameType=0x88
+ResponseCorrelator=0x3CE9
+Name=x≈¶÷¿úd«±‘GU™ NameType=0xBF (Unknown)
+Name of sender=W&jDÌ∞®U_?Uyêhâ NameType=0x13 (Unknown)
+
+   43  1970-01-01 00:17:22.000042 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0xE
+Name Recognized:
+Data2=0x95DD
+TransmitCorrelator=0x91E5
+ResponseCorelator=0xBB03
+Destination=áΩˇSMB
+         NameType=0x00 (Workstation)
+Source=
+   44  1970-01-01 00:17:23.000043 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0xE
+Name Recognized:
+Data2=0xB131
+TransmitCorrelator=0x187B
+ResponseCorelator=0xE2BA
+Destination=*M8◊iò|>Dz      NameType=0x2C (Unknown)
+Source=.ÛxééÄU‡WgGU NameType=0x41 (Unknown)
+
+   45  1970-01-01 00:17:24.000044 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x14
+Data Ack:
+TransmitCorrelator=0x7717
+RemoteSessionNumber=0x53
+LocalSessionNumber=0x8E
+
+   46  1970-01-01 00:17:25.000045 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x14
+Data Ack:
+TransmitCorrelator=0x3858
+RemoteSessionNumber=0xDA
+LocalSessionNumber=0xDE
+Data: (30 bytes)
+[000] C8 69 20 09 B1 79 91 DF  23 A7 4A FD 8E 58 3C DA  M-Hi ^IM-1yM-^QM-_ #M-'JM-}M-^NX<M-Z
+[010] 91 36 FF D5 F5 59 6A 19  BD 21 A6 11 F9 E5        M-^Q6M-^?M-UM-uYj^Y M-=!M-&^QM-yM-e
+
+   47  1970-01-01 00:17:26.000046 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x15
+Data First/Middle:
+Flags=NO_ACK PIGGYBACK_ACK_INCLUDED 
+ResyncIndicator=0x1D36
+ResponseCorelator=0xEEF
+RemoteSessionNumber=0x60
+LocalSessionNumber=0xDA
+
+SMB PACKET: SMBwrite (REPLY)
+SMB Command   =  0xB
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  2 (0x2)
+Count=2913 (0xb61)
+Data: (2 bytes)
+[000] F0 E2                                             M-pM-b 
+smb_bcc=20
+smb_buf[]=
+[000] A1 09 CB 5B B9 2F 53 5E  24 F9 C5 95 72 01 63 42  M-!^IM-K[M-9/S^ $M-yM-EM-^Ur^AcB
+[010] 16 BF 23 01                                       ^VM-?#^A 
+
+   48  1970-01-01 00:17:27.000047 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x15
+Data First/Middle:
+Flags=
+ResyncIndicator=0xB6A4
+ResponseCorelator=0xFF6F
+RemoteSessionNumber=0x5
+LocalSessionNumber=0x6D
+Data: (30 bytes)
+[000] 1A F0 8B 53 13 4A 1C C7  03 C4 A1 5C C8 DD 6B 50  ^ZM-pM-^KS^SJ^\M-G ^CM-DM-!\M-HM-]kP
+[010] 61 2F 53 17 9C 29 AF B5  7E 6F F3 A9 94 05        a/S^WM-^\)M-/M-5 ~oM-sM-)M-^T^E
+
+SMB PACKET: SMBwrite (REPLY)
+SMB Command   =  0xB
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  2 (0x2)
+Count=2913 (0xb61)
+Data: (2 bytes)
+[000] F0 E2                                             M-pM-b 
+smb_bcc=20
+smb_buf[]=
+[000] A1 09 CB 5B B9 2F 53 5E  24 F9 C5 95 72 01 63 42  M-!^IM-K[M-9/S^ $M-yM-EM-^Ur^AcB
+[010] 16 BF 23 01                                       ^VM-?#^A 
+
+   49  1970-01-01 00:17:28.000048 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x16
+Data Only/Last:
+Flags=PIGGYBACK_ACK_ALLOWED 
+ResyncIndicator=0x52E0
+ResponseCorelator=0x131A
+RemoteSessionNumber=0x10
+LocalSessionNumber=0x8A
+
+SMB PACKET: SMBlock (REQUEST)
+SMB Command   =  0xC
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x1
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+   50  1970-01-01 00:17:29.000049 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x16
+Data Only/Last:
+Flags=NO_ACK PIGGYBACK_ACK_ALLOWED PIGGYBACK_ACK_INCLUDED 
+ResyncIndicator=0x5FE1
+ResponseCorelator=0xF813
+RemoteSessionNumber=0x35
+LocalSessionNumber=0xC3
+Data: (30 bytes)
+[000] 7A 9B 5B 85 F8 E1 5E 09  5D D2 98 15 51 42 37 02  zM-^[[M-^EM-xM-a^^I ]M-RM-^X^UQB7^B
+[010] 05 40 A7 9D 81 BA 3E F4  CD 60 A7 A8 F8 67        ^E@M-'M-^]M-^AM-:>M-t M-M`M-'M-(M-xg
+
+SMB PACKET: SMBlock (REQUEST)
+SMB Command   =  0xC
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x1
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+   51  1970-01-01 00:17:30.000050 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x1F
+Session Alive:
+
+
+   52  1970-01-01 00:17:31.000051 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x1F
+Session Alive:
+
+
+   53  1970-01-01 00:17:32.000052 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x99
+Unknown NBF Command
+Data: (9 bytes)
+[000] B1 8A EA 07 DB 8D DD 91  73                       M-1M-^JM-j^GM-[M-^MM-]M-^Q s
+
+   54  1970-01-01 00:17:33.000053 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x99
+Unknown NBF Command
+Data: (39 bytes)
+[000] 6F DB 6E 4B 19 A7 8A A3  68 B2 B9 EF 71 DD BE 1C  oM-[nK^YM-'M-^JM-# hM-2M-9M-oqM-]M->^\
+[010] C0 01 41 B6 33 0B 94 F4  49 DB 79 B3 BB 9E A4 6B  M-@^AAM-63^KM-^TM-t IM-[yM-3M-;M-^^M-$k
+[020] 37 48 5A C2 08 E3 B3                              7HZM-B^HM-cM-3 
+
+   55  1970-01-01 00:17:34.000054 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x0
+Add Group Name Query:
+ResponseCorrelator=0x6C8D
+Name to add=
+   56  1970-01-01 00:17:35.000055 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x0
+Add Group Name Query:
+ResponseCorrelator=0x9D31
+Name to add=~—¯ﬁ¶Ã}U—ñÏ∞üNÏ NameType=0x4B (Unknown)
+
+   57  1970-01-01 00:17:36.000056 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x8
+Datagram:
+Destination=T%ˇSMB         NameType=0x00 (Workstation)
+Source=
+SMB PACKET: SMBctemp (REQUEST)
+SMB Command   =  0xE
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+   58  1970-01-01 00:17:37.000057 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x8
+Datagram:
+Destination=Û:?oÉ‡â"\Û NameType=0xD4 (Unknown)
+Source=lOúP⁄êD@:Œ€ø‰ NameType=0x79 (Unknown)
+
+SMB PACKET: SMBctemp (REQUEST)
+SMB Command   =  0xE
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+   59  1970-01-01 00:17:38.000058 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0xA
+Name Query:
+SessionNumber=0x74
+NameType=0x1
+ResponseCorrelator=0xE493
+Name=O›ˇSMB         NameType=0x00 (Workstation)
+Name of sender=
+   60  1970-01-01 00:17:39.000059 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0xA
+Name Query:
+SessionNumber=0x6
+NameType=0xF5
+ResponseCorrelator=0x271D
+Name=M!(*Ñ
+®<2°x NameType=0xBB (Unknown)
+Name of sender=û<\ÜZ9”Íi∆óïhÁ NameType=0x0A (Unknown)
+
+   61  1970-01-01 00:17:40.000060 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0xE
+Name Recognized:
+Data2=0x55A8
+TransmitCorrelator=0x1D67
+ResponseCorelator=0x5B44
+Destination=eÊˇSMB         NameType=0x00 (Workstation)
+Source=
+   62  1970-01-01 00:17:41.000061 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0xE
+Name Recognized:
+Data2=0x7FDD
+TransmitCorrelator=0xB95A
+ResponseCorelator=0xEC04
+Destination=≈ò˛k<aáL˛≈zœ-Û© NameType=0xB1 (Unknown)
+Source=/qªwﬂÛ⁄àœ‹?—3 NameType=0x76 (Unknown)
+
+   63  1970-01-01 00:17:42.000062 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x14
+Data Ack:
+TransmitCorrelator=0x39E0
+RemoteSessionNumber=0x11
+LocalSessionNumber=0xF2
+
+   64  1970-01-01 00:17:43.000063 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x14
+Data Ack:
+TransmitCorrelator=0xE0A6
+RemoteSessionNumber=0x58
+LocalSessionNumber=0xD5
+Data: (30 bytes)
+[000] A6 E5 58 AB 40 BC FB A8  A8 9E D9 9F 06 8A 76 19  M-&M-eXM-+@M-<M-{M-( M-(M-^^M-YM-^_^FM-^Jv^Y
+[010] 33 2F 18 76 1E A7 E6 B7  7F 38 C7 9D 12 56        3/^Xv^^M-'M-fM-7 ^?8M-GM-^]^RV
+
+   65  1970-01-01 00:17:44.000064 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x15
+Data First/Middle:
+Flags=
+ResyncIndicator=0x5F80
+ResponseCorelator=0x4FB4
+RemoteSessionNumber=0x7C
+LocalSessionNumber=0x26
+
+SMB PACKET: SMBchkpth (REQUEST)
+SMB Command   =  0x10
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+   66  1970-01-01 00:17:45.000065 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x15
+Data First/Middle:
+Flags=NO_ACK 
+ResyncIndicator=0x85EF
+ResponseCorelator=0xF3AC
+RemoteSessionNumber=0x29
+LocalSessionNumber=0xC2
+Data: (30 bytes)
+[000] 90 88 4F 1E ED BB 07 09  C3 9B 92 60 AF 43 F4 56  M-^PM-^HO^^M-mM-;^G^I M-CM-^[M-^R`M-/CM-tV
+[010] 0B D0 3D 75 A6 5F CE 5D  AA 53 CC FC E3 74        ^KM-P=uM-&_M-N] M-*SM-LM-|M-ct
+
+SMB PACKET: SMBchkpth (REQUEST)
+SMB Command   =  0x10
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+   67  1970-01-01 00:17:46.000066 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x16
+Data Only/Last:
+Flags=PIGGYBACK_ACK_ALLOWED 
+ResyncIndicator=0xA088
+ResponseCorelator=0x3FDC
+RemoteSessionNumber=0x98
+LocalSessionNumber=0xD6
+
+SMB PACKET: SMBchkpth (REPLY)
+SMB Command   =  0x10
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  18 (0x12)
+smb_vwv[0]=63201 (0xF6E1)
+smb_vwv[1]=35190 (0x8976)
+smb_vwv[2]=16070 (0x3EC6)
+smb_vwv[3]=27522 (0x6B82)
+smb_vwv[4]=2324 (0x914)
+smb_vwv[5]=55287 (0xD7F7)
+smb_vwv[6]=38624 (0x96E0)
+smb_vwv[7]=65332 (0xFF34)
+smb_vwv[8]=15212 (0x3B6C)
+smb_vwv[9]=41483 (0xA20B)
+smb_vwv[10]=47468 (0xB96C)
+smb_vwv[11]=1200 (0x4B0)
+smb_vwv[12]=10251 (0x280B)
+smb_vwv[13]=7817 (0x1E89)
+smb_vwv[14]=41434 (0xA1DA)
+smb_vwv[15]=63923 (0xF9B3)
+smb_vwv[16]=47573 (0xB9D5)
+smb_vwv[17]=3941 (0xF65)
+smb_bcc=5
+smb_buf[]=
+[000] 21 4D 77 F7 FF                                    !MwM-wM-^? 
+
+   68  1970-01-01 00:17:47.000067 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x16
+Data Only/Last:
+Flags=NO_ACK PIGGYBACK_ACK_INCLUDED 
+ResyncIndicator=0x89F8
+ResponseCorelator=0x82EA
+RemoteSessionNumber=0x68
+LocalSessionNumber=0xBD
+Data: (30 bytes)
+[000] 1B 9D D2 7C 80 36 21 D2  6A 18 4E 0D CF 9B 11 70  ^[M-^]M-R|M-^@6!M-R j^XN^MM-OM-^[^Qp
+[010] 0A 76 20 02 09 24 ED CE  80 1D 56 48 BB E4        ^Jv ^B^I$M-mM-N M-^@^]VHM-;M-d
+
+SMB PACKET: SMBchkpth (REPLY)
+SMB Command   =  0x10
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  18 (0x12)
+smb_vwv[0]=63201 (0xF6E1)
+smb_vwv[1]=35190 (0x8976)
+smb_vwv[2]=16070 (0x3EC6)
+smb_vwv[3]=27522 (0x6B82)
+smb_vwv[4]=2324 (0x914)
+smb_vwv[5]=55287 (0xD7F7)
+smb_vwv[6]=38624 (0x96E0)
+smb_vwv[7]=65332 (0xFF34)
+smb_vwv[8]=15212 (0x3B6C)
+smb_vwv[9]=41483 (0xA20B)
+smb_vwv[10]=47468 (0xB96C)
+smb_vwv[11]=1200 (0x4B0)
+smb_vwv[12]=10251 (0x280B)
+smb_vwv[13]=7817 (0x1E89)
+smb_vwv[14]=41434 (0xA1DA)
+smb_vwv[15]=63923 (0xF9B3)
+smb_vwv[16]=47573 (0xB9D5)
+smb_vwv[17]=3941 (0xF65)
+smb_bcc=5
+smb_buf[]=
+[000] 21 4D 77 F7 FF                                    !MwM-wM-^? 
+
+   69  1970-01-01 00:17:48.000068 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x1F
+Session Alive:
+
+
+   70  1970-01-01 00:17:49.000069 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x1F
+Session Alive:
+
+
+   71  1970-01-01 00:17:50.000070 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x99
+Unknown NBF Command
+Data: (9 bytes)
+[000] 20 40 DA D2 4E 7E 25 29  EF                        @M-ZM-RN~%) M-o
+
+   72  1970-01-01 00:17:51.000071 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x99
+Unknown NBF Command
+Data: (39 bytes)
+[000] 5A EF F4 4D 77 0C 03 2A  F7 7A 9D 28 B8 31 03 B8  ZM-oM-tMw^L^C* M-wzM-^](M-81^CM-8
+[010] A8 A1 45 62 D0 AD 84 F2  C0 61 A6 07 5E A2 28 72  M-(M-!EbM-PM--M-^DM-r M-@aM-&^G^M-"(r
+[020] FC D9 DF 71 D5 67 D9                              M-|M-YM-_qM-UgM-Y 
+
+   73  1970-01-01 00:17:52.000072 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x0
+Add Group Name Query:
+ResponseCorrelator=0xCD6
+Name to add=
+   74  1970-01-01 00:17:53.000073 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x0
+Add Group Name Query:
+ResponseCorrelator=0xB56C
+Name to add=rZ>∂T°¥¥°^\K
+ NameType=0x24 (Unknown)
+
+   75  1970-01-01 00:17:54.000074 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x8
+Datagram:
+Destination=£ˇSMB         NameType=0x00 (Workstation)
+Source=
+SMB PACKET: SMBlseek (REPLY)
+SMB Command   =  0x12
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  14 (0xe)
+smb_vwv[0]=762 (0x2FA)
+smb_vwv[1]=25151 (0x623F)
+smb_vwv[2]=15039 (0x3ABF)
+smb_vwv[3]=45246 (0xB0BE)
+smb_vwv[4]=41674 (0xA2CA)
+smb_vwv[5]=56076 (0xDB0C)
+smb_vwv[6]=61210 (0xEF1A)
+smb_vwv[7]=14304 (0x37E0)
+smb_vwv[8]=54875 (0xD65B)
+smb_vwv[9]=22399 (0x577F)
+smb_vwv[10]=53336 (0xD058)
+smb_vwv[11]=32116 (0x7D74)
+smb_vwv[12]=55805 (0xD9FD)
+smb_vwv[13]=58580 (0xE4D4)
+smb_bcc=31
+smb_buf[]=
+[000] 4D E7 6A 68 EB 37 38 4F  60 C9 BD 7F 38 20 49 3A  MM-gjhM-k78O `M-IM-=^?8 I:
+[010] A4 FF F9 B7 8F A8 4E 39  C6 BC 0B DF FF 99 BB     M-$M-^?M-yM-7M-^OM-(N9 M-FM-<^KM-_M-^?M-^YM-;
+
+   76  1970-01-01 00:17:55.000075 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x8
+Datagram:
+Destination=kÊ;|Ü±s'Ãv/ÿΩOJ NameType=0x02 (Unknown)
+Source=∏Òk	iíÑ¸∞ﬁﬁÆø?œ NameType=0x09 (Unknown)
+
+SMB PACKET: SMBlseek (REPLY)
+SMB Command   =  0x12
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  14 (0xe)
+smb_vwv[0]=762 (0x2FA)
+smb_vwv[1]=25151 (0x623F)
+smb_vwv[2]=15039 (0x3ABF)
+smb_vwv[3]=45246 (0xB0BE)
+smb_vwv[4]=41674 (0xA2CA)
+smb_vwv[5]=56076 (0xDB0C)
+smb_vwv[6]=61210 (0xEF1A)
+smb_vwv[7]=14304 (0x37E0)
+smb_vwv[8]=54875 (0xD65B)
+smb_vwv[9]=22399 (0x577F)
+smb_vwv[10]=53336 (0xD058)
+smb_vwv[11]=32116 (0x7D74)
+smb_vwv[12]=55805 (0xD9FD)
+smb_vwv[13]=58580 (0xE4D4)
+smb_bcc=31
+smb_buf[]=
+[000] 4D E7 6A 68 EB 37 38 4F  60 C9 BD 7F 38 20 49 3A  MM-gjhM-k78O `M-IM-=^?8 I:
+[010] A4 FF F9 B7 8F A8 4E 39  C6 BC 0B DF FF 99 BB     M-$M-^?M-yM-7M-^OM-(N9 M-FM-<^KM-_M-^?M-^YM-;
+
+   77  1970-01-01 00:17:56.000076 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0xA
+Name Query:
+SessionNumber=0xD8
+NameType=0xC9
+ResponseCorrelator=0x69D9
+Name=RˇSMB         NameType=0x00 (Workstation)
+Name of sender=
+   78  1970-01-01 00:17:57.000077 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0xA
+Name Query:
+SessionNumber=0x31
+NameType=0x4
+ResponseCorrelator=0x4262
+Name=Ø0†{∏≠       NameType=0xD6 (Unknown)
+Name of sender=-ßµœwj"¡gô™È€ NameType=0x6C (Unknown)
+
+   79  1970-01-01 00:17:58.000078 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0xE
+Name Recognized:
+Data2=0xC327
+TransmitCorrelator=0xA028
+ResponseCorelator=0x637B
+Destination=c)ˇSMB         NameType=0x00 (Workstation)
+Source=
+   80  1970-01-01 00:17:59.000079 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0xE
+Name Recognized:
+Data2=0xFD5C
+TransmitCorrelator=0x1858
+ResponseCorelator=0x1078
+Destination=AŒ»∆,5wg¨¥Ì NameType=0xF8 (Unknown)
+Source=6À:ã*Ï‚®Æ:7cQr NameType=0xB0 (Unknown)
+
+   81  1970-01-01 00:18:00.000080 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x14
+Data Ack:
+TransmitCorrelator=0x814C
+RemoteSessionNumber=0xBD
+LocalSessionNumber=0xD5
+
+   82  1970-01-01 00:18:01.000081 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x14
+Data Ack:
+TransmitCorrelator=0xC633
+RemoteSessionNumber=0x1
+LocalSessionNumber=0x65
+Data: (30 bytes)
+[000] E0 7E 03 E1 B9 D7 71 AB  CC B5 9C F8 11 15 D9 19  M-`~^CM-aM-9M-WqM-+ M-LM-5M-^\M-x^Q^UM-Y^Y
+[010] 0B AC D3 99 47 8D 11 8C  F6 A0 95 98 CE 57        ^KM-,M-SM-^YGM-^M^QM-^L M-vM- M-^UM-^XM-NW
+
+   83  1970-01-01 00:18:02.000082 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x15
+Data First/Middle:
+Flags=RECEIVE_CONTINUE PIGGYBACK_ACK_INCLUDED 
+ResyncIndicator=0x6318
+ResponseCorelator=0x9037
+RemoteSessionNumber=0x97
+LocalSessionNumber=0xDF
+
+SMB PACKET: SMBwriteunlock (REPLY)
+SMB Command   =  0x14
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  11 (0xb)
+Count=21348 (0x5364)
+Data: (20 bytes)
+[000] A3 FD 5B B7 05 5F 5B 5A  B0 29 54 CE 05 5E DA F3  M-#M-}[M-7^E_[Z M-0)TM-N^E^M-ZM-s
+[010] C9 B1 EE 9C                                       M-IM-1M-nM-^\ 
+smb_bcc=7
+smb_buf[]=
+[000] 07 08 CF E4 31 FA 01                              ^G^HM-OM-d1M-z^A 
+
+   84  1970-01-01 00:18:03.000083 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x15
+Data First/Middle:
+Flags=RECEIVE_CONTINUE 
+ResyncIndicator=0xCAEA
+ResponseCorelator=0x9961
+RemoteSessionNumber=0xF3
+LocalSessionNumber=0x5B
+Data: (30 bytes)
+[000] 8E AE 4C BD 6A 66 A1 13  29 8E BE B1 BB E8 18 E2  M-^NM-.LM-=jfM-!^S )M-^NM->M-1M-;M-h^XM-b
+[010] 7E E5 FB 28 AF D3 B9 4C  7E 01 0E 03 92 AF        ~M-eM-{(M-/M-SM-9L ~^A^N^CM-^RM-/
+
+SMB PACKET: SMBwriteunlock (REPLY)
+SMB Command   =  0x14
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  11 (0xb)
+Count=21348 (0x5364)
+Data: (20 bytes)
+[000] A3 FD 5B B7 05 5F 5B 5A  B0 29 54 CE 05 5E DA F3  M-#M-}[M-7^E_[Z M-0)TM-N^E^M-ZM-s
+[010] C9 B1 EE 9C                                       M-IM-1M-nM-^\ 
+smb_bcc=7
+smb_buf[]=
+[000] 07 08 CF E4 31 FA 01                              ^G^HM-OM-d1M-z^A 
+
+   85  1970-01-01 00:18:04.000084 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x16
+Data Only/Last:
+Flags=PIGGYBACK_ACK_INCLUDED 
+ResyncIndicator=0xF089
+ResponseCorelator=0x6DF1
+RemoteSessionNumber=0x7C
+LocalSessionNumber=0xA0
+
+SMB PACKET: SMBreadbraw (REQUEST)
+SMB Command   =  0x1A
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+   86  1970-01-01 00:18:05.000085 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x16
+Data Only/Last:
+Flags=PIGGYBACK_ACK_ALLOWED PIGGYBACK_ACK_INCLUDED 
+ResyncIndicator=0x234B
+ResponseCorelator=0x88B6
+RemoteSessionNumber=0x2C
+LocalSessionNumber=0x9B
+Data: (30 bytes)
+[000] 29 76 9B 57 FE 35 58 09  61 54 74 8C 93 7B 70 8F  )vM-^[WM-~5X^I aTtM-^LM-^S{pM-^O
+[010] 81 ED 3C FF 8C 2C 57 F5  DF 8C 23 26 53 14        M-^AM-m<M-^?M-^L,WM-u M-_M-^L#&S^T
+
+SMB PACKET: SMBreadbraw (REQUEST)
+SMB Command   =  0x1A
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+   87  1970-01-01 00:18:06.000086 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x1F
+Session Alive:
+
+
+   88  1970-01-01 00:18:07.000087 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x1F
+Session Alive:
+
+
+   89  1970-01-01 00:18:08.000088 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x99
+Unknown NBF Command
+Data: (9 bytes)
+[000] 0D A7 38 DA 61 F3 BB 7D  85                       ^MM-'8M-ZaM-sM-;} M-^E
+
+   90  1970-01-01 00:18:09.000089 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x99
+Unknown NBF Command
+Data: (39 bytes)
+[000] CE F4 BF 50 77 72 D4 5D  CD 50 08 0B 93 0B E9 F4  M-NM-tM-?PwrM-T] M-MP^H^KM-^S^KM-iM-t
+[010] 04 DB 1D B8 72 1A 57 E3  99 98 6F 5F FE 2A 2E 14  ^DM-[^]M-8r^ZWM-c M-^YM-^Xo_M-~*.^T
+[020] 40 B4 68 87 2A E0 3F                              @M-4hM-^G*M-`? 
+
+   91  1970-01-01 00:18:10.000090 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x0
+Add Group Name Query:
+ResponseCorrelator=0x9FF
+Name to add=
+   92  1970-01-01 00:18:11.000091 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x0
+Add Group Name Query:
+ResponseCorrelator=0xFF59
+Name to add=&a˝çóííıMÓ≈ˇ≈Á NameType=0x46 (Unknown)
+
+   93  1970-01-01 00:18:12.000092 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x8
+Datagram:
+Destination=ÌˇSMB         NameType=0x00 (Workstation)
+Source=
+SMB PACKET: SMBreadBs (REQUEST)
+SMB Command   =  0x1C
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+   94  1970-01-01 00:18:13.000093 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x8
+Datagram:
+Destination=˚eÇ·2öí>xÍ NameType=0xFB (Unknown)
+Source=˜£Mê8[g›™·¯‘Õ1 NameType=0x5B (Unknown)
+
+SMB PACKET: SMBreadBs (REQUEST)
+SMB Command   =  0x1C
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+   95  1970-01-01 00:18:14.000094 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0xA
+Name Query:
+SessionNumber=0xC3
+NameType=0x5F
+ResponseCorrelator=0x3C64
+Name=¨ƒˇSMB         NameType=0x00 (Workstation)
+Name of sender=
+   96  1970-01-01 00:18:15.000095 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0xA
+Name Query:
+SessionNumber=0x58
+NameType=0xF1
+ResponseCorrelator=0xCD65
+Name=√Òû¿}	≥2ÂÃÅ◊   NameType=0x0A (Unknown)
+Name of sender=së”ÌàÆ         NameType=0xE3 (Unknown)
+
+   97  1970-01-01 00:18:16.000096 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0xE
+Name Recognized:
+Data2=0xE5B2
+TransmitCorrelator=0xA4E9
+ResponseCorelator=0xBB0B
+Destination=.`ˇSMB         NameType=0x00 (Workstation)
+Source=
+   98  1970-01-01 00:18:17.000097 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0xE
+Name Recognized:
+Data2=0xFB79
+TransmitCorrelator=0xB208
+ResponseCorelator=0x7F00
+Destination=d°ÒÚµ?≈F√&ç’  NameType=0xF5 (Unknown)
+Source=§´Í∏4Ü;˝z˛' NameType=0xCE (Unknown)
+
+   99  1970-01-01 00:18:18.000098 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x14
+Data Ack:
+TransmitCorrelator=0xD40
+RemoteSessionNumber=0x91
+LocalSessionNumber=0xA0
+
+  100  1970-01-01 00:18:19.000099 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x14
+Data Ack:
+TransmitCorrelator=0xB21C
+RemoteSessionNumber=0x8A
+LocalSessionNumber=0x39
+Data: (30 bytes)
+[000] F7 4C F6 25 E9 1C 4E 70  32 69 FA 74 F3 2E 26 F1  M-wLM-v%M-i^\Np 2iM-ztM-s.&M-q
+[010] 38 B7 08 B1 16 E5 2A FD  87 00 AA 85 0C D8        8M-7^HM-1^VM-e*M-} M-^G^@M-*M-^E^LM-X
+
+  101  1970-01-01 00:18:20.000100 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x15
+Data First/Middle:
+Flags=PIGGYBACK_ACK_INCLUDED 
+ResyncIndicator=0xC90F
+ResponseCorelator=0xE522
+RemoteSessionNumber=0xB2
+LocalSessionNumber=0xC2
+
+SMB PACKET: SMBwriteBmpx (REQUEST)
+SMB Command   =  0x1E
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+  102  1970-01-01 00:18:21.000101 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x15
+Data First/Middle:
+Flags=
+ResyncIndicator=0xD43F
+ResponseCorelator=0x572D
+RemoteSessionNumber=0xAC
+LocalSessionNumber=0x27
+Data: (30 bytes)
+[000] 34 42 E9 05 A1 AD EF 3C  85 1D 8A B8 30 CE F6 77  4BM-i^EM-!M--M-o< M-^E^]M-^JM-80M-NM-vw
+[010] FB 38 99 5D E2 B2 34 93  AB 30 59 64 A9 5A        M-{8M-^Y]M-bM-24M-^S M-+0YdM-)Z
+
+SMB PACKET: SMBwriteBmpx (REQUEST)
+SMB Command   =  0x1E
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+  103  1970-01-01 00:18:22.000102 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x16
+Data Only/Last:
+Flags=PIGGYBACK_ACK_ALLOWED 
+ResyncIndicator=0x600D
+ResponseCorelator=0xEBC0
+RemoteSessionNumber=0xB9
+LocalSessionNumber=0x16
+
+SMB PACKET: SMBwriteBmpx (REPLY)
+SMB Command   =  0x1E
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  2 (0x2)
+Remaining=22011 (0x55fb)
+Data: (2 bytes)
+[000] 6F E9                                             oM-i 
+smb_bcc=33
+smb_buf[]=
+[000] A3 95 44 C4 76 30 9E 74  00 E8 1F 1E 4E 83 F3 E8  M-#M-^UDM-Dv0M-^^t ^@M-h^_^^NM-^CM-sM-h
+[010] 79 78 2E AB ED 43 91 64  7C E2 7F 2A 68 24 CE 0A  yx.M-+M-mCM-^Qd |M-b^?*h$M-N^J
+[020] DE                                                M-^ 
+
+  104  1970-01-01 00:18:23.000103 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x16
+Data Only/Last:
+Flags=NO_ACK PIGGYBACK_ACK_ALLOWED PIGGYBACK_ACK_INCLUDED 
+ResyncIndicator=0x2D8A
+ResponseCorelator=0xBE20
+RemoteSessionNumber=0x9D
+LocalSessionNumber=0x15
+Data: (30 bytes)
+[000] F2 26 4F CC 70 E5 E9 30  E6 65 FC 85 06 F7 EE E3  M-r&OM-LpM-eM-i0 M-feM-|M-^E^FM-wM-nM-c
+[010] 69 FB 9C 6D 46 B4 A3 48  59 0C BC B6 C4 2B        iM-{M-^\mFM-4M-#H Y^LM-<M-6M-D+
+
+SMB PACKET: SMBwriteBmpx (REPLY)
+SMB Command   =  0x1E
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  2 (0x2)
+Remaining=22011 (0x55fb)
+Data: (2 bytes)
+[000] 6F E9                                             oM-i 
+smb_bcc=33
+smb_buf[]=
+[000] A3 95 44 C4 76 30 9E 74  00 E8 1F 1E 4E 83 F3 E8  M-#M-^UDM-Dv0M-^^t ^@M-h^_^^NM-^CM-sM-h
+[010] 79 78 2E AB ED 43 91 64  7C E2 7F 2A 68 24 CE 0A  yx.M-+M-mCM-^Qd |M-b^?*h$M-N^J
+[020] DE                                                M-^ 
+
+  105  1970-01-01 00:18:24.000104 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x1F
+Session Alive:
+
+
+  106  1970-01-01 00:18:25.000105 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x1F
+Session Alive:
+
+
+  107  1970-01-01 00:18:26.000106 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x99
+Unknown NBF Command
+Data: (9 bytes)
+[000] FA F8 44 E8 FA FD 9F C4  88                       M-zM-xDM-hM-zM-}M-^_M-D M-^H
+
+  108  1970-01-01 00:18:27.000107 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x99
+Unknown NBF Command
+Data: (39 bytes)
+[000] 0C CD 3A CA 83 29 6A 96  A1 BC 46 E2 62 C4 F2 1E  ^LM-M:M-JM-^C)jM-^V M-!M-<FM-bbM-DM-r^^
+[010] 92 16 9C DE 09 27 B9 8C  CE F9 AD 05 D6 E7 BB B2  M-^R^VM-^\M-^^I'M-9M-^L M-NM-yM--^EM-VM-gM-;M-2
+[020] B7 4D 73 67 7D 73 6A                              M-7Msg}sj 
+
+  109  1970-01-01 00:18:28.000108 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x0
+Add Group Name Query:
+ResponseCorrelator=0xEDEB
+Name to add=
+  110  1970-01-01 00:18:29.000109 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x0
+Add Group Name Query:
+ResponseCorrelator=0x5E7A
+Name to add=»˙Fkúby;‚öø] NameType=0xF9 (Unknown)
+
+  111  1970-01-01 00:18:30.000110 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x8
+Datagram:
+Destination=§EˇSMB          NameType=0x00 (Workstation)
+Source=
+SMB PACKET: SMBwritec (REPLY)
+SMB Command   =  0x20
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  1 (0x1)
+Count=19264 (0x4b40)
+smb_bcc=25
+smb_buf[]=
+[000] 32 BB 75 0E 91 10 C7 A5  05 24 03 48 1A D2 AE CF  2M-;u^NM-^Q^PM-GM-% ^E$^CH^ZM-RM-.M-O
+[010] 99 30 68 98 02 96 EC 32  0D                       M-^Y0hM-^X^BM-^VM-l2 ^M
+
+  112  1970-01-01 00:18:31.000111 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x8
+Datagram:
+Destination=W≥13/l[WPƒµ∑f NameType=0xC2 (Unknown)
+Source=ÒâﬁŸ_iq‚ÉÊº°zï NameType=0x61 (Unknown)
+
+SMB PACKET: SMBwritec (REPLY)
+SMB Command   =  0x20
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  1 (0x1)
+Count=19264 (0x4b40)
+smb_bcc=25
+smb_buf[]=
+[000] 32 BB 75 0E 91 10 C7 A5  05 24 03 48 1A D2 AE CF  2M-;u^NM-^Q^PM-GM-% ^E$^CH^ZM-RM-.M-O
+[010] 99 30 68 98 02 96 EC 32  0D                       M-^Y0hM-^X^BM-^VM-l2 ^M
+
+  113  1970-01-01 00:18:32.000112 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0xA
+Name Query:
+SessionNumber=0x26
+NameType=0x9C
+ResponseCorrelator=0xD328
+Name=
+EˇSMB"         NameType=0x00 (Workstation)
+Name of sender=
+  114  1970-01-01 00:18:33.000113 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0xA
+Name Query:
+SessionNumber=0x65
+NameType=0xE3
+ResponseCorrelator=0x1070
+Name=ı]’õ8π¢y]‡r?Ì NameType=0xC4 (Unknown)
+Name of sender=ë·ó…V˛0CB”ZJ˛úı NameType=0xB6 (Unknown)
+
+  115  1970-01-01 00:18:34.000114 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0xE
+Name Recognized:
+Data2=0x106C
+TransmitCorrelator=0x43BB
+ResponseCorelator=0x4F0F
+Destination=˜àˇSMB"         NameType=0x00 (Workstation)
+Source=
+  116  1970-01-01 00:18:35.000115 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0xE
+Name Recognized:
+Data2=0x2166
+TransmitCorrelator=0x4937
+ResponseCorelator=0x7517
+Destination=Â“o∞Úè».ô¢g‚Ì NameType=0xD9 (Unknown)
+Source=‹WaÆ$UÜÄ}‘ı´z§ NameType=0x5A (Unknown)
+
+  117  1970-01-01 00:18:36.000116 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x14
+Data Ack:
+TransmitCorrelator=0x4134
+RemoteSessionNumber=0x8D
+LocalSessionNumber=0x6C
+
+  118  1970-01-01 00:18:37.000117 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x14
+Data Ack:
+TransmitCorrelator=0x4736
+RemoteSessionNumber=0x2
+LocalSessionNumber=0xB2
+Data: (30 bytes)
+[000] 0C CC CF B3 E9 65 D8 D9  D0 26 88 70 A1 61 CF D1  ^LM-LM-OM-3M-ieM-XM-Y M-P&M-^HpM-!aM-OM-Q
+[010] F9 FD BD B0 09 5B 6B 6B  6E 0A BA 61 41 56        M-yM-}M-=M-0^I[kk n^JM-:aAV
+
+  119  1970-01-01 00:18:38.000118 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x15
+Data First/Middle:
+Flags=
+ResyncIndicator=0x7787
+ResponseCorelator=0x110D
+RemoteSessionNumber=0xE3
+LocalSessionNumber=0xF4
+
+SMB PACKET: SMBgetattrE (REPLY)
+SMB Command   =  0x23
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  4 (0x4)
+CreationTime=2020-02-23 00:05:38
+AccessTime=2027-05-15 01:51:48
+ModifyTime=smb_bcc=11
+smb_buf[]=
+[000] 13 54 27 05 A4 5B ED 71  8E ED 1F                 ^ST'^EM-$[M-mq M-^NM-m^_
+
+  120  1970-01-01 00:18:39.000119 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x15
+Data First/Middle:
+Flags=PIGGYBACK_ACK_INCLUDED 
+ResyncIndicator=0x3CDD
+ResponseCorelator=0x9CAF
+RemoteSessionNumber=0xC6
+LocalSessionNumber=0x2D
+Data: (30 bytes)
+[000] 3A 5B 27 61 F7 D6 A6 08  3E EB C0 C0 C6 37 FB 53  :['aM-wM-VM-&^H >M-kM-@M-@M-F7M-{S
+[010] 54 2C CD 2B A3 D6 56 0A  BB BE 07 7E A3 D4        T,M-M+M-#M-VV^J M-;M->^G~M-#M-T
+
+SMB PACKET: SMBgetattrE (REPLY)
+SMB Command   =  0x23
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  4 (0x4)
+CreationTime=2020-02-23 00:05:38
+AccessTime=2027-05-15 01:51:48
+ModifyTime=smb_bcc=11
+smb_buf[]=
+[000] 13 54 27 05 A4 5B ED 71  8E ED 1F                 ^ST'^EM-$[M-mq M-^NM-m^_
+
+  121  1970-01-01 00:18:40.000120 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x16
+Data Only/Last:
+Flags=NO_ACK PIGGYBACK_ACK_INCLUDED 
+ResyncIndicator=0xC1A7
+ResponseCorelator=0xF71F
+RemoteSessionNumber=0x4D
+LocalSessionNumber=0x2E
+
+SMB PACKET: SMBlockingX (REQUEST)
+SMB Command   =  0x24
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+ [|smb]
+  122  1970-01-01 00:18:41.000121 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x16
+Data Only/Last:
+Flags=NO_ACK PIGGYBACK_ACK_ALLOWED 
+ResyncIndicator=0x7265
+ResponseCorelator=0xD250
+RemoteSessionNumber=0xB5
+LocalSessionNumber=0x8C
+Data: (30 bytes)
+[000] 50 A9 7E 3C C5 95 5F 2F  B3 BD 3E 3B A4 A6 7A E7  PM-)~<M-EM-^U_/ M-3M-=>;M-$M-&zM-g
+[010] 41 F8 0C 35 2B BC 47 1A  F7 EF 7B 72 C0 20        AM-x^L5+M-<G^Z M-wM-o{rM-@ 
+
+SMB PACKET: SMBlockingX (REQUEST)
+SMB Command   =  0x24
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+ [|smb]
+  123  1970-01-01 00:18:42.000122 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x1F
+Session Alive:
+
+
+  124  1970-01-01 00:18:43.000123 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x1F
+Session Alive:
+
+
+  125  1970-01-01 00:18:44.000124 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x99
+Unknown NBF Command
+Data: (9 bytes)
+[000] 88 62 48 B4 64 62 8A AE  D4                       M-^HbHM-4dbM-^JM-. M-T
+
+  126  1970-01-01 00:18:45.000125 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x99
+Unknown NBF Command
+Data: (39 bytes)
+[000] 24 14 B6 C8 4D 09 97 47  4F 9D FE 3C 1A AC F5 81  $^TM-6M-HM^IM-^WG OM-^]M-~<^ZM-,M-uM-^A
+[010] 04 80 8C BC 3E 7D 44 56  B8 D0 6B 9A D5 87 8E F8  ^DM-^@M-^LM-<>}DV M-8M-PkM-^ZM-UM-^GM-^NM-x
+[020] 86 5C 23 DA D8 73 1E                              M-^F\#M-ZM-Xs^^ 
+
+  127  1970-01-01 00:18:46.000126 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x0
+Add Group Name Query:
+ResponseCorrelator=0x8AF5
+Name to add=
+  128  1970-01-01 00:18:47.000127 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x0
+Add Group Name Query:
+ResponseCorrelator=0x8764
+Name to add=l√T≥√DÂÎ∫!$æ NameType=0x3D (Unknown)
+
+  129  1970-01-01 00:18:48.000128 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x8
+Datagram:
+Destination=oøˇSMB&         NameType=0x00 (Workstation)
+Source=
+SMB PACKET: SMBtranss (REQUEST)
+SMB Command   =  0x26
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x1
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+  130  1970-01-01 00:18:49.000129 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x8
+Datagram:
+Destination=Os(t˛‚E⁄s`ƒ≈œÙ NameType=0x03 (Client?)
+Source=S≤/Eª_IˆÔ-Úá¢ NameType=0x11 (Unknown)
+
+SMB PACKET: SMBtranss (REQUEST)
+SMB Command   =  0x26
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x1
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+  131  1970-01-01 00:18:50.000130 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0xA
+Name Query:
+SessionNumber=0x4
+NameType=0xFE
+ResponseCorrelator=0xD3E4
+Name=ö@ˇSMB&         NameType=0x00 (Workstation)
+Name of sender=
+  132  1970-01-01 00:18:51.000131 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0xA
+Name Query:
+SessionNumber=0x77
+NameType=0x44
+ResponseCorrelator=0xF78B
+Name=7•œwÒç◊hEº1ƒW NameType=0x76 (Unknown)
+Name of sender=÷¡™–e≤E4òi;j›< NameType=0xD1 (Unknown)
+
+  133  1970-01-01 00:18:52.000132 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0xE
+Name Recognized:
+Data2=0x72B
+TransmitCorrelator=0x5923
+ResponseCorelator=0x94F6
+Destination=CßˇSMB'         NameType=0x00 (Workstation)
+Source=
+  134  1970-01-01 00:18:53.000133 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0xE
+Name Recognized:
+Data2=0x872C
+TransmitCorrelator=0x73C3
+ResponseCorelator=0x330D
+Destination=ÁÛê>√ò˛jd` Oõ NameType=0x7E (Unknown)
+Source=m‡W@“	Ç;sÈΩº# NameType=0xF1 (Unknown)
+
+  135  1970-01-01 00:18:54.000134 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x14
+Data Ack:
+TransmitCorrelator=0x33C9
+RemoteSessionNumber=0xE6
+LocalSessionNumber=0x66
+
+  136  1970-01-01 00:18:55.000135 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x14
+Data Ack:
+TransmitCorrelator=0x25FE
+RemoteSessionNumber=0x0
+LocalSessionNumber=0x5F
+Data: (30 bytes)
+[000] BD 54 A5 3A E6 BE 1C 63  0E 36 52 E1 3F 61 62 68  M-=TM-%:M-fM->^\c ^N6RM-a?abh
+[010] F2 93 EA 01 8E C9 E5 1A  0C 7D BA 51 FB 22        M-rM-^SM-j^AM-^NM-IM-e^Z ^L}M-:QM-{"
+
+  137  1970-01-01 00:18:56.000136 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x15
+Data First/Middle:
+Flags=RECEIVE_CONTINUE PIGGYBACK_ACK_INCLUDED 
+ResyncIndicator=0xD07D
+ResponseCorelator=0x6A44
+RemoteSessionNumber=0xEF
+LocalSessionNumber=0x5B
+
+SMB PACKET: SMBioctls (REQUEST)
+SMB Command   =  0x28
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x1
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+  138  1970-01-01 00:18:57.000137 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x15
+Data First/Middle:
+Flags=RECEIVE_CONTINUE PIGGYBACK_ACK_INCLUDED 
+ResyncIndicator=0x79EF
+ResponseCorelator=0x189D
+RemoteSessionNumber=0x45
+LocalSessionNumber=0x44
+Data: (30 bytes)
+[000] 98 45 26 D2 55 53 80 E0  02 72 EF 2A CF 58 08 82  M-^XE&M-RUSM-^@M-` ^BrM-o*M-OX^HM-^B
+[010] 83 8B 15 5D 91 47 59 25  EB F5 F2 31 25 E6        M-^CM-^K^U]M-^QGY% M-kM-uM-r1%M-f
+
+SMB PACKET: SMBioctls (REQUEST)
+SMB Command   =  0x28
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x1
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+  139  1970-01-01 00:18:58.000138 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x16
+Data Only/Last:
+Flags=NO_ACK PIGGYBACK_ACK_INCLUDED 
+ResyncIndicator=0xA44D
+ResponseCorelator=0xA68
+RemoteSessionNumber=0x66
+LocalSessionNumber=0x81
+
+SMB PACKET: SMBioctls (REPLY)
+SMB Command   =  0x28
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x1
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  10 (0xa)
+smb_vwv[0]=41559 (0xA257)
+smb_vwv[1]=7431 (0x1D07)
+smb_vwv[2]=21580 (0x544C)
+smb_vwv[3]=36928 (0x9040)
+smb_vwv[4]=31469 (0x7AED)
+smb_vwv[5]=29846 (0x7496)
+smb_vwv[6]=54308 (0xD424)
+smb_vwv[7]=26313 (0x66C9)
+smb_vwv[8]=50382 (0xC4CE)
+smb_vwv[9]=55121 (0xD751)
+smb_bcc=11
+smb_buf[]=
+[000] 7E 67 23 FE AD 3C CC DA  32 F1 90                 ~g#M-~M--<M-LM-Z 2M-qM-^P
+
+  140  1970-01-01 00:18:59.000139 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x16
+Data Only/Last:
+Flags=NO_ACK 
+ResyncIndicator=0xE19B
+ResponseCorelator=0x91AE
+RemoteSessionNumber=0x77
+LocalSessionNumber=0x69
+Data: (30 bytes)
+[000] 95 F7 84 88 F0 51 33 F9  56 4A EF 8E 47 AF B4 59  M-^UM-wM-^DM-^HM-pQ3M-y VJM-oM-^NGM-/M-4Y
+[010] 6B 93 85 74 4C 86 57 7D  3B 87 42 28 06 37        kM-^SM-^EtLM-^FW} ;M-^GB(^F7
+
+SMB PACKET: SMBioctls (REPLY)
+SMB Command   =  0x28
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x1
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  10 (0xa)
+smb_vwv[0]=41559 (0xA257)
+smb_vwv[1]=7431 (0x1D07)
+smb_vwv[2]=21580 (0x544C)
+smb_vwv[3]=36928 (0x9040)
+smb_vwv[4]=31469 (0x7AED)
+smb_vwv[5]=29846 (0x7496)
+smb_vwv[6]=54308 (0xD424)
+smb_vwv[7]=26313 (0x66C9)
+smb_vwv[8]=50382 (0xC4CE)
+smb_vwv[9]=55121 (0xD751)
+smb_bcc=11
+smb_buf[]=
+[000] 7E 67 23 FE AD 3C CC DA  32 F1 90                 ~g#M-~M--<M-LM-Z 2M-qM-^P
+
+  141  1970-01-01 00:19:00.000140 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x1F
+Session Alive:
+
+
+  142  1970-01-01 00:19:01.000141 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x1F
+Session Alive:
+
+
+  143  1970-01-01 00:19:02.000142 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x99
+Unknown NBF Command
+Data: (9 bytes)
+[000] CF ED B7 8D C1 D2 93 64  1E                       M-OM-mM-7M-^MM-AM-RM-^Sd ^^
+
+  144  1970-01-01 00:19:03.000143 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x99
+Unknown NBF Command
+Data: (39 bytes)
+[000] DF B8 C8 3D 39 0A F3 05  1F 34 B8 FA 49 74 56 2C  M-_M-8M-H=9^JM-s^E ^_4M-8M-zItV,
+[010] 13 5A A2 A6 5B C1 DD 9A  40 AB B6 4A D8 6B 03 9A  ^SZM-"M-&[M-AM-]M-^Z @M-+M-6JM-Xk^CM-^Z
+[020] F0 54 52 99 D0 97 2F                              M-pTRM-^YM-PM-^W/ 
+
+  145  1970-01-01 00:19:04.000144 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x0
+Add Group Name Query:
+ResponseCorrelator=0x85FA
+Name to add=
+  146  1970-01-01 00:19:05.000145 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x0
+Add Group Name Query:
+ResponseCorrelator=0xC67E
+Name to add=¬N5‚ÁI,6ÛÁw3¬1 NameType=0xFF (Unknown)
+
+  147  1970-01-01 00:19:06.000146 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x8
+Datagram:
+Destination=≠¨ˇSMB*         NameType=0x00 (Workstation)
+Source=
+SMB PACKET: SMBmove (REPLY)
+SMB Command   =  0x2A
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  19 (0x13)
+MoveCount=27046 (0x69a6)
+Data: (36 bytes)
+[000] 50 70 90 2E BD 73 BD D7  87 1B 2F 9F 0C 44 61 7C  PpM-^P.M-=sM-=M-W M-^G^[/M-^_^LDa|
+[010] C1 61 3E BF 65 44 74 3A  8D 0E 2F E9 BF C6 23 C5  M-Aa>M-?eDt: M-^M^N/M-iM-?M-F#M-E
+[020] E2 0B AA C8                                       M-b^KM-*M-H 
+smb_bcc=39
+ErrStr= [|smb]
+  148  1970-01-01 00:19:07.000147 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x8
+Datagram:
+Destination=/Ú˛Î]É“ÔB^C)   NameType=0xB5 (Unknown)
+Source=ßÃRd0ö¯L≤ˇ! NameType=0x7B (Unknown)
+
+SMB PACKET: SMBmove (REPLY)
+SMB Command   =  0x2A
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  19 (0x13)
+MoveCount=27046 (0x69a6)
+Data: (36 bytes)
+[000] 50 70 90 2E BD 73 BD D7  87 1B 2F 9F 0C 44 61 7C  PpM-^P.M-=sM-=M-W M-^G^[/M-^_^LDa|
+[010] C1 61 3E BF 65 44 74 3A  8D 0E 2F E9 BF C6 23 C5  M-Aa>M-?eDt: M-^M^N/M-iM-?M-F#M-E
+[020] E2 0B AA C8                                       M-b^KM-*M-H 
+smb_bcc=39
+ErrStr= [|smb]
+  149  1970-01-01 00:19:08.000148 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0xA
+Name Query:
+SessionNumber=0xE4
+NameType=0x17
+ResponseCorrelator=0xF24B
+Name=Ï6ˇSMB+         NameType=0x00 (Workstation)
+Name of sender=
+  150  1970-01-01 00:19:09.000149 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0xA
+Name Query:
+SessionNumber=0xA2
+NameType=0x69
+ResponseCorrelator=0x1909
+Name=í(‘˛1+˜ó ?õ> NameType=0x10 (Unknown)
+Name of sender=ΩX¸…wEÄ(wÔçmC NameType=0x36 (Unknown)
+
+  151  1970-01-01 00:19:10.000150 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0xE
+Name Recognized:
+Data2=0x3E1E
+TransmitCorrelator=0x60C6
+ResponseCorelator=0xD603
+Destination=m˛ˇSMB+         NameType=0x00 (Workstation)
+Source=
+  152  1970-01-01 00:19:11.000151 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0xE
+Name Recognized:
+Data2=0x2170
+TransmitCorrelator=0x4C51
+ResponseCorelator=0xEF45
+Destination=ıâ,ƒΩÎ0≠6b,÷ NameType=0x4F (Unknown)
+Source=TC)tº]8Û‚Øhﬂ≤‘ NameType=0x9D (Unknown)
+
+  153  1970-01-01 00:19:12.000152 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x14
+Data Ack:
+TransmitCorrelator=0xE184
+RemoteSessionNumber=0xAE
+LocalSessionNumber=0xF1
+
+  154  1970-01-01 00:19:13.000153 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x14
+Data Ack:
+TransmitCorrelator=0xADE9
+RemoteSessionNumber=0xDD
+LocalSessionNumber=0x40
+Data: (30 bytes)
+[000] 1C 23 58 77 9E C0 17 6D  4B 87 0D 1F 95 CC 7E 84  ^\#XwM-^^M-@^Wm KM-^G^M^_M-^UM-L~M-^D
+[010] 17 DC 6F E5 49 C6 29 95  15 84 71 ED EF 1E        ^WM-\oM-eIM-F)M-^U ^UM-^DqM-mM-o^^
+
+  155  1970-01-01 00:19:14.000154 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x15
+Data First/Middle:
+Flags=RECEIVE_CONTINUE 
+ResyncIndicator=0xA56
+ResponseCorelator=0x7363
+RemoteSessionNumber=0x8C
+LocalSessionNumber=0x46
+
+SMB PACKET: SMBwriteclose (REPLY)
+SMB Command   =  0x2C
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  2 (0x2)
+Count=54374 (0xd466)
+Data: (2 bytes)
+[000] CF 9D                                             M-OM-^] 
+smb_bcc=1
+smb_buf[]=
+[000] 42                                                B 
+
+  156  1970-01-01 00:19:15.000155 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x15
+Data First/Middle:
+Flags=
+ResyncIndicator=0x5840
+ResponseCorelator=0xF1D6
+RemoteSessionNumber=0xB0
+LocalSessionNumber=0xFD
+Data: (30 bytes)
+[000] C2 83 D2 5D 89 3D 63 43  CD 0C 36 4C D9 84 A0 B3  M-BM-^CM-R]M-^I=cC M-M^L6LM-YM-^DM- M-3
+[010] 5C E6 88 1F 38 6E C0 D5  65 AA 1E B8 A7 5E        \M-fM-^H^_8nM-@M-U eM-*^^M-8M-'^
+
+SMB PACKET: SMBwriteclose (REPLY)
+SMB Command   =  0x2C
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  2 (0x2)
+Count=54374 (0xd466)
+Data: (2 bytes)
+[000] CF 9D                                             M-OM-^] 
+smb_bcc=1
+smb_buf[]=
+[000] 42                                                B 
+
+  157  1970-01-01 00:19:16.000156 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x16
+Data Only/Last:
+Flags=NO_ACK 
+ResyncIndicator=0xF294
+ResponseCorelator=0x5AE8
+RemoteSessionNumber=0xCF
+LocalSessionNumber=0xE0
+
+SMB PACKET: SMBopenX (REQUEST)
+SMB Command   =  0x2D
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+  158  1970-01-01 00:19:17.000157 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x16
+Data Only/Last:
+Flags=PIGGYBACK_ACK_ALLOWED 
+ResyncIndicator=0x45DB
+ResponseCorelator=0x7A1C
+RemoteSessionNumber=0x15
+LocalSessionNumber=0x42
+Data: (30 bytes)
+[000] 9A 89 19 CE C1 FB 6B 34  3C 48 09 62 77 DC DF C2  M-^ZM-^I^YM-NM-AM-{k4 <H^IbwM-\M-_M-B
+[010] 25 30 54 F8 77 EA 9C 08  EA 83 BD EE 39 03        %0TM-xwM-jM-^\^H M-jM-^CM-=M-n9^C
+
+SMB PACKET: SMBopenX (REQUEST)
+SMB Command   =  0x2D
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+  159  1970-01-01 00:19:18.000158 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x1F
+Session Alive:
+
+
+  160  1970-01-01 00:19:19.000159 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x1F
+Session Alive:
+
+
+  161  1970-01-01 00:19:20.000160 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x99
+Unknown NBF Command
+Data: (9 bytes)
+[000] 3F 9C D9 15 A8 7D 04 B1  FE                       ?M-^\M-Y^UM-(}^DM-1 M-~
+
+  162  1970-01-01 00:19:21.000161 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x99
+Unknown NBF Command
+Data: (39 bytes)
+[000] 24 77 03 BE 67 4F B6 B3  CA 3E E8 0E ED 5A E1 01  $w^CM->gOM-6M-3 M-J>M-h^NM-mZM-a^A
+[010] 84 A3 4A FD 64 B2 01 88  4F 69 8B 25 54 A3 29 E7  M-^DM-#JM-}dM-2^AM-^H OiM-^K%TM-#)M-g
+[020] 8C BA EF 4D 1E A5 C6                              M-^LM-:M-oM^^M-%M-F 
+
+  163  1970-01-01 00:19:22.000162 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x0
+Add Group Name Query:
+ResponseCorrelator=0x9842
+Name to add=
+  164  1970-01-01 00:19:23.000163 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x0
+Add Group Name Query:
+ResponseCorrelator=0xB6C1
+Name to add=‡Úì,•F∫ mπœÄ	 NameType=0x3A (Unknown)
+
+  165  1970-01-01 00:19:24.000164 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x8
+Datagram:
+Destination=ÇîˇSMB/         NameType=0x00 (Workstation)
+Source=
+SMB PACKET: SMBwriteX (REQUEST)
+SMB Command   =  0x2F
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+  166  1970-01-01 00:19:25.000165 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x8
+Datagram:
+Destination=,&«–ÆC˛xÓ[√9á NameType=0xA6 (Unknown)
+Source=$`◊"˜ÓøS|¯ƒK®| NameType=0x52 (Unknown)
+
+SMB PACKET: SMBwriteX (REQUEST)
+SMB Command   =  0x2F
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+  167  1970-01-01 00:19:26.000166 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0xA
+Name Query:
+SessionNumber=0xF
+NameType=0x20
+ResponseCorrelator=0x8A14
+Name=àáˇSMB/         NameType=0x00 (Workstation)
+Name of sender=
+  168  1970-01-01 00:19:27.000167 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0xA
+Name Query:
+SessionNumber=0x5
+NameType=0xC
+ResponseCorrelator=0xB91E
+Name=À¸BÜõ‡_†u+«èuµ⁄ NameType=0xFB (Unknown)
+Name of sender=Y—%Ç;î-ZÕ [yü NameType=0x6E (Unknown)
+
+  169  1970-01-01 00:19:28.000168 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0xE
+Name Recognized:
+Data2=0xB3B9
+TransmitCorrelator=0x752C
+ResponseCorelator=0xB528
+Destination=[˚ˇSMB2         NameType=0x00 (Workstation)
+Source=
+  170  1970-01-01 00:19:29.000169 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0xE
+Name Recognized:
+Data2=0x7A13
+TransmitCorrelator=0xCB72
+ResponseCorelator=0x2EEB
+Destination=∑—‚ÑÏF•Œn0FÑ{ NameType=0x18 (Unknown)
+Source=¿“èÖﬂàÛ)qÁ0‡ñ NameType=0x9D (Unknown)
+
+  171  1970-01-01 00:19:30.000170 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x14
+Data Ack:
+TransmitCorrelator=0x120D
+RemoteSessionNumber=0x28
+LocalSessionNumber=0x22
+
+  172  1970-01-01 00:19:31.000171 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x14
+Data Ack:
+TransmitCorrelator=0xE2A7
+RemoteSessionNumber=0x78
+LocalSessionNumber=0x48
+Data: (30 bytes)
+[000] 3F 71 11 26 19 18 A5 FB  2F BE B3 4F 02 63 D8 82  ?q^Q&^Y^XM-%M-{ /M->M-3O^BcM-XM-^B
+[010] A9 F1 AE B1 23 E7 34 21  15 DF F4 B7 EF 66        M-)M-qM-.M-1#M-g4! ^UM-_M-tM-7M-of
+
+  173  1970-01-01 00:19:32.000172 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x15
+Data First/Middle:
+Flags=RECEIVE_CONTINUE NO_ACK 
+ResyncIndicator=0x1AAB
+ResponseCorelator=0xAF5D
+RemoteSessionNumber=0xD8
+LocalSessionNumber=0xD7
+
+SMB PACKET: SMBtranss2 (REQUEST)
+SMB Command   =  0x33
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x1
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+  174  1970-01-01 00:19:33.000173 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x15
+Data First/Middle:
+Flags=NO_ACK 
+ResyncIndicator=0xB867
+ResponseCorelator=0x63F1
+RemoteSessionNumber=0x12
+LocalSessionNumber=0x5F
+Data: (30 bytes)
+[000] 0A 74 3E 52 6E 83 C6 00  4B C4 01 6E 45 43 A6 5B  ^Jt>RnM-^CM-F^@ KM-D^AnECM-&[
+[010] D1 08 CC 12 05 79 3C DD  4F AB CE 32 A2 1E        M-Q^HM-L^R^Ey<M-] OM-+M-N2M-"^^
+
+SMB PACKET: SMBtranss2 (REQUEST)
+SMB Command   =  0x33
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x1
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+  175  1970-01-01 00:19:34.000174 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x16
+Data Only/Last:
+Flags=NO_ACK 
+ResyncIndicator=0xA5B4
+ResponseCorelator=0x1E39
+RemoteSessionNumber=0x6
+LocalSessionNumber=0x42
+
+SMB PACKET: SMBtranss2 (REPLY)
+SMB Command   =  0x33
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  2 (0x2)
+smb_vwv[0]=46342 (0xB506)
+smb_vwv[1]=53976 (0xD2D8)
+smb_bcc=23
+smb_buf[]=
+[000] 99 77 90 F9 A9 F9 5D ED  63 A2 B5 67 0F B2 89 59  M-^YwM-^PM-yM-)M-y]M-m cM-"M-5g^OM-2M-^IY
+[010] E7 E2 F2 25 4E 85 87                              M-gM-bM-r%NM-^EM-^G 
+
+  176  1970-01-01 00:19:35.000175 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x16
+Data Only/Last:
+Flags=PIGGYBACK_ACK_ALLOWED PIGGYBACK_ACK_INCLUDED 
+ResyncIndicator=0xC308
+ResponseCorelator=0x3E2E
+RemoteSessionNumber=0xAA
+LocalSessionNumber=0x44
+Data: (30 bytes)
+[000] 61 FD 02 80 ED 9C 02 62  A5 53 1F B6 28 0B CE C5  aM-}^BM-^@M-mM-^\^Bb M-%S^_M-6(^KM-NM-E
+[010] 9B DE E3 A3 94 59 FE B1  1D 1B 91 37 B3 53        M-^[M-^M-cM-#M-^TYM-~M-1 ^]^[M-^Q7M-3S
+
+SMB PACKET: SMBtranss2 (REPLY)
+SMB Command   =  0x33
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  2 (0x2)
+smb_vwv[0]=46342 (0xB506)
+smb_vwv[1]=53976 (0xD2D8)
+smb_bcc=23
+smb_buf[]=
+[000] 99 77 90 F9 A9 F9 5D ED  63 A2 B5 67 0F B2 89 59  M-^YwM-^PM-yM-)M-y]M-m cM-"M-5g^OM-2M-^IY
+[010] E7 E2 F2 25 4E 85 87                              M-gM-bM-r%NM-^EM-^G 
+
+  177  1970-01-01 00:19:36.000176 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x1F
+Session Alive:
+
+
+  178  1970-01-01 00:19:37.000177 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x1F
+Session Alive:
+
+
+  179  1970-01-01 00:19:38.000178 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x99
+Unknown NBF Command
+Data: (9 bytes)
+[000] 90 4F 97 89 71 90 ED DF  50                       M-^POM-^WM-^IqM-^PM-mM-_ P
+
+  180  1970-01-01 00:19:39.000179 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x99
+Unknown NBF Command
+Data: (39 bytes)
+[000] 5C AD 79 2D DE 35 7C 25  C6 B2 0F 61 B8 85 E1 90  \M--y-M-^5|% M-FM-2^OaM-8M-^EM-aM-^P
+[010] B7 90 C7 33 C4 BF 84 09  F8 61 45 27 D9 95 90 A0  M-7M-^PM-G3M-DM-?M-^D^I M-xaE'M-YM-^UM-^PM- 
+[020] 74 D5 34 6D 54 16 90                              tM-U4mT^VM-^P 
+
+  181  1970-01-01 00:19:40.000180 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x0
+Add Group Name Query:
+ResponseCorrelator=0x10C9
+Name to add=
+  182  1970-01-01 00:19:41.000181 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x0
+Add Group Name Query:
+ResponseCorrelator=0x70E5
+Name to add=Ñê„ñ‹uÿŸzAì NameType=0x94 (Unknown)
+
+  183  1970-01-01 00:19:42.000182 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x8
+Datagram:
+Destination=¶	ˇSMB5         NameType=0x00 (Workstation)
+Source=
+SMB PACKET: SMBfindnclose (REPLY)
+SMB Command   =  0x35
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  5 (0x5)
+smb_vwv[0]=13577 (0x3509)
+smb_vwv[1]=28807 (0x7087)
+smb_vwv[2]=23722 (0x5CAA)
+smb_vwv[3]=20621 (0x508D)
+smb_vwv[4]=25057 (0x61E1)
+smb_bcc=22
+smb_buf[]=
+[000] C0 68 B0 4B AA 75 24 17  F9 0A 98 C7 EB E8 75 E4  M-@hM-0KM-*u$^W M-y^JM-^XM-GM-kM-huM-d
+[010] E5 23 48 92 1E 38                                 M-e#HM-^R^^8 
+
+  184  1970-01-01 00:19:43.000183 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x8
+Datagram:
+Destination="w∆W+DfJöƒ€≥cÜ NameType=0x81 (Unknown)
+Source=èØ»pﬂ1D[…ÓÀ6 NameType=0x5F (Unknown)
+
+SMB PACKET: SMBfindnclose (REPLY)
+SMB Command   =  0x35
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  5 (0x5)
+smb_vwv[0]=13577 (0x3509)
+smb_vwv[1]=28807 (0x7087)
+smb_vwv[2]=23722 (0x5CAA)
+smb_vwv[3]=20621 (0x508D)
+smb_vwv[4]=25057 (0x61E1)
+smb_bcc=22
+smb_buf[]=
+[000] C0 68 B0 4B AA 75 24 17  F9 0A 98 C7 EB E8 75 E4  M-@hM-0KM-*u$^W M-y^JM-^XM-GM-kM-huM-d
+[010] E5 23 48 92 1E 38                                 M-e#HM-^R^^8 
+
+  185  1970-01-01 00:19:44.000184 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0xA
+Name Query:
+SessionNumber=0x4
+NameType=0x20
+ResponseCorrelator=0x6E6A
+Name=¨?ˇSMBp         NameType=0x00 (Workstation)
+Name of sender=
+  186  1970-01-01 00:19:45.000185 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0xA
+Name Query:
+SessionNumber=0xB7
+NameType=0x1D
+ResponseCorrelator=0x30DE
+Name=V“5d∂-ä´©&n NameType=0xF6 (Unknown)
+Name of sender=-øà„DëÿC¶¡≈i¡z NameType=0x5B (Unknown)
+
+  187  1970-01-01 00:19:46.000186 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0xE
+Name Recognized:
+Data2=0xE163
+TransmitCorrelator=0xB13
+ResponseCorelator=0x5ECE
+Destination=‚áˇSMBp         NameType=0x00 (Workstation)
+Source=
+  188  1970-01-01 00:19:47.000187 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0xE
+Name Recognized:
+Data2=0x462C
+TransmitCorrelator=0x2FB6
+ResponseCorelator=0x1BAB
+Destination=+µ°/≠ëﬂà]a`Q‘ NameType=0x51 (Unknown)
+Source=„¡Ë°Òˇcÿu^ëHA3 NameType=0x23 (Unknown)
+
+  189  1970-01-01 00:19:48.000188 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x14
+Data Ack:
+TransmitCorrelator=0x5F86
+RemoteSessionNumber=0x4D
+LocalSessionNumber=0xF7
+
+  190  1970-01-01 00:19:49.000189 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x14
+Data Ack:
+TransmitCorrelator=0xF4C8
+RemoteSessionNumber=0xFD
+LocalSessionNumber=0x9F
+Data: (30 bytes)
+[000] EF 24 6B DF 1D C9 C1 79  63 21 0D ED 5E 34 C4 F3  M-o$kM-_^]M-IM-Ay c!^MM-m^4M-DM-s
+[010] CF 2A 53 6C 83 36 2A A6  D2 5D 8B 29 64 73        M-O*SlM-^C6*M-& M-R]M-^K)ds
+
+  191  1970-01-01 00:19:50.000190 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x15
+Data First/Middle:
+Flags=
+ResyncIndicator=0xBADF
+ResponseCorelator=0x3063
+RemoteSessionNumber=0x86
+LocalSessionNumber=0xBC
+
+SMB PACKET: SMBtdis (REPLY)
+SMB Command   =  0x71
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  19 (0x13)
+smb_vwv[0]=28723 (0x7033)
+smb_vwv[1]=54032 (0xD310)
+smb_vwv[2]=23345 (0x5B31)
+smb_vwv[3]=20946 (0x51D2)
+smb_vwv[4]=13058 (0x3302)
+smb_vwv[5]=60305 (0xEB91)
+smb_vwv[6]=52528 (0xCD30)
+smb_vwv[7]=24270 (0x5ECE)
+smb_vwv[8]=2509 (0x9CD)
+smb_vwv[9]=3586 (0xE02)
+smb_vwv[10]=37309 (0x91BD)
+smb_vwv[11]=14693 (0x3965)
+smb_vwv[12]=32983 (0x80D7)
+smb_vwv[13]=30008 (0x7538)
+smb_vwv[14]=61408 (0xEFE0)
+smb_vwv[15]=59780 (0xE984)
+smb_vwv[16]=46324 (0xB4F4)
+smb_vwv[17]=13637 (0x3545)
+smb_vwv[18]=3629 (0xE2D)
+smb_bcc=16
+smb_buf[]=
+[000] D3 45 57 E4 D5 BE 5A 01  43 B3 7F 82 93 FC 92 44  M-SEWM-dM-UM->Z^A CM-3^?M-^BM-^SM-|M-^RD
+
+  192  1970-01-01 00:19:51.000191 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x15
+Data First/Middle:
+Flags=RECEIVE_CONTINUE NO_ACK 
+ResyncIndicator=0x1F5E
+ResponseCorelator=0x58BC
+RemoteSessionNumber=0x7C
+LocalSessionNumber=0xD8
+Data: (30 bytes)
+[000] 91 F9 24 F8 49 4B EF F0  15 84 26 67 5E DC 22 89  M-^QM-y$M-xIKM-oM-p ^UM-^D&g^M-\"M-^I
+[010] 5B F9 B1 3B EF 6E DF 3B  35 F9 83 40 AD 1C        [M-yM-1;M-onM-_; 5M-yM-^C@M--^\
+
+SMB PACKET: SMBtdis (REPLY)
+SMB Command   =  0x71
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  19 (0x13)
+smb_vwv[0]=28723 (0x7033)
+smb_vwv[1]=54032 (0xD310)
+smb_vwv[2]=23345 (0x5B31)
+smb_vwv[3]=20946 (0x51D2)
+smb_vwv[4]=13058 (0x3302)
+smb_vwv[5]=60305 (0xEB91)
+smb_vwv[6]=52528 (0xCD30)
+smb_vwv[7]=24270 (0x5ECE)
+smb_vwv[8]=2509 (0x9CD)
+smb_vwv[9]=3586 (0xE02)
+smb_vwv[10]=37309 (0x91BD)
+smb_vwv[11]=14693 (0x3965)
+smb_vwv[12]=32983 (0x80D7)
+smb_vwv[13]=30008 (0x7538)
+smb_vwv[14]=61408 (0xEFE0)
+smb_vwv[15]=59780 (0xE984)
+smb_vwv[16]=46324 (0xB4F4)
+smb_vwv[17]=13637 (0x3545)
+smb_vwv[18]=3629 (0xE2D)
+smb_bcc=16
+smb_buf[]=
+[000] D3 45 57 E4 D5 BE 5A 01  43 B3 7F 82 93 FC 92 44  M-SEWM-dM-UM->Z^A CM-3^?M-^BM-^SM-|M-^RD
+
+  193  1970-01-01 00:19:52.000192 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x16
+Data Only/Last:
+Flags=NO_ACK PIGGYBACK_ACK_ALLOWED PIGGYBACK_ACK_INCLUDED 
+ResyncIndicator=0x19C9
+ResponseCorelator=0x3F7
+RemoteSessionNumber=0x88
+LocalSessionNumber=0x75
+
+SMB PACKET: SMBnegprot (REQUEST)
+SMB Command   =  0x72
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x1
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+  194  1970-01-01 00:19:53.000193 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x16
+Data Only/Last:
+Flags=PIGGYBACK_ACK_ALLOWED PIGGYBACK_ACK_INCLUDED 
+ResyncIndicator=0xAF4C
+ResponseCorelator=0xBDDA
+RemoteSessionNumber=0xF9
+LocalSessionNumber=0x55
+Data: (30 bytes)
+[000] D9 45 69 65 D6 64 92 0C  E5 55 98 CF 7E A3 69 AB  M-YEieM-VdM-^R^L M-eUM-^XM-O~M-#iM-+
+[010] 95 5C BC 2D 3A 1A AD 15  3D 95 FA 8A CF 98        M-^U\M-<-:^ZM--^U =M-^UM-zM-^JM-OM-^X
+
+SMB PACKET: SMBnegprot (REQUEST)
+SMB Command   =  0x72
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x1
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+  195  1970-01-01 00:19:54.000194 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x1F
+Session Alive:
+
+
+  196  1970-01-01 00:19:55.000195 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x1F
+Session Alive:
+
+
+  197  1970-01-01 00:19:56.000196 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x99
+Unknown NBF Command
+Data: (9 bytes)
+[000] 38 ED E5 25 A3 10 F2 C8  56                       8M-mM-e%M-#^PM-rM-H V
+
+  198  1970-01-01 00:19:57.000197 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x99
+Unknown NBF Command
+Data: (39 bytes)
+[000] 5C 04 99 C8 5F D4 87 DA  54 93 76 62 30 24 E4 37  \^DM-^YM-H_M-TM-^GM-Z TM-^Svb0$M-d7
+[010] 37 6F 20 B8 24 9C 40 35  F1 24 31 5E FA EA 41 9A  7o M-8$M-^\@5 M-q$1^M-zM-jAM-^Z
+[020] FD 31 29 8C 3A 39 6C                              M-}1)M-^L:9l 
+
+  199  1970-01-01 00:19:58.000198 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x0
+Add Group Name Query:
+ResponseCorrelator=0x173
+Name to add=
+  200  1970-01-01 00:19:59.000199 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x0
+Add Group Name Query:
+ResponseCorrelator=0xA194
+Name to add=!‰yÉî]∆«¨/#‡ NameType=0xDF (Unknown)
+
+  201  1970-01-01 00:20:00.000200 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x8
+Datagram:
+Destination=7<ˇSMBt         NameType=0x00 (Workstation)
+Source=
+SMB PACKET: SMBulogoffX (REQUEST)
+SMB Command   =  0x74
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+  202  1970-01-01 00:20:01.000201 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x8
+Datagram:
+Destination=?©RÃê¢Âk'§˙Œ« NameType=0xC0 (Unknown)
+Source=û©ï›Ï«˜…_V`Â NameType=0x71 (Unknown)
+
+SMB PACKET: SMBulogoffX (REQUEST)
+SMB Command   =  0x74
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+  203  1970-01-01 00:20:02.000202 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0xA
+Name Query:
+SessionNumber=0xBC
+NameType=0x32
+ResponseCorrelator=0x703A
+Name=∆&ˇSMBt         NameType=0x00 (Workstation)
+Name of sender=
+  204  1970-01-01 00:20:03.000203 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0xA
+Name Query:
+SessionNumber=0x14
+NameType=0x5B
+ResponseCorrelator=0x5347
+Name=£h‘∑—Y˛:ÆÇˆë‡N NameType=0x74 (Unknown)
+Name of sender=@[9"‰ÚyàÇπÈåøƒ3 NameType=0x0B (Unknown)
+
+  205  1970-01-01 00:20:04.000204 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0xE
+Name Recognized:
+Data2=0x4F5F
+TransmitCorrelator=0xC2D7
+ResponseCorelator=0x7F5
+Destination=\ˇSMBu         NameType=0x00 (Workstation)
+Source=
+  206  1970-01-01 00:20:05.000205 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0xE
+Name Recognized:
+Data2=0x42DF
+TransmitCorrelator=0x2124
+ResponseCorelator=0x41D7
+Destination=ıym Ä±j2◊e‘ NameType=0x50 (Unknown)
+Source=OÕ'É
+(o≠&Ô“FX$ NameType=0x83 (Unknown)
+
+  207  1970-01-01 00:20:06.000206 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x14
+Data Ack:
+TransmitCorrelator=0xEA74
+RemoteSessionNumber=0xA
+LocalSessionNumber=0xE3
+
+  208  1970-01-01 00:20:07.000207 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x14
+Data Ack:
+TransmitCorrelator=0xE955
+RemoteSessionNumber=0x43
+LocalSessionNumber=0x2F
+Data: (30 bytes)
+[000] E9 88 C3 56 DA 9A 87 0E  1A CA A4 01 69 31 C8 0A  M-iM-^HM-CVM-ZM-^ZM-^G^N ^ZM-JM-$^Ai1M-H^J
+[010] 4A 2C C3 53 4F 53 5C 9F  06 2F 81 EA C3 26        J,M-CSOS\M-^_ ^F/M-^AM-jM-C&
+
+  209  1970-01-01 00:20:08.000208 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x15
+Data First/Middle:
+Flags=
+ResyncIndicator=0x10E9
+ResponseCorelator=0x6427
+RemoteSessionNumber=0x36
+LocalSessionNumber=0xB0
+
+SMB PACKET: SMBdskattr (REQUEST)
+SMB Command   =  0x80
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+  210  1970-01-01 00:20:09.000209 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x15
+Data First/Middle:
+Flags=PIGGYBACK_ACK_INCLUDED 
+ResyncIndicator=0x9DE0
+ResponseCorelator=0x6B43
+RemoteSessionNumber=0x97
+LocalSessionNumber=0xF7
+Data: (30 bytes)
+[000] 58 B9 0F 1A DD 00 6B AF  49 0D F3 5D 65 CF 8B 08  XM-9^O^ZM-]^@kM-/ I^MM-s]eM-OM-^K^H
+[010] F3 13 00 54 5F 75 1F 03  4B 5E 66 52 1B D6        M-s^S^@T_u^_^C K^fR^[M-V
+
+SMB PACKET: SMBdskattr (REQUEST)
+SMB Command   =  0x80
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+  211  1970-01-01 00:20:10.000210 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x16
+Data Only/Last:
+Flags=PIGGYBACK_ACK_ALLOWED 
+ResyncIndicator=0x79D7
+ResponseCorelator=0x625C
+RemoteSessionNumber=0xD1
+LocalSessionNumber=0x16
+
+SMB PACKET: SMBdskattr (REPLY)
+SMB Command   =  0x80
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  9 (0x9)
+TotalUnits=33492 (0x82d4)
+BlocksPerUnit=52799 (0xce3f)
+BlockSize=50845 (0xc69d)
+FreeUnits=55025 (0xd6f1)
+Media=0x9ACB
+Data: (8 bytes)
+[000] 51 A1 92 AB 3B C4 03 E5                           QM-!M-^RM-+;M-D^CM-e 
+smb_bcc=13
+smb_buf[]=
+[000] 59 C3 27 9D 40 C7 DA B2  1D 04 92 72 DA           YM-C'M-^]@M-GM-ZM-2 ^]^DM-^RrM-Z
+
+  212  1970-01-01 00:20:11.000211 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x16
+Data Only/Last:
+Flags=PIGGYBACK_ACK_INCLUDED 
+ResyncIndicator=0x388D
+ResponseCorelator=0xE921
+RemoteSessionNumber=0xBA
+LocalSessionNumber=0x83
+Data: (30 bytes)
+[000] 30 E4 69 F8 8F E0 D4 70  87 C3 4F 0A FE 6C 32 B5  0M-diM-xM-^OM-`M-Tp M-^GM-CO^JM-~l2M-5
+[010] 3E B3 28 CD FD 2B 99 D1  4D 95 49 59 30 36        >M-3(M-MM-}+M-^YM-Q MM-^UIY06
+
+SMB PACKET: SMBdskattr (REPLY)
+SMB Command   =  0x80
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  9 (0x9)
+TotalUnits=33492 (0x82d4)
+BlocksPerUnit=52799 (0xce3f)
+BlockSize=50845 (0xc69d)
+FreeUnits=55025 (0xd6f1)
+Media=0x9ACB
+Data: (8 bytes)
+[000] 51 A1 92 AB 3B C4 03 E5                           QM-!M-^RM-+;M-D^CM-e 
+smb_bcc=13
+smb_buf[]=
+[000] 59 C3 27 9D 40 C7 DA B2  1D 04 92 72 DA           YM-C'M-^]@M-GM-ZM-2 ^]^DM-^RrM-Z
+
+  213  1970-01-01 00:20:12.000212 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x1F
+Session Alive:
+
+
+  214  1970-01-01 00:20:13.000213 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x1F
+Session Alive:
+
+
+  215  1970-01-01 00:20:14.000214 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x99
+Unknown NBF Command
+Data: (9 bytes)
+[000] E9 49 3D 0E 13 96 D4 97  2D                       M-iI=^N^SM-^VM-TM-^W -
+
+  216  1970-01-01 00:20:15.000215 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x99
+Unknown NBF Command
+Data: (39 bytes)
+[000] 54 79 DA 25 54 7D E1 36  CC 5D EB C2 35 C1 B6 13  TyM-Z%T}M-a6 M-L]M-kM-B5M-AM-6^S
+[010] CB 57 5F 57 E3 4B 37 D1  C3 59 A2 CB 19 34 6B A5  M-KW_WM-cK7M-Q M-CYM-"M-K^Y4kM-%
+[020] 6D 88 FF 92 4D 4C FB                              mM-^HM-^?M-^RMLM-{ 
+
+  217  1970-01-01 00:20:16.000216 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x0
+Add Group Name Query:
+ResponseCorrelator=0xBB98
+Name to add=
+  218  1970-01-01 00:20:17.000217 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x0
+Add Group Name Query:
+ResponseCorrelator=0x1E0D
+Name to add=f¢Ò‰‹ÕKLœY˛dx NameType=0x1A (Unknown)
+
+  219  1970-01-01 00:20:18.000218 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x8
+Datagram:
+Destination=@ÂˇSMBÇ         NameType=0x00 (Workstation)
+Source=
+SMB PACKET: SMBffirst (REPLY)
+SMB Command   =  0x82
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x1
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  19 (0x13)
+Count=9805 (0x264d)
+Data: (36 bytes)
+[000] 46 37 18 42 C9 8A 94 BF  07 08 CE 7F AE 19 CE 9D  F7^XBM-IM-^JM-^TM-? ^G^HM-N^?M-.^YM-NM-^]
+[010] AE 25 47 FB C8 16 66 73  E6 02 D2 79 91 BF 7E E2  M-.%GM-{M-H^Vfs M-f^BM-RyM-^QM-?~M-b
+[020] 21 E0 5B AB                                       !M-`[M-+ 
+smb_bcc=26
+BlkType=0xE8
+BlkLen=12289 (0x3001)
+
+Res1=0xD8
+Mask=vÅpæV…Î≠b
+Srv1=0x44
+DirIndex=23838 (0x5d1e)
+Srv2=0xDEDD
+Res2=0x47309F65
+Attrib=READONLY SYSTEM 
+Time= [|smb]
+  220  1970-01-01 00:20:19.000219 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x8
+Datagram:
+Destination=2[Klák7ÉÛ\Y NameType=0x15 (Unknown)
+Source=k1F‰µÉ¢ìê˙“Ïˇ NameType=0x34 (Unknown)
+
+SMB PACKET: SMBffirst (REPLY)
+SMB Command   =  0x82
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x1
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  19 (0x13)
+Count=9805 (0x264d)
+smb_bcc=26
+BlkType=0xE8
+BlkLen=12289 (0x3001)
+
+Res1=0xD8
+Mask=vÅpæV…Î≠b
+Srv1=0x44
+DirIndex=23838 (0x5d1e)
+Srv2=0xDEDD
+Res2=0x47309F65
+Attrib=READONLY SYSTEM 
+Time= [|smb]
+  221  1970-01-01 00:20:20.000220 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0xA
+Name Query:
+SessionNumber=0x21
+NameType=0x63
+ResponseCorrelator=0x29EB
+Name=ûˇSMBÉ         NameType=0x00 (Workstation)
+Name of sender=
+  222  1970-01-01 00:20:21.000221 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0xA
+Name Query:
+SessionNumber=0xE2
+NameType=0x4C
+ResponseCorrelator=0x41B6
+Name=Tœd!O9B.Âî% NameType=0xDD (Unknown)
+Name of sender=ÿüÌ√'˘ÚN•ˆ˝Òƒs NameType=0xF3 (Unknown)
+
+  223  1970-01-01 00:20:22.000222 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0xE
+Name Recognized:
+Data2=0x3583
+TransmitCorrelator=0xED6A
+ResponseCorelator=0x173A
+Destination=ˆœˇSMBÉ         NameType=0x00 (Workstation)
+Source=
+  224  1970-01-01 00:20:23.000223 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0xE
+Name Recognized:
+Data2=0xE68A
+TransmitCorrelator=0xE29C
+ResponseCorelator=0x4991
+Destination=“ß»#Pê ÔSõ»¸w… NameType=0xFB (Unknown)
+Source=XVOã…Ï'|•Ï™Z NameType=0x52 (Unknown)
+
+  225  1970-01-01 00:20:24.000224 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x14
+Data Ack:
+TransmitCorrelator=0x38B7
+RemoteSessionNumber=0xA8
+LocalSessionNumber=0x1F
+
+  226  1970-01-01 00:20:25.000225 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x14
+Data Ack:
+TransmitCorrelator=0xE2C8
+RemoteSessionNumber=0x29
+LocalSessionNumber=0xE4
+
+  227  1970-01-01 00:20:26.000226 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x15
+Data First/Middle:
+Flags=RECEIVE_CONTINUE 
+ResyncIndicator=0x61F0
+ResponseCorelator=0x920B
+RemoteSessionNumber=0x86
+LocalSessionNumber=0x48
+
+SMB PACKET: SMBfclose (REPLY)
+SMB Command   =  0x84
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  6 (0x6)
+Count=1918 (0x77e)
+smb_bcc=8
+BlkType=0xB2
+BlkLen=50781 (0xc65d)
+
+Res1=0x9B
+Mask= [|smb]
+
+  228  1970-01-01 00:20:27.000227 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x15
+Data First/Middle:
+Flags=RECEIVE_CONTINUE NO_ACK 
+ResyncIndicator=0x8537
+ResponseCorelator=0xE3C5
+RemoteSessionNumber=0xC1
+LocalSessionNumber=0x68
+
+SMB PACKET: SMBfclose (REPLY)
+SMB Command   =  0x84
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  6 (0x6)
+Count=1918 (0x77e)
+smb_bcc=8
+BlkType=0xB2
+BlkLen=50781 (0xc65d)
+
+Res1=0x9B
+Mask= [|smb]
+
+  229  1970-01-01 00:20:28.000228 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x16
+Data Only/Last:
+Flags=PIGGYBACK_ACK_INCLUDED 
+ResyncIndicator=0xC110
+ResponseCorelator=0xAB3C
+RemoteSessionNumber=0x8A
+LocalSessionNumber=0x5C
+
+SMB PACKET: SMBnttrans (REQUEST)
+SMB Command   =  0xA0
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x1
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+  230  1970-01-01 00:20:29.000229 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x16
+Data Only/Last:
+Flags=NO_ACK PIGGYBACK_ACK_INCLUDED 
+ResyncIndicator=0x5BB8
+ResponseCorelator=0x2432
+RemoteSessionNumber=0xEC
+LocalSessionNumber=0x31
+
+SMB PACKET: SMBnttrans (REQUEST)
+SMB Command   =  0xA0
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x1
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+  231  1970-01-01 00:20:30.000230 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x1F
+Session Alive:
+
+
+  232  1970-01-01 00:20:31.000231 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x1F
+Session Alive:
+
+
+  233  1970-01-01 00:20:32.000232 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x99
+Unknown NBF Command
+
+  234  1970-01-01 00:20:33.000233 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x99
+Unknown NBF Command
+
+  235  1970-01-01 00:20:34.000234 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x0
+Add Group Name Query:
+ResponseCorrelator=0xF274
+Name to add=
+  236  1970-01-01 00:20:35.000235 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x0
+Add Group Name Query:
+ResponseCorrelator=0x5FCD
+Name to add=÷Dõ+æˇ1vg√Üx NameType=0x5A (Unknown)
+
+  237  1970-01-01 00:20:36.000236 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x8
+Datagram:
+Destination=qˇSMB¢         NameType=0x00 (Workstation)
+Source=
+SMB PACKET: SMBntcreateX (REQUEST)
+SMB Command   =  0xA2
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+  238  1970-01-01 00:20:37.000237 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x8
+Datagram:
+Destination=mãˇaœzÓ¨ˆò…07 NameType=0xC1 (Unknown)
+Source=lè?]ˇ%ﬁhŸ©H~n>« NameType=0x88 (Unknown)
+
+SMB PACKET: SMBntcreateX (REQUEST)
+SMB Command   =  0xA2
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+  239  1970-01-01 00:20:38.000238 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0xA
+Name Query:
+SessionNumber=0x52
+NameType=0xA6
+ResponseCorrelator=0x79F3
+Name=–ˇSMB¢         NameType=0x00 (Workstation)
+Name of sender=
+  240  1970-01-01 00:20:39.000239 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0xA
+Name Query:
+SessionNumber=0xCE
+NameType=0xF9
+ResponseCorrelator=0x2764
+Name=qñˇV.(	À'ÓêÌ NameType=0x4F (Unknown)
+Name of sender=f&Ùù"ìù}ˇQQ≈ˇG@ NameType=0x21 (Unknown)
+
+  241  1970-01-01 00:20:40.000240 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0xE
+Name Recognized:
+Data2=0xBD24
+TransmitCorrelator=0x405C
+ResponseCorelator=0x9241
+Destination=(ˇSMB§         NameType=0x00 (Workstation)
+Source=
+  242  1970-01-01 00:20:41.000241 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0xE
+Name Recognized:
+Data2=0x6CCB
+TransmitCorrelator=0x2FA3
+ResponseCorelator=0x1969
+Destination=!ëÙÀÇwéêÇ÷« NameType=0x61 (Unknown)
+Source=ŸLb∞ï        NameType=0xF9 (Unknown)
+
+  243  1970-01-01 00:20:42.000242 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x14
+Data Ack:
+TransmitCorrelator=0xBC1B
+RemoteSessionNumber=0xEB
+LocalSessionNumber=0x44
+
+  244  1970-01-01 00:20:43.000243 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x14
+Data Ack:
+TransmitCorrelator=0x8EF5
+RemoteSessionNumber=0x7F
+LocalSessionNumber=0x3C
+
+  245  1970-01-01 00:20:44.000244 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x15
+Data First/Middle:
+Flags=RECEIVE_CONTINUE 
+ResyncIndicator=0x6E1F
+ResponseCorelator=0x9EAB
+RemoteSessionNumber=0x4C
+LocalSessionNumber=0x88
+
+SMB PACKET: SMBsplopen (REQUEST)
+SMB Command   =  0xC0
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+  246  1970-01-01 00:20:45.000245 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x15
+Data First/Middle:
+Flags=RECEIVE_CONTINUE 
+ResyncIndicator=0x78CF
+ResponseCorelator=0x1B2D
+RemoteSessionNumber=0x30
+LocalSessionNumber=0xAC
+
+SMB PACKET: SMBsplopen (REQUEST)
+SMB Command   =  0xC0
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+  247  1970-01-01 00:20:46.000246 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x16
+Data Only/Last:
+Flags=PIGGYBACK_ACK_ALLOWED 
+ResyncIndicator=0xE3DD
+ResponseCorelator=0x89E0
+RemoteSessionNumber=0x69
+LocalSessionNumber=0x21
+
+SMB PACKET: SMBsplopen (REPLY)
+SMB Command   =  0xC0
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  15 (0xf)
+Handle=15693 (0x3d4d)
+smb_bcc=33
+smb_buf[]=
+[000] CC CD AE E3 88 6B 9E 74  3E 3E FF 3E DD 9B E8 D3  M-LM-MM-.M-cM-^HkM-^^t >>M-^?>M-]M-^[M-hM-S
+[010] 6C 7E C1 4E 76 5D 6D 00  59 5F 6E 7D 17 F1 B9 AA  l~M-ANv]m^@ Y_n}^WM-qM-9M-*
+[020] 1B                                                ^[ 
+
+  248  1970-01-01 00:20:47.000247 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x16
+Data Only/Last:
+Flags=PIGGYBACK_ACK_ALLOWED PIGGYBACK_ACK_INCLUDED 
+ResyncIndicator=0xB46B
+ResponseCorelator=0x8B8C
+RemoteSessionNumber=0xB6
+LocalSessionNumber=0x80
+
+SMB PACKET: SMBsplopen (REPLY)
+SMB Command   =  0xC0
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  15 (0xf)
+Handle=15693 (0x3d4d)
+smb_bcc=33
+smb_buf[]=
+[000] CC CD AE E3 88 6B 9E 74  3E 3E FF 3E DD 9B E8 D3  M-LM-MM-.M-cM-^HkM-^^t >>M-^?>M-]M-^[M-hM-S
+[010] 6C 7E C1 4E 76 5D 6D 00  59 5F 6E 7D 17 F1 B9 AA  l~M-ANv]m^@ Y_n}^WM-qM-9M-*
+[020] 1B                                                ^[ 
+
+  249  1970-01-01 00:20:48.000248 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x1F
+Session Alive:
+
+
+  250  1970-01-01 00:20:49.000249 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x1F
+Session Alive:
+
+
+  251  1970-01-01 00:20:50.000250 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x99
+Unknown NBF Command
+
+  252  1970-01-01 00:20:51.000251 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x99
+Unknown NBF Command
+
+  253  1970-01-01 00:20:52.000252 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x0
+Add Group Name Query:
+ResponseCorrelator=0x2300
+Name to add=
+  254  1970-01-01 00:20:53.000253 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x0
+Add Group Name Query:
+ResponseCorrelator=0x7AA5
+Name to add=è6CÖ˝ÖØ-Æ´Ù2=Ö NameType=0x2A (Unknown)
+
+  255  1970-01-01 00:20:54.000254 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x8
+Datagram:
+Destination=áqˇSMB¬         NameType=0x00 (Workstation)
+Source=
+SMB PACKET: SMBsplclose (REPLY)
+SMB Command   =  0xC2
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  10 (0xa)
+smb_vwv[0]=11130 (0x2B7A)
+smb_vwv[1]=34173 (0x857D)
+smb_vwv[2]=4674 (0x1242)
+smb_vwv[3]=11578 (0x2D3A)
+smb_vwv[4]=28928 (0x7100)
+smb_vwv[5]=50817 (0xC681)
+smb_vwv[6]=1867 (0x74B)
+smb_vwv[7]=42739 (0xA6F3)
+smb_vwv[8]=38986 (0x984A)
+smb_vwv[9]=24150 (0x5E56)
+smb_bcc=31
+smb_buf[]=
+[000] 89 83 E4 F2 03 BE E3 28  7A 17 6F 2F 74 50 10 C7  M-^IM-^CM-dM-r^CM->M-c( z^Wo/tP^PM-G
+[010] 39 5C 37 D8 A1 FE 49 5F  1A 80 74 81 5A 31 CE     9\7M-XM-!M-~I_ ^ZM-^@tM-^AZ1M-N
+
+  256  1970-01-01 00:20:55.000255 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x8
+Datagram:
+Destination=ÁÆ»xIÃ%o)&èê‰+ NameType=0x61 (Unknown)
+Source=}%‚•-5≠œ{ÃŸ≠ NameType=0xB7 (Unknown)
+
+SMB PACKET: SMBsplclose (REPLY)
+SMB Command   =  0xC2
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  10 (0xa)
+smb_vwv[0]=11130 (0x2B7A)
+smb_vwv[1]=34173 (0x857D)
+smb_vwv[2]=4674 (0x1242)
+smb_vwv[3]=11578 (0x2D3A)
+smb_vwv[4]=28928 (0x7100)
+smb_vwv[5]=50817 (0xC681)
+smb_vwv[6]=1867 (0x74B)
+smb_vwv[7]=42739 (0xA6F3)
+smb_vwv[8]=38986 (0x984A)
+smb_vwv[9]=24150 (0x5E56)
+smb_bcc=31
+smb_buf[]=
+[000] 89 83 E4 F2 03 BE E3 28  7A 17 6F 2F 74 50 10 C7  M-^IM-^CM-dM-r^CM->M-c( z^Wo/tP^PM-G
+[010] 39 5C 37 D8 A1 FE 49 5F  1A 80 74 81 5A 31 CE     9\7M-XM-!M-~I_ ^ZM-^@tM-^AZ1M-N
+
+  257  1970-01-01 00:20:56.000256 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0xA
+Name Query:
+SessionNumber=0x27
+NameType=0x67
+ResponseCorrelator=0x3CCE
+Name=‰ñˇSMB√         NameType=0x00 (Workstation)
+Name of sender=
+  258  1970-01-01 00:20:57.000257 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0xA
+Name Query:
+SessionNumber=0xC6
+NameType=0x9
+ResponseCorrelator=0x7C50
+Name=Ïi^;4T<ÊnÓFg§ß˙ NameType=0x48 (Unknown)
+Name of sender=ÈÜ–¡vã'˘To{ä NameType=0xDE (Unknown)
+
+  259  1970-01-01 00:20:58.000258 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0xE
+Name Recognized:
+Data2=0x64D1
+TransmitCorrelator=0x2978
+ResponseCorelator=0x3DFA
+Destination=‚ÖˇSMB√         NameType=0x00 (Workstation)
+Source=
+  260  1970-01-01 00:20:59.000259 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0xE
+Name Recognized:
+Data2=0xA5E8
+TransmitCorrelator=0x361F
+ResponseCorelator=0xF1F7
+Destination=¯øRZƒKŸ_˛ø~»‚( NameType=0xC7 (Unknown)
+Source=!eH˙i´¸tb’òıÍ NameType=0x3D (Unknown)
+
+  261  1970-01-01 00:21:00.000260 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x14
+Data Ack:
+TransmitCorrelator=0x89EF
+RemoteSessionNumber=0x62
+LocalSessionNumber=0xB2
+
+  262  1970-01-01 00:21:01.000261 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x14
+Data Ack:
+TransmitCorrelator=0x385D
+RemoteSessionNumber=0x0
+LocalSessionNumber=0x91
+
+  263  1970-01-01 00:21:02.000262 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x15
+Data First/Middle:
+Flags=NO_ACK PIGGYBACK_ACK_INCLUDED 
+ResyncIndicator=0xE039
+ResponseCorelator=0x7848
+RemoteSessionNumber=0x91
+LocalSessionNumber=0xC1
+
+SMB PACKET: SMBsends (REPLY)
+SMB Command   =  0xD0
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x1
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=15
+smb_buf[]=
+[000] F3 49 94 FD A6 18 80 DB  0B 9D E8 5D 76 2D C0     M-sIM-^TM-}M-&^XM-^@M-[ ^KM-^]M-h]v-M-@
+
+  264  1970-01-01 00:21:03.000263 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x15
+Data First/Middle:
+Flags=RECEIVE_CONTINUE 
+ResyncIndicator=0x3A32
+ResponseCorelator=0xE17A
+RemoteSessionNumber=0x9F
+LocalSessionNumber=0x1C
+
+SMB PACKET: SMBsends (REPLY)
+SMB Command   =  0xD0
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x1
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=15
+smb_buf[]=
+[000] F3 49 94 FD A6 18 80 DB  0B 9D E8 5D 76 2D C0     M-sIM-^TM-}M-&^XM-^@M-[ ^KM-^]M-h]v-M-@
+
+  265  1970-01-01 00:21:04.000264 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x16
+Data Only/Last:
+Flags=
+ResyncIndicator=0x7C2A
+ResponseCorelator=0x4C48
+RemoteSessionNumber=0x48
+LocalSessionNumber=0xC5
+
+SMB PACKET: SMBsendb (REQUEST)
+SMB Command   =  0xD1
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+  266  1970-01-01 00:21:05.000265 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x16
+Data Only/Last:
+Flags=NO_ACK PIGGYBACK_ACK_ALLOWED 
+ResyncIndicator=0x9571
+ResponseCorelator=0xB591
+RemoteSessionNumber=0x4F
+LocalSessionNumber=0x85
+
+SMB PACKET: SMBsendb (REQUEST)
+SMB Command   =  0xD1
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+  267  1970-01-01 00:21:06.000266 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x1F
+Session Alive:
+
+
+  268  1970-01-01 00:21:07.000267 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x1F
+Session Alive:
+
+
+  269  1970-01-01 00:21:08.000268 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x99
+Unknown NBF Command
+
+  270  1970-01-01 00:21:09.000269 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x99
+Unknown NBF Command
+
+  271  1970-01-01 00:21:10.000270 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x0
+Add Group Name Query:
+ResponseCorrelator=0xB8A2
+Name to add=
+  272  1970-01-01 00:21:11.000271 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x0
+Add Group Name Query:
+ResponseCorrelator=0xFED1
+Name to add=$KtLŸ-#Ö“Ä‡4BÀD NameType=0xDB (Unknown)
+
+  273  1970-01-01 00:21:12.000272 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x8
+Datagram:
+Destination=ÎlˇSMB”         NameType=0x00 (Workstation)
+Source=
+SMB PACKET: SMBcancelf (REQUEST)
+SMB Command   =  0xD3
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+  274  1970-01-01 00:21:13.000273 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x8
+Datagram:
+Destination=≈Ù?&<ıáMTkÔôÇ NameType=0xA6 (Unknown)
+Source=gú¶∏@@pczÜû7=* NameType=0x31 (Unknown)
+
+SMB PACKET: SMBcancelf (REQUEST)
+SMB Command   =  0xD3
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+  275  1970-01-01 00:21:14.000274 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0xA
+Name Query:
+SessionNumber=0x70
+NameType=0x38
+ResponseCorrelator=0xC2D7
+Name=∞ΩˇSMB”         NameType=0x00 (Workstation)
+Name of sender=
+  276  1970-01-01 00:21:15.000275 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0xA
+Name Query:
+SessionNumber=0xA9
+NameType=0xA7
+ResponseCorrelator=0x252C
+Name=©"≤i_ÿiïÁvπG'i NameType=0xC2 (Unknown)
+Name of sender=¿·?U1Ó$6]qö∞ NameType=0x43 (Unknown)
+
+  277  1970-01-01 00:21:16.000276 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0xE
+Name Recognized:
+Data2=0xE844
+TransmitCorrelator=0x5174
+ResponseCorelator=0xF756
+Destination=ÒmˇSMB‘         NameType=0x00 (Workstation)
+Source=
+  278  1970-01-01 00:21:17.000277 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0xE
+Name Recognized:
+Data2=0x2305
+TransmitCorrelator=0x3B73
+ResponseCorelator=0xF3F1
+Destination=·î+ónTœæVáW¿¢˚ NameType=0xAB (Unknown)
+Source=8]”kí#√D<?s· NameType=0x2F (Unknown)
+
+  279  1970-01-01 00:21:18.000278 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x14
+Data Ack:
+TransmitCorrelator=0xAF3C
+RemoteSessionNumber=0x67
+LocalSessionNumber=0x3E
+
+  280  1970-01-01 00:21:19.000279 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x14
+Data Ack:
+TransmitCorrelator=0xF567
+RemoteSessionNumber=0xCA
+LocalSessionNumber=0xA7
+
+  281  1970-01-01 00:21:20.000280 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x15
+Data First/Middle:
+Flags=RECEIVE_CONTINUE 
+ResyncIndicator=0x517B
+ResponseCorelator=0xD49D
+RemoteSessionNumber=0xAA
+LocalSessionNumber=0x40
+
+SMB PACKET: SMBsendstrt (REQUEST)
+SMB Command   =  0xD5
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+  282  1970-01-01 00:21:21.000281 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x15
+Data First/Middle:
+Flags=RECEIVE_CONTINUE 
+ResyncIndicator=0xE5D5
+ResponseCorelator=0x45AC
+RemoteSessionNumber=0xB
+LocalSessionNumber=0xA9
+
+SMB PACKET: SMBsendstrt (REQUEST)
+SMB Command   =  0xD5
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=0
+
+  283  1970-01-01 00:21:22.000282 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x16
+Data Only/Last:
+Flags=NO_ACK PIGGYBACK_ACK_ALLOWED PIGGYBACK_ACK_INCLUDED 
+ResyncIndicator=0xA76D
+ResponseCorelator=0xF94E
+RemoteSessionNumber=0xE8
+LocalSessionNumber=0x47
+
+SMB PACKET: SMBsendstrt (REPLY)
+SMB Command   =  0xD5
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=24
+smb_buf[]=
+[000] B1 89 2D 0A C3 EE AC DC  1E 82 46 01 35 86 5F 81  M-1M-^I-^JM-CM-nM-,M-\ ^^M-^BF^A5M-^F_M-^A
+[010] 51 F3 EB 30 C1 33 36 2F                           QM-sM-k0M-A36/ 
+
+  284  1970-01-01 00:21:23.000283 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x16
+Data Only/Last:
+Flags=PIGGYBACK_ACK_ALLOWED 
+ResyncIndicator=0xFA9E
+ResponseCorelator=0x651B
+RemoteSessionNumber=0x6F
+LocalSessionNumber=0xB9
+
+SMB PACKET: SMBsendstrt (REPLY)
+SMB Command   =  0xD5
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=24
+smb_buf[]=
+[000] B1 89 2D 0A C3 EE AC DC  1E 82 46 01 35 86 5F 81  M-1M-^I-^JM-CM-nM-,M-\ ^^M-^BF^A5M-^F_M-^A
+[010] 51 F3 EB 30 C1 33 36 2F                           QM-sM-k0M-A36/ 
+
+  285  1970-01-01 00:21:24.000284 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x1F
+Session Alive:
+
+
+  286  1970-01-01 00:21:25.000285 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x1F
+Session Alive:
+
+
+  287  1970-01-01 00:21:26.000286 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x99
+Unknown NBF Command
+
+  288  1970-01-01 00:21:27.000287 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x99
+Unknown NBF Command
+
+  289  1970-01-01 00:21:28.000288 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x0
+Add Group Name Query:
+ResponseCorrelator=0x584A
+Name to add=
+  290  1970-01-01 00:21:29.000289 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x0
+Add Group Name Query:
+ResponseCorrelator=0x518B
+Name to add=˜”+ê˝J^´ßΩüŸ¢ NameType=0x46 (Unknown)
+
+  291  1970-01-01 00:21:30.000290 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x8
+Datagram:
+Destination=˙⁄ˇSMB◊         NameType=0x00 (Workstation)
+Source=
+SMB PACKET: SMBsendtxt (REPLY)
+SMB Command   =  0xD7
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  11 (0xb)
+smb_vwv[0]=34542 (0x86EE)
+smb_vwv[1]=49530 (0xC17A)
+smb_vwv[2]=31580 (0x7B5C)
+smb_vwv[3]=8765 (0x223D)
+smb_vwv[4]=23514 (0x5BDA)
+smb_vwv[5]=60881 (0xEDD1)
+smb_vwv[6]=60247 (0xEB57)
+smb_vwv[7]=43624 (0xAA68)
+smb_vwv[8]=59758 (0xE96E)
+smb_vwv[9]=20147 (0x4EB3)
+smb_vwv[10]=51438 (0xC8EE)
+smb_bcc=29
+smb_buf[]=
+[000] DF 2F 31 AB A0 80 29 11  7F 17 30 3F A6 82 54 07  M-_/1M-+M- M-^@)^Q ^?^W0?M-&M-^BT^G
+[010] 53 7F 01 2E 1B 7F 1D C6  CE A1 A7 27 76           S^?^A.^[^?^]M-F M-NM-!M-''v
+
+  292  1970-01-01 00:21:31.000291 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x8
+Datagram:
+Destination=â	b˘“à±©1ï",› NameType=0x88 (Unknown)
+Source=Ç[ﬁÏÑ≥>IA,h. NameType=0x29 (Unknown)
+
+SMB PACKET: SMBsendtxt (REPLY)
+SMB Command   =  0xD7
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  11 (0xb)
+smb_vwv[0]=34542 (0x86EE)
+smb_vwv[1]=49530 (0xC17A)
+smb_vwv[2]=31580 (0x7B5C)
+smb_vwv[3]=8765 (0x223D)
+smb_vwv[4]=23514 (0x5BDA)
+smb_vwv[5]=60881 (0xEDD1)
+smb_vwv[6]=60247 (0xEB57)
+smb_vwv[7]=43624 (0xAA68)
+smb_vwv[8]=59758 (0xE96E)
+smb_vwv[9]=20147 (0x4EB3)
+smb_vwv[10]=51438 (0xC8EE)
+smb_bcc=29
+smb_buf[]=
+[000] DF 2F 31 AB A0 80 29 11  7F 17 30 3F A6 82 54 07  M-_/1M-+M- M-^@)^Q ^?^W0?M-&M-^BT^G
+[010] 53 7F 01 2E 1B 7F 1D C6  CE A1 A7 27 76           S^?^A.^[^?^]M-F M-NM-!M-''v
+
+  293  1970-01-01 00:21:32.000292 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0xA
+Name Query:
+SessionNumber=0x81
+NameType=0x15
+ResponseCorrelator=0x7687
+Name=ˇSMBô         NameType=0x00 (Workstation)
+Name of sender=
+  294  1970-01-01 00:21:33.000293 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0xA
+Name Query:
+SessionNumber=0xD6
+NameType=0xB6
+ResponseCorrelator=0x10C1
+Name=Rh.é»	ˆ»(˜&≠Bì NameType=0x4A (Unknown)
+Name of sender=Ò≥⁄|‡JåÜ©üà™Ä NameType=0x3F (Unknown)
+
+  295  1970-01-01 00:21:34.000294 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0xE
+Name Recognized:
+Data2=0x5E1A
+TransmitCorrelator=0xC82F
+ResponseCorelator=0xD6C9
+Destination=
+5ˇSMBô         NameType=0x00 (Workstation)
+Source=
+  296  1970-01-01 00:21:35.000295 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0xE
+Name Recognized:
+Data2=0x35C2
+TransmitCorrelator=0x558E
+ResponseCorelator=0xA137
+Destination=-a(Ç&G5Ø´§:2S NameType=0x38 (Unknown)
+Source=4∑í‰®§›Jπ—£¨ NameType=0x1A (Unknown)
+
+  297  1970-01-01 00:21:36.000296 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x14
+Data Ack:
+TransmitCorrelator=0xBE01
+RemoteSessionNumber=0x56
+LocalSessionNumber=0xB1
+
+  298  1970-01-01 00:21:37.000297 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x14
+Data Ack:
+TransmitCorrelator=0x7905
+RemoteSessionNumber=0xED
+LocalSessionNumber=0x1
+
+  299  1970-01-01 00:21:38.000298 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x15
+Data First/Middle:
+Flags=
+ResyncIndicator=0x7232
+ResponseCorelator=0x908F
+RemoteSessionNumber=0x14
+LocalSessionNumber=0x3A
+
+SMB PACKET: SMBunknown (REPLY)
+SMB Command   =  0xFE
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  16 (0x10)
+smb_vwv[0]=48234 (0xBC6A)
+smb_vwv[1]=14052 (0x36E4)
+smb_vwv[2]=15771 (0x3D9B)
+smb_vwv[3]=12901 (0x3265)
+smb_vwv[4]=31097 (0x7979)
+smb_vwv[5]=5537 (0x15A1)
+smb_vwv[6]=17095 (0x42C7)
+smb_vwv[7]=63965 (0xF9DD)
+smb_vwv[8]=12488 (0x30C8)
+smb_vwv[9]=50058 (0xC38A)
+smb_vwv[10]=22761 (0x58E9)
+smb_vwv[11]=8829 (0x227D)
+smb_vwv[12]=23581 (0x5C1D)
+smb_vwv[13]=6336 (0x18C0)
+smb_vwv[14]=11502 (0x2CEE)
+smb_vwv[15]=1986 (0x7C2)
+smb_bcc=26
+smb_buf[]=
+[000] FF 84 76 74 84 11 6D 09  D6 E9 BC 2B 00 D9 34 1B  M-^?M-^DvtM-^D^Qm^I M-VM-iM-<+^@M-Y4^[
+[010] D8 30 F4 CE 49 14 C2 8B  63 46                    M-X0M-tM-NI^TM-BM-^K cF
+
+  300  1970-01-01 00:21:39.000299 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x15
+Data First/Middle:
+Flags=NO_ACK PIGGYBACK_ACK_INCLUDED 
+ResyncIndicator=0xE647
+ResponseCorelator=0x57A2
+RemoteSessionNumber=0xF1
+LocalSessionNumber=0xDA
+
+SMB PACKET: SMBunknown (REPLY)
+SMB Command   =  0xFE
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  16 (0x10)
+smb_vwv[0]=48234 (0xBC6A)
+smb_vwv[1]=14052 (0x36E4)
+smb_vwv[2]=15771 (0x3D9B)
+smb_vwv[3]=12901 (0x3265)
+smb_vwv[4]=31097 (0x7979)
+smb_vwv[5]=5537 (0x15A1)
+smb_vwv[6]=17095 (0x42C7)
+smb_vwv[7]=63965 (0xF9DD)
+smb_vwv[8]=12488 (0x30C8)
+smb_vwv[9]=50058 (0xC38A)
+smb_vwv[10]=22761 (0x58E9)
+smb_vwv[11]=8829 (0x227D)
+smb_vwv[12]=23581 (0x5C1D)
+smb_vwv[13]=6336 (0x18C0)
+smb_vwv[14]=11502 (0x2CEE)
+smb_vwv[15]=1986 (0x7C2)
+smb_bcc=26
+smb_buf[]=
+[000] FF 84 76 74 84 11 6D 09  D6 E9 BC 2B 00 D9 34 1B  M-^?M-^DvtM-^D^Qm^I M-VM-iM-<+^@M-Y4^[
+[010] D8 30 F4 CE 49 14 C2 8B  63 46                    M-X0M-tM-NI^TM-BM-^K cF
+
+  301  1970-01-01 00:21:40.000300 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x16
+Data Only/Last:
+Flags=NO_ACK PIGGYBACK_ACK_INCLUDED 
+ResyncIndicator=0x6EFB
+ResponseCorelator=0xA827
+RemoteSessionNumber=0xE8
+LocalSessionNumber=0x3D
+
+SMB PACKET: SMBsesssetupX (REQUEST)
+SMB Command   =  0x73
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  4 (0x4)
+Com2=0xFF
+Res1=0x0
+Off2=185 (0xb9)
+MaxBuffer=19544 (0x4c58)
+MaxMpx=37717 (0x9355)
+VcNumber=smb_bcc=6
+[000] C9 A1 10 60 39 CC                                 M-IM-!^P`9M-L 
+
+  302  1970-01-01 00:21:41.000301 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x16
+Data Only/Last:
+Flags=NO_ACK PIGGYBACK_ACK_ALLOWED PIGGYBACK_ACK_INCLUDED 
+ResyncIndicator=0xC985
+ResponseCorelator=0xA987
+RemoteSessionNumber=0xCE
+LocalSessionNumber=0x2C
+
+SMB PACKET: SMBsesssetupX (REQUEST)
+SMB Command   =  0x73
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  4 (0x4)
+Com2=0xFF
+Res1=0x0
+Off2=185 (0xb9)
+MaxBuffer=19544 (0x4c58)
+MaxMpx=37717 (0x9355)
+VcNumber=smb_bcc=6
+[000] C9 A1 10 60 39 CC                                 M-IM-!^P`9M-L 
+
+  303  1970-01-01 00:21:42.000302 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x1F
+Session Alive:
+
+
+  304  1970-01-01 00:21:43.000303 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x1F
+Session Alive:
+
+
+  305  1970-01-01 00:21:44.000304 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x99
+Unknown NBF Command
+
+  306  1970-01-01 00:21:45.000305 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x99
+Unknown NBF Command
+
+  307  1970-01-01 00:21:46.000306 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x0
+Add Group Name Query:
+ResponseCorrelator=0x169
+Name to add=
+  308  1970-01-01 00:21:47.000307 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x0
+Add Group Name Query:
+ResponseCorrelator=0xF690
+Name to add=•°‚ÈHÖ˛îÇË36ê NameType=0x84 (Unknown)
+
+  309  1970-01-01 00:21:48.000308 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x8
+Datagram:
+Destination=äÑˇSMBu         NameType=0x00 (Workstation)
+Source=
+SMB PACKET: SMBtconX (REPLY)
+SMB Command   =  0x75
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  6 (0x6)
+Com2=0x75
+Off2=53 (0x35)
+smb_bcc=6
+ServiceType=.L...r...{..
+
+SMB PACKET: SMBtconX (REPLY) (CHAINED)
+Com2=0xFD5
+Off2=45947 (0xb37b)
+smb_bcc=5
+ServiceType= [|smb]
+  310  1970-01-01 00:21:49.000309 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x8
+Datagram:
+Destination=À†ó±ÕÎÎﬂ<,vuﬁ› NameType=0x65 (Unknown)
+Source=Œ˚KJhæ9Ä	Cù NameType=0xB4 (Unknown)
+
+SMB PACKET: SMBtconX (REPLY)
+SMB Command   =  0x75
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  6 (0x6)
+Com2=0x75
+Off2=53 (0x35)
+smb_bcc=6
+ServiceType=.L...r...{..
+
+SMB PACKET: SMBtconX (REPLY) (CHAINED)
+Com2=0xFD5
+Off2=45947 (0xb37b)
+smb_bcc=5
+ServiceType= [|smb]
+  311  1970-01-01 00:21:50.000310 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0xA
+Name Query:
+SessionNumber=0x77
+NameType=0xC5
+ResponseCorrelator=0x4D90
+Name=˙{ˇSMB-         NameType=0x00 (Workstation)
+Name of sender=
+  312  1970-01-01 00:21:51.000311 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0xA
+Name Query:
+SessionNumber=0x13
+NameType=0xE3
+ResponseCorrelator=0xC34B
+Name=8zÀãFS»ßÆ
+faÔ˛ NameType=0x7C (Unknown)
+Name of sender=íj“‘GÂÛëdı_πY1 NameType=0x92 (Unknown)
+
+  313  1970-01-01 00:21:52.000312 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0xE
+Name Recognized:
+Data2=0xD5D4
+TransmitCorrelator=0x5C04
+ResponseCorelator=0x7244
+Destination=≠ˇSMB-         NameType=0x00 (Workstation)
+Source=
+  314  1970-01-01 00:21:53.000313 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0xE
+Name Recognized:
+Data2=0x33A2
+TransmitCorrelator=0xD35C
+ResponseCorelator=0xCC5B
+Destination=MCo`cì˛L\;µâyÖ NameType=0xA7 (Unknown)
+Source=cO»)qƒo $ãbÛ NameType=0xDD (Unknown)
+
+  315  1970-01-01 00:21:54.000314 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x14
+Data Ack:
+TransmitCorrelator=0xF90D
+RemoteSessionNumber=0x6E
+LocalSessionNumber=0x83
+
+  316  1970-01-01 00:21:55.000315 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x14
+Data Ack:
+TransmitCorrelator=0xB46
+RemoteSessionNumber=0x7A
+LocalSessionNumber=0x6A
+
+  317  1970-01-01 00:21:56.000316 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x15
+Data First/Middle:
+Flags=RECEIVE_CONTINUE 
+ResyncIndicator=0xC69B
+ResponseCorelator=0x5D3C
+RemoteSessionNumber=0x7D
+LocalSessionNumber=0x92
+
+SMB PACKET: SMBreadX (REQUEST)
+SMB Command   =  0x2E
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  11 (0xb)
+Com2=0x2E
+Off2=169 (0xa9)
+Handle=58953 (0xe649)
+Offset=318383893 (0x12fa2715)
+MaxCount=63362 (0xf782)
+MinCount=29129 (0x71c9)
+TimeOut=825443842 (0x31334602)
+CountLeft=31140 (0x79a4)
+smb_bcc=6
+smb_buf[]=
+[000] 44 D5 B0 3D 81 B0                                 DM-UM-0=M-^AM-0 
+
+SMB PACKET: SMBreadX (REQUEST) (CHAINED)
+ [|smb]
+  318  1970-01-01 00:21:57.000317 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x15
+Data First/Middle:
+Flags=RECEIVE_CONTINUE 
+ResyncIndicator=0x4D30
+ResponseCorelator=0x5B7B
+RemoteSessionNumber=0x9E
+LocalSessionNumber=0x95
+
+SMB PACKET: SMBreadX (REQUEST)
+SMB Command   =  0x2E
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  11 (0xb)
+Com2=0x2E
+Off2=169 (0xa9)
+Handle=58953 (0xe649)
+Offset=318383893 (0x12fa2715)
+MaxCount=63362 (0xf782)
+MinCount=29129 (0x71c9)
+TimeOut=825443842 (0x31334602)
+CountLeft=31140 (0x79a4)
+smb_bcc=6
+smb_buf[]=
+[000] 44 D5 B0 3D 81 B0                                 DM-UM-0=M-^AM-0 
+
+SMB PACKET: SMBreadX (REQUEST) (CHAINED)
+ [|smb]
+  319  1970-01-01 00:21:58.000318 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x16
+Data Only/Last:
+Flags=NO_ACK PIGGYBACK_ACK_INCLUDED 
+ResyncIndicator=0x4F15
+ResponseCorelator=0x8DC9
+RemoteSessionNumber=0x73
+LocalSessionNumber=0x3
+
+SMB PACKET: SMBreadX (REPLY)
+SMB Command   =  0x2E
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  5 (0x5)
+Com2=0x75
+Off2=70 (0x46)
+Remaining=38372 (0x95e4)
+Res=0x971447FA
+DataSize=smb_bcc=6
+smb_buf[]=
+[000] 95 B7 2A A5 25 51                                 M-^UM-7*M-%%Q 
+
+SMB PACKET: SMBtconX (REPLY) (CHAINED)
+ [|smb]
+  320  1970-01-01 00:21:59.000319 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x16
+Data Only/Last:
+Flags=NO_ACK PIGGYBACK_ACK_ALLOWED PIGGYBACK_ACK_INCLUDED 
+ResyncIndicator=0xE187
+ResponseCorelator=0xF4BC
+RemoteSessionNumber=0x2A
+LocalSessionNumber=0xFF
+
+SMB PACKET: SMBreadX (REPLY)
+SMB Command   =  0x2E
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  5 (0x5)
+Com2=0x75
+Off2=70 (0x46)
+Remaining=38372 (0x95e4)
+Res=0x971447FA
+DataSize=smb_bcc=6
+smb_buf[]=
+[000] 95 B7 2A A5 25 51                                 M-^UM-7*M-%%Q 
+
+SMB PACKET: SMBtconX (REPLY) (CHAINED)
+ [|smb]
+  321  1970-01-01 00:22:00.000320 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x1F
+Session Alive:
+
+
+  322  1970-01-01 00:22:01.000321 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x1F
+Session Alive:
+
+
+  323  1970-01-01 00:22:02.000322 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x99
+Unknown NBF Command
+
+  324  1970-01-01 00:22:03.000323 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x99
+Unknown NBF Command
+
+  325  1970-01-01 00:22:04.000324 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x0
+Add Group Name Query:
+ResponseCorrelator=0x544E
+Name to add=
+  326  1970-01-01 00:22:05.000325 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x0
+Add Group Name Query:
+ResponseCorrelator=0x452A
+Name to add=˜–{Ú/”Ëw⁄à*<4° NameType=0x0E (Unknown)
+
+  327  1970-01-01 00:22:06.000326 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x8
+Datagram:
+Destination=!ˇSMB$         NameType=0x00 (Workstation)
+Source=
+SMB PACKET: SMBlockingX (REQUEST)
+SMB Command   =  0x24
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  5 (0x5)
+Com2=0x2E
+Off2=176 (0xb0)
+Handle=18197 (0x4715)
+LockType=0x3D01
+TimeOut=423372 (0x675cc)
+UnlockCount=smb_bcc=6
+Process=26078 (0x65de)
+Offset=-780063370 (0xd1812d76)
+Length=
+SMB PACKET: SMBreadX (REQUEST) (CHAINED)
+ [|smb]
+  328  1970-01-01 00:22:07.000327 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x8
+Datagram:
+Destination=‘◊WN+≥_hh3√?ÿx NameType=0x92 (Unknown)
+Source='„⁄Î>}PáL¸ΩÜiŸ NameType=0xC8 (Unknown)
+
+SMB PACKET: SMBlockingX (REQUEST)
+SMB Command   =  0x24
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  5 (0x5)
+Com2=0x2E
+Off2=176 (0xb0)
+Handle=18197 (0x4715)
+LockType=0x3D01
+TimeOut=423372 (0x675cc)
+UnlockCount=smb_bcc=6
+Process=26078 (0x65de)
+Offset=-780063370 (0xd1812d76)
+Length=
+SMB PACKET: SMBreadX (REQUEST) (CHAINED)
+ [|smb]
+  329  1970-01-01 00:22:08.000328 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0xA
+Name Query:
+SessionNumber=0xC3
+NameType=0xD0
+ResponseCorrelator=0x5E5C
+Name=ÅÑˇSMB$         NameType=0x00 (Workstation)
+Name of sender=
+  330  1970-01-01 00:22:09.000329 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0xA
+Name Query:
+SessionNumber=0x49
+NameType=0xFF
+ResponseCorrelator=0x5954
+Name={B—‹ˆ‹&Pñ+Õ> NameType=0x7B (Unknown)
+Name of sender=£;F?¡ÇÉ÷Uû
+y◊ NameType=0x33 (Unknown)
+
+  331  1970-01-01 00:22:10.000330 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0xE
+Name Recognized:
+Data2=0x208A
+TransmitCorrelator=0x9AAD
+ResponseCorelator=0xF302
+Destination=°ˇSMB¢         NameType=0x00 (Workstation)
+Source=
+  332  1970-01-01 00:22:11.000331 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0xE
+Name Recognized:
+Data2=0x9EDF
+TransmitCorrelator=0xC02C
+ResponseCorelator=0x7425
+Destination=≤(2J"„Î¿V˚ûœ{ NameType=0x16 (Unknown)
+Source==,RÒ{„%au|
+-. NameType=0x35 (Unknown)
+
+  333  1970-01-01 00:22:12.000332 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x14
+Data Ack:
+TransmitCorrelator=0xAFE0
+RemoteSessionNumber=0xEB
+LocalSessionNumber=0x72
+
+  334  1970-01-01 00:22:13.000333 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x14
+Data Ack:
+TransmitCorrelator=0x1B4B
+RemoteSessionNumber=0xA1
+LocalSessionNumber=0x54
+
+  335  1970-01-01 00:22:14.000334 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x15
+Data First/Middle:
+Flags=RECEIVE_CONTINUE PIGGYBACK_ACK_INCLUDED 
+ResyncIndicator=0x7A87
+ResponseCorelator=0x1BF9
+RemoteSessionNumber=0x75
+LocalSessionNumber=0xD9
+
+SMB PACKET: SMBntcreateX (REPLY)
+SMB Command   =  0xA2
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  4 (0x4)
+Com2=0x73
+Off2=49 (0x31)
+OplockLevel=137 (0x89)
+Fid=16554 (0x40aa)
+CreateAction=0xDE0006FB
+CreateTime=smb_bcc=6
+smb_buf[]=
+[000] DE 70 BD 5F FB AC                                 M-^pM-=_M-{M-, 
+
+SMB PACKET: SMBsesssetupX (REPLY) (CHAINED)
+[000] FF BC 99 D6                                       M-^?M-<M-^YM-V 
+smb_bcc=5
+[000] 15 7C C1 9F E0                                    ^U|M-AM-^_M-` 
+
+  336  1970-01-01 00:22:15.000335 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x15
+Data First/Middle:
+Flags=NO_ACK 
+ResyncIndicator=0xF3B4
+ResponseCorelator=0xF0E6
+RemoteSessionNumber=0x6
+LocalSessionNumber=0x23
+
+SMB PACKET: SMBntcreateX (REPLY)
+SMB Command   =  0xA2
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x80
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  4 (0x4)
+Com2=0x73
+Off2=49 (0x31)
+OplockLevel=137 (0x89)
+Fid=16554 (0x40aa)
+CreateAction=0xDE0006FB
+CreateTime=smb_bcc=6
+smb_buf[]=
+[000] DE 70 BD 5F FB AC                                 M-^pM-=_M-{M-, 
+
+SMB PACKET: SMBsesssetupX (REPLY) (CHAINED)
+[000] FF BC 99 D6                                       M-^?M-<M-^YM-V 
+smb_bcc=5
+[000] 15 7C C1 9F E0                                    ^U|M-AM-^_M-` 
+
+  337  1970-01-01 00:22:16.000336 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x16
+Data Only/Last:
+Flags=PIGGYBACK_ACK_ALLOWED 
+ResyncIndicator=0x6038
+ResponseCorelator=0x44B8
+RemoteSessionNumber=0x17
+LocalSessionNumber=0xC3
+
+SMB PACKET: SMBulogoffX (REQUEST)
+SMB Command   =  0x74
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  7 (0x7)
+smb_vwv[0]=46 (0x2E)
+smb_vwv[1]=55 (0x37)
+smb_vwv[2]=58128 (0xE310)
+smb_vwv[3]=5718 (0x1656)
+smb_vwv[4]=43125 (0xA875)
+smb_vwv[5]=43617 (0xAA61)
+smb_vwv[6]=12499 (0x30D3)
+smb_bcc=6
+smb_buf[]=
+[000] D8 0A 43 B8 D9 63                                 M-X^JCM-8M-Yc 
+
+SMB PACKET: SMBreadX (REQUEST) (CHAINED)
+Com2=0xEF21
+Off2=54303 (0xd41f)
+Handle=smb_bcc=5
+smb_buf[]=
+[000] 09 A3 BA 6E FC                                    ^IM-#M-:nM-| 
+
+SMB PACKET: SMBunknown (REQUEST) (CHAINED)
+ [|smb]
+  338  1970-01-01 00:22:17.000337 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x16
+Data Only/Last:
+Flags=NO_ACK PIGGYBACK_ACK_INCLUDED 
+ResyncIndicator=0x86B6
+ResponseCorelator=0x9EA9
+RemoteSessionNumber=0x59
+LocalSessionNumber=0x98
+
+SMB PACKET: SMBulogoffX (REQUEST)
+SMB Command   =  0x74
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  7 (0x7)
+smb_vwv[0]=46 (0x2E)
+smb_vwv[1]=55 (0x37)
+smb_vwv[2]=58128 (0xE310)
+smb_vwv[3]=5718 (0x1656)
+smb_vwv[4]=43125 (0xA875)
+smb_vwv[5]=43617 (0xAA61)
+smb_vwv[6]=12499 (0x30D3)
+smb_bcc=6
+smb_buf[]=
+[000] D8 0A 43 B8 D9 63                                 M-X^JCM-8M-Yc 
+
+SMB PACKET: SMBreadX (REQUEST) (CHAINED)
+Com2=0xEF21
+Off2=54303 (0xd41f)
+Handle=smb_bcc=5
+smb_buf[]=
+[000] 09 A3 BA 6E FC                                    ^IM-#M-:nM-| 
+
+SMB PACKET: SMBunknown (REQUEST) (CHAINED)
+ [|smb]
+  339  1970-01-01 00:22:18.000338 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x1F
+Session Alive:
+
+
+  340  1970-01-01 00:22:19.000339 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x1F
+Session Alive:
+
+
+  341  1970-01-01 00:22:20.000340 
+>>> NBF Packet
+Type=0x3 Length=5 (0x5) Signature=0xEFFF Command=0x0
+Add Group Name Query:
+
+  342  1970-01-01 00:22:21.000341 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x0
+Add Group Name Query:
+ResponseCorrelator=0xC744
+ [|netbeui]
+  343  1970-01-01 00:22:22.000342 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x0
+Add Group Name Query:
+ResponseCorrelator=0x6545
+Name to add==«Sé∆ yr˝B∞ NameType=0xEF (Unknown)
+
+  344  1970-01-01 00:22:23.000343 
+>>> NBF Packet
+Type=0x3 Length=46 (0x2e) Signature=0xEFFF Command=0x0
+Add Group Name Query:
+ResponseCorrelator=0x9962
+Name to add=`˚7Ô\ÏﬂuöÊÇ NameType=0x82 (Unknown)
+
+  345  1970-01-01 00:22:24.000344 
+>>> NBF Packet
+Type=0x3 Length=5 (0x5) Signature=0xEFFF Command=0x1
+Add Name Query:
+
+  346  1970-01-01 00:22:25.000345 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x1
+Add Name Query:
+ResponseCorrelator=0x53DC
+ [|netbeui]
+  347  1970-01-01 00:22:26.000346 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x1
+Add Name Query:
+ResponseCorrelator=0x1440
+Name to add=ÂÑ"„¯îä‘Eu£t! NameType=0x1B (Domain Controller)
+
+  348  1970-01-01 00:22:27.000347 
+>>> NBF Packet
+Type=0x3 Length=46 (0x2e) Signature=0xEFFF Command=0x1
+Add Name Query:
+ResponseCorrelator=0x9677
+Name to add=0)yôS€?V‘V÷
+ª NameType=0xAF (Unknown)
+
+  349  1970-01-01 00:22:28.000348 
+>>> NBF Packet
+Type=0x3 Length=5 (0x5) Signature=0xEFFF Command=0x2
+Name In Conflict:
+
+
+  350  1970-01-01 00:22:29.000349 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x2
+Name In Conflict:
+
+
+  351  1970-01-01 00:22:30.000350 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x2
+Name In Conflict:
+
+
+  352  1970-01-01 00:22:31.000351 
+>>> NBF Packet
+Type=0x3 Length=46 (0x2e) Signature=0xEFFF Command=0x2
+Name In Conflict:
+
+
+  353  1970-01-01 00:22:32.000352 
+>>> NBF Packet
+Type=0x3 Length=5 (0x5) Signature=0xEFFF Command=0x3
+Status Query:
+
+
+  354  1970-01-01 00:22:33.000353 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x3
+Status Query:
+
+
+  355  1970-01-01 00:22:34.000354 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x3
+Status Query:
+
+
+  356  1970-01-01 00:22:35.000355 
+>>> NBF Packet
+Type=0x3 Length=46 (0x2e) Signature=0xEFFF Command=0x3
+Status Query:
+
+
+  357  1970-01-01 00:22:36.000356 
+>>> NBF Packet
+Type=0x3 Length=5 (0x5) Signature=0xEFFF Command=0x4
+Unknown NBF Command
+
+  358  1970-01-01 00:22:37.000357 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x4
+Unknown NBF Command
+
+  359  1970-01-01 00:22:38.000358 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x4
+Unknown NBF Command
+
+  360  1970-01-01 00:22:39.000359 
+>>> NBF Packet
+Type=0x3 Length=46 (0x2e) Signature=0xEFFF Command=0x4
+Unknown NBF Command
+
+  361  1970-01-01 00:22:40.000360 
+>>> NBF Packet
+Type=0x3 Length=5 (0x5) Signature=0xEFFF Command=0x5
+Unknown NBF Command
+
+  362  1970-01-01 00:22:41.000361 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x5
+Unknown NBF Command
+
+  363  1970-01-01 00:22:42.000362 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x5
+Unknown NBF Command
+
+  364  1970-01-01 00:22:43.000363 
+>>> NBF Packet
+Type=0x3 Length=46 (0x2e) Signature=0xEFFF Command=0x5
+Unknown NBF Command
+
+  365  1970-01-01 00:22:44.000364 
+>>> NBF Packet
+Type=0x3 Length=5 (0x5) Signature=0xEFFF Command=0x6
+Unknown NBF Command
+
+  366  1970-01-01 00:22:45.000365 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x6
+Unknown NBF Command
+
+  367  1970-01-01 00:22:46.000366 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x6
+Unknown NBF Command
+
+  368  1970-01-01 00:22:47.000367 
+>>> NBF Packet
+Type=0x3 Length=46 (0x2e) Signature=0xEFFF Command=0x6
+Unknown NBF Command
+
+  369  1970-01-01 00:22:48.000368 
+>>> NBF Packet
+Type=0x3 Length=5 (0x5) Signature=0xEFFF Command=0x7
+Terminate Trace:
+
+
+  370  1970-01-01 00:22:49.000369 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x7
+Terminate Trace:
+
+
+  371  1970-01-01 00:22:50.000370 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x7
+Terminate Trace:
+
+
+  372  1970-01-01 00:22:51.000371 
+>>> NBF Packet
+Type=0x3 Length=46 (0x2e) Signature=0xEFFF Command=0x7
+Terminate Trace:
+
+
+  373  1970-01-01 00:22:52.000372 
+>>> NBF Packet
+Type=0x3 Length=5 (0x5) Signature=0xEFFF Command=0x8
+Datagram:
+
+  374  1970-01-01 00:22:53.000373 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x8
+Datagram:
+Destination= [|netbeui]
+  375  1970-01-01 00:22:54.000374 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x8
+Datagram:
+Destination=ˆcjèXÊ∑CâkC´¨Ré NameType=0xCF (Unknown)
+Source=&∫√‡JsÆÙª£ú8˜ NameType=0x35 (Unknown)
+
+  376  1970-01-01 00:22:55.000375 
+>>> NBF Packet
+Type=0x3 Length=46 (0x2e) Signature=0xEFFF Command=0x8
+Datagram:
+Destination=é·˝DQ°ôOb∆ªÕ‹Ë NameType=0xAA (Unknown)
+Source=`Jùó‰Go0´I–Af NameType=0x36 (Unknown)
+
+  377  1970-01-01 00:22:56.000376 
+>>> NBF Packet
+Type=0x3 Length=5 (0x5) Signature=0xEFFF Command=0x9
+Broadcast Datagram:
+
+  378  1970-01-01 00:22:57.000377 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x9
+Broadcast Datagram:
+Destination= [|netbeui]
+  379  1970-01-01 00:22:58.000378 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x9
+Broadcast Datagram:
+Destination=I+¶˛&ÊáüV„iî NameType=0xB9 (Unknown)
+Source=SÈ9∂Ä›MQJ4Yì¶ô NameType=0x30 (Unknown)
+
+  380  1970-01-01 00:22:59.000379 
+>>> NBF Packet
+Type=0x3 Length=46 (0x2e) Signature=0xEFFF Command=0x9
+Broadcast Datagram:
+Destination=v‹≠†y/˛Ÿ†Âåπ€ NameType=0x71 (Unknown)
+Source=¶ªÛ˚=Î[ÿ"5är NameType=0x5E (Unknown)
+
+  381  1970-01-01 00:23:00.000380 
+>>> NBF Packet
+Type=0x3 Length=5 (0x5) Signature=0xEFFF Command=0xA
+Name Query:
+
+  382  1970-01-01 00:23:01.000381 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0xA
+Name Query:
+SessionNumber=0xF9
+NameType=0x6B
+ResponseCorrelator=0x8CFA
+Name= [|netbeui]
+  383  1970-01-01 00:23:02.000382 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0xA
+Name Query:
+SessionNumber=0xC4
+NameType=0x2
+ResponseCorrelator=0x4FE0
+Name=πbë”Û]—õãC]uÃ NameType=0x11 (Unknown)
+Name of sender=+≈B>CRY˙Òé NameType=0x93 (Unknown)
+
+  384  1970-01-01 00:23:03.000383 
+>>> NBF Packet
+Type=0x3 Length=46 (0x2e) Signature=0xEFFF Command=0xA
+Name Query:
+SessionNumber=0x79
+NameType=0x66
+ResponseCorrelator=0x254E
+Name=üp∞ß…%0˛G`ãx⁄|) NameType=0x6B (Unknown)
+Name of sender=¡*áËﬂÀ5:ËEúC NameType=0x9B (Unknown)
+
+  385  1970-01-01 00:23:04.000384 
+>>> NBF Packet
+Type=0x3 Length=5 (0x5) Signature=0xEFFF Command=0xB
+Unknown NBF Command
+
+  386  1970-01-01 00:23:05.000385 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0xB
+Unknown NBF Command
+
+  387  1970-01-01 00:23:06.000386 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0xB
+Unknown NBF Command
+
+  388  1970-01-01 00:23:07.000387 
+>>> NBF Packet
+Type=0x3 Length=46 (0x2e) Signature=0xEFFF Command=0xB
+Unknown NBF Command
+
+  389  1970-01-01 00:23:08.000388 
+>>> NBF Packet
+Type=0x3 Length=5 (0x5) Signature=0xEFFF Command=0xC
+Unknown NBF Command
+
+  390  1970-01-01 00:23:09.000389 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0xC
+Unknown NBF Command
+
+  391  1970-01-01 00:23:10.000390 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0xC
+Unknown NBF Command
+
+  392  1970-01-01 00:23:11.000391 
+>>> NBF Packet
+Type=0x3 Length=46 (0x2e) Signature=0xEFFF Command=0xC
+Unknown NBF Command
+
+  393  1970-01-01 00:23:12.000392 
+>>> NBF Packet
+Type=0x3 Length=5 (0x5) Signature=0xEFFF Command=0xD
+Add Name Response:
+AddNameInProcess=
+  394  1970-01-01 00:23:13.000393 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0xD
+Add Name Response:
+AddNameInProcess=0xF
+GroupName=0xDD4C
+TransmitCorrelator=0x3802
+Destination= [|netbeui]
+  395  1970-01-01 00:23:14.000394 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0xD
+Add Name Response:
+AddNameInProcess=0xB
+GroupName=0xCFD5
+TransmitCorrelator=0xD75A
+Destination=øƒıl?ÒO˜mëèw NameType=0x24 (Unknown)
+Source=Ô®	—ËÁΩË       NameType=0x00 (Workstation)
+
+  396  1970-01-01 00:23:15.000395 
+>>> NBF Packet
+Type=0x3 Length=46 (0x2e) Signature=0xEFFF Command=0xD
+Add Name Response:
+AddNameInProcess=0x7B
+GroupName=0xB86A
+TransmitCorrelator=0xAA93
+Destination=óáMS¸pv–
+LI}N§n NameType=0x39 (Unknown)
+Source=¨16–#ı
+öM.˜Q/   NameType=0x71 (Unknown)
+
+  397  1970-01-01 00:23:16.000396 
+>>> NBF Packet
+Type=0x3 Length=5 (0x5) Signature=0xEFFF Command=0xE
+Name Recognized:
+
+  398  1970-01-01 00:23:17.000397 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0xE
+Name Recognized:
+Data2=0x3B70
+TransmitCorrelator=0x5053
+ResponseCorelator=0xA7C4
+Destination=gBOq!©Hüﬁ4¯Ë)pv NameType=0x8A (Unknown)
+Source=
+  399  1970-01-01 00:23:18.000398 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0xE
+Name Recognized:
+Data2=0x7CEE
+TransmitCorrelator=0x215F
+ResponseCorelator=0x3F28
+Destination=C0∫<7©7yéàæ’ NameType=0x55 (Unknown)
+Source=C«TMﬂÛ]Îsê‹XlC≤ NameType=0x21 (Unknown)
+
+  400  1970-01-01 00:23:19.000399 
+>>> NBF Packet
+Type=0x3 Length=46 (0x2e) Signature=0xEFFF Command=0xE
+Name Recognized:
+Data2=0xF325
+TransmitCorrelator=0xDE0E
+ResponseCorelator=0xD428
+Destination=÷PkSÒjÕ•GÔç~ûQ NameType=0xEF (Unknown)
+Source=Ãwëx†Pù‰VEÑCiÌ NameType=0xEF (Unknown)
+
+  401  1970-01-01 00:23:20.000400 
+>>> NBF Packet
+Type=0x3 Length=5 (0x5) Signature=0xEFFF Command=0xF
+Status Response:
+
+
+  402  1970-01-01 00:23:21.000401 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0xF
+Status Response:
+
+
+  403  1970-01-01 00:23:22.000402 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0xF
+Status Response:
+
+
+  404  1970-01-01 00:23:23.000403 
+>>> NBF Packet
+Type=0x3 Length=46 (0x2e) Signature=0xEFFF Command=0xF
+Status Response:
+
+
+  405  1970-01-01 00:23:24.000404 
+>>> NBF Packet
+Type=0x3 Length=5 (0x5) Signature=0xEFFF Command=0x10
+Unknown NBF Command
+
+  406  1970-01-01 00:23:25.000405 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x10
+Unknown NBF Command
+
+  407  1970-01-01 00:23:26.000406 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x10
+Unknown NBF Command
+
+  408  1970-01-01 00:23:27.000407 
+>>> NBF Packet
+Type=0x3 Length=46 (0x2e) Signature=0xEFFF Command=0x10
+Unknown NBF Command
+
+  409  1970-01-01 00:23:28.000408 
+>>> NBF Packet
+Type=0x3 Length=5 (0x5) Signature=0xEFFF Command=0x11
+Unknown NBF Command
+
+  410  1970-01-01 00:23:29.000409 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x11
+Unknown NBF Command
+
+  411  1970-01-01 00:23:30.000410 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x11
+Unknown NBF Command
+
+  412  1970-01-01 00:23:31.000411 
+>>> NBF Packet
+Type=0x3 Length=46 (0x2e) Signature=0xEFFF Command=0x11
+Unknown NBF Command
+
+  413  1970-01-01 00:23:32.000412 
+>>> NBF Packet
+Type=0x3 Length=5 (0x5) Signature=0xEFFF Command=0x12
+Unknown NBF Command
+
+  414  1970-01-01 00:23:33.000413 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x12
+Unknown NBF Command
+
+  415  1970-01-01 00:23:34.000414 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x12
+Unknown NBF Command
+
+  416  1970-01-01 00:23:35.000415 
+>>> NBF Packet
+Type=0x3 Length=46 (0x2e) Signature=0xEFFF Command=0x12
+Unknown NBF Command
+
+  417  1970-01-01 00:23:36.000416 
+>>> NBF Packet
+Type=0x3 Length=5 (0x5) Signature=0xEFFF Command=0x13
+Terminate Trace:
+
+
+  418  1970-01-01 00:23:37.000417 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x13
+Terminate Trace:
+
+
+  419  1970-01-01 00:23:38.000418 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x13
+Terminate Trace:
+
+
+  420  1970-01-01 00:23:39.000419 
+>>> NBF Packet
+Type=0x3 Length=46 (0x2e) Signature=0xEFFF Command=0x13
+Terminate Trace:
+
+
+  421  1970-01-01 00:23:40.000420 
+>>> NBF Packet
+Type=0x3 Length=5 (0x5) Signature=0xEFFF Command=0x14
+Data Ack:
+
+  422  1970-01-01 00:23:41.000421 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x14
+Data Ack:
+TransmitCorrelator=0x617
+RemoteSessionNumber=0xD4
+LocalSessionNumber=0x2C
+
+  423  1970-01-01 00:23:42.000422 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x14
+Data Ack:
+TransmitCorrelator=0x662
+RemoteSessionNumber=0xD5
+LocalSessionNumber=0x1B
+
+  424  1970-01-01 00:23:43.000423 
+>>> NBF Packet
+Type=0x3 Length=46 (0x2e) Signature=0xEFFF Command=0x14
+Data Ack:
+TransmitCorrelator=0xDA98
+RemoteSessionNumber=0x58
+LocalSessionNumber=0xB4
+
+  425  1970-01-01 00:23:44.000424 
+>>> NBF Packet
+Type=0x3 Length=5 (0x5) Signature=0xEFFF Command=0x15
+Data First/Middle:
+Flags=
+  426  1970-01-01 00:23:45.000425 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x15
+Data First/Middle:
+Flags=
+ResyncIndicator=0x1C3
+ResponseCorelator=0x8A4A
+RemoteSessionNumber=0x67
+LocalSessionNumber=0x54
+
+  427  1970-01-01 00:23:46.000426 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x15
+Data First/Middle:
+Flags=PIGGYBACK_ACK_INCLUDED 
+ResyncIndicator=0x3D86
+ResponseCorelator=0x1D43
+RemoteSessionNumber=0x82
+LocalSessionNumber=0x32
+
+  428  1970-01-01 00:23:47.000427 
+>>> NBF Packet
+Type=0x3 Length=46 (0x2e) Signature=0xEFFF Command=0x15
+Data First/Middle:
+Flags=RECEIVE_CONTINUE 
+ResyncIndicator=0xA0F7
+ResponseCorelator=0xA12F
+RemoteSessionNumber=0x7B
+LocalSessionNumber=0x98
+
+  429  1970-01-01 00:23:48.000428 
+>>> NBF Packet
+Type=0x3 Length=5 (0x5) Signature=0xEFFF Command=0x16
+Data Only/Last:
+Flags=
+  430  1970-01-01 00:23:49.000429 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x16
+Data Only/Last:
+Flags=NO_ACK PIGGYBACK_ACK_ALLOWED PIGGYBACK_ACK_INCLUDED 
+ResyncIndicator=0xCAE1
+ResponseCorelator=0x92D
+RemoteSessionNumber=0xDA
+LocalSessionNumber=0xA0
+
+  431  1970-01-01 00:23:50.000430 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x16
+Data Only/Last:
+Flags=NO_ACK PIGGYBACK_ACK_INCLUDED 
+ResyncIndicator=0x5BF7
+ResponseCorelator=0xC0BE
+RemoteSessionNumber=0xA3
+LocalSessionNumber=0x24
+
+  432  1970-01-01 00:23:51.000431 
+>>> NBF Packet
+Type=0x3 Length=46 (0x2e) Signature=0xEFFF Command=0x16
+Data Only/Last:
+Flags=NO_ACK PIGGYBACK_ACK_INCLUDED 
+ResyncIndicator=0xF6EA
+ResponseCorelator=0xCC0C
+RemoteSessionNumber=0x92
+LocalSessionNumber=0xAD
+
+  433  1970-01-01 00:23:52.000432 
+>>> NBF Packet
+Type=0x3 Length=5 (0x5) Signature=0xEFFF Command=0x17
+Session Confirm:
+Data1=
+  434  1970-01-01 00:23:53.000433 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x17
+Session Confirm:
+Data1=0x76
+Data2=0xB933
+TransmitCorrelator=0x8C2E
+ResponseCorelator=0x29BF
+RemoteSessionNumber=0xE5
+LocalSessionNumber=0x26
+
+  435  1970-01-01 00:23:54.000434 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x17
+Session Confirm:
+Data1=0x14
+Data2=0xE9B4
+TransmitCorrelator=0x65C5
+ResponseCorelator=0xAB40
+RemoteSessionNumber=0x6A
+LocalSessionNumber=0xF6
+
+  436  1970-01-01 00:23:55.000435 
+>>> NBF Packet
+Type=0x3 Length=46 (0x2e) Signature=0xEFFF Command=0x17
+Session Confirm:
+Data1=0x2F
+Data2=0x96F6
+TransmitCorrelator=0xAA39
+ResponseCorelator=0xC856
+RemoteSessionNumber=0x3C
+LocalSessionNumber=0x12
+
+  437  1970-01-01 00:23:56.000436 
+>>> NBF Packet
+Type=0x3 Length=5 (0x5) Signature=0xEFFF Command=0x18
+Session End:
+
+  438  1970-01-01 00:23:57.000437 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x18
+Session End:
+Data2=0x561
+RemoteSessionNumber=0xB8
+LocalSessionNumber=0x20
+
+  439  1970-01-01 00:23:58.000438 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x18
+Session End:
+Data2=0xE351
+RemoteSessionNumber=0xBE
+LocalSessionNumber=0x9C
+
+  440  1970-01-01 00:23:59.000439 
+>>> NBF Packet
+Type=0x3 Length=46 (0x2e) Signature=0xEFFF Command=0x18
+Session End:
+Data2=0x6E13
+RemoteSessionNumber=0x4C
+LocalSessionNumber=0xDE
+
+  441  1970-01-01 00:24:00.000440 
+>>> NBF Packet
+Type=0x3 Length=5 (0x5) Signature=0xEFFF Command=0x19
+Session Initialize:
+Data1=
+  442  1970-01-01 00:24:01.000441 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x19
+Session Initialize:
+Data1=0x37
+Data2=0x527D
+TransmitCorrelator=0xE968
+ResponseCorelator=0xE061
+RemoteSessionNumber=0xF7
+LocalSessionNumber=0x80
+
+  443  1970-01-01 00:24:02.000442 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x19
+Session Initialize:
+Data1=0x55
+Data2=0xB735
+TransmitCorrelator=0x46A8
+ResponseCorelator=0x8849
+RemoteSessionNumber=0x4E
+LocalSessionNumber=0x9D
+
+  444  1970-01-01 00:24:03.000443 
+>>> NBF Packet
+Type=0x3 Length=46 (0x2e) Signature=0xEFFF Command=0x19
+Session Initialize:
+Data1=0x2B
+Data2=0x88C6
+TransmitCorrelator=0xA9CA
+ResponseCorelator=0xCC21
+RemoteSessionNumber=0xF
+LocalSessionNumber=0x5F
+
+  445  1970-01-01 00:24:04.000444 
+>>> NBF Packet
+Type=0x3 Length=5 (0x5) Signature=0xEFFF Command=0x1A
+No Receive:
+Flags=
+  446  1970-01-01 00:24:05.000445 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x1A
+No Receive:
+Flags=
+DataBytesAccepted=14 (0xe)
+RemoteSessionNumber=0xE6
+LocalSessionNumber=0xB8
+
+  447  1970-01-01 00:24:06.000446 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x1A
+No Receive:
+Flags=
+DataBytesAccepted=246 (0xf6)
+RemoteSessionNumber=0x10
+LocalSessionNumber=0xB7
+
+  448  1970-01-01 00:24:07.000447 
+>>> NBF Packet
+Type=0x3 Length=46 (0x2e) Signature=0xEFFF Command=0x1A
+No Receive:
+Flags=
+DataBytesAccepted=206 (0xce)
+RemoteSessionNumber=0x7C
+LocalSessionNumber=0x96
+
+  449  1970-01-01 00:24:08.000448 
+>>> NBF Packet
+Type=0x3 Length=5 (0x5) Signature=0xEFFF Command=0x1B
+Receive Outstanding:
+
+  450  1970-01-01 00:24:09.000449 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x1B
+Receive Outstanding:
+DataBytesAccepted=178 (0xb2)
+RemoteSessionNumber=0x6A
+LocalSessionNumber=0x35
+
+  451  1970-01-01 00:24:10.000450 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x1B
+Receive Outstanding:
+DataBytesAccepted=118 (0x76)
+RemoteSessionNumber=0xF6
+LocalSessionNumber=0xC9
+
+  452  1970-01-01 00:24:11.000451 
+>>> NBF Packet
+Type=0x3 Length=46 (0x2e) Signature=0xEFFF Command=0x1B
+Receive Outstanding:
+DataBytesAccepted=215 (0xd7)
+RemoteSessionNumber=0x63
+LocalSessionNumber=0xB5
+
+  453  1970-01-01 00:24:12.000452 
+>>> NBF Packet
+Type=0x3 Length=5 (0x5) Signature=0xEFFF Command=0x1C
+Receive Continue:
+
+  454  1970-01-01 00:24:13.000453 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x1C
+Receive Continue:
+TransmitCorrelator=0xD9D1
+RemoteSessionNumber=0x9C
+LocalSessionNumber=0xF0
+
+  455  1970-01-01 00:24:14.000454 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x1C
+Receive Continue:
+TransmitCorrelator=0xF46B
+RemoteSessionNumber=0xC6
+LocalSessionNumber=0x4E
+
+  456  1970-01-01 00:24:15.000455 
+>>> NBF Packet
+Type=0x3 Length=46 (0x2e) Signature=0xEFFF Command=0x1C
+Receive Continue:
+TransmitCorrelator=0x214C
+RemoteSessionNumber=0x1C
+LocalSessionNumber=0x24
+
+  457  1970-01-01 00:24:16.000456 
+>>> NBF Packet
+Type=0x3 Length=5 (0x5) Signature=0xEFFF Command=0x1D
+Unknown NBF Command
+
+  458  1970-01-01 00:24:17.000457 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x1D
+Unknown NBF Command
+
+  459  1970-01-01 00:24:18.000458 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x1D
+Unknown NBF Command
+
+  460  1970-01-01 00:24:19.000459 
+>>> NBF Packet
+Type=0x3 Length=46 (0x2e) Signature=0xEFFF Command=0x1D
+Unknown NBF Command
+
+  461  1970-01-01 00:24:20.000460 
+>>> NBF Packet
+Type=0x3 Length=5 (0x5) Signature=0xEFFF Command=0x1E
+Unknown NBF Command
+
+  462  1970-01-01 00:24:21.000461 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x1E
+Unknown NBF Command
+
+  463  1970-01-01 00:24:22.000462 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x1E
+Unknown NBF Command
+
+  464  1970-01-01 00:24:23.000463 
+>>> NBF Packet
+Type=0x3 Length=46 (0x2e) Signature=0xEFFF Command=0x1E
+Unknown NBF Command
+
+  465  1970-01-01 00:24:24.000464 
+>>> NBF Packet
+Type=0x3 Length=5 (0x5) Signature=0xEFFF Command=0x1F
+Session Alive:
+
+
+  466  1970-01-01 00:24:25.000465 
+>>> NBF Packet
+Type=0x3 Length=14 (0xe) Signature=0xEFFF Command=0x1F
+Session Alive:
+
+
+  467  1970-01-01 00:24:26.000466 
+>>> NBF Packet
+Type=0x3 Length=44 (0x2c) Signature=0xEFFF Command=0x1F
+Session Alive:
+
+
+  468  1970-01-01 00:24:27.000467 
+>>> NBF Packet
+Type=0x3 Length=46 (0x2e) Signature=0xEFFF Command=0x1F
+Session Alive:
+
+

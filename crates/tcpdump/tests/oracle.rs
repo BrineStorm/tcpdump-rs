@@ -539,6 +539,15 @@ fn printers_without_original_tests_match_the_original() {
     assert_eq!(run_extra_cases("printers"), 72);
 }
 
+/// The tests of the original reach little of the SMB printer.
+/// maint/smb_pcaps.py writes captures for it, and their expected outputs
+/// come from the SMB build of the original.
+#[cfg(feature = "smb")]
+#[test]
+fn smb_matches_the_original() {
+    assert_eq!(run_extra_cases("smb"), 6);
+}
+
 #[test]
 fn panics_and_system_stops_are_crashes() {
     assert!(!crashed(Some(0)));

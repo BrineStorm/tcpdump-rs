@@ -401,7 +401,7 @@ mod tests {
     fn header(caplen: u32, len: u32) -> PacketHeader {
         PacketHeader {
             ts: Timeval {
-                sec: 1_120_622_255,
+                sec: 981_173_106,
                 usec: 938_066,
             },
             caplen,
@@ -432,7 +432,7 @@ mod tests {
         Ok(())
     }
 
-    const STAMP: &str = "    1  2005-07-06 03:57:35.938066 ";
+    const STAMP: &str = "    1  2001-02-03 04:05:06.938066 ";
 
     #[test]
     fn bad_headers_are_listed() {

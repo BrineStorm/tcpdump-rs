@@ -497,33 +497,25 @@ impl TimeText {
     }
 }
 
-/// The year and the week of the ISO 8601 week date of `tm`. Week 1 is the
-/// one with the first Thursday of the year. glibc, time/strftime_l.c, %V.
+/// The year and the week of the ISO 8601 week date of `tm`. Weeks start
+/// on Monday, and a week belongs to the year of its Thursday. Week 1 is
+/// the week with the first Thursday of that year.
 fn iso_week(tm: &Tm) -> (i64, i64) {
     let is_leap = |year: i64| year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+    let days_in = |year: i64| 365 + i64::from(is_leap(year));
+    // The day of the year of the Thursday in the week of `tm`, with Monday
+    // as the first day of the week.
+    let from_monday = (tm.wday + 6).rem_euclid(7);
+    let mut thursday = tm.yday - from_monday + 3;
     let mut year = tm.year;
-    let mut days = iso_week_days(tm.yday, tm.wday);
-    if days < 0 {
-        // The week belongs to the year before.
+    if thursday < 0 {
         year -= 1;
-        days = iso_week_days(tm.yday + 365 + i64::from(is_leap(year)), tm.wday);
-    } else {
-        let next = iso_week_days(tm.yday - 365 - i64::from(is_leap(year)), tm.wday);
-        if next >= 0 {
-            year += 1;
-            days = next;
-        }
+        thursday += days_in(year);
+    } else if thursday >= days_in(year) {
+        thursday -= days_in(year);
+        year += 1;
     }
-    (year, days / 7 + 1)
-}
-
-/// The days from the Monday of the first ISO week to the day `yday` of
-/// the year, which is a `wday`. glibc, time/strftime_l.c, iso_week_days.
-fn iso_week_days(yday: i64, wday: i64) -> i64 {
-    // A multiple of 7 that keeps the left side of % positive for any day
-    // of the year before too.
-    let big_enough_multiple_of_7 = (366 / 7 + 2) * 7;
-    yday - (yday - wday + 4 + big_enough_multiple_of_7) % 7 + 4 - 1
+    (year, thursday.div_euclid(7) + 1)
 }
 
 /// The name at `index` of `names`, which gmtime keeps in range.
@@ -1389,17 +1381,14 @@ mod tests {
 
     #[test]
     fn default_format_is_the_time_of_day() {
+        assert_eq!(micro(0, &[tv(981_173_106, 938_066)]), ["04:05:06.938066 "]);
         assert_eq!(
-            micro(0, &[tv(1_120_622_255, 938_066)]),
-            ["03:57:35.938066 "]
+            micro(4, &[tv(981_173_106, 7)]),
+            ["2001-02-03 04:05:06.000007 "]
         );
         assert_eq!(
-            micro(4, &[tv(1_120_622_255, 7)]),
-            ["2005-07-06 03:57:35.000007 "]
-        );
-        assert_eq!(
-            stamps(4, TstampPrecision::Nano, &[tv(1_120_622_255, 7)]),
-            ["2005-07-06 03:57:35.000000007 "]
+            stamps(4, TstampPrecision::Nano, &[tv(981_173_106, 7)]),
+            ["2001-02-03 04:05:06.000000007 "]
         );
         assert_eq!(
             micro(4, &[tv(253_402_300_800, 0)]),
@@ -1411,10 +1400,7 @@ mod tests {
 
     #[test]
     fn unix_format_is_seconds_and_fraction() {
-        assert_eq!(
-            micro(2, &[tv(1_120_622_255, 938_066)]),
-            ["1120622255.938066 "]
-        );
+        assert_eq!(micro(2, &[tv(981_173_106, 938_066)]), ["981173106.938066 "]);
         assert_eq!(
             stamps(2, TstampPrecision::Nano, &[tv(0, 999_999_999)]),
             ["0.999999999 "]

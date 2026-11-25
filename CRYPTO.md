@@ -22,7 +22,7 @@ its first lines.
 | Module | Standard |
 | --- | --- |
 | `aes.rs` | FIPS 197 |
-| `des.rs` | FIPS 46-3, triple DES, DESX |
+| `des.rs` | FIPS 46-3, triple DES of NIST SP 800-67, DESX of RSA |
 | `aria.rs` | RFC 5794 |
 | `camellia.rs` | RFC 3713 |
 | `seed.rs` | RFC 4269 |
@@ -30,22 +30,24 @@ its first lines.
 | `cast5.rs` | RFC 2144 |
 | `rc2.rs` | RFC 2268 |
 | `blowfish.rs` | The paper of Bruce Schneier |
-| `rc4.rs` | RC4, checked with RFC 6229 |
+| `rc4.rs` | RC4 as RFC 6229 describes it |
 | `chacha20.rs` | RFC 8439 |
-| `modes.rs` | NIST SP 800-38A and 38D, RFC 7253 (OCB), RFC 3394 and 5649 (key wrap) |
+| `modes.rs` | NIST SP 800-38A (ECB, CBC, CFB, CFB1, CFB8, OFB, CTR), SP 800-38D (GCM), IEEE 1619 (XTS), RFC 7253 (OCB), RFC 3394 and 5649 (key wrap), RFC 3217 (triple DES key wrap) |
 | `md5.rs` | RFC 1321, HMAC of RFC 2104 |
 | `sha1.rs` | FIPS 180-4 |
 
 Three kinds of tests check it.
 
 1. **Known answers.** The tests of each cipher and hash run published examples, most of them
-   from the standard itself, such as FIPS 197 appendix C or RFC 8439 section 2.4.2. The modes
-   of `modes.rs` are checked by the comparison below.
+   from the standard itself, such as FIPS 197 appendix C, NIST SP 800-67 appendix B or
+   RFC 8439 section 2.4.2. The modes of `modes.rs` are checked by the comparison below. CCM
+   always fails, like in the original, since libcrypto needs the length of the message first.
 2. **Comparison with libcrypto.** `maint/esp_vectors.py` calls libcrypto 3.0, the library of
    the original, the same way that `print-esp.c` does. It writes `tests/esp_vectors.txt`. That
-   file covers every cipher name that `-E` takes, the pattern and zero keys, and ciphertexts of
-   14 lengths from 0 to 100 bytes. `cargo test` decrypts them all and compares the result with
-   libcrypto.
+   file covers every cipher name that `-E` takes, the pattern and zero keys, and ciphertexts
+   from 0 to 100 bytes. Stream modes get 14 lengths. Modes that need whole blocks get every
+   multiple of the block up to 48 bytes. `cargo test` decrypts them all and compares the
+   result with libcrypto.
 3. **The tests of the original.** The `-E` tests of `tests/TESTLIST` print the decrypted packets
    byte for byte like tcpdump.
 

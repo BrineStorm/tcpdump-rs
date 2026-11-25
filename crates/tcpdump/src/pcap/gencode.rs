@@ -51,8 +51,7 @@
 
 //! The code generator of filter expressions, after gencode.c and gencode.h
 //! of libpcap. The generator builds the flow graph of blocks and statements
-//! that optimize.c turns into a BPF program. The parts it does not have yet
-//! end the compilation with `** Not implemented`.
+//! that optimize.c turns into a BPF program.
 
 use std::net::IpAddr;
 
