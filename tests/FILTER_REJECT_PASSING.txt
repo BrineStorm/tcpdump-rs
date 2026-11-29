@@ -118,6 +118,7 @@ reject_link_proto_stp_RAW
 reject_lsh_by_32_gencode
 reject_mpls_invalid_id
 reject_net_unknown
+reject_pcap_invalid_version_1
 reject_pcap_invalid_version_2
 reject_pcap_linktype_reserved_field_not_zero
 reject_pcapng_invalid_version_1
@@ -134,6 +135,7 @@ reject_rarp_host_addr_raw
 reject_rarp_host_nonexistent
 reject_reason_invalid_PFLOG
 reject_rsh_by_32_gencode
+reject_shb_option_too_long
 reject_src_gateway
 reject_src_net_unknown
 reject_src_or_dst_net_unknown

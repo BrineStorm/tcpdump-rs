@@ -1080,7 +1080,7 @@ mod tests {
     #[test]
     fn constants_and_tables_match_the_original() {
         let source = read("print-juniper.c");
-        let dlt = read("../upstream-libpcap/pcap/dlt.h");
+        let dlt = read("../upstream-libpcap-1.11.1/pcap/dlt.h");
         let mut defines = c_constants(&[&dlt, &source]);
         defines.extend(c_enums(&source));
         let constants = module_constants(include_str!("print_juniper.rs"));

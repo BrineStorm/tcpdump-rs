@@ -51,7 +51,7 @@ pub use sf_pcap::{DumpFormat, Dumper};
 
 /// The version that the port of libpcap follows. pcap.c, pcap_lib_version
 /// on systems without a version text of their own.
-pub const PCAP_LIB_VERSION: &str = "libpcap version 1.10.7";
+pub const PCAP_LIB_VERSION: &str = "libpcap version 1.11.1";
 
 use std::ffi::OsStr;
 use std::fs::File;

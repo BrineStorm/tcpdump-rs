@@ -139,9 +139,6 @@ pub(super) fn check_header(
     let snaplen = get32(&hdr, 12, swapped);
     let linktype_field = get32(&hdr, 16, swapped);
 
-    if version_major < PCAP_VERSION_MAJOR {
-        return Err("archaic pcap savefile format".to_owned());
-    }
     // Versions 2.0 to 2.4 are supported, and 543.0 of DG/UX tcpdump.
     let supported = (version_major == PCAP_VERSION_MAJOR && version_minor <= PCAP_VERSION_MINOR)
         || (version_major == 543 && version_minor == 0);
@@ -719,7 +716,7 @@ mod tests {
         );
         assert_eq!(
             Builder::new(LE, (1, 9), 100, 1).open_error(),
-            "archaic pcap savefile format"
+            "unsupported pcap savefile version 1.9"
         );
         assert_eq!(
             Builder::new(BE, (2, 5), 100, 1).open_error(),

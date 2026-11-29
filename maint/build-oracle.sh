@@ -1,10 +1,12 @@
 #!/bin/sh
 # Builds the original tcpdump and libpcap on Linux as a reference for the
-# port, from the release tags cloned into upstream/ and upstream-libpcap/.
+# port, from the release tags cloned into upstream/ and upstream-libpcap-1.11.1/.
 # Needs cmake, flex, bison, a C compiler and the headers of libcrypto.
 # The result is target/oracle/root/bin/tcpdump, linked with libpcap
 # statically, like the build that the expected outputs come from.
 # With SMB=1 the build has the SMB printer and goes to target/oracle-smb.
+# LIBPCAP names another folder of libpcap sources and OUT another output
+# folder, for a build with another version of libpcap.
 #
 # Usage: sh maint/build-oracle.sh   (from the root of the project)
 set -eu
@@ -17,9 +19,12 @@ else
     out="$root/target/oracle"
     smb=OFF
 fi
+out="${OUT:-$out}"
+case "$out" in /*) ;; *) out="$root/$out" ;; esac
+libpcap="$root/${LIBPCAP:-upstream-libpcap-1.11.1}"
 jobs=$(nproc)
 
-cmake -S "$root/upstream-libpcap" -B "$out/libpcap" \
+cmake -S "$libpcap" -B "$out/libpcap" \
     -DCMAKE_BUILD_TYPE=RelWithDebInfo \
     -DCMAKE_INSTALL_PREFIX="$out/root" \
     -DBUILD_SHARED_LIBS=OFF \

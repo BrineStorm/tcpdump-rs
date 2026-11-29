@@ -293,7 +293,8 @@ mod tests {
             }
         }
         let pflog = std::fs::read_to_string(
-            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream-libpcap/pflog.h"),
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../../upstream-libpcap-1.11.1/pflog.h"),
         )
         .expect("pflog.h");
         let start = pflog.find("struct pfloghdr {").expect("struct pfloghdr");

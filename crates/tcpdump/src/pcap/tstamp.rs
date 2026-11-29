@@ -84,7 +84,8 @@ mod tests {
     #[test]
     fn the_types_are_those_of_libpcap() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let pcap_h = fs::read_to_string(root.join("upstream-libpcap/pcap/pcap.h")).expect("pcap.h");
+        let pcap_h =
+            fs::read_to_string(root.join("upstream-libpcap-1.11.1/pcap/pcap.h")).expect("pcap.h");
         let value = |name: &str| {
             pcap_h
                 .lines()
@@ -98,7 +99,8 @@ mod tests {
                 .parse::<i32>()
                 .expect("a number")
         };
-        let pcap_c = fs::read_to_string(root.join("upstream-libpcap/pcap.c")).expect("pcap.c");
+        let pcap_c =
+            fs::read_to_string(root.join("upstream-libpcap-1.11.1/pcap.c")).expect("pcap.c");
         let table = pcap_c
             .split("tstamp_type_choices[] = {")
             .nth(1)

@@ -195,8 +195,8 @@ mod tests {
     #[test]
     fn values_match_the_header_of_libpcap() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let bpf_h =
-            std::fs::read_to_string(root.join("upstream-libpcap/pcap/bpf.h")).expect("bpf.h");
+        let bpf_h = std::fs::read_to_string(root.join("upstream-libpcap-1.11.1/pcap/bpf.h"))
+            .expect("bpf.h");
         let mut defines = BTreeMap::new();
         for line in bpf_h.lines() {
             let mut words = line.split_whitespace();

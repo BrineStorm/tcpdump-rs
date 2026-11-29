@@ -199,7 +199,7 @@ pub fn linktype_to_dlt(linktype: u32) -> u32 {
 }
 
 /// `LINKTYPE_HIGH_MATCHING_MIN` and `LINKTYPE_HIGH_MATCHING_MAX`.
-pub const HIGH_MATCHING: std::ops::RangeInclusive<u32> = 104..=303;
+pub const HIGH_MATCHING: std::ops::RangeInclusive<u32> = 104..=305;
 
 /// Maps a `DLT_` value to the link-layer type of a capture file, or gives
 /// nothing for a value that capture files cannot name.
@@ -236,18 +236,23 @@ pub fn max_snaplen_for_dlt(dlt: u32) -> u32 {
 pub const DLT_NAMES: &[(u32, &str, &str)] = &[
     (0, "NULL", "BSD loopback"),
     (1, "EN10MB", "Ethernet"),
-    (6, "IEEE802", "Token ring"),
-    (7, "ARCNET", "BSD ARCNET"),
-    (8, "SLIP", "SLIP"),
-    (9, "PPP", "PPP"),
-    (10, "FDDI", "FDDI"),
+    (2, "EN3MB", "experimental Ethernet (3Mb/s)"),
+    (3, "AX25", "AX.25 layer 2"),
+    (4, "PRONET", "Proteon ProNET Token Ring"),
+    (5, "CHAOS", "MIT Chaosnet"),
+    (6, "IEEE802", "802.5 Token Ring"),
+    (7, "ARCNET", "BSD ARCnet"),
+    (8, "SLIP", "Serial Line IP"),
+    (9, "PPP", "Point-to-Point Protocol"),
+    (10, "FDDI", "Fiber Distributed Data Interface"),
+    (32, "REDBACK_SMARTEDGE", "Redback SmartEdge 400/800"),
     (11, "ATM_RFC1483", "RFC 1483 LLC-encapsulated ATM"),
-    (12, "RAW", "Raw IP"),
-    (15, "SLIP_BSDOS", "BSD/OS SLIP"),
-    (16, "PPP_BSDOS", "BSD/OS PPP"),
+    (12, "RAW", "Raw IPv4/IPv6"),
+    (15, "SLIP_BSDOS", "BSD/OS Serial Line IP"),
+    (16, "PPP_BSDOS", "BSD/OS Point-to-Point Protocol"),
     (19, "ATM_CLIP", "Linux Classical IP over ATM"),
-    (50, "PPP_SERIAL", "PPP over serial"),
-    (51, "PPP_ETHER", "PPPoE"),
+    (50, "PPP_SERIAL", "Point-to-Point Protocol over serial"),
+    (51, "PPP_ETHER", "PPPoE session packets"),
     (99, "SYMANTEC_FIREWALL", "Symantec Firewall"),
     (104, "C_HDLC", "Cisco HDLC"),
     (105, "IEEE802_11", "802.11"),
@@ -255,14 +260,14 @@ pub const DLT_NAMES: &[(u32, &str, &str)] = &[
     (108, "LOOP", "OpenBSD loopback"),
     (109, "ENC", "OpenBSD encapsulated IP"),
     (113, "LINUX_SLL", "Linux cooked v1"),
-    (114, "LTALK", "Localtalk"),
+    (114, "LTALK", "LocalTalk"),
     (117, "PFLOG", "OpenBSD pflog file"),
     (246, "PFSYNC", "Packet filter state syncing"),
     (119, "PRISM_HEADER", "802.11 plus Prism header"),
     (122, "IP_OVER_FC", "RFC 2625 IP-over-Fibre Channel"),
     (123, "SUNATM", "Sun raw ATM"),
     (127, "IEEE802_11_RADIO", "802.11 plus radiotap header"),
-    (129, "ARCNET_LINUX", "Linux ARCNET"),
+    (129, "ARCNET_LINUX", "Linux ARCnet"),
     (130, "JUNIPER_MLPPP", "Juniper Multi-Link PPP"),
     (131, "JUNIPER_MLFR", "Juniper Multi-Link Frame Relay"),
     (132, "JUNIPER_ES", "Juniper Encryption Services PIC"),
@@ -342,8 +347,8 @@ pub const DLT_NAMES: &[(u32, &str, &str)] = &[
     (202, "AX25_KISS", "AX.25 with KISS header"),
     (
         209,
-        "IPMB_LINUX",
-        "IPMB with Linux/Pigeon Point pseudo-header",
+        "I2C_LINUX",
+        "I2C with Linux/Pigeon Point pseudo-header",
     ),
     (
         215,
@@ -386,7 +391,7 @@ pub const DLT_NAMES: &[(u32, &str, &str)] = &[
         "NETANALYZER_TRANSPARENT",
         "Ethernet with Hilscher netANALYZER pseudo-header and with preamble and SFD",
     ),
-    (242, "IPOIB", "RFC 4391 IP-over-Infiniband"),
+    (242, "IPOIB", "RFC 4391 IP-over-InfiniBand"),
     (243, "MPEG_2_TS", "MPEG-2 transport stream"),
     (244, "NG40", "ng40 protocol tester Iub/Iur"),
     (245, "NFC_LLCP", "NFC LLCP PDUs with pseudo-header"),
@@ -453,11 +458,11 @@ pub const DLT_NAMES: &[(u32, &str, &str)] = &[
         "Elektrobit High Speed Capture and Replay (EBHSCR)",
     ),
     (280, "VPP_DISPATCH", "VPP graph dispatch tracer"),
-    (281, "DSA_TAG_BRCM", "Broadcom tag"),
-    (282, "DSA_TAG_BRCM_PREPEND", "Broadcom tag (prepended)"),
+    (281, "DSA_TAG_BRCM", "Broadcom infix DSA tag"),
+    (282, "DSA_TAG_BRCM_PREPEND", "Broadcom prefix DSA tag"),
     (283, "IEEE802_15_4_TAP", "IEEE 802.15.4 with pseudo-header"),
-    (284, "DSA_TAG_DSA", "Marvell DSA"),
-    (285, "DSA_TAG_EDSA", "Marvell EDSA"),
+    (284, "DSA_TAG_DSA", "Marvell infix 4-octet DSA tag"),
+    (285, "DSA_TAG_EDSA", "Marvell infix 8-octet DSA tag"),
     (286, "ELEE", "ELEE lawful intercept packets"),
     (
         287,
@@ -526,12 +531,14 @@ pub const DLT_NAMES: &[(u32, &str, &str)] = &[
     (160, "USER13", "Private use 13"),
     (161, "USER14", "Private use 14"),
     (162, "USER15", "Private use 15"),
-    (302, "EDK2_MM", "edk2 mm request serialization protocol"),
+    (302, "EDK2_MM", "EDK II MM request serialization protocol"),
     (
         303,
         "DEBUG_ONLY",
         "unstructured data for manual debugging only",
     ),
+    (304, "DECT_NR_TAP", "DECT-2020 New Radio TAP"),
+    (305, "ETW2", "Event Tracing for Windows messages v2"),
 ];
 
 /// The name of a link type without `DLT_`, or None for a value that
@@ -587,7 +594,7 @@ mod tests {
     #[test]
     fn dlt_values_map_to_the_link_types_of_files() {
         // pcap-common.c, dlt_to_linktype, with the DLT_ values of Linux.
-        for same in [0, 1, 10, 32, 50, 51, 99, 104, 113, 246, 258, 276, 303] {
+        for same in [0, 1, 10, 32, 50, 51, 99, 104, 113, 246, 258, 276, 303, 305] {
             assert_eq!(dlt_to_linktype(same), Some(same), "{same}");
         }
         assert_eq!(dlt_to_linktype(DLT_ATM_RFC1483), Some(100));
@@ -595,11 +602,11 @@ mod tests {
         assert_eq!(dlt_to_linktype(DLT_SLIP_BSDOS), Some(102));
         assert_eq!(dlt_to_linktype(DLT_PPP_BSDOS), Some(103));
         assert_eq!(dlt_to_linktype(DLT_ATM_CLIP), Some(106));
-        for none in [13, 14, 17, 18, 20, 31, 100, 101, 103, 304, 0xffff] {
+        for none in [13, 14, 17, 18, 20, 31, 100, 101, 103, 306, 0xffff] {
             assert_eq!(dlt_to_linktype(none), None, "{none}");
         }
         // Every type that a file can name reads and writes back unchanged.
-        for linktype in (0..=10).chain(100..=303) {
+        for linktype in (0..=10).chain(100..=305) {
             let dlt = linktype_to_dlt(linktype);
             assert_eq!(dlt_to_linktype(dlt), Some(linktype), "{linktype}");
         }
@@ -618,7 +625,8 @@ mod tests {
     #[test]
     fn names_match_the_sources_of_libpcap() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let dlt_h = fs::read_to_string(root.join("upstream-libpcap/pcap/dlt.h")).expect("dlt.h");
+        let dlt_h =
+            fs::read_to_string(root.join("upstream-libpcap-1.11.1/pcap/dlt.h")).expect("dlt.h");
         let mut defines = BTreeMap::new();
         for line in dlt_h.lines() {
             let mut words = line.split_whitespace();
@@ -636,7 +644,8 @@ mod tests {
             }
             name.parse::<u32>().expect("a number")
         };
-        let pcap_c = fs::read_to_string(root.join("upstream-libpcap/pcap.c")).expect("pcap.c");
+        let pcap_c =
+            fs::read_to_string(root.join("upstream-libpcap-1.11.1/pcap.c")).expect("pcap.c");
         let table = pcap_c
             .split("dlt_choices[] = {")
             .nth(1)

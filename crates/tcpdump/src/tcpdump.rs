@@ -2384,7 +2384,7 @@ mod tests {
         let line = pcap_lib_version();
         match tcpdump_capture::lib_version() {
             Ok(version) => assert_eq!(line, version),
-            Err(_) => assert_eq!(line, "libpcap version 1.10.7"),
+            Err(_) => assert_eq!(line, "libpcap version 1.11.1"),
         }
         assert!(line.starts_with("libpcap version ") || line.starts_with("Npcap version "));
     }
@@ -2400,7 +2400,7 @@ mod tests {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         let read = |path: &str| std::fs::read_to_string(root.join(path)).expect("VERSION");
         assert_eq!(read("upstream/VERSION").trim(), PACKAGE_VERSION);
-        assert!(PCAP_LIB_VERSION.ends_with(read("upstream-libpcap/VERSION").trim()));
+        assert!(PCAP_LIB_VERSION.ends_with(read("upstream-libpcap-1.11.1/VERSION").trim()));
         // tests/TESTrun takes these for the tests of 64-bit x86 systems.
         assert_eq!(
             run(&["--fp-type"]),
@@ -2490,7 +2490,7 @@ mod tests {
     #[test]
     fn a_read_file_names_its_link_type() {
         assert_eq!(link_type_text(1), ", link-type EN10MB (Ethernet)");
-        assert_eq!(link_type_text(12), ", link-type RAW (Raw IP)");
+        assert_eq!(link_type_text(12), ", link-type RAW (Raw IPv4/IPv6)");
         assert_eq!(link_type_text(5000), ", link-type 5000");
     }
 
@@ -2679,7 +2679,7 @@ mod tests {
     }
 
     /// The program of `ip` and of `ip and ip` without the optimizer, after
-    /// gencode.c and bpf_image.c of libpcap 1.10.7.
+    /// gencode.c and bpf_image.c of libpcap 1.11.1.
     const IP_PROGRAM: &str = "(000) ldh      [12]\n\
         (001) jeq      #0x800           jt 2\tjf 3\n\
         (002) ret      #262144\n\

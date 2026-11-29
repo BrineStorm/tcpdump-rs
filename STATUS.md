@@ -1,6 +1,6 @@
 # Status
 
-Upstream: tcpdump 4.99.7, tag `tcpdump-4.99.7`. Capture files are read the way libpcap 1.10.7
+Upstream: tcpdump 4.99.7, tag `tcpdump-4.99.7`. Capture files are read the way libpcap 1.11.1
 reads them.
 
 Original test suite: 642 of 642 tests pass, 11 more are skipped by the build settings. The
@@ -9,9 +9,9 @@ the SMB printer, and all 642 of its tests pass too. `tests/PASSING_SMB.txt` reco
 
 Filter tests of libpcap 1.11.1: 2879 of 4357 accept tests pass, 164 more are skipped. 1091
 programs of 1.11.1 differ from those of libpcap 1.10.7 and 387 filters of 1.11.1 are
-rejected by libpcap 1.10.7. 158 of 15671 reject tests pass, 450 more are skipped. In the
-others 1.11.1 words the error in another way, knows more link-layer type names or rejects
-filters that libpcap 1.10.7 accepts. 1300 of 1394 apply tests pass. In the others the
+rejected by libpcap 1.10.7. 160 of 15671 reject tests pass, 450 more are skipped. In the
+others 1.11.1 words the error in another way or rejects filters that libpcap 1.10.7
+accepts. 1300 of 1394 apply tests pass. In the others the
 programs of 1.11.1 give other results on the savefiles or libpcap 1.10.7 rejects the filter.
 169 of 178 tests of BPF programs written by hand pass, 2 more are skipped. In the others
 libpcap 1.10.7 pads an instruction without an operand. `tests/FILTER_DIFFERS.txt` lists them with the changes.
@@ -242,7 +242,7 @@ libpcap 1.10.7 pads an instruction without an operand. `tests/FILTER_DIFFERS.txt
 ## Differences of the system
 
 - The libpcap line of `--version` names the libpcap that the capture loads. Without one it
-  names libpcap 1.10.7, whose reading of capture files the port follows.
+  names libpcap 1.11.1, whose reading of capture files the port follows.
 - RPC program names print as numbers with `#`, like the build of the original on Ubuntu, which
   has no `rpc/rpc.h`. A build with that header prints the names from `/etc/rpc`.
 - On Unix with the standard output closed the port prints nothing and exits 0, since Rust opens

@@ -225,8 +225,11 @@ fn read_block(
     let Some((body, &trailer)) = buffer.split_last_chunk::<4>() else {
         return Err(too_short(block_type));
     };
-    if field32(trailer, swapped) != total_length {
-        return Err("block total length in header and trailer don't match".to_owned());
+    let trailer_length = field32(trailer, swapped);
+    if trailer_length != total_length {
+        return Err(format!(
+            "block total length in header {total_length} and trailer {trailer_length} don't match"
+        ));
     }
     let body_length = body.len();
     buffer.truncate(body_length);
@@ -1028,7 +1031,7 @@ mod tests {
             le().idb(1, 0, &[])
                 .raw_block(BT_EPB, 32, &[0; 20], 36)
                 .error(),
-            "block total length in header and trailer don't match"
+            "block total length in header 32 and trailer 36 don't match"
         );
     }
 
