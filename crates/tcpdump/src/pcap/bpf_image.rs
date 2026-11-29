@@ -146,6 +146,9 @@ pub fn bpf_image(p: &BpfInsn, n: i32) -> String {
         let jt = n.wrapping_add(1).wrapping_add(i32::from(p.jt));
         let jf = n.wrapping_add(1).wrapping_add(i32::from(p.jf));
         format!("({n:03}) {op:<8} {operand:<16} jt {jt}\tjf {jf}")
+    } else if operand.is_empty() {
+        // libpcap 1.11 prints an instruction without an operand unpadded.
+        format!("({n:03}) {op}")
     } else {
         format!("({n:03}) {op:<8} {operand}")
     }
@@ -172,7 +175,7 @@ mod tests {
             "(001) jeq      #0x800           jt 2\tjf 3"
         );
         assert_eq!(image(BPF_RET | BPF_K, 262_144, 2), "(002) ret      #262144");
-        assert_eq!(image(BPF_RET | BPF_A, 0, 3), "(003) ret      ");
+        assert_eq!(image(BPF_RET | BPF_A, 0, 3), "(003) ret");
         // The decimal numbers are signed.
         assert_eq!(
             image(BPF_ALU | BPF_ADD | BPF_K, u32::MAX, 4),
@@ -195,7 +198,7 @@ mod tests {
             image(BPF_LDX | BPF_W | BPF_LEN, 0, 9),
             "(009) ldx      #pktlen"
         );
-        assert_eq!(image(BPF_MISC | BPF_TAX, 0, 10), "(010) tax      ");
+        assert_eq!(image(BPF_MISC | BPF_TAX, 0, 10), "(010) tax");
         // ja shows its target, which may be behind it.
         assert_eq!(image(BPF_JMP | BPF_JA, 3, 11), "(011) ja       15");
         assert_eq!(
@@ -246,7 +249,7 @@ mod tests {
     #[test]
     fn names_match_the_sources_of_libpcap() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let source = std::fs::read_to_string(root.join("upstream-libpcap/bpf_image.c"))
+        let source = std::fs::read_to_string(root.join("upstream-libpcap-1.11.1/bpf_image.c"))
             .expect("bpf_image.c");
         let names: Vec<&str> = source
             .lines()

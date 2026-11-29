@@ -4649,7 +4649,7 @@ mod tests {
                 (011) add      #2\n\
                 (012) mul      #4\n\
                 (013) add      x\n\
-                (014) tax      \n\
+                (014) tax\n\
                 (015) ld       M[0]\n\
                 (016) ja       5\n\
                 (017) add      #0\n\

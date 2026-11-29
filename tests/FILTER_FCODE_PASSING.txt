@@ -1,4 +1,5 @@
 accept_fcode_div_by_0_x
+accept_fcode_insn_functions
 accept_fcode_ja_0x00000000
 accept_fcode_ja_1_OK
 accept_fcode_ja_neg_2_OK
@@ -12,11 +13,19 @@ accept_fcode_lsh_by_32_x
 accept_fcode_lsh_k
 accept_fcode_lsh_x
 accept_fcode_mod_by_0_x
+accept_fcode_neg_0_eq_0
+accept_fcode_neg_1_ne_1
+accept_fcode_neg_2147483647_eq_2147483649
+accept_fcode_neg_2147483648_eq_2147483648
+accept_fcode_neg_4294967295_eq_1
+accept_fcode_neg_neg_0_eq_0
+accept_fcode_neg_neg_1_eq_1
 accept_fcode_ret_1
 accept_fcode_ret_70773
 accept_fcode_rsh_by_32_x
 accept_fcode_rsh_k
 accept_fcode_rsh_x
+accept_fcode_self_test
 accept_fcode_st_M
 accept_fcode_stx_M
 apply_fcode_div_by_0_k

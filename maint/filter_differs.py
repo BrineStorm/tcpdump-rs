@@ -23,7 +23,6 @@ HEADER = """# Filter tests of libpcap 1.11.1 whose expected programs or filter r
 # relation       comparisons of two values end with `jeq x`
 # neg-constant   the negation of a constant gives the negated constant
 # byteop-load    `byte N | V` and `byte N & V` load the byte first
-# image          an instruction without an operand prints without padding
 # host-linktype  a host or a network checks a narrower link-layer type once
 #                for both addresses
 # decnet-dst     a DECnet destination in a short header compares four bytes
@@ -69,8 +68,7 @@ HEADER = """# Filter tests of libpcap 1.11.1 whose expected programs or filter r
 #                addresses and DECnet networks, which 1.10.7 accepts
 """
 
-ORDER = ['relation', 'neg-constant', 'byteop-load', 'image',
-         'host-linktype', 'decnet-dst', 'const-fold',
+ORDER = ['relation', 'neg-constant', 'byteop-load', 'host-linktype', 'decnet-dst', 'const-fold',
          'tran-load', 'isis-pdu-mask', 'range-one',
          'port-any', 'arcnet-old', 'wlan-data', 'field-neq', 'mtp3-load', 'slip-dir', 'mpls-bos', 'pppoes-sess',
          'isis-hdlc',
@@ -259,8 +257,6 @@ def reasons_of(key, expr, exp, got):
         reasons.add('neg-constant')
     if key.startswith('accept_byte_or') or key.startswith('accept_byte_and'):
         reasons.add('byteop-load')
-    if re.search(r'^\(\d+\) \S+ +$', got, re.M):
-        reasons.add('image')
     if 'and      #0x1f\n' in exp and 'and      #0x1f\n' not in got:
         reasons.add('isis-pdu-mask')
     if 'and      #0xff07ffff' in exp and 'and      #0xff07ffff' not in got:
@@ -311,7 +307,7 @@ def main():
         reasons = reasons_of(key, expr, exp, got)
         assert reasons, f'no known difference for {label}'
         # Without the changes of the program, the programs must match.
-        if reasons <= {'relation', 'image'}:
+        if reasons == {'relation'}:
             assert shape(exp, False) == shape(got, True), f'other changes in {label}'
         # The negation swaps the returns.
         if reasons == {'field-neq'}:
@@ -355,15 +351,10 @@ def main():
             reason = rejected_reason(label, expr, got)
         assert reason, f'no known difference for {label}: {got}'
         marks[label] = {reason}
-    # The dumps of the programs written by hand differ only in the padding.
+    # The dumps of the programs written by hand match.
     fcodes = open('target/tmp/filter-fcodes.txt', encoding='utf-8', newline='').read()
     for line in fcodes.split('\n'):
-        if not line:
-            continue
-        label, got, exp = line.split('\t')
-        unpadded = re.sub(r' +\\n', r'\\n', got)
-        assert label.startswith('accept_') and unpadded == exp, f'no known difference for {label}'
-        marks[label] = {'image'}
+        assert not line, f'no known difference for {line.split(chr(9))[0]}'
     with open('tests/FILTER_DIFFERS.txt', 'w', encoding='utf-8', newline='') as f:
         f.write(HEADER)
         for label in sorted(marks, key=alias_order):
