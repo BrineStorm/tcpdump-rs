@@ -1,4 +1,4 @@
-"""Writes tests/FILTER_DIFFERS.txt, the filter tests of libpcap master whose
+"""Writes tests/FILTER_DIFFERS.txt, the filter tests of libpcap 1.11.1 whose
 expected programs or filter results differ from what the code of libpcap
 1.10.7 gives, or that the code of libpcap 1.10.7 rejects.
 
@@ -7,17 +7,17 @@ target/tmp/filter-wrong.txt, the errors into target/tmp/filter-errors.txt,
 the failed reject tests into target/tmp/filter-rejects.txt and the failed
 apply tests into target/tmp/filter-applies.txt.
 Every wrong program and every error other than a missing part of the port
-needs a known difference of master, and the script stops on the first one
+needs a known difference of 1.11.1, and the script stops on the first one
 without it. The differences come from reading gencode.c, grammar.y,
 nametoaddr.c and bpf_image.c of both versions.
 """
 
 import re
 
-HEADER = """# Filter tests of libpcap master whose expected programs or filter results
+HEADER = """# Filter tests of libpcap 1.11.1 whose expected programs or filter results
 # differ from what the code of libpcap 1.10.7 gives. The tests run and must
 # fail. Each line has the test with the number of the alias and the changes of
-# master.
+# 1.11.1.
 # maint/filter_differs.py writes the file.
 #
 # relation       comparisons of two values end with `jeq x`
@@ -57,15 +57,15 @@ HEADER = """# Filter tests of libpcap master whose expected programs or filter r
 # gateway        the `gateway` keyword, which 1.10.7 leaves out when it is
 #                built with IPv6
 # jset-ones      the optimizer takes `jset #0xffffffff` as true for every
-#                value of A, master takes it as A != 0
+#                value of A, 1.11.1 takes it as A != 0
 #
 # The reject tests below fail because libpcap 1.10.7 gives another error or
 # accepts the filter. The other error is one that the sources of 1.10.7 can
 # print.
 #
-# message        master words the error in another way
+# message        1.11.1 words the error in another way
 # dlt-names      the names of link-layer types that 1.10.7 does not know
-# new-check      master rejects values out of range, malformed DECnet
+# new-check      1.11.1 rejects values out of range, malformed DECnet
 #                addresses and DECnet networks, which 1.10.7 accepts
 """
 
@@ -82,7 +82,7 @@ ORDER = ['relation', 'neg-constant', 'byteop-load', 'image',
 SOURCES = ['gencode.c', 'grammar.y.in', 'scanner.l', 'nametoaddr.c', 'optimize.c',
            'savefile.c', 'sf-pcap.c', 'sf-pcapng.c', 'testprogs/filtertest.c']
 
-# The checks of master that 1.10.7 lacks, by the expected error.
+# The checks of 1.11.1 that 1.10.7 lacks, by the expected error.
 NEW_CHECKS = [r'greater than maximum', r"^invalid DECnet address '", r'^invalid 802\.11 direction$',
               r"^'decnet' is not a valid qualifier for 'net'$",
               r'^link-layer protocol filtering not implemented for DLT_']
@@ -93,7 +93,7 @@ CONVERSIONS = {'d': '-?[0-9]+', 'i': '-?[0-9]+', 'u': '[0-9]+', 'x': '[0-9a-f]+'
                'X': '[0-9A-F]+', 'c': '.'}
 
 # The reasons that change the loads, or the constants of the jumps, of a
-# program. Any other reason keeps those of master.
+# program. Any other reason keeps those of 1.11.1.
 LOAD_CHANGES = {'slip-dir', 'mtp3-load', 'pppoes-sess', 'decnet-dst', 'isis-pdu-mask',
                 'byteop-load'}
 CONST_CHANGES = {'slip-dir', 'mtp3-load', 'decnet-dst', 'mpls-bos'}
@@ -148,8 +148,8 @@ def dlt_names():
     return set(re.findall(r'DLT_CHOICE\((\w+),', text))
 
 
-def reject_reason(label, expr, errstr, got, formats, dlts, master):
-    """The reason why a reject test of master fails with libpcap 1.10.7."""
+def reject_reason(label, expr, errstr, got, formats, dlts, newer):
+    """The reason why a reject test of 1.11.1 fails with libpcap 1.10.7."""
     if got == '<accepted>':
         return 'new-check' if any(re.search(c, errstr) for c in NEW_CHECKS) else None
     got = got.replace('\\n', '\n')
@@ -159,17 +159,17 @@ def reject_reason(label, expr, errstr, got, formats, dlts, master):
     reason = rejected_reason(label, expr, got)
     if reason:
         return reason
-    # filtertest.c of master puts this before the error of a savefile.
+    # filtertest.c of 1.11.1 puts this before the error of a savefile.
     prefix = 'Failed opening: '
     if got.startswith(prefix) and errstr.startswith(prefix):
         got, errstr = got[len(prefix):], errstr[len(prefix):]
     ours = [value for value, f in formats if f.fullmatch(got)]
     if not ours:
         return None
-    # Master no longer has the message at all.
-    if not any(value in master for value in ours):
+    # 1.11.1 no longer has the message at all.
+    if not any(value in newer for value in ours):
         return 'message'
-    # The error of master must be one that 1.10.7 cannot print.
+    # The error of 1.11.1 must be one that 1.10.7 cannot print.
     # A quoted name or a number may come from a conversion.
     pattern = ''
     for piece in re.split(r"('[^']*'|0x[0-9a-fA-F]+|\d+)", errstr):
@@ -185,7 +185,7 @@ def reject_reason(label, expr, errstr, got, formats, dlts, master):
 
 
 def rejected_reason(label, expr, error):
-    """The reason for an error of libpcap 1.10.7 on a filter of master."""
+    """The reason for an error of libpcap 1.10.7 on a filter of 1.11.1."""
     if '_DSA_TAG_' in label:
         return 'dsa-tag'
     if '_BACNET_MS_TP' in label or label.startswith('apply_mstp_'):
@@ -226,7 +226,7 @@ def applied_reason(savefile, expr):
 
 def shape(prog, ours):
     """The program without register numbers and jump targets. In our program
-    `sub x` with `jeq #0x0` becomes the `jeq x` of master."""
+    `sub x` with `jeq #0x0` becomes the `jeq x` of 1.11.1."""
     lines = []
     for line in prog.strip('\n').split('\n'):
         line = re.sub(r'^\(\d+\) ', '', line).rstrip()
@@ -317,7 +317,7 @@ def main():
         if reasons == {'field-neq'}:
             assert sorted(shape(exp, False)) == sorted(shape(got, True)), label
         # Our program must load the same fields and compare the same values
-        # as master, unless a reason changes them.
+        # as 1.11.1, unless a reason changes them.
         exp_lines, got_lines = shape(exp, False), shape(got, True)
         if not reasons & LOAD_CHANGES:
             assert loads(exp_lines) <= loads(got_lines), f'other loads in {label}'
@@ -335,13 +335,13 @@ def main():
         assert reason, f'no known difference for {label}: {error}'
         marks.setdefault(label, set()).add(reason)
     formats, dlts = c_formats(), dlt_names()
-    master = {value for value, _ in c_formats('upstream-libpcap-master')}
+    newer = {value for value, _ in c_formats('upstream-libpcap-1.11.1')}
     rejects = open('target/tmp/filter-rejects.txt', encoding='utf-8', newline='').read()
     for line in rejects.split('\n'):
         if not line:
             continue
         label, _, expr, errstr, got = line.split('\t')
-        reason = reject_reason(label, expr, errstr, got, formats, dlts, master)
+        reason = reject_reason(label, expr, errstr, got, formats, dlts, newer)
         assert reason, f'no known difference for {label}: {errstr} | {got}'
         marks[label] = {reason}
     applies = open('target/tmp/filter-applies.txt', encoding='utf-8', newline='').read()

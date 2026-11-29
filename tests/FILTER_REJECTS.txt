@@ -1,4 +1,4 @@
-# Filter reject tests of libpcap master, one per line with tabs between the
+# Filter reject tests of libpcap 1.11.1, one per line with tabs between the
 # label, the link-layer type, the netmask, the expression, the substring of the
 # error, the savefile and the reason to skip. `\t`, `\n` and `\\` stand for a
 # tab, a newline and a backslash. maint/filter_tests.py writes the file from

@@ -1,6 +1,6 @@
 """Writes tests/FILTER_REJECTS.txt, tests/FILTER_APPLIES.txt and
 tests/FILTER_FCODES.txt, the filter reject and apply tests and the tests of
-BPF programs written by hand of libpcap master.
+BPF programs written by hand of libpcap 1.11.1.
 
 testprogs/TESTrun builds the lists of these tests with Perl code, so this
 script runs that code with perl and prints the lists. It keeps the lines of
@@ -15,7 +15,7 @@ Run it from the root of the project. Perl comes with Git for Windows.
 
 import subprocess
 
-TESTRUN = 'upstream-libpcap-master/testprogs/TESTrun'
+TESTRUN = 'upstream-libpcap-1.11.1/testprogs/TESTrun'
 OUT = {'reject': 'tests/FILTER_REJECTS.txt', 'apply': 'tests/FILTER_APPLIES.txt',
        'fcode': 'tests/FILTER_FCODES.txt'}
 SCRIPT = 'target/tmp/filter_tests.pl'
@@ -71,20 +71,20 @@ exit 0;
 '''
 
 HEADER = {
-    'reject': r"""# Filter reject tests of libpcap master, one per line with tabs between the
+    'reject': r"""# Filter reject tests of libpcap 1.11.1, one per line with tabs between the
 # label, the link-layer type, the netmask, the expression, the substring of the
 # error, the savefile and the reason to skip. `\t`, `\n` and `\\` stand for a
 # tab, a newline and a backslash. maint/filter_tests.py writes the file from
 # testprogs/TESTrun.
 """,
-    'apply': r"""# Filter apply blocks of libpcap master, one per line with tabs between the
+    'apply': r"""# Filter apply blocks of libpcap 1.11.1, one per line with tabs between the
 # label, the netmask, the expression, the savefile in tests/filter/, the
 # filter results for the packets of the savefile with commas between them and
 # the reason to skip. Every block is a test with the optimizer and a test
 # without it. `\t`, `\n` and `\\` stand for a tab, a newline and a backslash.
 # maint/filter_tests.py writes the file from testprogs/TESTrun.
 """,
-    'fcode': r"""# BPF programs of libpcap master written by hand, one per line with tabs
+    'fcode': r"""# BPF programs of libpcap 1.11.1 written by hand, one per line with tabs
 # between the label, the instructions as hex in the byte order of a
 # cbpf-savefile, 1 if the program is valid, the output of bpf_dump for a valid
 # program, the savefile in tests/filter/, the filter results for the packets

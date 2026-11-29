@@ -7,12 +7,12 @@ Original test suite: 642 of 642 tests pass, 11 more are skipped by the build set
 test run stands for a build with libcrypto. With the feature `smb` it stands for a build with
 the SMB printer, and all 642 of its tests pass too. `tests/PASSING_SMB.txt` records them.
 
-Filter tests of libpcap master: 2879 of 4357 accept tests pass, 164 more are skipped. 1091
-programs of master differ from those of libpcap 1.10.7 and 387 filters of master are
+Filter tests of libpcap 1.11.1: 2879 of 4357 accept tests pass, 164 more are skipped. 1091
+programs of 1.11.1 differ from those of libpcap 1.10.7 and 387 filters of 1.11.1 are
 rejected by libpcap 1.10.7. 158 of 15671 reject tests pass, 450 more are skipped. In the
-others master words the error in another way, knows more link-layer type names or rejects
+others 1.11.1 words the error in another way, knows more link-layer type names or rejects
 filters that libpcap 1.10.7 accepts. 1300 of 1394 apply tests pass. In the others the
-programs of master give other results on the savefiles or libpcap 1.10.7 rejects the filter.
+programs of 1.11.1 give other results on the savefiles or libpcap 1.10.7 rejects the filter.
 169 of 178 tests of BPF programs written by hand pass, 2 more are skipped. In the others
 libpcap 1.10.7 pads an instruction without an operand. `tests/FILTER_DIFFERS.txt` lists them with the changes.
 

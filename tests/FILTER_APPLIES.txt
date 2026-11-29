@@ -1,4 +1,4 @@
-# Filter apply blocks of libpcap master, one per line with tabs between the
+# Filter apply blocks of libpcap 1.11.1, one per line with tabs between the
 # label, the netmask, the expression, the savefile in tests/filter/, the
 # filter results for the packets of the savefile with commas between them and
 # the reason to skip. Every block is a test with the optimizer and a test

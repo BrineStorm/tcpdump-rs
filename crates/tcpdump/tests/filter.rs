@@ -1,4 +1,4 @@
-//! The filter tests of libpcap. `testprogs/TESTrun` of the master branch
+//! The filter tests of libpcap. `testprogs/TESTrun` of libpcap 1.11.1
 //! lists filter expressions with the programs that `filtertest` prints for
 //! them. The tests run the compiler of the port on each expression and
 //! compare the program in the format of `-d`.
@@ -22,8 +22,8 @@ use tcpdump_rs::pcap::{Savefile, TstampPrecision};
 
 use crate::oracle::update_record;
 
-/// The test script of the master branch of libpcap.
-const TESTRUN: &str = "upstream-libpcap-master/testprogs/TESTrun";
+/// The test script of libpcap 1.11.1.
+const TESTRUN: &str = "upstream-libpcap-1.11.1/testprogs/TESTrun";
 
 /// `MAXIMUM_SNAPLEN` of filtertest.c.
 const MAXIMUM_SNAPLEN: u32 = 262_144;
@@ -321,7 +321,7 @@ impl TestNames {
 impl Names for TestNames {
     /// The order of getaddrinfo in glibc follows RFC 6724 and the system.
     /// The IPv4 addresses sorted and then the IPv6 addresses sorted is one
-    /// possible order and the one that libpcap master sorts into.
+    /// possible order and the one that libpcap 1.11.1 sorts into.
     fn addrinfo(&self, name: &str) -> Option<Vec<IpAddr>> {
         let mut addrs: Vec<IpAddr> = self
             .hosts
@@ -388,7 +388,7 @@ fn accept_tests(root: &Path) -> (Vec<AcceptTest>, usize) {
             skip = "Linux extensions".to_string();
         }
         if str_of("generate_offline_filter").is_some_and(|s| !s.is_empty()) {
-            skip = "filters for savefiles of libpcap master".to_string();
+            skip = "filters for savefiles of libpcap 1.11.1".to_string();
         }
         let snaplen = match get("snaplen") {
             Some(Value::Num(n)) => *n,
@@ -456,7 +456,7 @@ fn filter_accept_tests() {
     let (tests, skipped) = accept_tests(&root);
     let names =
         TestNames::new(&fs::read_to_string(root.join(TESTRUN)).expect("TESTrun of libpcap"));
-    let differs = master_differs(&root);
+    let differs = newer_differs(&root);
     let mut passed = BTreeSet::new();
     let mut failed = 0;
     let mut wrong = Vec::new();
@@ -484,7 +484,7 @@ fn filter_accept_tests() {
             }
             Err(e) => {
                 errors.push_str(&format!("{}\t{}\t{e}\n", test.label, test.expr));
-                // A test that master accepts and the code of libpcap 1.10.7
+                // A test that 1.11.1 accepts and the code of libpcap 1.10.7
                 // rejects.
                 if marked && !e.starts_with("** Not implemented") {
                     "rejected by libpcap 1.10.7".to_string()
@@ -624,7 +624,7 @@ fn run_apply(
     names: &TestNames,
 ) -> Result<String, String> {
     let path = root
-        .join("upstream-libpcap-master/tests/filter")
+        .join("upstream-libpcap-1.11.1/tests/filter")
         .join(&block.savefile);
     let mut file = Savefile::open(OsStr::new(&path), TstampPrecision::Micro)
         .map_err(|e| format!("Failed opening: {e}"))?;
@@ -665,7 +665,7 @@ fn filter_apply_tests() {
     }
     let names =
         TestNames::new(&fs::read_to_string(root.join(TESTRUN)).expect("TESTrun of libpcap"));
-    let differs = master_differs(&root);
+    let differs = newer_differs(&root);
     let blocks: Vec<ApplyBlock> = escaped_rows(&root.join("tests/FILTER_APPLIES.txt"))
         .into_iter()
         .map(
@@ -765,7 +765,7 @@ fn filter_fcode_tests() {
         eprintln!("{TESTRUN} is missing, the filter tests skip");
         return;
     }
-    let differs = master_differs(&root);
+    let differs = newer_differs(&root);
     let mut passed = BTreeSet::new();
     let (mut failed, mut skipped) = (0, 0);
     let mut stale = Vec::new();
@@ -805,7 +805,7 @@ fn filter_fcode_tests() {
                 }
                 Some(savefile) => {
                     let path = root
-                        .join("upstream-libpcap-master/tests/filter")
+                        .join("upstream-libpcap-1.11.1/tests/filter")
                         .join(savefile);
                     let mut file = Savefile::open(OsStr::new(&path), TstampPrecision::Micro)
                         .expect("a savefile of libpcap");
@@ -863,7 +863,7 @@ fn filter_fcode_tests() {
 fn run_reject(root: &Path, test: &RejectTest, names: &TestNames) -> Option<String> {
     if !test.savefile.is_empty() {
         let path = root
-            .join("upstream-libpcap-master/tests")
+            .join("upstream-libpcap-1.11.1/tests")
             .join(&test.savefile);
         return match Savefile::open(OsStr::new(&path), TstampPrecision::Micro) {
             Ok(_) => None,
@@ -905,7 +905,7 @@ fn filter_reject_tests() {
     }
     let names =
         TestNames::new(&fs::read_to_string(root.join(TESTRUN)).expect("TESTrun of libpcap"));
-    let differs = master_differs(&root);
+    let differs = newer_differs(&root);
     let tests = reject_tests(&root);
     let mut passed = BTreeSet::new();
     let mut skipped = 0;
@@ -973,9 +973,9 @@ fn filter_reject_tests() {
 }
 
 /// The tests that tests/FILTER_DIFFERS.txt marks. Their expected programs
-/// come from libpcap master and differ from the programs of 1.10.7, which
+/// come from libpcap 1.11.1 and differ from the programs of 1.10.7, which
 /// the port follows.
-fn master_differs(root: &Path) -> BTreeSet<String> {
+fn newer_differs(root: &Path) -> BTreeSet<String> {
     let text = fs::read_to_string(root.join("tests/FILTER_DIFFERS.txt")).unwrap_or_default();
     text.lines()
         .filter(|line| !line.starts_with('#') && !line.is_empty())

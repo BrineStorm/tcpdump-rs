@@ -45,14 +45,13 @@ administrator writes. The original also reads a `services` file in the current f
 ## Tests
 
 The test suite of the original decides what is correct. The tests read tcpdump 4.99.7 from
-`upstream/`, libpcap 1.10.7 from `upstream-libpcap/` and the filter tests of libpcap master
-from `upstream-libpcap-master/`.
+`upstream/`, libpcap 1.10.7 from `upstream-libpcap/` and the filter tests of libpcap 1.11.1
+from `upstream-libpcap-1.11.1/`.
 
 ```
 git clone --depth 1 --branch tcpdump-4.99.7 -c core.autocrlf=false -c core.eol=lf https://github.com/the-tcpdump-group/tcpdump upstream
 git clone --depth 1 --branch libpcap-1.10.7 -c core.autocrlf=false -c core.eol=lf https://github.com/the-tcpdump-group/libpcap upstream-libpcap
-git clone -c core.autocrlf=false -c core.eol=lf https://github.com/the-tcpdump-group/libpcap upstream-libpcap-master
-git -C upstream-libpcap-master checkout a18ae691ffb2bdec821d91d193a25c59b497ef36
+git clone --depth 1 --branch libpcap-1.11.1 -c core.autocrlf=false -c core.eol=lf https://github.com/the-tcpdump-group/libpcap upstream-libpcap-1.11.1
 cargo test
 ```
 

@@ -1,7 +1,7 @@
-# Filter tests of libpcap master whose expected programs or filter results
+# Filter tests of libpcap 1.11.1 whose expected programs or filter results
 # differ from what the code of libpcap 1.10.7 gives. The tests run and must
 # fail. Each line has the test with the number of the alias and the changes of
-# master.
+# 1.11.1.
 # maint/filter_differs.py writes the file.
 #
 # relation       comparisons of two values end with `jeq x`
@@ -41,15 +41,15 @@
 # gateway        the `gateway` keyword, which 1.10.7 leaves out when it is
 #                built with IPv6
 # jset-ones      the optimizer takes `jset #0xffffffff` as true for every
-#                value of A, master takes it as A != 0
+#                value of A, 1.11.1 takes it as A != 0
 #
 # The reject tests below fail because libpcap 1.10.7 gives another error or
 # accepts the filter. The other error is one that the sources of 1.10.7 can
 # print.
 #
-# message        master words the error in another way
+# message        1.11.1 words the error in another way
 # dlt-names      the names of link-layer types that 1.10.7 does not know
-# new-check      master rejects values out of range, malformed DECnet
+# new-check      1.11.1 rejects values out of range, malformed DECnet
 #                addresses and DECnet networks, which 1.10.7 accepts
 accept_0_arth_eq_0_unopt_0	relation
 accept_0_eq_0_unopt_0	relation

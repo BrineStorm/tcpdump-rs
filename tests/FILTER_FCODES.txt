@@ -1,4 +1,4 @@
-# BPF programs of libpcap master written by hand, one per line with tabs
+# BPF programs of libpcap 1.11.1 written by hand, one per line with tabs
 # between the label, the instructions as hex in the byte order of a
 # cbpf-savefile, 1 if the program is valid, the output of bpf_dump for a valid
 # program, the savefile in tests/filter/, the filter results for the packets
