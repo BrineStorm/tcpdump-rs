@@ -21,7 +21,6 @@ HEADER = """# Filter tests of libpcap master whose expected programs or filter r
 # maint/filter_differs.py writes the file.
 #
 # relation       comparisons of two values end with `jeq x`
-# load-register  an index load frees its register before it takes a new one
 # neg-constant   the negation of a constant gives the negated constant
 # byteop-load    `byte N | V` and `byte N & V` load the byte first
 # image          an instruction without an operand prints without padding
@@ -44,8 +43,6 @@ HEADER = """# Filter tests of libpcap master whose expected programs or filter r
 # mpls-bos       the bottom-of-stack bit of an outer MPLS label is checked
 #                with `jset`
 # pppoes-sess    the PPPoE session number is loaded as a halfword
-# protochain-ah  `protochain` skips an AH header by its length from the
-#                current offset, and IPv4 has no extra `add #0`
 # isis-hdlc      the IS-IS PDU type after a Cisco HDLC header is one byte
 #                further
 #
@@ -57,12 +54,8 @@ HEADER = """# Filter tests of libpcap master whose expected programs or filter r
 # wlan-ba        the 802.11 subtypes `ba` and `bar`
 # ppi-wlan       802.11 types and directions after a PPI header
 # eproto-names   the Ethernet protocols `lldp` and `slow`
-# arith-const    a zero divisor and a long shift are found only in constants,
-#                where 1.10.7 looks at the first load of the operand
-# protochain-reg `protochain` without a protocol frees all its registers
 # gateway        the `gateway` keyword, which 1.10.7 leaves out when it is
 #                built with IPv6
-# memregs        an expression uses fewer scratch registers
 # jset-ones      the optimizer takes `jset #0xffffffff` as true for every
 #                value of A, master takes it as A != 0
 #
@@ -76,13 +69,13 @@ HEADER = """# Filter tests of libpcap master whose expected programs or filter r
 #                addresses and DECnet networks, which 1.10.7 accepts
 """
 
-ORDER = ['relation', 'load-register', 'neg-constant', 'byteop-load', 'image',
+ORDER = ['relation', 'neg-constant', 'byteop-load', 'image',
          'host-linktype', 'decnet-dst', 'const-fold',
          'tran-load', 'isis-pdu-mask', 'range-one',
          'port-any', 'arcnet-old', 'wlan-data', 'field-neq', 'mtp3-load', 'slip-dir', 'mpls-bos', 'pppoes-sess',
-         'protochain-ah', 'isis-hdlc',
+         'isis-hdlc',
          'dsa-tag', 'bacnet', 'vxlan', 'wlan-ba', 'ppi-wlan', 'eproto-names',
-         'arith-const', 'protochain-reg', 'gateway', 'memregs', 'jset-ones',
+         'gateway', 'jset-ones',
          'message', 'dlt-names', 'new-check']
 
 # The sources of libpcap 1.10.7 that print errors of filtertest.
@@ -102,7 +95,7 @@ CONVERSIONS = {'d': '-?[0-9]+', 'i': '-?[0-9]+', 'u': '[0-9]+', 'x': '[0-9a-f]+'
 # The reasons that change the loads, or the constants of the jumps, of a
 # program. Any other reason keeps those of master.
 LOAD_CHANGES = {'slip-dir', 'mtp3-load', 'pppoes-sess', 'decnet-dst', 'isis-pdu-mask',
-                'protochain-ah', 'byteop-load'}
+                'byteop-load'}
 CONST_CHANGES = {'slip-dir', 'mtp3-load', 'decnet-dst', 'mpls-bos'}
 
 
@@ -206,16 +199,8 @@ def rejected_reason(label, expr, error):
         return 'ppi-wlan'
     if re.fullmatch(r"unknown ether proto '(lldp|slow)'", error):
         return 'eproto-names'
-    if (error in ('division by zero', 'modulus by zero', 'shift by more than 31 bits')
-            and re.search(r'([/%]|<<|>>) *\(', expr)):
-        return 'arith-const'
-    if (error == 'too many registers needed to evaluate expression'
-            and re.search(r'^protochain \d+( and protochain \d+)+$', expr)):
-        return 'protochain-reg'
     if error == "'gateway' not supported in this configuration":
         return 'gateway'
-    if error == 'too many registers needed to evaluate expression':
-        return 'memregs'
     if (error == 'expression rejects all packets'
             and re.search(r'& 0xFFFFFFFF == 0$', expr) and '_opt_' in label):
         return 'jset-ones'
@@ -225,9 +210,6 @@ def rejected_reason(label, expr, error):
 def applied_reason(savefile, expr):
     """The reason for other filter results of libpcap 1.10.7 on a savefile.
     Each case comes from the programs of both versions for the savefile."""
-    # gen_protochain of 1.10.7 misses the protocol after a second AH header.
-    if savefile.startswith('AH-in-AH-') and re.fullmatch(r'protochain \d+', expr):
-        return 'protochain-ah'
     if re.search(r'\b(h?sio|h?opc|h?dpc|h?sls|vpi|vci) *!=', expr):
         return 'field-neq'
     # The savefile has Cisco HDLC frames.
@@ -273,9 +255,6 @@ def reasons_of(key, expr, exp, got):
         reasons.add('range-one')
     if re.search(r'\) sub +x$', got, re.M) and 'jeq      x' in exp:
         reasons.add('relation')
-    if (re.search(r'\[x \+ \d+\]', got)
-            and re.findall(r'M\[\d+\]', exp) != re.findall(r'M\[\d+\]', got)):
-        reasons.add('load-register')
     if 'neg' in got and 'neg' not in exp:
         reasons.add('neg-constant')
     if key.startswith('accept_byte_or') or key.startswith('accept_byte_and'):
@@ -303,8 +282,6 @@ def reasons_of(key, expr, exp, got):
         reasons.add('mpls-bos')
     if re.search(r'\bpppoes +\d', expr) and 'and      #0xffff\n' in got:
         reasons.add('pppoes-sess')
-    if 'protochain' in expr and 'txa' in got and 'txa' not in exp:
-        reasons.add('protochain-ah')
     exp_lines, got_lines = shape(exp, False), shape(got, True)
     # The optimizer of 1.10.7 joins the checks in another order.
     if (re.search(r'\bport(range)?\b', expr) and not re.search(r'tcp|udp|sctp', expr)
@@ -334,7 +311,7 @@ def main():
         reasons = reasons_of(key, expr, exp, got)
         assert reasons, f'no known difference for {label}'
         # Without the changes of the program, the programs must match.
-        if reasons <= {'relation', 'load-register', 'image'}:
+        if reasons <= {'relation', 'image'}:
             assert shape(exp, False) == shape(got, True), f'other changes in {label}'
         # The negation swaps the returns.
         if reasons == {'field-neq'}:

@@ -7,11 +7,11 @@ Original test suite: 642 of 642 tests pass, 11 more are skipped by the build set
 test run stands for a build with libcrypto. With the feature `smb` it stands for a build with
 the SMB printer, and all 642 of its tests pass too. `tests/PASSING_SMB.txt` records them.
 
-Filter tests of libpcap master: 2874 of 4357 accept tests pass, 164 more are skipped. 1080
-programs of master differ from those of libpcap 1.10.7 and 403 filters of master are
+Filter tests of libpcap master: 2879 of 4357 accept tests pass, 164 more are skipped. 1091
+programs of master differ from those of libpcap 1.10.7 and 387 filters of master are
 rejected by libpcap 1.10.7. 158 of 15671 reject tests pass, 450 more are skipped. In the
 others master words the error in another way, knows more link-layer type names or rejects
-filters that libpcap 1.10.7 accepts. 1292 of 1394 apply tests pass. In the others the
+filters that libpcap 1.10.7 accepts. 1300 of 1394 apply tests pass. In the others the
 programs of master give other results on the savefiles or libpcap 1.10.7 rejects the filter.
 169 of 178 tests of BPF programs written by hand pass, 2 more are skipped. In the others
 libpcap 1.10.7 pads an instruction without an operand. `tests/FILTER_DIFFERS.txt` lists them with the changes.
@@ -203,6 +203,8 @@ libpcap 1.10.7 pads an instruction without an operand. `tests/FILTER_DIFFERS.txt
   work. The apply tests run filters over the savefiles of libpcap, and BPF programs written by
   hand are validated, printed and run over a savefile. The filters of NULL, LOOP and ENC
   savefiles check every value of `AF_INET6`, and a live capture takes the value of its system.
+  The compiler takes the fixes of libpcap 1.11.1 for `protochain`, index loads and constant
+  divisors.
 - Stage 4, capture from an interface. The crate `tcpdump-capture` loads libpcap when the
   program first needs it. That is the wpcap.dll of Npcap on Windows and the shared libpcap of
   the system elsewhere, `libpcap.so.1` or `libpcap.so.0.8` of Debian and Ubuntu. `-D` lists the
@@ -230,6 +232,12 @@ libpcap 1.10.7 pads an instruction without an operand. `tests/FILTER_DIFFERS.txt
 - A file of secrets for `-E` may name other files 16 levels deep. The original has no limit and
   crashes on a file that names itself.
 - `--version` prints no OpenSSL version, since the cryptography of the port is its own.
+- The filter compiler takes four fixes of libpcap 1.11.1. `protochain` skips a chain of AH
+  headers by their lengths and frees its register, an index load frees its register after the
+  load, and a zero divisor or a long shift is rejected only as a constant. With libpcap 1.10.7
+  a packet with two AH headers loops or matches the wrong bytes, and a long expression with an
+  index may overwrite the offset of a variable link-layer header. `-d` prints the programs of
+  1.11.1 for such filters.
 
 ## Differences of the system
 

@@ -1491,9 +1491,10 @@ impl<'a> Compiler<'a> {
         self.arths[inst].b = Some(b);
     }
 
+    /// The register handling follows libpcap 1.11.1. In 1.10.7 the index
+    /// register is freed before the load uses it, and the variable part of
+    /// an offset may take that register and get overwritten.
     fn gen_load_internal(&mut self, proto: i32, inst: usize, size: u32) -> R<usize> {
-        let regno = self.alloc_reg()?;
-        self.free_reg(self.arths[inst].regno);
         let size = match size {
             1 => BPF_B,
             2 => BPF_H,
@@ -1574,6 +1575,8 @@ impl<'a> Compiler<'a> {
             }
             _ => return Err(self.bpf_error("unsupported index operation")),
         }
+        self.free_reg(self.arths[inst].regno);
+        let regno = self.alloc_reg()?;
         self.arths[inst].regno = regno;
         let s = self.new_stmt_k(op(BPF_ST), regno as u32);
         self.sappend(inst_s, s);
@@ -1631,9 +1634,16 @@ impl<'a> Compiler<'a> {
         b
     }
 
+    /// The check of a constant divisor or shift follows libpcap 1.11.1. In
+    /// 1.10.7 it looks at the first load of any operand, so `len / (0 + 1)`
+    /// is rejected as a division by zero.
     fn gen_arth_internal(&mut self, code: i32, a0: usize, a1: usize) -> R<usize> {
         let first = self.ic.stmts[self.arths[a1].s];
-        let imm = first.code == op(BPF_LD | BPF_IMM);
+        // A constant from gen_loadi is `ld #k` and `st M[r]` and nothing else.
+        let imm = first.code == op(BPF_LD | BPF_IMM)
+            && first.next.is_some_and(|n| {
+                self.ic.stmts[n].code == op(BPF_ST) && self.ic.stmts[n].next.is_none()
+            });
         if code == op(BPF_DIV) && imm && first.k == 0 {
             return Err(self.bpf_error("division by zero"));
         } else if code == op(BPF_MOD) && imm && first.k == 0 {
@@ -2656,10 +2666,13 @@ impl<'a> Compiler<'a> {
     /// headers. The program walks the IPv6 extension headers and the AH
     /// headers in a loop, which the optimizer cannot handle, so the
     /// filter is left unoptimized. gencode.c, gen_protochain.
+    ///
+    /// The register and the skipping of AH headers follow libpcap 1.11.1,
+    /// which fixes two bugs of 1.10.7. There `protochain` without a protocol
+    /// never frees a register, and an AH header sets X to its own length
+    /// in place of adding it, so a packet with two AH headers loops or
+    /// matches the wrong bytes.
     fn gen_protochain(&mut self, v: u32, proto: u8) -> R<usize> {
-        // The register is taken before Q_DEFAULT splits into IPv4 and
-        // IPv6, and that case never frees it.
-        let reg2 = self.alloc_reg()?;
         match proto {
             Q_IP | Q_IPV6 => {}
             Q_DEFAULT => {
@@ -2675,7 +2688,6 @@ impl<'a> Compiler<'a> {
         }
         self.no_optimize = true;
         let nl = self.off_linkpl.constant_part.wrapping_add(self.off_nl);
-        let reg = reg2 as u32;
         // The statements in order. In the C code `s[0]` is an unused
         // statement, so the indexes here are one lower.
         let mut s = Vec::new();
@@ -2699,6 +2711,8 @@ impl<'a> Compiler<'a> {
         let fix2 = self.new_stmt_k(jmp(BPF_JEQ), IPPROTO_NONE);
         s.push(fix2);
         self.ic.stmts[fix5].jf = Some(fix2);
+        let reg2 = self.alloc_reg()?;
+        let reg = reg2 as u32;
         let mut fix3 = None;
         if proto == Q_IPV6 {
             let mut checks = Vec::new();
@@ -2736,29 +2750,21 @@ impl<'a> Compiler<'a> {
             for check in checks {
                 self.ic.stmts[check].jt = Some(v6advance);
             }
-        } else {
-            let nop = self.new_stmt_k(op(BPF_ALU | BPF_ADD | BPF_K), 0);
-            self.ic.stmts[fix2].jf = Some(nop);
-            s.push(nop);
         }
-        // Skips an AH header.
+        // Skips an AH header, whose second byte is its length in 4-byte
+        // units after the first 8 bytes.
         let ahcheck = self.new_stmt_k(jmp(BPF_JEQ), IPPROTO_AH);
-        if let Some(fix3) = fix3 {
-            self.ic.stmts[fix3].jf = Some(ahcheck);
-        }
+        self.ic.stmts[fix3.unwrap_or(fix2)].jf = Some(ahcheck);
         s.push(ahcheck);
-        let txa = self.new_stmt(op(BPF_MISC | BPF_TXA));
-        self.ic.stmts[ahcheck].jt = Some(txa);
-        s.push(txa);
+        let ahadvance = self.new_stmt_k(op(BPF_LD | BPF_IND | BPF_B), nl);
+        self.ic.stmts[ahcheck].jt = Some(ahadvance);
+        s.push(ahadvance);
         for (code, k) in [
-            (op(BPF_LD | BPF_IND | BPF_B), nl),
             (op(BPF_ST), reg),
-            (op(BPF_MISC | BPF_TXA), 0),
-            (op(BPF_ALU | BPF_ADD | BPF_K), 1),
-            (op(BPF_MISC | BPF_TAX), 0),
-            (op(BPF_LD | BPF_IND | BPF_B), nl),
+            (op(BPF_LD | BPF_IND | BPF_B), nl.wrapping_add(1)),
             (op(BPF_ALU | BPF_ADD | BPF_K), 2),
             (op(BPF_ALU | BPF_MUL | BPF_K), 4),
+            (op(BPF_ALU | BPF_ADD | BPF_X), 0),
             (op(BPF_MISC | BPF_TAX), 0),
             (op(BPF_LD | BPF_MEM), reg),
         ] {
@@ -4621,37 +4627,35 @@ mod tests {
         );
     }
 
-    /// The loop of gen_protochain in gencode.c of libpcap 1.10.7, which
-    /// libpcap master has rewritten. The filter is never optimized.
+    /// The loop of gen_protochain as libpcap 1.11.1 fixed it, where an AH
+    /// header adds its length to X. The program is the one of the accept
+    /// test `ip_protochain` of libpcap, with the padding of bpf_image of
+    /// 1.10.7. The filter is never optimized.
     #[test]
-    fn protochain_follows_libpcap_1_10_7() {
+    fn protochain_follows_libpcap_1_11_1() {
         assert_eq!(
             program("ip protochain 17", DLT_RAW).as_deref(),
             Ok("(000) ldb      [0]\n\
                 (001) and      #0xf0\n\
-                (002) jeq      #0x40            jt 3\tjf 24\n\
+                (002) jeq      #0x40            jt 3\tjf 20\n\
                 (003) ldb      [9]\n\
                 (004) ldxb     4*([0]&0xf)\n\
-                (005) jeq      #0x11            jt 21\tjf 6\n\
-                (006) jeq      #0x3b            jt 21\tjf 7\n\
-                (007) add      #0\n\
-                (008) jeq      #0x33            jt 9\tjf 21\n\
-                (009) txa      \n\
-                (010) ldb      [x + 0]\n\
-                (011) st       M[0]\n\
-                (012) txa      \n\
-                (013) add      #1\n\
+                (005) jeq      #0x11            jt 17\tjf 6\n\
+                (006) jeq      #0x3b            jt 17\tjf 7\n\
+                (007) jeq      #0x33            jt 8\tjf 17\n\
+                (008) ldb      [x + 0]\n\
+                (009) st       M[0]\n\
+                (010) ldb      [x + 1]\n\
+                (011) add      #2\n\
+                (012) mul      #4\n\
+                (013) add      x\n\
                 (014) tax      \n\
-                (015) ldb      [x + 0]\n\
-                (016) add      #2\n\
-                (017) mul      #4\n\
-                (018) tax      \n\
-                (019) ld       M[0]\n\
-                (020) ja       5\n\
-                (021) add      #0\n\
-                (022) jeq      #0x11            jt 23\tjf 24\n\
-                (023) ret      #262144\n\
-                (024) ret      #0\n")
+                (015) ld       M[0]\n\
+                (016) ja       5\n\
+                (017) add      #0\n\
+                (018) jeq      #0x11            jt 19\tjf 20\n\
+                (019) ret      #262144\n\
+                (020) ret      #0\n")
         );
     }
 
@@ -4697,19 +4701,62 @@ mod tests {
         }
     }
 
-    /// `protochain` without a protocol takes a register that it never
-    /// frees, so 15 of them fit into the 16 registers and 16 do not.
+    /// `protochain` without a protocol frees its register like in libpcap
+    /// 1.11.1, so 16 of them use M[0] alone. libpcap 1.10.7 leaks one
+    /// register for each and runs out of registers at the 16th.
     #[test]
-    fn protochain_without_a_protocol_keeps_a_register() {
-        let chain = |n: u32| {
-            let parts: Vec<String> = (1..=n).map(|i| format!("protochain {i}")).collect();
-            parts.join(" and ")
-        };
-        assert!(program(&chain(15), DLT_EN10MB).is_ok());
-        assert_eq!(
-            program(&chain(16), DLT_EN10MB),
-            Err("too many registers needed to evaluate expression".to_string())
-        );
+    fn protochain_without_a_protocol_frees_its_register() {
+        let parts: Vec<String> = (1..=16).map(|i| format!("protochain {i}")).collect();
+        let prog = program(&parts.join(" and "), DLT_EN10MB).unwrap();
+        assert!(prog.contains("M[0]"));
+        assert!(!prog.contains("M[1]"));
+    }
+
+    /// An index load frees its register after the load and only then takes
+    /// a new one, like in libpcap 1.11.1. With 14 constants held, the
+    /// variable offset of 802.11 gets the last free register and keeps it.
+    /// libpcap 1.10.7 gives the freed index register to that offset, and
+    /// the next sum overwrites it. testprogs/TESTrun of libpcap,
+    /// 15_memregs_before_tcp_IEEE802_11, shows the bug.
+    #[test]
+    fn an_index_load_keeps_its_register_until_the_load() {
+        let prog = program(
+            "1+(2+(3+(4+(5+(6+(7+(8+(9+(10+(11+(12+(13+(14+tcp[64])))))))))))))==0",
+            DLT_IEEE802_11,
+        )
+        .unwrap();
+        let offset = prog
+            .lines()
+            .find_map(|l| l.strip_prefix("(003) st       "))
+            .unwrap();
+        let stores: Vec<&str> = prog
+            .lines()
+            .filter_map(|l| l.split_once(") st       ").map(|(_, r)| r))
+            .collect();
+        // Only the setup of the offset and its 802.11 adjustment store into it.
+        assert_eq!(stores.iter().filter(|&&r| r == offset).count(), 2, "{prog}");
+    }
+
+    /// A zero divisor or a long shift is rejected only when the operand is
+    /// a plain constant, like in libpcap 1.11.1. libpcap 1.10.7 looks at the
+    /// first load of the operand. testprogs/TESTrun of libpcap,
+    /// not_div_by_0 and the like.
+    #[test]
+    fn only_a_constant_operand_is_checked() {
+        for expr in [
+            "len / (0 + 1) == 0",
+            "len % (0 + 1) == 0",
+            "len << (32 - 1) == 0",
+        ] {
+            assert!(program(expr, DLT_EN10MB).is_ok(), "{expr}");
+        }
+        for (expr, message) in [
+            ("len / 0 == 0", "division by zero"),
+            ("len % 0 == 0", "modulus by zero"),
+            ("len >> 32 == 0", "shift by more than 31 bits"),
+        ] {
+            assert_eq!(program(expr, DLT_EN10MB), Err(message.to_owned()), "{expr}");
+        }
     }
 
     /// The VNI of Geneve has 24 bits. gencode.c, gen_geneve_check.
