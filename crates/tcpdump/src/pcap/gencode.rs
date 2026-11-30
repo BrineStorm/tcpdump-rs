@@ -1621,38 +1621,30 @@ impl<'a> Compiler<'a> {
         })
     }
 
+    /// Compares A with X in one jump, `jeq x` included.
     fn gen_relation_internal(&mut self, code: i32, a0: usize, a1: usize, reversed: bool) -> usize {
         let s0 = self.xfer_to_x(a1);
         let s1 = self.xfer_to_a(a0);
-        let b = if code == op(BPF_JEQ) {
-            let s2 = self.new_stmt(op(BPF_ALU | BPF_SUB | BPF_X));
-            self.sappend(s1, s2);
-            self.new_block(jmp(BPF_JEQ))
-        } else {
-            self.new_block(op(BPF_JMP | BPF_X) | code)
-        };
-        if reversed {
-            self.not(b);
-        }
         let (arth0, arth1) = (self.arths[a0], self.arths[a1]);
         self.sappend(s0, s1);
         self.sappend(arth1.s, s0);
         self.sappend(arth0.s, arth1.s);
+        let mut b = self.new_block(op(BPF_JMP | BPF_X) | code);
         self.ic.blocks[b].stmts = Some(arth0.s);
+        if reversed {
+            self.not(b);
+        }
         self.free_reg(arth0.regno);
         self.free_reg(arth1.regno);
-        // The protocol checks of both values come first.
-        let checks = match (arth0.b, arth1.b) {
-            (Some(b0), Some(b1)) => {
-                let b1 = self.and(b0, b1);
-                Some(b1)
-            }
-            (b0, b1) => b0.or(b1),
-        };
-        match checks {
-            Some(checks) => self.and(checks, b),
-            None => b,
+        // The protocol checks of the second value come first, then those of
+        // the first value.
+        if let Some(b0) = arth0.b {
+            b = self.and(b0, b);
         }
+        if let Some(b1) = arth1.b {
+            b = self.and(b1, b);
+        }
+        b
     }
 
     /// The check of a constant divisor or shift follows libpcap 1.11.1. In

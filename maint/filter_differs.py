@@ -20,7 +20,6 @@ HEADER = """# Filter tests of libpcap 1.11.1 whose expected programs or filter r
 # 1.11.1.
 # maint/filter_differs.py writes the file.
 #
-# relation       comparisons of two values end with `jeq x`
 # neg-constant   the negation of a constant gives the negated constant
 # host-linktype  a host or a network checks a narrower link-layer type once
 #                for both addresses
@@ -57,7 +56,7 @@ HEADER = """# Filter tests of libpcap 1.11.1 whose expected programs or filter r
 #                addresses and DECnet networks, which 1.10.7 accepts
 """
 
-ORDER = ['relation', 'neg-constant', 'host-linktype', 'decnet-dst', 'const-fold',
+ORDER = ['neg-constant', 'host-linktype', 'decnet-dst', 'const-fold',
          'tran-load', 'range-one',
          'port-any', 'arcnet-old', 'field-neq', 'slip-dir', 'pppoes-sess',
          'isis-hdlc',
@@ -201,27 +200,15 @@ def applied_reason(savefile, expr):
     return None
 
 
-def shape(prog, ours):
-    """The program without register numbers and jump targets. In our program
-    `sub x` with `jeq #0x0` becomes the `jeq x` of 1.11.1."""
+def shape(prog):
+    """The program without register numbers and jump targets."""
     lines = []
     for line in prog.strip('\n').split('\n'):
         line = re.sub(r'^\(\d+\) ', '', line).rstrip()
         line = re.sub(r'jt \d+\tjf \d+', 'J', line)
         line = re.sub(r'M\[\d+\]', 'M[]', line)
         lines.append(re.sub(r'\s+', ' ', line))
-    if not ours:
-        return lines
-    out = []
-    i = 0
-    while i < len(lines):
-        if lines[i] == 'sub x' and i + 1 < len(lines) and lines[i + 1].startswith('jeq #0x0 '):
-            out.append('jeq x J')
-            i += 2
-        else:
-            out.append(lines[i])
-            i += 1
-    return out
+    return lines
 
 
 def reasons_of(key, expr, exp, got):
@@ -230,8 +217,6 @@ def reasons_of(key, expr, exp, got):
         reasons.add('tran-load')
     if 'portrange' in expr and 'jge' in got and 'jge' not in exp:
         reasons.add('range-one')
-    if re.search(r'\) sub +x$', got, re.M) and 'jeq      x' in exp:
-        reasons.add('relation')
     if 'neg' in got and 'neg' not in exp:
         reasons.add('neg-constant')
     if 'and      #0xff07ffff' in exp and 'and      #0xff07ffff' not in got:
@@ -245,7 +230,7 @@ def reasons_of(key, expr, exp, got):
         reasons.add('slip-dir')
     if re.search(r'\bpppoes +\d', expr) and 'and      #0xffff\n' in got:
         reasons.add('pppoes-sess')
-    exp_lines, got_lines = shape(exp, False), shape(got, True)
+    exp_lines, got_lines = shape(exp), shape(got)
     # The optimizer of 1.10.7 joins the checks in another order.
     if (re.search(r'\bport(range)?\b', expr) and not re.search(r'tcp|udp|sctp', expr)
             and (len(exp_lines) < len(got_lines)
@@ -274,14 +259,12 @@ def main():
         reasons = reasons_of(key, expr, exp, got)
         assert reasons, f'no known difference for {label}'
         # Without the changes of the program, the programs must match.
-        if reasons == {'relation'}:
-            assert shape(exp, False) == shape(got, True), f'other changes in {label}'
         # The negation swaps the returns.
         if reasons == {'field-neq'}:
-            assert sorted(shape(exp, False)) == sorted(shape(got, True)), label
+            assert sorted(shape(exp)) == sorted(shape(got)), label
         # Our program must load the same fields and compare the same values
         # as 1.11.1, unless a reason changes them.
-        exp_lines, got_lines = shape(exp, False), shape(got, True)
+        exp_lines, got_lines = shape(exp), shape(got)
         if not reasons & LOAD_CHANGES:
             assert loads(exp_lines) <= loads(got_lines), f'other loads in {label}'
         if not reasons & CONST_CHANGES:
