@@ -1084,15 +1084,17 @@ impl<'a> Compiler<'a> {
         self.gen_ncmp(offrel, offset, size, mask, BPF_JEQ, false, v)
     }
 
-    /// Fails unless the link type has an 802.11 header.
+    /// Fails on `kw` unless the link type has an 802.11 header.
     ///
     /// gencode.c, gen_p80211_type and gen_p80211_fcdir.
-    fn check_802_11(&mut self, msg: &str) -> R<()> {
+    fn check_802_11(&mut self, kw: &str) -> R<()> {
         match self.linktype {
-            DLT_IEEE802_11 | DLT_PRISM_HEADER | DLT_IEEE802_11_RADIO_AVS | DLT_IEEE802_11_RADIO => {
-                Ok(())
-            }
-            _ => Err(self.bpf_error(msg.to_string())),
+            DLT_IEEE802_11
+            | DLT_PRISM_HEADER
+            | DLT_IEEE802_11_RADIO_AVS
+            | DLT_IEEE802_11_RADIO
+            | DLT_PPI => Ok(()),
+            _ => self.fail_kw_on_dlt(kw),
         }
     }
 
@@ -2237,33 +2239,13 @@ impl<'a> Compiler<'a> {
             DLT_BACNET_MS_TP => self.gen_mcmp(OffRel::LinkHdr, 0, BPF_W, 0x55ff_0000, 0xffff_0000),
             DLT_IPNET => self.gen_ipnet_linktype(ll_proto),
             _ => {
-                let what = match self.linktype {
-                    DLT_LINUX_IRDA => "IrDA",
-                    DLT_DOCSIS => "DOCSIS",
-                    DLT_MTP2 | DLT_MTP2_WITH_PHDR => "MTP2",
-                    DLT_ERF => "ERF",
-                    DLT_PFSYNC => "PFSYNC",
-                    DLT_LINUX_LAPD => "LAPD",
-                    DLT_USB_FREEBSD | DLT_USB_LINUX | DLT_USB_LINUX_MMAPPED | DLT_USBPCAP => "USB",
-                    DLT_BLUETOOTH_HCI_H4 | DLT_BLUETOOTH_HCI_H4_WITH_PHDR => "Bluetooth",
-                    DLT_CAN20B | DLT_CAN_SOCKETCAN => "CAN",
-                    DLT_IEEE802_15_4
-                    | DLT_IEEE802_15_4_LINUX
-                    | DLT_IEEE802_15_4_NONASK_PHY
-                    | DLT_IEEE802_15_4_NOFCS
-                    | DLT_IEEE802_15_4_TAP => "IEEE 802.15.4",
-                    DLT_IEEE802_16_MAC_CPS_RADIO => "IEEE 802.16",
-                    DLT_SITA => "SITA",
-                    DLT_RAIF1 => "RAIF1",
-                    DLT_IPMB_KONTRON | DLT_IPMB_LINUX => "IPMB",
-                    DLT_AX25_KISS => "AX.25",
-                    DLT_NFLOG => "NFLOG",
-                    _ if self.off_linktype.constant_part != OFFSET_NOT_SET => {
-                        return self.gen_cmp(OffRel::LinkType, 0, BPF_H, ll_proto);
-                    }
-                    _ => &pcap_datalink_val_to_description_or_dlt(self.linktype),
-                };
-                Err(self.bpf_error(format!("{what} link-layer type filtering not implemented")))
+                if self.off_linktype.constant_part != OFFSET_NOT_SET {
+                    self.assert_maxval("EtherType", ll_proto, 65535)?;
+                    return self.gen_cmp(OffRel::LinkType, 0, BPF_H, ll_proto);
+                }
+                let dlt = pcapint_datalink_val_to_string(self.linktype);
+                let message = format!("link-layer protocol filtering not implemented for {dlt}");
+                Err(self.bpf_error(message))
             }
         }
     }
@@ -2474,7 +2456,8 @@ impl<'a> Compiler<'a> {
                 let b2 = self.or(b1, b2);
                 Ok(self.and(b0, b2))
             }
-            _ => Err(self.bpf_error("only link-layer/IP broadcast filters supported")),
+            Ok(p) => self.invalid_qual(&pqkw(p), "broadcast"),
+            Err(_) => self.abort(),
         }
     }
 
@@ -2484,9 +2467,7 @@ impl<'a> Compiler<'a> {
         match u8::try_from(proto) {
             Ok(Q_DEFAULT | Q_LINK) => match self.linktype {
                 // The ARCnet multicast is the broadcast.
-                DLT_ARCNET | DLT_ARCNET_LINUX => {
-                    return self.gen_lanhostop(&[0], Q_DST, LanHost::Arcnet);
-                }
+                DLT_ARCNET | DLT_ARCNET_LINUX => self.gen_lanhostop(&[0], Q_DST, LanHost::Arcnet),
                 DLT_EN10MB | DLT_NETANALYZER | DLT_NETANALYZER_TRANSPARENT => {
                     let b1 = self.gen_prevlinkhdr_check()?;
                     let b0 = self.gen_linkhdr_jset(0, 1)?;
@@ -2494,10 +2475,10 @@ impl<'a> Compiler<'a> {
                         Some(b1) => self.and(b1, b0),
                         None => b0,
                     };
-                    return Ok(b0);
+                    Ok(b0)
                 }
-                DLT_FDDI => return self.gen_linkhdr_jset(1, 1),
-                DLT_IEEE802 => return self.gen_linkhdr_jset(2, 1),
+                DLT_FDDI => self.gen_linkhdr_jset(1, 1),
+                DLT_IEEE802 => self.gen_linkhdr_jset(2, 1),
                 DLT_IEEE802_11
                 | DLT_PRISM_HEADER
                 | DLT_IEEE802_11_RADIO_AVS
@@ -2505,26 +2486,24 @@ impl<'a> Compiler<'a> {
                 | DLT_PPI => {
                     // The destination, as gen_wlanhostop finds it.
                     let b0 = self.gen_wlan_dir_addr(MacMatch::Group, 16, 4)?;
-                    return self.gen_wlan_frame_type(MacMatch::Group, b0, 4);
+                    self.gen_wlan_frame_type(MacMatch::Group, b0, 4)
                 }
-                DLT_IP_OVER_FC => return self.gen_linkhdr_jset(2, 1),
-                _ => {}
+                DLT_IP_OVER_FC => self.gen_linkhdr_jset(2, 1),
+                _ => self.fail_kw_on_dlt("multicast"),
             },
             Ok(Q_IP) => {
                 let b0 = self.gen_linktype(ETHERTYPE_IP)?;
                 let b1 = self.gen_mcmp(OffRel::LinkPl, 16, BPF_B, 0xe0, 0xf0)?;
-                return Ok(self.and(b0, b1));
+                Ok(self.and(b0, b1))
             }
             Ok(Q_IPV6) => {
                 let b0 = self.gen_linktype(ETHERTYPE_IPV6)?;
                 let b1 = self.gen_cmp(OffRel::LinkPl, 24, BPF_B, 255)?;
-                return Ok(self.and(b0, b1));
+                Ok(self.and(b0, b1))
             }
-            _ => {}
+            Ok(p) => self.invalid_qual(&pqkw(p), "multicast"),
+            Err(_) => self.abort(),
         }
-        Err(self.bpf_error(
-            "link-layer multicast filters supported only on ethernet/FDDI/token ring/ARCNET/802.11/ATM LANE/Fibre Channel",
-        ))
     }
 
     /// A constant as an arithmetic value. gencode.c, gen_loadi_internal.
@@ -2541,13 +2520,7 @@ impl<'a> Compiler<'a> {
         if self.linktype == DLT_LINUX_SLL2 {
             return self.gen_cmp(OffRel::LinkHdr, 4, BPF_W, ifindex as u32);
         }
-        // Other link types need the Linux extensions of BPF, which a
-        // savefile does not have. The port reads savefiles only.
-        let message = format!(
-            "ifindex not supported on {} when reading savefiles",
-            pcap_datalink_val_to_description_or_dlt(self.linktype)
-        );
-        Err(self.bpf_error(message))
+        self.require_basic_bpf_extensions("ifindex")
     }
 
     /// Packets sent by the host when `outbound` is set, received ones
@@ -2624,14 +2597,7 @@ impl<'a> Compiler<'a> {
                 let v = if outbound { 0 } else { 1 };
                 self.gen_mcmp(OffRel::LinkHdr, 3, BPF_B, v, 0x01)
             }
-            // As for gen_ifindex_internal.
-            _ => {
-                let message = format!(
-                    "inbound/outbound not supported on {} when reading savefiles",
-                    pcap_datalink_val_to_description_or_dlt(self.linktype)
-                );
-                Err(self.bpf_error(message))
-            }
+            _ => self.require_basic_bpf_extensions(if outbound { "outbound" } else { "inbound" }),
         }
     }
 
@@ -2653,13 +2619,7 @@ impl<'a> Compiler<'a> {
             | DLT_IEEE802_11_RADIO
             | DLT_IEEE802_11_RADIO_AVS
             | DLT_PPI => self.gen_check_802_11_data_frame(),
-            _ => {
-                let message = format!(
-                    "'llc' not supported for {}",
-                    pcap_datalink_val_to_description_or_dlt(self.linktype)
-                );
-                Err(self.bpf_error(message))
-            }
+            _ => self.fail_kw_on_dlt("llc"),
         }
     }
 
@@ -3140,13 +3100,7 @@ impl<'a> Compiler<'a> {
             | DLT_PRISM_HEADER
             | DLT_IEEE802_11_RADIO_AVS
             | DLT_IEEE802_11_RADIO => {}
-            _ => {
-                let message = format!(
-                    "no VLAN support for {}",
-                    pcap_datalink_val_to_description_or_dlt(self.linktype)
-                );
-                return Err(self.bpf_error(message));
-            }
+            _ => return self.fail_kw_on_dlt("vlan"),
         }
         // gen_vlan_tpid_test.
         let b0 = self.gen_linktype(ETHERTYPE_8021Q)?;
@@ -3186,13 +3140,7 @@ impl<'a> Compiler<'a> {
                 | DLT_NETANALYZER
                 | DLT_NETANALYZER_TRANSPARENT => self.gen_linktype(ETHERTYPE_MPLS)?,
                 DLT_PPP => self.gen_linktype(PPP_MPLS_UCAST)?,
-                _ => {
-                    let message = format!(
-                        "no MPLS support for {}",
-                        pcap_datalink_val_to_description_or_dlt(self.linktype)
-                    );
-                    return Err(self.bpf_error(message));
-                }
+                _ => return self.fail_kw_on_dlt("mpls"),
             }
         };
         if let Some(label) = label {
@@ -3820,6 +3768,20 @@ impl<'a> Compiler<'a> {
         }
     }
 
+    /// gencode.c, fail_kw_on_dlt.
+    fn fail_kw_on_dlt<T>(&mut self, kw: &str) -> R<T> {
+        let dlt = pcapint_datalink_val_to_string(self.linktype);
+        Err(self.bpf_error(format!("'{kw}' not supported on {dlt}")))
+    }
+
+    /// The error of a keyword that needs the Linux extensions of BPF. Only
+    /// a live capture has them, and the port reads savefiles only.
+    /// gencode.c, require_basic_bpf_extensions.
+    fn require_basic_bpf_extensions<T>(&mut self, kw: &str) -> R<T> {
+        let dlt = pcapint_datalink_val_to_string(self.linktype);
+        Err(self.bpf_error(format!("not a live capture, '{kw}' not supported on {dlt}")))
+    }
+
     /// gencode.c, ERRSTR_INVALID_QUAL.
     fn invalid_qual<T>(&mut self, qual: &str, what: &str) -> R<T> {
         Err(self.bpf_error(format!("'{qual}' is not a valid qualifier for '{what}'")))
@@ -4423,14 +4385,12 @@ impl Gen for Compiler<'_> {
     }
 
     fn gen_p80211_type(&mut self, ty: u32, mask: u32) -> Option<usize> {
-        self.check_802_11("802.11 link-layer types supported only on 802.11")
-            .ok()?;
+        self.check_802_11("type/subtype").ok()?;
         self.gen_mcmp(OffRel::LinkHdr, 0, BPF_B, ty, mask).ok()
     }
 
     fn gen_p80211_fcdir(&mut self, fcdir: u32) -> Option<usize> {
-        self.check_802_11("frame direction supported only with 802.11 headers")
-            .ok()?;
+        self.check_802_11("dir").ok()?;
         self.gen_mcmp(OffRel::LinkHdr, 1, BPF_B, fcdir, IEEE80211_FC1_DIR_MASK)
             .ok()
     }
@@ -4789,7 +4749,7 @@ mod tests {
         // gencode.c, gen_protochain checks the link type first.
         assert_eq!(
             program("ip protochain 6", DLT_MTP2),
-            Err("MTP2 link-layer type filtering not implemented".to_owned())
+            Err("link-layer protocol filtering not implemented for DLT_MTP2 (SS7 MTP2)".to_owned())
         );
     }
 

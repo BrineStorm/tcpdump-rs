@@ -558,6 +558,15 @@ pub fn pcap_datalink_val_to_description_or_dlt(dlt: u32) -> String {
     }
 }
 
+/// The name and the description of a link type, for the errors of the code
+/// generator. gencode.c, pcapint_datalink_val_to_string.
+pub fn pcapint_datalink_val_to_string(dlt: u32) -> String {
+    match DLT_NAMES.iter().find(|row| row.0 == dlt) {
+        Some(row) => format!("DLT_{} ({})", row.1, row.2),
+        None => pcap_datalink_val_to_description_or_dlt(dlt),
+    }
+}
+
 /// The link type of a name without `DLT_`, ignoring the case. pcap.c,
 /// pcap_datalink_name_to_val.
 pub fn pcap_datalink_name_to_val(name: &str) -> Option<u32> {
