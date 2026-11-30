@@ -833,26 +833,25 @@ fn fail<G: Gen, T>(cg: &mut G, message: String) -> Option<T> {
     None
 }
 
-/// The check of grammar.y.in that an address goes with its qualifier. The
-/// endings of the messages are those of `port`, `portrange`, `proto` and
-/// `protochain`.
-fn check_modifier<G: Gen>(cg: &mut G, q: Qual, endings: [&str; 4]) -> Option<()> {
-    let names = [
-        (Q_PORT, "port"),
-        (Q_PORTRANGE, "portrange"),
-        (Q_PROTO, "proto"),
-        (Q_PROTOCHAIN, "protochain"),
-    ];
-    for ((addr, name), ending) in names.into_iter().zip(endings) {
-        if q.addr == addr {
-            return fail(cg, format!("'{name}' modifier applied to {ending}"));
-        }
-    }
-    Some(())
+/// The check of grammar.y.in that an address goes with its qualifier.
+/// `what` names the kind of address.
+fn check_modifier<G: Gen>(cg: &mut G, q: Qual, what: &str) -> Option<()> {
+    let name = match q.addr {
+        Q_PORT => "port",
+        Q_PORTRANGE => "portrange",
+        Q_PROTO => "proto",
+        Q_PROTOCHAIN => "protochain",
+        _ => return Some(()),
+    };
+    // The message of `proto` on an IPv6 prefix has a space at the end in
+    // libpcap.
+    let space = if q.addr == Q_PROTO && what == "IPv6 address and prefix length" {
+        " "
+    } else {
+        ""
+    };
+    fail(cg, format!("'{name}' qualifier applied to {what}{space}"))
 }
-
-const PREFIX: &str = "IP address and prefix length";
-const ADDRESS: &str = "IP address";
 
 /// `QSET`.
 fn qset<B, A>(proto: i32, dir: i32, addr: i32) -> Value<B, A> {
@@ -912,35 +911,32 @@ fn act<G: Gen>(act: Act, args: &Args<'_, G::Block, G::Arth>, cg: &mut G) -> Opti
         HidMask => {
             let s = args.str(1)?;
             let q = args.q();
-            check_modifier(cg, q, [PREFIX; 4])?;
+            check_modifier(cg, q, "IPv4 address and prefix length")?;
             primitive::<G>(cg.gen_mcode(&s, None, args.num(3), q)?, q)
         }
         HidNetmask => {
             let s1 = args.str(1)?;
             let s2 = args.str(3)?;
             let q = args.q();
-            check_modifier(cg, q, ["IP address and netmask"; 4])?;
+            check_modifier(cg, q, "IPv4 address and netmask")?;
             primitive::<G>(cg.gen_mcode(&s1, Some(&s2), 0, q)?, q)
         }
         Hid => {
             let s = args.str(1)?;
             let q = args.q();
-            check_modifier(cg, q, [ADDRESS; 4])?;
+            check_modifier(cg, q, "IPv4 address")?;
             primitive::<G>(cg.gen_ncode(Some(&s), 0, q)?, q)
         }
         Hid6Mask => {
             let s = args.str(1)?;
             let q = args.q();
-            // The message of proto has a space at the end in libpcap.
-            let proto = "IP address and prefix length ";
-            check_modifier(cg, q, [PREFIX, PREFIX, proto, PREFIX])?;
+            check_modifier(cg, q, "IPv6 address and prefix length")?;
             primitive::<G>(cg.gen_mcode6(&s, args.num(3), q)?, q)
         }
         Hid6 => {
             let s = args.str(1)?;
             let q = args.q();
-            let proto = "'ip6addr/prefixlen";
-            check_modifier(cg, q, [ADDRESS, ADDRESS, proto, ADDRESS])?;
+            check_modifier(cg, q, "IPv6 address")?;
             primitive::<G>(cg.gen_mcode6(&s, 128, q)?, q)
         }
         Ecode => {
@@ -2541,26 +2537,23 @@ mod tests {
     fn errors_of_the_actions() {
         let cases = [
             ("host", SYNTAX),
-            ("port 1.2.3.4", "'port' modifier applied to IP address"),
+            ("port 1.2.3.4", "'port' qualifier applied to IPv4 address"),
             (
                 "portrange 1.2.3.4/8",
-                "'portrange' modifier applied to IP address and prefix length",
+                "'portrange' qualifier applied to IPv4 address and prefix length",
             ),
             (
                 "proto 1.2.3.4 mask 1.2.3.4",
-                "'proto' modifier applied to IP address and netmask",
+                "'proto' qualifier applied to IPv4 address and netmask",
             ),
-            (
-                "proto ::1",
-                "'proto' modifier applied to 'ip6addr/prefixlen",
-            ),
+            ("proto ::1", "'proto' qualifier applied to IPv6 address"),
             (
                 "proto ::1/64",
-                "'proto' modifier applied to IP address and prefix length ",
+                "'proto' qualifier applied to IPv6 address and prefix length ",
             ),
             (
-                "protochain ::1",
-                "'protochain' modifier applied to IP address",
+                "protochain ::1/64",
+                "'protochain' qualifier applied to IPv6 address and prefix length",
             ),
             ("host 09", "number 09 contains non-octal digit"),
             ("type foo", "unknown 802.11 type name \"foo\""),
