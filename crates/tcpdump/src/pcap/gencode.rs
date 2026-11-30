@@ -2302,107 +2302,113 @@ impl<'a> Compiler<'a> {
         Ok(b1)
     }
 
-    /// A MAC address in the link-layer header. gencode.c, gen_ecode.
+    /// A MAC-48 address in the link-layer header. gencode.c, gen_ecode.
     fn gen_ecode_internal(&mut self, s: &str, q: Qual) -> R<usize> {
+        const CONTEXT: &str = "link host XX:XX:XX:XX:XX:XX";
         if !matches!(q.addr, Q_HOST | Q_DEFAULT) || q.proto != Q_LINK {
-            return Err(self.bpf_error("ethernet address used in non-ether expression"));
+            return Err(self.bpf_error("Ethernet address used in non-ether expression"));
         }
-        // The C code reports a failed parse as a failed allocation, and the
-        // scanner gives only addresses that parse.
+        if !self.is_mac48_linktype() {
+            return self.fail_kw_on_dlt(CONTEXT);
+        }
+        // The scanner gives only addresses that parse.
         let Some(e) = atomac48(s) else {
-            return Err(self.bpf_error("malloc"));
+            return Err(self.bpf_error(format!("invalid MAC-48 address '{s}'")));
         };
-        if self.link_host_kind().is_none() {
-            return Err(self.bpf_error(
-                "ethernet addresses supported only on ethernet/FDDI/token ring/802.11/ATM LANE/Fibre Channel",
-            ));
-        }
-        self.gen_link_hostop(e, q.dir)
+        self.gen_mac48host(e, q.dir, CONTEXT)
     }
 
-    /// The kind of link-layer host in the errors of gen_scode, for the
-    /// link-layer types with MAC addresses.
-    fn link_host_kind(&self) -> Option<&'static str> {
-        Some(match self.linktype {
-            DLT_EN10MB | DLT_NETANALYZER | DLT_NETANALYZER_TRANSPARENT => "ether",
-            DLT_FDDI => "FDDI",
-            DLT_IEEE802 => "token ring",
+    /// The link-layer types with MAC-48 addresses. gencode.c,
+    /// is_mac48_linktype.
+    fn is_mac48_linktype(&self) -> bool {
+        matches!(
+            self.linktype,
+            DLT_EN10MB
+                | DLT_FDDI
+                | DLT_IEEE802
+                | DLT_IEEE802_11
+                | DLT_IEEE802_11_RADIO
+                | DLT_IEEE802_11_RADIO_AVS
+                | DLT_IP_OVER_FC
+                | DLT_NETANALYZER
+                | DLT_NETANALYZER_TRANSPARENT
+                | DLT_PPI
+                | DLT_PRISM_HEADER
+        )
+    }
+
+    /// A MAC-48 address in the link-layer header. `keyword` names the
+    /// filter in the error of a link-layer type without such addresses.
+    /// gencode.c, gen_mac48host.
+    fn gen_mac48host(&mut self, e: [u8; 6], dir: u8, keyword: &str) -> R<usize> {
+        let mut b1 = None;
+        // The 802.11 types check the direction themselves.
+        let (src, dst) = match self.linktype {
+            DLT_EN10MB | DLT_NETANALYZER | DLT_NETANALYZER_TRANSPARENT => {
+                b1 = self.gen_prevlinkhdr_check()?;
+                (6, 0)
+            }
+            DLT_FDDI => (6 + 1 + self.pcap_fddipad, 1 + self.pcap_fddipad),
+            DLT_IEEE802 => (8, 2),
             DLT_IEEE802_11
             | DLT_PRISM_HEADER
             | DLT_IEEE802_11_RADIO_AVS
             | DLT_IEEE802_11_RADIO
-            | DLT_PPI => "802.11",
-            DLT_IP_OVER_FC => "Fibre Channel",
-            _ => return None,
+            | DLT_PPI => return self.gen_wlanhostop(e, dir),
+            // RFC 2625 gives IEEE MAC-48 addresses.
+            DLT_IP_OVER_FC => (10, 2),
+            _ => return self.fail_kw_on_dlt(keyword),
+        };
+        self.assert_nonwlan_dqual(dir)?;
+        let b0 = self.gen_mac_hostop(&e, dir, src, dst, "gen_mac48host")?;
+        Ok(match b1 {
+            Some(b1) => self.and(b1, b0),
+            None => b0,
         })
     }
 
-    /// A MAC address on a link-layer type that `link_host_kind` names.
-    /// gencode.c, the link-layer cases of gen_ecode and gen_scode.
-    fn gen_link_hostop(&mut self, e: [u8; 6], dir: u8) -> R<usize> {
-        match self.linktype {
-            DLT_EN10MB | DLT_NETANALYZER | DLT_NETANALYZER_TRANSPARENT => {
-                let tmp = self.gen_prevlinkhdr_check()?;
-                let b = self.gen_lanhostop(&e, dir, LanHost::Ether)?;
-                let b = match tmp {
-                    Some(tmp) => self.and(tmp, b),
-                    None => b,
-                };
-                Ok(b)
-            }
-            DLT_FDDI => self.gen_lanhostop(&e, dir, LanHost::Fddi),
-            DLT_IEEE802 => self.gen_lanhostop(&e, dir, LanHost::TokenRing),
-            DLT_IEEE802_11
-            | DLT_PRISM_HEADER
-            | DLT_IEEE802_11_RADIO_AVS
-            | DLT_IEEE802_11_RADIO
-            | DLT_PPI => self.gen_wlanhostop(e, dir),
-            DLT_IP_OVER_FC => self.gen_lanhostop(&e, dir, LanHost::FibreChannel),
-            _ => self.abort(),
+    /// A MAC-48 address given by a name. gencode.c, gen_mac48host_byname.
+    fn gen_mac48host_byname(&mut self, name: &str, dir: u8, context: &str) -> R<usize> {
+        if !self.is_mac48_linktype() {
+            return self.fail_kw_on_dlt(context);
         }
+        let Some(e) = self.names.ether_hostton(name) else {
+            return Err(self.bpf_error(format!("unknown Ethernet-like host '{name}'")));
+        };
+        self.gen_mac48host(e, dir, context)
     }
 
-    /// A MAC address at the fixed source and destination offsets of a LAN
-    /// header. gencode.c, gen_ehostop, gen_fhostop, gen_thostop,
-    /// gen_ipfchostop and gen_ahostop, which differ only in the offsets and
-    /// in the errors.
-    fn gen_lanhostop(&mut self, e: &[u8], dir: u8, lan: LanHost) -> R<usize> {
-        let (src, dst) = match lan {
-            LanHost::Ether => (6, 0),
-            LanHost::Fddi => (6 + 1 + self.pcap_fddipad, 1 + self.pcap_fddipad),
-            LanHost::TokenRing => (8, 2),
-            LanHost::FibreChannel => (10, 2),
-            LanHost::Arcnet => (0, 1),
+    /// A MAC-8 address in the link-layer header of ARCnet or BACnet MS/TP.
+    /// gencode.c, gen_mac8host.
+    fn gen_mac8host(&mut self, mac8: u8, dir: u8, context: &str) -> R<usize> {
+        let (src, dst) = match self.linktype {
+            // ARCnet has the source before the destination, RFC 1201.
+            DLT_ARCNET | DLT_ARCNET_LINUX => (0, 1),
+            // MS/TP has the destination first, like Ethernet.
+            DLT_BACNET_MS_TP => (4, 3),
+            _ => return self.fail_kw_on_dlt(context),
         };
+        self.gen_mac_hostop(&[mac8], dir, src, dst, "gen_mac8host")
+    }
+
+    /// An address at fixed source and destination offsets of the
+    /// link-layer header. The direction switch of gen_mac48host and
+    /// gen_mac8host in gencode.c, with `func` for its error.
+    fn gen_mac_hostop(&mut self, e: &[u8], dir: u8, src: u32, dst: u32, func: &str) -> R<usize> {
         match dir {
             Q_SRC => self.gen_bcmp(OffRel::LinkHdr, src, e),
             Q_DST => self.gen_bcmp(OffRel::LinkHdr, dst, e),
             Q_AND | Q_DEFAULT | Q_OR => {
-                let b0 = self.gen_lanhostop(e, Q_SRC, lan)?;
-                let b1 = self.gen_lanhostop(e, Q_DST, lan)?;
+                let b0 = self.gen_bcmp(OffRel::LinkHdr, src, e)?;
+                let b1 = self.gen_bcmp(OffRel::LinkHdr, dst, e)?;
                 Ok(if dir == Q_AND {
                     self.and(b0, b1)
                 } else {
                     self.or(b0, b1)
                 })
             }
-            _ => {
-                let which = match dir {
-                    Q_ADDR1 => "'addr1' and 'address1' are",
-                    Q_ADDR2 => "'addr2' and 'address2' are",
-                    Q_ADDR3 => "'addr3' and 'address3' are",
-                    Q_ADDR4 => "'addr4' and 'address4' are",
-                    Q_RA => "'ra' is",
-                    Q_TA => "'ta' is",
-                    _ => return self.abort(),
-                };
-                let tail = if lan == LanHost::Ether {
-                    " with 802.11 headers"
-                } else {
-                    ""
-                };
-                Err(self.bpf_error(format!("{which} only supported on 802.11{tail}")))
-            }
+            // The callers reject an 802.11 direction before.
+            _ => self.func_var_str(func, "dir", &dqkw(dir)),
         }
     }
 
@@ -2423,25 +2429,10 @@ impl<'a> Compiler<'a> {
         match u8::try_from(proto) {
             Ok(Q_DEFAULT | Q_LINK) => match self.linktype {
                 // The ARCnet broadcast is the destination address 0.
-                DLT_ARCNET | DLT_ARCNET_LINUX => self.gen_lanhostop(&[0], Q_DST, LanHost::Arcnet),
-                DLT_EN10MB | DLT_NETANALYZER | DLT_NETANALYZER_TRANSPARENT => {
-                    let b1 = self.gen_prevlinkhdr_check()?;
-                    let b0 = self.gen_lanhostop(&EBROADCAST, Q_DST, LanHost::Ether)?;
-                    let b0 = match b1 {
-                        Some(b1) => self.and(b1, b0),
-                        None => b0,
-                    };
-                    Ok(b0)
-                }
-                DLT_FDDI => self.gen_lanhostop(&EBROADCAST, Q_DST, LanHost::Fddi),
-                DLT_IEEE802 => self.gen_lanhostop(&EBROADCAST, Q_DST, LanHost::TokenRing),
-                DLT_IEEE802_11
-                | DLT_PRISM_HEADER
-                | DLT_IEEE802_11_RADIO_AVS
-                | DLT_IEEE802_11_RADIO
-                | DLT_PPI => self.gen_wlanhostop(EBROADCAST, Q_DST),
-                DLT_IP_OVER_FC => self.gen_lanhostop(&EBROADCAST, Q_DST, LanHost::FibreChannel),
-                _ => Err(self.bpf_error("not a broadcast link")),
+                DLT_ARCNET | DLT_ARCNET_LINUX => self.gen_mac8host(0, Q_DST, "broadcast"),
+                // The MS/TP broadcast is the destination address 0xff.
+                DLT_BACNET_MS_TP => self.gen_mac8host(0xff, Q_DST, "broadcast"),
+                _ => self.gen_mac48host(EBROADCAST, Q_DST, "broadcast"),
             },
             Ok(Q_IP) => {
                 if self.netmask == NETMASK_UNKNOWN {
@@ -2467,7 +2458,7 @@ impl<'a> Compiler<'a> {
         match u8::try_from(proto) {
             Ok(Q_DEFAULT | Q_LINK) => match self.linktype {
                 // The ARCnet multicast is the broadcast.
-                DLT_ARCNET | DLT_ARCNET_LINUX => self.gen_lanhostop(&[0], Q_DST, LanHost::Arcnet),
+                DLT_ARCNET | DLT_ARCNET_LINUX => self.gen_mac8host(0, Q_DST, "multicast"),
                 DLT_EN10MB | DLT_NETANALYZER | DLT_NETANALYZER_TRANSPARENT => {
                     let b1 = self.gen_prevlinkhdr_check()?;
                     let b0 = self.gen_linkhdr_jset(0, 1)?;
@@ -3226,18 +3217,22 @@ impl<'a> Compiler<'a> {
         self.gen_bcmp(OffRel::LinkHdr, offset, name.as_bytes())
     }
 
-    /// An ARCnet address. gencode.c, gen_acode.
+    /// A MAC-8 address, `$XX`. gencode.c, gen_acode.
     fn gen_acode_internal(&mut self, s: &str, q: Qual) -> R<usize> {
-        if !matches!(self.linktype, DLT_ARCNET | DLT_ARCNET_LINUX) {
-            return Err(self.bpf_error("aid supported only on ARCnet"));
+        // An 802.11 direction never applies to a MAC-8 address.
+        self.assert_nonwlan_dqual(q.dir)?;
+        if !matches!(q.addr, Q_HOST | Q_DEFAULT) {
+            return self.invalid_qual(&tqkw(q.addr), "$XX");
         }
-        if !matches!(q.addr, Q_HOST | Q_DEFAULT) || q.proto != Q_LINK {
-            return Err(self.bpf_error("ARCnet address used in non-arc expression"));
+        if q.proto != Q_LINK {
+            let message = "'link' is the only valid proto qualifier for 'host $XX'";
+            return Err(self.bpf_error(message));
         }
+        // The scanner gives only addresses that parse.
         let Some(addr) = atoan(s) else {
-            return Err(self.bpf_error(format!("invalid ARCnet address '{s}'")));
+            return Err(self.bpf_error(format!("invalid MAC-8 address '{s}'")));
         };
-        self.gen_lanhostop(&[addr], q.dir, LanHost::Arcnet)
+        self.gen_mac8host(addr, q.dir, "link host $XX")
     }
 
     /// A check of the bits `k` in the byte at `offset` of the link-layer
@@ -3925,7 +3920,9 @@ impl<'a> Compiler<'a> {
                     "net <IPv4 network name>",
                 )
             }
-            Q_DEFAULT | Q_HOST if proto == Q_LINK => self.gen_link_host_name(name, dir),
+            Q_DEFAULT | Q_HOST if proto == Q_LINK => {
+                self.gen_mac48host_byname(name, dir, "link host NAME")
+            }
             Q_DEFAULT | Q_HOST => self.gen_host46_byname(name, proto, proto, dir, false),
             Q_PORT => {
                 self.port_pq_to_ipproto(proto, "port")?;
@@ -3960,19 +3957,6 @@ impl<'a> Compiler<'a> {
             Q_UNDEF => Err(self.bpf_error("syntax error in filter expression")),
             _ => self.invalid_qual(&tqkw(q.addr), name),
         }
-    }
-
-    /// A MAC address given by a name. gencode.c, gen_scode.
-    fn gen_link_host_name(&mut self, name: &str, dir: u8) -> R<usize> {
-        let Some(kind) = self.link_host_kind() else {
-            return Err(self.bpf_error(
-                "only ethernet/FDDI/token ring/802.11/ATM LANE/Fibre Channel supports link-level host name",
-            ));
-        };
-        let Some(e) = self.names.ether_hostton(name) else {
-            return Err(self.bpf_error(format!("unknown {kind} host '{name}'")));
-        };
-        self.gen_link_hostop(e, dir)
     }
 
     /// An IPv4 network with a mask, `net/len` or `net mask mask`.
@@ -4118,16 +4102,6 @@ fn dqkw(id: u8) -> String {
 /// gencode.c, tqkw.
 fn tqkw(id: u8) -> String {
     qual2kw("type", id, &TQKW)
-}
-
-/// The LAN headers with a MAC address at fixed offsets.
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum LanHost {
-    Ether,
-    Fddi,
-    TokenRing,
-    FibreChannel,
-    Arcnet,
 }
 
 /// What gen_wlanhostop and gen_multicast look for at the addresses of an
@@ -4891,7 +4865,7 @@ mod tests {
         Ok(String::from_utf8(out).expect("text"))
     }
 
-    /// The errors of gen_scode in gencode.c of libpcap 1.10.7 for names,
+    /// The errors of gen_scode in gencode.c of libpcap 1.11.1 for names,
     /// with IPv6 and without DECNETLIB.
     #[test]
     fn host_name_errors() {
@@ -4899,20 +4873,17 @@ mod tests {
             (
                 "ether host mac",
                 DLT_RAW,
-                "only ethernet/FDDI/token ring/802.11/ATM LANE/Fibre Channel supports link-level host name",
+                "'link host NAME' not supported on DLT_RAW (Raw IPv4/IPv6)",
             ),
-            ("ether host other", DLT_EN10MB, "unknown ether host 'other'"),
-            ("ether host other", DLT_FDDI, "unknown FDDI host 'other'"),
             (
                 "ether host other",
-                DLT_IEEE802,
-                "unknown token ring host 'other'",
+                DLT_EN10MB,
+                "unknown Ethernet-like host 'other'",
             ),
-            ("ether host other", DLT_PPI, "unknown 802.11 host 'other'"),
             (
                 "ether host other",
-                DLT_IP_OVER_FC,
-                "unknown Fibre Channel host 'other'",
+                DLT_PPI,
+                "unknown Ethernet-like host 'other'",
             ),
             (
                 "decnet host v4",
