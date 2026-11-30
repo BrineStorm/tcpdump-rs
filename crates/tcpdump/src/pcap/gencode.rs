@@ -1564,16 +1564,16 @@ impl<'a> Compiler<'a> {
                 let tmp = self.new_stmt_k(load, k);
                 self.sappend(s, tmp);
                 self.sappend(inst_s, s);
-                let abbrev = self.gen_proto_abbrev_internal(i32::from(proto))?;
-                let b = self.gen_ipfrag()?;
-                let b = self.and(abbrev, b);
-                let b = match self.arths[inst].b {
-                    Some(old) => self.and(old, b),
-                    None => b,
-                };
-                let ip = self.gen_proto_abbrev_internal(i32::from(Q_IP))?;
-                let b = self.and(ip, b);
-                self.arths[inst].b = Some(b);
+                // An IPv4 packet with the protocol, the first or only
+                // fragment. The abbreviation of the protocol would also
+                // match IPv6.
+                let b = self.gen_proto_abbrev_internal(i32::from(Q_IP))?;
+                let ipproto = self.pq_to_ipproto(proto)?;
+                let b1 = self.gen_cmp(OffRel::LinkPl, 9, BPF_B, ipproto)?;
+                let b = self.and(b, b1);
+                let b1 = self.gen_ipfrag()?;
+                let b = self.and(b, b1);
+                self.arth_and(inst, b);
             }
             Q_ICMPV6 => {
                 let b = self.gen_proto_abbrev_internal(i32::from(Q_IPV6))?;
@@ -3926,6 +3926,28 @@ impl<'a> Compiler<'a> {
             return Err(self.bpf_error(message));
         }
         Ok(())
+    }
+
+    /// The IP protocol of a protocol qualifier. gencode.c, pq_to_ipproto.
+    fn pq_to_ipproto(&mut self, proto: u8) -> R<u32> {
+        Ok(match proto {
+            Q_AH => IPPROTO_AH,
+            Q_CARP => IPPROTO_CARP,
+            Q_ESP => IPPROTO_ESP,
+            Q_ICMP => IPPROTO_ICMP,
+            Q_ICMPV6 => IPPROTO_ICMPV6,
+            Q_IGMP => IPPROTO_IGMP,
+            Q_IGRP => IPPROTO_IGRP,
+            Q_PIM => IPPROTO_PIM,
+            Q_SCTP => IPPROTO_SCTP,
+            Q_TCP => IPPROTO_TCP,
+            Q_UDP => IPPROTO_UDP,
+            Q_VRRP => IPPROTO_VRRP,
+            _ => {
+                let message = format!("Proto qualifier '{}' has no IP protocol", pqkw(proto));
+                return Err(self.bpf_error(message));
+            }
+        })
     }
 
     /// The IP protocol of a `port` or `portrange` qualifier, None for any.

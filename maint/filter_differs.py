@@ -26,7 +26,6 @@ HEADER = """# Filter tests of libpcap 1.11.1 whose expected programs or filter r
 # decnet-dst     a DECnet destination in a short header compares four bytes
 # const-fold     `and` and `or` with a check that never or always matches
 #                leave out the other check
-# tran-load      an index into an IPv4 transport header checks only IPv4
 # range-one      a port range of one port compares like a port
 # port-any       a port without a protocol checks TCP, UDP and SCTP first and
 #                the ports once
@@ -57,7 +56,7 @@ HEADER = """# Filter tests of libpcap 1.11.1 whose expected programs or filter r
 """
 
 ORDER = ['neg-constant', 'host-linktype', 'decnet-dst', 'const-fold',
-         'tran-load', 'range-one',
+         'range-one',
          'port-any', 'arcnet-old', 'field-neq', 'slip-dir', 'pppoes-sess',
          'isis-hdlc',
          'bacnet', 'ppi-wlan', 'eproto-names',
@@ -213,8 +212,6 @@ def shape(prog):
 
 def reasons_of(key, expr, exp, got):
     reasons = set()
-    if re.search(r'(sctp|tcp|udp|icmp|igmp|igrp|pim|vrrp|carp) *\[', expr):
-        reasons.add('tran-load')
     if 'portrange' in expr and 'jge' in got and 'jge' not in exp:
         reasons.add('range-one')
     if 'neg' in got and 'neg' not in exp:
