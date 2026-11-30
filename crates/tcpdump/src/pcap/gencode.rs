@@ -2202,10 +2202,8 @@ impl<'a> Compiler<'a> {
                 }
                 _ => Ok(self.gen_false()),
             },
-            DLT_MFR => {
-                Err(self
-                    .bpf_error("Multi-link Frame Relay link-layer type filtering not implemented"))
-            }
+            // Not implemented in gencode.c either.
+            DLT_MFR => self.linktype_not_implemented(),
             DLT_JUNIPER_MFR
             | DLT_JUNIPER_MLFR
             | DLT_JUNIPER_MLPPP
@@ -2231,18 +2229,23 @@ impl<'a> Compiler<'a> {
                 // Only the magic number "MGC" of the Juniper header.
                 self.gen_mcmp(OffRel::LinkHdr, 0, BPF_W, 0x4d47_4300, 0xffff_ff00)
             }
-            DLT_BACNET_MS_TP => self.gen_mcmp(OffRel::LinkHdr, 0, BPF_W, 0x55ff_0000, 0xffff_0000),
             DLT_IPNET => self.gen_ipnet_linktype(ll_proto),
             _ => {
                 if self.off_linktype.constant_part != OFFSET_NOT_SET {
                     self.assert_maxval("EtherType", ll_proto, 65535)?;
                     return self.gen_cmp(OffRel::LinkType, 0, BPF_H, ll_proto);
                 }
-                let dlt = pcapint_datalink_val_to_string(self.linktype);
-                let message = format!("link-layer protocol filtering not implemented for {dlt}");
-                Err(self.bpf_error(message))
+                self.linktype_not_implemented()
             }
         }
+    }
+
+    /// The end of gen_linktype in gencode.c for link-layer types without a
+    /// protocol field.
+    fn linktype_not_implemented(&mut self) -> R<usize> {
+        let dlt = pcapint_datalink_val_to_string(self.linktype);
+        let message = format!("link-layer protocol filtering not implemented for {dlt}");
+        Err(self.bpf_error(message))
     }
 
     /// An IPv4 host or network at the offsets of the network header.
@@ -3073,10 +3076,7 @@ impl<'a> Compiler<'a> {
         let mut b0 = b2;
         if let Some(vlan) = vlan {
             // gen_vlan_vid_test.
-            if vlan > 0x0fff {
-                let message = format!("VLAN tag {vlan} greater than maximum {}", 0x0fff);
-                return Err(self.bpf_error(message));
-            }
+            self.assert_maxval("VLAN tag", vlan, 0x0fff)?;
             let b1 = self.gen_mcmp(OffRel::LinkPl, 0, BPF_H, vlan, 0x0fff)?;
             let b1 = self.and(b0, b1);
             b0 = b1;
@@ -3106,10 +3106,7 @@ impl<'a> Compiler<'a> {
             }
         };
         if let Some(label) = label {
-            if label > 0xfffff {
-                let message = format!("MPLS label {label} greater than maximum {}", 0xfffff);
-                return Err(self.bpf_error(message));
-            }
+            self.assert_maxval("MPLS label", label, 0xfffff)?;
             let b1 = self.gen_mcmp(OffRel::LinkPl, 0, BPF_W, label << 12, 0xffff_f000)?;
             let b1 = self.and(b0, b1);
             b0 = b1;
@@ -3126,13 +3123,7 @@ impl<'a> Compiler<'a> {
     fn gen_pppoes_internal(&mut self, sess: Option<u32>) -> R<usize> {
         let mut b0 = self.gen_linktype(ETHERTYPE_PPPOES)?;
         if let Some(sess) = sess {
-            if sess > 0xffff {
-                let message = format!(
-                    "PPPoE session number {sess} greater than maximum {}",
-                    0xffff
-                );
-                return Err(self.bpf_error(message));
-            }
+            self.assert_maxval("PPPoE session number", sess, 0xffff)?;
             let b1 = self.gen_mcmp(OffRel::LinkPl, 0, BPF_W, sess, 0xffff)?;
             let b1 = self.and(b0, b1);
             b0 = b1;
@@ -4596,7 +4587,7 @@ mod tests {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
         let text = std::fs::read_to_string(root.join("../../upstream-libpcap-1.11.1/gencode.c"))
             .expect("gencode.c");
-        let header = defines(&["gencode.h"]);
+        let header = defines_in("upstream-libpcap-1.11.1", &["gencode.h"]);
         for (func, table) in [
             ("pqkw", &PQKW[..]),
             ("dqkw", &DQKW[..]),
@@ -4803,6 +4794,14 @@ mod tests {
             program("ip protochain 6", DLT_MTP2),
             Err("link-layer protocol filtering not implemented for DLT_MTP2 (SS7 MTP2)".to_owned())
         );
+        // gencode.c, gen_linktype has no protocol field for these types.
+        for (linktype, name) in [
+            (DLT_MFR, "DLT_MFR (FRF.16 Frame Relay)"),
+            (DLT_BACNET_MS_TP, "DLT_BACNET_MS_TP (BACnet MS/TP)"),
+        ] {
+            let message = format!("link-layer protocol filtering not implemented for {name}");
+            assert_eq!(program("ip", linktype), Err(message));
+        }
     }
 
     /// gencode.c, gen_scode prints the ports of a range with %d, and
@@ -4901,6 +4900,24 @@ mod tests {
 
     impl Names for FixedNames {
         fn addrinfo(&self, name: &str) -> Option<Vec<IpAddr>> {
+            // gencode.c, gen_host46_byname takes up to 100 addresses of a
+            // family.
+            let many = |count: u32, v6: bool| {
+                (0..count)
+                    .map(|i| match v6 {
+                        false => IpAddr::from(std::net::Ipv4Addr::from(0x0a00_0000 + i)),
+                        true => IpAddr::from(std::net::Ipv6Addr::from(
+                            0xfd00_u128 << 112 | u128::from(i),
+                        )),
+                    })
+                    .collect()
+            };
+            match name {
+                "v4x100" => return Some(many(100, false)),
+                "v4x101" => return Some(many(101, false)),
+                "v6x101" => return Some(many(101, true)),
+                _ => {}
+            }
             let addrs: &[&str] = match name {
                 "v4" => &["10.0.0.1"],
                 "v6" => &["fd00::1"],
@@ -4981,6 +4998,16 @@ mod tests {
             ),
             ("net other", DLT_EN10MB, "unknown network 'other'"),
             (
+                "host v4x101",
+                DLT_EN10MB,
+                "More than 100 IPv4 addresses per name",
+            ),
+            (
+                "host v6x101",
+                DLT_EN10MB,
+                "More than 100 IPv6 addresses per name",
+            ),
+            (
                 "gateway other",
                 DLT_EN10MB,
                 "unknown Ethernet-like host 'other'",
@@ -5031,5 +5058,6 @@ mod tests {
                 "{name}"
             );
         }
+        assert!(named_program("host v4x100", DLT_EN10MB).is_ok());
     }
 }

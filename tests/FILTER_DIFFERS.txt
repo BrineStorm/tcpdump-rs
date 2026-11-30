@@ -921,8 +921,6 @@ reject_link_host_nonex_DSA_TAG_DSA	dsa-tag
 reject_link_proto_1500_EN10MB	new-check
 reject_link_proto_1500_IP_OVER_FC	new-check
 reject_link_proto_1500_LINUX_SLL	new-check
-reject_link_proto_1_BACNET_MS_TP	new-check
-reject_link_proto_1_MFR	message
 reject_link_proto_65536_C_HDLC	new-check
 reject_link_proto_65536_EN10MB	new-check
 reject_link_proto_65536_IP_OVER_FC	new-check
@@ -1034,4 +1032,3 @@ reject_vxlan_123456789	vxlan
 reject_vxlan_6_times	vxlan
 reject_vxlan_and_gateway	vxlan
 reject_vxlan_and_protochain_4	vxlan
-reject_wlan_dir_invalid2	new-check

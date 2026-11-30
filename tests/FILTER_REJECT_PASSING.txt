@@ -10872,6 +10872,7 @@ reject_link_proto_1_ATSC_ALP
 reject_link_proto_1_AUERSWALD_LOG
 reject_link_proto_1_AX25
 reject_link_proto_1_AX25_KISS
+reject_link_proto_1_BACNET_MS_TP
 reject_link_proto_1_BLUETOOTH_BREDR_BB
 reject_link_proto_1_BLUETOOTH_HCI_H4
 reject_link_proto_1_BLUETOOTH_HCI_H4_WITH_PHDR
@@ -10924,6 +10925,7 @@ reject_link_proto_1_LINUX_EVDEV
 reject_link_proto_1_LINUX_IRDA
 reject_link_proto_1_LINUX_LAPD
 reject_link_proto_1_MDB
+reject_link_proto_1_MFR
 reject_link_proto_1_MPEG_2_TS
 reject_link_proto_1_MPLS
 reject_link_proto_1_MTP2
@@ -15423,6 +15425,7 @@ reject_vrrp_protochain_HID_NUM
 reject_vrrp_protochain_HID_mask_HID
 reject_vxlan_invalid
 reject_wlan_dir_invalid1
+reject_wlan_dir_invalid2
 reject_wlan_subtype
 reject_wlan_type
 reject_wlan_type_subtype

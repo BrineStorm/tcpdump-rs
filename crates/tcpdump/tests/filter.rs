@@ -319,11 +319,10 @@ impl TestNames {
 }
 
 impl Names for TestNames {
-    /// The order of getaddrinfo in glibc follows RFC 6724 and the system.
-    /// The IPv4 addresses sorted and then the IPv6 addresses sorted is one
-    /// possible order and the one that libpcap 1.11.1 sorts into.
+    /// The addresses in the order of the lines, so that the tests check
+    /// that the compiler sorts them like libpcap 1.11.1.
     fn addrinfo(&self, name: &str) -> Option<Vec<IpAddr>> {
-        let mut addrs: Vec<IpAddr> = self
+        let addrs: Vec<IpAddr> = self
             .hosts
             .lines()
             .filter_map(|line| {
@@ -332,7 +331,6 @@ impl Names for TestNames {
                     .then(|| addr.parse().expect("an address"))
             })
             .collect();
-        addrs.sort_by_key(|addr| (addr.is_ipv6(), *addr));
         (!addrs.is_empty()).then_some(addrs)
     }
 

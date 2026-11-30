@@ -254,6 +254,8 @@ enum Act {
     LlcRnr,
     /// `$$ = (int)$1`.
     ToInt,
+    /// An 802.11 direction given by number, grammar.y.in, `dir: NUM`.
+    DirNum,
     DirName,
     ReasonName,
     ActionName,
@@ -441,7 +443,7 @@ static GRAMMAR: &[Rule] = &[
     r("pllc", &["LLC"], Llc),
     r("pllc", &["LLC", "ID"], LlcName),
     r("pllc", &["LLC", "PF_RNR"], LlcRnr),
-    r("dir", &["NUM"], ToInt),
+    r("dir", &["NUM"], DirNum),
     r("dir", &["ID"], DirName),
     r("reason", &["NUM"], ToInt),
     r("reason", &["ID"], ReasonName),
@@ -658,6 +660,7 @@ static DIRECTIONS: &[Tok] = &[
 ];
 
 const IEEE80211_FC0_TYPE_MASK: u32 = 0x0c;
+const IEEE80211_FC1_DIR_MASK: u32 = 0x03;
 const IEEE80211_FC0_SUBTYPE_MASK: u32 = 0xf0;
 const LLC_RNR: u32 = 0x0005;
 
@@ -1071,6 +1074,13 @@ fn act<G: Gen>(act: Act, args: &Args<'_, G::Block, G::Arth>, cg: &mut G) -> Opti
         }
         LlcRnr => Value::Block(cg.gen_llc_s_subtype(LLC_RNR)?),
         ToInt => Value::Int(args.int(1)),
+        DirNum => {
+            let n = args.num(1);
+            if n & !IEEE80211_FC1_DIR_MASK != 0 {
+                return fail(cg, format!("invalid 802.11 direction value 0x{n:x}"));
+            }
+            Value::Int(n as i32)
+        }
         DirName => {
             let s = args.str(1)?;
             match str2tok(&s, DIRECTIONS) {
@@ -1917,8 +1927,8 @@ mod tests {
         fn calls(self) -> &'static [&'static str] {
             match self {
                 Keep | Second | Inherit | Const(_) | Null | Head | HeadDir | HeadAddr
-                | HeadConst(_) | Paren | Other | Field | TypeNum | SubtypeNum | ToInt | DirName
-                | AtmField(_) | Mtp3Field(_) => &[],
+                | HeadConst(_) | Paren | Other | Field | TypeNum | SubtypeNum | ToInt | DirNum
+                | DirName | AtmField(_) | Mtp3Field(_) => &[],
                 Finish => &["finish_parse"],
                 And => &["gen_and"],
                 Or => &["gen_or"],
@@ -2566,6 +2576,8 @@ mod tests {
             ("type 12 subtype null", "unknown 802.11 type"),
             ("subtype foo", "unknown 802.11 type name"),
             ("dir x", "unknown 802.11 direction"),
+            ("dir 4", "invalid 802.11 direction value 0x4"),
+            ("dir 0x1c", "invalid 802.11 direction value 0x1c"),
             ("llc foo", "unknown LLC type name \"foo\""),
             ("reason foo", "unknown PF reason \"foo\""),
             ("action foo", "unknown PF action \"foo\""),
