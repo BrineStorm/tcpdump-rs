@@ -883,7 +883,7 @@ impl Opt {
             BPF_SUB => a.wrapping_sub(b),
             BPF_MUL => a.wrapping_mul(b),
             BPF_DIV => a.checked_div(b).ok_or("division by zero")?,
-            BPF_MOD => a.checked_rem(b).ok_or("modulus by zero")?,
+            BPF_MOD => a.checked_rem(b).ok_or("modulo by zero")?,
             BPF_AND => a & b,
             BPF_OR => a | b,
             BPF_XOR => a ^ b,
@@ -998,7 +998,7 @@ impl Opt {
                     return Err("division by zero".to_string());
                 }
                 if op == BPF_MOD {
-                    return Err("modulus by zero".to_string());
+                    return Err("modulo by zero".to_string());
                 }
             }
             if self.vmap(val[A_ATOM]).is_const {

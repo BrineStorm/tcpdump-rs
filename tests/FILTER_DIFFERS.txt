@@ -6,14 +6,12 @@
 #
 # relation       comparisons of two values end with `jeq x`
 # neg-constant   the negation of a constant gives the negated constant
-# byteop-load    `byte N | V` and `byte N & V` load the byte first
 # host-linktype  a host or a network checks a narrower link-layer type once
 #                for both addresses
 # decnet-dst     a DECnet destination in a short header compares four bytes
 # const-fold     `and` and `or` with a check that never or always matches
 #                leave out the other check
 # tran-load      an index into an IPv4 transport header checks only IPv4
-# isis-pdu-mask  the IS-IS PDU type is compared under the mask 0x1f
 # range-one      a port range of one port compares like a port
 # port-any       a port without a protocol checks TCP, UDP and SCTP first and
 #                the ports once
@@ -102,10 +100,6 @@ accept_atm_vci_ne_opt_0	field-neq
 accept_atm_vci_ne_unopt_0	field-neq
 accept_atm_vpi_ne_opt_0	field-neq
 accept_atm_vpi_ne_unopt_0	field-neq
-accept_byte_and_opt_0	byteop-load
-accept_byte_and_unopt_0	byteop-load
-accept_byte_or_opt_0	byteop-load
-accept_byte_or_unopt_0	byteop-load
 accept_decnet_index_IEEE802_11_opt_0	relation wlan-data
 accept_decnet_index_IEEE802_11_unopt_0	relation wlan-data
 accept_decnet_index_PPP_unopt_0	relation
@@ -760,11 +754,6 @@ apply_vxlan_and_icmp_reply_opt	vxlan
 apply_vxlan_and_icmp_reply_unopt	vxlan
 apply_vxlan_opt	vxlan
 apply_vxlan_unopt	vxlan
-reject_byte_and_256	new-check
-reject_byte_eq_256	new-check
-reject_byte_gt_256	new-check
-reject_byte_lt_256	new-check
-reject_byte_or_256	new-check
 reject_ether_host	message
 reject_gateway_eth_noipv4_ipv6_DSA_TAG_BRCM	dsa-tag
 reject_gateway_eth_noipv4_ipv6_DSA_TAG_DSA	dsa-tag
@@ -796,15 +785,6 @@ reject_link_addr4_mac48_DSA_TAG_BRCM	dsa-tag
 reject_link_addr4_mac48_DSA_TAG_DSA	dsa-tag
 reject_link_host_nonex_DSA_TAG_BRCM	dsa-tag
 reject_link_host_nonex_DSA_TAG_DSA	dsa-tag
-reject_link_proto_1500_EN10MB	new-check
-reject_link_proto_1500_IP_OVER_FC	new-check
-reject_link_proto_1500_LINUX_SLL	new-check
-reject_link_proto_65536_C_HDLC	new-check
-reject_link_proto_65536_EN10MB	new-check
-reject_link_proto_65536_IP_OVER_FC	new-check
-reject_link_proto_65536_LINUX_SLL	new-check
-reject_link_proto_65536_PPP	new-check
-reject_link_proto_65536_PPP_BSDOS	new-check
 reject_link_ra_eth_noipv4_noipv6_DSA_TAG_BRCM	dsa-tag
 reject_link_ra_eth_noipv4_noipv6_DSA_TAG_DSA	dsa-tag
 reject_link_ra_mac48_DSA_TAG_BRCM	dsa-tag
@@ -813,26 +793,6 @@ reject_link_ta_eth_noipv4_noipv6_DSA_TAG_BRCM	dsa-tag
 reject_link_ta_eth_noipv4_noipv6_DSA_TAG_DSA	dsa-tag
 reject_link_ta_mac48_DSA_TAG_BRCM	dsa-tag
 reject_link_ta_mac48_DSA_TAG_DSA	dsa-tag
-reject_mod_by_0_gencode	message
-reject_mod_by_0_optimizer	message
-reject_mod_by_neg_0_gencode	message
-reject_noindex_aarp	message
-reject_noindex_ah	message
-reject_noindex_clnp	message
-reject_noindex_csnp	message
-reject_noindex_esis	message
-reject_noindex_esp	message
-reject_noindex_iih	message
-reject_noindex_ipx	message
-reject_noindex_isis	message
-reject_noindex_iso	message
-reject_noindex_l1	message
-reject_noindex_l2	message
-reject_noindex_lsp	message
-reject_noindex_netbeui	message
-reject_noindex_psnp	message
-reject_noindex_snp	message
-reject_noindex_stp	message
 reject_vxlan_123456789	vxlan
 reject_vxlan_6_times	vxlan
 reject_vxlan_and_gateway	vxlan

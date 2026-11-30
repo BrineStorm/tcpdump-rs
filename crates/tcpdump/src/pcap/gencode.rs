@@ -1509,7 +1509,7 @@ impl<'a> Compiler<'a> {
         let load = op(BPF_LD | BPF_IND | size);
         let inst_s = self.arths[inst].s;
         let Ok(proto) = u8::try_from(proto) else {
-            return Err(self.bpf_error("unsupported index operation"));
+            return self.abort();
         };
         match proto {
             Q_RADIO => {
@@ -1579,7 +1579,10 @@ impl<'a> Compiler<'a> {
                 self.sappend(s, tmp);
                 self.sappend(inst_s, s);
             }
-            _ => return Err(self.bpf_error("unsupported index operation")),
+            _ => {
+                let message = format!("'{}' does not support the index operation", pqkw(proto));
+                return Err(self.bpf_error(message));
+            }
         }
         self.free_reg(self.arths[inst].regno);
         let regno = self.alloc_reg()?;
@@ -1653,7 +1656,7 @@ impl<'a> Compiler<'a> {
         if code == op(BPF_DIV) && imm && first.k == 0 {
             return Err(self.bpf_error("division by zero"));
         } else if code == op(BPF_MOD) && imm && first.k == 0 {
-            return Err(self.bpf_error("modulus by zero"));
+            return Err(self.bpf_error("modulo by zero"));
         } else if (code == op(BPF_LSH) || code == op(BPF_RSH)) && imm && first.k > 31 {
             return Err(self.bpf_error("shift by more than 31 bits"));
         }
@@ -1683,6 +1686,7 @@ impl<'a> Compiler<'a> {
     }
 
     fn gen_byteop_internal(&mut self, op_char: i32, idx: i32, val: u32) -> R<usize> {
+        self.assert_maxval("byte argument", val, 255)?;
         let idx = idx as u32;
         let code = match u8::try_from(op_char) {
             Ok(b'=') => return self.gen_cmp(OffRel::LinkHdr, idx, BPF_B, val),
@@ -1693,10 +1697,13 @@ impl<'a> Compiler<'a> {
             // The parser gives no other operator, and the C code aborts.
             _ => return Err(self.bpf_error(format!("unknown byte operator {op_char}"))),
         };
-        // Like in the original, the operation works on A without a load.
+        // Load the byte first, like libpcap 1.11.1. In 1.10.7 the operation
+        // works on whatever A has.
         let s = self.new_stmt_k(op(code), val);
+        let s0 = self.gen_load_a(OffRel::LinkHdr, idx, BPF_B)?;
+        self.sappend(s0, s);
         let b = self.new_block(jmp(BPF_JEQ));
-        self.ic.blocks[b].stmts = Some(s);
+        self.ic.blocks[b].stmts = Some(s0);
         self.not(b);
         Ok(b)
     }
@@ -1823,13 +1830,17 @@ impl<'a> Compiler<'a> {
                 Ok(self.or(b0, b1))
             }
             _ if ll_proto <= ETHERMTU => {
+                self.assert_maxval("LLC DSAP", ll_proto, 255)?;
                 // An LLC SAP value in an 802.3 frame.
                 let b0 = self.gen_cmp_gt(OffRel::LinkType, 0, BPF_H, ETHERMTU)?;
                 self.not(b0);
                 let b1 = self.gen_cmp(OffRel::LinkType, 2, BPF_B, ll_proto)?;
                 Ok(self.and(b0, b1))
             }
-            _ => self.gen_cmp(OffRel::LinkType, 0, BPF_H, ll_proto),
+            _ => {
+                self.assert_maxval("EtherType", ll_proto, 65535)?;
+                self.gen_cmp(OffRel::LinkType, 0, BPF_H, ll_proto)
+            }
         }
     }
 
@@ -1892,12 +1903,16 @@ impl<'a> Compiler<'a> {
                 Ok(self.or(b0, b1))
             }
             _ if ll_proto <= ETHERMTU => {
+                self.assert_maxval("LLC DSAP", ll_proto, 255)?;
                 let b0 = self.gen_cmp(OffRel::LinkType, 0, BPF_H, LINUX_SLL_P_802_2)?;
                 let offset = self.off_linkpl.constant_part;
                 let b1 = self.gen_cmp(OffRel::LinkHdr, offset, BPF_B, ll_proto)?;
                 Ok(self.and(b0, b1))
             }
-            _ => self.gen_cmp(OffRel::LinkType, 0, BPF_H, ll_proto),
+            _ => {
+                self.assert_maxval("EtherType", ll_proto, 65535)?;
+                self.gen_cmp(OffRel::LinkType, 0, BPF_H, ll_proto)
+            }
         }
     }
 
@@ -2034,10 +2049,35 @@ impl<'a> Compiler<'a> {
             }
             LLCSAP_IPX => self.gen_cmp(OffRel::Llc, 0, BPF_B, LLCSAP_IPX),
             ETHERTYPE_ATALK => self.gen_snap(0x080007, ETHERTYPE_ATALK),
-            _ if ll_proto <= ETHERMTU => self.gen_cmp(OffRel::Llc, 0, BPF_B, ll_proto),
+            _ if ll_proto <= ETHERMTU => {
+                self.assert_maxval("LLC DSAP", ll_proto, 255)?;
+                self.gen_cmp(OffRel::Llc, 0, BPF_B, ll_proto)
+            }
             // The type field of a SNAP header with any organization code.
-            _ => self.gen_cmp(OffRel::Llc, 6, BPF_H, ll_proto),
+            _ => {
+                self.assert_maxval("EtherType", ll_proto, 65535)?;
+                self.gen_cmp(OffRel::Llc, 6, BPF_H, ll_proto)
+            }
         }
+    }
+
+    /// gencode.c, ethertype_to_ppptype.
+    fn ethertype_to_ppptype(&mut self, ll_proto: u32) -> R<u32> {
+        Ok(match ll_proto {
+            ETHERTYPE_IP => PPP_IP,
+            ETHERTYPE_IPV6 => PPP_IPV6,
+            ETHERTYPE_DN => PPP_DECNET,
+            ETHERTYPE_ATALK => PPP_APPLE,
+            ETHERTYPE_NS => PPP_NS,
+            LLCSAP_ISONS => PPP_OSI,
+            // The bridge protocol data units of Spanning Tree.
+            LLCSAP_8021D => PPP_BRPDU,
+            LLCSAP_IPX => PPP_IPX,
+            _ => {
+                self.assert_maxval("PPP protocol", ll_proto, 65535)?;
+                ll_proto
+            }
+        })
     }
 
     /// gencode.c, gen_mpls_linktype.
@@ -2074,6 +2114,7 @@ impl<'a> Compiler<'a> {
                 Ok(b1)
             }
             DLT_C_HDLC | DLT_HDLC => {
+                self.assert_maxval("HDLC protocol", ll_proto, 65535)?;
                 let ll_proto = if ll_proto == LLCSAP_ISONS {
                     ll_proto << 8 | LLCSAP_ISONS
                 } else {
@@ -2108,7 +2149,8 @@ impl<'a> Compiler<'a> {
             DLT_IPV4 => Ok(self.gen_uncond(ll_proto == ETHERTYPE_IP)),
             DLT_IPV6 => Ok(self.gen_uncond(ll_proto == ETHERTYPE_IPV6)),
             DLT_PPP | DLT_PPP_PPPD | DLT_PPP_SERIAL | DLT_PPP_ETHER => {
-                self.gen_cmp(OffRel::LinkType, 0, BPF_H, ethertype_to_ppptype(ll_proto))
+                let ppptype = self.ethertype_to_ppptype(ll_proto)?;
+                self.gen_cmp(OffRel::LinkType, 0, BPF_H, ppptype)
             }
             DLT_PPP_BSDOS => {
                 if ll_proto == ETHERTYPE_IP {
@@ -2119,7 +2161,7 @@ impl<'a> Compiler<'a> {
                     let b0 = self.gen_cmp(OffRel::LinkType, 0, BPF_H, PPP_VJNC)?;
                     Ok(self.or(b1, b0))
                 } else {
-                    let ppptype = ethertype_to_ppptype(ll_proto);
+                    let ppptype = self.ethertype_to_ppptype(ll_proto)?;
                     self.gen_cmp(OffRel::LinkType, 0, BPF_H, ppptype)
                 }
             }
@@ -4139,22 +4181,6 @@ enum MacMatch {
     Group,
 }
 
-/// gencode.c, ethertype_to_ppptype.
-fn ethertype_to_ppptype(ll_proto: u32) -> u32 {
-    match ll_proto {
-        ETHERTYPE_IP => PPP_IP,
-        ETHERTYPE_IPV6 => PPP_IPV6,
-        ETHERTYPE_DN => PPP_DECNET,
-        ETHERTYPE_ATALK => PPP_APPLE,
-        ETHERTYPE_NS => PPP_NS,
-        LLCSAP_ISONS => PPP_OSI,
-        // The bridge protocol data units of Spanning Tree.
-        LLCSAP_8021D => PPP_BRPDU,
-        LLCSAP_IPX => PPP_IPX,
-        _ => ll_proto,
-    }
-}
-
 impl Gen for Compiler<'_> {
     type Block = usize;
     type Arth = usize;
@@ -4856,7 +4882,7 @@ mod tests {
         }
         for (expr, message) in [
             ("len / 0 == 0", "division by zero"),
-            ("len % 0 == 0", "modulus by zero"),
+            ("len % 0 == 0", "modulo by zero"),
             ("len >> 32 == 0", "shift by more than 31 bits"),
         ] {
             assert_eq!(program(expr, DLT_EN10MB), Err(message.to_owned()), "{expr}");

@@ -22,14 +22,12 @@ HEADER = """# Filter tests of libpcap 1.11.1 whose expected programs or filter r
 #
 # relation       comparisons of two values end with `jeq x`
 # neg-constant   the negation of a constant gives the negated constant
-# byteop-load    `byte N | V` and `byte N & V` load the byte first
 # host-linktype  a host or a network checks a narrower link-layer type once
 #                for both addresses
 # decnet-dst     a DECnet destination in a short header compares four bytes
 # const-fold     `and` and `or` with a check that never or always matches
 #                leave out the other check
 # tran-load      an index into an IPv4 transport header checks only IPv4
-# isis-pdu-mask  the IS-IS PDU type is compared under the mask 0x1f
 # range-one      a port range of one port compares like a port
 # port-any       a port without a protocol checks TCP, UDP and SCTP first and
 #                the ports once
@@ -65,8 +63,8 @@ HEADER = """# Filter tests of libpcap 1.11.1 whose expected programs or filter r
 #                addresses and DECnet networks, which 1.10.7 accepts
 """
 
-ORDER = ['relation', 'neg-constant', 'byteop-load', 'host-linktype', 'decnet-dst', 'const-fold',
-         'tran-load', 'isis-pdu-mask', 'range-one',
+ORDER = ['relation', 'neg-constant', 'host-linktype', 'decnet-dst', 'const-fold',
+         'tran-load', 'range-one',
          'port-any', 'arcnet-old', 'wlan-data', 'field-neq', 'slip-dir', 'mpls-bos', 'pppoes-sess',
          'isis-hdlc',
          'dsa-tag', 'bacnet', 'vxlan', 'wlan-ba', 'ppi-wlan', 'eproto-names',
@@ -89,8 +87,7 @@ CONVERSIONS = {'d': '-?[0-9]+', 'i': '-?[0-9]+', 'u': '[0-9]+', 'x': '[0-9a-f]+'
 
 # The reasons that change the loads, or the constants of the jumps, of a
 # program. Any other reason keeps those of 1.11.1.
-LOAD_CHANGES = {'slip-dir', 'pppoes-sess', 'decnet-dst', 'isis-pdu-mask',
-                'byteop-load'}
+LOAD_CHANGES = {'slip-dir', 'pppoes-sess', 'decnet-dst'}
 CONST_CHANGES = {'slip-dir', 'decnet-dst', 'mpls-bos'}
 
 
@@ -250,10 +247,6 @@ def reasons_of(key, expr, exp, got):
         reasons.add('relation')
     if 'neg' in got and 'neg' not in exp:
         reasons.add('neg-constant')
-    if key.startswith('accept_byte_or') or key.startswith('accept_byte_and'):
-        reasons.add('byteop-load')
-    if 'and      #0x1f\n' in exp and 'and      #0x1f\n' not in got:
-        reasons.add('isis-pdu-mask')
     if 'and      #0xff07ffff' in exp and 'and      #0xff07ffff' not in got:
         reasons.add('decnet-dst')
     if ('ARCNET' in key and re.search(r'jeq +#0xf[01] ', got)

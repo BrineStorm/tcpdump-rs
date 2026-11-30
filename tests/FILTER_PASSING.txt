@@ -338,6 +338,8 @@ accept_bool_reduction_returns_x_unopt_4
 accept_bool_reduction_returns_x_unopt_5
 accept_bool_reduction_returns_x_unopt_6
 accept_bool_reduction_returns_x_unopt_7
+accept_byte_and_opt_0
+accept_byte_and_unopt_0
 accept_byte_eq_opt_0
 accept_byte_eq_opt_1
 accept_byte_eq_unopt_0
@@ -346,6 +348,8 @@ accept_byte_gt_opt_0
 accept_byte_gt_unopt_0
 accept_byte_lt_opt_0
 accept_byte_lt_unopt_0
+accept_byte_or_opt_0
+accept_byte_or_unopt_0
 accept_carp_opt_0
 accept_carp_opt_1
 accept_carp_opt_2
