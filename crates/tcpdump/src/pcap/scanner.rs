@@ -713,26 +713,22 @@ pub(super) enum NotANumber {
 /// The value of a number in decimal, in octal after `0` or in hex after
 /// `0x`. scanner.l, stoulen.
 pub(super) fn stoulen(text: &[u8]) -> Result<u32, NotANumber> {
-    let (radix, digits, wrong) = match text {
-        [b'0', b'x' | b'X', rest @ ..] => (16, rest, NotANumber::Hex),
-        [b'0', rest @ ..] => (8, rest, NotANumber::Octal),
-        _ => (10, text, NotANumber::Decimal),
+    let (radix, digits, wrong, base) = match text {
+        [b'0', b'x' | b'X', rest @ ..] => (16, rest, NotANumber::Hex, "hexadecimal"),
+        [b'0', rest @ ..] => (8, rest, NotANumber::Octal, "octal"),
+        _ => (10, text, NotANumber::Decimal, "decimal"),
     };
     let mut n: u32 = 0;
-    for (i, &c) in digits.iter().enumerate() {
+    for &c in digits {
         let Some(digit) = char::from(c).to_digit(radix) else {
             return Err(wrong);
         };
         n = match n.checked_mul(radix).and_then(|n| n.checked_add(digit)) {
             Some(n) => n,
             None => {
-                // The original prints as many characters of the number as
-                // there are digits left after this one.
-                let left = digits.len() - i - 1;
-                let shown = String::from_utf8_lossy(text.get(..left).unwrap_or(text));
-                return Err(NotANumber::Overflow(format!(
-                    "number {shown} overflows 32 bits"
-                )));
+                let shown = String::from_utf8_lossy(text);
+                let message = format!("{base} number {shown} overflows 32 bits");
+                return Err(NotANumber::Overflow(message));
             }
         };
     }
@@ -854,13 +850,27 @@ mod tests {
             error.expect("an error")
         };
         assert_eq!(error("08"), "number 08 contains non-octal digit");
-        // The original shows as many characters as there are digits left
-        // after the one that overflows.
-        assert_eq!(error("4294967296"), "number  overflows 32 bits");
-        assert_eq!(error("42949672960"), "number 4 overflows 32 bits");
-        assert_eq!(error("0x100000000"), "number  overflows 32 bits");
-        assert_eq!(error("0x1000000000"), "number 0 overflows 32 bits");
-        assert_eq!(error("0400000000000"), "number 0 overflows 32 bits");
+        // scanner.l of libpcap 1.11.1, FORMAT_OVERFLOWS_32_BITS.
+        assert_eq!(
+            error("4294967296"),
+            "decimal number 4294967296 overflows 32 bits"
+        );
+        assert_eq!(
+            error("42949672960"),
+            "decimal number 42949672960 overflows 32 bits"
+        );
+        assert_eq!(
+            error("0x100000000"),
+            "hexadecimal number 0x100000000 overflows 32 bits"
+        );
+        assert_eq!(
+            error("0x1000000000"),
+            "hexadecimal number 0x1000000000 overflows 32 bits"
+        );
+        assert_eq!(
+            error("0400000000000"),
+            "octal number 0400000000000 overflows 32 bits"
+        );
         assert_eq!(stoulen(b"0x1g"), Err(NotANumber::Hex));
         assert_eq!(stoulen(b"1g"), Err(NotANumber::Decimal));
     }

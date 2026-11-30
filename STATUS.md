@@ -8,7 +8,7 @@ test run stands for a build with libcrypto. With the feature `smb` it stands for
 the SMB printer, and all 642 of its tests pass too. `tests/PASSING_SMB.txt` records them.
 
 Filter tests of libpcap 1.11.1: 3682 of 4357 accept tests pass, 164 more are skipped. In the
-others 1.11.1 generates another program or libpcap 1.10.7 rejects the filter. 15431 of 15671
+others 1.11.1 generates another program or libpcap 1.10.7 rejects the filter. 15437 of 15671
 reject tests pass, 450 more are skipped. In the others 1.11.1 words the error in another way
 or rejects filters that libpcap 1.10.7 accepts. 1324 of 1394 apply tests pass. In the others
 the programs of 1.11.1 give other results on the savefiles or libpcap 1.10.7 rejects the
