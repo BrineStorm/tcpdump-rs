@@ -167,7 +167,9 @@ dlts! {
     DLT_USBPCAP = 249,
     DLT_LINUX_SLL2 = 276,
     DLT_EBHSCR = 279,
+    DLT_DSA_TAG_BRCM = 281,
     DLT_IEEE802_15_4_TAP = 283,
+    DLT_DSA_TAG_DSA = 284,
 }
 
 /// The highest link-layer type that has the same value on every platform,

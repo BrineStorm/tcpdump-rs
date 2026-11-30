@@ -20,15 +20,12 @@
 # field-neq      `!=` on an ATM or MTP3 field negates the comparison
 # slip-dir       the direction of SLIP compares the first byte with the codes
 #                of both directions
-# mpls-bos       the bottom-of-stack bit of an outer MPLS label is checked
-#                with `jset`
 # pppoes-sess    the PPPoE session number is loaded as a halfword
 # isis-hdlc      the IS-IS PDU type after a Cisco HDLC header is one byte
 #                further
 #
 # The tests below fail because libpcap 1.10.7 rejects the filter.
 #
-# dsa-tag        filters on the DSA tags of Broadcom and Marvell
 # bacnet         addresses and broadcast of BACnet MS/TP
 # vxlan          the `vxlan` keyword
 # wlan-ba        the 802.11 subtypes `ba` and `bar`
@@ -74,14 +71,6 @@ accept_arp_gateway_NAME_ieee802_11_opt_0	wlan-data
 accept_arp_gateway_NAME_ieee802_11_opt_1	wlan-data
 accept_arp_gateway_NAME_ieee802_11_unopt_0	wlan-data
 accept_arp_gateway_NAME_ieee802_11_unopt_1	wlan-data
-accept_arp_gateway_name_DSA_TAG_BRCM_opt_0	dsa-tag
-accept_arp_gateway_name_DSA_TAG_BRCM_opt_1	dsa-tag
-accept_arp_gateway_name_DSA_TAG_BRCM_unopt_0	dsa-tag
-accept_arp_gateway_name_DSA_TAG_BRCM_unopt_1	dsa-tag
-accept_arp_gateway_name_DSA_TAG_DSA_opt_0	dsa-tag
-accept_arp_gateway_name_DSA_TAG_DSA_opt_1	dsa-tag
-accept_arp_gateway_name_DSA_TAG_DSA_unopt_0	dsa-tag
-accept_arp_gateway_name_DSA_TAG_DSA_unopt_1	dsa-tag
 accept_arp_gateway_name_ieee802_11_opt_0	wlan-data
 accept_arp_gateway_name_ieee802_11_opt_1	wlan-data
 accept_arp_gateway_name_ieee802_11_unopt_0	wlan-data
@@ -126,14 +115,6 @@ accept_gateway_NAME_ieee802_11_opt_0	wlan-data
 accept_gateway_NAME_ieee802_11_opt_1	wlan-data
 accept_gateway_NAME_ieee802_11_unopt_0	wlan-data
 accept_gateway_NAME_ieee802_11_unopt_1	wlan-data
-accept_gateway_name_DSA_TAG_BRCM_opt_0	dsa-tag
-accept_gateway_name_DSA_TAG_BRCM_opt_1	dsa-tag
-accept_gateway_name_DSA_TAG_BRCM_unopt_0	dsa-tag
-accept_gateway_name_DSA_TAG_BRCM_unopt_1	dsa-tag
-accept_gateway_name_DSA_TAG_DSA_opt_0	dsa-tag
-accept_gateway_name_DSA_TAG_DSA_opt_1	dsa-tag
-accept_gateway_name_DSA_TAG_DSA_unopt_0	dsa-tag
-accept_gateway_name_DSA_TAG_DSA_unopt_1	dsa-tag
 accept_gateway_name_ieee802_11_opt_0	wlan-data
 accept_gateway_name_ieee802_11_opt_1	wlan-data
 accept_gateway_name_ieee802_11_unopt_0	wlan-data
@@ -206,8 +187,7 @@ accept_host_ipv6addr_IEEE802_11_unopt_30	wlan-data
 accept_host_ipv6addr_IEEE802_11_unopt_31	wlan-data
 accept_icmp6_10_index_PFLOG_unopt_0	relation
 accept_icmp6_index_ARCNET_LINUX_unopt_0	relation
-accept_icmp6_index_DSA_TAG_BRCM_opt_0	dsa-tag
-accept_icmp6_index_DSA_TAG_BRCM_unopt_0	dsa-tag
+accept_icmp6_index_DSA_TAG_BRCM_unopt_0	relation
 accept_icmp6_index_EN10MB_unopt_0	relation
 accept_icmp6_index_IEEE802_11_RADIO_AVS_opt_0	relation wlan-data
 accept_icmp6_index_IEEE802_11_RADIO_AVS_unopt_0	relation wlan-data
@@ -235,16 +215,11 @@ accept_igmp_index_IEEE802_11_RADIO_unopt_0	relation tran-load wlan-data
 accept_igmp_index_LINUX_SLL2_unopt_0	relation tran-load
 accept_igmp_index_PRISM_HEADER_opt_0	relation tran-load wlan-data
 accept_igmp_index_PRISM_HEADER_unopt_0	relation tran-load wlan-data
-accept_igrp_9_index_DSA_TAG_BRCM_opt_0	dsa-tag
-accept_igrp_9_index_DSA_TAG_BRCM_unopt_0	dsa-tag
+accept_igrp_9_index_DSA_TAG_BRCM_unopt_0	relation tran-load
 accept_igrp_9_index_IEEE802_11_RADIO_AVS_opt_0	relation tran-load wlan-data
 accept_igrp_9_index_IEEE802_11_RADIO_AVS_unopt_0	relation tran-load wlan-data
 accept_igrp_9_index_IEEE802_11_opt_0	relation tran-load wlan-data
 accept_igrp_9_index_IEEE802_11_unopt_0	relation tran-load wlan-data
-accept_inbound_DSA_TAG_BRCM_opt_0	dsa-tag
-accept_inbound_DSA_TAG_BRCM_unopt_0	dsa-tag
-accept_inbound_DSA_TAG_DSA_opt_0	dsa-tag
-accept_inbound_DSA_TAG_DSA_unopt_0	dsa-tag
 accept_ip6_10_index_PFLOG_unopt_0	relation
 accept_ip6_index_EN10MB_unopt_0	relation
 accept_ip6_index_IEEE802_11_RADIO_AVS_opt_0	relation wlan-data
@@ -253,14 +228,6 @@ accept_ip_gateway_NAME_ieee802_11_opt_0	wlan-data
 accept_ip_gateway_NAME_ieee802_11_opt_1	wlan-data
 accept_ip_gateway_NAME_ieee802_11_unopt_0	wlan-data
 accept_ip_gateway_NAME_ieee802_11_unopt_1	wlan-data
-accept_ip_gateway_name_DSA_TAG_BRCM_opt_0	dsa-tag
-accept_ip_gateway_name_DSA_TAG_BRCM_opt_1	dsa-tag
-accept_ip_gateway_name_DSA_TAG_BRCM_unopt_0	dsa-tag
-accept_ip_gateway_name_DSA_TAG_BRCM_unopt_1	dsa-tag
-accept_ip_gateway_name_DSA_TAG_DSA_opt_0	dsa-tag
-accept_ip_gateway_name_DSA_TAG_DSA_opt_1	dsa-tag
-accept_ip_gateway_name_DSA_TAG_DSA_unopt_0	dsa-tag
-accept_ip_gateway_name_DSA_TAG_DSA_unopt_1	dsa-tag
 accept_ip_gateway_name_ieee802_11_opt_0	wlan-data
 accept_ip_gateway_name_ieee802_11_opt_1	wlan-data
 accept_ip_gateway_name_ieee802_11_unopt_0	wlan-data
@@ -304,18 +271,6 @@ accept_ldh_jset_0xFFFFFF00_unopt_0	relation
 accept_ldh_jset_0xFFFFFFFF_opt_0	jset-ones
 accept_ldh_jset_0xFFFFFFFF_unopt_0	relation
 accept_len_eq_len_unopt_0	relation
-accept_link_broadcast_DSA_TAG_BRCM_opt_0	dsa-tag
-accept_link_broadcast_DSA_TAG_BRCM_unopt_0	dsa-tag
-accept_link_broadcast_DSA_TAG_DSA_opt_0	dsa-tag
-accept_link_broadcast_DSA_TAG_DSA_unopt_0	dsa-tag
-accept_link_dst_host_mac48_DSA_TAG_BRCM_opt_0	dsa-tag
-accept_link_dst_host_mac48_DSA_TAG_BRCM_unopt_0	dsa-tag
-accept_link_dst_host_mac48_DSA_TAG_DSA_opt_0	dsa-tag
-accept_link_dst_host_mac48_DSA_TAG_DSA_unopt_0	dsa-tag
-accept_link_host_mac48_DSA_TAG_BRCM_opt_0	dsa-tag
-accept_link_host_mac48_DSA_TAG_BRCM_unopt_0	dsa-tag
-accept_link_host_mac48_DSA_TAG_DSA_opt_0	dsa-tag
-accept_link_host_mac48_DSA_TAG_DSA_unopt_0	dsa-tag
 accept_link_index_ARCNET_LINUX_unopt_0	relation
 accept_link_index_DSA_TAG_BRCM_unopt_0	relation
 accept_link_index_IEEE802_11_RADIO_AVS_unopt_0	relation
@@ -356,34 +311,14 @@ accept_link_index_word_EN10MB_unopt_3	relation
 accept_link_index_word_EN10MB_unopt_4	relation
 accept_link_index_word_EN10MB_unopt_5	relation
 accept_link_index_word_EN10MB_unopt_6	relation
-accept_link_multicast_DSA_TAG_BRCM_opt_0	dsa-tag
-accept_link_multicast_DSA_TAG_BRCM_unopt_0	dsa-tag
-accept_link_multicast_DSA_TAG_DSA_opt_0	dsa-tag
-accept_link_multicast_DSA_TAG_DSA_unopt_0	dsa-tag
-accept_link_proto_6_DSA_TAG_BRCM_opt_0	dsa-tag
-accept_link_proto_6_DSA_TAG_BRCM_unopt_0	dsa-tag
-accept_link_proto_6_DSA_TAG_DSA_opt_0	dsa-tag
-accept_link_proto_6_DSA_TAG_DSA_unopt_0	dsa-tag
-accept_link_proto_aarp_DSA_TAG_BRCM_opt_0	dsa-tag
-accept_link_proto_aarp_DSA_TAG_BRCM_unopt_0	dsa-tag
-accept_link_proto_aarp_DSA_TAG_DSA_opt_0	dsa-tag
-accept_link_proto_aarp_DSA_TAG_DSA_unopt_0	dsa-tag
 accept_link_proto_arp_ARCNET_LINUX_opt_0	arcnet-old
 accept_link_proto_arp_ARCNET_LINUX_unopt_0	arcnet-old
 accept_link_proto_arp_ARCNET_opt_0	arcnet-old
 accept_link_proto_arp_ARCNET_unopt_0	arcnet-old
-accept_link_proto_atalk_DSA_TAG_BRCM_opt_0	dsa-tag
-accept_link_proto_atalk_DSA_TAG_BRCM_unopt_0	dsa-tag
-accept_link_proto_atalk_DSA_TAG_DSA_opt_0	dsa-tag
-accept_link_proto_atalk_DSA_TAG_DSA_unopt_0	dsa-tag
 accept_link_proto_ip_ARCNET_LINUX_opt_0	arcnet-old
 accept_link_proto_ip_ARCNET_LINUX_unopt_0	arcnet-old
 accept_link_proto_ip_ARCNET_opt_0	arcnet-old
 accept_link_proto_ip_ARCNET_unopt_0	arcnet-old
-accept_link_proto_ip_DSA_TAG_BRCM_opt_0	dsa-tag
-accept_link_proto_ip_DSA_TAG_BRCM_unopt_0	dsa-tag
-accept_link_proto_ip_DSA_TAG_DSA_opt_0	dsa-tag
-accept_link_proto_ip_DSA_TAG_DSA_unopt_0	dsa-tag
 accept_link_proto_ip_IEEE802_11_RADIO_AVS_opt_0	wlan-data
 accept_link_proto_ip_IEEE802_11_RADIO_AVS_unopt_0	wlan-data
 accept_link_proto_ip_IEEE802_11_RADIO_opt_0	wlan-data
@@ -394,34 +329,6 @@ accept_link_proto_ip_PPI_opt_0	wlan-data
 accept_link_proto_ip_PPI_unopt_0	wlan-data
 accept_link_proto_ip_PRISM_HEADER_opt_0	wlan-data
 accept_link_proto_ip_PRISM_HEADER_unopt_0	wlan-data
-accept_link_proto_ipx_DSA_TAG_BRCM_opt_0	dsa-tag
-accept_link_proto_ipx_DSA_TAG_BRCM_unopt_0	dsa-tag
-accept_link_proto_ipx_DSA_TAG_DSA_opt_0	dsa-tag
-accept_link_proto_ipx_DSA_TAG_DSA_unopt_0	dsa-tag
-accept_link_proto_iso_DSA_TAG_BRCM_opt_0	dsa-tag
-accept_link_proto_iso_DSA_TAG_BRCM_unopt_0	dsa-tag
-accept_link_proto_iso_DSA_TAG_DSA_opt_0	dsa-tag
-accept_link_proto_iso_DSA_TAG_DSA_unopt_0	dsa-tag
-accept_link_proto_netbeui_DSA_TAG_BRCM_opt_0	dsa-tag
-accept_link_proto_netbeui_DSA_TAG_BRCM_unopt_0	dsa-tag
-accept_link_proto_netbeui_DSA_TAG_DSA_opt_0	dsa-tag
-accept_link_proto_netbeui_DSA_TAG_DSA_unopt_0	dsa-tag
-accept_link_proto_stp_DSA_TAG_BRCM_opt_0	dsa-tag
-accept_link_proto_stp_DSA_TAG_BRCM_unopt_0	dsa-tag
-accept_link_proto_stp_DSA_TAG_DSA_opt_0	dsa-tag
-accept_link_proto_stp_DSA_TAG_DSA_unopt_0	dsa-tag
-accept_link_src_and_dst_host_mac48_DSA_TAG_BRCM_opt_0	dsa-tag
-accept_link_src_and_dst_host_mac48_DSA_TAG_BRCM_unopt_0	dsa-tag
-accept_link_src_and_dst_host_mac48_DSA_TAG_DSA_opt_0	dsa-tag
-accept_link_src_and_dst_host_mac48_DSA_TAG_DSA_unopt_0	dsa-tag
-accept_link_src_host_name_DSA_TAG_BRCM_opt_0	dsa-tag
-accept_link_src_host_name_DSA_TAG_BRCM_unopt_0	dsa-tag
-accept_link_src_host_name_DSA_TAG_DSA_opt_0	dsa-tag
-accept_link_src_host_name_DSA_TAG_DSA_unopt_0	dsa-tag
-accept_llc_DSA_TAG_BRCM_opt_0	dsa-tag
-accept_llc_DSA_TAG_BRCM_unopt_0	dsa-tag
-accept_llc_DSA_TAG_DSA_opt_0	dsa-tag
-accept_llc_DSA_TAG_DSA_unopt_0	dsa-tag
 accept_llc_IEEE802_11_RADIO_AVS_opt_0	wlan-data
 accept_llc_IEEE802_11_RADIO_AVS_unopt_0	wlan-data
 accept_llc_IEEE802_11_RADIO_opt_0	wlan-data
@@ -438,39 +345,9 @@ accept_mopdl_index_IEEE802_11_opt_0	relation wlan-data
 accept_mopdl_index_IEEE802_11_unopt_0	relation wlan-data
 accept_mopdl_index_PRISM_HEADER_opt_0	relation wlan-data
 accept_mopdl_index_PRISM_HEADER_unopt_0	relation wlan-data
-accept_moprc_index_DSA_TAG_BRCM_opt_0	dsa-tag
-accept_moprc_index_DSA_TAG_BRCM_unopt_0	dsa-tag
+accept_moprc_index_DSA_TAG_BRCM_unopt_0	relation
 accept_moprc_index_PPI_opt_0	relation wlan-data
 accept_moprc_index_PPI_unopt_0	relation wlan-data
-accept_mpls_and_mpls_DSA_TAG_BRCM_opt_0	dsa-tag
-accept_mpls_and_mpls_DSA_TAG_BRCM_unopt_0	dsa-tag
-accept_mpls_and_mpls_DSA_TAG_DSA_opt_0	dsa-tag
-accept_mpls_and_mpls_DSA_TAG_DSA_unopt_0	dsa-tag
-accept_mpls_and_mpls_eth_unopt_0	mpls-bos
-accept_mpls_nullary_DSA_TAG_BRCM_opt_0	dsa-tag
-accept_mpls_nullary_DSA_TAG_BRCM_unopt_0	dsa-tag
-accept_mpls_nullary_DSA_TAG_DSA_opt_0	dsa-tag
-accept_mpls_nullary_DSA_TAG_DSA_unopt_0	dsa-tag
-accept_mpls_unary_DSA_TAG_BRCM_opt_0	dsa-tag
-accept_mpls_unary_DSA_TAG_BRCM_unopt_0	dsa-tag
-accept_mpls_unary_DSA_TAG_DSA_opt_0	dsa-tag
-accept_mpls_unary_DSA_TAG_DSA_unopt_0	dsa-tag
-accept_mpls_unary_and_ip6_DSA_TAG_BRCM_opt_0	dsa-tag
-accept_mpls_unary_and_ip6_DSA_TAG_BRCM_unopt_0	dsa-tag
-accept_mpls_unary_and_ip6_DSA_TAG_DSA_opt_0	dsa-tag
-accept_mpls_unary_and_ip6_DSA_TAG_DSA_unopt_0	dsa-tag
-accept_mpls_unary_and_ip6_src_host_DSA_TAG_BRCM_opt_0	dsa-tag
-accept_mpls_unary_and_ip6_src_host_DSA_TAG_BRCM_unopt_0	dsa-tag
-accept_mpls_unary_and_ip6_src_host_DSA_TAG_DSA_opt_0	dsa-tag
-accept_mpls_unary_and_ip6_src_host_DSA_TAG_DSA_unopt_0	dsa-tag
-accept_mpls_unary_and_ip_DSA_TAG_BRCM_opt_0	dsa-tag
-accept_mpls_unary_and_ip_DSA_TAG_BRCM_unopt_0	dsa-tag
-accept_mpls_unary_and_ip_DSA_TAG_DSA_opt_0	dsa-tag
-accept_mpls_unary_and_ip_DSA_TAG_DSA_unopt_0	dsa-tag
-accept_mpls_unary_and_ip_src_host_DSA_TAG_BRCM_opt_0	dsa-tag
-accept_mpls_unary_and_ip_src_host_DSA_TAG_BRCM_unopt_0	dsa-tag
-accept_mpls_unary_and_ip_src_host_DSA_TAG_DSA_opt_0	dsa-tag
-accept_mpls_unary_and_ip_src_host_DSA_TAG_DSA_unopt_0	dsa-tag
 accept_mtp2_hsio_ne_opt_0	field-neq
 accept_mtp2_hsio_ne_unopt_0	field-neq
 accept_mtp2_sio_ne_opt_0	field-neq
@@ -511,10 +388,6 @@ accept_not_div_by_0_unopt_0	relation
 accept_not_lsh_by_32_unopt_0	relation
 accept_not_mod_by_0_unopt_0	relation
 accept_not_rsh_by_32_unopt_0	relation
-accept_outbound_DSA_TAG_BRCM_opt_0	dsa-tag
-accept_outbound_DSA_TAG_BRCM_unopt_0	dsa-tag
-accept_outbound_DSA_TAG_DSA_opt_0	dsa-tag
-accept_outbound_DSA_TAG_DSA_unopt_0	dsa-tag
 accept_pim_index_ARCNET_LINUX_opt_0	tran-load arcnet-old
 accept_pim_index_ARCNET_LINUX_unopt_0	relation tran-load arcnet-old
 accept_pim_index_IEEE802_11_RADIO_opt_0	relation tran-load wlan-data
@@ -531,14 +404,6 @@ accept_rarp_gateway_NAME_ieee802_11_opt_0	wlan-data
 accept_rarp_gateway_NAME_ieee802_11_opt_1	wlan-data
 accept_rarp_gateway_NAME_ieee802_11_unopt_0	wlan-data
 accept_rarp_gateway_NAME_ieee802_11_unopt_1	wlan-data
-accept_rarp_gateway_name_DSA_TAG_BRCM_opt_0	dsa-tag
-accept_rarp_gateway_name_DSA_TAG_BRCM_opt_1	dsa-tag
-accept_rarp_gateway_name_DSA_TAG_BRCM_unopt_0	dsa-tag
-accept_rarp_gateway_name_DSA_TAG_BRCM_unopt_1	dsa-tag
-accept_rarp_gateway_name_DSA_TAG_DSA_opt_0	dsa-tag
-accept_rarp_gateway_name_DSA_TAG_DSA_opt_1	dsa-tag
-accept_rarp_gateway_name_DSA_TAG_DSA_unopt_0	dsa-tag
-accept_rarp_gateway_name_DSA_TAG_DSA_unopt_1	dsa-tag
 accept_rarp_gateway_name_ieee802_11_opt_0	wlan-data
 accept_rarp_gateway_name_ieee802_11_opt_1	wlan-data
 accept_rarp_gateway_name_ieee802_11_unopt_0	wlan-data
@@ -622,20 +487,8 @@ accept_udp_index_EN10MB_unopt_0	relation tran-load
 accept_udp_index_IEEE802_11_RADIO_opt_0	relation tran-load wlan-data
 accept_udp_index_IEEE802_11_RADIO_unopt_0	relation tran-load wlan-data
 accept_udp_index_PPP_unopt_0	relation tran-load
-accept_vlan_DSA_TAG_BRCM_opt_0	dsa-tag
-accept_vlan_DSA_TAG_BRCM_unopt_0	dsa-tag
-accept_vlan_DSA_TAG_DSA_opt_0	dsa-tag
-accept_vlan_DSA_TAG_DSA_unopt_0	dsa-tag
 accept_vlan_and_tcp_index_IEEE802_11_RADIO_opt_0	relation tran-load wlan-data
 accept_vlan_and_tcp_index_IEEE802_11_RADIO_unopt_0	relation tran-load wlan-data
-accept_vlan_num_DSA_TAG_BRCM_opt_0	dsa-tag
-accept_vlan_num_DSA_TAG_BRCM_unopt_0	dsa-tag
-accept_vlan_num_DSA_TAG_DSA_opt_0	dsa-tag
-accept_vlan_num_DSA_TAG_DSA_unopt_0	dsa-tag
-accept_vlan_num_and_vlan_num_and_ip_multicast_DSA_TAG_BRCM_opt_0	dsa-tag
-accept_vlan_num_and_vlan_num_and_ip_multicast_DSA_TAG_BRCM_unopt_0	dsa-tag
-accept_vlan_num_and_vlan_num_and_ip_multicast_DSA_TAG_DSA_opt_0	dsa-tag
-accept_vlan_num_and_vlan_num_and_ip_multicast_DSA_TAG_DSA_unopt_0	dsa-tag
 accept_vrrp_carp_index_EN10MB_unopt_0	relation tran-load
 accept_vrrp_carp_index_EN10MB_unopt_1	relation tran-load
 accept_vrrp_carp_index_IEEE802_11_opt_0	relation tran-load wlan-data
@@ -686,46 +539,10 @@ accept_wlan_subtype_bar_unopt_4	wlan-ba
 accept_wlan_subtype_bar_unopt_5	wlan-ba
 accept_wlan_subtype_bar_unopt_10	wlan-ba
 accept_wlan_subtype_bar_unopt_11	wlan-ba
-apply_arp_DSA_TAG_BRCM_opt	dsa-tag
-apply_arp_DSA_TAG_BRCM_unopt	dsa-tag
-apply_arp_DSA_TAG_DSA_opt	dsa-tag
-apply_arp_DSA_TAG_DSA_unopt	dsa-tag
-apply_arp_src_DSA_TAG_DSA_opt	dsa-tag
-apply_arp_src_DSA_TAG_DSA_unopt	dsa-tag
-apply_broadcast_DSA_TAG_BRCM_opt	dsa-tag
-apply_broadcast_DSA_TAG_BRCM_unopt	dsa-tag
 apply_dpc_ne_0_opt	field-neq
 apply_dpc_ne_0_unopt	field-neq
-apply_icmp_DSA_TAG_DSA_opt	dsa-tag
-apply_icmp_DSA_TAG_DSA_unopt	dsa-tag
-apply_icmp_index_DSA_TAG_DSA_opt	dsa-tag
-apply_icmp_index_DSA_TAG_DSA_unopt	dsa-tag
-apply_inbound_DSA_TAG_BRCM_opt	dsa-tag
-apply_inbound_DSA_TAG_BRCM_unopt	dsa-tag
-apply_inbound_DSA_TAG_DSA_opt	dsa-tag
-apply_inbound_DSA_TAG_DSA_unopt	dsa-tag
-apply_ip_DSA_TAG_DSA_opt	dsa-tag
-apply_ip_DSA_TAG_DSA_unopt	dsa-tag
-apply_ip_flag_df_via_index_DSA_TAG_BRCM_opt	dsa-tag
-apply_ip_flag_df_via_index_DSA_TAG_BRCM_unopt	dsa-tag
-apply_ip_src_host_DSA_TAG_BRCM_opt	dsa-tag
-apply_ip_src_host_DSA_TAG_BRCM_unopt	dsa-tag
-apply_link_dst_DSA_TAG_DSA_opt	dsa-tag
-apply_link_dst_DSA_TAG_DSA_unopt	dsa-tag
-apply_link_dst_host_DSA_TAG_BRCM_opt	dsa-tag
-apply_link_dst_host_DSA_TAG_BRCM_unopt	dsa-tag
-apply_link_src_host_DSA_TAG_BRCM_opt	dsa-tag
-apply_link_src_host_DSA_TAG_BRCM_unopt	dsa-tag
-apply_llc_DSA_TAG_BRCM_opt	dsa-tag
-apply_llc_DSA_TAG_BRCM_unopt	dsa-tag
-apply_multicast_DSA_TAG_BRCM_opt	dsa-tag
-apply_multicast_DSA_TAG_BRCM_unopt	dsa-tag
 apply_opc_ne_0_opt	field-neq
 apply_opc_ne_0_unopt	field-neq
-apply_outbound_DSA_TAG_BRCM_opt	dsa-tag
-apply_outbound_DSA_TAG_BRCM_unopt	dsa-tag
-apply_outbound_DSA_TAG_DSA_opt	dsa-tag
-apply_outbound_DSA_TAG_DSA_unopt	dsa-tag
 apply_rfc1051_arp_opt	arcnet-old
 apply_rfc1051_arp_unopt	arcnet-old
 apply_rfc1051_ip_opt	arcnet-old
@@ -734,18 +551,6 @@ apply_slip_outbound_on_invalid_opt	slip-dir
 apply_slip_outbound_on_invalid_unopt	slip-dir
 apply_sls_ne_9_opt	field-neq
 apply_sls_ne_9_unopt	field-neq
-apply_stp_DSA_TAG_BRCM_opt	dsa-tag
-apply_stp_DSA_TAG_BRCM_unopt	dsa-tag
-apply_vlan_5_DSA_TAG_BRCM_opt	dsa-tag
-apply_vlan_5_DSA_TAG_BRCM_unopt	dsa-tag
-apply_vlan_8_DSA_TAG_BRCM_opt	dsa-tag
-apply_vlan_8_DSA_TAG_BRCM_unopt	dsa-tag
-apply_vlan_8_and_llc_DSA_TAG_BRCM_opt	dsa-tag
-apply_vlan_8_and_llc_DSA_TAG_BRCM_unopt	dsa-tag
-apply_vlan_8_and_stp_DSA_TAG_BRCM_opt	dsa-tag
-apply_vlan_8_and_stp_DSA_TAG_BRCM_unopt	dsa-tag
-apply_vlan_DSA_TAG_BRCM_opt	dsa-tag
-apply_vlan_DSA_TAG_BRCM_unopt	dsa-tag
 apply_vxlan_100_opt	vxlan
 apply_vxlan_100_unopt	vxlan
 apply_vxlan_101_opt	vxlan
@@ -755,44 +560,6 @@ apply_vxlan_and_icmp_reply_unopt	vxlan
 apply_vxlan_opt	vxlan
 apply_vxlan_unopt	vxlan
 reject_ether_host	message
-reject_gateway_eth_noipv4_ipv6_DSA_TAG_BRCM	dsa-tag
-reject_gateway_eth_noipv4_ipv6_DSA_TAG_DSA	dsa-tag
-reject_gateway_eth_noipv4_noipv6_DSA_TAG_BRCM	dsa-tag
-reject_gateway_eth_noipv4_noipv6_DSA_TAG_DSA	dsa-tag
-reject_gateway_noeth_ipv4_ipv6_DSA_TAG_BRCM	dsa-tag
-reject_gateway_noeth_ipv4_ipv6_DSA_TAG_DSA	dsa-tag
-reject_gateway_noeth_ipv4_noipv6_DSA_TAG_BRCM	dsa-tag
-reject_gateway_noeth_ipv4_noipv6_DSA_TAG_DSA	dsa-tag
-reject_gateway_noeth_noipv4_ipv6_DSA_TAG_BRCM	dsa-tag
-reject_gateway_noeth_noipv4_ipv6_DSA_TAG_DSA	dsa-tag
-reject_gateway_noeth_noipv4_noipv6_DSA_TAG_BRCM	dsa-tag
-reject_gateway_noeth_noipv4_noipv6_DSA_TAG_DSA	dsa-tag
-reject_link_addr1_eth_noipv4_noipv6_DSA_TAG_BRCM	dsa-tag
-reject_link_addr1_eth_noipv4_noipv6_DSA_TAG_DSA	dsa-tag
-reject_link_addr1_mac48_DSA_TAG_BRCM	dsa-tag
-reject_link_addr1_mac48_DSA_TAG_DSA	dsa-tag
-reject_link_addr2_eth_noipv4_noipv6_DSA_TAG_BRCM	dsa-tag
-reject_link_addr2_eth_noipv4_noipv6_DSA_TAG_DSA	dsa-tag
-reject_link_addr2_mac48_DSA_TAG_BRCM	dsa-tag
-reject_link_addr2_mac48_DSA_TAG_DSA	dsa-tag
-reject_link_addr3_eth_noipv4_noipv6_DSA_TAG_BRCM	dsa-tag
-reject_link_addr3_eth_noipv4_noipv6_DSA_TAG_DSA	dsa-tag
-reject_link_addr3_mac48_DSA_TAG_BRCM	dsa-tag
-reject_link_addr3_mac48_DSA_TAG_DSA	dsa-tag
-reject_link_addr4_eth_noipv4_noipv6_DSA_TAG_BRCM	dsa-tag
-reject_link_addr4_eth_noipv4_noipv6_DSA_TAG_DSA	dsa-tag
-reject_link_addr4_mac48_DSA_TAG_BRCM	dsa-tag
-reject_link_addr4_mac48_DSA_TAG_DSA	dsa-tag
-reject_link_host_nonex_DSA_TAG_BRCM	dsa-tag
-reject_link_host_nonex_DSA_TAG_DSA	dsa-tag
-reject_link_ra_eth_noipv4_noipv6_DSA_TAG_BRCM	dsa-tag
-reject_link_ra_eth_noipv4_noipv6_DSA_TAG_DSA	dsa-tag
-reject_link_ra_mac48_DSA_TAG_BRCM	dsa-tag
-reject_link_ra_mac48_DSA_TAG_DSA	dsa-tag
-reject_link_ta_eth_noipv4_noipv6_DSA_TAG_BRCM	dsa-tag
-reject_link_ta_eth_noipv4_noipv6_DSA_TAG_DSA	dsa-tag
-reject_link_ta_mac48_DSA_TAG_BRCM	dsa-tag
-reject_link_ta_mac48_DSA_TAG_DSA	dsa-tag
 reject_vxlan_123456789	vxlan
 reject_vxlan_6_times	vxlan
 reject_vxlan_and_gateway	vxlan

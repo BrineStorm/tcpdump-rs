@@ -7,10 +7,10 @@ Original test suite: 642 of 642 tests pass, 11 more are skipped by the build set
 test run stands for a build with libcrypto. With the feature `smb` it stands for a build with
 the SMB printer, and all 642 of its tests pass too. `tests/PASSING_SMB.txt` records them.
 
-Filter tests of libpcap 1.11.1: 3716 of 4357 accept tests pass, 164 more are skipped. In the
-others 1.11.1 generates another program or libpcap 1.10.7 rejects the filter. 15628 of 15671
+Filter tests of libpcap 1.11.1: 3860 of 4357 accept tests pass, 164 more are skipped. In the
+others 1.11.1 generates another program or libpcap 1.10.7 rejects the filter. 15666 of 15671
 reject tests pass, 450 more are skipped. In the others 1.11.1 words the error in another way
-or rejects filters that libpcap 1.10.7 accepts. 1326 of 1394 apply tests pass. In the others
+or rejects filters that libpcap 1.10.7 accepts. 1374 of 1394 apply tests pass. In the others
 the programs of 1.11.1 give other results on the savefiles or libpcap 1.10.7 rejects the
 filter. All 178 tests of BPF programs written by hand pass, 2 more are skipped.
 `tests/FILTER_DIFFERS.txt` lists them with the changes.
@@ -217,7 +217,7 @@ filter. All 178 tests of BPF programs written by hand pass, 2 more are skipped.
 
 - Moving everything the port takes from libpcap to 1.11.1. The filter checks of values,
   qualifiers and protocols and their errors already follow 1.11.1. Still to port are
-  - the new keywords for DSA tags, VXLAN, 802.11 block acknowledgements, PPI and BACnet,
+  - the new keywords for VXLAN, 802.11 block acknowledgements, PPI and BACnet,
   - the changes of the optimizer and of the loads that `tests/FILTER_DIFFERS.txt` tags as
     `relation`, `wlan-data`, `tran-load` and the like,
   - the tests of the scanner, the grammar and the name lookups against the sources of 1.11.1.

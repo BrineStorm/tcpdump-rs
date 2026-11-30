@@ -36,15 +36,12 @@ HEADER = """# Filter tests of libpcap 1.11.1 whose expected programs or filter r
 # field-neq      `!=` on an ATM or MTP3 field negates the comparison
 # slip-dir       the direction of SLIP compares the first byte with the codes
 #                of both directions
-# mpls-bos       the bottom-of-stack bit of an outer MPLS label is checked
-#                with `jset`
 # pppoes-sess    the PPPoE session number is loaded as a halfword
 # isis-hdlc      the IS-IS PDU type after a Cisco HDLC header is one byte
 #                further
 #
 # The tests below fail because libpcap 1.10.7 rejects the filter.
 #
-# dsa-tag        filters on the DSA tags of Broadcom and Marvell
 # bacnet         addresses and broadcast of BACnet MS/TP
 # vxlan          the `vxlan` keyword
 # wlan-ba        the 802.11 subtypes `ba` and `bar`
@@ -65,9 +62,9 @@ HEADER = """# Filter tests of libpcap 1.11.1 whose expected programs or filter r
 
 ORDER = ['relation', 'neg-constant', 'host-linktype', 'decnet-dst', 'const-fold',
          'tran-load', 'range-one',
-         'port-any', 'arcnet-old', 'wlan-data', 'field-neq', 'slip-dir', 'mpls-bos', 'pppoes-sess',
+         'port-any', 'arcnet-old', 'wlan-data', 'field-neq', 'slip-dir', 'pppoes-sess',
          'isis-hdlc',
-         'dsa-tag', 'bacnet', 'vxlan', 'wlan-ba', 'ppi-wlan', 'eproto-names',
+         'bacnet', 'vxlan', 'wlan-ba', 'ppi-wlan', 'eproto-names',
          'jset-ones',
          'message', 'dlt-names', 'new-check']
 
@@ -88,7 +85,7 @@ CONVERSIONS = {'d': '-?[0-9]+', 'i': '-?[0-9]+', 'u': '[0-9]+', 'x': '[0-9a-f]+'
 # The reasons that change the loads, or the constants of the jumps, of a
 # program. Any other reason keeps those of 1.11.1.
 LOAD_CHANGES = {'slip-dir', 'pppoes-sess', 'decnet-dst'}
-CONST_CHANGES = {'slip-dir', 'decnet-dst', 'mpls-bos'}
+CONST_CHANGES = {'slip-dir', 'decnet-dst'}
 
 
 def loads(lines):
@@ -178,8 +175,6 @@ def reject_reason(label, expr, errstr, got, formats, dlts, newer):
 
 def rejected_reason(label, expr, error):
     """The reason for an error of libpcap 1.10.7 on a filter of 1.11.1."""
-    if '_DSA_TAG_' in label:
-        return 'dsa-tag'
     if '_BACNET_MS_TP' in label or label.startswith('apply_mstp_'):
         return 'bacnet'
     if re.search(r'\bvxlan\b', expr) and error.endswith('syntax error'):
@@ -259,9 +254,6 @@ def reasons_of(key, expr, exp, got):
         reasons.add('field-neq')
     if key.startswith('accept_slip_') and re.fullmatch(r'inbound|outbound', expr):
         reasons.add('slip-dir')
-    if (re.search(r'\bmpls\b.*\bmpls\b', expr) and 'jset     #0x1 ' in exp
-            and 'jset     #0x1 ' not in got):
-        reasons.add('mpls-bos')
     if re.search(r'\bpppoes +\d', expr) and 'and      #0xffff\n' in got:
         reasons.add('pppoes-sess')
     exp_lines, got_lines = shape(exp, False), shape(got, True)

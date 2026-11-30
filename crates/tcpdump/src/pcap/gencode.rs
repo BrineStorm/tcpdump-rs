@@ -902,6 +902,9 @@ impl<'a> Compiler<'a> {
                 self.off_linkhdr.constant_part = 12;
                 (12 + 12, 12 + 14, 0, 3)
             }
+            // The destination, the source and the 4-byte DSA tag, then the
+            // EtherType.
+            DLT_DSA_TAG_BRCM | DLT_DSA_TAG_DSA => (6 + 6 + 4, 6 + 6 + 4 + 2, 0, 3),
             DLT_BACNET_MS_TP
             | DLT_AX25_KISS
             | DLT_EN3MB
@@ -2088,9 +2091,15 @@ impl<'a> Compiler<'a> {
             _ => return Err(self.bpf_error("unsupported protocol over mpls")),
         };
         // The bottom-of-stack bit of the last label, then the IP version.
-        let b0 = self.gen_mcmp(OffRel::LinkPl, 2u32.wrapping_neg(), BPF_B, 0x01, 0x01)?;
+        let b0 = self.gen_just_after_mpls_stack()?;
         let b1 = self.gen_mcmp(OffRel::LinkPl, 0, BPF_B, version, 0xf0)?;
         Ok(self.and(b0, b1))
+    }
+
+    /// The bottom-of-stack bit of the last MPLS label is set.
+    /// gencode.c, gen_just_after_mpls_stack.
+    fn gen_just_after_mpls_stack(&mut self) -> R<usize> {
+        self.gen_byte_jset(OffRel::PrevMplsHdr, 2, 0x01)
     }
 
     /// Matches a protocol of the network layer, named by an Ethernet type
@@ -2100,7 +2109,11 @@ impl<'a> Compiler<'a> {
             return self.gen_mpls_linktype(ll_proto);
         }
         match self.linktype {
-            DLT_EN10MB | DLT_NETANALYZER | DLT_NETANALYZER_TRANSPARENT => {
+            DLT_EN10MB
+            | DLT_NETANALYZER
+            | DLT_NETANALYZER_TRANSPARENT
+            | DLT_DSA_TAG_BRCM
+            | DLT_DSA_TAG_DSA => {
                 let b0 = if self.is_geneve {
                     None
                 } else {
@@ -2346,6 +2359,8 @@ impl<'a> Compiler<'a> {
                 | DLT_IP_OVER_FC
                 | DLT_NETANALYZER
                 | DLT_NETANALYZER_TRANSPARENT
+                | DLT_DSA_TAG_BRCM
+                | DLT_DSA_TAG_DSA
                 | DLT_PPI
                 | DLT_PRISM_HEADER
         )
@@ -2358,7 +2373,11 @@ impl<'a> Compiler<'a> {
         let mut b1 = None;
         // The 802.11 types check the direction themselves.
         let (src, dst) = match self.linktype {
-            DLT_EN10MB | DLT_NETANALYZER | DLT_NETANALYZER_TRANSPARENT => {
+            DLT_EN10MB
+            | DLT_NETANALYZER
+            | DLT_NETANALYZER_TRANSPARENT
+            | DLT_DSA_TAG_BRCM
+            | DLT_DSA_TAG_DSA => {
                 b1 = self.gen_prevlinkhdr_check()?;
                 (6, 0)
             }
@@ -2473,7 +2492,11 @@ impl<'a> Compiler<'a> {
             Ok(Q_DEFAULT | Q_LINK) => match self.linktype {
                 // The ARCnet multicast is the broadcast.
                 DLT_ARCNET | DLT_ARCNET_LINUX => self.gen_mac8host(0, Q_DST, "multicast"),
-                DLT_EN10MB | DLT_NETANALYZER | DLT_NETANALYZER_TRANSPARENT => {
+                DLT_EN10MB
+                | DLT_NETANALYZER
+                | DLT_NETANALYZER_TRANSPARENT
+                | DLT_DSA_TAG_BRCM
+                | DLT_DSA_TAG_DSA => {
                     let b1 = self.gen_prevlinkhdr_check()?;
                     let b0 = self.gen_linkhdr_jset(0, 1)?;
                     let b0 = match b1 {
@@ -2602,6 +2625,19 @@ impl<'a> Compiler<'a> {
                 let v = if outbound { 0 } else { 1 };
                 self.gen_mcmp(OffRel::LinkHdr, 3, BPF_B, v, 0x01)
             }
+            // The three high bits of the tag are 0 from the switch to the
+            // CPU and 1 the other way.
+            DLT_DSA_TAG_BRCM => {
+                let v = if outbound { 0x20 } else { 0x00 };
+                self.gen_mcmp(OffRel::LinkHdr, 6 + 6, BPF_B, v, 0xe0)
+            }
+            // The two high bits of the tag are the mode. From_CPU is
+            // outbound, To_CPU and To_Sniffer are inbound, and Forward goes
+            // either way.
+            DLT_DSA_TAG_DSA => {
+                let (v, mask) = if outbound { (0x40, 0xc0) } else { (0x00, 0x40) };
+                self.gen_mcmp(OffRel::LinkHdr, 6 + 6, BPF_B, v, mask)
+            }
             _ => self.require_basic_bpf_extensions(if outbound { "outbound" } else { "inbound" }),
         }
     }
@@ -2609,7 +2645,7 @@ impl<'a> Compiler<'a> {
     /// A packet with an 802.2 LLC header. gencode.c, gen_llc_internal.
     fn gen_llc_internal(&mut self) -> R<usize> {
         match self.linktype {
-            DLT_EN10MB => {
+            DLT_EN10MB | DLT_DSA_TAG_BRCM | DLT_DSA_TAG_DSA => {
                 // A length field, and not the 0xFFFF of Novell 802.3.
                 let b0 = self.gen_cmp_gt(OffRel::LinkType, 0, BPF_H, ETHERMTU)?;
                 self.not(b0);
@@ -3077,6 +3113,8 @@ impl<'a> Compiler<'a> {
             DLT_EN10MB
             | DLT_NETANALYZER
             | DLT_NETANALYZER_TRANSPARENT
+            | DLT_DSA_TAG_BRCM
+            | DLT_DSA_TAG_DSA
             | DLT_IEEE802_11
             | DLT_PRISM_HEADER
             | DLT_IEEE802_11_RADIO_AVS
@@ -3109,14 +3147,18 @@ impl<'a> Compiler<'a> {
     fn gen_mpls_internal(&mut self, label: Option<u32>) -> R<usize> {
         let mut b0 = if self.label_stack_depth > 0 {
             // The bottom-of-stack bit of the previous label is clear.
-            self.gen_mcmp(OffRel::PrevMplsHdr, 2, BPF_B, 0, 0x01)?
+            let b0 = self.gen_just_after_mpls_stack()?;
+            self.not(b0);
+            b0
         } else {
             match self.linktype {
                 DLT_C_HDLC
                 | DLT_HDLC
                 | DLT_EN10MB
                 | DLT_NETANALYZER
-                | DLT_NETANALYZER_TRANSPARENT => self.gen_linktype(ETHERTYPE_MPLS)?,
+                | DLT_NETANALYZER_TRANSPARENT
+                | DLT_DSA_TAG_BRCM
+                | DLT_DSA_TAG_DSA => self.gen_linktype(ETHERTYPE_MPLS)?,
                 DLT_PPP => self.gen_linktype(PPP_MPLS_UCAST)?,
                 _ => return self.fail_kw_on_dlt("mpls"),
             }
@@ -3212,7 +3254,12 @@ impl<'a> Compiler<'a> {
     /// A check of the bits `k` in the byte at `offset` of the link-layer
     /// header, as gen_wlanhostop builds it.
     fn gen_linkhdr_jset(&mut self, offset: u32, k: u32) -> R<usize> {
-        let s = self.gen_load_a(OffRel::LinkHdr, offset, BPF_B)?;
+        self.gen_byte_jset(OffRel::LinkHdr, offset, k)
+    }
+
+    /// A check of the bits `k` in the byte at `offset`. gencode.c, gen_set.
+    fn gen_byte_jset(&mut self, offrel: OffRel, offset: u32, k: u32) -> R<usize> {
+        let s = self.gen_load_a(offrel, offset, BPF_B)?;
         let b = self.new_block(jmp(BPF_JSET));
         self.ic.blocks[b].k = k;
         self.ic.blocks[b].stmts = Some(s);
