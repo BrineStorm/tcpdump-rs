@@ -1,14 +1,28 @@
+<div align="center">
+
 # tcpdump-rs
 
-A port of [tcpdump](https://github.com/the-tcpdump-group/tcpdump) to Rust. The output matches
-the original byte for byte, and packets are parsed in safe code.
+**The tcpdump packet analyzer, ported to Rust**
+
+[![tcpdump 4.99.7](https://img.shields.io/badge/tcpdump-4.99.7-informational)](https://github.com/the-tcpdump-group/tcpdump/releases/tag/tcpdump-4.99.7)
+[![libpcap 1.11.1](https://img.shields.io/badge/libpcap-1.11.1-informational)](https://github.com/the-tcpdump-group/libpcap/releases/tag/libpcap-1.11.1)
+[![Tests 642/642](https://img.shields.io/badge/tests-642%2F642-brightgreen)](STATUS.md)
+[![Rust 2024](https://img.shields.io/badge/rust-2024%20edition-orange?logo=rust)](https://doc.rust-lang.org/edition-guide/rust-2024/)
+[![Licence](https://img.shields.io/badge/licence-BSD--3--Clause-blue)](LICENSE)
+
+Every test of tcpdump passes · Same output byte for byte · Packets parsed in safe code
+
+[Status](STATUS.md) ·
+[Cryptography](CRYPTO.md) ·
+[AI disclosure](AI-disclosure.md)
+
+</div>
+
+The port follows tcpdump 4.99.7 and reads capture files and compiles filters like libpcap
+1.11.1. It builds with Cargo alone, without a C compiler or other crates.
+[STATUS.md](STATUS.md) lists what is done and the known gaps.
 
 `tcpdump-rs` is a working name.
-
-## Status
-
-All 642 tests of tcpdump 4.99.7 pass. [STATUS.md](STATUS.md) lists what is done and the known
-gaps.
 
 ## Build
 
@@ -45,13 +59,11 @@ administrator writes. The original also reads a `services` file in the current f
 ## Tests
 
 The test suite of the original decides what is correct. The tests read tcpdump 4.99.7 from
-`upstream/`, libpcap 1.10.7 from `upstream-libpcap/` and the filter tests of libpcap 1.11.1
-from `upstream-libpcap-1.11.1/`.
+`upstream/` and libpcap 1.11.1 from `upstream-libpcap/`.
 
 ```
 git clone --depth 1 --branch tcpdump-4.99.7 -c core.autocrlf=false -c core.eol=lf https://github.com/the-tcpdump-group/tcpdump upstream
-git clone --depth 1 --branch libpcap-1.10.7 -c core.autocrlf=false -c core.eol=lf https://github.com/the-tcpdump-group/libpcap upstream-libpcap
-git clone --depth 1 --branch libpcap-1.11.1 -c core.autocrlf=false -c core.eol=lf https://github.com/the-tcpdump-group/libpcap upstream-libpcap-1.11.1
+git clone --depth 1 --branch libpcap-1.11.1 -c core.autocrlf=false -c core.eol=lf https://github.com/the-tcpdump-group/libpcap upstream-libpcap
 cargo test
 ```
 
@@ -64,5 +76,5 @@ first differences.
 
 BSD-3-Clause, the licence of the original. `LICENSE` and `CREDITS` are the files of the
 original, unchanged. The reading of capture files and the filter compiler follow libpcap
-1.10.7, which has a BSD licence too. Each module starts with the copyright notice of the C file
+1.11.1, which has a BSD licence too. Each module starts with the copyright notice of the C file
 it follows.
