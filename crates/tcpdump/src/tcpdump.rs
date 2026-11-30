@@ -2400,7 +2400,7 @@ mod tests {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         let read = |path: &str| std::fs::read_to_string(root.join(path)).expect("VERSION");
         assert_eq!(read("upstream/VERSION").trim(), PACKAGE_VERSION);
-        assert!(PCAP_LIB_VERSION.ends_with(read("upstream-libpcap-1.11.1/VERSION").trim()));
+        assert!(PCAP_LIB_VERSION.ends_with(read("upstream-libpcap/VERSION").trim()));
         // tests/TESTrun takes these for the tests of 64-bit x86 systems.
         assert_eq!(
             run(&["--fp-type"]),

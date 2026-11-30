@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds the original tcpdump and libpcap on Linux as a reference for the
-# port, from the release tags cloned into upstream/ and upstream-libpcap-1.11.1/.
+# port, from the release tags cloned into upstream/ and upstream-libpcap/.
 # Needs cmake, flex, bison, a C compiler and the headers of libcrypto.
 # The result is target/oracle/root/bin/tcpdump, linked with libpcap
 # statically, like the build that the expected outputs come from.
@@ -21,7 +21,7 @@ else
 fi
 out="${OUT:-$out}"
 case "$out" in /*) ;; *) out="$root/$out" ;; esac
-libpcap="$root/${LIBPCAP:-upstream-libpcap-1.11.1}"
+libpcap="$root/${LIBPCAP:-upstream-libpcap}"
 jobs=$(nproc)
 
 cmake -S "$libpcap" -B "$out/libpcap" \

@@ -1509,9 +1509,8 @@ impl<'a> Compiler<'a> {
         self.arths[inst].b = Some(b);
     }
 
-    /// The register handling follows libpcap 1.11.1. In 1.10.7 the index
-    /// register is freed before the load uses it, and the variable part of
-    /// an offset may take that register and get overwritten.
+    /// The index register is freed only after the load uses it, so the
+    /// variable part of an offset cannot take that register.
     fn gen_load_internal(&mut self, proto: i32, inst: usize, size: u32) -> R<usize> {
         let size = match size {
             1 => BPF_B,
@@ -1658,9 +1657,8 @@ impl<'a> Compiler<'a> {
             })
     }
 
-    /// The check of a constant divisor or shift follows libpcap 1.11.1. In
-    /// 1.10.7 it looks at the first load of any operand, so `len / (0 + 1)`
-    /// is rejected as a division by zero.
+    /// A divisor or a shift is checked only when it is a plain constant, so
+    /// `len / (0 + 1)` compiles.
     fn gen_arth_internal(&mut self, code: i32, a0: usize, a1: usize) -> R<usize> {
         let first = self.ic.stmts[self.arths[a1].s];
         let imm = self.is_loadi(a1);
@@ -1708,8 +1706,7 @@ impl<'a> Compiler<'a> {
             // The parser gives no other operator, and the C code aborts.
             _ => return Err(self.bpf_error(format!("unknown byte operator {op_char}"))),
         };
-        // Load the byte first, like libpcap 1.11.1. In 1.10.7 the operation
-        // works on whatever A has.
+        // Load the byte first, so the operation works on it.
         let s = self.new_stmt_k(op(code), val);
         let s0 = self.gen_load_a(OffRel::LinkHdr, idx, BPF_B)?;
         self.sappend(s0, s);
@@ -2689,11 +2686,8 @@ impl<'a> Compiler<'a> {
     /// headers in a loop, which the optimizer cannot handle, so the
     /// filter is left unoptimized. gencode.c, gen_protochain.
     ///
-    /// The register and the skipping of AH headers follow libpcap 1.11.1,
-    /// which fixes two bugs of 1.10.7. There `protochain` without a protocol
-    /// never frees a register, and an AH header sets X to its own length
-    /// in place of adding it, so a packet with two AH headers loops or
-    /// matches the wrong bytes.
+    /// `protochain` frees its register, and an AH header adds its length
+    /// to X, so a chain of AH headers is skipped.
     fn gen_protochain(&mut self, v: u32, proto: u8) -> R<usize> {
         match proto {
             Q_IP | Q_IPV6 => self.assert_maxval("protocol number", v, 255)?,
@@ -4659,18 +4653,10 @@ pub(super) const NAMES: &[(&str, i32)] = &[
 ];
 
 /// Reads `#define NAME VALUE` lines with a decimal or hexadecimal value
-/// from headers of libpcap 1.10.7, for the tests.
+/// from headers of libpcap, for the tests.
 #[cfg(test)]
 pub(super) fn defines(files: &[&str]) -> std::collections::BTreeMap<String, i64> {
-    defines_in("upstream-libpcap", files)
-}
-
-/// The same for the headers in the folder `dir` of the project.
-#[cfg(test)]
-pub(super) fn defines_in(dir: &str, files: &[&str]) -> std::collections::BTreeMap<String, i64> {
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../..")
-        .join(dir);
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream-libpcap");
     let mut defines = std::collections::BTreeMap::new();
     for file in files {
         let text = std::fs::read_to_string(root.join(file)).expect("a header of libpcap");
@@ -4711,7 +4697,7 @@ mod tests {
     /// Compares the values with the defines of gencode.h.
     #[test]
     fn values_match_the_header_of_libpcap() {
-        let gencode = defines_in("upstream-libpcap-1.11.1", &["gencode.h"]);
+        let gencode = defines(&["gencode.h"]);
         for (name, value) in NAMES {
             assert_eq!(gencode.get(*name), Some(&i64::from(*value)), "{name}");
         }
@@ -4735,9 +4721,9 @@ mod tests {
     #[test]
     fn qualifier_keywords_match_libpcap() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-        let text = std::fs::read_to_string(root.join("../../upstream-libpcap-1.11.1/gencode.c"))
+        let text = std::fs::read_to_string(root.join("../../upstream-libpcap/gencode.c"))
             .expect("gencode.c");
-        let header = defines_in("upstream-libpcap-1.11.1", &["gencode.h"]);
+        let header = defines(&["gencode.h"]);
         for (func, table) in [
             ("pqkw", &PQKW[..]),
             ("dqkw", &DQKW[..]),
@@ -4765,9 +4751,9 @@ mod tests {
     #[test]
     fn atm_and_ss7_keywords_match_libpcap() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-        let text = std::fs::read_to_string(root.join("../../upstream-libpcap-1.11.1/gencode.c"))
+        let text = std::fs::read_to_string(root.join("../../upstream-libpcap/gencode.c"))
             .expect("gencode.c");
-        let header = defines_in("upstream-libpcap-1.11.1", &["gencode.h"]);
+        let header = defines(&["gencode.h"]);
         for (func, kw, kind) in [
             ("atmkw", atmkw as fn(i32) -> String, "ATM"),
             ("ss7kw", ss7kw, "MTP"),
@@ -4795,8 +4781,7 @@ mod tests {
     /// Computes the offsets of the fields of `struct pfloghdr` from pflog.h.
     #[test]
     fn pflog_offsets_match_the_header_of_libpcap() {
-        let root =
-            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream-libpcap-1.11.1");
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream-libpcap");
         let text = std::fs::read_to_string(root.join("pflog.h")).expect("pflog.h");
         let sizes = defines(&["pflog.h"]);
         let body = text.split("struct pfloghdr {").nth(1).expect("pfloghdr");
@@ -4894,10 +4879,9 @@ mod tests {
         );
     }
 
-    /// The loop of gen_protochain as libpcap 1.11.1 fixed it, where an AH
-    /// header adds its length to X. The program is the one of the accept
-    /// test `ip_protochain` of libpcap, with the padding of bpf_image of
-    /// 1.10.7. The filter is never optimized.
+    /// The loop of gen_protochain, where an AH header adds its length to X.
+    /// The program is the one of the accept test `ip_protochain` of
+    /// libpcap. The filter is never optimized.
     #[test]
     fn protochain_follows_libpcap_1_11_1() {
         assert_eq!(
@@ -4977,8 +4961,7 @@ mod tests {
     }
 
     /// `protochain` without a protocol frees its register like in libpcap
-    /// 1.11.1, so 16 of them use M[0] alone. libpcap 1.10.7 leaks one
-    /// register for each and runs out of registers at the 16th.
+    /// 1.11.1, so 16 of them use M[0] alone.
     #[test]
     fn protochain_without_a_protocol_frees_its_register() {
         let parts: Vec<String> = (1..=16).map(|i| format!("protochain {i}")).collect();
@@ -4990,9 +4973,7 @@ mod tests {
     /// An index load frees its register after the load and only then takes
     /// a new one, like in libpcap 1.11.1. With 14 constants held, the
     /// variable offset of 802.11 gets the last free register and keeps it.
-    /// libpcap 1.10.7 gives the freed index register to that offset, and
-    /// the next sum overwrites it. testprogs/TESTrun of libpcap,
-    /// 15_memregs_before_tcp_IEEE802_11, shows the bug.
+    /// testprogs/TESTrun of libpcap, 15_memregs_before_tcp_IEEE802_11.
     #[test]
     fn an_index_load_keeps_its_register_until_the_load() {
         let prog = program(
@@ -5013,9 +4994,8 @@ mod tests {
     }
 
     /// A zero divisor or a long shift is rejected only when the operand is
-    /// a plain constant, like in libpcap 1.11.1. libpcap 1.10.7 looks at the
-    /// first load of the operand. testprogs/TESTrun of libpcap,
-    /// not_div_by_0 and the like.
+    /// a plain constant, like in libpcap 1.11.1. testprogs/TESTrun of
+    /// libpcap, not_div_by_0 and the like.
     #[test]
     fn only_a_constant_operand_is_checked() {
         for expr in [

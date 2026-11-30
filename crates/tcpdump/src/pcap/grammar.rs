@@ -1814,8 +1814,7 @@ mod tests {
     use std::collections::BTreeSet;
 
     fn source(file: &str) -> String {
-        let root =
-            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream-libpcap-1.11.1");
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream-libpcap");
         std::fs::read_to_string(root.join(file)).expect("a file of libpcap")
     }
 
@@ -2052,7 +2051,7 @@ mod tests {
 
     #[test]
     fn constants_and_flags_match_the_actions() {
-        let defines = defines_in("upstream-libpcap-1.11.1", &["gencode.h", "pcap/bpf.h"]);
+        let defines = defines(&["gencode.h", "pcap/bpf.h"]);
         for (ours, theirs) in GRAMMAR.iter().zip(source_rules()) {
             let action = inner(&theirs.action);
             if let Some(value) = ours.act.constant() {
@@ -2097,10 +2096,7 @@ mod tests {
 
     #[test]
     fn tables_match_the_grammar_of_libpcap() {
-        let defines = defines_in(
-            "upstream-libpcap-1.11.1",
-            &["ieee80211.h", "llc.h", "pflog.h"],
-        );
+        let defines = defines(&["ieee80211.h", "llc.h", "pflog.h"]);
         let tables: [(&str, &[Tok]); 8] = [
             ("ieee80211_types", IEEE80211_TYPES),
             ("ieee80211_mgt_subtypes", IEEE80211_MGT_SUBTYPES),

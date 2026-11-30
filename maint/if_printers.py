@@ -1,7 +1,7 @@
 """Prints the link types that have a printer in the original, as Rust.
 
 The table is printers in upstream/print.c. A DLT_ name counts when
-upstream-libpcap-1.11.1/pcap/dlt.h defines it, like the #ifdef around each entry.
+upstream-libpcap/pcap/dlt.h defines it, like the #ifdef around each entry.
 The last definition of a name wins, which is the one for Linux where dlt.h
 has an #if for other systems.
 
@@ -15,7 +15,7 @@ import sys
 sys.stdout.reconfigure(newline='\n')
 
 defines = {}
-with open('upstream-libpcap-1.11.1/pcap/dlt.h', encoding='utf-8') as f:
+with open('upstream-libpcap/pcap/dlt.h', encoding='utf-8') as f:
     for m in re.finditer(r'^#define\s+(DLT_\w+)\s+(\w+)', f.read(), re.M):
         defines[m.group(1)] = m.group(2)
 

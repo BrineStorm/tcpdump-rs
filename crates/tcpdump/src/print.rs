@@ -542,8 +542,7 @@ mod tests {
     #[test]
     fn printer_table_matches_the_sources() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let dlt_h =
-            fs::read_to_string(root.join("upstream-libpcap-1.11.1/pcap/dlt.h")).expect("dlt.h");
+        let dlt_h = fs::read_to_string(root.join("upstream-libpcap/pcap/dlt.h")).expect("dlt.h");
         let mut defines = BTreeMap::new();
         for line in dlt_h.lines() {
             let mut words = line.split_whitespace();

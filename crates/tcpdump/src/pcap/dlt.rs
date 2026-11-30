@@ -636,8 +636,7 @@ mod tests {
     #[test]
     fn names_match_the_sources_of_libpcap() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let dlt_h =
-            fs::read_to_string(root.join("upstream-libpcap-1.11.1/pcap/dlt.h")).expect("dlt.h");
+        let dlt_h = fs::read_to_string(root.join("upstream-libpcap/pcap/dlt.h")).expect("dlt.h");
         let mut defines = BTreeMap::new();
         for line in dlt_h.lines() {
             let mut words = line.split_whitespace();
@@ -655,8 +654,7 @@ mod tests {
             }
             name.parse::<u32>().expect("a number")
         };
-        let pcap_c =
-            fs::read_to_string(root.join("upstream-libpcap-1.11.1/pcap.c")).expect("pcap.c");
+        let pcap_c = fs::read_to_string(root.join("upstream-libpcap/pcap.c")).expect("pcap.c");
         let table = pcap_c
             .split("dlt_choices[] = {")
             .nth(1)

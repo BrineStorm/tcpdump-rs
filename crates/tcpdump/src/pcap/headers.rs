@@ -138,7 +138,7 @@ pub(super) const PFLOGHDR_AF: u32 = 1;
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::pcap::gencode::defines_in;
+    use crate::pcap::gencode::defines;
 
     #[test]
     fn values_match_the_headers_of_libpcap() {
@@ -285,7 +285,7 @@ mod tests {
             ),
         ];
         for (file, values) in groups {
-            let defined = defines_in("upstream-libpcap-1.11.1", &[file]);
+            let defined = defines(&[file]);
             for (name, value) in *values {
                 assert_eq!(
                     defined.get(*name),
@@ -295,8 +295,7 @@ mod tests {
             }
         }
         let pflog = std::fs::read_to_string(
-            std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-                .join("../../upstream-libpcap-1.11.1/pflog.h"),
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream-libpcap/pflog.h"),
         )
         .expect("pflog.h");
         let start = pflog.find("struct pfloghdr {").expect("struct pfloghdr");

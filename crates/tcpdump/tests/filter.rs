@@ -23,7 +23,7 @@ use tcpdump_rs::pcap::{Savefile, TstampPrecision};
 use crate::oracle::update_record;
 
 /// The test script of libpcap 1.11.1.
-const TESTRUN: &str = "upstream-libpcap-1.11.1/testprogs/TESTrun";
+const TESTRUN: &str = "upstream-libpcap/testprogs/TESTrun";
 
 /// `MAXIMUM_SNAPLEN` of filtertest.c.
 const MAXIMUM_SNAPLEN: u32 = 262_144;
@@ -454,41 +454,24 @@ fn filter_accept_tests() {
     let (tests, skipped) = accept_tests(&root);
     let names =
         TestNames::new(&fs::read_to_string(root.join(TESTRUN)).expect("TESTrun of libpcap"));
-    let differs = newer_differs(&root);
     let mut passed = BTreeSet::new();
     let mut failed = 0;
     let mut wrong = Vec::new();
-    let mut stale = Vec::new();
     let mut reasons: BTreeMap<String, usize> = BTreeMap::new();
     let mut errors = String::new();
     for test in &tests {
-        let marked = differs.contains(&test.label);
         let reason = match run_accept(test, &names) {
             Ok(out) if out == test.expected => {
-                if marked {
-                    stale.push(test.label.as_str());
-                }
                 passed.insert(test.label.clone());
                 continue;
             }
             Ok(out) => {
-                let reason = if marked {
-                    "the program of libpcap 1.10.7"
-                } else {
-                    "wrong program"
-                };
-                wrong.push((test, out, marked));
-                reason.to_string()
+                wrong.push((test, out));
+                "wrong program".to_string()
             }
             Err(e) => {
                 errors.push_str(&format!("{}\t{}\t{e}\n", test.label, test.expr));
-                // A test that 1.11.1 accepts and the code of libpcap 1.10.7
-                // rejects.
-                if marked && !e.starts_with("** Not implemented") {
-                    "rejected by libpcap 1.10.7".to_string()
-                } else {
-                    e
-                }
+                e
             }
         };
         failed += 1;
@@ -500,7 +483,7 @@ fn filter_accept_tests() {
     );
     // All the wrong programs go to a file, and the first few to the output.
     let mut report = String::new();
-    for (test, out, _) in &wrong {
+    for (test, out) in &wrong {
         report.push_str(&format!(
             "{} `{}`\nexpected:\n{}got:\n{out}\n",
             test.label, test.expr, test.expected
@@ -512,11 +495,10 @@ fn filter_accept_tests() {
     // The tests that fail without a program, with the error.
     let errors_path = root.join("target/tmp/filter-errors.txt");
     fs::write(&errors_path, &errors).expect("the report of errors");
-    let unmarked: Vec<_> = wrong.iter().filter(|w| !w.2).collect();
-    for (test, _, _) in unmarked.iter().take(3) {
+    for (test, _) in wrong.iter().take(3) {
         eprintln!("wrong program for {} `{}`", test.label, test.expr);
     }
-    if !unmarked.is_empty() {
+    if !wrong.is_empty() {
         eprintln!("the programs are in {}", report_path.display());
     }
     let mut reasons: Vec<_> = reasons.into_iter().collect();
@@ -524,10 +506,6 @@ fn filter_accept_tests() {
     for (reason, n) in reasons.iter().take(12) {
         eprintln!("{n:6}  {reason}");
     }
-    assert!(
-        stale.is_empty(),
-        "tests/FILTER_DIFFERS.txt marks the passing tests {stale:?}"
-    );
     if let Err(e) = update_record(&root.join("tests/FILTER_PASSING.txt"), &passed) {
         panic!("{e}");
     }
@@ -622,7 +600,7 @@ fn run_apply(
     names: &TestNames,
 ) -> Result<String, String> {
     let path = root
-        .join("upstream-libpcap-1.11.1/tests/filter")
+        .join("upstream-libpcap/tests/filter")
         .join(&block.savefile);
     let mut file = Savefile::open(OsStr::new(&path), TstampPrecision::Micro)
         .map_err(|e| format!("Failed opening: {e}"))?;
@@ -663,7 +641,6 @@ fn filter_apply_tests() {
     }
     let names =
         TestNames::new(&fs::read_to_string(root.join(TESTRUN)).expect("TESTrun of libpcap"));
-    let differs = newer_differs(&root);
     let blocks: Vec<ApplyBlock> = escaped_rows(&root.join("tests/FILTER_APPLIES.txt"))
         .into_iter()
         .map(
@@ -679,7 +656,6 @@ fn filter_apply_tests() {
         .collect();
     let mut passed = BTreeSet::new();
     let (mut failed, mut skipped) = (0, 0);
-    let mut stale = Vec::new();
     let mut report = String::new();
     for block in &blocks {
         // TESTrun, the expected output of filtertest.
@@ -692,9 +668,6 @@ fn filter_apply_tests() {
             }
             let got = run_apply(&root, block, optimize, &names);
             if got.as_deref() == Ok(expected.as_str()) {
-                if differs.contains(&label) {
-                    stale.push(label.clone());
-                }
                 passed.insert(label);
                 continue;
             }
@@ -712,22 +685,9 @@ fn filter_apply_tests() {
     );
     fs::create_dir_all(root.join("target/tmp")).expect("target/tmp");
     fs::write(root.join("target/tmp/filter-applies.txt"), &report).expect("the report of applies");
-    let unmarked: Vec<&str> = report
-        .lines()
-        .filter(|line| {
-            line.split('\t')
-                .next()
-                .is_some_and(|l| !differs.contains(l))
-        })
-        .take(3)
-        .collect();
-    for line in &unmarked {
+    for line in report.lines().take(3) {
         eprintln!("{line}");
     }
-    assert!(
-        stale.is_empty(),
-        "tests/FILTER_DIFFERS.txt marks the passing tests {stale:?}"
-    );
     if let Err(e) = update_record(&root.join("tests/FILTER_APPLY_PASSING.txt"), &passed) {
         panic!("{e}");
     }
@@ -763,10 +723,8 @@ fn filter_fcode_tests() {
         eprintln!("{TESTRUN} is missing, the filter tests skip");
         return;
     }
-    let differs = newer_differs(&root);
     let mut passed = BTreeSet::new();
     let (mut failed, mut skipped) = (0, 0);
-    let mut stale = Vec::new();
     let mut report = String::new();
     for [name, code, valid, dump, savefile, results, skip] in
         escaped_rows::<7>(&root.join("tests/FILTER_FCODES.txt"))
@@ -802,9 +760,7 @@ fn filter_fcode_tests() {
                     (got, expected)
                 }
                 Some(savefile) => {
-                    let path = root
-                        .join("upstream-libpcap-1.11.1/tests/filter")
-                        .join(savefile);
+                    let path = root.join("upstream-libpcap/tests/filter").join(savefile);
                     let mut file = Savefile::open(OsStr::new(&path), TstampPrecision::Micro)
                         .expect("a savefile of libpcap");
                     let mut out = String::new();
@@ -824,9 +780,6 @@ fn filter_fcode_tests() {
                 }
             };
             if got == expected {
-                if differs.contains(&label) {
-                    stale.push(label.clone());
-                }
                 passed.insert(label);
                 continue;
             }
@@ -846,10 +799,6 @@ fn filter_fcode_tests() {
     );
     fs::create_dir_all(root.join("target/tmp")).expect("target/tmp");
     fs::write(root.join("target/tmp/filter-fcodes.txt"), &report).expect("the report of fcodes");
-    assert!(
-        stale.is_empty(),
-        "tests/FILTER_DIFFERS.txt marks the passing tests {stale:?}"
-    );
     if let Err(e) = update_record(&root.join("tests/FILTER_FCODE_PASSING.txt"), &passed) {
         panic!("{e}");
     }
@@ -860,9 +809,7 @@ fn filter_fcode_tests() {
 /// expression is compiled with the optimizer.
 fn run_reject(root: &Path, test: &RejectTest, names: &TestNames) -> Option<String> {
     if !test.savefile.is_empty() {
-        let path = root
-            .join("upstream-libpcap-1.11.1/tests")
-            .join(&test.savefile);
+        let path = root.join("upstream-libpcap/tests").join(&test.savefile);
         return match Savefile::open(OsStr::new(&path), TstampPrecision::Micro) {
             Ok(_) => None,
             Err(e) => Some(format!("Failed opening: {e}")),
@@ -903,11 +850,9 @@ fn filter_reject_tests() {
     }
     let names =
         TestNames::new(&fs::read_to_string(root.join(TESTRUN)).expect("TESTrun of libpcap"));
-    let differs = newer_differs(&root);
     let tests = reject_tests(&root);
     let mut passed = BTreeSet::new();
     let mut skipped = 0;
-    let mut stale = Vec::new();
     let mut reasons: BTreeMap<&str, usize> = BTreeMap::new();
     let mut report = String::new();
     for test in &tests {
@@ -915,19 +860,15 @@ fn filter_reject_tests() {
             skipped += 1;
             continue;
         }
-        let marked = differs.contains(&test.label);
         let got = run_reject(&root, test, &names);
         if got.as_deref().is_some_and(|e| e.contains(&test.errstr)) {
-            if marked {
-                stale.push(test.label.as_str());
-            }
             passed.insert(test.label.clone());
             continue;
         }
-        let reason = match (&got, marked) {
-            (_, true) => "differs in libpcap 1.10.7",
-            (None, false) => "accepted",
-            (Some(_), false) => "another error",
+        let reason = if got.is_some() {
+            "another error"
+        } else {
+            "accepted"
         };
         *reasons.entry(reason).or_default() += 1;
         report.push_str(&format!(
@@ -949,37 +890,12 @@ fn filter_reject_tests() {
     }
     fs::create_dir_all(root.join("target/tmp")).expect("target/tmp");
     fs::write(root.join("target/tmp/filter-rejects.txt"), &report).expect("the report of rejects");
-    let unmarked: Vec<&str> = report
-        .lines()
-        .filter(|line| {
-            line.split('\t')
-                .next()
-                .is_some_and(|l| !differs.contains(l))
-        })
-        .take(3)
-        .collect();
-    for line in &unmarked {
+    for line in report.lines().take(3) {
         eprintln!("{line}");
     }
-    assert!(
-        stale.is_empty(),
-        "tests/FILTER_DIFFERS.txt marks the passing tests {stale:?}"
-    );
     if let Err(e) = update_record(&root.join("tests/FILTER_REJECT_PASSING.txt"), &passed) {
         panic!("{e}");
     }
-}
-
-/// The tests that tests/FILTER_DIFFERS.txt marks. Their expected programs
-/// come from libpcap 1.11.1 and differ from the programs of 1.10.7, which
-/// the port follows.
-fn newer_differs(root: &Path) -> BTreeSet<String> {
-    let text = fs::read_to_string(root.join("tests/FILTER_DIFFERS.txt")).unwrap_or_default();
-    text.lines()
-        .filter(|line| !line.starts_with('#') && !line.is_empty())
-        .filter_map(|line| line.split('\t').next())
-        .map(str::to_string)
-        .collect()
 }
 
 #[test]

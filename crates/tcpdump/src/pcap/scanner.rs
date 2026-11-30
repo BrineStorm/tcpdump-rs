@@ -945,7 +945,7 @@ mod tests {
     /// The text of scanner.l.
     fn scanner_l() -> String {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-        std::fs::read_to_string(root.join("upstream-libpcap-1.11.1/scanner.l")).expect("scanner.l")
+        std::fs::read_to_string(root.join("upstream-libpcap/scanner.l")).expect("scanner.l")
     }
 
     /// Compares the words with the first rules of scanner.l.

@@ -363,7 +363,7 @@ pub(super) fn atodn(s: &str) -> Option<u16> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::pcap::gencode::defines_in;
+    use crate::pcap::gencode::defines;
 
     /// Lines of the formats of services(5) and protocols(5).
     const SERVICES: &str = "# comment\n\
@@ -447,7 +447,7 @@ mod tests {
     /// The entries of a table `{ "name", NAME }` in nametoaddr.c.
     fn c_table(start: &str) -> Vec<(String, String)> {
         let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../upstream-libpcap-1.11.1/nametoaddr.c");
+            .join("../../upstream-libpcap/nametoaddr.c");
         let text = std::fs::read_to_string(path).expect("nametoaddr.c");
         let from = text.find(start).expect(start);
         let body = &text[from..];
@@ -464,7 +464,7 @@ mod tests {
 
     #[test]
     fn tables_match_nametoaddr() {
-        let headers = defines_in("upstream-libpcap-1.11.1", &["ethertype.h", "llc.h"]);
+        let headers = defines(&["ethertype.h", "llc.h"]);
         for (start, table, lookup) in [
             (
                 "eproto_db[] = {",

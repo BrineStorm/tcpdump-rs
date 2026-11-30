@@ -15,7 +15,7 @@ Run it from the root of the project. Perl comes with Git for Windows.
 
 import subprocess
 
-TESTRUN = 'upstream-libpcap-1.11.1/testprogs/TESTrun'
+TESTRUN = 'upstream-libpcap/testprogs/TESTrun'
 OUT = {'reject': 'tests/FILTER_REJECTS.txt', 'apply': 'tests/FILTER_APPLIES.txt',
        'fcode': 'tests/FILTER_FCODES.txt'}
 SCRIPT = 'target/tmp/filter_tests.pl'

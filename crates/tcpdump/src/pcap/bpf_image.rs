@@ -249,7 +249,7 @@ mod tests {
     #[test]
     fn names_match_the_sources_of_libpcap() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let source = std::fs::read_to_string(root.join("upstream-libpcap-1.11.1/bpf_image.c"))
+        let source = std::fs::read_to_string(root.join("upstream-libpcap/bpf_image.c"))
             .expect("bpf_image.c");
         let names: Vec<&str> = source
             .lines()

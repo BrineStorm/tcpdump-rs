@@ -185,7 +185,7 @@ programs written by hand pass, 2 more are skipped.
   `maint/smb_tables.py` writes its tables, and tests compare them with the sources of the
   original. `maint/smb_pcaps.py` writes captures of every SMB command and of cut packets into
   `tests/smb`, and their expected outputs come from the SMB build of the original.
-- Stage 4, filters. A port of the libpcap 1.10.7 compiler with the BPF interpreter, the
+- Stage 4, filters. A port of the libpcap 1.11.1 compiler with the BPF interpreter, the
   validator, the `-d` formats, the scanner, the grammar, the core of gencode, the link-layer
   types, protocols, hosts, networks and ports given by numbers, networks with masks, MAC and
   ARCnet addresses, broadcast and multicast, direction and interface, VLAN, MPLS and PPPoE, LLC,
@@ -193,13 +193,11 @@ programs written by hand pass, 2 more are skipped.
   network names, MTP3 fields, variable-length link-layer headers, ports and protocols given by
   names, the optimizer and the conversion into a program. The filter tests read host, MAC and
   network names from the lines that the test script of libpcap asks the system to have. The
-  reject tests check that every error is one that libpcap 1.10.7 can print. The program filters
+  reject tests check the errors of libpcap 1.11.1. The program filters
   the packets it reads and prints the compiled filter with `-d`, and `-O`, `-F`, `-s` and `-y`
   work. The apply tests run filters over the savefiles of libpcap, and BPF programs written by
   hand are validated, printed and run over a savefile. The filters of NULL, LOOP and ENC
   savefiles check every value of `AF_INET6`, and a live capture takes the value of its system.
-  The compiler takes the fixes of libpcap 1.11.1 for `protochain`, index loads and constant
-  divisors.
 - Stage 4, capture from an interface. The crate `tcpdump-capture` loads libpcap when the
   program first needs it. That is the wpcap.dll of Npcap on Windows and the shared libpcap of
   the system elsewhere, `libpcap.so.1` or `libpcap.so.0.8` of Debian and Ubuntu. `-D` lists the
@@ -211,8 +209,6 @@ programs written by hand pass, 2 more are skipped.
 
 ## Next
 
-- Moving everything the port takes from libpcap to 1.11.1. The filters already follow 1.11.1.
-  Still to move are the tests that read the sources of libpcap 1.10.7.
 - Publishing on crates.io.
 
 ## Deliberate differences
@@ -229,12 +225,6 @@ programs written by hand pass, 2 more are skipped.
 - A file of secrets for `-E` may name other files 16 levels deep. The original has no limit and
   crashes on a file that names itself.
 - `--version` prints no OpenSSL version, since the cryptography of the port is its own.
-- The filter compiler takes four fixes of libpcap 1.11.1. `protochain` skips a chain of AH
-  headers by their lengths and frees its register, an index load frees its register after the
-  load, and a zero divisor or a long shift is rejected only as a constant. With libpcap 1.10.7
-  a packet with two AH headers loops or matches the wrong bytes, and a long expression with an
-  index may overwrite the offset of a variable link-layer header. `-d` prints the programs of
-  1.11.1 for such filters.
 
 ## Differences of the system
 
