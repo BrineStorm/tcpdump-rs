@@ -30,7 +30,6 @@ HEADER = """# Filter tests of libpcap 1.11.1 whose expected programs or filter r
 # port-any       a port without a protocol checks TCP, UDP and SCTP first and
 #                the ports once
 # arcnet-old     ARCnet checks only the system codes of RFC 1201 for IPv4 and ARP
-# field-neq      `!=` on an ATM or MTP3 field negates the comparison
 # slip-dir       the direction of SLIP compares the first byte with the codes
 #                of both directions
 # pppoes-sess    the PPPoE session number is loaded as a halfword
@@ -57,7 +56,7 @@ HEADER = """# Filter tests of libpcap 1.11.1 whose expected programs or filter r
 
 ORDER = ['neg-constant', 'host-linktype', 'decnet-dst', 'const-fold',
          'range-one',
-         'port-any', 'arcnet-old', 'field-neq', 'slip-dir', 'pppoes-sess',
+         'port-any', 'arcnet-old', 'slip-dir', 'pppoes-sess',
          'isis-hdlc',
          'bacnet', 'ppi-wlan', 'eproto-names',
          'jset-ones',
@@ -185,8 +184,6 @@ def rejected_reason(label, expr, error):
 def applied_reason(savefile, expr):
     """The reason for other filter results of libpcap 1.10.7 on a savefile.
     Each case comes from the programs of both versions for the savefile."""
-    if re.search(r'\b(h?sio|h?opc|h?dpc|h?sls|vpi|vci) *!=', expr):
-        return 'field-neq'
     # The savefile has Cisco HDLC frames.
     if savefile == 'ISIS_p2p_adjacency.pcap':
         return 'isis-hdlc'
@@ -221,8 +218,6 @@ def reasons_of(key, expr, exp, got):
     if ('ARCNET' in key and re.search(r'jeq +#0xf[01] ', got)
             and not re.search(r'jeq +#0xf[01] ', exp)):
         reasons.add('arcnet-old')
-    if re.search(r'\b(h?sio|h?opc|h?dpc|h?sls|vpi|vci) *!=', expr):
-        reasons.add('field-neq')
     if key.startswith('accept_slip_') and re.fullmatch(r'inbound|outbound', expr):
         reasons.add('slip-dir')
     if re.search(r'\bpppoes +\d', expr) and 'and      #0xffff\n' in got:
@@ -256,9 +251,6 @@ def main():
         reasons = reasons_of(key, expr, exp, got)
         assert reasons, f'no known difference for {label}'
         # Without the changes of the program, the programs must match.
-        # The negation swaps the returns.
-        if reasons == {'field-neq'}:
-            assert sorted(shape(exp)) == sorted(shape(got)), label
         # Our program must load the same fields and compare the same values
         # as 1.11.1, unless a reason changes them.
         exp_lines, got_lines = shape(exp), shape(got)

@@ -74,6 +74,8 @@ apply_dpc_le_2_opt
 apply_dpc_le_2_unopt
 apply_dpc_lt_2_opt
 apply_dpc_lt_2_unopt
+apply_dpc_ne_0_opt
+apply_dpc_ne_0_unopt
 apply_gateway_eth_ipv4_ipv6_opt
 apply_gateway_eth_ipv4_ipv6_unopt
 apply_gateway_eth_ipv4_noipv6_opt
@@ -220,6 +222,8 @@ apply_opc_gt_2_opt
 apply_opc_gt_2_unopt
 apply_opc_le_2_opt
 apply_opc_le_2_unopt
+apply_opc_ne_0_opt
+apply_opc_ne_0_unopt
 apply_outbound_DSA_TAG_BRCM_opt
 apply_outbound_DSA_TAG_BRCM_unopt
 apply_outbound_DSA_TAG_DSA_opt
@@ -1314,6 +1318,8 @@ apply_slip_outbound_on_tx_opt
 apply_slip_outbound_on_tx_unopt
 apply_sls_eq_9_opt
 apply_sls_eq_9_unopt
+apply_sls_ne_9_opt
+apply_sls_ne_9_unopt
 apply_stp_DSA_TAG_BRCM_opt
 apply_stp_DSA_TAG_BRCM_unopt
 apply_vlan_5_DSA_TAG_BRCM_opt

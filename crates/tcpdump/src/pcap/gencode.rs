@@ -1066,7 +1066,8 @@ impl<'a> Compiler<'a> {
         let b = self.new_block(jmp(jtype));
         self.ic.blocks[b].stmts = Some(s);
         self.ic.blocks[b].k = v;
-        if reverse && (jtype == BPF_JGT || jtype == BPF_JGE) {
+        // The negation covers `!=` too, like in libpcap 1.11.
+        if reverse {
             self.not(b);
         }
         Ok(b)
