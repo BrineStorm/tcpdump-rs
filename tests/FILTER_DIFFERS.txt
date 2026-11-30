@@ -31,7 +31,3 @@
 # dlt-names      the names of link-layer types that 1.10.7 does not know
 # new-check      1.11.1 rejects values out of range, malformed DECnet
 #                addresses and DECnet networks, which 1.10.7 accepts
-accept_ld_jset_0xFFFFFFFF_opt_0	jset-ones
-accept_ldb_jset_0xFFFFFFFF_opt_0	jset-ones
-accept_ldh_jset_0xFFFFFFFF_opt_0	jset-ones
-reject_ether_host	message

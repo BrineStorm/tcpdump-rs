@@ -688,7 +688,7 @@ impl<'a> Scanner<'a> {
                     }
                 }
                 Rule::BadMac => {
-                    set_error(error, format!("invalid ethernet address {}", string()));
+                    set_error(error, format!("invalid Ethernet address {}", string()));
                     Eid(None)
                 }
                 Rule::Named(value) => Num(value),
@@ -930,7 +930,7 @@ mod tests {
             lex("00:11:22 x"),
             (
                 vec![Eid(None), Num(22), id("x")],
-                Some("invalid ethernet address 00:11:".into())
+                Some("invalid Ethernet address 00:11:".into())
             )
         );
         // The first error stays.

@@ -4926,6 +4926,7 @@ reject_esp_protochain_HID6_NUM
 reject_esp_protochain_HID_NUM
 reject_esp_protochain_HID_mask_HID
 reject_esp_protochain_nosuchprotocol
+reject_ether_host
 reject_fisu_A429
 reject_fisu_A653_ICM
 reject_fisu_AOS

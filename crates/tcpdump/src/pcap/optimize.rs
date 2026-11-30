@@ -1155,14 +1155,18 @@ impl Opt {
                 std::mem::swap(&mut block.jt, &mut block.jf);
             }
         }
-        // jset #0 never jumps, jset #ffffffff always does.
+        // jset #0 never jumps, jset #ffffffff jumps when A != 0. optimize.c,
+        // opt_peep.
         let block = &mut ic.blocks[b];
         if block.code == JMP_JSET_K {
             if block.k == 0 {
                 block.jt = block.jf;
-            }
-            if block.k == 0xffff_ffff {
-                block.jf = block.jt;
+            } else if block.k == 0xffff_ffff {
+                block.code = JMP_JEQ_K;
+                block.k = 0;
+                // opt_not
+                std::mem::swap(&mut block.jt, &mut block.jf);
+                self.moved();
             }
         }
         let x = self.vmap(self.val[b][X_ATOM]);
