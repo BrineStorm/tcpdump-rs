@@ -28,9 +28,6 @@ HEADER = """# Filter tests of libpcap 1.11.1 whose expected programs or filter r
 # range-one      a port range of one port compares like a port
 # port-any       a port without a protocol checks TCP, UDP and SCTP first and
 #                the ports once
-# slip-dir       the direction of SLIP compares the first byte with the codes
-#                of both directions
-# pppoes-sess    the PPPoE session number is loaded as a halfword
 # isis-hdlc      the IS-IS PDU type after a Cisco HDLC header is one byte
 #                further
 #
@@ -54,7 +51,7 @@ HEADER = """# Filter tests of libpcap 1.11.1 whose expected programs or filter r
 
 ORDER = ['host-linktype', 'decnet-dst', 'const-fold',
          'range-one',
-         'port-any', 'slip-dir', 'pppoes-sess',
+         'port-any',
          'isis-hdlc',
          'bacnet', 'ppi-wlan', 'eproto-names',
          'jset-ones',
@@ -76,8 +73,8 @@ CONVERSIONS = {'d': '-?[0-9]+', 'i': '-?[0-9]+', 'u': '[0-9]+', 'x': '[0-9a-f]+'
 
 # The reasons that change the loads, or the constants of the jumps, of a
 # program. Any other reason keeps those of 1.11.1.
-LOAD_CHANGES = {'slip-dir', 'pppoes-sess', 'decnet-dst'}
-CONST_CHANGES = {'slip-dir', 'decnet-dst'}
+LOAD_CHANGES = {'decnet-dst'}
+CONST_CHANGES = {'decnet-dst'}
 
 
 def loads(lines):
@@ -185,9 +182,6 @@ def applied_reason(savefile, expr):
     # The savefile has Cisco HDLC frames.
     if savefile == 'ISIS_p2p_adjacency.pcap':
         return 'isis-hdlc'
-    # The direction byte of the savefile is neither code.
-    if savefile == 'slip-bad-direction.pcap' and re.fullmatch(r'inbound|outbound', expr):
-        return 'slip-dir'
     return None
 
 
@@ -208,10 +202,6 @@ def reasons_of(key, expr, exp, got):
         reasons.add('range-one')
     if 'and      #0xff07ffff' in exp and 'and      #0xff07ffff' not in got:
         reasons.add('decnet-dst')
-    if key.startswith('accept_slip_') and re.fullmatch(r'inbound|outbound', expr):
-        reasons.add('slip-dir')
-    if re.search(r'\bpppoes +\d', expr) and 'and      #0xffff\n' in got:
-        reasons.add('pppoes-sess')
     exp_lines, got_lines = shape(exp), shape(got)
     # The optimizer of 1.10.7 joins the checks in another order.
     if (re.search(r'\bport(range)?\b', expr) and not re.search(r'tcp|udp|sctp', expr)

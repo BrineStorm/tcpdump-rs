@@ -2560,12 +2560,12 @@ impl<'a> Compiler<'a> {
         const PF_OUT: u32 = 2;
         const PPP_PPPD_IN: u32 = 0x00;
         const PPP_PPPD_OUT: u32 = 0x01;
+        const SLIPDIR_IN: u32 = 0;
+        const SLIPDIR_OUT: u32 = 1;
         match self.linktype {
             DLT_SLIP => {
-                let a0 = self.gen_loadi_internal(0)?;
-                let a0 = self.gen_load_internal(i32::from(Q_LINK), a0, 1)?;
-                let a1 = self.gen_loadi_internal(0)?;
-                Ok(self.gen_relation_internal(op(BPF_JEQ), a0, a1, outbound))
+                let v = if outbound { SLIPDIR_OUT } else { SLIPDIR_IN };
+                self.gen_cmp(OffRel::LinkHdr, 0, BPF_B, v)
             }
             DLT_IPNET => {
                 let v = if outbound {
@@ -3245,7 +3245,9 @@ impl<'a> Compiler<'a> {
         let mut b0 = self.gen_linktype(ETHERTYPE_PPPOES)?;
         if let Some(sess) = sess {
             self.assert_maxval("PPPoE session number", sess, 0xffff)?;
-            let b1 = self.gen_mcmp(OffRel::LinkPl, 0, BPF_W, sess, 0xffff)?;
+            // The session number is the halfword after the version, the
+            // type and the code.
+            let b1 = self.gen_cmp(OffRel::LinkPl, 2, BPF_H, sess)?;
             let b1 = self.and(b0, b1);
             b0 = b1;
         }

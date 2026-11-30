@@ -12,9 +12,6 @@
 # range-one      a port range of one port compares like a port
 # port-any       a port without a protocol checks TCP, UDP and SCTP first and
 #                the ports once
-# slip-dir       the direction of SLIP compares the first byte with the codes
-#                of both directions
-# pppoes-sess    the PPPoE session number is loaded as a halfword
 # isis-hdlc      the IS-IS PDU type after a Cisco HDLC header is one byte
 #                further
 #
@@ -37,11 +34,4 @@
 accept_ld_jset_0xFFFFFFFF_opt_0	jset-ones
 accept_ldb_jset_0xFFFFFFFF_opt_0	jset-ones
 accept_ldh_jset_0xFFFFFFFF_opt_0	jset-ones
-accept_pppoes_unary_opt_0	pppoes-sess
-accept_pppoes_unary_unopt_0	pppoes-sess
-accept_slip_inbound_unopt_0	slip-dir
-accept_slip_outbound_opt_0	slip-dir
-accept_slip_outbound_unopt_0	slip-dir
-apply_slip_outbound_on_invalid_opt	slip-dir
-apply_slip_outbound_on_invalid_unopt	slip-dir
 reject_ether_host	message
