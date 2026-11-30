@@ -1648,16 +1648,22 @@ impl<'a> Compiler<'a> {
         b
     }
 
+    /// Whether the value is a constant from gen_loadi, that is `ld #k` and
+    /// `st M[r]` and nothing else. gencode.c, is_loadi.
+    fn is_loadi(&self, a: usize) -> bool {
+        let first = self.ic.stmts[self.arths[a].s];
+        first.code == op(BPF_LD | BPF_IMM)
+            && first.next.is_some_and(|n| {
+                self.ic.stmts[n].code == op(BPF_ST) && self.ic.stmts[n].next.is_none()
+            })
+    }
+
     /// The check of a constant divisor or shift follows libpcap 1.11.1. In
     /// 1.10.7 it looks at the first load of any operand, so `len / (0 + 1)`
     /// is rejected as a division by zero.
     fn gen_arth_internal(&mut self, code: i32, a0: usize, a1: usize) -> R<usize> {
         let first = self.ic.stmts[self.arths[a1].s];
-        // A constant from gen_loadi is `ld #k` and `st M[r]` and nothing else.
-        let imm = first.code == op(BPF_LD | BPF_IMM)
-            && first.next.is_some_and(|n| {
-                self.ic.stmts[n].code == op(BPF_ST) && self.ic.stmts[n].next.is_none()
-            });
+        let imm = self.is_loadi(a1);
         if code == op(BPF_DIV) && imm && first.k == 0 {
             return Err(self.bpf_error("division by zero"));
         } else if code == op(BPF_MOD) && imm && first.k == 0 {
@@ -2202,16 +2208,10 @@ impl<'a> Compiler<'a> {
             },
             DLT_ARCNET | DLT_ARCNET_LINUX => match ll_proto {
                 ETHERTYPE_IPV6 => self.gen_cmp(OffRel::LinkType, 0, BPF_B, ARCTYPE_INET6),
-                ETHERTYPE_IP | ETHERTYPE_ARP => {
-                    let (new, old) = if ll_proto == ETHERTYPE_IP {
-                        (ARCTYPE_IP, ARCTYPE_IP_OLD)
-                    } else {
-                        (ARCTYPE_ARP, ARCTYPE_ARP_OLD)
-                    };
-                    let b0 = self.gen_cmp(OffRel::LinkType, 0, BPF_B, new)?;
-                    let b1 = self.gen_cmp(OffRel::LinkType, 0, BPF_B, old)?;
-                    Ok(self.or(b0, b1))
-                }
+                // Only the system codes of RFC 1201, whose header the
+                // offsets of the payload follow.
+                ETHERTYPE_IP => self.gen_cmp(OffRel::LinkType, 0, BPF_B, ARCTYPE_IP),
+                ETHERTYPE_ARP => self.gen_cmp(OffRel::LinkType, 0, BPF_B, ARCTYPE_ARP),
                 ETHERTYPE_REVARP => self.gen_cmp(OffRel::LinkType, 0, BPF_B, ARCTYPE_REVARP),
                 ETHERTYPE_ATALK => self.gen_cmp(OffRel::LinkType, 0, BPF_B, ARCTYPE_ATALK),
                 _ => Ok(self.gen_false()),
@@ -4343,6 +4343,12 @@ impl Gen for Compiler<'_> {
 
     fn gen_neg(&mut self, a: usize) -> Option<usize> {
         let Arth { s: list, regno, .. } = self.arths[a];
+        // A constant is negated now, the same way as the optimizer does.
+        if self.is_loadi(a) {
+            let k = self.ic.stmts[list].k;
+            self.ic.stmts[list].k = 0u32.wrapping_sub(k);
+            return Some(a);
+        }
         let s = self.xfer_to_a(a);
         self.sappend(list, s);
         let s = self.new_stmt_k(op(BPF_ALU | BPF_NEG), 0);

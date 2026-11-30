@@ -4,7 +4,6 @@
 # 1.11.1.
 # maint/filter_differs.py writes the file.
 #
-# neg-constant   the negation of a constant gives the negated constant
 # host-linktype  a host or a network checks a narrower link-layer type once
 #                for both addresses
 # decnet-dst     a DECnet destination in a short header compares four bytes
@@ -13,7 +12,6 @@
 # range-one      a port range of one port compares like a port
 # port-any       a port without a protocol checks TCP, UDP and SCTP first and
 #                the ports once
-# arcnet-old     ARCnet checks only the system codes of RFC 1201 for IPv4 and ARP
 # slip-dir       the direction of SLIP compares the first byte with the codes
 #                of both directions
 # pppoes-sess    the PPPoE session number is loaded as a halfword
@@ -36,38 +34,14 @@
 # dlt-names      the names of link-layer types that 1.10.7 does not know
 # new-check      1.11.1 rejects values out of range, malformed DECnet
 #                addresses and DECnet networks, which 1.10.7 accepts
-accept_0_eq_0_unopt_1	neg-constant
-accept_0_eq_0_unopt_2	neg-constant
-accept_1_eq_1_unopt_1	neg-constant
-accept_arp_host_addr_arcnet_opt_0	host-linktype
-accept_arp_host_addr_arcnet_unopt_0	host-linktype
 accept_ld_jset_0xFFFFFFFF_opt_0	jset-ones
 accept_ldb_jset_0xFFFFFFFF_opt_0	jset-ones
 accept_ldh_jset_0xFFFFFFFF_opt_0	jset-ones
-accept_link_proto_arp_ARCNET_LINUX_opt_0	arcnet-old
-accept_link_proto_arp_ARCNET_LINUX_unopt_0	arcnet-old
-accept_link_proto_arp_ARCNET_opt_0	arcnet-old
-accept_link_proto_arp_ARCNET_unopt_0	arcnet-old
-accept_link_proto_ip_ARCNET_LINUX_opt_0	arcnet-old
-accept_link_proto_ip_ARCNET_LINUX_unopt_0	arcnet-old
-accept_link_proto_ip_ARCNET_opt_0	arcnet-old
-accept_link_proto_ip_ARCNET_unopt_0	arcnet-old
-accept_neg_1_ne_1_unopt_0	neg-constant
-accept_neg_1_ne_1_unopt_1	neg-constant
-accept_neg_2147483647_eq_2147483649_unopt_0	neg-constant
-accept_neg_2147483648_eq_2147483648_unopt_0	neg-constant
-accept_neg_4294967295_eq_1_unopt_0	neg-constant
-accept_pim_index_ARCNET_LINUX_opt_0	arcnet-old
-accept_pim_index_ARCNET_LINUX_unopt_0	arcnet-old
 accept_pppoes_unary_opt_0	pppoes-sess
 accept_pppoes_unary_unopt_0	pppoes-sess
 accept_slip_inbound_unopt_0	slip-dir
 accept_slip_outbound_opt_0	slip-dir
 accept_slip_outbound_unopt_0	slip-dir
-apply_rfc1051_arp_opt	arcnet-old
-apply_rfc1051_arp_unopt	arcnet-old
-apply_rfc1051_ip_opt	arcnet-old
-apply_rfc1051_ip_unopt	arcnet-old
 apply_slip_outbound_on_invalid_opt	slip-dir
 apply_slip_outbound_on_invalid_unopt	slip-dir
 reject_ether_host	message

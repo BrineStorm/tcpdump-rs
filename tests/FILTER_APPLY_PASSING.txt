@@ -1286,6 +1286,10 @@ apply_rarp_opt
 apply_rarp_src_opt
 apply_rarp_src_unopt
 apply_rarp_unopt
+apply_rfc1051_arp_opt
+apply_rfc1051_arp_unopt
+apply_rfc1051_ip_opt
+apply_rfc1051_ip_unopt
 apply_rfc1201_arp_opt
 apply_rfc1201_arp_request_via_index_opt
 apply_rfc1201_arp_request_via_index_unopt

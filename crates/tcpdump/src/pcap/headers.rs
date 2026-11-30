@@ -53,8 +53,6 @@ pub(super) const PPP_IPV6: u32 = 0x0057;
 pub(super) const PPP_MPLS_UCAST: u32 = 0x0281;
 
 /// arcnet.h
-pub(super) const ARCTYPE_IP_OLD: u32 = 240;
-pub(super) const ARCTYPE_ARP_OLD: u32 = 241;
 pub(super) const ARCTYPE_IP: u32 = 212;
 pub(super) const ARCTYPE_ARP: u32 = 213;
 pub(super) const ARCTYPE_REVARP: u32 = 214;
@@ -205,8 +203,6 @@ mod tests {
             (
                 "gencode.c",
                 &[
-                    ("ARCTYPE_IP_OLD", ARCTYPE_IP_OLD),
-                    ("ARCTYPE_ARP_OLD", ARCTYPE_ARP_OLD),
                     ("ARCTYPE_IP", ARCTYPE_IP),
                     ("ARCTYPE_ARP", ARCTYPE_ARP),
                     ("ARCTYPE_REVARP", ARCTYPE_REVARP),

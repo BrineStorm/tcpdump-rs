@@ -20,7 +20,6 @@ HEADER = """# Filter tests of libpcap 1.11.1 whose expected programs or filter r
 # 1.11.1.
 # maint/filter_differs.py writes the file.
 #
-# neg-constant   the negation of a constant gives the negated constant
 # host-linktype  a host or a network checks a narrower link-layer type once
 #                for both addresses
 # decnet-dst     a DECnet destination in a short header compares four bytes
@@ -29,7 +28,6 @@ HEADER = """# Filter tests of libpcap 1.11.1 whose expected programs or filter r
 # range-one      a port range of one port compares like a port
 # port-any       a port without a protocol checks TCP, UDP and SCTP first and
 #                the ports once
-# arcnet-old     ARCnet checks only the system codes of RFC 1201 for IPv4 and ARP
 # slip-dir       the direction of SLIP compares the first byte with the codes
 #                of both directions
 # pppoes-sess    the PPPoE session number is loaded as a halfword
@@ -54,9 +52,9 @@ HEADER = """# Filter tests of libpcap 1.11.1 whose expected programs or filter r
 #                addresses and DECnet networks, which 1.10.7 accepts
 """
 
-ORDER = ['neg-constant', 'host-linktype', 'decnet-dst', 'const-fold',
+ORDER = ['host-linktype', 'decnet-dst', 'const-fold',
          'range-one',
-         'port-any', 'arcnet-old', 'slip-dir', 'pppoes-sess',
+         'port-any', 'slip-dir', 'pppoes-sess',
          'isis-hdlc',
          'bacnet', 'ppi-wlan', 'eproto-names',
          'jset-ones',
@@ -190,9 +188,6 @@ def applied_reason(savefile, expr):
     # The direction byte of the savefile is neither code.
     if savefile == 'slip-bad-direction.pcap' and re.fullmatch(r'inbound|outbound', expr):
         return 'slip-dir'
-    # 1.10.7 also takes the system codes of RFC 1051.
-    if savefile.startswith('arcnet-rfc1051-') and re.fullmatch(r'ip|arp', expr):
-        return 'arcnet-old'
     return None
 
 
@@ -211,13 +206,8 @@ def reasons_of(key, expr, exp, got):
     reasons = set()
     if 'portrange' in expr and 'jge' in got and 'jge' not in exp:
         reasons.add('range-one')
-    if 'neg' in got and 'neg' not in exp:
-        reasons.add('neg-constant')
     if 'and      #0xff07ffff' in exp and 'and      #0xff07ffff' not in got:
         reasons.add('decnet-dst')
-    if ('ARCNET' in key and re.search(r'jeq +#0xf[01] ', got)
-            and not re.search(r'jeq +#0xf[01] ', exp)):
-        reasons.add('arcnet-old')
     if key.startswith('accept_slip_') and re.fullmatch(r'inbound|outbound', expr):
         reasons.add('slip-dir')
     if re.search(r'\bpppoes +\d', expr) and 'and      #0xffff\n' in got:
