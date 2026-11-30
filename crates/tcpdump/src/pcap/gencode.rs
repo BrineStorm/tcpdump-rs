@@ -153,22 +153,10 @@ pub const A_ILMIC: i32 = 27;
 pub const A_OAM: i32 = 28;
 pub const A_OAMF4: i32 = 29;
 pub const A_LANE: i32 = 30;
-pub const A_LLC: i32 = 31;
-
-// Types of messages of Q.2931.
-pub const A_SETUP: i32 = 41;
-pub const A_CALLPROCEED: i32 = 42;
-pub const A_CONNECT: i32 = 43;
-pub const A_CONNECTACK: i32 = 44;
-pub const A_RELEASE: i32 = 45;
-pub const A_RELEASE_DONE: i32 = 46;
 
 // ATM fields.
 pub const A_VPI: i32 = 51;
 pub const A_VCI: i32 = 52;
-pub const A_PROTOTYPE: i32 = 53;
-pub const A_MSGTYPE: i32 = 54;
-pub const A_CALLREFTYPE: i32 = 55;
 
 pub const A_CONNECTMSG: i32 = 70;
 pub const A_METACONNECT: i32 = 71;
@@ -1970,8 +1958,7 @@ impl<'a> Compiler<'a> {
         Ok(b0)
     }
 
-    /// A field of the MTP3 header of SS7. The `MH_` fields are those of
-    /// the high speed links, three bytes further. gencode.c,
+    /// A field of the MTP3 header of SS7. gencode.c,
     /// gen_mtp3field_code_internal.
     fn gen_mtp3field_code_internal(
         &mut self,
@@ -1980,30 +1967,35 @@ impl<'a> Compiler<'a> {
         jtype: u16,
         reverse: bool,
     ) -> R<usize> {
-        let (name, off, max, size, mask) = match mtp3field {
-            M_SIO | MH_SIO => ("sio", self.off_sio, 255, BPF_B, 0xffff_ffff),
-            M_OPC | MH_OPC => ("opc", self.off_opc, 16383, BPF_W, 0x00c0_ff0f),
-            M_DPC | MH_DPC => ("dpc", self.off_dpc, 16383, BPF_W, 0xff3f_0000),
-            M_SLS | MH_SLS => ("sls", self.off_sls, 15, BPF_B, 0xf0),
+        const MTP2_SIO_MAXVAL: u32 = 0xff;
+        const MTP3_PC_MAXVAL: u32 = 0x3fff;
+        const MTP3_SLS_MAXVAL: u32 = 0xf;
+        let kw = ss7kw(mtp3field);
+        self.assert_ss7(&kw)?;
+        let (off, max) = match mtp3field {
+            M_SIO | MH_SIO => (self.off_sio, MTP2_SIO_MAXVAL),
+            M_OPC | MH_OPC => (self.off_opc, MTP3_PC_MAXVAL),
+            M_DPC | MH_DPC => (self.off_dpc, MTP3_PC_MAXVAL),
+            M_SLS | MH_SLS => (self.off_sls, MTP3_SLS_MAXVAL),
             _ => return self.abort(),
         };
-        if off == OFFSET_NOT_SET {
-            return Err(self.bpf_error(format!("'{name}' supported only on SS7")));
-        }
-        if jvalue > max {
-            let message = format!("{name} value {jvalue} too big; max value = {max}");
-            return Err(self.bpf_error(message));
-        }
-        let high_speed = matches!(mtp3field, MH_SIO | MH_OPC | MH_DPC | MH_SLS);
-        let off = if high_speed { off + 3 } else { off };
+        // The fields of MTP2_HSL are 3 bytes further.
+        let off = if matches!(mtp3field, MH_SIO | MH_OPC | MH_DPC | MH_SLS) {
+            off.wrapping_add(3)
+        } else {
+            off
+        };
+        self.assert_maxval(&kw, jvalue, max)?;
         // The point codes lie in the header in little-endian bit fields.
-        let jvalue = match mtp3field {
-            M_OPC | MH_OPC => {
-                ((jvalue & 0x3c00) >> 10) + ((jvalue & 0x03fc) << 6) + ((jvalue & 0x0003) << 22)
-            }
-            M_DPC | MH_DPC => ((jvalue & 0x00ff) << 24) + ((jvalue & 0x3f00) << 8),
-            M_SLS | MH_SLS => jvalue << 4,
-            _ => jvalue,
+        let (size, mask, jvalue) = match mtp3field {
+            M_SIO | MH_SIO => (BPF_B, u32::MAX, jvalue),
+            M_OPC | MH_OPC => (BPF_W, (max << 14).swap_bytes(), (jvalue << 14).swap_bytes()),
+            M_DPC | MH_DPC => (
+                BPF_H,
+                u32::from((max as u16).swap_bytes()),
+                u32::from((jvalue as u16).swap_bytes()),
+            ),
+            _ => (BPF_B, max << 4, jvalue << 4),
         };
         self.gen_ncmp(OffRel::Packet, off, size, mask, jtype, reverse, jvalue)
     }
@@ -2016,30 +2008,33 @@ impl<'a> Compiler<'a> {
         jtype: u16,
         reverse: bool,
     ) -> R<usize> {
-        let (what, offset, size, mask) = match atmfield {
-            A_VPI => ("'vpi'", self.off_vpi, BPF_B, 0xffff_ffff),
-            A_VCI => ("'vci'", self.off_vci, BPF_H, 0xffff_ffff),
-            A_PROTOTYPE => ("", self.off_proto, BPF_B, 0x0f),
-            A_MSGTYPE => (
-                "",
-                self.off_payload.wrapping_add(MSG_TYPE_POS),
-                BPF_B,
-                0xffff_ffff,
-            ),
-            A_CALLREFTYPE => ("'callref'", self.off_proto, BPF_B, 0xffff_ffff),
+        self.assert_atm(&atmkw(atmfield))?;
+        let (name, offset, size, max) = match atmfield {
+            A_VPI => ("VPI", self.off_vpi, BPF_B, u32::from(u8::MAX)),
+            A_VCI => ("VCI", self.off_vci, BPF_H, u32::from(u16::MAX)),
             _ => return self.abort(),
         };
-        if !what.is_empty() && !self.is_atm {
-            return Err(self.bpf_error(format!("{what} supported only on raw ATM")));
-        }
-        let unset = match atmfield {
-            A_MSGTYPE => self.off_payload == OFFSET_NOT_SET,
-            _ => offset == OFFSET_NOT_SET,
-        };
-        if unset {
-            return self.abort();
-        }
-        self.gen_ncmp(OffRel::LinkHdr, offset, size, mask, jtype, reverse, jvalue)
+        self.assert_maxval(name, jvalue, max)?;
+        self.gen_ncmp(
+            OffRel::LinkHdr,
+            offset,
+            size,
+            0xffff_ffff,
+            jtype,
+            reverse,
+            jvalue,
+        )
+    }
+
+    /// The protocol type of a SunATM header. gencode.c, gen_atm_prototype.
+    fn gen_atm_prototype(&mut self, v: u32) -> R<usize> {
+        self.gen_mcmp(OffRel::LinkHdr, self.off_proto, BPF_B, v, 0x0f)
+    }
+
+    /// The type of a Q.2931 message. gencode.c, gen_msg_abbrev.
+    fn gen_msg_abbrev(&mut self, ty: u32) -> R<usize> {
+        let offset = self.off_payload.wrapping_add(MSG_TYPE_POS);
+        self.gen_cmp(OffRel::LinkHdr, offset, BPF_B, ty)
     }
 
     /// Matches 802.11 data frames. gencode.c, gen_check_802_11_data_frame.
@@ -2125,7 +2120,7 @@ impl<'a> Compiler<'a> {
                 self.gen_llc_linktype(ll_proto)
             }
             DLT_SUNATM => {
-                let b0 = self.gen_atmfield_code_internal(A_PROTOTYPE, PT_LLC, BPF_JEQ, false)?;
+                let b0 = self.gen_atm_prototype(PT_LLC)?;
                 let b1 = self.gen_llc_linktype(ll_proto)?;
                 Ok(self.and(b0, b1))
             }
@@ -2937,33 +2932,19 @@ impl<'a> Compiler<'a> {
         Ok(self.and(b0, b1))
     }
 
-    /// Checks that the link type is raw ATM for the keyword `name`.
-    fn require_atm(&mut self, name: &str) -> R<()> {
-        if self.is_atm {
-            Ok(())
-        } else {
-            Err(self.bpf_error(format!("'{name}' supported only on raw ATM")))
-        }
-    }
-
     /// gencode.c, gen_atmtype_abbrev.
     fn gen_atmtype_abbrev_internal(&mut self, ty: i32) -> R<usize> {
+        self.assert_atm(&atmkw(ty))?;
         // The VCIs of the signalling channels.
-        let (name, vci) = match ty {
-            A_METAC => ("metac", 1),
-            A_BCC => ("bcc", 2),
-            A_OAMF4SC => ("oam4sc", 3),
-            A_OAMF4EC => ("oam4ec", 4),
-            A_SC => ("sc", 5),
-            A_ILMIC => ("ilmic", 16),
-            A_LANE => ("lane", 0),
-            A_LLC => ("llc", 0),
-            _ => return self.abort(),
-        };
-        self.require_atm(name)?;
-        match ty {
+        let vci = match ty {
+            A_METAC => 1,
+            A_BCC => 2,
+            A_OAMF4SC => 3,
+            A_OAMF4EC => 4,
+            A_SC => 5,
+            A_ILMIC => 16,
             A_LANE => {
-                let b1 = self.gen_atmfield_code_internal(A_PROTOTYPE, PT_LANE, BPF_JEQ, false)?;
+                let b1 = self.gen_atm_prototype(PT_LANE)?;
                 // The rest of the filter looks at the Ethernet header after
                 // the 2 bytes of the LANE header.
                 let linkhdr = AbsOffset {
@@ -2976,18 +2957,18 @@ impl<'a> Compiler<'a> {
                 self.off_linkpl.constant_part = self.off_linkhdr.constant_part + 14;
                 self.off_nl = 0;
                 self.off_nl_nosnap = 3;
-                Ok(b1)
+                return Ok(b1);
             }
-            A_LLC => self.gen_atmtype_llc(),
-            _ => self.gen_atm_vc(vci),
-        }
+            _ => return self.abort(),
+        };
+        self.gen_atm_vc(vci)
     }
 
     /// gencode.c, gen_atmmulti_abbrev.
     fn gen_atmmulti_abbrev_internal(&mut self, ty: i32) -> R<usize> {
+        self.assert_atm(&atmkw(ty))?;
         match ty {
             A_OAM | A_OAMF4 => {
-                self.require_atm(if ty == A_OAM { "oam" } else { "oamf4" })?;
                 let b0 = self.gen_atmfield_code_internal(A_VCI, 3, BPF_JEQ, false)?;
                 let b1 = self.gen_atmfield_code_internal(A_VCI, 4, BPF_JEQ, false)?;
                 let b1 = self.or(b0, b1);
@@ -3004,24 +2985,22 @@ impl<'a> Compiler<'a> {
                     RELEASE_DONE,
                 ];
                 const METACONNECT: [u32; 5] = [SETUP, CALL_PROCEED, CONNECT, RELEASE, RELEASE_DONE];
-                let (name, msgs, vci): (_, &[u32], _) = if ty == A_CONNECTMSG {
-                    ("connectmsg", &CONNECTMSG, 5)
+                let (msgs, vci): (&[u32], _) = if ty == A_CONNECTMSG {
+                    (&CONNECTMSG, 5)
                 } else {
-                    ("metaconnect", &METACONNECT, 1)
+                    (&METACONNECT, 1)
                 };
-                self.require_atm(name)?;
-                // gen_msg_abbrev for each message, each new one ORed onto
-                // the ones before it.
-                let mut b1 = self.gen_atmfield_code_internal(A_MSGTYPE, SETUP, BPF_JEQ, false)?;
+                // Each new message is ORed onto the ones before it.
+                let mut b1 = self.gen_msg_abbrev(SETUP)?;
                 for &msg in &msgs[1..] {
-                    let b0 = self.gen_atmfield_code_internal(A_MSGTYPE, msg, BPF_JEQ, false)?;
+                    let b0 = self.gen_msg_abbrev(msg)?;
                     b1 = if msg == CALL_PROCEED {
                         self.or(b1, b0)
                     } else {
                         self.or(b0, b1)
                     };
                 }
-                // gen_atmtype_sc or gen_atmtype_metac.
+                // gen_atmtype_abbrev for A_SC or A_METAC.
                 let b0 = self.gen_atm_vc(vci)?;
                 Ok(self.and(b0, b1))
             }
@@ -3033,17 +3012,9 @@ impl<'a> Compiler<'a> {
     /// low 6 bits of a byte, or the low 9 bits of a halfword on high-speed
     /// links. gencode.c, gen_mtp2type_abbrev.
     fn gen_mtp2type_abbrev_internal(&mut self, ty: i32) -> R<usize> {
-        let (name, link) = match ty {
-            M_FISU => ("fisu", "MTP2"),
-            M_LSSU => ("lssu", "MTP2"),
-            M_MSU => ("msu", "MTP2"),
-            MH_FISU => ("hfisu", "MTP2_HSL"),
-            MH_LSSU => ("hlssu", "MTP2_HSL"),
-            MH_MSU => ("hmsu", "MTP2_HSL"),
-            _ => return self.abort(),
-        };
-        if !matches!(self.linktype, DLT_MTP2 | DLT_ERF | DLT_MTP2_WITH_PHDR) {
-            return Err(self.bpf_error(format!("'{name}' supported only on {link}")));
+        self.assert_ss7(&ss7kw(ty))?;
+        if !matches!(ty, M_FISU | M_LSSU | M_MSU | MH_FISU | MH_LSSU | MH_MSU) {
+            return self.abort();
         }
         let (offset, size, mask, lssu_max) = if matches!(ty, M_FISU | M_LSSU | M_MSU) {
             (self.off_li, BPF_B, 0x3f, 2)
@@ -3067,7 +3038,7 @@ impl<'a> Compiler<'a> {
     /// An LLC packet on SunATM. The rest of the filter looks at the
     /// link-layer type before the ATM header. gencode.c, gen_atmtype_llc.
     fn gen_atmtype_llc(&mut self) -> R<usize> {
-        let b0 = self.gen_atmfield_code_internal(A_PROTOTYPE, PT_LLC, BPF_JEQ, false)?;
+        let b0 = self.gen_atm_prototype(PT_LLC)?;
         self.linktype = self.prevlinktype;
         Ok(b0)
     }
@@ -3188,18 +3159,14 @@ impl<'a> Compiler<'a> {
     /// gen_pf_srnr, gen_pf_reason and gen_pf_action, which differ only in
     /// the field.
     fn gen_pf_field(&mut self, what: &str, offset: u32, size: u16, v: i32) -> R<usize> {
-        if self.linktype != DLT_PFLOG {
-            return Err(self.bpf_error(format!("{what} supported only on PF linktype")));
-        }
+        self.assert_pflog(what)?;
         self.gen_cmp(OffRel::LinkHdr, offset, size, v as u32)
     }
 
     /// The start of a name field of the pflog header, the interface or
     /// the ruleset. gencode.c, gen_pf_ifname and gen_pf_ruleset.
     fn gen_pf_name(&mut self, name: &str, what: &str, offset: u32) -> R<usize> {
-        if self.linktype != DLT_PFLOG {
-            return Err(self.bpf_error(format!("{what} supported only on PF linktype")));
-        }
+        self.assert_pflog(what)?;
         if name.len() >= PFLOG_NAME_SIZE {
             let message = if what == "ifname" {
                 format!(
@@ -3751,6 +3718,35 @@ impl<'a> Compiler<'a> {
         }
     }
 
+    /// gencode.c, assert_pflog.
+    fn assert_pflog(&mut self, kw: &str) -> R<()> {
+        if self.linktype != DLT_PFLOG {
+            return Err(self.bpf_error(format!("'{kw}' supported only on PFLOG linktype")));
+        }
+        Ok(())
+    }
+
+    /// gencode.c, assert_atm. init_linktype sets all the offsets of
+    /// SunATM or none, the C code checks them anyway.
+    fn assert_atm(&mut self, kw: &str) -> R<()> {
+        let offsets = [self.off_vpi, self.off_vci, self.off_proto, self.off_payload];
+        if self.linktype != DLT_SUNATM || !self.is_atm || offsets.contains(&OFFSET_NOT_SET) {
+            return Err(self.bpf_error(format!("'{kw}' supported only on SUNATM")));
+        }
+        Ok(())
+    }
+
+    /// gencode.c, assert_ss7.
+    fn assert_ss7(&mut self, kw: &str) -> R<()> {
+        let offsets = [self.off_sio, self.off_opc, self.off_dpc, self.off_sls];
+        if matches!(self.linktype, DLT_MTP2 | DLT_ERF | DLT_MTP2_WITH_PHDR)
+            && !offsets.contains(&OFFSET_NOT_SET)
+        {
+            return Ok(());
+        }
+        Err(self.bpf_error(format!("'{kw}' supported only on SS7")))
+    }
+
     /// Checks a direction that only 802.11 addresses can have. gencode.c,
     /// assert_nonwlan_dqual.
     fn assert_nonwlan_dqual(&mut self, dir: u8) -> R<()> {
@@ -4052,6 +4048,49 @@ fn qual2kw(kind: &str, id: u8, tokens: &[&str]) -> String {
         Some(token) if !token.is_empty() => (*token).to_string(),
         _ => format!("<invalid {kind} {id}>"),
     }
+}
+
+/// The keywords of the ATM qualifiers. gencode.c, atmkw.
+fn atmkw(id: i32) -> String {
+    let kw = match id {
+        A_METAC => "metac",
+        A_BCC => "bcc",
+        A_OAMF4SC => "oamf4sc",
+        A_OAMF4EC => "oamf4ec",
+        A_SC => "sc",
+        A_ILMIC => "ilmic",
+        A_OAM => "oam",
+        A_OAMF4 => "oamf4",
+        A_LANE => "lane",
+        A_VPI => "vpi",
+        A_VCI => "vci",
+        A_CONNECTMSG => "connectmsg",
+        A_METACONNECT => "metaconnect",
+        _ => return format!("<invalid ATM keyword {}>", id as u32),
+    };
+    kw.to_string()
+}
+
+/// The keywords of the SS7 qualifiers. gencode.c, ss7kw.
+fn ss7kw(id: i32) -> String {
+    let kw = match id {
+        M_FISU => "fisu",
+        M_LSSU => "lssu",
+        M_MSU => "msu",
+        MH_FISU => "hfisu",
+        MH_LSSU => "hlssu",
+        MH_MSU => "hmsu",
+        M_SIO => "sio",
+        M_OPC => "opc",
+        M_DPC => "dpc",
+        M_SLS => "sls",
+        MH_SIO => "hsio",
+        MH_OPC => "hopc",
+        MH_DPC => "hdpc",
+        MH_SLS => "hsls",
+        _ => return format!("<invalid MTP keyword {}>", id as u32),
+    };
+    kw.to_string()
 }
 
 /// The keywords of the protocol qualifiers. gencode.c, pqkw.
@@ -4441,18 +4480,8 @@ pub(super) const NAMES: &[(&str, i32)] = &[
     ("A_OAM", A_OAM),
     ("A_OAMF4", A_OAMF4),
     ("A_LANE", A_LANE),
-    ("A_LLC", A_LLC),
-    ("A_SETUP", A_SETUP),
-    ("A_CALLPROCEED", A_CALLPROCEED),
-    ("A_CONNECT", A_CONNECT),
-    ("A_CONNECTACK", A_CONNECTACK),
-    ("A_RELEASE", A_RELEASE),
-    ("A_RELEASE_DONE", A_RELEASE_DONE),
     ("A_VPI", A_VPI),
     ("A_VCI", A_VCI),
-    ("A_PROTOTYPE", A_PROTOTYPE),
-    ("A_MSGTYPE", A_MSGTYPE),
-    ("A_CALLREFTYPE", A_CALLREFTYPE),
     ("A_CONNECTMSG", A_CONNECTMSG),
     ("A_METACONNECT", A_METACONNECT),
     ("M_FISU", M_FISU),
@@ -4524,7 +4553,7 @@ mod tests {
     /// Compares the values with the defines of gencode.h.
     #[test]
     fn values_match_the_header_of_libpcap() {
-        let gencode = defines(&["gencode.h"]);
+        let gencode = defines_in("upstream-libpcap-1.11.1", &["gencode.h"]);
         for (name, value) in NAMES {
             assert_eq!(gencode.get(*name), Some(&i64::from(*value)), "{name}");
         }
@@ -4570,6 +4599,37 @@ mod tests {
                 found[index] = keyword.trim_end_matches("\",");
             }
             assert_eq!(found, table, "{func}");
+        }
+    }
+
+    /// Compares atmkw and ss7kw with gencode.c in libpcap 1.11.1.
+    #[test]
+    fn atm_and_ss7_keywords_match_libpcap() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+        let text = std::fs::read_to_string(root.join("../../upstream-libpcap-1.11.1/gencode.c"))
+            .expect("gencode.c");
+        let header = defines_in("upstream-libpcap-1.11.1", &["gencode.h"]);
+        for (func, kw, kind) in [
+            ("atmkw", atmkw as fn(i32) -> String, "ATM"),
+            ("ss7kw", ss7kw, "MTP"),
+        ] {
+            let body = text
+                .split(&format!("\n{func}(const unsigned id)\n"))
+                .nth(1)
+                .expect(func);
+            let body = body.split("return qual2kw").next().expect(func);
+            let mut known = Vec::new();
+            for line in body.lines() {
+                let Some((name, keyword)) = line.trim().split_once("] = \"") else {
+                    continue;
+                };
+                let id = i32::try_from(header[name.trim_start_matches('[')]).expect(name);
+                assert_eq!(kw(id), keyword.trim_end_matches("\","), "{func} {name}");
+                known.push(id);
+            }
+            assert!(known.len() >= 13, "{func}");
+            let other = (0..100).find(|id| !known.contains(id)).expect("a free id");
+            assert_eq!(kw(other), format!("<invalid {kind} keyword {other}>"));
         }
     }
 

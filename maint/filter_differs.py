@@ -36,7 +36,6 @@ HEADER = """# Filter tests of libpcap 1.11.1 whose expected programs or filter r
 # arcnet-old     ARCnet checks only the system codes of RFC 1201 for IPv4 and ARP
 # wlan-data      an 802.11 data frame is checked with one comparison under a mask
 # field-neq      `!=` on an ATM or MTP3 field negates the comparison
-# mtp3-load      the DPC and SLS fields of MTP3 are loaded with shorter loads
 # slip-dir       the direction of SLIP compares the first byte with the codes
 #                of both directions
 # mpls-bos       the bottom-of-stack bit of an outer MPLS label is checked
@@ -70,7 +69,7 @@ HEADER = """# Filter tests of libpcap 1.11.1 whose expected programs or filter r
 
 ORDER = ['relation', 'neg-constant', 'byteop-load', 'host-linktype', 'decnet-dst', 'const-fold',
          'tran-load', 'isis-pdu-mask', 'range-one',
-         'port-any', 'arcnet-old', 'wlan-data', 'field-neq', 'mtp3-load', 'slip-dir', 'mpls-bos', 'pppoes-sess',
+         'port-any', 'arcnet-old', 'wlan-data', 'field-neq', 'slip-dir', 'mpls-bos', 'pppoes-sess',
          'isis-hdlc',
          'dsa-tag', 'bacnet', 'vxlan', 'wlan-ba', 'ppi-wlan', 'eproto-names',
          'gateway', 'jset-ones',
@@ -92,9 +91,9 @@ CONVERSIONS = {'d': '-?[0-9]+', 'i': '-?[0-9]+', 'u': '[0-9]+', 'x': '[0-9a-f]+'
 
 # The reasons that change the loads, or the constants of the jumps, of a
 # program. Any other reason keeps those of 1.11.1.
-LOAD_CHANGES = {'slip-dir', 'mtp3-load', 'pppoes-sess', 'decnet-dst', 'isis-pdu-mask',
+LOAD_CHANGES = {'slip-dir', 'pppoes-sess', 'decnet-dst', 'isis-pdu-mask',
                 'byteop-load'}
-CONST_CHANGES = {'slip-dir', 'mtp3-load', 'decnet-dst', 'mpls-bos'}
+CONST_CHANGES = {'slip-dir', 'decnet-dst', 'mpls-bos'}
 
 
 def loads(lines):
@@ -269,8 +268,6 @@ def reasons_of(key, expr, exp, got):
         reasons.add('wlan-data')
     if re.search(r'\b(h?sio|h?opc|h?dpc|h?sls|vpi|vci) *!=', expr):
         reasons.add('field-neq')
-    if re.search(r'\bh?(dpc|sls)\b', expr):
-        reasons.add('mtp3-load')
     if key.startswith('accept_slip_') and re.fullmatch(r'inbound|outbound', expr):
         reasons.add('slip-dir')
     if (re.search(r'\bmpls\b.*\bmpls\b', expr) and 'jset     #0x1 ' in exp
