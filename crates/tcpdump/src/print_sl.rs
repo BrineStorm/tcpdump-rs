@@ -181,7 +181,9 @@ fn print_sl_change(
 ) -> Result<usize, Stop> {
     let (value, next) = match get_u8(chdr, cp)? {
         0 => (get_be_u16(chdr, cp + 1)?, cp + 3),
-        value => (u16::from(value), cp + 1),
+        // The C code leaves the pointer on a nonzero byte, so the next
+        // field reads it again.
+        value => (u16::from(value), cp),
     };
     nd_print!(ndo, " {name}{value}")?;
     Ok(next)
@@ -192,7 +194,8 @@ fn print_sl_change(
 fn print_sl_winchange(ndo: &mut Netdissect, chdr: &[u8], cp: usize) -> Result<usize, Stop> {
     let (value, next) = match get_u8(chdr, cp)? {
         0 => (get_be_u16(chdr, cp + 1)? as i16, cp + 3),
-        value => (i16::from(value), cp + 1),
+        // The same as in print_sl_change.
+        value => (i16::from(value), cp),
     };
     if value >= 0 {
         nd_print!(ndo, " W+{value}")?;
@@ -372,7 +375,9 @@ mod tests {
     }
 
     #[test]
-    fn changes_take_one_or_three_bytes() {
+    /// A zero byte starts a two-byte change. A nonzero byte is the change,
+    /// and print-sl.c reads it again for the next field.
+    fn a_one_byte_change_is_read_again_by_the_next_field() {
         let long = TYPE_COMPRESSED_TCP | NEW_I | NEW_A | NEW_W | NEW_U;
         let short = TYPE_COMPRESSED_TCP | NEW_S | NEW_W;
         let packets = [
@@ -382,9 +387,9 @@ mod tests {
         ];
         assert_eq!(
             print_all(sl_if_print, &packets, 1).0,
-            "I ctcp * U=4660 W-2 A+7 I+1 0 (11): ip v3\n\
-             I ctcp * W+5 S+256 0 (7): ip v3\n\
-             I ctcp * W+32767 S+128 0 (7): ip v3\n"
+            "I ctcp * U=4660 W-2 A+7 I+7 0 (9): ip v3\n\
+             I ctcp * W+5 S+5 0 (3): ip v3\n\
+             I ctcp * W+32767 S+128 0 (6): ip v3\n"
         );
     }
 

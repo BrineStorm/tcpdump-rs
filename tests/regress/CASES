@@ -1,0 +1,6 @@
+icmp-short-ip-len-1 icmp-short-ip-len-1.pcap icmp-short-ip-len-1.out -vv
+icmp-short-ip-len-2 icmp-short-ip-len-2.pcap icmp-short-ip-len-2.out -e -v
+slip-one-byte-change-1 slip-one-byte-change-1.pcap slip-one-byte-change-1.out -e
+slip-one-byte-change-2 slip-one-byte-change-2.pcap slip-one-byte-change-2.out -X -e
+l2tp-cut-offset-1 l2tp-cut-offset-1.pcap l2tp-cut-offset-1.out -x -vvv
+l2tp-cut-offset-2 l2tp-cut-offset-2.pcap l2tp-cut-offset-2.out -A

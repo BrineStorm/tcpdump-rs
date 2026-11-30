@@ -404,9 +404,10 @@ fn message_print(ndo: &mut Netdissect, bp: &[u8], plen: u32, fragmented: bool) -
         // Extensions may follow the original datagram, so its printer
         // gets no more than the length in its header.
         let ip = after(bp, ICMP_IP);
-        let ip_len = get_be_u16(ip, 2)?;
-        let ip = ip.get(..usize::from(ip_len)).unwrap_or(ip);
-        ip_print(ndo, ip, u32::from(ip_len))?;
+        let ip = ip.get(..usize::from(get_be_u16(ip, 2)?)).unwrap_or(ip);
+        // The C code reads the length again after it shortens the packet,
+        // which cuts the packet when the length is below 4.
+        ip_print(ndo, ip, u32::from(get_be_u16(ip, 2)?))?;
     }
     ndo.protocol = "icmp";
     let has_extensions = matches!(icmp_type, ICMP_UNREACH | ICMP_TIMXCEED | ICMP_PARAMPROB);

@@ -545,6 +545,14 @@ fn printers_without_original_tests_match_the_original() {
     assert_eq!(run_extra_cases("printers"), 72);
 }
 
+/// Captures where the port once printed something else than the original.
+/// Their expected outputs come from a build of the original, written by
+/// maint/regress_outputs.py.
+#[test]
+fn regressions_match_the_original() {
+    assert_eq!(run_extra_cases("regress"), 6);
+}
+
 /// The tests of the original reach little of the SMB printer.
 /// maint/smb_pcaps.py writes captures for it, and their expected outputs
 /// come from the SMB build of the original.

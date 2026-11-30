@@ -632,8 +632,10 @@ impl<'a> Compiler<'a> {
         }
     }
 
-    /// `bpf_error`. The first error stays.
+    /// `bpf_error`. It replaces an error of the scanner, which the parser
+    /// may follow with a reduction before it stops.
     fn bpf_error(&mut self, message: impl Into<String>) -> Abort {
+        self.error = None;
         set_error(&mut self.error, message.into());
         Abort
     }
@@ -1318,7 +1320,10 @@ impl<'a> Compiler<'a> {
     /// gencode.c, gen_proto_abbrev_internal.
     fn gen_proto_abbrev_internal(&mut self, proto: i32) -> R<usize> {
         let Ok(proto) = u8::try_from(proto) else {
-            return self.abort();
+            return Err(self.bpf_error(format!(
+                "'{}' cannot be used as an abbreviation",
+                pqkw_int(proto)
+            )));
         };
         // The IS-IS PDU types that each abbreviation stands for, joined by
         // `or` in this order.
@@ -1524,7 +1529,8 @@ impl<'a> Compiler<'a> {
         let load = op(BPF_LD | BPF_IND | size);
         let inst_s = self.arths[inst].s;
         let Ok(proto) = u8::try_from(proto) else {
-            return self.abort();
+            let message = format!("'{}' does not support the index operation", pqkw_int(proto));
+            return Err(self.bpf_error(message));
         };
         match proto {
             Q_RADIO => {
@@ -1719,11 +1725,6 @@ impl<'a> Compiler<'a> {
         Ok(b)
     }
 
-    /// The C code calls `abort()` here. The port reports an error instead.
-    fn abort<T>(&mut self) -> R<T> {
-        Err(self.bpf_error("the code generator of libpcap stops the program on this filter"))
-    }
-
     /// A block that always or never matches. gencode.c, gen_uncond.
     fn gen_uncond(&mut self, rsense: bool) -> usize {
         let s = self.new_stmt_k(op(BPF_LD | BPF_IMM), u32::from(!rsense));
@@ -1783,7 +1784,7 @@ impl<'a> Compiler<'a> {
         }
         match b {
             Some(b) => Ok(b),
-            None => self.abort(),
+            None => self.func_var_int("gen_bcmp", "size", 0),
         }
     }
 
@@ -2058,7 +2059,9 @@ impl<'a> Compiler<'a> {
             M_OPC | MH_OPC => (self.off_opc, MTP3_PC_MAXVAL),
             M_DPC | MH_DPC => (self.off_dpc, MTP3_PC_MAXVAL),
             M_SLS | MH_SLS => (self.off_sls, MTP3_SLS_MAXVAL),
-            _ => return self.abort(),
+            _ => {
+                return self.func_var_int("gen_mtp3field_code_internal", "mtp3field", mtp3field);
+            }
         };
         // The fields of MTP2_HSL are 3 bytes further.
         let off = if matches!(mtp3field, MH_SIO | MH_OPC | MH_DPC | MH_SLS) {
@@ -2093,7 +2096,7 @@ impl<'a> Compiler<'a> {
         let (name, offset, size, max) = match atmfield {
             A_VPI => ("VPI", self.off_vpi, BPF_B, u32::from(u8::MAX)),
             A_VCI => ("VCI", self.off_vci, BPF_H, u32::from(u16::MAX)),
-            _ => return self.abort(),
+            _ => return self.func_var_int("gen_atmfield_code_internal", "atmfield", atmfield),
         };
         self.assert_maxval(name, jvalue, max)?;
         self.gen_ncmp(
@@ -2539,8 +2542,7 @@ impl<'a> Compiler<'a> {
                 let b2 = self.or(b1, b2);
                 Ok(self.and(b0, b2))
             }
-            Ok(p) => self.invalid_qual(&pqkw(p), "broadcast"),
-            Err(_) => self.abort(),
+            _ => self.invalid_qual(&pqkw_int(proto), "broadcast"),
         }
     }
 
@@ -2588,8 +2590,7 @@ impl<'a> Compiler<'a> {
                 let b1 = self.gen_cmp(OffRel::LinkPl, 24, BPF_B, 255)?;
                 Ok(self.and(b0, b1))
             }
-            Ok(p) => self.invalid_qual(&pqkw(p), "multicast"),
-            Err(_) => self.abort(),
+            _ => self.invalid_qual(&pqkw_int(proto), "multicast"),
         }
     }
 
@@ -3139,7 +3140,7 @@ impl<'a> Compiler<'a> {
                 self.off_nl_nosnap = 3;
                 return Ok(b1);
             }
-            _ => return self.abort(),
+            _ => return self.func_var_int("gen_atmtype_abbrev", "type", ty),
         };
         self.gen_atm_vc(vci)
     }
@@ -3184,7 +3185,7 @@ impl<'a> Compiler<'a> {
                 let b0 = self.gen_atm_vc(vci)?;
                 Ok(self.and(b0, b1))
             }
-            _ => self.abort(),
+            _ => self.func_var_int("gen_atmmulti_abbrev", "type", ty),
         }
     }
 
@@ -3194,7 +3195,7 @@ impl<'a> Compiler<'a> {
     fn gen_mtp2type_abbrev_internal(&mut self, ty: i32) -> R<usize> {
         self.assert_ss7(&ss7kw(ty))?;
         if !matches!(ty, M_FISU | M_LSSU | M_MSU | MH_FISU | MH_LSSU | MH_MSU) {
-            return self.abort();
+            return self.func_var_int("gen_mtp2type_abbrev", "type", ty);
         }
         let (offset, size, mask, lssu_max) = if matches!(ty, M_FISU | M_LSSU | M_MSU) {
             (self.off_li, BPF_B, 0x3f, 2)
@@ -3509,7 +3510,7 @@ impl<'a> Compiler<'a> {
                 let b1 = self.gen_bcmp(OffRel::LinkHdr, 10, &e)?;
                 Ok(self.and(b2, b1))
             }
-            _ => self.abort(),
+            _ => self.func_var_int("gen_wlanhostop", "dir", dir.into()),
         }
     }
 
@@ -4274,8 +4275,8 @@ fn ipv6_words(value: u128) -> [u32; 4] {
 
 /// A keyword of a qualifier, or a placeholder for a value without one.
 /// gencode.c, qual2kw.
-fn qual2kw(kind: &str, id: u8, tokens: &[&str]) -> String {
-    match tokens.get(usize::from(id)) {
+fn qual2kw(kind: &str, id: u32, tokens: &[&str]) -> String {
+    match usize::try_from(id).ok().and_then(|i| tokens.get(i)) {
         Some(token) if !token.is_empty() => (*token).to_string(),
         _ => format!("<invalid {kind} {id}>"),
     }
@@ -4361,17 +4362,23 @@ const TQKW: [&str; 8] = [
 
 /// gencode.c, pqkw.
 fn pqkw(id: u8) -> String {
-    qual2kw("proto", id, &PQKW)
+    qual2kw("proto", id.into(), &PQKW)
+}
+
+/// The same for a value of the parser outside the table, which the C code
+/// converts to unsigned.
+fn pqkw_int(id: i32) -> String {
+    qual2kw("proto", id as u32, &PQKW)
 }
 
 /// gencode.c, dqkw.
 fn dqkw(id: u8) -> String {
-    qual2kw("dir", id, &DQKW)
+    qual2kw("dir", id.into(), &DQKW)
 }
 
 /// gencode.c, tqkw.
 fn tqkw(id: u8) -> String {
-    qual2kw("type", id, &TQKW)
+    qual2kw("type", id.into(), &TQKW)
 }
 
 /// What gen_wlanhostop and gen_multicast look for at the addresses of an
@@ -4563,8 +4570,9 @@ impl Gen for Compiler<'_> {
         jtype: i32,
         reverse: bool,
     ) -> Option<usize> {
+        // The parser gives only the jump codes of BPF.
         let Ok(jtype) = u16::try_from(jtype) else {
-            return self.abort().ok();
+            return self.func_var_int("gen_atmfield_code", "jtype", jtype).ok();
         };
         self.gen_atmfield_code_internal(atmfield, jvalue, jtype, reverse)
             .ok()
@@ -4589,8 +4597,9 @@ impl Gen for Compiler<'_> {
         jtype: i32,
         reverse: bool,
     ) -> Option<usize> {
+        // The parser gives only the jump codes of BPF.
         let Ok(jtype) = u16::try_from(jtype) else {
-            return self.abort().ok();
+            return self.func_var_int("gen_mtp3field_code", "jtype", jtype).ok();
         };
         self.gen_mtp3field_code_internal(mtp3field, jvalue, jtype, reverse)
             .ok()
@@ -4912,6 +4921,27 @@ mod tests {
     /// in its byte order. gencode.c, gen_loopback_linktype_live. The
     /// filters of savefiles are checked by the accept tests
     /// `link_proto_ip6_offline_*` of libpcap.
+    #[test]
+    fn an_error_of_the_code_generator_replaces_one_of_the_scanner() {
+        // The scanner refuses the number, and the parser reduces `mpls`
+        // before it stops. gencode.c, bpf_error.
+        for (dlt, expr, error) in [
+            (
+                DLT_SLIP,
+                &b"mpls 4294967296"[..],
+                "'mpls' not supported on DLT_SLIP (Serial Line IP)",
+            ),
+            (
+                DLT_EN10MB,
+                b"vrrp host ::1 4294967296",
+                "'vrrp' is not a valid qualifier for 'host <IPv6 address>'",
+            ),
+        ] {
+            let got = compile(expr, Handle::LINUX, dlt, 65535, true, 0);
+            assert_eq!(got.err().as_deref(), Some(error));
+        }
+    }
+
     #[test]
     fn ip6_on_null_checks_the_af_inet6_of_the_system() {
         let prog = compile(b"ip6", Handle::LINUX, DLT_NULL, 65535, true, 0).expect("a program");

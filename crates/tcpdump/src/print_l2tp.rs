@@ -575,7 +575,10 @@ pub fn l2tp_print(ndo: &mut Netdissect, dat: &[u8], length: u32) -> PrintResult 
         // The Offset Size, then the offset padding octets that must be in
         // the packet buffer.
         let pad = get_be_u16(dat, cnt as usize)?;
-        tcheck_len(dat, cnt as usize + 2, pad.into())?;
+        // ND_TCHECK_LEN goes to the label trunc, which returns normally.
+        if tcheck_len(dat, cnt as usize + 2, pad.into()).is_err() {
+            return nd_print_trunc(ndo);
+        }
         cnt += 2 + u32::from(pad);
     }
     let length = if flag_l {
@@ -705,8 +708,10 @@ mod tests {
             " l2tp:[LSOP](1/2)Ns=3,Nr=4 { [|ppp]}"
         );
         let (out, result) = print(&[0x02, 0x02, 0, 1, 0, 2, 0, 3, 0xff], 9);
-        assert_eq!(out, " l2tp:[O](1/2)");
-        assert!(matches!(result, Err(Stop::Truncated)));
+        // The cut padding goes to the label trunc of l2tp_print, which
+        // returns normally.
+        assert_eq!(out, " l2tp:[O](1/2) [|l2tp]");
+        assert!(result.is_ok());
         let (out, result) = print(&[0x02], 1);
         assert_eq!(out, "");
         assert!(matches!(result, Err(Stop::Truncated)));
