@@ -193,7 +193,7 @@ enum Act {
     Const(i32),
     Finish,
     Null,
-    /// `gen_and($1.b, $3.b); $$ = $3`.
+    /// `$3.b = gen_and($1.b, $3.b); $$ = $3`.
     And,
     Or,
     /// `gen_not($2.b); $$ = $2`.
@@ -723,6 +723,14 @@ impl<B: Copy, A: Copy> Value<B, A> {
         }
     }
 
+    /// The value with its block replaced, `$3.b = ...; $$ = $3`.
+    fn with_block(self, b: B) -> Self {
+        match self {
+            Value::Blk(blk) => Value::Blk(Blk { b: Some(b), ..blk }),
+            _ => Value::Block(b),
+        }
+    }
+
     fn blk(&self) -> Blk<B> {
         match self {
             Value::Blk(blk) => blk.clone(),
@@ -881,12 +889,12 @@ fn act<G: Gen>(act: Act, args: &Args<'_, G::Block, G::Arth>, cg: &mut G) -> Opti
             ..Blk::default()
         }),
         And => {
-            cg.gen_and(args.block(1)?, args.block(3)?);
-            args.value(3)
+            let b = cg.gen_and(args.block(1)?, args.block(3)?);
+            args.value(3).with_block(b)
         }
         Or => {
-            cg.gen_or(args.block(1)?, args.block(3)?);
-            args.value(3)
+            let b = cg.gen_or(args.block(1)?, args.block(3)?);
+            args.value(3).with_block(b)
         }
         Not => {
             cg.gen_not(args.block(2)?);
@@ -2240,11 +2248,13 @@ mod tests {
         fn gen_arth(&mut self, code: i32, a0: usize, a1: usize) -> Option<usize> {
             self.make(format!("arth {code} {a0} {a1}"))
         }
-        fn gen_and(&mut self, b0: usize, b1: usize) {
+        fn gen_and(&mut self, b0: usize, b1: usize) -> usize {
             self.log.push(format!("and {b0} {b1}"));
+            b1
         }
-        fn gen_or(&mut self, b0: usize, b1: usize) {
+        fn gen_or(&mut self, b0: usize, b1: usize) -> usize {
             self.log.push(format!("or {b0} {b1}"));
+            b1
         }
         fn gen_not(&mut self, b: usize) {
             self.log.push(format!("not {b}"));

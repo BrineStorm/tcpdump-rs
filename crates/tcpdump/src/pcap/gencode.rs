@@ -211,8 +211,8 @@ pub trait Gen {
     fn gen_neg(&mut self, a: Self::Arth) -> Option<Self::Arth>;
     fn gen_arth(&mut self, code: i32, a0: Self::Arth, a1: Self::Arth) -> Option<Self::Arth>;
 
-    fn gen_and(&mut self, b0: Self::Block, b1: Self::Block);
-    fn gen_or(&mut self, b0: Self::Block, b1: Self::Block);
+    fn gen_and(&mut self, b0: Self::Block, b1: Self::Block) -> Self::Block;
+    fn gen_or(&mut self, b0: Self::Block, b1: Self::Block) -> Self::Block;
     fn gen_not(&mut self, b: Self::Block);
 
     fn gen_scode(&mut self, name: &str, q: Qual) -> Option<Self::Block>;
@@ -339,6 +339,15 @@ pub(super) struct Stmt {
     pub next: Option<usize>,
 }
 
+/// The `meaning` of `struct block` in gencode.h.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub(super) enum Meaning {
+    #[default]
+    Uncertain,
+    True,
+    False,
+}
+
 /// `struct block`, with the fields that code generation and conversion use.
 #[derive(Debug, Clone, Default)]
 pub(super) struct Block {
@@ -351,6 +360,8 @@ pub(super) struct Block {
     pub jf: Option<usize>,
     pub sense: bool,
     pub head: usize,
+    /// Whether the block always or never matches, for `and` and `or`.
+    pub meaning: Meaning,
     pub mark: u32,
     pub longjt: u32,
     pub longjf: u32,
@@ -713,36 +724,82 @@ impl<'a> Compiler<'a> {
         }
     }
 
-    fn and(&mut self, b0: usize, b1: usize) {
+    /// gencode.c, gen_and. A check that always or never matches leaves out
+    /// the other check.
+    fn and(&mut self, b0: usize, b1: usize) -> usize {
+        match (self.ic.blocks[b0].meaning, self.ic.blocks[b1].meaning) {
+            (Meaning::False, _) => return b0,
+            (_, Meaning::False) => return b1,
+            (Meaning::True, _) => return b1,
+            (_, Meaning::True) => return b0,
+            _ => {}
+        }
         let head1 = self.ic.blocks[b1].head;
         self.backpatch(b0, head1);
-        self.not(b0);
-        self.not(b1);
+        self.flip(b0);
+        self.flip(b1);
         self.merge(b1, b0);
-        self.not(b1);
+        self.flip(b1);
         self.ic.blocks[b1].head = self.ic.blocks[b0].head;
+        b1
     }
 
-    fn or(&mut self, b0: usize, b1: usize) {
-        self.not(b0);
+    /// gencode.c, gen_or.
+    fn or(&mut self, b0: usize, b1: usize) -> usize {
+        match (self.ic.blocks[b0].meaning, self.ic.blocks[b1].meaning) {
+            (Meaning::False, _) => return b1,
+            (_, Meaning::False) => return b0,
+            (Meaning::True, _) => return b0,
+            (_, Meaning::True) => return b1,
+            _ => {}
+        }
+        self.flip(b0);
         let head1 = self.ic.blocks[b1].head;
         self.backpatch(b0, head1);
-        self.not(b0);
+        self.flip(b0);
         self.merge(b1, b0);
         self.ic.blocks[b1].head = self.ic.blocks[b0].head;
+        b1
     }
 
-    fn not(&mut self, b: usize) {
+    /// Swaps the branches of a block for the merges of `and` and `or`.
+    fn flip(&mut self, b: usize) {
         let block = &mut self.ic.blocks[b];
         block.sense = !block.sense;
+    }
+
+    /// gencode.c, gen_not.
+    fn not(&mut self, b: usize) {
+        self.flip(b);
+        let block = &mut self.ic.blocks[b];
+        block.meaning = match block.meaning {
+            Meaning::True => Meaning::False,
+            Meaning::False => Meaning::True,
+            Meaning::Uncertain => Meaning::Uncertain,
+        };
+    }
+
+    /// Puts the statements `s` before the statements of the block. The
+    /// block may stop being a constant. gencode.c, sprepend_to_block.
+    fn sprepend_to_block(&mut self, s: Option<usize>, b: usize) -> usize {
+        if let Some(s) = s {
+            if let Some(stmts) = self.ic.blocks[b].stmts {
+                self.sappend(s, stmts);
+            }
+            let block = &mut self.ic.blocks[b];
+            block.stmts = Some(s);
+            block.meaning = Meaning::Uncertain;
+        }
+        b
     }
 
     fn finish_parse_internal(&mut self, p: usize) -> R<()> {
         let head = self.ic.blocks[p].head;
         self.insert_compute_vloffsets(head)?;
-        if let Some(check) = self.gen_ppi_dlt_check() {
-            self.and(check, p);
-        }
+        let p = match self.gen_ppi_dlt_check() {
+            Some(check) => self.and(check, p),
+            None => p,
+        };
         let accept = self.gen_retblk(self.snaplen);
         self.backpatch(p, accept);
         self.not(p);
@@ -1029,7 +1086,11 @@ impl<'a> Compiler<'a> {
         self.gen_ncmp(offrel, offset, size, 0xffff_ffff, BPF_JEQ, false, v)
     }
 
+    /// gencode.c, gen_mcmp. Under the mask 0 every value is 0.
     fn gen_mcmp(&mut self, offrel: OffRel, offset: u32, size: u16, v: u32, mask: u32) -> R<usize> {
+        if mask == 0 {
+            return Ok(self.gen_uncond(v == 0));
+        }
         self.gen_ncmp(offrel, offset, size, mask, BPF_JEQ, false, v)
     }
 
@@ -1102,12 +1163,7 @@ impl<'a> Compiler<'a> {
             self.sappend(first, s2);
             s = Some(first);
         }
-        if let Some(s) = s {
-            if let Some(stmts) = self.ic.blocks[b].stmts {
-                self.sappend(s, stmts);
-            }
-            self.ic.blocks[b].stmts = Some(s);
-        }
+        self.sprepend_to_block(s, b);
         Ok(())
     }
 
@@ -1298,10 +1354,10 @@ impl<'a> Compiler<'a> {
         if let [first, second, rest @ ..] = isis {
             let b0 = self.gen_proto(*first, Q_ISIS, Q_DEFAULT)?;
             let b1 = self.gen_proto(*second, Q_ISIS, Q_DEFAULT)?;
-            self.or(b0, b1);
+            let mut b1 = self.or(b0, b1);
             for pdu in rest {
                 let b0 = self.gen_proto(*pdu, Q_ISIS, Q_DEFAULT)?;
-                self.or(b0, b1);
+                b1 = self.or(b0, b1);
             }
             return Ok(b1);
         }
@@ -1362,8 +1418,7 @@ impl<'a> Compiler<'a> {
             Q_DEFAULT => {
                 let b0 = self.gen_proto(v, Q_IP, dir)?;
                 let b1 = self.gen_proto(v, Q_IPV6, dir)?;
-                self.or(b0, b1);
-                return Ok(b1);
+                return Ok(self.or(b0, b1));
             }
             Q_LINK => return self.gen_linktype(v),
             Q_IP => {
@@ -1371,8 +1426,7 @@ impl<'a> Compiler<'a> {
                 // in SNAP, RFC 1042, RFC 1188 and RFC 1483.
                 let b0 = self.gen_linktype(ETHERTYPE_IP)?;
                 let b1 = self.gen_cmp(OffRel::LinkPl, 9, BPF_B, v)?;
-                self.and(b0, b1);
-                return Ok(b1);
+                return Ok(self.and(b0, b1));
             }
             Q_IPV6 => {
                 // The next header of the IPv6 header, or of a fragment
@@ -1380,11 +1434,10 @@ impl<'a> Compiler<'a> {
                 let b0 = self.gen_linktype(ETHERTYPE_IPV6)?;
                 let b2 = self.gen_cmp(OffRel::LinkPl, 6, BPF_B, IPPROTO_FRAGMENT)?;
                 let b1 = self.gen_cmp(OffRel::LinkPl, 40, BPF_B, v)?;
-                self.and(b2, b1);
+                let b1 = self.and(b2, b1);
                 let b2 = self.gen_cmp(OffRel::LinkPl, 6, BPF_B, v)?;
-                self.or(b2, b1);
-                self.and(b0, b1);
-                return Ok(b1);
+                let b1 = self.or(b2, b1);
+                return Ok(self.and(b0, b1));
             }
             Q_ISO => {
                 return match self.linktype {
@@ -1395,14 +1448,12 @@ impl<'a> Compiler<'a> {
                     DLT_C_HDLC | DLT_HDLC => {
                         let b0 = self.gen_linktype(LLCSAP_ISONS << 8 | LLCSAP_ISONS)?;
                         let b1 = self.gen_cmp(OffRel::LinkPlNoSnap, 1, BPF_B, v)?;
-                        self.and(b0, b1);
-                        Ok(b1)
+                        Ok(self.and(b0, b1))
                     }
                     _ => {
                         let b0 = self.gen_linktype(LLCSAP_ISONS)?;
                         let b1 = self.gen_cmp(OffRel::LinkPlNoSnap, 0, BPF_B, v)?;
-                        self.and(b0, b1);
-                        Ok(b1)
+                        Ok(self.and(b0, b1))
                     }
                 };
             }
@@ -1410,8 +1461,7 @@ impl<'a> Compiler<'a> {
                 let b0 = self.gen_proto(ISO10589_ISIS, Q_ISO, Q_DEFAULT)?;
                 // The PDU type, four bytes into the IS-IS header.
                 let b1 = self.gen_cmp(OffRel::LinkPlNoSnap, 4, BPF_B, v)?;
-                self.and(b0, b1);
-                return Ok(b1);
+                return Ok(self.and(b0, b1));
             }
             Q_ARP => "arp does not encapsulate another protocol",
             Q_RARP => "rarp does not encapsulate another protocol",
@@ -1485,9 +1535,10 @@ impl<'a> Compiler<'a> {
 
     /// Adds a protocol check to those of an arithmetic value.
     fn arth_and(&mut self, inst: usize, b: usize) {
-        if let Some(old) = self.arths[inst].b {
-            self.and(old, b);
-        }
+        let b = match self.arths[inst].b {
+            Some(old) => self.and(old, b),
+            None => b,
+        };
         self.arths[inst].b = Some(b);
     }
 
@@ -1549,12 +1600,13 @@ impl<'a> Compiler<'a> {
                 self.sappend(inst_s, s);
                 let abbrev = self.gen_proto_abbrev_internal(i32::from(proto))?;
                 let b = self.gen_ipfrag()?;
-                self.and(abbrev, b);
-                if let Some(old) = self.arths[inst].b {
-                    self.and(old, b);
-                }
+                let b = self.and(abbrev, b);
+                let b = match self.arths[inst].b {
+                    Some(old) => self.and(old, b),
+                    None => b,
+                };
                 let ip = self.gen_proto_abbrev_internal(i32::from(Q_IP))?;
-                self.and(ip, b);
+                let b = self.and(ip, b);
                 self.arths[inst].b = Some(b);
             }
             Q_ICMPV6 => {
@@ -1623,15 +1675,15 @@ impl<'a> Compiler<'a> {
         // The protocol checks of both values come first.
         let checks = match (arth0.b, arth1.b) {
             (Some(b0), Some(b1)) => {
-                self.and(b0, b1);
+                let b1 = self.and(b0, b1);
                 Some(b1)
             }
             (b0, b1) => b0.or(b1),
         };
-        if let Some(checks) = checks {
-            self.and(checks, b);
+        match checks {
+            Some(checks) => self.and(checks, b),
+            None => b,
         }
-        b
     }
 
     /// The check of a constant divisor or shift follows libpcap 1.11.1. In
@@ -1705,7 +1757,16 @@ impl<'a> Compiler<'a> {
         let s = self.new_stmt_k(op(BPF_LD | BPF_IMM), u32::from(!rsense));
         let b = self.new_block(jmp(BPF_JEQ));
         self.ic.blocks[b].stmts = Some(s);
+        self.ic.blocks[b].meaning = if rsense {
+            Meaning::True
+        } else {
+            Meaning::False
+        };
         b
+    }
+
+    fn gen_true(&mut self) -> usize {
+        self.gen_uncond(true)
     }
 
     fn gen_false(&mut self) -> usize {
@@ -1721,9 +1782,10 @@ impl<'a> Compiler<'a> {
             let word = v.get(size - 4..size).unwrap_or_default();
             let value = word.iter().fold(0u32, |acc, &x| acc << 8 | u32::from(x));
             let tmp = self.gen_cmp(offrel, offset + size as u32 - 4, BPF_W, value)?;
-            if let Some(b) = b {
-                self.and(b, tmp);
-            }
+            let tmp = match b {
+                Some(b) => self.and(b, tmp),
+                None => tmp,
+            };
             b = Some(tmp);
             size -= 4;
         }
@@ -1731,18 +1793,20 @@ impl<'a> Compiler<'a> {
             let half = v.get(size - 2..size).unwrap_or_default();
             let value = half.iter().fold(0u32, |acc, &x| acc << 8 | u32::from(x));
             let tmp = self.gen_cmp(offrel, offset + size as u32 - 2, BPF_H, value)?;
-            if let Some(b) = b {
-                self.and(b, tmp);
-            }
+            let tmp = match b {
+                Some(b) => self.and(b, tmp),
+                None => tmp,
+            };
             b = Some(tmp);
             size -= 2;
         }
         if size > 0 {
             let first = v.first().copied().unwrap_or_default();
             let tmp = self.gen_cmp(offrel, offset, BPF_B, u32::from(first))?;
-            if let Some(b) = b {
-                self.and(b, tmp);
-            }
+            let tmp = match b {
+                Some(b) => self.and(b, tmp),
+                None => tmp,
+            };
             b = Some(tmp);
         }
         match b {
@@ -1776,23 +1840,21 @@ impl<'a> Compiler<'a> {
                 let b0 = self.gen_cmp_gt(OffRel::LinkType, 0, BPF_H, ETHERMTU)?;
                 self.not(b0);
                 let b1 = self.gen_cmp(OffRel::Llc, 0, BPF_H, ll_proto << 8 | ll_proto)?;
-                self.and(b0, b1);
-                Ok(b1)
+                Ok(self.and(b0, b1))
             }
             LLCSAP_IPX => {
                 // IPX in 802.2, in raw 802.3 or in SNAP, or as an Ethernet
                 // type.
                 let b0 = self.gen_cmp(OffRel::Llc, 0, BPF_B, LLCSAP_IPX)?;
                 let b1 = self.gen_cmp(OffRel::Llc, 0, BPF_H, 0xffff)?;
-                self.or(b0, b1);
+                let b1 = self.or(b0, b1);
                 let b0 = self.gen_snap(0x000000, ETHERTYPE_IPX)?;
-                self.or(b0, b1);
+                let b1 = self.or(b0, b1);
                 let b0 = self.gen_cmp_gt(OffRel::LinkType, 0, BPF_H, ETHERMTU)?;
                 self.not(b0);
-                self.and(b0, b1);
+                let b1 = self.and(b0, b1);
                 let b0 = self.gen_cmp(OffRel::LinkType, 0, BPF_H, ETHERTYPE_IPX)?;
-                self.or(b0, b1);
-                Ok(b1)
+                Ok(self.or(b0, b1))
             }
             ETHERTYPE_ATALK | ETHERTYPE_AARP => {
                 let b0 = self.gen_cmp_gt(OffRel::LinkType, 0, BPF_H, ETHERMTU)?;
@@ -1802,18 +1864,16 @@ impl<'a> Compiler<'a> {
                 } else {
                     self.gen_snap(0x000000, ETHERTYPE_AARP)?
                 };
-                self.and(b0, b1);
+                let b1 = self.and(b0, b1);
                 let b0 = self.gen_cmp(OffRel::LinkType, 0, BPF_H, ll_proto)?;
-                self.or(b0, b1);
-                Ok(b1)
+                Ok(self.or(b0, b1))
             }
             _ if ll_proto <= ETHERMTU => {
                 // An LLC SAP value in an 802.3 frame.
                 let b0 = self.gen_cmp_gt(OffRel::LinkType, 0, BPF_H, ETHERMTU)?;
                 self.not(b0);
                 let b1 = self.gen_cmp(OffRel::LinkType, 2, BPF_B, ll_proto)?;
-                self.and(b0, b1);
-                Ok(b1)
+                Ok(self.and(b0, b1))
             }
             _ => self.gen_cmp(OffRel::LinkType, 0, BPF_H, ll_proto),
         }
@@ -1853,20 +1913,18 @@ impl<'a> Compiler<'a> {
             LLCSAP_ISONS | LLCSAP_IP | LLCSAP_NETBEUI => {
                 let b0 = self.gen_cmp(OffRel::LinkType, 0, BPF_H, LINUX_SLL_P_802_2)?;
                 let b1 = self.gen_cmp(OffRel::Llc, 0, BPF_H, ll_proto << 8 | ll_proto)?;
-                self.and(b0, b1);
-                Ok(b1)
+                Ok(self.and(b0, b1))
             }
             LLCSAP_IPX => {
                 let b0 = self.gen_cmp(OffRel::Llc, 0, BPF_B, LLCSAP_IPX)?;
                 let b1 = self.gen_snap(0x000000, ETHERTYPE_IPX)?;
-                self.or(b0, b1);
+                let b1 = self.or(b0, b1);
                 let b0 = self.gen_cmp(OffRel::LinkType, 0, BPF_H, LINUX_SLL_P_802_2)?;
-                self.and(b0, b1);
+                let b1 = self.and(b0, b1);
                 let b0 = self.gen_cmp(OffRel::LinkType, 0, BPF_H, LINUX_SLL_P_802_3)?;
-                self.or(b0, b1);
+                let b1 = self.or(b0, b1);
                 let b0 = self.gen_cmp(OffRel::LinkType, 0, BPF_H, ETHERTYPE_IPX)?;
-                self.or(b0, b1);
-                Ok(b1)
+                Ok(self.or(b0, b1))
             }
             ETHERTYPE_ATALK | ETHERTYPE_AARP => {
                 let b0 = self.gen_cmp(OffRel::LinkType, 0, BPF_H, LINUX_SLL_P_802_2)?;
@@ -1875,17 +1933,15 @@ impl<'a> Compiler<'a> {
                 } else {
                     self.gen_snap(0x000000, ETHERTYPE_AARP)?
                 };
-                self.and(b0, b1);
+                let b1 = self.and(b0, b1);
                 let b0 = self.gen_cmp(OffRel::LinkType, 0, BPF_H, ll_proto)?;
-                self.or(b0, b1);
-                Ok(b1)
+                Ok(self.or(b0, b1))
             }
             _ if ll_proto <= ETHERMTU => {
                 let b0 = self.gen_cmp(OffRel::LinkType, 0, BPF_H, LINUX_SLL_P_802_2)?;
                 let offset = self.off_linkpl.constant_part;
                 let b1 = self.gen_cmp(OffRel::LinkHdr, offset, BPF_B, ll_proto)?;
-                self.and(b0, b1);
-                Ok(b1)
+                Ok(self.and(b0, b1))
             }
             _ => self.gen_cmp(OffRel::LinkType, 0, BPF_H, ll_proto),
         }
@@ -2006,8 +2062,7 @@ impl<'a> Compiler<'a> {
         self.ic.blocks[b1].k = 0x04;
         self.ic.blocks[b1].stmts = Some(s);
         self.not(b1);
-        self.and(b1, b0);
-        Ok(b0)
+        Ok(self.and(b1, b0))
     }
 
     /// gencode.c, gen_llc_linktype.
@@ -2034,8 +2089,7 @@ impl<'a> Compiler<'a> {
         // The bottom-of-stack bit of the last label, then the IP version.
         let b0 = self.gen_mcmp(OffRel::LinkPl, 2u32.wrapping_neg(), BPF_B, 0x01, 0x01)?;
         let b1 = self.gen_mcmp(OffRel::LinkPl, 0, BPF_B, version, 0xf0)?;
-        self.and(b0, b1);
-        Ok(b1)
+        Ok(self.and(b0, b1))
     }
 
     /// Matches a protocol of the network layer, named by an Ethernet type
@@ -2052,9 +2106,10 @@ impl<'a> Compiler<'a> {
                     self.gen_prevlinkhdr_check()?
                 };
                 let b1 = self.gen_ether_linktype(ll_proto)?;
-                if let Some(b0) = b0 {
-                    self.and(b0, b1);
-                }
+                let b1 = match b0 {
+                    Some(b0) => self.and(b0, b1),
+                    None => b1,
+                };
                 Ok(b1)
             }
             DLT_C_HDLC | DLT_HDLC => {
@@ -2072,8 +2127,7 @@ impl<'a> Compiler<'a> {
             | DLT_PPI => {
                 let b0 = self.gen_check_802_11_data_frame()?;
                 let b1 = self.gen_llc_linktype(ll_proto)?;
-                self.and(b0, b1);
-                Ok(b1)
+                Ok(self.and(b0, b1))
             }
             DLT_FDDI | DLT_IEEE802 | DLT_ATM_RFC1483 | DLT_ATM_CLIP | DLT_IP_OVER_FC => {
                 self.gen_llc_linktype(ll_proto)
@@ -2081,8 +2135,7 @@ impl<'a> Compiler<'a> {
             DLT_SUNATM => {
                 let b0 = self.gen_atmfield_code_internal(A_PROTOTYPE, PT_LLC, BPF_JEQ, false)?;
                 let b1 = self.gen_llc_linktype(ll_proto)?;
-                self.and(b0, b1);
-                Ok(b1)
+                Ok(self.and(b0, b1))
             }
             DLT_LINUX_SLL => self.gen_linux_sll_linktype(ll_proto),
             DLT_SLIP | DLT_SLIP_BSDOS | DLT_RAW => match ll_proto {
@@ -2101,10 +2154,9 @@ impl<'a> Compiler<'a> {
                     // IP, also with compressed TCP headers.
                     let b0 = self.gen_cmp(OffRel::LinkType, 0, BPF_H, PPP_IP)?;
                     let b1 = self.gen_cmp(OffRel::LinkType, 0, BPF_H, PPP_VJC)?;
-                    self.or(b0, b1);
+                    let b1 = self.or(b0, b1);
                     let b0 = self.gen_cmp(OffRel::LinkType, 0, BPF_H, PPP_VJNC)?;
-                    self.or(b1, b0);
-                    Ok(b0)
+                    Ok(self.or(b1, b0))
                 } else {
                     let ppptype = ethertype_to_ppptype(ll_proto);
                     self.gen_cmp(OffRel::LinkType, 0, BPF_H, ppptype)
@@ -2118,10 +2170,9 @@ impl<'a> Compiler<'a> {
                 ETHERTYPE_IPV6 if self.handle.savefile => {
                     let b0 = self.gen_loopback_linktype(BSD_AFNUM_INET6_BSD)?;
                     let b1 = self.gen_loopback_linktype(BSD_AFNUM_INET6_FREEBSD)?;
-                    self.or(b0, b1);
+                    let b1 = self.or(b0, b1);
                     let b0 = self.gen_loopback_linktype(BSD_AFNUM_INET6_DARWIN)?;
-                    self.or(b0, b1);
-                    Ok(b1)
+                    Ok(self.or(b0, b1))
                 }
                 ETHERTYPE_IPV6 => match self.handle.loopback_af_inet6 {
                     Some(af) => self.gen_loopback_linktype(af),
@@ -2144,8 +2195,7 @@ impl<'a> Compiler<'a> {
                     };
                     let b0 = self.gen_cmp(OffRel::LinkType, 0, BPF_B, new)?;
                     let b1 = self.gen_cmp(OffRel::LinkType, 0, BPF_B, old)?;
-                    self.or(b0, b1);
-                    Ok(b1)
+                    Ok(self.or(b0, b1))
                 }
                 ETHERTYPE_REVARP => self.gen_cmp(OffRel::LinkType, 0, BPF_B, ARCTYPE_REVARP),
                 ETHERTYPE_ATALK => self.gen_cmp(OffRel::LinkType, 0, BPF_B, ARCTYPE_ATALK),
@@ -2160,9 +2210,8 @@ impl<'a> Compiler<'a> {
                     let b0 = self.gen_cmp(OffRel::LinkHdr, 2, BPF_H, 0x03 << 8 | ISO8473_CLNP)?;
                     let b1 = self.gen_cmp(OffRel::LinkHdr, 2, BPF_H, 0x03 << 8 | ISO9542_ESIS)?;
                     let b2 = self.gen_cmp(OffRel::LinkHdr, 2, BPF_H, 0x03 << 8 | ISO10589_ISIS)?;
-                    self.or(b1, b2);
-                    self.or(b0, b2);
-                    Ok(b2)
+                    let b2 = self.or(b1, b2);
+                    Ok(self.or(b0, b2))
                 }
                 _ => Ok(self.gen_false()),
             },
@@ -2245,19 +2294,17 @@ impl<'a> Compiler<'a> {
             Q_AND | Q_DEFAULT | Q_OR => {
                 let b0 = self.gen_hostop(addr, mask, Q_SRC, ll_proto, src_off, dst_off)?;
                 let b1 = self.gen_hostop(addr, mask, Q_DST, ll_proto, src_off, dst_off)?;
-                if dir == Q_AND {
-                    self.and(b0, b1);
+                return Ok(if dir == Q_AND {
+                    self.and(b0, b1)
                 } else {
-                    self.or(b0, b1);
-                }
-                return Ok(b1);
+                    self.or(b0, b1)
+                });
             }
             _ => return self.not_802_11_qualifier(dir),
         };
         let b0 = self.gen_linktype(ll_proto)?;
         let b1 = self.gen_mcmp(OffRel::LinkPl, offset, BPF_W, addr, mask)?;
-        self.and(b0, b1);
-        Ok(b1)
+        Ok(self.and(b0, b1))
     }
 
     /// An IPv6 host or network in the IPv6 header. gencode.c, gen_hostop6.
@@ -2268,17 +2315,16 @@ impl<'a> Compiler<'a> {
             Q_AND | Q_DEFAULT | Q_OR => {
                 let b0 = self.gen_hostop6(addr, mask, Q_SRC)?;
                 let b1 = self.gen_hostop6(addr, mask, Q_DST)?;
-                if dir == Q_AND {
-                    self.and(b0, b1);
+                return Ok(if dir == Q_AND {
+                    self.and(b0, b1)
                 } else {
-                    self.or(b0, b1);
-                }
-                return Ok(b1);
+                    self.or(b0, b1)
+                });
             }
             _ => return self.not_802_11_qualifier(dir),
         };
         // The C code compares the last word first.
-        let b1 = self.gen_mcmp(OffRel::LinkPl, offset + 12, BPF_W, addr[3], mask[3])?;
+        let mut b1 = self.gen_mcmp(OffRel::LinkPl, offset + 12, BPF_W, addr[3], mask[3])?;
         for i in [2, 1, 0] {
             let b0 = self.gen_mcmp(
                 OffRel::LinkPl,
@@ -2287,11 +2333,10 @@ impl<'a> Compiler<'a> {
                 addr[i as usize],
                 mask[i as usize],
             )?;
-            self.and(b0, b1);
+            b1 = self.and(b0, b1);
         }
         let b0 = self.gen_linktype(ETHERTYPE_IPV6)?;
-        self.and(b0, b1);
-        Ok(b1)
+        Ok(self.and(b0, b1))
     }
 
     /// A MAC address in the link-layer header. gencode.c, gen_ecode.
@@ -2336,9 +2381,10 @@ impl<'a> Compiler<'a> {
             DLT_EN10MB | DLT_NETANALYZER | DLT_NETANALYZER_TRANSPARENT => {
                 let tmp = self.gen_prevlinkhdr_check()?;
                 let b = self.gen_lanhostop(&e, dir, LanHost::Ether)?;
-                if let Some(tmp) = tmp {
-                    self.and(tmp, b);
-                }
+                let b = match tmp {
+                    Some(tmp) => self.and(tmp, b),
+                    None => b,
+                };
                 Ok(b)
             }
             DLT_FDDI => self.gen_lanhostop(&e, dir, LanHost::Fddi),
@@ -2371,12 +2417,11 @@ impl<'a> Compiler<'a> {
             Q_AND | Q_DEFAULT | Q_OR => {
                 let b0 = self.gen_lanhostop(e, Q_SRC, lan)?;
                 let b1 = self.gen_lanhostop(e, Q_DST, lan)?;
-                if dir == Q_AND {
-                    self.and(b0, b1);
+                Ok(if dir == Q_AND {
+                    self.and(b0, b1)
                 } else {
-                    self.or(b0, b1);
-                }
-                Ok(b1)
+                    self.or(b0, b1)
+                })
             }
             _ => {
                 let which = match dir {
@@ -2419,9 +2464,10 @@ impl<'a> Compiler<'a> {
                 DLT_EN10MB | DLT_NETANALYZER | DLT_NETANALYZER_TRANSPARENT => {
                     let b1 = self.gen_prevlinkhdr_check()?;
                     let b0 = self.gen_lanhostop(&EBROADCAST, Q_DST, LanHost::Ether)?;
-                    if let Some(b1) = b1 {
-                        self.and(b1, b0);
-                    }
+                    let b0 = match b1 {
+                        Some(b1) => self.and(b1, b0),
+                        None => b0,
+                    };
                     Ok(b0)
                 }
                 DLT_FDDI => self.gen_lanhostop(&EBROADCAST, Q_DST, LanHost::Fddi),
@@ -2444,9 +2490,8 @@ impl<'a> Compiler<'a> {
                 let hostmask = !self.netmask;
                 let b1 = self.gen_mcmp(OffRel::LinkPl, 16, BPF_W, 0, hostmask)?;
                 let b2 = self.gen_mcmp(OffRel::LinkPl, 16, BPF_W, hostmask, hostmask)?;
-                self.or(b1, b2);
-                self.and(b0, b2);
-                Ok(b2)
+                let b2 = self.or(b1, b2);
+                Ok(self.and(b0, b2))
             }
             _ => Err(self.bpf_error("only link-layer/IP broadcast filters supported")),
         }
@@ -2464,9 +2509,10 @@ impl<'a> Compiler<'a> {
                 DLT_EN10MB | DLT_NETANALYZER | DLT_NETANALYZER_TRANSPARENT => {
                     let b1 = self.gen_prevlinkhdr_check()?;
                     let b0 = self.gen_linkhdr_jset(0, 1)?;
-                    if let Some(b1) = b1 {
-                        self.and(b1, b0);
-                    }
+                    let b0 = match b1 {
+                        Some(b1) => self.and(b1, b0),
+                        None => b0,
+                    };
                     return Ok(b0);
                 }
                 DLT_FDDI => return self.gen_linkhdr_jset(1, 1),
@@ -2486,14 +2532,12 @@ impl<'a> Compiler<'a> {
             Ok(Q_IP) => {
                 let b0 = self.gen_linktype(ETHERTYPE_IP)?;
                 let b1 = self.gen_mcmp(OffRel::LinkPl, 16, BPF_B, 0xe0, 0xf0)?;
-                self.and(b0, b1);
-                return Ok(b1);
+                return Ok(self.and(b0, b1));
             }
             Ok(Q_IPV6) => {
                 let b0 = self.gen_linktype(ETHERTYPE_IPV6)?;
                 let b1 = self.gen_cmp(OffRel::LinkPl, 24, BPF_B, 255)?;
-                self.and(b0, b1);
-                return Ok(b1);
+                return Ok(self.and(b0, b1));
             }
             _ => {}
         }
@@ -2619,8 +2663,7 @@ impl<'a> Compiler<'a> {
                 self.not(b0);
                 let b1 = self.gen_cmp(OffRel::Llc, 0, BPF_H, 0xffff)?;
                 self.not(b1);
-                self.and(b0, b1);
-                Ok(b1)
+                Ok(self.and(b0, b1))
             }
             DLT_SUNATM => self.gen_atmtype_llc(),
             DLT_IEEE802 | DLT_FDDI | DLT_ATM_RFC1483 => Ok(self.gen_uncond(true)),
@@ -2648,8 +2691,7 @@ impl<'a> Compiler<'a> {
         self.ic.blocks[b1].k = 0x01;
         self.ic.blocks[b1].stmts = Some(s);
         self.not(b1);
-        self.and(b0, b1);
-        Ok(b1)
+        Ok(self.and(b0, b1))
     }
 
     /// An LLC packet whose control field is `v` under `mask`. gencode.c,
@@ -2658,8 +2700,7 @@ impl<'a> Compiler<'a> {
     fn gen_llc_control(&mut self, v: u32, mask: u32) -> R<usize> {
         let b0 = self.gen_llc_internal()?;
         let b1 = self.gen_mcmp(OffRel::Llc, 2, BPF_B, v, mask)?;
-        self.and(b0, b1);
-        Ok(b1)
+        Ok(self.and(b0, b1))
     }
 
     /// An IPv4 or IPv6 packet with the protocol `v` in its chain of
@@ -2678,8 +2719,7 @@ impl<'a> Compiler<'a> {
             Q_DEFAULT => {
                 let b0 = self.gen_protochain(v, Q_IP)?;
                 let b = self.gen_protochain(v, Q_IPV6)?;
-                self.or(b0, b);
-                return Ok(b);
+                return Ok(self.or(b0, b));
             }
             _ => return Err(self.bpf_error("bad protocol applied for 'protochain'")),
         }
@@ -2786,8 +2826,7 @@ impl<'a> Compiler<'a> {
         self.ic.blocks[b].stmts = s.first().copied();
         self.ic.blocks[b].k = v;
         self.free_reg(reg2);
-        self.and(b0, b);
-        Ok(b)
+        Ok(self.and(b0, b))
     }
 
     /// A Geneve packet over UDP, with the VNI `vni` when given. The rest
@@ -2796,17 +2835,12 @@ impl<'a> Compiler<'a> {
     fn gen_geneve_internal(&mut self, vni: Option<u32>) -> R<usize> {
         let b0 = self.gen_geneve4(vni)?;
         let b1 = self.gen_geneve6(vni)?;
-        self.or(b0, b1);
-        let b0 = b1;
+        let b0 = self.or(b0, b1);
         let s = self.gen_geneve_offsets()?;
-        let b1 = self.gen_uncond(true);
-        if let Some(t) = self.ic.blocks[b1].stmts {
-            self.sappend(s, t);
-        }
-        self.ic.blocks[b1].stmts = Some(s);
-        self.and(b0, b1);
+        let t = self.gen_true();
+        let offsets = self.sprepend_to_block(Some(s), t);
         self.is_geneve = true;
-        Ok(b1)
+        Ok(self.and(b0, offsets))
     }
 
     /// The UDP port of Geneve, version 0 and the VNI, with the transport
@@ -2827,7 +2861,7 @@ impl<'a> Compiler<'a> {
         // The version is in the top two bits of the first byte of the
         // Geneve header, after the 8 bytes of the UDP header.
         let b1 = self.gen_mcmp(offrel, 8, BPF_B, 0, 0xc0)?;
-        self.and(b0, b1);
+        let b1 = self.and(b0, b1);
         let mut b0 = b1;
         if let Some(vni) = vni {
             if vni > 0xff_ffff {
@@ -2835,7 +2869,7 @@ impl<'a> Compiler<'a> {
                 return Err(self.bpf_error(message));
             }
             let b1 = self.gen_mcmp(offrel, 12, BPF_W, vni << 8, 0xffff_ff00)?;
-            self.and(b0, b1);
+            let b1 = self.and(b0, b1);
             b0 = b1;
         }
         Ok(b0)
@@ -2852,8 +2886,7 @@ impl<'a> Compiler<'a> {
         let b1 = self.new_block(jmp(BPF_JEQ | BPF_X));
         self.ic.blocks[b1].stmts = Some(s);
         self.ic.blocks[b1].k = 0;
-        self.and(b0, b1);
-        Ok(b1)
+        Ok(self.and(b0, b1))
     }
 
     /// Geneve over IPv6, leaving the offset of the IPv6 payload in A.
@@ -2875,8 +2908,7 @@ impl<'a> Compiler<'a> {
         let b1 = self.new_block(jmp(BPF_JEQ | BPF_X));
         self.ic.blocks[b1].stmts = Some(s);
         self.ic.blocks[b1].k = 0;
-        self.and(b0, b1);
-        Ok(b1)
+        Ok(self.and(b0, b1))
     }
 
     /// Computes the offsets of the encapsulated frame from A, the length
@@ -2972,8 +3004,7 @@ impl<'a> Compiler<'a> {
     fn gen_atm_vc(&mut self, vci: u32) -> R<usize> {
         let b0 = self.gen_atmfield_code_internal(A_VPI, 0, BPF_JEQ, false)?;
         let b1 = self.gen_atmfield_code_internal(A_VCI, vci, BPF_JEQ, false)?;
-        self.and(b0, b1);
-        Ok(b1)
+        Ok(self.and(b0, b1))
     }
 
     /// Checks that the link type is raw ATM for the keyword `name`.
@@ -3029,10 +3060,9 @@ impl<'a> Compiler<'a> {
                 self.require_atm(if ty == A_OAM { "oam" } else { "oamf4" })?;
                 let b0 = self.gen_atmfield_code_internal(A_VCI, 3, BPF_JEQ, false)?;
                 let b1 = self.gen_atmfield_code_internal(A_VCI, 4, BPF_JEQ, false)?;
-                self.or(b0, b1);
+                let b1 = self.or(b0, b1);
                 let b0 = self.gen_atmfield_code_internal(A_VPI, 0, BPF_JEQ, false)?;
-                self.and(b0, b1);
-                Ok(b1)
+                Ok(self.and(b0, b1))
             }
             A_CONNECTMSG | A_METACONNECT => {
                 const CONNECTMSG: [u32; 6] = [
@@ -3055,17 +3085,15 @@ impl<'a> Compiler<'a> {
                 let mut b1 = self.gen_atmfield_code_internal(A_MSGTYPE, SETUP, BPF_JEQ, false)?;
                 for &msg in &msgs[1..] {
                     let b0 = self.gen_atmfield_code_internal(A_MSGTYPE, msg, BPF_JEQ, false)?;
-                    if msg == CALL_PROCEED {
-                        self.or(b1, b0);
-                        b1 = b0;
+                    b1 = if msg == CALL_PROCEED {
+                        self.or(b1, b0)
                     } else {
-                        self.or(b0, b1);
-                    }
+                        self.or(b0, b1)
+                    };
                 }
                 // gen_atmtype_sc or gen_atmtype_metac.
                 let b0 = self.gen_atm_vc(vci)?;
-                self.and(b0, b1);
-                Ok(b1)
+                Ok(self.and(b0, b1))
             }
             _ => self.abort(),
         }
@@ -3100,8 +3128,7 @@ impl<'a> Compiler<'a> {
                 let b0 =
                     self.gen_ncmp(OffRel::Packet, offset, size, mask, BPF_JGT, true, lssu_max)?;
                 let b1 = self.gen_ncmp(OffRel::Packet, offset, size, mask, BPF_JGT, false, 0)?;
-                self.and(b1, b0);
-                Ok(b0)
+                Ok(self.and(b1, b0))
             }
             _ => self.gen_ncmp(OffRel::Packet, offset, size, mask, BPF_JGT, false, lssu_max),
         }
@@ -3145,9 +3172,9 @@ impl<'a> Compiler<'a> {
         // gen_vlan_tpid_test.
         let b0 = self.gen_linktype(ETHERTYPE_8021Q)?;
         let b1 = self.gen_linktype(ETHERTYPE_8021AD)?;
-        self.or(b0, b1);
+        let b1 = self.or(b0, b1);
         let b2 = self.gen_linktype(ETHERTYPE_8021QINQ)?;
-        self.or(b1, b2);
+        let b2 = self.or(b1, b2);
         let mut b0 = b2;
         if let Some(vlan) = vlan {
             // gen_vlan_vid_test.
@@ -3156,7 +3183,7 @@ impl<'a> Compiler<'a> {
                 return Err(self.bpf_error(message));
             }
             let b1 = self.gen_mcmp(OffRel::LinkPl, 0, BPF_H, vlan, 0x0fff)?;
-            self.and(b0, b1);
+            let b1 = self.and(b0, b1);
             b0 = b1;
         }
         self.off_linkpl.constant_part += 4;
@@ -3195,7 +3222,7 @@ impl<'a> Compiler<'a> {
                 return Err(self.bpf_error(message));
             }
             let b1 = self.gen_mcmp(OffRel::LinkPl, 0, BPF_W, label << 12, 0xffff_f000)?;
-            self.and(b0, b1);
+            let b1 = self.and(b0, b1);
             b0 = b1;
         }
         self.off_nl_nosnap = self.off_nl_nosnap.wrapping_add(4);
@@ -3218,7 +3245,7 @@ impl<'a> Compiler<'a> {
                 return Err(self.bpf_error(message));
             }
             let b1 = self.gen_mcmp(OffRel::LinkPl, 0, BPF_W, sess, 0xffff)?;
-            self.and(b0, b1);
+            let b1 = self.and(b0, b1);
             b0 = b1;
         }
         // The PPP header follows the 6 bytes of the PPPoE header.
@@ -3324,9 +3351,8 @@ impl<'a> Compiler<'a> {
             IEEE80211_FC0_SUBTYPE_MASK,
         )?;
         self.not(b2);
-        self.and(b1, b2);
-        self.or(b0, b2);
-        Ok(b2)
+        let b2 = self.and(b1, b2);
+        Ok(self.or(b0, b2))
     }
 
     /// The first part of the source or the destination of gen_wlanhostop.
@@ -3335,13 +3361,12 @@ impl<'a> Compiler<'a> {
     fn gen_wlan_dir_addr(&mut self, m: MacMatch, with_bit: u32, without_bit: u32) -> R<usize> {
         let b1 = self.gen_linkhdr_jset(1, 0x01)?;
         let b0 = self.gen_mac_match(m, with_bit)?;
-        self.and(b1, b0);
+        let b0 = self.and(b1, b0);
         let b2 = self.gen_linkhdr_jset(1, 0x01)?;
         self.not(b2);
         let b1 = self.gen_mac_match(m, without_bit)?;
-        self.and(b2, b1);
-        self.or(b1, b0);
-        Ok(b0)
+        let b1 = self.and(b2, b1);
+        Ok(self.or(b1, b0))
     }
 
     /// A MAC address in an 802.11 header, where the place of the source and
@@ -3352,12 +3377,12 @@ impl<'a> Compiler<'a> {
             Q_SRC => {
                 let b0 = self.gen_wlan_dir_addr(MacMatch::Host(e), 24, 16)?;
                 let b1 = self.gen_linkhdr_jset(1, 0x02)?;
-                self.and(b1, b0);
+                let b0 = self.and(b1, b0);
                 let b2 = self.gen_linkhdr_jset(1, 0x02)?;
                 self.not(b2);
                 let b1 = self.gen_bcmp(OffRel::LinkHdr, 10, &e)?;
-                self.and(b2, b1);
-                self.or(b1, b0);
+                let b1 = self.and(b2, b1);
+                let b0 = self.or(b1, b0);
                 self.gen_wlan_frame_type(MacMatch::Host(e), b0, 10)
             }
             Q_DST => {
@@ -3367,19 +3392,17 @@ impl<'a> Compiler<'a> {
             Q_AND | Q_DEFAULT | Q_OR => {
                 let b0 = self.gen_wlanhostop(e, Q_SRC)?;
                 let b1 = self.gen_wlanhostop(e, Q_DST)?;
-                if dir == Q_AND {
-                    self.and(b0, b1);
+                Ok(if dir == Q_AND {
+                    self.and(b0, b1)
                 } else {
-                    self.or(b0, b1);
-                }
-                Ok(b1)
+                    self.or(b0, b1)
+                })
             }
             Q_ADDR1 => self.gen_bcmp(OffRel::LinkHdr, 4, &e),
             Q_ADDR2 => {
                 let b2 = self.gen_wlan_has_addr2()?;
                 let b1 = self.gen_bcmp(OffRel::LinkHdr, 10, &e)?;
-                self.and(b2, b1);
-                Ok(b1)
+                Ok(self.and(b2, b1))
             }
             Q_ADDR3 => {
                 let b0 = self.gen_mcmp(
@@ -3391,8 +3414,7 @@ impl<'a> Compiler<'a> {
                 )?;
                 self.not(b0);
                 let b1 = self.gen_bcmp(OffRel::LinkHdr, 16, &e)?;
-                self.and(b0, b1);
-                Ok(b1)
+                Ok(self.and(b0, b1))
             }
             Q_ADDR4 => {
                 let b0 = self.gen_mcmp(
@@ -3403,22 +3425,19 @@ impl<'a> Compiler<'a> {
                     IEEE80211_FC1_DIR_MASK,
                 )?;
                 let b1 = self.gen_bcmp(OffRel::LinkHdr, 24, &e)?;
-                self.and(b0, b1);
-                Ok(b1)
+                Ok(self.and(b0, b1))
             }
             Q_RA => {
                 let b1 = self.gen_linkhdr_jset(0, 0x08)?;
                 let b0 = self.gen_bcmp(OffRel::LinkHdr, 4, &e)?;
-                self.and(b1, b0);
-                Ok(b0)
+                Ok(self.and(b1, b0))
             }
             Q_TA => {
                 let b2 = self.gen_wlan_has_addr2()?;
                 let b1 = self.gen_linkhdr_jset(0, 0x08)?;
-                self.and(b1, b2);
+                let b2 = self.and(b1, b2);
                 let b1 = self.gen_bcmp(OffRel::LinkHdr, 10, &e)?;
-                self.and(b2, b1);
-                Ok(b1)
+                Ok(self.and(b2, b1))
             }
             _ => self.abort(),
         }
@@ -3429,16 +3448,15 @@ impl<'a> Compiler<'a> {
     /// control frames have it at `other`.
     fn gen_wlan_frame_type(&mut self, m: MacMatch, b0: usize, other: u32) -> R<usize> {
         let b1 = self.gen_linkhdr_jset(0, 0x08)?;
-        self.and(b1, b0);
+        let b0 = self.and(b1, b0);
         let b2 = self.gen_linkhdr_jset(0, 0x08)?;
         self.not(b2);
         let b1 = self.gen_mac_match(m, other)?;
-        self.and(b2, b1);
-        self.or(b1, b0);
+        let b1 = self.and(b2, b1);
+        let b0 = self.or(b1, b0);
         let b1 = self.gen_linkhdr_jset(0, 0x04)?;
         self.not(b1);
-        self.and(b1, b0);
-        Ok(b0)
+        Ok(self.and(b1, b0))
     }
 
     /// The error for an 802.11 address qualifier on another address, or
@@ -3481,8 +3499,7 @@ impl<'a> Compiler<'a> {
         // gen_cmp_ge and gen_cmp_le.
         let b1 = self.gen_ncmp(tran, off, BPF_H, 0xffff_ffff, BPF_JGE, false, v1)?;
         let b2 = self.gen_ncmp(tran, off, BPF_H, 0xffff_ffff, BPF_JGT, true, v2)?;
-        self.and(b1, b2);
-        Ok(b2)
+        Ok(self.and(b1, b2))
     }
 
     /// The ports of one transport protocol. gencode.c, gen_portop,
@@ -3495,8 +3512,7 @@ impl<'a> Compiler<'a> {
             // Only the first fragment has the ports.
             let tmp = self.gen_cmp(OffRel::LinkPl, 9, BPF_B, proto)?;
             let b0 = self.gen_ipfrag()?;
-            self.and(tmp, b0);
-            b0
+            self.and(tmp, b0)
         };
         let b1 = match dir {
             Q_SRC => self.gen_portatom(0, ports)?,
@@ -3505,11 +3521,10 @@ impl<'a> Compiler<'a> {
                 let tmp = self.gen_portatom(0, ports)?;
                 let b1 = self.gen_portatom(2, ports)?;
                 if dir == Q_AND {
-                    self.and(tmp, b1);
+                    self.and(tmp, b1)
                 } else {
-                    self.or(tmp, b1);
+                    self.or(tmp, b1)
                 }
-                b1
             }
             // The IPv6 functions have no error texts, the IPv4 ones come
             // first.
@@ -3517,8 +3532,7 @@ impl<'a> Compiler<'a> {
             _ if ports.range => return self.invalid_qualifier(dir, "port ranges"),
             _ => return self.invalid_qualifier(dir, "ports"),
         };
-        self.and(b0, b1);
-        Ok(b1)
+        Ok(self.and(b0, b1))
     }
 
     /// The ports of TCP, UDP or SCTP, or of all three without a protocol.
@@ -3537,14 +3551,12 @@ impl<'a> Compiler<'a> {
             None => {
                 let tmp = self.gen_portop(ports, IPPROTO_TCP, dir)?;
                 let b1 = self.gen_portop(ports, IPPROTO_UDP, dir)?;
-                self.or(tmp, b1);
+                let b1 = self.or(tmp, b1);
                 let tmp = self.gen_portop(ports, IPPROTO_SCTP, dir)?;
-                self.or(tmp, b1);
-                b1
+                self.or(tmp, b1)
             }
         };
-        self.and(b0, b1);
-        Ok(b1)
+        Ok(self.and(b0, b1))
     }
 
     /// The ports over IPv4 or over IPv6.
@@ -3565,8 +3577,7 @@ impl<'a> Compiler<'a> {
         let b = self.gen_port(ports, ip_proto, dir)?;
         ports.v6 = true;
         let b6 = self.gen_port(ports, ip_proto, dir)?;
-        self.or(b6, b);
-        Ok(b)
+        Ok(self.or(b6, b))
     }
 
     /// A DECnet host in the routing header. gencode.c, gen_dnhostop.
@@ -3577,12 +3588,11 @@ impl<'a> Compiler<'a> {
             Q_AND | Q_DEFAULT | Q_OR => {
                 let b0 = self.gen_dnhostop(addr, Q_SRC)?;
                 let b1 = self.gen_dnhostop(addr, Q_DST)?;
-                if dir == Q_AND {
-                    self.and(b0, b1);
+                return Ok(if dir == Q_AND {
+                    self.and(b0, b1)
                 } else {
-                    self.or(b0, b1);
-                }
-                return Ok(b1);
+                    self.or(b0, b1)
+                });
             }
             _ => return self.not_802_11_qualifier(dir),
         };
@@ -3594,21 +3604,20 @@ impl<'a> Compiler<'a> {
         // padding and without.
         let tmp = self.gen_mcmp(OffRel::LinkPl, 2, BPF_H, 0x8106, 0xff07)?;
         let b1 = self.gen_cmp(OffRel::LinkPl, 2 + 1 + offset_lh, BPF_H, addr)?;
-        self.and(tmp, b1);
+        let b1 = self.and(tmp, b1);
         let tmp = self.gen_mcmp(OffRel::LinkPl, 2, BPF_B, 0x06, 0x07)?;
         let b2 = self.gen_cmp(OffRel::LinkPl, 2 + offset_lh, BPF_H, addr)?;
-        self.and(tmp, b2);
-        self.or(b2, b1);
+        let b2 = self.and(tmp, b2);
+        let b1 = self.or(b2, b1);
         let tmp = self.gen_mcmp(OffRel::LinkPl, 2, BPF_H, 0x8102, 0xff07)?;
         let b2 = self.gen_cmp(OffRel::LinkPl, 2 + 1 + offset_sh, BPF_H, addr)?;
-        self.and(tmp, b2);
-        self.or(b2, b1);
+        let b2 = self.and(tmp, b2);
+        let b1 = self.or(b2, b1);
         let tmp = self.gen_mcmp(OffRel::LinkPl, 2, BPF_B, 0x02, 0x07)?;
         let b2 = self.gen_cmp(OffRel::LinkPl, 2 + offset_sh, BPF_H, addr)?;
-        self.and(tmp, b2);
-        self.or(b2, b1);
-        self.and(b0, b1);
-        Ok(b1)
+        let b2 = self.and(tmp, b2);
+        let b1 = self.or(b2, b1);
+        Ok(self.and(b0, b1))
     }
 
     /// An IPv4 or DECnet host or network. gencode.c, gen_host.
@@ -3620,10 +3629,9 @@ impl<'a> Compiler<'a> {
                 // Under MPLS only IP can follow the labels.
                 if self.label_stack_depth == 0 {
                     let b1 = self.gen_host(addr, mask, Q_ARP, dir, addr_type)?;
-                    self.or(b0, b1);
+                    let b1 = self.or(b0, b1);
                     let b0 = self.gen_host(addr, mask, Q_RARP, dir, addr_type)?;
-                    self.or(b1, b0);
-                    return Ok(b0);
+                    return Ok(self.or(b1, b0));
                 }
                 return Ok(b0);
             }
@@ -3952,9 +3960,10 @@ impl<'a> Compiler<'a> {
                     self.gen_host6(addr, [u32::MAX; 4], tproto6, dir, addr_type)?
                 }
             };
-            if let Some(b) = b {
-                self.or(b, tmp);
-            }
+            let tmp = match b {
+                Some(b) => self.or(b, tmp),
+                None => tmp,
+            };
             b = Some(tmp);
         }
         match b {
@@ -4161,12 +4170,12 @@ impl Gen for Compiler<'_> {
         self.gen_arth_internal(code, a0, a1).ok()
     }
 
-    fn gen_and(&mut self, b0: usize, b1: usize) {
-        self.and(b0, b1);
+    fn gen_and(&mut self, b0: usize, b1: usize) -> usize {
+        self.and(b0, b1)
     }
 
-    fn gen_or(&mut self, b0: usize, b1: usize) {
-        self.or(b0, b1);
+    fn gen_or(&mut self, b0: usize, b1: usize) -> usize {
+        self.or(b0, b1)
     }
 
     fn gen_not(&mut self, b: usize) {
