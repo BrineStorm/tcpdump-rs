@@ -303,6 +303,7 @@ const IEEE80211_FC1_DIR_DSTODS: u32 = 0x03;
 /// ieee80211.h.
 const IEEE80211_FC0_TYPE_MASK: u32 = 0x0c;
 const IEEE80211_FC0_TYPE_CTL: u32 = 0x04;
+const IEEE80211_FC0_TYPE_DATA: u32 = 0x08;
 const IEEE80211_FC0_SUBTYPE_MASK: u32 = 0xf0;
 const IEEE80211_FC0_SUBTYPE_CTS: u32 = 0xc0;
 const IEEE80211_FC0_SUBTYPE_ACK: u32 = 0xd0;
@@ -2037,19 +2038,16 @@ impl<'a> Compiler<'a> {
         self.gen_cmp(OffRel::LinkHdr, offset, BPF_B, ty)
     }
 
-    /// Matches 802.11 data frames. gencode.c, gen_check_802_11_data_frame.
+    /// Matches 802.11 data frames with one comparison of the type under its
+    /// mask. gencode.c, gen_linktype and gen_llc.
     fn gen_check_802_11_data_frame(&mut self) -> R<usize> {
-        // The type is data and the frame is not a control frame.
-        let s = self.gen_load_a(OffRel::LinkHdr, 0, BPF_B)?;
-        let b0 = self.new_block(jmp(BPF_JSET));
-        self.ic.blocks[b0].k = 0x08;
-        self.ic.blocks[b0].stmts = Some(s);
-        let s = self.gen_load_a(OffRel::LinkHdr, 0, BPF_B)?;
-        let b1 = self.new_block(jmp(BPF_JSET));
-        self.ic.blocks[b1].k = 0x04;
-        self.ic.blocks[b1].stmts = Some(s);
-        self.not(b1);
-        Ok(self.and(b1, b0))
+        self.gen_mcmp(
+            OffRel::LinkHdr,
+            0,
+            BPF_B,
+            IEEE80211_FC0_TYPE_DATA,
+            IEEE80211_FC0_TYPE_MASK,
+        )
     }
 
     /// gencode.c, gen_llc_linktype.
@@ -4700,6 +4698,7 @@ mod tests {
             ("IEEE80211_FC1_DIR_DSTODS", IEEE80211_FC1_DIR_DSTODS),
             ("IEEE80211_FC0_TYPE_MASK", IEEE80211_FC0_TYPE_MASK),
             ("IEEE80211_FC0_TYPE_CTL", IEEE80211_FC0_TYPE_CTL),
+            ("IEEE80211_FC0_TYPE_DATA", IEEE80211_FC0_TYPE_DATA),
             ("IEEE80211_FC0_SUBTYPE_MASK", IEEE80211_FC0_SUBTYPE_MASK),
             ("IEEE80211_FC0_SUBTYPE_CTS", IEEE80211_FC0_SUBTYPE_CTS),
             ("IEEE80211_FC0_SUBTYPE_ACK", IEEE80211_FC0_SUBTYPE_ACK),

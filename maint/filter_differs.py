@@ -32,7 +32,6 @@ HEADER = """# Filter tests of libpcap 1.11.1 whose expected programs or filter r
 # port-any       a port without a protocol checks TCP, UDP and SCTP first and
 #                the ports once
 # arcnet-old     ARCnet checks only the system codes of RFC 1201 for IPv4 and ARP
-# wlan-data      an 802.11 data frame is checked with one comparison under a mask
 # field-neq      `!=` on an ATM or MTP3 field negates the comparison
 # slip-dir       the direction of SLIP compares the first byte with the codes
 #                of both directions
@@ -60,7 +59,7 @@ HEADER = """# Filter tests of libpcap 1.11.1 whose expected programs or filter r
 
 ORDER = ['relation', 'neg-constant', 'host-linktype', 'decnet-dst', 'const-fold',
          'tran-load', 'range-one',
-         'port-any', 'arcnet-old', 'wlan-data', 'field-neq', 'slip-dir', 'pppoes-sess',
+         'port-any', 'arcnet-old', 'field-neq', 'slip-dir', 'pppoes-sess',
          'isis-hdlc',
          'bacnet', 'ppi-wlan', 'eproto-names',
          'jset-ones',
@@ -240,9 +239,6 @@ def reasons_of(key, expr, exp, got):
     if ('ARCNET' in key and re.search(r'jeq +#0xf[01] ', got)
             and not re.search(r'jeq +#0xf[01] ', exp)):
         reasons.add('arcnet-old')
-    if (re.search(r'and +#0xc\n\(\d+\) jeq +#0x8 ', exp)
-            and re.search(r'jset +#0x4 ', got)):
-        reasons.add('wlan-data')
     if re.search(r'\b(h?sio|h?opc|h?dpc|h?sls|vpi|vci) *!=', expr):
         reasons.add('field-neq')
     if key.startswith('accept_slip_') and re.fullmatch(r'inbound|outbound', expr):
