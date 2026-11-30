@@ -1551,12 +1551,41 @@ fn eq_slist(ic: &Icode, mut x: Option<usize>, mut y: Option<usize>) -> bool {
             return x.is_none() && y.is_none();
         };
         let (a, b) = (ic.stmts[i], ic.stmts[j]);
-        if a.code != b.code || a.k != b.k {
+        if a.code != b.code || (!u16::try_from(a.code).is_ok_and(opcode_without_k) && a.k != b.k) {
             return false;
         }
         x = a.next;
         y = b.next;
     }
+}
+
+/// Whether the opcode is valid and has no use for its operand `k`.
+/// optimize.c, pcapint_opcode_without_k.
+pub(super) fn opcode_without_k(opcode: u16) -> bool {
+    [
+        BPF_LD | BPF_W | BPF_LEN,
+        BPF_LDX | BPF_W | BPF_LEN,
+        BPF_JMP | BPF_JA,
+        BPF_JMP | BPF_JEQ | BPF_X,
+        BPF_JMP | BPF_JGT | BPF_X,
+        BPF_JMP | BPF_JGE | BPF_X,
+        BPF_JMP | BPF_JSET | BPF_X,
+        BPF_ALU | BPF_ADD | BPF_X,
+        BPF_ALU | BPF_SUB | BPF_X,
+        BPF_ALU | BPF_MUL | BPF_X,
+        BPF_ALU | BPF_DIV | BPF_X,
+        BPF_ALU | BPF_OR | BPF_X,
+        BPF_ALU | BPF_AND | BPF_X,
+        BPF_ALU | BPF_LSH | BPF_X,
+        BPF_ALU | BPF_RSH | BPF_X,
+        BPF_ALU | BPF_NEG,
+        BPF_ALU | BPF_MOD | BPF_X,
+        BPF_ALU | BPF_XOR | BPF_X,
+        BPF_RET | BPF_A,
+        BPF_MISC | BPF_TAX,
+        BPF_MISC | BPF_TXA,
+    ]
+    .contains(&opcode)
 }
 
 /// optimize.c, eq_blk.

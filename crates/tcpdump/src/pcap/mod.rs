@@ -268,6 +268,70 @@ pub(crate) fn errno_text(e: &io::Error) -> String {
 mod tests {
     use super::*;
 
+    /// A text of TESTrun in single quotes with the tabs of the indent and
+    /// the empty lines left out.
+    fn testrun_text(text: &str, start: &str) -> String {
+        let i = text.find(start).expect("the text") + start.len();
+        let body = &text[i..];
+        let body = &body[..body.find('\'').expect("the end")];
+        body.lines()
+            .map(|l| l.trim_start_matches('\t'))
+            .filter(|l| !l.is_empty())
+            .map(|l| format!("{l}\n"))
+            .collect()
+    }
+
+    /// The output of enumeratetest.c, enumerate_bpf_space.
+    fn enumerate_bpf_space(is_valid: impl Fn(&bpf::BpfInsn) -> bool) -> String {
+        let mut out = String::new();
+        let mut found = 0;
+        for ret in [false, true] {
+            for code in 0..=u16::MAX {
+                let insn = bpf::BpfInsn {
+                    code,
+                    jt: 1,
+                    jf: 0,
+                    k: 15,
+                };
+                if (bpf::bpf_class(code) == bpf::BPF_RET) == ret && is_valid(&insn) {
+                    let image = bpf_image::bpf_image(&insn, found);
+                    out.push_str(&format!("{image:<50}; {code:#06x}\n"));
+                    found += 1;
+                }
+            }
+        }
+        out
+    }
+
+    /// The enumerate tests of testprogs/TESTrun of libpcap for the BPF
+    /// instructions. bpf_image, the interpreter and the optimizer know the
+    /// same set of instructions.
+    #[test]
+    fn enumerate_tests_of_libpcap() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let text = std::fs::read_to_string(root.join("upstream-libpcap/testprogs/TESTrun"))
+            .expect("TESTrun of libpcap");
+        let valid = testrun_text(&text, "my $valid_opcodes_enumeration = '");
+        assert_eq!(valid.lines().count(), 49);
+        let image =
+            enumerate_bpf_space(|insn| !bpf_image::bpf_image(insn, 0).starts_with("(000) unimp "));
+        assert_eq!(image, valid, "bpf_image");
+        assert_eq!(
+            enumerate_bpf_space(bpf_filter::valid_insn),
+            valid,
+            "pcapint_valid_insn"
+        );
+        let without_k = testrun_text(
+            &text,
+            "cfunc => 'pcapint_opcode_without_k',\n\t\texpect => '",
+        );
+        assert_eq!(
+            enumerate_bpf_space(|insn| optimize::opcode_without_k(insn.code)),
+            without_k,
+            "pcapint_opcode_without_k"
+        );
+    }
+
     fn message(bytes: &[u8]) -> String {
         let input = Box::new(io::Cursor::new(bytes.to_vec()));
         match Savefile::from_reader(input, TstampPrecision::Micro) {

@@ -200,7 +200,7 @@ fn alu(op: u16, a: u32, operand: u32) -> Option<u32> {
 
 /// Whether the instruction is valid on its own. The codes are those that
 /// the interpreter runs. bpf_filter.c, pcapint_valid_insn.
-fn valid_insn(insn: &BpfInsn) -> bool {
+pub(super) fn valid_insn(insn: &BpfInsn) -> bool {
     let code = insn.code;
     let k = insn.k;
     if code == BPF_LD | BPF_MEM || code == BPF_LDX | BPF_MEM || code == BPF_ST || code == BPF_STX {

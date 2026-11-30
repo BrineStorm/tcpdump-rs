@@ -365,6 +365,126 @@ mod tests {
     use super::*;
     use crate::pcap::gencode::defines;
 
+    /// The strings in single quotes on a line of TESTrun.
+    fn quoted(line: &str) -> Vec<String> {
+        let mut out = Vec::new();
+        let mut chars = line.chars();
+        while chars.by_ref().any(|c| c == '\'') {
+            let mut s = String::new();
+            while let Some(c) = chars.next() {
+                match c {
+                    '\\' => s.extend(chars.next()),
+                    '\'' => break,
+                    _ => s.push(c),
+                }
+            }
+            out.push(s);
+        }
+        out
+    }
+
+    /// The output of translatetest.c for the functions that the port has,
+    /// `OK: ...` or the text after `ERROR: `. None for other functions.
+    fn translatetest(cfunc: &str, arg: &str) -> Option<Result<String, &'static str>> {
+        let undef = |v: Option<u32>, width: usize| {
+            Ok(v.map_or("PROTO_UNDEF".to_string(), |v| format!("{v:#0width$x}")))
+        };
+        Some(match cfunc {
+            "pcap_nametoeproto" => undef(nametoeproto(arg), 6),
+            "pcap_nametollc" => undef(nametollc(arg), 4),
+            "pcapint_atoan" => atoan(arg).map(|v| format!("${v:02x}")).ok_or("0"),
+            "pcapint_atodn" => atodn(arg)
+                .map(|v| format!("{}.{}", v >> 10, v & 0x3ff))
+                .ok_or("0"),
+            "pcap_ether_aton" => atomac48(arg)
+                .map(|a| {
+                    let hex: Vec<String> = a.iter().map(|b| format!("{b:02x}")).collect();
+                    hex.join(":")
+                })
+                .ok_or("NULL"),
+            _ => return None,
+        })
+    }
+
+    /// The translate tests of testprogs/TESTrun of libpcap, the blocks
+    /// written out before the generated ones.
+    #[test]
+    fn translate_tests_of_libpcap() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let text = std::fs::read_to_string(root.join("upstream-libpcap/testprogs/TESTrun"))
+            .expect("TESTrun of libpcap");
+        let start = text
+            .find("my @translate_accept_blocks = (")
+            .expect("the blocks");
+        let end = text
+            .find("##### more pcapint_parsesrcstr_ex()")
+            .expect("the end");
+        let (mut passed, mut skipped, mut failed) = (0, 0, Vec::new());
+        let mut block: Vec<(String, Vec<String>)> = Vec::new();
+        let mut aliases: Option<Vec<String>> = None;
+        for line in text[start..end].lines().map(str::trim) {
+            if let Some(list) = aliases.as_mut() {
+                if line.starts_with(']') {
+                    block.push(("aliases".into(), aliases.take().expect("a list")));
+                } else {
+                    list.extend(quoted(line));
+                }
+                continue;
+            }
+            if let Some((key, value)) = line.split_once(" => ") {
+                if value == "[" {
+                    aliases = Some(Vec::new());
+                } else {
+                    block.push((key.to_string(), quoted(value)));
+                }
+                continue;
+            }
+            if !line.starts_with('}') {
+                continue;
+            }
+            let get = |key: &str| block.iter().find(|(k, _)| k == key).map(|(_, v)| v);
+            let one = |key: &str| get(key).and_then(|v| v.first().cloned());
+            let name = one("name").expect("a name");
+            let cfunc = one("cfunc").expect("a function");
+            // `arg => undef` has no string, and only functions the port
+            // lacks take it.
+            let arg = get("arg").map(|v| v.first().cloned().unwrap_or_default());
+            let cases: Vec<(String, Result<String, String>)> = match (get("aliases"), arg) {
+                (Some(args), _) => {
+                    let expect = one("expect").expect("an expectation");
+                    args.iter()
+                        .map(|a| (a.clone(), Ok(expect.clone())))
+                        .collect()
+                }
+                (None, Some(arg)) => vec![(arg, Err(one("errstr").expect("an error")))],
+                (None, None) => panic!("{name}: no arguments"),
+            };
+            block.clear();
+            for (arg, expected) in cases {
+                let Some(got) = translatetest(&cfunc, &arg) else {
+                    skipped += 1;
+                    continue;
+                };
+                let ok = match (&got, &expected) {
+                    (Ok(got), Ok(expected)) => got == expected,
+                    (Err(got), Err(expected)) => got.contains(expected.as_str()),
+                    _ => false,
+                };
+                if ok {
+                    passed += 1;
+                } else {
+                    failed.push(format!("{name} `{arg}`: {got:?}, expected {expected:?}"));
+                }
+            }
+        }
+        eprintln!(
+            "translate tests: {passed} passed, {} failed, {skipped} skipped",
+            failed.len()
+        );
+        assert!(failed.is_empty(), "{:#?}", &failed[..failed.len().min(5)]);
+        assert!(passed >= 90, "only {passed} translate tests ran");
+    }
+
     /// Lines of the formats of services(5) and protocols(5).
     const SERVICES: &str = "# comment\n\
         smtp\t\t25/tcp\t\tmail\n\
