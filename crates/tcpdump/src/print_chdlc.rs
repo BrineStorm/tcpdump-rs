@@ -26,7 +26,7 @@ use crate::chdlc::{CHDLC_BCAST, CHDLC_HDRLEN, CHDLC_TYPE_SLARP, CHDLC_UNICAST};
 use crate::ethertype::{
     ETHERTYPE_IP, ETHERTYPE_IPV6, ETHERTYPE_ISO, ETHERTYPE_MPLS, ETHERTYPE_MPLS_MULTI,
 };
-use crate::extract::{after, get_be_u16, get_be_u32, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u16, get_be_u32, get_u8, ttest_len};
 use crate::netdissect::{Netdissect, PrintResult, Stop, nd_print};
 use crate::nlpid::{NLPID_CLNP, NLPID_ESIS, NLPID_ISIS};
 use crate::pcap::PacketHeader;
@@ -113,7 +113,7 @@ const SLARP_MAX_LEN: u32 = 18;
 fn slarp_print(ndo: &mut Netdissect, cp: &[u8], length: u32) -> PrintResult {
     ndo.protocol = "chdlc_slarp";
     nd_print!(ndo, "SLARP (length: {length}), ")?;
-    if length < SLARP_MIN_LEN || tcheck_len(cp, 0, SLARP_MIN_LEN as usize).is_err() {
+    if length < SLARP_MIN_LEN || !ttest_len(cp, 0, SLARP_MIN_LEN as usize) {
         return nd_print_trunc(ndo);
     }
     // The offset of the dump with -vv. The original moves its pointer

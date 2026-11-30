@@ -29,7 +29,7 @@
 use std::collections::HashMap;
 
 use crate::addrtoname::{get_ip6addr_string, get_ipaddr_string, tcpport_string};
-use crate::extract::{after, get_be_u16, get_be_u32, get_bytes, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u16, get_be_u32, get_bytes, get_u8, ttest_len};
 use crate::in_cksum::in_cksum_shouldbe;
 use crate::ipproto::IPPROTO_TCP;
 use crate::md5::Md5;
@@ -152,7 +152,11 @@ impl From<Truncated> for Goto {
 
 /// `ND_TCHECK_LEN`, which jumps to the label `trunc`.
 fn tcheck(data: &[u8], offset: usize, len: usize) -> Result<(), Goto> {
-    tcheck_len(data, offset, len).map_err(|_| Goto::Trunc)
+    if ttest_len(data, offset, len) {
+        Ok(())
+    } else {
+        Err(Goto::Trunc)
+    }
 }
 
 /// Prints a TCP segment `bp` of `length` bytes inside the IP header `bp2`.
@@ -280,11 +284,7 @@ fn segment_print(
         return Ok(());
     }
 
-    if ndo.vflag != 0
-        && ndo.big_kflag == 0
-        && !fragmented
-        && tcheck_len(bp, 0, length as usize).is_ok()
-    {
+    if ndo.vflag != 0 && ndo.big_kflag == 0 && !fragmented && ttest_len(bp, 0, length as usize) {
         let sum = if ip6 {
             nextproto6_cksum(ip, bp, length, length as usize, IPPROTO_TCP)?
         } else {
@@ -857,7 +857,7 @@ fn nfs_print(
     ports: (u16, u16),
 ) -> PrintResult {
     let (sport, dport) = ports;
-    if !(sport == NFS_PORT || dport == NFS_PORT) || length < 4 || tcheck_len(bp, 0, 4).is_err() {
+    if !(sport == NFS_PORT || dport == NFS_PORT) || length < 4 || !ttest_len(bp, 0, 4) {
         return Ok(());
     }
     // The record mark gives the length of the fragment in its low 31 bits.
@@ -880,7 +880,7 @@ fn nfs_print(
 /// Prints up to 30 bytes of the data of a reset as text, which RFC 1122
 /// allows to explain the reset. print-tcp.c, print_tcp_rst_data.
 fn print_tcp_rst_data(ndo: &mut Netdissect, sp: &[u8], length: u32) -> PrintResult {
-    let all = tcheck_len(sp, 0, length as usize).is_ok();
+    let all = ttest_len(sp, 0, length as usize);
     nd_print!(ndo, "{}", if all { " [RST" } else { " [!RST" })?;
     let mut length = length;
     if length > MAX_RST_DATA_LEN {

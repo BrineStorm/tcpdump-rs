@@ -18,7 +18,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::get_etheraddr_string;
-use crate::extract::{get_be_u16, get_u8, tcheck_len};
+use crate::extract::{get_be_u16, get_u8, tcheck_len_longjmp};
 use crate::netdissect::{Netdissect, PrintResult, nd_print};
 use crate::util_print::nd_print_invalid_tcheck;
 use crate::util_print::{nd_printjnp, tok2str};
@@ -91,7 +91,7 @@ pub fn dtp_print(ndo: &mut Netdissect, tptr: &[u8], length: u32) -> PrintResult 
                 let neighbor = get_etheraddr_string(ndo, tptr, at + 4)?;
                 nd_print!(ndo, ", {neighbor}")?;
             }
-            _ => tcheck_len(tptr, at, usize::from(len))?,
+            _ => tcheck_len_longjmp(tptr, at, usize::from(len))?,
         }
         at += usize::from(len);
         length -= u32::from(len);

@@ -24,7 +24,7 @@
 use crate::af::{
     BSD_AFNUM_INET, BSD_AFNUM_INET6_BSD, BSD_AFNUM_INET6_DARWIN, BSD_AFNUM_INET6_FREEBSD,
 };
-use crate::extract::{after, get_be_u32, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u32, get_u8, ttest_len};
 use crate::netdissect::{Netdissect, PrintResult, nd_print};
 use crate::pcap::PacketHeader;
 use crate::print::nd_default_print;
@@ -128,7 +128,7 @@ pub fn pflog_if_print(ndo: &mut Netdissect, h: &PacketHeader, p: &[u8]) -> Print
     }
     // roundup2 to 4 bytes.
     let hdrlen = (hdrlen + 3) & !3;
-    if h.caplen < hdrlen || tcheck_len(hdr, 0, PFLOGHDR_LEN).is_err() {
+    if h.caplen < hdrlen || !ttest_len(hdr, 0, PFLOGHDR_LEN) {
         ndo.ll_hdr_len = ndo.ll_hdr_len.wrapping_add(hdrlen);
         return nd_print_trunc(ndo);
     }

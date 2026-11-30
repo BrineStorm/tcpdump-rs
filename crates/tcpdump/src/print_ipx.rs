@@ -24,7 +24,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::ipxsap_string;
-use crate::extract::{after, get_be_u16, get_be_u32, get_bytes, tcheck_len};
+use crate::extract::{after, get_be_u16, get_be_u32, get_bytes, tcheck_len_longjmp};
 use crate::netdissect::{Invalid, Netdissect, PrintResult, Truncated, nd_print};
 use crate::print_eigrp::eigrp_print;
 use crate::util_print::{nd_print_invalid, nd_printjnp};
@@ -167,7 +167,7 @@ fn ipx_sap_print(ndo: &mut Netdissect, ipx: &[u8], length: u32) -> Result<(), In
                 p += 48;
                 length -= 48;
                 // 10 bytes of IPX address.
-                tcheck_len(ipx, p, 10)?;
+                tcheck_len_longjmp(ipx, p, 10)?;
                 if length < 10 {
                     return Err(Invalid::Jump);
                 }
@@ -175,7 +175,7 @@ fn ipx_sap_print(ndo: &mut Netdissect, ipx: &[u8], length: u32) -> Result<(), In
                 p += 10;
                 length -= 10;
                 // The socket and the number of intermediate networks.
-                tcheck_len(ipx, p, 4)?;
+                tcheck_len_longjmp(ipx, p, 4)?;
                 if length < 4 {
                     return Err(Invalid::Jump);
                 }

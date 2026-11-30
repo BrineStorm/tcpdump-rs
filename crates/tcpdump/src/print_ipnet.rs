@@ -2,7 +2,7 @@
 
 #![deny(clippy::indexing_slicing)]
 
-use crate::extract::{after, get_be_u32, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u32, get_u8, tcheck_len_longjmp};
 use crate::netdissect::{Netdissect, PrintResult, nd_print};
 use crate::pcap::PacketHeader;
 use crate::print::nd_default_print;
@@ -46,7 +46,7 @@ fn ipnet_hdr_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResult 
 /// ipnet_print.
 pub fn ipnet_if_print(ndo: &mut Netdissect, h: &PacketHeader, p: &[u8]) -> PrintResult {
     ndo.protocol = "ipnet";
-    tcheck_len(p, 0, IPNET_HDR_LEN as usize)?;
+    tcheck_len_longjmp(p, 0, IPNET_HDR_LEN as usize)?;
     ndo.ll_hdr_len = ndo.ll_hdr_len.wrapping_add(IPNET_HDR_LEN);
     if ndo.eflag != 0 {
         ipnet_hdr_print(ndo, p, h.len)?;

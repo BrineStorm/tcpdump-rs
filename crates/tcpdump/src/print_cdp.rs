@@ -27,7 +27,9 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::{get_ip6addr_string, get_ipaddr_string};
-use crate::extract::{after, get_be_u16, get_be_u24, get_be_u32, get_bytes, get_u8, tcheck_len};
+use crate::extract::{
+    after, get_be_u16, get_be_u24, get_be_u32, get_bytes, get_u8, tcheck_len_longjmp,
+};
 use crate::netdissect::{Netdissect, PrintResult, nd_print};
 use crate::nlpid::NLPID_IP;
 use crate::util_print::nd_print_invalid_tcheck;
@@ -202,14 +204,14 @@ pub fn cdp_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResult {
             } else if ndo.vflag != 0 || t == T_DEV_ID {
                 match info.printer {
                     Some(printer) => printer(ndo, after(bp, off), len)?,
-                    None => tcheck_len(bp, off, len as usize)?,
+                    None => tcheck_len_longjmp(bp, off, len as usize)?,
                 }
                 // A known type with no printer gets no hex dump.
                 covered = true;
             }
         }
         if ndo.vflag != 0 && !covered {
-            tcheck_len(bp, off, len as usize)?;
+            tcheck_len_longjmp(bp, off, len as usize)?;
             print_unknown_data(ndo, bp, off, "\n\t  ", len)?;
         }
         off += len as usize;
@@ -378,7 +380,7 @@ fn cdp_print_addr(ndo: &mut Netdissect, p: &[u8], l: u32) -> PrintResult {
         return Ok(());
     };
     nd_print!(ndo, "{error}")?;
-    tcheck_len(p, off, l as usize)?;
+    tcheck_len_longjmp(p, off, l as usize)?;
     Ok(())
 }
 
@@ -386,7 +388,7 @@ fn cdp_print_addr(ndo: &mut Netdissect, p: &[u8], l: u32) -> PrintResult {
 fn cdp_print_prefixes(ndo: &mut Netdissect, p: &[u8], l: u32) -> PrintResult {
     if !l.is_multiple_of(5) {
         nd_print!(ndo, " [length {l} is not a multiple of 5]")?;
-        tcheck_len(p, 0, l as usize)?;
+        tcheck_len_longjmp(p, 0, l as usize)?;
         return Ok(());
     }
     nd_print!(ndo, " IPv4 Prefixes ({}):", l / 5)?;

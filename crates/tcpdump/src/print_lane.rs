@@ -21,7 +21,7 @@
 
 #![deny(clippy::indexing_slicing)]
 
-use crate::extract::{after, get_be_u16, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u16, get_u8, tcheck_len_longjmp};
 use crate::netdissect::{Netdissect, PrintResult, nd_print};
 use crate::print_ether::ether_encap_print;
 use crate::util_print::tok2str_or_else;
@@ -73,7 +73,7 @@ pub fn lane_print(ndo: &mut Netdissect, p: &[u8], length: u32, caplen: u32) -> P
             get_u8(p, LEC_VERS)?
         );
     }
-    tcheck_len(p, 0, LE_HEADER_LEN as usize)?;
+    tcheck_len_longjmp(p, 0, LE_HEADER_LEN as usize)?;
     // The frame after the LE header is taken for Ethernet.
     ether_encap_print(
         ndo,

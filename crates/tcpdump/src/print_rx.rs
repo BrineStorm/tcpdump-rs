@@ -34,7 +34,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::addrtostr;
-use crate::extract::{get_be_u16, get_be_u32, get_be_u64, get_bytes, get_u8, tcheck_len};
+use crate::extract::{get_be_u16, get_be_u32, get_be_u64, get_bytes, get_u8, ttest_len};
 use crate::netdissect::{Goto, Netdissect, PrintResult, Stop, nd_print, tcheck};
 use crate::util_print::{fn_print_str, localtime, nd_format_time, nd_printn, tok2str_or_else};
 
@@ -724,7 +724,7 @@ pub fn rx_print(
     ip: &[u8],
 ) -> PrintResult {
     ndo.protocol = "rx";
-    if tcheck_len(bp, 0, HDR).is_err() {
+    if !ttest_len(bp, 0, HDR) {
         return nd_print!(ndo, " [|rx] ({length})");
     }
 
@@ -811,7 +811,7 @@ pub fn rx_print(
 
 /// Remembers the call `bp` sent to `dport`. print-rx.c, rx_cache_insert.
 fn rx_cache_insert(ndo: &mut Netdissect, bp: &[u8], ip: &[u8], dport: u16) -> PrintResult {
-    if tcheck_len(bp, HDR, 4).is_err() {
+    if !ttest_len(bp, HDR, 4) {
         return Ok(());
     }
     let entry = RxCacheEntry {

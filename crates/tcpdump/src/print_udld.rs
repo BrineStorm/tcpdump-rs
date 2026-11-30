@@ -19,7 +19,7 @@
 
 #![deny(clippy::indexing_slicing)]
 
-use crate::extract::{after, get_be_u16, get_be_u32, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u16, get_be_u32, get_u8, tcheck_len_longjmp};
 use crate::netdissect::{Netdissect, PrintResult, nd_print};
 use crate::util_print::nd_print_invalid_tcheck;
 use crate::util_print::{bittok2str_or, nd_printjnp, nd_printn_get, tok2str};
@@ -82,7 +82,7 @@ pub fn udld_print(ndo: &mut Netdissect, tptr: &[u8], length: u32) -> PrintResult
     )?;
     if ndo.vflag < 1 {
         // Only the version and the code without -v.
-        return Ok(tcheck_len(tptr, 2, (length - 2) as usize)?);
+        return Ok(tcheck_len_longjmp(tptr, 2, (length - 2) as usize)?);
     }
     nd_print!(
         ndo,
@@ -130,7 +130,7 @@ pub fn udld_print(ndo: &mut Netdissect, tptr: &[u8], length: u32) -> PrintResult
                 }
                 nd_print!(ndo, ", {}", get_be_u32(tptr, 0)?)?;
             }
-            _ => tcheck_len(tptr, 0, len.into())?,
+            _ => tcheck_len_longjmp(tptr, 0, len.into())?,
         }
         tptr = after(tptr, len.into());
         length -= u32::from(len);

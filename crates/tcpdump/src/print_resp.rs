@@ -30,7 +30,7 @@
 
 #![deny(clippy::indexing_slicing)]
 
-use crate::extract::{get_u8, tcheck_len};
+use crate::extract::{get_u8, ttest_len};
 use crate::netdissect::{Netdissect, PrintResult, Stop, Truncated, nd_print};
 use crate::util_print::{fn_print_char, nd_print_trunc, nd_printn};
 
@@ -145,7 +145,7 @@ fn print_segment(ndo: &mut Netdissect, bp: &[u8], at: usize, n: usize) -> Result
 /// FIND_CRLF.
 fn find_crlf(bp: &[u8], at: &mut usize, left: &mut usize) -> Result<(), Fail> {
     loop {
-        if *left < 2 || tcheck_len(bp, *at, 2).is_err() {
+        if *left < 2 || !ttest_len(bp, *at, 2) {
             return Err(Fail::Trunc);
         }
         if get_u8(bp, *at)? == b'\r' && get_u8(bp, *at + 1)? == b'\n' {
@@ -219,7 +219,7 @@ fn print_bulk_string(
         nd_print!(ndo, " empty")?;
     } else {
         let n = string_len as usize;
-        if rest < n || tcheck_len(bp, at, n).is_err() {
+        if rest < n || !ttest_len(bp, at, n) {
             return Err(Fail::Trunc);
         }
         print_segment(ndo, bp, at, n)?;

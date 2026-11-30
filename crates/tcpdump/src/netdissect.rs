@@ -127,7 +127,9 @@ impl From<Truncated> for Goto {
 
 /// `ND_TCHECK_LEN`, which jumps to the label `trunc`.
 pub fn tcheck(data: &[u8], offset: usize, len: usize) -> Result<(), Goto> {
-    crate::extract::tcheck_len(data, offset, len).map_err(|_| Goto::Trunc)
+    crate::extract::get_bytes(data, offset, len)
+        .map(|_| ())
+        .map_err(|_| Goto::Trunc)
 }
 
 /// Runs a printer whose label `trunc` marks the cut with

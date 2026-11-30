@@ -58,7 +58,7 @@
 
 #![deny(clippy::indexing_slicing)]
 
-use crate::extract::{get_u8, tcheck_len};
+use crate::extract::{get_u8, ttest_len};
 use crate::mib::{ENTERPRISES, EXPERIMENTAL, MIB, MIBROOT, NIL, OBJECTS, SNMP_MODULES};
 use crate::netdissect::{Netdissect, PrintResult, Stop, nd_print};
 use crate::util_print::{nd_ascii_isprint, nd_print_trunc, nd_printn};
@@ -359,7 +359,7 @@ fn asn1_parse(
             // The original prints both as signed numbers.
             return nd_print!(ndo, "[asnlen? {}<{}]", len as i32, noct as i32).map(|()| None);
         }
-        if tcheck_len(data, p, noct as usize).is_err() {
+        if !ttest_len(data, p, noct as usize) {
             return nd_print_trunc(ndo).map(|()| None);
         }
         while noct != 0 {
@@ -385,7 +385,7 @@ fn asn1_parse(
     if usize::from(id) >= ids.len() {
         return nd_print!(ndo, "[id?{form_letter}/{}/{id}]", class_name(class)).map(|()| None);
     }
-    if tcheck_len(data, p, elem.asnlen as usize).is_err() {
+    if !ttest_len(data, p, elem.asnlen as usize) {
         return nd_print_trunc(ndo).map(|()| None);
     }
 
@@ -469,7 +469,7 @@ fn asn1_parse(
 /// Prints the contents of `elem` as bytes in hexadecimal. Returns false
 /// where the original returns -1. print-snmp.c, asn1_print_octets.
 fn asn1_print_octets(ndo: &mut Netdissect, data: &[u8], elem: &Be) -> Result<bool, Stop> {
-    if tcheck_len(data, elem.raw, elem.asnlen as usize).is_err() {
+    if !ttest_len(data, elem.raw, elem.asnlen as usize) {
         return nd_print_trunc(ndo).map(|()| false);
     }
     for i in 0..elem.asnlen as usize {
@@ -483,7 +483,7 @@ fn asn1_print_octets(ndo: &mut Netdissect, data: &[u8], elem: &Be) -> Result<boo
 fn asn1_print_string(ndo: &mut Netdissect, data: &[u8], elem: &Be) -> Result<bool, Stop> {
     let p = elem.raw;
     let asnlen = elem.asnlen as usize;
-    if tcheck_len(data, p, asnlen).is_err() {
+    if !ttest_len(data, p, asnlen) {
         return nd_print_trunc(ndo).map(|()| false);
     }
     let mut printable = true;
@@ -614,7 +614,7 @@ fn asn1_print(ndo: &mut Netdissect, data: &[u8], elem: &Be) -> Result<bool, Stop
             if elem.asnlen != ASNLEN_INETADDR {
                 nd_print!(ndo, "[inetaddr len!={ASNLEN_INETADDR}]")?;
             }
-            if tcheck_len(data, elem.raw, elem.asnlen as usize).is_err() {
+            if !ttest_len(data, elem.raw, elem.asnlen as usize) {
                 return nd_print_trunc(ndo).map(|()| false);
             }
             for i in 0..elem.asnlen as usize {

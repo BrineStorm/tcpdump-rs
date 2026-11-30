@@ -86,7 +86,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::{get_ip6addr_string, get_ipaddr_string};
-use crate::extract::{after, get_be_u16, get_be_u24, get_be_u32, get_be_u64, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u16, get_be_u24, get_be_u32, get_be_u64, get_u8, ttest_len};
 use crate::netdissect::{Netdissect, PrintResult, nd_print};
 use crate::ntp::p_ntp_time;
 use crate::oui::SMI_VALUES;
@@ -746,7 +746,7 @@ fn print_hex(ndo: &mut Netdissect, data: &[u8], offset: usize, len: usize) -> Pr
 /// Whether the `length` bytes of the value are in the capture, like
 /// ND_TCHECK_LEN.
 fn captured(data: &[u8], length: u32) -> bool {
-    usize::try_from(length).is_ok_and(|length| tcheck_len(data, 0, length).is_ok())
+    usize::try_from(length).is_ok_and(|length| ttest_len(data, 0, length))
 }
 
 /// Prints the tag of a tunnel attribute. A tag of 0 is unused.
@@ -870,7 +870,7 @@ fn print_vendor_attr(ndo: &mut Netdissect, data: &[u8], length: u32) -> PrintRes
         offset += 2;
         length -= 2;
         let value_length = vendor_length - 2;
-        if tcheck_len(data, offset, usize::from(value_length)).is_err() {
+        if !ttest_len(data, offset, usize::from(value_length)) {
             return nd_print_trunc(ndo);
         }
         nd_print!(
@@ -1226,7 +1226,7 @@ fn radius_attrs_print(ndo: &mut Netdissect, attrs: &[u8], length: u32) -> PrintR
     let mut offset = 0;
     let mut length = length;
     while length > 0 {
-        if length < 2 || tcheck_len(attrs, offset, 2).is_err() {
+        if length < 2 || !ttest_len(attrs, offset, 2) {
             return nd_print_trunc(ndo);
         }
         let code = get_u8(attrs, offset)?;
@@ -1263,7 +1263,7 @@ fn radius_attrs_print(ndo: &mut Netdissect, attrs: &[u8], length: u32) -> PrintR
 /// print-radius.c, radius_print.
 pub fn radius_print(ndo: &mut Netdissect, dat: &[u8], length: u32) -> PrintResult {
     ndo.protocol = "radius";
-    if tcheck_len(dat, 0, usize::from(MIN_RADIUS_LEN)).is_err() {
+    if !ttest_len(dat, 0, usize::from(MIN_RADIUS_LEN)) {
         return nd_print_trunc(ndo);
     }
     let len = get_be_u16(dat, 2)?;

@@ -25,7 +25,7 @@
 use crate::addrtoname::{
     addrtostr6, get_ip6addr_string, get_ipaddr_string, tcpport_string, udpport_string,
 };
-use crate::extract::{after, get_be_u16, get_be_u32, get_bytes, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u16, get_be_u32, get_bytes, get_u8, ttest_len};
 use crate::in_cksum::in_cksum_shouldbe;
 use crate::ipproto::{
     IPPROTO_AH, IPPROTO_DSTOPTS, IPPROTO_FRAGMENT, IPPROTO_HOPOPTS, IPPROTO_ICMPV6,
@@ -250,7 +250,9 @@ fn get_upperlayer(bp: &[u8], ip6: usize) -> Option<(usize, u8)> {
         match nh {
             IPPROTO_UDP | IPPROTO_TCP => {
                 // The destination port is at the same place in both.
-                tcheck_len(bp, pos + 2, 2).ok()?;
+                if !ttest_len(bp, pos + 2, 2) {
+                    return None;
+                }
                 return Some((pos, nh));
             }
             IPPROTO_HOPOPTS | IPPROTO_DSTOPTS | IPPROTO_ROUTING => {
@@ -584,7 +586,7 @@ fn message_print(
         nd_print_invalid(ndo)?;
         return Ok(());
     }
-    if ndo.vflag != 0 && !fragmented && tcheck_len(bp, 0, length as usize).is_ok() {
+    if ndo.vflag != 0 && !fragmented && ttest_len(bp, 0, length as usize) {
         let field = get_be_u16(bp, 2)?;
         let sum = nextproto6_cksum(ip6, bp, length, length as usize, IPPROTO_ICMPV6)?;
         if sum != 0 {
@@ -910,7 +912,7 @@ fn rpl_printopts(ndo: &mut Netdissect, opts: &[u8], mut length: u32) -> PrintRes
                 Some(name) => nd_print!(ndo, " opt:{name} len:{optlen} ")?,
                 None => nd_print!(ndo, " opt:subopt:{dio_type} len:{optlen} ")?,
             }
-            if tcheck_len(opts, at, optlen as usize).is_err() || length < optlen {
+            if !ttest_len(opts, at, optlen as usize) || length < optlen {
                 return nd_print_trunc(ndo);
             }
             if ndo.vflag > 2 {
@@ -975,7 +977,7 @@ fn rpl_dagid(ndo: &Netdissect, bp: &[u8], length: u32, present: bool) -> Result<
     if !present {
         return Ok(Dagid::Found("<elided>".into(), start, length));
     }
-    if tcheck_len(bp, start, DAGID_LEN).is_err() {
+    if !ttest_len(bp, start, DAGID_LEN) {
         return Ok(Dagid::Cut);
     }
     if length < DAGID_LEN as u32 {
@@ -993,7 +995,7 @@ fn rpl_dagid(ndo: &Netdissect, bp: &[u8], length: u32, present: bool) -> Result<
 fn rpl_dao_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResult {
     const TOO_SHORT: &str = " [|length too short]";
     // The original checks the whole structure with the DODAG ID first.
-    if tcheck_len(bp, 0, ND_RPL_DAO_MIN_LEN as usize + DAGID_LEN).is_err() {
+    if !ttest_len(bp, 0, ND_RPL_DAO_MIN_LEN as usize + DAGID_LEN) {
         return nd_print_trunc(ndo);
     }
     if length < ND_RPL_DAO_MIN_LEN {
@@ -1030,7 +1032,7 @@ fn rpl_dao_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResult {
 /// A DAO acknowledgment. print-icmp6.c, rpl_daoack_print.
 fn rpl_daoack_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResult {
     const TOO_SHORT: &str = " [|dao-length too short]";
-    if tcheck_len(bp, 0, ND_RPL_DAOACK_MIN_LEN as usize).is_err() {
+    if !ttest_len(bp, 0, ND_RPL_DAOACK_MIN_LEN as usize) {
         return nd_print_trunc(ndo);
     }
     if length < ND_RPL_DAOACK_MIN_LEN {
@@ -1191,7 +1193,7 @@ fn subject_print(
     to_string: fn(&Netdissect, &[u8], usize) -> Result<String, Truncated>,
 ) -> PrintResult {
     // A cut subject is left out.
-    if tcheck_len(bp, 0, NI_HDRLEN + len).is_err() {
+    if !ttest_len(bp, 0, NI_HDRLEN + len) {
         return Ok(());
     }
     if bp.len() != NI_HDRLEN + len {

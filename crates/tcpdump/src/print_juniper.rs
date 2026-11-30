@@ -21,7 +21,7 @@
 use crate::addrtoname::get_ipaddr_string;
 use crate::ethertype::ETHERTYPE_LEN;
 use crate::extract::{
-    after, get_be_u16, get_be_u24, get_be_u32, get_le_u16, get_le_u32, get_u8, tcheck_len,
+    after, get_be_u16, get_be_u24, get_be_u32, get_le_u16, get_le_u32, get_u8, tcheck_len_longjmp,
 };
 use crate::llc::{LLC_UI, LLCSAP_ISONS};
 use crate::netdissect::{
@@ -426,7 +426,7 @@ pub fn juniper_es_if_print(ndo: &mut Netdissect, h: &PacketHeader, p: &[u8]) -> 
     };
     let p = payload(p, &l2info);
     // struct juniper_ipsec_header, 16 bytes.
-    tcheck_len(p, 0, 16)?;
+    tcheck_len_longjmp(p, 0, 16)?;
     let es_type = get_u8(p, 3)?;
     let (rewrite_len, es_type_bundle) = match es_type {
         JUNIPER_IPSEC_O_ESP_ENCRYPT_ESP_AUTHEN_TYPE
@@ -472,7 +472,7 @@ pub fn juniper_monitor_if_print(ndo: &mut Netdissect, h: &PacketHeader, p: &[u8]
     };
     let p = payload(p, &l2info);
     // struct juniper_monitor_header, 8 bytes.
-    tcheck_len(p, 0, 8)?;
+    tcheck_len_longjmp(p, 0, 8)?;
     if ndo.eflag != 0 {
         let service_id = get_be_u32(p, 4)?;
         let iif = get_be_u16(p, 2)?;
@@ -496,7 +496,7 @@ pub fn juniper_services_if_print(ndo: &mut Netdissect, h: &PacketHeader, p: &[u8
     };
     let p = payload(p, &l2info);
     // struct juniper_services_header, 8 bytes.
-    tcheck_len(p, 0, 8)?;
+    tcheck_len_longjmp(p, 0, 8)?;
     if ndo.eflag != 0 {
         let svc_id = get_u8(p, 0)?;
         let flags = get_u8(p, 1)?;
@@ -654,7 +654,7 @@ fn fr_bundle_print(ndo: &mut Netdissect, l2info: &L2info, data: &[u8], osi: &[u1
     match l2info.proto {
         proto if osi.contains(&proto) => {
             if proto == OSI_SAPS {
-                tcheck_len(p, 0, 1)?;
+                tcheck_len_longjmp(p, 0, 1)?;
                 isoclns_print(ndo, after(p, 1), l2info.length.wrapping_sub(1))?;
             } else {
                 isoclns_print(ndo, p, l2info.length)?;
@@ -720,7 +720,7 @@ fn cisco_nlpid_print(ndo: &mut Netdissect, l2info: &L2info, p: &[u8]) -> Result<
     if get_u8(p, 0)? != 0x03 {
         return Ok(false);
     }
-    tcheck_len(p, 0, 1)?;
+    tcheck_len_longjmp(p, 0, 1)?;
     isoclns_print(ndo, after(p, 1), l2info.length.wrapping_sub(1))?;
     Ok(true)
 }
@@ -866,7 +866,7 @@ fn parse_header(
         }
         // Without a link layer the first byte tells IPv4 from IPv6.
         let start = jnx_header_len + 4;
-        tcheck_len(p, start as usize, 1)?;
+        tcheck_len_longjmp(p, start as usize, 1)?;
         let length = l2info.length.wrapping_sub(start);
         if !ip_heuristic_guess(ndo, after(p, start as usize), length)? {
             nd_print!(ndo, "no IP-hdr found!")?;
@@ -904,7 +904,7 @@ fn parse_header(
             }
         },
         DLT_JUNIPER_ATM2 => {
-            tcheck_len(p, 0, 4)?;
+            tcheck_len_longjmp(p, 0, 4)?;
             // A control word of ATM cell relay.
             if l2info.cookie[7] & ATM2_PKT_TYPE_MASK != 0 {
                 let control_word = get_be_u32(p, 0)?;
@@ -945,7 +945,7 @@ fn extensions_print(
     if ndo.vflag > 1 {
         nd_print!(ndo, ", PCAP Extension(s) total length {extension_length}")?;
     }
-    tcheck_len(p, tptr, extension_length as usize)?;
+    tcheck_len_longjmp(p, tptr, extension_length as usize)?;
     while extension_length > JUNIPER_EXT_TLV_OVERHEAD {
         let tlv_type = get_u8(p, tptr)?;
         let tlv_len = get_u8(p, tptr + 1)?;
@@ -1024,7 +1024,7 @@ fn cookie_print(
         return Err(Invalid::Jump);
     }
     if cookie_len > 0 {
-        tcheck_len(p, 0, cookie_len.into())?;
+        tcheck_len_longjmp(p, 0, cookie_len.into())?;
         if ndo.eflag != 0 {
             nd_print!(ndo, ", cookie 0x")?;
         }

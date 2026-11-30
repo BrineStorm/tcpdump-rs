@@ -21,7 +21,7 @@
 
 #![deny(clippy::indexing_slicing)]
 
-use crate::extract::{after, get_be_u32, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u32, get_u8, tcheck_len_longjmp};
 use crate::netdissect::{Netdissect, PrintResult, nd_print};
 use crate::print_ether::ether_print;
 use crate::print_ip::ip_print;
@@ -74,7 +74,7 @@ pub fn bcm_li_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResult
         tok2str(BCM_LI_PKT_SUBTYPE_VALUES, pkt_subtype).unwrap_or("unknown")
     )?;
     if ndo.vflag == 0 {
-        return Ok(tcheck_len(bp, 0, length as usize)?);
+        return Ok(tcheck_len_longjmp(bp, 0, length as usize)?);
     }
     match pkt_type {
         BCM_LI_PKT_TYPE_ETHERNET => {

@@ -22,7 +22,7 @@
 
 #![deny(clippy::indexing_slicing)]
 
-use crate::extract::{after, get_le_u32, tcheck_len};
+use crate::extract::{after, get_le_u32, tcheck_len_longjmp};
 use crate::netdissect::{Netdissect, PrintResult, nd_print};
 use crate::pcap::PacketHeader;
 use crate::pcap::dlt::pcap_datalink_val_to_name;
@@ -79,7 +79,7 @@ pub fn pktap_if_print(ndo: &mut Netdissect, h: &PacketHeader, p: &[u8]) -> Print
         nd_print!(ndo, " (pkt_len too big, {hdrlen} > {length})")?;
         return nd_print_invalid(ndo);
     }
-    tcheck_len(p, 0, hdrlen as usize)?;
+    tcheck_len_longjmp(p, 0, hdrlen as usize)?;
     if ndo.eflag != 0 {
         pktap_header_print(ndo, p, length)?;
     }

@@ -27,7 +27,7 @@
 
 use crate::addrtoname::{get_etheraddr_string, get_ip6addr_string, get_ipaddr_string};
 use crate::af::{AF_VALUES, AFNUM_802, AFNUM_INET, AFNUM_INET6};
-use crate::extract::{after, get_be_u16, get_be_u24, get_be_u32, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u16, get_be_u24, get_be_u32, get_u8, ttest_len};
 use crate::netdissect::{
     Goto, MAC_ADDR_LEN, Netdissect, PrintResult, Stop, nd_print, tcheck, trunc_here,
 };
@@ -1158,7 +1158,7 @@ fn lldp_private_dcbx_print(ndo: &mut Netdissect, p: &[u8], len: u16) -> Result<b
         }
         // A TLV past the data of the TLV around it ends the list. The
         // original resets the flag before it.
-        if tlen < tlv_len || tcheck_len(p, tptr, tlv_len.into()).is_err() {
+        if tlen < tlv_len || !ttest_len(p, tptr, tlv_len.into()) {
             return Ok(false);
         }
         let Some(dump) = dcbx_tlv_print(ndo, after(p, tptr), tlv_type, tlv_len)? else {

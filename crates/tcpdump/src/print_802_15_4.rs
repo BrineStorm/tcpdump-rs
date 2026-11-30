@@ -23,7 +23,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::get_le64addr_string;
-use crate::extract::{after, get_le_u16, get_le_u32, get_le_uint, get_u8, tcheck_len};
+use crate::extract::{after, get_le_u16, get_le_u32, get_le_uint, get_u8, tcheck_len_longjmp};
 use crate::netdissect::{Netdissect, PrintResult, Stop, Truncated, nd_print};
 use crate::pcap::PacketHeader;
 use crate::print::nd_default_print;
@@ -684,7 +684,7 @@ fn print_security_and_ies(
         let Some((len, level)) = print_aux_sec_header(ndo, p, off, caplen)? else {
             return Ok(None);
         };
-        tcheck_len(p, off, len as usize)?;
+        tcheck_len_longjmp(p, off, len as usize)?;
         off += len as usize;
         caplen -= len;
         security_level = level;

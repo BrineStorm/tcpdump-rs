@@ -29,7 +29,7 @@
 
 #![deny(clippy::indexing_slicing)]
 
-use crate::extract::{after, get_be_u16, get_be_u64, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u16, get_be_u64, get_u8, tcheck_len_longjmp};
 use crate::netdissect::{Netdissect, PrintResult, Stop, Truncated, nd_print};
 use crate::print_ascii::hex_and_ascii_print;
 use crate::util_print::bittok2str;
@@ -62,7 +62,7 @@ fn zmtp1_print_frame(
     let (header_len, declared) = match get_u8(data, cp)? {
         0xff => {
             nd_print!(ndo, " frame flags+body (64-bit) length")?;
-            tcheck_len(data, cp, 9)?;
+            tcheck_len_longjmp(data, cp, 9)?;
             let declared = get_be_u64(data, cp + 1)?;
             nd_print!(ndo, " {declared}")?;
             (9, declared)
@@ -76,7 +76,7 @@ fn zmtp1_print_frame(
     if declared == 0 {
         return Ok(body);
     }
-    tcheck_len(data, cp, header_len + 1)?;
+    tcheck_len_longjmp(data, cp, header_len + 1)?;
     let flags = get_u8(data, body)?;
     // The original counts with pointers, which wrap where the frames end
     // before the header.
@@ -104,7 +104,7 @@ fn zmtp1_print_frame(
     // The original checks the body before it moves to the next frame,
     // so that a huge length cannot wrap around.
     let declared = usize::try_from(declared).map_err(|_| Truncated)?;
-    tcheck_len(data, body, declared)?;
+    tcheck_len_longjmp(data, body, declared)?;
     Ok(body + declared)
 }
 

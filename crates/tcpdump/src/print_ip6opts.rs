@@ -31,7 +31,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::get_ip6addr_string;
-use crate::extract::{after, get_be_u16, get_be_u32, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u16, get_be_u32, get_u8, tcheck_len_longjmp};
 use crate::netdissect::{Cmp, Invalid, Netdissect, Stop, nd_icheckmsg_u, nd_print};
 use crate::util_print::{nd_print_invalid, nd_print_protocol_caps};
 
@@ -68,7 +68,7 @@ pub(crate) fn opt_header(
         u32::from(get_u8(bp, i as usize + 1)?) + 2
     };
     nd_icheckmsg_u(ndo, "remaining length", len - i, Cmp::Lt, optlen)?;
-    tcheck_len(bp, i as usize, optlen as usize)?;
+    tcheck_len_longjmp(bp, i as usize, optlen as usize)?;
     Ok((opttype, optlen))
 }
 
@@ -200,7 +200,7 @@ fn ip6_opt_process(
 /// 8 bytes after the first 8, checked against the captured data.
 fn ext_header_len(bp: &[u8]) -> Result<u32, Stop> {
     let len = (u32::from(get_u8(bp, 1)?) + 1) << 3;
-    tcheck_len(bp, 0, len as usize)?;
+    tcheck_len_longjmp(bp, 0, len as usize)?;
     Ok(len)
 }
 

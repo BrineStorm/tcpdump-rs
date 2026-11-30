@@ -18,7 +18,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::{get_etheraddr_string, get_ipaddr_string};
-use crate::extract::{get_be_u16, get_be_u32, get_u8, tcheck_len};
+use crate::extract::{get_be_u16, get_be_u32, get_u8, tcheck_len_longjmp};
 use crate::netdissect::{MAC_ADDR_LEN, Netdissect, PrintResult, nd_print};
 use crate::util_print::{nd_print_invalid, nd_printjnp, print_unknown_data, tok2str};
 
@@ -85,7 +85,7 @@ impl Tlv {
 /// Prints a VQP message of `len` bytes. print-vqp.c, vqp_print.
 pub fn vqp_print(ndo: &mut Netdissect, pptr: &[u8], len: u32) -> PrintResult {
     ndo.protocol = "vqp";
-    tcheck_len(pptr, 0, Header::SIZE as usize)?;
+    tcheck_len_longjmp(pptr, 0, Header::SIZE as usize)?;
     if Header::SIZE > len {
         return nd_print_invalid(ndo);
     }
@@ -115,7 +115,7 @@ pub fn vqp_print(ndo: &mut Netdissect, pptr: &[u8], len: u32) -> PrintResult {
     let mut tptr = Header::SIZE as usize;
     let mut tlen = len - Header::SIZE;
     while nitems != 0 && tlen != 0 {
-        tcheck_len(pptr, tptr, Tlv::SIZE as usize)?;
+        tcheck_len_longjmp(pptr, tptr, Tlv::SIZE as usize)?;
         if Tlv::SIZE > tlen {
             return nd_print_invalid(ndo);
         }
@@ -131,7 +131,7 @@ pub fn vqp_print(ndo: &mut Netdissect, pptr: &[u8], len: u32) -> PrintResult {
         if obj_type == 0 || obj_len == 0 {
             return Ok(());
         }
-        tcheck_len(pptr, tptr, usize::from(obj_len))?;
+        tcheck_len_longjmp(pptr, tptr, usize::from(obj_len))?;
         let obj_len = u32::from(obj_len);
         if obj_len > tlen {
             return nd_print_invalid(ndo);

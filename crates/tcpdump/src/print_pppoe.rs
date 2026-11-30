@@ -23,7 +23,7 @@
 
 #![deny(clippy::indexing_slicing)]
 
-use crate::extract::{after, get_be_u16, get_bytes, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u16, get_bytes, get_u8, tcheck_len_longjmp};
 use crate::netdissect::{Netdissect, PrintResult, Stop, nd_print};
 use crate::pcap::PacketHeader;
 use crate::print_ppp::ppp_print;
@@ -100,7 +100,7 @@ pub fn pppoe_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> Result<u32, 
         return Ok(0);
     }
     let length = length - PPPOE_HDRLEN;
-    tcheck_len(bp, 0, PPPOE_HDRLEN as usize)?;
+    tcheck_len_longjmp(bp, 0, PPPOE_HDRLEN as usize)?;
     let first = get_u8(bp, 0)?;
     let pppoe_ver = first >> 4;
     let pppoe_type = first & 0x0f;

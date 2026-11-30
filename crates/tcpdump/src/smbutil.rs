@@ -16,7 +16,7 @@
 
 use crate::extract::{
     get_be_u16, get_be_u32, get_be_u64, get_bytes, get_le_u16, get_le_u32, get_le_u64, get_u8,
-    tcheck_len,
+    ttest_len,
 };
 use crate::netdissect::{Goto, Netdissect, PrintResult, Stop, Truncated, name_text, nd_print};
 use crate::util_print::{
@@ -132,7 +132,7 @@ fn name_interpret(
         return Ok(0);
     }
     while len > 0 {
-        if tcheck_len(data, pos, 2).is_err() || pos + 1 >= maxbuf {
+        if !ttest_len(data, pos, 2) || pos + 1 >= maxbuf {
             return Ok(-1);
         }
         let (high, low) = (get_u8(data, pos)?, get_u8(data, pos + 1)?);
@@ -161,7 +161,7 @@ fn name_ptr(
     }
     let c = get_u8(data, p)?;
     if c & 0xc0 == 0xc0 {
-        if tcheck_len(data, p, 2).is_err() || p + 1 >= maxbuf {
+        if !ttest_len(data, p, 2) || p + 1 >= maxbuf {
             return Ok(None);
         }
         let l = usize::from(get_be_u16(data, p)? & 0x3fff);
@@ -170,7 +170,7 @@ fn name_ptr(
             return Ok(None);
         }
         p = buf + l;
-        if p >= maxbuf || tcheck_len(data, p, 1).is_err() {
+        if p >= maxbuf || !ttest_len(data, p, 1) {
             return Ok(None);
         }
     }
@@ -207,7 +207,7 @@ fn name_len(data: &[u8], mut s: usize, maxbuf: usize) -> Result<Option<usize>, T
             return Ok(None);
         }
         s += usize::from(get_u8(data, s)?) + 1;
-        if tcheck_len(data, s, 1).is_err() {
+        if !ttest_len(data, s, 1) {
             return Ok(None);
         }
     }
@@ -329,7 +329,7 @@ fn unistr(
     let mut text = String::new();
     // The padding that puts the string on an even boundary.
     if use_unicode && !s.wrapping_sub(startbuf).is_multiple_of(2) {
-        if tcheck_len(data, s, 1).is_err() {
+        if !ttest_len(data, s, 1) {
             return Ok((text, None));
         }
         s += 1;
@@ -364,7 +364,7 @@ fn unistr(
         if c == 0 {
             // Counted strings may have a NUL inside. The rest of the data
             // is skipped once it is known to be there.
-            if tcheck_len(data, s, strsize as usize).is_err() {
+            if !ttest_len(data, s, strsize as usize) {
                 return Ok((text, None));
             }
             s += strsize as usize;
@@ -378,7 +378,7 @@ fn unistr(
     }
     if use_unicode && strsize == 1 {
         // Half of a code point.
-        if tcheck_len(data, s, 1).is_err() {
+        if !ttest_len(data, s, 1) {
             return Ok((text, None));
         }
         s += 1;
@@ -444,7 +444,7 @@ fn fdata1(
     unicodestr: bool,
 ) -> Result<usize, Goto> {
     const ATTRIB_FMT: &[u8] = b"READONLY|HIDDEN|SYSTEM|VOLUME|DIR|ARCHIVE|";
-    let tcheck = |pos: usize, len: usize| tcheck_len(data, pos, len).map_err(|_| Goto::Trunc);
+    let tcheck = |pos: usize, len: usize| tcheck(data, pos, len);
     let startbuf = ndo.smb.startbuf;
     let mut reverse = false;
     let mut f = 0;

@@ -23,7 +23,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::{get_ip6addr_string, get_ipaddr_string};
-use crate::extract::{get_be_u16, get_be_u32, get_u8, tcheck_len};
+use crate::extract::{get_be_u16, get_be_u32, get_u8, tcheck_len_longjmp};
 use crate::gmpls::{GMPLS_ENCODING_VALUES, GMPLS_SWITCH_CAP_VALUES, mbps};
 use crate::netdissect::{Netdissect, PrintResult, Stop, nd_print};
 use crate::util_print::{
@@ -929,7 +929,7 @@ fn cpsa_print(ndo: &mut Netdissect, p: &[u8], obj: usize) -> PrintResult {
 /// Prints an LMP message of `length` bytes. print-lmp.c, lmp_print.
 pub fn lmp_print(ndo: &mut Netdissect, pptr: &[u8], length: u32) -> PrintResult {
     ndo.protocol = "lmp";
-    tcheck_len(pptr, 0, Size::COMMON_HEADER as usize)?;
+    tcheck_len_longjmp(pptr, 0, Size::COMMON_HEADER as usize)?;
     let version_res = get_be_u16(pptr, 0)?;
     let version = lmp_extract_version(version_res);
     if version != LMP_VERSION {
@@ -984,7 +984,7 @@ pub fn lmp_print(ndo: &mut Netdissect, pptr: &[u8], length: u32) -> PrintResult 
         let obj_tptr = tptr + Size::OBJECT_HEADER as usize;
         let obj_tlen = lmp_obj_len - Size::OBJECT_HEADER;
         // Did we capture enough for fully decoding the object?
-        tcheck_len(pptr, tptr, lmp_obj_len as usize)?;
+        tcheck_len_longjmp(pptr, tptr, lmp_obj_len as usize)?;
         let hexdump = object_print(ndo, pptr, obj_tptr, obj_tlen, class_num, lmp_obj_ctype)?;
         // An additional hex dump, also of the objects printed above.
         if ndo.vflag > 1 || hexdump {

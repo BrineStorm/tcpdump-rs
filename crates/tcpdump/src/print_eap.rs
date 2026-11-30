@@ -21,7 +21,7 @@
 
 #![deny(clippy::indexing_slicing)]
 
-use crate::extract::{after, get_be_u16, get_be_u32, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u16, get_be_u32, get_u8, ttest_len};
 use crate::netdissect::{Netdissect, PrintResult, nd_print};
 use crate::util_print::{bittok2str, nd_print_trunc, nd_printjnp, tok2str};
 
@@ -156,7 +156,7 @@ pub fn eap_print(ndo: &mut Netdissect, cp: &[u8], length: u32) -> PrintResult {
     if len < 4 {
         return nd_print!(ndo, " (too short for EAP header)");
     }
-    if tcheck_len(cp, 0, usize::from(len16)).is_err() {
+    if !ttest_len(cp, 0, usize::from(len16)) {
         return nd_print_trunc(ndo);
     }
     if code != EAP_REQUEST && code != EAP_RESPONSE {
@@ -271,7 +271,7 @@ fn print_tls_flags(ndo: &mut Netdissect, flags: u8) -> PrintResult {
 /// Prints the EAP over LAN frame in `cp`. print-eap.c, eapol_print.
 pub fn eapol_print(ndo: &mut Netdissect, cp: &[u8]) -> PrintResult {
     ndo.protocol = "eap";
-    if tcheck_len(cp, 0, EAP_FRAME_LEN).is_err() {
+    if !ttest_len(cp, 0, EAP_FRAME_LEN) {
         return nd_print_trunc(ndo);
     }
     let frame_type = get_u8(cp, 1)?;

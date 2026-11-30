@@ -22,7 +22,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::{get_ip6addr_string, get_ipaddr_string};
-use crate::extract::{get_be_u32, get_u8, tcheck_len};
+use crate::extract::{get_be_u32, get_u8, tcheck_len_longjmp};
 use crate::netdissect::{Netdissect, PrintResult, nd_print};
 use crate::rpc_msg::{CB_PROC, CB_VERS, RM_XID};
 use crate::util_print::tok2str;
@@ -59,7 +59,7 @@ const SUNRPC_MSG_VERSION: u32 = 2;
 /// print-sunrpc.c, sunrpc_print.
 pub fn sunrpc_print(ndo: &mut Netdissect, bp: &[u8], length: u32, bp2: &[u8]) -> PrintResult {
     ndo.protocol = "sunrpc";
-    tcheck_len(bp, 0, SUNRPC_MSG_LEN)?;
+    tcheck_len_longjmp(bp, 0, SUNRPC_MSG_LEN)?;
 
     let srcid = format!("0x{:x}", get_be_u32(bp, RM_XID)?);
     let dstid = if ndo.nflag == 0 {

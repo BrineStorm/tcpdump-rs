@@ -24,7 +24,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::get_etheraddr_string;
-use crate::extract::{after, tcheck_len};
+use crate::extract::{after, tcheck_len_longjmp};
 use crate::netdissect::{LladdrInfo, Netdissect, PrintResult, Stop, nd_print};
 use crate::pcap::PacketHeader;
 use crate::print::nd_default_print;
@@ -48,7 +48,7 @@ fn ipfc_hdr_print(ndo: &mut Netdissect, p: &[u8], length: u32) -> PrintResult {
 /// ipfc_print.
 fn ipfc_print(ndo: &mut Netdissect, p: &[u8], length: u32, caplen: u32) -> Result<u32, Stop> {
     ndo.protocol = "ipfc";
-    tcheck_len(p, 0, IPFC_HDRLEN as usize)?;
+    tcheck_len_longjmp(p, 0, IPFC_HDRLEN as usize)?;
     if ndo.eflag != 0 {
         ipfc_hdr_print(ndo, p, length)?;
     }

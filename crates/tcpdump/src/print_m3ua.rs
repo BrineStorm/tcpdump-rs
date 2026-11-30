@@ -26,7 +26,7 @@
 
 #![deny(clippy::indexing_slicing)]
 
-use crate::extract::{after, get_be_u16, get_be_u32, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u16, get_be_u32, get_u8, tcheck_len_longjmp};
 use crate::netdissect::{Netdissect, PrintResult, nd_print};
 use crate::util_print::nd_print_invalid_tcheck;
 use crate::util_print::{nd_print_invalid, tok2str_or_else};
@@ -207,7 +207,7 @@ fn tag_value_print(ndo: &mut Netdissect, buf: &[u8], p: usize, tag: u16, size: u
         }
         _ => nd_print!(ndo, "(length {})", size + Size::PARAM_HEADER)?,
     }
-    tcheck_len(buf, p, size as usize)?;
+    tcheck_len_longjmp(buf, p, size as usize)?;
     Ok(())
 }
 
@@ -236,7 +236,7 @@ fn m3ua_tags_print(ndo: &mut Netdissect, buf: &[u8], size: u32) -> PrintResult {
             0 => 0,
             rest => 4 - rest,
         };
-        tcheck_len(buf, p, usize::from(hdr_len) + align)?;
+        tcheck_len_longjmp(buf, p, usize::from(hdr_len) + align)?;
         tag_value_print(ndo, buf, p, tag, u32::from(hdr_len) - Size::PARAM_HEADER)?;
         p += usize::from(hdr_len) + align;
     }
@@ -250,7 +250,7 @@ pub fn m3ua_print(ndo: &mut Netdissect, buf: &[u8], size: u32) -> PrintResult {
     if size < Size::COMMON_HEADER {
         return nd_print_invalid_tcheck(ndo, buf, 0, size as usize);
     }
-    tcheck_len(buf, 0, Size::COMMON_HEADER as usize)?;
+    tcheck_len_longjmp(buf, 0, Size::COMMON_HEADER as usize)?;
     if get_u8(buf, 0)? != M3UA_REL_1_0 {
         return Ok(());
     }

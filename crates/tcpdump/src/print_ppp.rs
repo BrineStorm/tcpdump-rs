@@ -28,7 +28,7 @@
 use crate::addrtoname::{get_etheraddr_string, get_ipaddr_string};
 use crate::chdlc::{CHDLC_BCAST, CHDLC_UNICAST};
 use crate::ethertype::{ETHERTYPE_IP, ETHERTYPE_IPV6, ETHERTYPE_IPX};
-use crate::extract::{after, get_be_u16, get_be_u24, get_be_u32, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u16, get_be_u24, get_be_u32, get_u8, ttest_len};
 use crate::netdissect::{Goto, Netdissect, PrintResult, Stop, nd_print, tcheck};
 use crate::oui::OUI_VALUES;
 use crate::pcap::PacketHeader;
@@ -721,7 +721,7 @@ fn handle_mlppp(ndo: &mut Netdissect, data: &[u8], p: usize, length: u32) -> Pri
     if ndo.eflag == 0 {
         nd_print!(ndo, "MLPPP, ")?;
     }
-    if length < 2 || tcheck_len(data, p, 2).is_err() {
+    if length < 2 || !ttest_len(data, p, 2) {
         return nd_print!(ndo, "[|mlppp]");
     }
     // Only the 12-bit sequence numbers.
@@ -948,7 +948,7 @@ fn ipcp_option(ndo: &mut Netdissect, data: &[u8], p: usize, length: u32) -> Resu
         }
         _ => dump_unknown_option(ndo, data, p, len)?,
     }
-    if tcheck_len(data, p + 2, (len - 2) as usize).is_ok() {
+    if ttest_len(data, p + 2, (len - 2) as usize) {
         dump_option(ndo, data, p, len)?;
     }
     Ok(len)

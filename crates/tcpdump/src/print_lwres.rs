@@ -30,7 +30,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::{get_ip6addr_string, get_ipaddr_string};
-use crate::extract::{get_be_u16, get_be_u32, get_u8, tcheck_len};
+use crate::extract::{get_be_u16, get_be_u32, get_u8, tcheck_len_longjmp};
 use crate::netdissect::{Netdissect, PrintResult, Stop, nd_print};
 use crate::print_domain::{C_IN, NS_CLASS2STR, NS_TYPE2STR};
 use crate::util_print::{nd_print_invalid, nd_printn_get, tok2str_or_else, unsigned_relts_print};
@@ -112,7 +112,7 @@ fn lwres_printbinlen(ndo: &mut Netdissect, bp: &[u8], p: usize) -> Result<usize,
 fn lwres_printaddr(ndo: &mut Netdissect, bp: &[u8], p0: usize) -> Result<Option<usize>, Stop> {
     let l = usize::from(get_be_u16(bp, p0 + 4)?);
     let p = p0 + LWRES_ADDR_LEN;
-    tcheck_len(bp, p, l)?;
+    tcheck_len_longjmp(bp, p, l)?;
     match get_be_u32(bp, p0)? {
         1 => {
             if l < 4 {
@@ -170,7 +170,7 @@ fn request_print(
 ) -> Result<Option<usize>, Stop> {
     let s = match opcode {
         LWRES_OPCODE_GETADDRSBYNAME => {
-            tcheck_len(bp, p + 8, 2)?;
+            tcheck_len_longjmp(bp, p + 8, 2)?;
             flags_print(ndo, bp, p)?;
             let v = get_be_u32(bp, p + 4)?;
             let both = LWRES_ADDRTYPE_V4 | LWRES_ADDRTYPE_V6;
@@ -188,7 +188,7 @@ fn request_print(
             s + lwres_printname(ndo, bp, l, s)?
         }
         LWRES_OPCODE_GETNAMEBYADDR => {
-            tcheck_len(bp, p, 4)?;
+            tcheck_len_longjmp(bp, p, 4)?;
             flags_print(ndo, bp, p)?;
             let s = p + LWRES_GNBAREQUEST_LEN;
             let Some(advance) = lwres_printaddr(ndo, bp, s)? else {
@@ -197,7 +197,7 @@ fn request_print(
             s + advance
         }
         LWRES_OPCODE_GETRDATABYNAME => {
-            tcheck_len(bp, p + 8, 2)?;
+            tcheck_len_longjmp(bp, p + 8, 2)?;
             flags_print(ndo, bp, p)?;
             type_and_class(ndo, bp, p)?;
             let s = p + LWRES_GRBNREQUEST_LEN;
@@ -219,7 +219,7 @@ fn response_print(
 ) -> Result<Option<usize>, Stop> {
     let s = match opcode {
         LWRES_OPCODE_GETADDRSBYNAME => {
-            tcheck_len(bp, p + 8, 2)?;
+            tcheck_len_longjmp(bp, p + 8, 2)?;
             flags_print(ndo, bp, p)?;
             let naliases = get_be_u16(bp, p + 4)?;
             let naddrs = get_be_u16(bp, p + 6)?;
@@ -239,7 +239,7 @@ fn response_print(
             s
         }
         LWRES_OPCODE_GETNAMEBYADDR => {
-            tcheck_len(bp, p + 6, 2)?;
+            tcheck_len_longjmp(bp, p + 6, 2)?;
             flags_print(ndo, bp, p)?;
             let naliases = get_be_u16(bp, p + 4)?;
             nd_print!(ndo, " {naliases}")?;
@@ -252,7 +252,7 @@ fn response_print(
             s
         }
         LWRES_OPCODE_GETRDATABYNAME => {
-            tcheck_len(bp, p + 14, 2)?;
+            tcheck_len_longjmp(bp, p + 14, 2)?;
             flags_print(ndo, bp, p)?;
             type_and_class(ndo, bp, p)?;
             nd_print!(ndo, " TTL ")?;
@@ -276,7 +276,7 @@ fn response_print(
 /// print-lwres.c, lwres_print.
 pub fn lwres_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResult {
     ndo.protocol = "lwres";
-    tcheck_len(bp, Packet::AUTHLENGTH, 2)?;
+    tcheck_len_longjmp(bp, Packet::AUTHLENGTH, 2)?;
     nd_print!(ndo, " lwres")?;
     let version = get_be_u16(bp, Packet::VERSION)?;
     if ndo.vflag != 0 || version != LWRES_LWPACKETVERSION_0 {
@@ -285,7 +285,7 @@ pub fn lwres_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResult 
     let mut unsupported = false;
     let s = if version != LWRES_LWPACKETVERSION_0 {
         let pkt_len = get_be_u32(bp, Packet::LENGTH)? as usize;
-        tcheck_len(bp, 0, pkt_len)?;
+        tcheck_len_longjmp(bp, 0, pkt_len)?;
         pkt_len
     } else {
         let pktflags = get_be_u16(bp, Packet::PKTFLAGS)?;

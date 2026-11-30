@@ -25,7 +25,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::ethertype::ETHERTYPE_ATALK;
-use crate::extract::{after, get_be_u16, get_be_u24, get_le_u16, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u16, get_be_u24, get_le_u16, get_u8, ttest_len};
 use crate::llc::*;
 use crate::netdissect::{LladdrInfo, Netdissect, Stop, nd_print};
 use crate::oui::*;
@@ -401,7 +401,7 @@ pub fn snap_print(
     bridge_pad: u32,
 ) -> Result<bool, Stop> {
     ndo.protocol = "snap";
-    if tcheck_len(p, 0, 5).is_err() || caplen < 5 || length < 5 {
+    if !ttest_len(p, 0, 5) || caplen < 5 || length < 5 {
         nd_print_trunc(ndo)?;
         return Ok(true);
     }
@@ -525,7 +525,7 @@ fn bridged(
     pad: u32,
     print: impl FnOnce(&mut Netdissect, &[u8], u32, u32) -> Result<(), Stop>,
 ) -> Result<bool, Stop> {
-    if tcheck_len(p, 0, pad as usize).is_err() {
+    if !ttest_len(p, 0, pad as usize) {
         nd_print_trunc(ndo)?;
         return Ok(true);
     }

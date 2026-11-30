@@ -18,7 +18,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::get_ipaddr_string;
-use crate::extract::{get_be_u16, get_be_u32, get_u8, tcheck_len};
+use crate::extract::{get_be_u16, get_be_u32, get_u8, tcheck_len_longjmp};
 use crate::netdissect::{Invalid, Netdissect, PrintResult, Stop, nd_print};
 use crate::util_print::{nd_print_invalid, nd_printjnp, print_unknown_data, tok2str};
 
@@ -104,7 +104,7 @@ pub fn vtp_print(ndo: &mut Netdissect, pptr: &[u8], length: u32) -> PrintResult 
         Err(Invalid::Stop(stop)) => return Err(stop),
     }
     // The label `tcheck_full_packet` of the original.
-    Ok(tcheck_len(pptr, 0, length as usize)?)
+    Ok(tcheck_len_longjmp(pptr, 0, length as usize)?)
 }
 
 /// Returns false where the original goes on to check that the whole
@@ -113,7 +113,7 @@ fn message_print(ndo: &mut Netdissect, pptr: &[u8], length: u32) -> Result<bool,
     if length < VTP_HEADER_LEN {
         return Err(Invalid::Jump);
     }
-    tcheck_len(pptr, 0, VTP_HEADER_LEN as usize)?;
+    tcheck_len_longjmp(pptr, 0, VTP_HEADER_LEN as usize)?;
     let msg_type = get_u8(pptr, 1)?;
     nd_print!(
         ndo,
@@ -192,7 +192,7 @@ fn subset_print(
         if len == 0 {
             break;
         }
-        tcheck_len(pptr, tptr, len as usize)?;
+        tcheck_len_longjmp(pptr, tptr, len as usize)?;
         if len < VTP_VLAN_INFO_FIXED_PART_LEN {
             return Err(Invalid::Jump);
         }
@@ -237,7 +237,7 @@ fn subset_print(
                 nd_print!(ndo, " (TLV goes past the end of the packet)")?;
                 return Err(Invalid::Jump);
             }
-            tcheck_len(pptr, tptr, tlv_size as usize)?;
+            tcheck_len_longjmp(pptr, tptr, tlv_size as usize)?;
             if tlv_len != 1 {
                 nd_print!(ndo, " [TLV length {tlv_len} != 1]")?;
                 return Err(Invalid::Jump);

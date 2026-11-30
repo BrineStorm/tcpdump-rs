@@ -22,7 +22,7 @@
 
 #![deny(clippy::indexing_slicing)]
 
-use crate::extract::{after, get_be_u16, get_be_u32, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u16, get_be_u32, get_u8, ttest_len};
 use crate::llc::LLC_UI;
 use crate::netdissect::{Goto, Netdissect, PrintResult, Stop, nd_print, tcheck};
 use crate::nlpid::*;
@@ -230,7 +230,7 @@ fn fr_frame(ndo: &mut Netdissect, p: &[u8], length: u32) -> Result<u32, Goto> {
     let control = get_u8(p, addr)?;
     if u16::from(control) != LLC_UI && dlci != 0 {
         // Cisco-style encapsulation with an Ethernet type after the address.
-        if tcheck_len(p, addr, 2).is_err() || length < addr_len + 2 {
+        if !ttest_len(p, addr, 2) || length < addr_len + 2 {
             nd_print!(ndo, "UI {control:02x}! ")?;
         } else {
             let ether_type = get_be_u16(p, addr)?;
@@ -786,7 +786,7 @@ pub fn q933_print(ndo: &mut Netdissect, p: &[u8], length: u32) -> PrintResult {
         if iecode == 0 || ielength == 0 {
             return Ok(());
         }
-        if length < u32::from(ielength) || tcheck_len(p, i, ielength.into()).is_err() {
+        if length < u32::from(ielength) || !ttest_len(p, i, ielength.into()) {
             return cut(ndo);
         }
         let ie = after(p, i);

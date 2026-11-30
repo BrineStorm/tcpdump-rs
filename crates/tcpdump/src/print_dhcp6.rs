@@ -47,7 +47,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::get_ip6addr_string;
-use crate::extract::{get_be_u16, get_be_u32, get_u8, tcheck_len};
+use crate::extract::{get_be_u16, get_be_u32, get_u8, ttest_len};
 use crate::netdissect::{Goto, Netdissect, PrintResult, nd_print, tcheck, trunc_here};
 use crate::print_domain::fqdn_print;
 use crate::util_print::{nd_print_trunc, nd_printjn, nd_printjnp, tok2str};
@@ -722,7 +722,7 @@ pub fn dhcp6_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResult 
     ndo.protocol = "dhcp6";
     nd_print!(ndo, "dhcp6")?;
     let ep = bp.len().min(usize::try_from(length).unwrap_or(usize::MAX));
-    if tcheck_len(bp, 0, 4).is_err() {
+    if !ttest_len(bp, 0, 4) {
         return nd_print_trunc(ndo);
     }
     let msgtype = get_u8(bp, 0)?;

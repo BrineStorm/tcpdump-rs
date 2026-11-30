@@ -32,7 +32,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::get_etheraddr_string;
-use crate::extract::{after, get_le_u16, tcheck_len};
+use crate::extract::{after, get_le_u16, tcheck_len_longjmp};
 use crate::netdissect::{MAC_ADDR_LEN, Netdissect, PrintResult, nd_print};
 use crate::util_print::nd_print_invalid_tcheck;
 use crate::util_print::tok2str;
@@ -74,10 +74,10 @@ fn loopback_message_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintRes
             nd_print!(ndo, ", forwarding address {address}")?;
             (after(cp, MAC_ADDR_LEN), len - MAC_ADDR_LEN as u32)
         }
-        _ => return Ok(tcheck_len(cp, 0, len as usize)?),
+        _ => return Ok(tcheck_len_longjmp(cp, 0, len as usize)?),
     };
     nd_print!(ndo, ", data ({len} octets)")?;
-    Ok(tcheck_len(cp, 0, len as usize)?)
+    Ok(tcheck_len_longjmp(cp, 0, len as usize)?)
 }
 
 /// Prints the Loopback packet of `len` bytes at `cp`.
@@ -100,7 +100,7 @@ pub fn loopback_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintResult 
         return nd_print_invalid_tcheck(ndo, cp, 0, len as usize);
     }
     // The octets to skip.
-    tcheck_len(cp, 0, skip_count as usize)?;
+    tcheck_len_longjmp(cp, 0, skip_count as usize)?;
     loopback_message_print(ndo, after(cp, skip_count as usize), len - skip_count)
 }
 

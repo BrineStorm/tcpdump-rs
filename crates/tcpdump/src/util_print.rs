@@ -781,7 +781,7 @@ pub fn nd_print_invalid_tcheck(
     len: usize,
 ) -> PrintResult {
     nd_print_invalid(ndo)?;
-    Ok(crate::extract::tcheck_len(data, offset, len)?)
+    Ok(crate::extract::tcheck_len_longjmp(data, offset, len)?)
 }
 
 /// Dumps up to `len` bytes from `offset` on in hexadecimal, each line

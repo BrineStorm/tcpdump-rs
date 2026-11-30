@@ -35,7 +35,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::get_etheraddr_string;
-use crate::extract::{after, get_be_u16, get_be_u32, get_be_u64, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u16, get_be_u32, get_be_u64, get_u8, tcheck_len_longjmp};
 use crate::netdissect::{Cmp, Invalid, Netdissect, PrintResult, nd_icheckmsg_u, nd_print};
 use crate::print_openflow::{
     Decoder, MsgTypeInfo, Req, of_bitmap_print, of_data_print, of_vendor_name, skip_invalid,
@@ -605,7 +605,7 @@ fn of13_port_print(ndo: &mut Netdissect, cp: &[u8]) -> PrintResult {
     nd_print!(ndo, "'")?;
     let at = 16 + OFP_MAX_PORT_NAME_LEN as usize;
     if ndo.vflag < 2 {
-        return Ok(tcheck_len(cp, at, 32)?);
+        return Ok(tcheck_len_longjmp(cp, at, 32)?);
     }
     for (i, (name, table, unassigned)) in [
         ("config", OFPPC_BM, OFPPC_U),
@@ -637,7 +637,7 @@ fn of13_features_reply_print(ndo: &mut Netdissect, cp: &[u8], _len: u32) -> Prin
     nd_print!(ndo, "\n\t capabilities 0x{capabilities:08x}")?;
     of_bitmap_print(ndo, OFP_CAPABILITIES_BM, capabilities, OFPCAP_U)?;
     // reserved
-    Ok(tcheck_len(cp, 20, 4)?)
+    Ok(tcheck_len_longjmp(cp, 20, 4)?)
 }
 
 /// [OF13] Section 7.3.2. print-openflow-1.3.c, of13_switch_config_msg_print.
@@ -709,7 +709,7 @@ fn of13_port_mod_print(ndo: &mut Netdissect, cp: &[u8], _len: u32) -> PrintResul
         of_bitmap_print(ndo, table, value, unassigned)?;
     }
     // pad3, the last field
-    Ok(tcheck_len(cp, 28, 4)?)
+    Ok(tcheck_len_longjmp(cp, 28, 4)?)
 }
 
 /// [OF13] Section 7.4.3. print-openflow-1.3.c, of13_port_status_print.
@@ -764,7 +764,7 @@ fn hello_elements(ndo: &mut Netdissect, cp: &[u8], len: u32) -> Result<(), Inval
             if elem_type == OFPHET_VERSIONBITMAP {
                 nd_print!(ndo, " (bogus)")?;
             }
-            tcheck_len(cp, at, data_len as usize)?;
+            tcheck_len_longjmp(cp, at, data_len as usize)?;
         }
         at += data_len as usize;
         len -= data_len;
@@ -790,7 +790,7 @@ fn of13_experimenter_message_print(ndo: &mut Netdissect, cp: &[u8], len: u32) ->
 fn of13_queue_get_config_request_print(ndo: &mut Netdissect, cp: &[u8], _len: u32) -> PrintResult {
     nd_print!(ndo, "\n\t port {}", port_name(get_be_u32(cp, 0)?))?;
     // pad, the last field
-    Ok(tcheck_len(cp, 4, 4)?)
+    Ok(tcheck_len_longjmp(cp, 4, 4)?)
 }
 
 /// [OF13] Section 7.4.4. print-openflow-1.3.c, of13_error_print.

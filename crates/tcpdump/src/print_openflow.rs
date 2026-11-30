@@ -33,7 +33,7 @@
 
 #![deny(clippy::indexing_slicing)]
 
-use crate::extract::{after, get_be_u16, get_be_u32, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u16, get_be_u32, get_u8, tcheck_len_longjmp};
 use crate::netdissect::{Invalid, Netdissect, PrintResult, nd_print};
 use crate::oui::OUI_VALUES;
 use crate::print_ascii::hex_and_ascii_print;
@@ -127,7 +127,7 @@ pub(crate) fn skip_invalid(
         Ok(()) => Ok(()),
         Err(Invalid::Jump) => {
             nd_print_invalid(ndo)?;
-            Ok(tcheck_len(cp, 0, len as usize)?)
+            Ok(tcheck_len_longjmp(cp, 0, len as usize)?)
         }
         Err(Invalid::Stop(stop)) => Err(stop),
     }
@@ -171,7 +171,7 @@ pub(crate) fn of_data_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintR
     if ndo.vflag >= 2 {
         hex_and_ascii_print(ndo, "\n\t  ", cp, len)
     } else {
-        Ok(tcheck_len(cp, 0, len as usize)?)
+        Ok(tcheck_len_longjmp(cp, 0, len as usize)?)
     }
 }
 
@@ -198,7 +198,7 @@ fn of_message_print(
             return decoder(ndo, cp, len);
         }
     }
-    Ok(tcheck_len(cp, 0, len as usize)?)
+    Ok(tcheck_len_longjmp(cp, 0, len as usize)?)
 }
 
 /// Prints the OpenFlow messages in `len` bytes of a TCP segment, which
@@ -258,7 +258,7 @@ pub fn openflow_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintResult 
         let Some(body_len) = length.checked_sub(OF_HEADER_FIXLEN) else {
             // A length below the header fails the rest of the segment.
             nd_print_invalid(ndo)?;
-            return Ok(tcheck_len(cp, at, len as usize)?);
+            return Ok(tcheck_len_longjmp(cp, at, len as usize)?);
         };
         of_message_print(ndo, after(cp, at), body_len, mti.as_ref())?;
         if body_len > len {
@@ -274,7 +274,7 @@ pub fn openflow_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintResult 
 /// print-openflow.c, openflow_print, label partial_header.
 fn partial_header(ndo: &mut Netdissect, cp: &[u8], at: usize, len: u32) -> PrintResult {
     nd_print!(ndo, " (end of TCP payload)")?;
-    Ok(tcheck_len(cp, at, len as usize)?)
+    Ok(tcheck_len_longjmp(cp, at, len as usize)?)
 }
 
 #[cfg(test)]

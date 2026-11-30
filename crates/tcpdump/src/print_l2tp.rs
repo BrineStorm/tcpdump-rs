@@ -25,7 +25,7 @@
 
 #![deny(clippy::indexing_slicing)]
 
-use crate::extract::{after, get_be_u16, get_be_u32, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u16, get_be_u32, get_u8, ttest_len};
 use crate::netdissect::{Netdissect, PrintResult, Stop, nd_print};
 use crate::print_ppp::ppp_print;
 use crate::util_print::{fn_print_char, nd_print_trunc, tok2str_or_else};
@@ -493,7 +493,7 @@ fn l2tp_avp_print(ndo: &mut Netdissect, dat: &[u8], length: u32) -> Result<u32, 
     let len = u32::from(flags_len & L2TP_AVP_HDR_LEN_MASK);
     // Give up when the AVP cannot contain its header, or goes past the end
     // of the remaining length of the packet, or of the captured data.
-    if len < AVP_HEADER_SIZE || len > length || tcheck_len(dat, 0, len as usize).is_err() {
+    if len < AVP_HEADER_SIZE || len > length || !ttest_len(dat, 0, len as usize) {
         nd_print_trunc(ndo)?;
         return Ok(0);
     }
@@ -576,7 +576,7 @@ pub fn l2tp_print(ndo: &mut Netdissect, dat: &[u8], length: u32) -> PrintResult 
         // the packet buffer.
         let pad = get_be_u16(dat, cnt as usize)?;
         // ND_TCHECK_LEN goes to the label trunc, which returns normally.
-        if tcheck_len(dat, cnt as usize + 2, pad.into()).is_err() {
+        if !ttest_len(dat, cnt as usize + 2, pad.into()) {
             return nd_print_trunc(ndo);
         }
         cnt += 2 + u32::from(pad);

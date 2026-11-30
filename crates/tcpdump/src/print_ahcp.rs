@@ -29,7 +29,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::{LinkAddr, get_ip6addr_string, get_ipaddr_string, get_linkaddr_string};
-use crate::extract::{after, get_be_u16, get_be_u32, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u16, get_be_u32, get_u8, tcheck_len_longjmp};
 use crate::netdissect::{Netdissect, PrintResult, Truncated, nd_print};
 use crate::util_print::nd_print_invalid_tcheck;
 use crate::util_print::{gmtime, nd_format_time, nd_print_protocol_caps, tok2str};
@@ -206,7 +206,7 @@ fn ahcp1_options_print(ndo: &mut Netdissect, mut cp: &[u8], mut len: u16) -> Pri
             Some(result) => result?,
             None => {
                 nd_print!(ndo, " (Length {option_len})")?;
-                tcheck_len(cp, 0, option_len.into())?;
+                tcheck_len_longjmp(cp, 0, option_len.into())?;
             }
         }
         cp = after(cp, option_len.into());
@@ -246,7 +246,7 @@ fn ahcp1_body_print(ndo: &mut Netdissect, cp: &[u8], mut len: u32) -> PrintResul
     if ndo.vflag >= 2 {
         ahcp1_options_print(ndo, cp, body_len)
     } else {
-        Ok(tcheck_len(cp, 0, body_len.into())?)
+        Ok(tcheck_len_longjmp(cp, 0, body_len.into())?)
     }
 }
 
@@ -262,7 +262,7 @@ pub fn ahcp_print(ndo: &mut Netdissect, cp: &[u8], mut len: u32) -> PrintResult 
     len -= 2;
     if version != AHCP_VERSION_1 {
         nd_print!(ndo, " Version {version} (unknown)")?;
-        return Ok(tcheck_len(cp, 0, len as usize)?);
+        return Ok(tcheck_len_longjmp(cp, 0, len as usize)?);
     }
     nd_print!(ndo, " Version 1")?;
     let fixed = AHCP1_HEADER_FIX_LEN - 2;
@@ -270,7 +270,7 @@ pub fn ahcp_print(ndo: &mut Netdissect, cp: &[u8], mut len: u32) -> PrintResult 
         return nd_print_invalid_tcheck(ndo, cp, 0, len as usize);
     }
     if ndo.vflag == 0 {
-        tcheck_len(cp, 0, fixed as usize)?;
+        tcheck_len_longjmp(cp, 0, fixed as usize)?;
     } else {
         nd_print!(ndo, "\n\tHopcount {}", get_u8(cp, 0)?)?;
         nd_print!(ndo, ", Original Hopcount {}", get_u8(cp, 1)?)?;

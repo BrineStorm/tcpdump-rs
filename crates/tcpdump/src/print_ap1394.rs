@@ -22,7 +22,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::{LinkAddr, get_linkaddr_string};
-use crate::extract::{after, get_be_u16, tcheck_len};
+use crate::extract::{after, get_be_u16, tcheck_len_longjmp};
 use crate::netdissect::{LladdrInfo, Netdissect, PrintResult, Truncated, nd_print};
 use crate::pcap::PacketHeader;
 use crate::print::nd_default_print;
@@ -67,7 +67,7 @@ fn ap1394_hdr_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResult
 /// ap1394_if_print.
 pub fn ap1394_if_print(ndo: &mut Netdissect, h: &PacketHeader, p: &[u8]) -> PrintResult {
     ndo.protocol = "ap1394";
-    tcheck_len(p, 0, FIREWIRE_HDRLEN as usize)?;
+    tcheck_len_longjmp(p, 0, FIREWIRE_HDRLEN as usize)?;
     ndo.ll_hdr_len = ndo.ll_hdr_len.wrapping_add(FIREWIRE_HDRLEN);
     if ndo.eflag != 0 {
         ap1394_hdr_print(ndo, p, h.len)?;

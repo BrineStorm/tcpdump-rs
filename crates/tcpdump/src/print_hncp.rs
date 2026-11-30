@@ -29,7 +29,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::{get_ip6addr_string, get_ipaddr_string};
-use crate::extract::{after, get_be_u16, get_be_u32, get_be_u64, get_bytes, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u16, get_be_u32, get_be_u64, get_bytes, get_u8, ttest_len};
 use crate::netdissect::{Invalid, Netdissect, PrintResult, Stop, Truncated, nd_print};
 use crate::print_bgp::{Decoded, decode_prefix6, prefix_bytes};
 use crate::print_domain::fqdn_print;
@@ -453,7 +453,7 @@ fn tlvs_print(
             newline(ndo, indent)?;
         }
         // A TLV cut by the capture ends this level of TLVs only.
-        if tcheck_len(data, tlv, 4).is_err() {
+        if !ttest_len(data, tlv, 4) {
             nd_print_trunc(ndo)?;
             return Ok(());
         }
@@ -463,7 +463,7 @@ fn tlvs_print(
         let tlv_type = get_be_u16(data, tlv)?;
         let bodylen = u32::from(get_be_u16(data, tlv + 2)?);
         let value = tlv + 4;
-        if tcheck_len(data, value, bodylen as usize).is_err() {
+        if !ttest_len(data, value, bodylen as usize) {
             nd_print_trunc(ndo)?;
             return Ok(());
         }

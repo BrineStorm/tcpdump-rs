@@ -24,7 +24,7 @@
 
 #![deny(clippy::indexing_slicing)]
 
-use crate::extract::{after, get_be_u16, get_be_u24, get_be_u32, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u16, get_be_u24, get_be_u32, get_u8, tcheck_len_longjmp};
 use crate::netdissect::{Netdissect, PrintResult, nd_print};
 use crate::print_ether::ether_print;
 use crate::print_ip::ip_print;
@@ -168,7 +168,7 @@ pub fn nsh_print(ndo: &mut Netdissect, bp: &[u8], len: u32) -> PrintResult {
                     }
                     // The padding of the value.
                     let padding = usize::from(tlv_len_padded - tlv_len);
-                    tcheck_len(bp, off, padding)?;
+                    tcheck_len_longjmp(bp, off, padding)?;
                     off += padding;
                     n += words;
                 }
@@ -178,7 +178,7 @@ pub fn nsh_print(ndo: &mut Netdissect, bp: &[u8], len: u32) -> PrintResult {
     }
     if !past_headers {
         let skip = ((length - 2) * NSH_HDR_WORD_SIZE) as usize;
-        tcheck_len(bp, off, skip)?;
+        tcheck_len_longjmp(bp, off, skip)?;
         off += skip;
     }
     nd_print!(ndo, "{}", if ndo.vflag != 0 { "\n    " } else { ": " })?;

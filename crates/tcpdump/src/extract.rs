@@ -35,20 +35,22 @@ pub fn after(data: &[u8], offset: usize) -> &[u8] {
 }
 
 /// `len` bytes from `offset` on. `GET_CPY_BYTES` and the check of
-/// `ND_TCHECK_LEN`.
+/// `ND_TCHECK_LEN` in a module that defines `ND_LONGJMP_FROM_TCHECK`. Elsewhere
+/// the macro jumps to the label `trunc`, which is `netdissect::tcheck`.
 pub fn get_bytes(data: &[u8], offset: usize, len: usize) -> Result<&[u8], Truncated> {
     let end = offset.checked_add(len).ok_or(Truncated)?;
     data.get(offset..end).ok_or(Truncated)
 }
 
-/// `ND_TCHECK_LEN`.
-pub fn tcheck_len(data: &[u8], offset: usize, len: usize) -> Result<(), Truncated> {
+/// `ND_TCHECK_LEN` in a module that defines `ND_LONGJMP_FROM_TCHECK`. Elsewhere
+/// the macro jumps to the label `trunc`, which is `netdissect::tcheck`.
+pub fn tcheck_len_longjmp(data: &[u8], offset: usize, len: usize) -> Result<(), Truncated> {
     get_bytes(data, offset, len).map(|_| ())
 }
 
 /// `ND_TTEST_LEN`.
 pub fn ttest_len(data: &[u8], offset: usize, len: usize) -> bool {
-    tcheck_len(data, offset, len).is_ok()
+    get_bytes(data, offset, len).is_ok()
 }
 
 /// `N` bytes from `offset` on as an array. `GET_CPY_BYTES`.
@@ -150,7 +152,7 @@ mod tests {
         assert_eq!(get_be_u32(DATA, 0), Ok(0x01020304));
         assert_eq!(get_bytes(DATA, 1, 3), Ok(&[2, 3, 4][..]));
         assert_eq!(get_bytes(DATA, 4, 0), Ok(&[][..]));
-        assert_eq!(tcheck_len(DATA, 0, 4), Ok(()));
+        assert_eq!(tcheck_len_longjmp(DATA, 0, 4), Ok(()));
         assert_eq!(after(DATA, 2), &[3, 4]);
     }
 
@@ -163,7 +165,68 @@ mod tests {
         assert_eq!(get_bytes(DATA, 2, 3), Err(Truncated));
         assert_eq!(get_bytes(DATA, 5, 0), Err(Truncated));
         assert_eq!(get_bytes(DATA, 1, usize::MAX), Err(Truncated));
-        assert_eq!(tcheck_len(DATA, 0, 5), Err(Truncated));
+        assert_eq!(tcheck_len_longjmp(DATA, 0, 5), Err(Truncated));
         assert_eq!(after(DATA, 5), &[] as &[u8]);
+    }
+
+    /// The modules whose C file defines `ND_LONGJMP_FROM_TCHECK` or has a
+    /// label `trunc` that leaves with `nd_trunc_longjmp`, keyed by the name
+    /// of the Rust module.
+    fn longjmp_modules(src: &std::path::Path) -> Vec<String> {
+        let upstream = src.join("../../../upstream");
+        let entries = std::fs::read_dir(&upstream)
+            .expect("the original is missing, clone its release tag into upstream/");
+        let mut names = Vec::new();
+        for entry in entries {
+            let path = entry.expect("an entry of upstream/").path();
+            let Some(name) = path.file_name().and_then(|n| n.to_str()) else {
+                continue;
+            };
+            let Some(stem) = name.strip_suffix(".c") else {
+                continue;
+            };
+            let text = std::fs::read_to_string(&path).expect("a C file of the original");
+            let label_jumps = text
+                .split("trunc:")
+                .skip(1)
+                .any(|rest| rest.trim_start().starts_with("nd_trunc_longjmp("));
+            if text.contains("#define ND_LONGJMP_FROM_TCHECK") || label_jumps {
+                names.push(stem.replace(['-', '.'], "_"));
+            }
+        }
+        names
+    }
+
+    /// `tcheck_len_longjmp` belongs to the modules whose C file leaves with
+    /// longjmp on a failed `ND_TCHECK_LEN`. Elsewhere the macro jumps to a
+    /// label `trunc`, which may print more and return to the caller.
+    #[test]
+    fn the_longjmp_check_is_used_only_where_the_original_jumps() {
+        let src = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+        let longjmp = longjmp_modules(&src);
+        assert!(longjmp.len() > 50, "{} modules", longjmp.len());
+        let mut wrong = Vec::new();
+        for entry in std::fs::read_dir(&src).expect("the sources") {
+            let path = entry.expect("a source file").path();
+            let Some(module) = path.file_stem().and_then(|n| n.to_str()) else {
+                continue;
+            };
+            let Ok(text) = std::fs::read_to_string(&path) else {
+                continue;
+            };
+            // nd_print_invalid_tcheck is the label `invalid` of the printers,
+            // and only modules with longjmp call it.
+            let calls = text.matches("tcheck_len_longjmp(").count()
+                + text.matches("nd_print_invalid_tcheck(").count();
+            let own = match module {
+                "extract" => calls,
+                "util_print" => 2,
+                _ => 0,
+            };
+            if calls > own && !longjmp.iter().any(|m| m == module) {
+                wrong.push(module.to_owned());
+            }
+        }
+        assert_eq!(wrong, Vec::<String>::new());
     }
 }

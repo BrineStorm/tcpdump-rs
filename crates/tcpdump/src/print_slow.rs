@@ -22,7 +22,9 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::get_etheraddr_string;
-use crate::extract::{after, get_be_u16, get_be_u24, get_be_u32, get_be_u64, get_u8, tcheck_len};
+use crate::extract::{
+    after, get_be_u16, get_be_u24, get_be_u32, get_be_u64, get_u8, tcheck_len_longjmp,
+};
 use crate::netdissect::{Netdissect, PrintResult, nd_print};
 use crate::oui::OUI_VALUES;
 use crate::util_print::{bittok2str, print_unknown_data, tok2str, tok2str_or_else};
@@ -339,7 +341,7 @@ fn slow_marker_lacp_print(
         if tlen < tlv_len {
             return nd_print!(ndo, "{TOO_SHORT}");
         }
-        tcheck_len(tptr, 0, tlv_len as usize)?;
+        tcheck_len_longjmp(tptr, 0, tlv_len as usize)?;
         let tlv_tptr = after(tptr, TLV_HEADER_SIZE.into());
         let tlv_tlen = tlv_len - header;
         let bad_length = |ndo: &mut Netdissect, size: u32| {
@@ -416,7 +418,7 @@ fn slow_oam_print(ndo: &mut Netdissect, tptr: &[u8], tlen: u32) -> PrintResult {
     if tlen < OAM_COMMON_HEADER_SIZE {
         return nd_print!(ndo, "{TOO_SHORT}");
     }
-    tcheck_len(tptr, 0, OAM_COMMON_HEADER_SIZE as usize)?;
+    tcheck_len_longjmp(tptr, 0, OAM_COMMON_HEADER_SIZE as usize)?;
     let flags = get_be_u16(tptr, 0)?;
     let code = get_u8(tptr, 2)?;
     let tptr = after(tptr, OAM_COMMON_HEADER_SIZE as usize);
@@ -478,7 +480,7 @@ fn oam_tlvs_print(
             return nd_print!(ndo, "{TOO_SHORT}");
         }
         if kind == OamTlvs::Info {
-            tcheck_len(tptr, 0, TLV_HEADER_SIZE.into())?;
+            tcheck_len_longjmp(tptr, 0, TLV_HEADER_SIZE.into())?;
         }
         let tlv_type = get_u8(tptr, 0)?;
         let length = get_u8(tptr, 1)?;
@@ -506,7 +508,7 @@ fn oam_tlvs_print(
         if tlen < length.into() {
             return nd_print!(ndo, "{TOO_SHORT}");
         }
-        tcheck_len(tptr, 0, length.into())?;
+        tcheck_len_longjmp(tptr, 0, length.into())?;
         let hexdump = match (kind, tlv_type) {
             (OamTlvs::Info, SLOW_OAM_INFO_TYPE_LOCAL | SLOW_OAM_INFO_TYPE_REMOTE) => {
                 oam_info_print(ndo, tptr)?

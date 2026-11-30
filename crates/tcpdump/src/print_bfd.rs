@@ -17,7 +17,7 @@
 
 #![deny(clippy::indexing_slicing)]
 
-use crate::extract::{get_be_u32, get_u8, tcheck_len};
+use crate::extract::{get_be_u32, get_u8, tcheck_len_longjmp};
 use crate::netdissect::{Netdissect, PrintResult, nd_print};
 use crate::udp::{BFD_CONTROL_PORT, BFD_ECHO_PORT, BFD_LAG_PORT, BFD_MULTIHOP_PORT};
 use crate::util_print::{bittok2str, nd_printn_get, print_unknown_data, tok2str};
@@ -96,7 +96,7 @@ const BFD_V1_STATE_VALUES: &[(u8, &str)] = &[(0, "AdminDown"), (1, "Down"), (2, 
 /// packet. print-bfd.c, auth_print.
 fn auth_print(ndo: &mut Netdissect, bp: &[u8]) -> PrintResult {
     let auth = BFD_HEADER_LEN;
-    tcheck_len(bp, auth, BFD_AUTH_HEADER_LEN)?;
+    tcheck_len_longjmp(bp, auth, BFD_AUTH_HEADER_LEN)?;
     let auth_type = get_u8(bp, auth)?;
     let auth_len = get_u8(bp, auth + 1)?;
     nd_print!(
@@ -131,7 +131,7 @@ fn auth_print(ndo: &mut Netdissect, bp: &[u8]) -> PrintResult {
     )?;
     // The whole digest must be in the capture before its label prints.
     let digest = auth + 8;
-    tcheck_len(bp, digest, hash_len)?;
+    tcheck_len_longjmp(bp, digest, hash_len)?;
     nd_print!(ndo, "\n\t  {hash_name}: ")?;
     for i in 0..hash_len {
         nd_print!(ndo, "{:02x}", get_u8(bp, digest + i)?)?;
@@ -201,7 +201,7 @@ pub fn bfd_print(ndo: &mut Netdissect, bp: &[u8], len: u32, port: u16) -> PrintR
         return unknown_data_print(ndo, bp, len);
     };
 
-    tcheck_len(bp, 0, BFD_HEADER_LEN)?;
+    tcheck_len_longjmp(bp, 0, BFD_HEADER_LEN)?;
     let version_diag = get_u8(bp, 0)?;
     let version = version_diag >> 5;
     let flags = get_u8(bp, 1)?;

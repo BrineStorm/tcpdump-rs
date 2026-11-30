@@ -28,7 +28,7 @@
 
 #![deny(clippy::indexing_slicing)]
 
-use crate::extract::{after, get_be_u32, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u32, get_u8, tcheck_len_longjmp};
 use crate::mpls::{mpls_label, mpls_stack, mpls_tc, mpls_ttl};
 use crate::netdissect::{Netdissect, PrintResult, nd_print};
 use crate::print::nd_default_print;
@@ -76,7 +76,7 @@ pub fn mpls_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResult {
     let label_entry = loop {
         if length < 4 {
             nd_print_invalid(ndo)?;
-            tcheck_len(bp, at, usize::try_from(length).unwrap_or(usize::MAX))?;
+            tcheck_len_longjmp(bp, at, usize::try_from(length).unwrap_or(usize::MAX))?;
             return Ok(());
         }
         let entry = get_be_u32(bp, at)?;

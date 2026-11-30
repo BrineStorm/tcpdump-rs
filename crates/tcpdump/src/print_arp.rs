@@ -23,7 +23,7 @@
 
 use crate::addrtoname::{LinkAddr, get_ipaddr_string, get_linkaddr_string};
 use crate::ethertype::{ETHERTYPE_IP, ETHERTYPE_TRAIL};
-use crate::extract::{get_be_u16, get_bytes, get_u8, tcheck_len};
+use crate::extract::{get_be_u16, get_bytes, get_u8, tcheck_len_longjmp};
 use crate::netdissect::{Netdissect, PrintResult, nd_print};
 use crate::print::nd_default_print;
 use crate::print_ether::ETHERTYPE_VALUES;
@@ -140,7 +140,7 @@ fn atmarp_addr_print(
 
 /// Prints ATM ARP of RFC 2225. print-arp.c, atmarp_print.
 fn atmarp_print(ndo: &mut Netdissect, p: &[u8], length: u32, caplen: u32) -> PrintResult {
-    tcheck_len(p, 0, ATMARP_HDRLEN)?;
+    tcheck_len_longjmp(p, 0, ATMARP_HDRLEN)?;
     let hrd = get_be_u16(p, 0)?;
     let pro = get_be_u16(p, 2)?;
     let op = get_be_u16(p, 6)?;
@@ -157,7 +157,7 @@ fn atmarp_print(ndo: &mut Netdissect, p: &[u8], length: u32, caplen: u32) -> Pri
     let tha = (spa + spa_len, tha_len);
     let tsa = (tha.0 + tha_len, tsa_len);
     let tpa = tsa.0 + tsa_len;
-    tcheck_len(p, tpa, tpa_len)?;
+    tcheck_len_longjmp(p, tpa, tpa_len)?;
 
     if ndo.eflag == 0 {
         nd_print!(ndo, "ARP, ")?;
@@ -215,7 +215,7 @@ fn atmarp_print(ndo: &mut Netdissect, p: &[u8], length: u32, caplen: u32) -> Pri
 /// Prints an ARP or RARP packet. print-arp.c, arp_print.
 pub fn arp_print(ndo: &mut Netdissect, p: &[u8], length: u32, caplen: u32) -> PrintResult {
     ndo.protocol = "arp";
-    tcheck_len(p, 0, ARP_HDRLEN)?;
+    tcheck_len_longjmp(p, 0, ARP_HDRLEN)?;
     let hrd = get_be_u16(p, 0)?;
     let pro = get_be_u16(p, 2)?;
     let op = get_be_u16(p, 6)?;
@@ -232,7 +232,7 @@ pub fn arp_print(ndo: &mut Netdissect, p: &[u8], length: u32, caplen: u32) -> Pr
     let spa = sha + hrd_len;
     let tha = spa + proto_len;
     let tpa = tha + hrd_len;
-    tcheck_len(p, tpa, proto_len)?;
+    tcheck_len_longjmp(p, tpa, proto_len)?;
 
     if ndo.eflag == 0 {
         nd_print!(ndo, "ARP, ")?;

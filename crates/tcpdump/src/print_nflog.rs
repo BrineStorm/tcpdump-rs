@@ -27,7 +27,7 @@
 
 #![deny(clippy::indexing_slicing)]
 
-use crate::extract::{after, get_be_u16, get_le_u16, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u16, get_le_u16, get_u8, ttest_len};
 use crate::netdissect::{Netdissect, PrintResult, nd_print};
 use crate::pcap::PacketHeader;
 use crate::print::nd_default_print;
@@ -100,7 +100,9 @@ pub fn nflog_if_print(ndo: &mut Netdissect, h: &PacketHeader, p: &[u8]) -> Print
         return Ok(());
     }
     ndo.ll_hdr_len = ndo.ll_hdr_len.wrapping_add(Hdr::SIZE);
-    tcheck_len(hdr, 0, Hdr::SIZE as usize)?;
+    if !ttest_len(hdr, 0, Hdr::SIZE as usize) {
+        return nd_print_trunc(ndo);
+    }
     let version = get_u8(hdr, Hdr::VERSION)?;
     if version != 0 {
         return nd_print!(ndo, "version {version} (unknown)");
@@ -118,7 +120,10 @@ pub fn nflog_if_print(ndo: &mut Netdissect, h: &PacketHeader, p: &[u8]) -> Print
             truncated = true;
             break;
         }
-        tcheck_len(p, off, usize::from(Tlv::SIZE))?;
+        if !ttest_len(p, off, usize::from(Tlv::SIZE)) {
+            truncated = true;
+            break;
+        }
         let mut size = get_le_u16(p, off + Tlv::LENGTH)?;
         if size % 4 != 0 {
             size = size.wrapping_add(4 - size % 4);

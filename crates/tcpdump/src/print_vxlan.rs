@@ -17,7 +17,7 @@
 
 #![deny(clippy::indexing_slicing)]
 
-use crate::extract::{after, get_be_u24, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u24, get_u8, tcheck_len_longjmp};
 use crate::netdissect::{Netdissect, PrintResult, nd_print};
 use crate::print_ether::ether_print;
 use crate::util_print::{bittok2str_nosep, nd_print_invalid, nd_print_protocol_caps};
@@ -44,7 +44,7 @@ pub fn vxlan_print(ndo: &mut Netdissect, bp: &[u8], len: u32) -> PrintResult {
     // Three reserved bytes before the VNI and one after it.
     let vni = get_be_u24(bp, 4)?;
     nd_print!(ndo, "vni {vni}\n")?;
-    tcheck_len(bp, 7, 1)?;
+    tcheck_len_longjmp(bp, 7, 1)?;
     let bp = after(bp, VXLAN_HDR_LEN as usize);
     let caplen = u32::try_from(bp.len()).unwrap_or(u32::MAX);
     ether_print(ndo, bp, len - VXLAN_HDR_LEN, caplen)?;

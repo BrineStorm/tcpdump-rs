@@ -22,7 +22,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::get_ipaddr_string;
-use crate::extract::{after, get_be_u16, get_be_u32, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u16, get_be_u32, get_u8, tcheck_len_longjmp};
 use crate::netdissect::{Netdissect, PrintResult, Stop, nd_print};
 use crate::util_print::{nd_print_invalid, nd_printjnp, tok2str};
 
@@ -89,7 +89,7 @@ pub fn wb_print(ndo: &mut Netdissect, hdr: &[u8], len: u32) -> PrintResult {
     if len < PKT_HDR_SIZE {
         return nd_print_invalid(ndo);
     }
-    tcheck_len(hdr, 0, PKT_HDR_SIZE as usize)?;
+    tcheck_len_longjmp(hdr, 0, PKT_HDR_SIZE as usize)?;
     let len = len - PKT_HDR_SIZE;
     if get_u8(hdr, 11)? != 0 {
         nd_print!(ndo, "*")?;
@@ -146,7 +146,7 @@ fn wb_id(ndo: &mut Netdissect, id: &[u8], len: u32) -> Result<bool, Stop> {
     let (msid, muid) = page(ndo, id, 4)?;
     nd_print!(ndo, " {slot}/{sid}:{uid} (max {mslot}/{msid}:{muid}) ")?;
     // The rest of the fixed part.
-    tcheck_len(id, 0, PKT_ID_SIZE as usize)?;
+    tcheck_len_longjmp(id, 0, PKT_ID_SIZE as usize)?;
     let nid = get_be_u16(id, 24)?;
     let ids_len = ID_OFF_SIZE as u32 * u32::from(nid);
     if len < ids_len {
@@ -182,7 +182,7 @@ fn wb_preq(ndo: &mut Netdissect, preq: &[u8], len: u32) -> Result<bool, Stop> {
     let (sid, uid) = page(ndo, preq, 0)?;
     nd_print!(ndo, " need {low}/{sid}:{uid}")?;
     // The rest of the fixed part.
-    tcheck_len(preq, 0, PKT_PREQ_SIZE as usize)?;
+    tcheck_len_longjmp(preq, 0, PKT_PREQ_SIZE as usize)?;
     Ok(true)
 }
 
@@ -200,7 +200,7 @@ fn wb_prep(ndo: &mut Netdissect, prep: &[u8], len: u32) -> Result<bool, Stop> {
         let (sid, uid) = page(ndo, prep, ps + 4)?;
         nd_print!(ndo, " {slot}/{sid}:{uid}")?;
         // The rest of the fixed part.
-        tcheck_len(prep, ps, PGSTATE_SIZE)?;
+        tcheck_len_longjmp(prep, ps, PGSTATE_SIZE)?;
         // The original reads one byte of the 16-bit count.
         let nid = get_u8(prep, ps + 12)?;
         ps = id_offs_print(ndo, prep, ps + PGSTATE_SIZE, nid.into())?;

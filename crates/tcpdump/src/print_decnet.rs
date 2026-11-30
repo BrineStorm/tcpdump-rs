@@ -21,7 +21,7 @@
 
 #![deny(clippy::indexing_slicing)]
 
-use crate::extract::{after, get_le_u16, get_u8, tcheck_len};
+use crate::extract::{after, get_le_u16, get_u8, tcheck_len_longjmp};
 use crate::netdissect::{Invalid, Netdissect, PrintResult, nd_print};
 use crate::print::nd_default_print;
 use crate::util_print::{nd_print_invalid, tok2str_or_else};
@@ -246,7 +246,7 @@ fn decnet(ndo: &mut Netdissect, ap: &[u8], length: u32, caplen: u32) -> Result<(
             nd_print!(ndo, " (length {length} < {})", padlen + 2)?;
             return Err(Invalid::Jump);
         }
-        tcheck_len(ap, 2, padlen as usize)?;
+        tcheck_len_longjmp(ap, 2, padlen as usize)?;
         ap = after(ap, padlen as usize);
         length -= padlen;
         caplen = caplen.saturating_sub(padlen);
@@ -269,7 +269,7 @@ fn decnet(ndo: &mut Netdissect, ap: &[u8], length: u32, caplen: u32) -> Result<(
                 nd_print!(ndo, " (length {length} < {LONGHDR_SIZE})")?;
                 return Err(Invalid::Jump);
             }
-            tcheck_len(rh, 0, LONGHDR_SIZE as usize)?;
+            tcheck_len_longjmp(rh, 0, LONGHDR_SIZE as usize)?;
             // lg_dst and lg_src, the node addresses after the HIORD
             // prefix, and lg_visits.
             let dst = get_le_u16(rh, 7)?;
@@ -333,7 +333,7 @@ fn print_decnet_ctlmsg(
         RMF_INIT => {
             nd_print!(ndo, "init ")?;
             need(length, INITMSG_SIZE)?;
-            tcheck_len(rh, 0, INITMSG_SIZE as usize)?;
+            tcheck_len_longjmp(rh, 0, INITMSG_SIZE as usize)?;
             // in_src, in_info, in_blksize, in_vers, in_eco, in_ueco and
             // in_hello.
             let src = get_le_u16(rh, 1)?;
@@ -369,7 +369,7 @@ fn print_decnet_ctlmsg(
         RMF_L1ROUT => {
             nd_print!(ndo, "lev-1-routing ")?;
             need(length, L1ROUT_SIZE)?;
-            tcheck_len(rh, 0, L1ROUT_SIZE as usize)?;
+            tcheck_len_longjmp(rh, 0, L1ROUT_SIZE as usize)?;
             let src = get_le_u16(rh, 1)?;
             nd_print!(ndo, "src {} ", dnaddr_string(src))?;
             print_routes(
@@ -382,7 +382,7 @@ fn print_decnet_ctlmsg(
         RMF_L2ROUT => {
             nd_print!(ndo, "lev-2-routing ")?;
             need(length, L2ROUT_SIZE)?;
-            tcheck_len(rh, 0, L2ROUT_SIZE as usize)?;
+            tcheck_len_longjmp(rh, 0, L2ROUT_SIZE as usize)?;
             let src = get_le_u16(rh, 1)?;
             nd_print!(ndo, "src {} ", dnaddr_string(src))?;
             print_routes(
@@ -395,7 +395,7 @@ fn print_decnet_ctlmsg(
         RMF_RHELLO => {
             nd_print!(ndo, "router-hello ")?;
             need(length, RHELLOMSG_SIZE)?;
-            tcheck_len(rh, 0, RHELLOMSG_SIZE as usize)?;
+            tcheck_len_longjmp(rh, 0, RHELLOMSG_SIZE as usize)?;
             // rh_vers, rh_eco, rh_ueco, the node address of rh_src,
             // rh_info, rh_blksize, rh_priority and rh_hello.
             let vers = get_u8(rh, 1)?;
@@ -469,7 +469,7 @@ fn print_routes(ndo: &mut Netdissect, rp: &[u8], mut len: u32, kind: &str) -> Pr
     let mut offset = 0;
     // The last short is a checksum.
     while len > 6 {
-        tcheck_len(rp, offset, 6)?;
+        tcheck_len_longjmp(rp, offset, 6)?;
         let count = u32::from(get_le_u16(rp, offset)?);
         if count > 1024 {
             // Seems to be bogus from here on.
@@ -557,7 +557,7 @@ fn print_acks(
     other: (&str, &str),
 ) -> Result<(), Invalid> {
     need(nsplen, ACKMSG_SIZE)?;
-    tcheck_len(nsp, 0, ACKMSG_SIZE as usize)?;
+    tcheck_len_longjmp(nsp, 0, ACKMSG_SIZE as usize)?;
     // ak_acknum of struct ackmsg.
     let ack = get_le_u16(nsp, 5)?;
     if ack & SGQ_ACK != 0 {

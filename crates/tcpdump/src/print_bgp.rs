@@ -39,7 +39,7 @@ use crate::addrtoname::{
 };
 use crate::af::{AF_VALUES, AFNUM_INET, AFNUM_INET6, AFNUM_L2VPN, AFNUM_NSAP, AFNUM_VPLS};
 use crate::extract::{
-    after, get_be_u16, get_be_u24, get_be_u32, get_be_u64, get_bytes, get_u8, tcheck_len,
+    after, get_be_u16, get_be_u24, get_be_u32, get_be_u64, get_bytes, get_u8, ttest_len,
 };
 use crate::l2vpn::L2VPN_ENCAPS_VALUES;
 use crate::netdissect::{
@@ -674,7 +674,7 @@ fn bgp_vpn_sg_print(ndo: &Netdissect, pptr: &[u8], buf: &mut String) -> Result<u
         let addr_length = get_u8(pptr, offset)?;
         offset += 1;
         let bytes = usize::from(addr_length >> 3);
-        if tcheck_len(pptr, offset, bytes).is_err() {
+        if !ttest_len(pptr, offset, bytes) {
             break;
         }
         total_length += u32::from(addr_length >> 3) + 1;
@@ -2422,7 +2422,7 @@ fn bgp_route_refresh_print(ndo: &mut Netdissect, dat: &[u8], length: u32) -> Res
 /// Prints a message of `length` bytes. Returns false after a cut header,
 /// which ends the printing of the segment. print-bgp.c, bgp_pdu_print.
 fn bgp_pdu_print(ndo: &mut Netdissect, dat: &[u8], length: u32) -> Result<bool, Stop> {
-    if tcheck_len(dat, 0, BGP_SIZE).is_err() {
+    if !ttest_len(dat, 0, BGP_SIZE) {
         nd_print_trunc(ndo)?;
         return Ok(false);
     }
@@ -2436,7 +2436,7 @@ fn bgp_pdu_print(ndo: &mut Netdissect, dat: &[u8], length: u32) -> Result<bool, 
         BGP_KEEPALIVE => {}
         BGP_ROUTE_REFRESH => trunc_here(ndo, |ndo| bgp_route_refresh_print(ndo, dat, length))?,
         _ => {
-            if tcheck_len(dat, 0, length as usize).is_err() {
+            if !ttest_len(dat, 0, length as usize) {
                 nd_print_trunc(ndo)?;
                 return Ok(false);
             }
@@ -2472,7 +2472,7 @@ pub fn bgp_print(ndo: &mut Netdissect, dat: &[u8], _length: u32) -> PrintResult 
 
         // A BGP header.
         let bgp = after(dat, p);
-        if tcheck_len(bgp, 0, BGP_SIZE).is_err() {
+        if !ttest_len(bgp, 0, BGP_SIZE) {
             return nd_print_trunc(ndo);
         }
         if start != p {
@@ -2484,7 +2484,7 @@ pub fn bgp_print(ndo: &mut Netdissect, dat: &[u8], _length: u32) -> PrintResult 
             nd_print_invalid(ndo)?;
             break;
         }
-        if tcheck_len(bgp, 0, hlen.into()).is_ok() {
+        if ttest_len(bgp, 0, hlen.into()) {
             if !bgp_pdu_print(ndo, bgp, hlen.into())? {
                 return Ok(());
             }

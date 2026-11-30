@@ -23,7 +23,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::checksum::verify_crc10_cksum;
-use crate::extract::{after, get_be_u16, get_be_u24, get_be_u32, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u16, get_be_u24, get_be_u32, get_u8, tcheck_len_longjmp};
 use crate::llc::{LLC_UI, LLCSAP_IP, LLCSAP_ISONS, LLCSAP_SNAP};
 use crate::netdissect::{Netdissect, PrintResult, Stop, nd_print};
 use crate::pcap::PacketHeader;
@@ -219,7 +219,7 @@ pub fn atm_if_print(ndo: &mut Netdissect, h: &PacketHeader, p: &[u8]) -> PrintRe
             )?;
         }
         // The whole header is checked.
-        tcheck_len(p, 0, 20)?;
+        tcheck_len_longjmp(p, 0, 20)?;
         p = after(p, 20);
         length = length.wrapping_sub(20);
         caplen = caplen.wrapping_sub(20);
@@ -325,7 +325,7 @@ pub fn oam_print(ndo: &mut Netdissect, p: &[u8], length: u32, hec: u32) -> Print
     // The function specific fields after the byte of the types.
     let fields = after(p, OAM_CELLTYPE_FUNCTYPE_LEN);
     if cell_type == OAM_CELLTYPE_FM && func_type == OAM_FM_FUNCTYPE_LOOPBACK {
-        tcheck_len(fields, 0, OAM_FM_LOOPBACK_LEN)?;
+        tcheck_len_longjmp(fields, 0, OAM_FM_LOOPBACK_LEN)?;
         let indicator = get_u8(fields, 0)? & OAM_FM_LOOPBACK_INDICATOR_MASK;
         let indicator = tok2str(OAM_FM_LOOPBACK_INDICATOR_VALUES, indicator).unwrap_or("Unknown");
         let tag = get_be_u32(fields, 1)?;
@@ -340,7 +340,7 @@ pub fn oam_print(ndo: &mut Netdissect, p: &[u8], length: u32, hec: u32) -> Print
     } else if cell_type == OAM_CELLTYPE_FM
         && (func_type == OAM_FM_FUNCTYPE_AIS || func_type == OAM_FM_FUNCTYPE_RDI)
     {
-        tcheck_len(fields, 0, OAM_FM_AIS_RDI_LEN)?;
+        tcheck_len_longjmp(fields, 0, OAM_FM_AIS_RDI_LEN)?;
         nd_print!(ndo, "\n\tFailure-type 0x{:02x}", get_u8(fields, 0)?)?;
         nd_print!(ndo, "\n\tLocation-ID ")?;
         id_print(ndo, fields, 1, 16)?;

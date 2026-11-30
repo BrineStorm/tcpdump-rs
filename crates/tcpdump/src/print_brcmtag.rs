@@ -21,7 +21,7 @@
 
 #![deny(clippy::indexing_slicing)]
 
-use crate::extract::{after, get_u8, tcheck_len};
+use crate::extract::{after, get_u8, tcheck_len_longjmp};
 use crate::netdissect::{Netdissect, PrintResult, nd_print};
 use crate::pcap::PacketHeader;
 use crate::print_ether::{ether_print, ether_switch_tag_print};
@@ -56,7 +56,7 @@ const BRCM_TAG_RC_VALUES: &[(u8, &str)] = &[
 
 /// print-brcmtag.c, brcm_tag_print.
 fn brcm_tag_print(ndo: &mut Netdissect, bp: &[u8]) -> PrintResult {
-    tcheck_len(bp, 0, BRCM_TAG_LEN as usize)?;
+    tcheck_len_longjmp(bp, 0, BRCM_TAG_LEN as usize)?;
     let (tag0, tag1) = (get_u8(bp, 0)?, get_u8(bp, 1)?);
     let (tag2, tag3) = (get_u8(bp, 2)?, get_u8(bp, 3)?);
     nd_print!(ndo, "BRCM tag OP: {}", if tag0 != 0 { "IG" } else { "EG" })?;
@@ -94,7 +94,7 @@ pub fn brcm_tag_if_print(ndo: &mut Netdissect, h: &PacketHeader, p: &[u8]) -> Pr
 /// frame. print-brcmtag.c, brcm_tag_prepend_if_print.
 pub fn brcm_tag_prepend_if_print(ndo: &mut Netdissect, h: &PacketHeader, p: &[u8]) -> PrintResult {
     ndo.protocol = "brcm-tag-prepend";
-    tcheck_len(p, 0, BRCM_TAG_LEN as usize)?;
+    tcheck_len_longjmp(p, 0, BRCM_TAG_LEN as usize)?;
     ndo.ll_hdr_len = ndo.ll_hdr_len.wrapping_add(BRCM_TAG_LEN);
     if ndo.eflag != 0 {
         brcm_tag_print(ndo, p)?;

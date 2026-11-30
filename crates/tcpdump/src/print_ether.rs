@@ -27,7 +27,7 @@
 
 use crate::addrtoname::{get_etheraddr_string, ieee8021q_tci_string};
 use crate::ethertype::*;
-use crate::extract::{after, get_be_u16, tcheck_len};
+use crate::extract::{after, get_be_u16, tcheck_len_longjmp};
 use crate::netdissect::{
     Cmp, Invalid, LladdrInfo, MAC_ADDR_LEN, Netdissect, PrintResult, Stop, nd_icheckmsg_u, nd_print,
 };
@@ -448,7 +448,7 @@ pub fn ether_if_print(ndo: &mut Netdissect, h: &PacketHeader, p: &[u8]) -> Print
 /// Prints an Ethernet frame after a pseudo-header of `skip` bytes.
 fn skip_and_print(ndo: &mut Netdissect, h: &PacketHeader, p: &[u8], skip: u32) -> PrintResult {
     let skip_len = skip as usize;
-    tcheck_len(p, 0, skip_len)?;
+    tcheck_len_longjmp(p, 0, skip_len)?;
     ndo.ll_hdr_len = ndo.ll_hdr_len.wrapping_add(skip);
     let hdrlen = ether_print(
         ndo,
@@ -525,7 +525,7 @@ pub fn ethertype_print(
                 return Ok(true);
             }
             // The original skips one byte here without saying why.
-            tcheck_len(p, 0, 1)?;
+            tcheck_len_longjmp(p, 0, 1)?;
             isoclns_print(ndo, after(p, 1), length - 1)?;
         }
         ETHERTYPE_PPPOED | ETHERTYPE_PPPOES | ETHERTYPE_PPPOED2 | ETHERTYPE_PPPOES2 => {

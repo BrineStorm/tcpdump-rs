@@ -31,7 +31,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::get_etheraddr_string;
-use crate::extract::{after, get_be_u16, get_be_u32, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u16, get_be_u32, get_u8, tcheck_len_longjmp};
 use crate::netdissect::{MAC_ADDR_LEN, Netdissect, PrintResult, nd_print};
 use crate::util_print::nd_print_invalid_tcheck;
 use crate::util_print::{bittok2str_or, nd_printn_get, tok2str, tok2str_or_else};
@@ -144,7 +144,7 @@ fn aoev1_issue_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintResult {
         nd_print!(ndo, ", lba{i}: {}", get_u8(cp, off)?)?;
     }
     // Two reserved bytes.
-    tcheck_len(cp, 10, 2)?;
+    tcheck_len_longjmp(cp, 10, 2)?;
     let len = len - AOEV1_ISSUE_ARG_LEN;
     if len != 0 {
         nd_print!(ndo, "\n\tData: {len} bytes")?;

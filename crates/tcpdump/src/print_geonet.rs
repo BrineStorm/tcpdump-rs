@@ -18,7 +18,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::{LinkAddr, get_linkaddr_string};
-use crate::extract::{after, get_be_u16, get_be_u32, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u16, get_be_u32, get_u8, tcheck_len_longjmp};
 use crate::netdissect::{LladdrInfo, Netdissect, PrintResult, nd_print};
 use crate::print::nd_default_print;
 use crate::util_print::{nd_print_invalid, tok2str};
@@ -142,7 +142,7 @@ pub fn geonet_print(
     nd_print!(ndo, "HopLim:{hop_limit} ")?;
     nd_print!(ndo, "Payload:{payload_length} ")?;
     print_long_pos_vector(ndo, after(bp, 8))?;
-    tcheck_len(bp, 0, COMMON_HDR_LEN as usize)?;
+    tcheck_len_longjmp(bp, 0, COMMON_HDR_LEN as usize)?;
     let mut length = length - COMMON_HDR_LEN;
     let mut bp = after(bp, COMMON_HDR_LEN as usize);
 
@@ -152,7 +152,7 @@ pub fn geonet_print(
             nd_print!(ndo, " (header size {hdr_size} > {length})")?;
             return nd_print_invalid(ndo);
         }
-        tcheck_len(bp, 0, hdr_size as usize)?;
+        tcheck_len_longjmp(bp, 0, hdr_size as usize)?;
         length -= hdr_size;
         bp = after(bp, hdr_size as usize);
         if let 1 | 2 = next_hdr {

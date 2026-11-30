@@ -16,7 +16,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::{get_ip6addr_string, get_ipaddr_string};
-use crate::extract::{after, get_be_u16, get_be_u32, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u16, get_be_u32, get_u8, tcheck_len_longjmp};
 use crate::l2vpn::MPLS_PW_TYPES_VALUES;
 use crate::netdissect::{Netdissect, PrintResult, Stop, nd_print};
 use crate::ntp::p_ntp_time;
@@ -169,7 +169,7 @@ pub fn lspping_print(ndo: &mut Netdissect, pptr: &[u8], len: u32) -> PrintResult
     if len < COMMON_HEADER_LEN {
         return packet_too_short(ndo);
     }
-    tcheck_len(pptr, 0, at(COMMON_HEADER_LEN))?;
+    tcheck_len_longjmp(pptr, 0, at(COMMON_HEADER_LEN))?;
     let version = get_be_u16(pptr, 0)?;
     if version != LSPPING_VERSION {
         nd_print!(ndo, "LSP-PING version {version} packet not supported")?;
@@ -249,7 +249,7 @@ pub fn lspping_print(ndo: &mut Netdissect, pptr: &[u8], len: u32) -> PrintResult
         if tlen < tlv_len + TLV_HEADER_LEN {
             return packet_too_short(ndo);
         }
-        tcheck_len(pptr, tlv_tptr, at(tlv_len))?;
+        tcheck_len_longjmp(pptr, tlv_tptr, at(tlv_len))?;
         let Some(tlv_hexdump) = tlv_print(ndo, pptr, tlv_tptr, tlv_type, tlv_len)? else {
             return Ok(());
         };
@@ -343,7 +343,7 @@ fn target_fec_stack_print(
         if tlv_tlen < subtlv_len + TLV_HEADER_LEN {
             return tlv_too_short(ndo);
         }
-        tcheck_len(pptr, subtlv_tptr, at(subtlv_len))?;
+        tcheck_len_longjmp(pptr, subtlv_tptr, at(subtlv_len))?;
         nd_print!(
             ndo,
             "\n\t    {} subTLV ({subtlv_type}), length: {subtlv_len}",
@@ -501,7 +501,7 @@ fn downstream_mapping_print(
     if tlv_tlen < DOWNSTREAM_MAP_LEN {
         return tlv_too_short(ndo);
     }
-    tcheck_len(pptr, tlv_tptr, at(DOWNSTREAM_MAP_LEN))?;
+    tcheck_len_longjmp(pptr, tlv_tptr, at(DOWNSTREAM_MAP_LEN))?;
     let address_type = get_u8(pptr, tlv_tptr + 2)?;
     nd_print!(
         ndo,
@@ -521,7 +521,7 @@ fn downstream_mapping_print(
         if tlv_tlen < size {
             return tlv_too_short(ndo);
         }
-        tcheck_len(pptr, tlv_tptr, at(size))?;
+        tcheck_len_longjmp(pptr, tlv_tptr, at(size))?;
         let ip = tlv_tptr + 4;
         let interface = match address_type {
             LSPPING_AFI_IPV4 | LSPPING_AFI_IPV4_UNMB => {
@@ -555,7 +555,7 @@ fn downstream_mapping_print(
     if tlv_tlen < DOWNSTREAM_MAP_INFO_LEN {
         return tlv_too_short(ndo);
     }
-    tcheck_len(pptr, tlv_tptr, at(DOWNSTREAM_MAP_INFO_LEN))?;
+    tcheck_len_longjmp(pptr, tlv_tptr, at(DOWNSTREAM_MAP_INFO_LEN))?;
     Ok(Some(true))
 }
 

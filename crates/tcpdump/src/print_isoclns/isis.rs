@@ -34,7 +34,7 @@
 
 use super::osi_print_cksum;
 use crate::addrtoname::{get_ip6addr_string, get_ipaddr_string, get_isonsap_string};
-use crate::extract::{after, get_be_u16, get_be_u24, get_be_u32, get_bytes, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u16, get_be_u24, get_be_u32, get_bytes, get_u8, ttest_len};
 use crate::gmpls::{
     DIFFSERV_TE_BC_VALUES, GMPLS_ENCODING_VALUES, GMPLS_LINK_PROT_VALUES, GMPLS_PSC1, GMPLS_PSC2,
     GMPLS_PSC3, GMPLS_PSC4, GMPLS_SWITCH_CAP_TSC_INDICATION_VALUES, GMPLS_SWITCH_CAP_VALUES,
@@ -482,7 +482,7 @@ fn mbps(bits: u32) -> String {
 /// Prints a multiple spanning tree configuration identifier.
 /// print-isoclns.c, isis_print_mcid.
 fn isis_print_mcid(ndo: &mut Netdissect, data: &[u8], off: usize) -> PrintResult {
-    if tcheck_len(data, off, ISIS_SPB_MCID_LEN).is_err() {
+    if !ttest_len(data, off, ISIS_SPB_MCID_LEN) {
         return nd_print_trunc(ndo);
     }
     nd_print!(ndo, "ID: {}, Name: ", get_u8(data, off)?)?;
@@ -521,7 +521,7 @@ fn isis_print_mt_port_cap_subtlv(
         if len < stlv_len {
             return nd_print!(ndo, " (> containing TLV length)");
         }
-        if tcheck_len(data, off, stlv_len as usize).is_err() {
+        if !ttest_len(data, off, stlv_len as usize) {
             return nd_print_trunc(ndo);
         }
         match stlv_type {
@@ -617,7 +617,7 @@ fn isis_print_mt_capability_subtlv(
         if len < stlv_len {
             return nd_print!(ndo, " (> containing TLV length)");
         }
-        if tcheck_len(data, off, stlv_len as usize).is_err() {
+        if !ttest_len(data, off, stlv_len as usize) {
             return nd_print_trunc(ndo);
         }
         match stlv_type {
@@ -769,7 +769,7 @@ fn isis_print_tlv_ip_reach(
             nd_print!(ndo, "short IPv4 Reachability ({length} vs {IP_REACH_SIZE})")?;
             return Ok(false);
         }
-        if tcheck_len(data, off, IP_REACH_SIZE as usize).is_err() {
+        if !ttest_len(data, off, IP_REACH_SIZE as usize) {
             return Ok(false);
         }
         let prefix_len = mask2plen(get_be_u32(data, off + 8)?);
@@ -818,7 +818,7 @@ fn isis_print_ip_reach_subtlv(
 ) -> Result<bool, Stop> {
     let name = tok2str(ISIS_EXT_IP_REACH_SUBTLV_VALUES, subt).unwrap_or("unknown");
     nd_print!(ndo, "{indent}{name} subTLV #{subt}, length: {subl}")?;
-    if tcheck_len(data, off, subl as usize).is_err() {
+    if !ttest_len(data, off, subl as usize) {
         nd_print_trunc(ndo)?;
         return Ok(false);
     }
@@ -1308,7 +1308,7 @@ fn isis_print_router_cap_subtlv(
         if subl > tlen {
             break;
         }
-        if tcheck_len(data, off, usize::from(subl)).is_err() {
+        if !ttest_len(data, off, usize::from(subl)) {
             return Ok(());
         }
         match subt {

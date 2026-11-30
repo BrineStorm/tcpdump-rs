@@ -30,7 +30,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::{get_ip6addr_string, get_ipaddr_string};
-use crate::extract::{after, get_be_u16, get_be_u32, get_bytes, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u16, get_be_u32, get_bytes, get_u8, ttest_len};
 use crate::netdissect::{Netdissect, PrintResult, Stop, Truncated, nd_print};
 use crate::util_print::{nd_print_invalid, nd_print_trunc, tok2str};
 
@@ -120,7 +120,7 @@ impl From<Truncated> for Fail {
 pub fn babel_print(ndo: &mut Netdissect, cp: &[u8], length: u32) -> PrintResult {
     ndo.protocol = "babel";
     nd_print!(ndo, "babel")?;
-    if tcheck_len(cp, 0, 4).is_err() {
+    if !ttest_len(cp, 0, 4) {
         return nd_print_trunc(ndo);
     }
     if get_u8(cp, 0)? != 42 {
@@ -393,11 +393,15 @@ fn babel_print_v2_tlvs(
         }
 
         icheck(i, 2, tlvs_length, remaining)?;
-        tcheck_len(message, 0, 2).map_err(|_| Fail::Trunc)?;
+        if !ttest_len(message, 0, 2) {
+            return Err(Fail::Trunc);
+        }
         let len = u32::from(get_u8(message, 1)?);
 
         icheck(i, 2 + len, tlvs_length, remaining)?;
-        tcheck_len(message, 0, 2 + len as usize).map_err(|_| Fail::Trunc)?;
+        if !ttest_len(message, 0, 2 + len as usize) {
+            return Err(Fail::Trunc);
+        }
         // The end of the TLV.
         let end = 2 + len as usize;
 
@@ -902,7 +906,9 @@ fn babel_print_v2(ndo: &mut Netdissect, cp: &[u8], length: u32) -> PrintResult {
 
 /// babel_print_v2 up to its labels `trunc` and `invalid`.
 fn babel_v2_body(ndo: &mut Netdissect, cp: &[u8], mut length: u32) -> Result<(), Fail> {
-    tcheck_len(cp, 0, 4).map_err(|_| Fail::Trunc)?;
+    if !ttest_len(cp, 0, 4) {
+        return Err(Fail::Trunc);
+    }
     if length < 4 {
         return Err(Fail::Invalid);
     }

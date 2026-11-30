@@ -23,7 +23,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::{get_ipaddr_string, ipaddr_string};
-use crate::extract::{get_be_u16, get_bytes, get_u8, tcheck_len};
+use crate::extract::{get_be_u16, get_bytes, get_u8, tcheck_len_longjmp};
 use crate::netdissect::{Cmp, Invalid, Netdissect, PrintResult, nd_icheckmsg_u, nd_print};
 use crate::util_print::{nd_print_invalid, nd_print_protocol_caps, tok2str};
 
@@ -178,7 +178,7 @@ fn egpnr_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> Result<(), Inval
         // The host part of the address of the gateway. Without a class
         // the switch of the original reads none of its 4 bytes.
         nd_icheckmsg_u(ndo, "length", length, Cmp::Lt, 4 - netlen)?;
-        tcheck_len(bp, cp, (4 - netlen) as usize)?;
+        tcheck_len_longjmp(bp, cp, (4 - netlen) as usize)?;
         let mut addr = 0;
         for _ in 0..if netlen == 0 { 0 } else { 4 - netlen } {
             addr = addr << 8 | u32::from(get_u8(bp, cp)?);
@@ -248,7 +248,7 @@ fn egp_message(ndo: &mut Netdissect, bp: &[u8], length: u32) -> Result<(), Inval
     nd_icheckmsg_u(ndo, "length", length, Cmp::Lt, EGP_SIZE)?;
     let version = get_u8(bp, field::VERSION)?;
     nd_icheckmsg_u(ndo, "version", version.into(), Cmp::Ne, EGP_VERSION.into())?;
-    tcheck_len(bp, 0, EGP_SIZE as usize)?;
+    tcheck_len_longjmp(bp, 0, EGP_SIZE as usize)?;
     nd_print!(ndo, "v{version}")?;
     if ndo.vflag == 0 {
         nd_print!(ndo, ", length {length}")?;

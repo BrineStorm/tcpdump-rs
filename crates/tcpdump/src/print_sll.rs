@@ -24,7 +24,7 @@
 
 use crate::addrtoname::{get_etheraddr_string, ieee8021q_tci_string};
 use crate::ethertype::{ETHERTYPE_8021Q, MAX_ETHERNET_LENGTH_VAL};
-use crate::extract::{after, get_be_u16, get_be_u32, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u16, get_be_u32, get_u8, tcheck_len_longjmp};
 use crate::netdissect::{MAC_ADDR_LEN, Netdissect, PrintResult, name_text, nd_print};
 use crate::pcap::PacketHeader;
 use crate::print::nd_default_print;
@@ -144,7 +144,7 @@ fn sll2_print(ndo: &mut Netdissect, header: &[u8], length: u32) -> PrintResult {
 /// The printer for `DLT_LINUX_SLL`. print-sll.c, sll_if_print.
 pub fn sll_if_print(ndo: &mut Netdissect, h: &PacketHeader, p: &[u8]) -> PrintResult {
     ndo.protocol = "sll";
-    tcheck_len(p, 0, SLL_HDR_LEN as usize)?;
+    tcheck_len_longjmp(p, 0, SLL_HDR_LEN as usize)?;
     if ndo.eflag != 0 {
         sll_print(ndo, p, h.len)?;
     }
@@ -156,7 +156,7 @@ pub fn sll_if_print(ndo: &mut Netdissect, h: &PacketHeader, p: &[u8]) -> PrintRe
 /// The printer for `DLT_LINUX_SLL2`. print-sll.c, sll2_if_print.
 pub fn sll2_if_print(ndo: &mut Netdissect, h: &PacketHeader, p: &[u8]) -> PrintResult {
     ndo.protocol = "sll2";
-    tcheck_len(p, 0, SLL2_HDR_LEN as usize)?;
+    tcheck_len_longjmp(p, 0, SLL2_HDR_LEN as usize)?;
     // The interface of the index on the machine that reads the file, as in
     // the original built with net/if.h. The port has "?" on Windows too.
     let if_index = get_be_u32(p, SLL2_IF_INDEX)?;

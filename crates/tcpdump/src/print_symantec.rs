@@ -23,7 +23,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::ethertype::MAX_ETHERNET_LENGTH_VAL;
-use crate::extract::{after, get_be_u16, tcheck_len};
+use crate::extract::{after, get_be_u16, tcheck_len_longjmp};
 use crate::netdissect::{Netdissect, PrintResult, nd_print};
 use crate::pcap::PacketHeader;
 use crate::print::nd_default_print;
@@ -60,7 +60,7 @@ fn symantec_hdr_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResu
 /// symantec_if_print.
 pub fn symantec_if_print(ndo: &mut Netdissect, h: &PacketHeader, p: &[u8]) -> PrintResult {
     ndo.protocol = "symantec";
-    tcheck_len(p, 0, SYMANTEC_HDRLEN as usize)?;
+    tcheck_len_longjmp(p, 0, SYMANTEC_HDRLEN as usize)?;
     ndo.ll_hdr_len = ndo.ll_hdr_len.wrapping_add(SYMANTEC_HDRLEN);
     if ndo.eflag != 0 {
         symantec_hdr_print(ndo, p, h.len)?;

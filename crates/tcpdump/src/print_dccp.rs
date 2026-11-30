@@ -10,7 +10,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::{get_ip6addr_string, get_ipaddr_string};
-use crate::extract::{after, get_be_u16, get_be_u24, get_be_u32, get_be_u48, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u16, get_be_u24, get_be_u32, get_be_u48, get_u8, ttest_len};
 use crate::in_cksum::in_cksum_shouldbe;
 use crate::ipproto::IPPROTO_DCCP;
 use crate::netdissect::{Netdissect, PrintResult, Stop, nd_print};
@@ -190,7 +190,7 @@ pub fn dccp_print(ndo: &mut Netdissect, bp: &[u8], iph: &[u8], len: u32) -> Prin
     let ip6 = get_u8(iph, 0)? >> 4 == 6;
 
     // The X bit needs the short header.
-    if tcheck_len(bp, 0, DCCP_HDR_LEN as usize).is_err() {
+    if !ttest_len(bp, 0, DCCP_HDR_LEN as usize) {
         return nd_print_trunc(ndo);
     }
     if len < DCCP_HDR_LEN {
@@ -209,7 +209,7 @@ pub fn dccp_print(ndo: &mut Netdissect, bp: &[u8], iph: &[u8], len: u32) -> Prin
             fixed_hdrlen - len
         );
     }
-    if tcheck_len(bp, 0, fixed_hdrlen as usize).is_err() {
+    if !ttest_len(bp, 0, fixed_hdrlen as usize) {
         return nd_print_trunc(ndo);
     }
 
@@ -248,7 +248,7 @@ pub fn dccp_print(ndo: &mut Netdissect, bp: &[u8], iph: &[u8], len: u32) -> Prin
         )?;
     }
 
-    if ndo.vflag != 0 && tcheck_len(bp, 0, len as usize).is_ok() {
+    if ndo.vflag != 0 && ttest_len(bp, 0, len as usize) {
         let dccp_sum = get_be_u16(bp, DCCPH_CHECKSUM)?;
         nd_print!(ndo, ", cksum 0x{dccp_sum:04x} ")?;
         let cov = dccp_csum_coverage(bp, len)? as usize;
@@ -296,7 +296,7 @@ pub fn dccp_print(ndo: &mut Netdissect, bp: &[u8], iph: &[u8], len: u32) -> Prin
             pkt_type,
             DCCP_PKT_REQUEST | DCCP_PKT_RESPONSE | DCCP_PKT_RESET
         );
-        if has_fields && tcheck_len(sub, 0, extra as usize).is_err() {
+        if has_fields && !ttest_len(sub, 0, extra as usize) {
             return nd_print_trunc(ndo);
         }
         match pkt_type {
@@ -392,7 +392,7 @@ fn dccp_print_option(ndo: &mut Netdissect, option: &[u8], hlen: u32) -> Result<u
         return Ok(0);
     }
     let len = usize::from(optlen);
-    if tcheck_len(option, 0, len).is_err() {
+    if !ttest_len(option, 0, len) {
         nd_print_trunc(ndo)?;
         return Ok(0);
     }

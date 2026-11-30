@@ -35,7 +35,7 @@ use crate::ethertype::{
     ETHERTYPE_ATALK, ETHERTYPE_GRE_ISO, ETHERTYPE_IP, ETHERTYPE_IPV6, ETHERTYPE_IPX,
     ETHERTYPE_MPLS, ETHERTYPE_PPP, ETHERTYPE_TEB,
 };
-use crate::extract::{after, get_be_u16, get_be_u32, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u16, get_be_u32, get_u8, ttest_len};
 use crate::netdissect::{Netdissect, PrintResult, Stop, nd_print};
 use crate::print_atalk::atalk_print;
 use crate::print_ether::{ETHERTYPE_VALUES, ether_print};
@@ -71,7 +71,7 @@ const GRESRE_ASN: u16 = 0xfffe;
 /// Whether both the capture and the length `len` have `n` more bytes at
 /// `off`. print-gre.c, ND_TCHECK_n followed by a check of the length.
 fn have(bp: &[u8], off: usize, n: u32, len: u32) -> bool {
-    tcheck_len(bp, off, n as usize).is_ok() && len >= n
+    ttest_len(bp, off, n as usize) && len >= n
 }
 
 /// Prints the GRE packet of `length` bytes at `bp`. print-gre.c, gre_print.

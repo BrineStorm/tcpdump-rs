@@ -23,7 +23,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::af::*;
-use crate::extract::{after, get_he_u32, tcheck_len};
+use crate::extract::{after, get_he_u32, tcheck_len_longjmp};
 use crate::netdissect::{Netdissect, PrintResult, nd_print};
 use crate::pcap::PacketHeader;
 use crate::print::nd_default_print;
@@ -54,7 +54,7 @@ fn null_hdr_print(ndo: &mut Netdissect, family: u32, length: u32) -> PrintResult
 /// The printer for `DLT_NULL` and `DLT_LOOP`. print-null.c, null_if_print.
 pub fn null_if_print(ndo: &mut Netdissect, h: &PacketHeader, p: &[u8]) -> PrintResult {
     ndo.protocol = "null";
-    tcheck_len(p, 0, NULL_HDRLEN as usize)?;
+    tcheck_len_longjmp(p, 0, NULL_HDRLEN as usize)?;
     ndo.ll_hdr_len = ndo.ll_hdr_len.wrapping_add(NULL_HDRLEN);
     // The family is in the byte order of the machine that wrote the file,
     // or in network order for DLT_LOOP. A value with bits in the upper

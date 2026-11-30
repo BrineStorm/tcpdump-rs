@@ -23,7 +23,7 @@
 
 use crate::addrtoname::{get_ip6addr_string, get_ipaddr_string};
 use crate::af::{AF_VALUES, AFNUM_INET, AFNUM_INET6, AFNUM_NSAP};
-use crate::extract::{get_be_u16, get_be_u24, get_be_u32, get_u8, tcheck_len};
+use crate::extract::{get_be_u16, get_be_u24, get_be_u32, get_u8, ttest_len};
 use crate::gmpls::{GMPLS_ENCODING_VALUES, GMPLS_PAYLOAD_VALUES, GMPLS_SWITCH_CAP_VALUES};
 use crate::netdissect::{Netdissect, PrintResult, Stop, nd_print};
 use crate::print_ether::ETHERTYPE_VALUES;
@@ -626,7 +626,7 @@ fn rsvp_intserv_print(
             )?;
         }
         127 if parameter_length == 20 => {
-            if tcheck_len(data, o + 4, 20).is_err() {
+            if !ttest_len(data, o + 4, 20) {
                 nd_print_trunc(ndo)?;
                 return Ok(0);
             }
@@ -656,7 +656,7 @@ fn rsvp_intserv_print(
             )?;
         }
         130 if parameter_length == 8 => {
-            if tcheck_len(data, o + 4, 8).is_err() {
+            if !ttest_len(data, o + 4, 8) {
                 nd_print_trunc(ndo)?;
                 return Ok(0);
             }
@@ -697,7 +697,7 @@ fn rsvp_obj_print(
     mut tlen: u32,
 ) -> Result<bool, Stop> {
     while tlen >= OBJECT_HEADER_LEN {
-        if tcheck_len(data, tptr, OBJECT_HEADER_LEN as usize).is_err() {
+        if !ttest_len(data, tptr, OBJECT_HEADER_LEN as usize) {
             nd_print_trunc(ndo)?;
             return Ok(false);
         }
@@ -737,7 +737,7 @@ fn rsvp_obj_print(
             nd_print!(ndo, "{indent}ERROR: object goes past end of objects TLV")?;
             return Ok(false);
         }
-        if tcheck_len(data, tptr, usize::from(obj_len)).is_err() {
+        if !ttest_len(data, tptr, usize::from(obj_len)) {
             nd_print_trunc(ndo)?;
             return Ok(false);
         }
@@ -1231,7 +1231,7 @@ fn route(
         return Ok(Body::Hexdump);
     }
     while t >= 4 {
-        if tcheck_len(data, o, 4).is_err() {
+        if !ttest_len(data, o, 4) {
             return Ok(Body::Trunc);
         }
         let length = get_u8(data, o + 1)?;
@@ -1256,7 +1256,7 @@ fn route(
                     nd_print!(ndo, " ERROR: length != 8")?;
                     return invalid(ndo);
                 }
-                if tcheck_len(data, o, 8).is_err() {
+                if !ttest_len(data, o, 8) {
                     return Ok(Body::Trunc);
                 }
                 let prefix_length = get_u8(data, o + 6)?;
@@ -1286,7 +1286,7 @@ fn route(
                     nd_print!(ndo, " ERROR: length != 8")?;
                     return invalid(ndo);
                 }
-                if tcheck_len(data, o, 8).is_err() {
+                if !ttest_len(data, o, 8) {
                     return Ok(Body::Trunc);
                 }
                 let flags = get_u8(data, o + 2)?;
@@ -2047,7 +2047,7 @@ fn common_header(
 /// Checks the common header at `offset` and prints the error of an
 /// unknown version or the mark of a cut. print-rsvp.c, rsvp_print.
 fn version_ok(ndo: &mut Netdissect, data: &[u8], offset: usize) -> Result<bool, Stop> {
-    if tcheck_len(data, offset, usize::from(COMMON_HEADER_LEN)).is_err() {
+    if !ttest_len(data, offset, usize::from(COMMON_HEADER_LEN)) {
         nd_print_trunc(ndo)?;
         return Ok(false);
     }

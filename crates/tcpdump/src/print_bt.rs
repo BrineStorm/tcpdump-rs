@@ -19,7 +19,7 @@
 
 #![deny(clippy::indexing_slicing)]
 
-use crate::extract::{after, get_be_u32, tcheck_len};
+use crate::extract::{after, get_be_u32, tcheck_len_longjmp};
 use crate::netdissect::{Netdissect, PrintResult, nd_print};
 use crate::pcap::PacketHeader;
 use crate::print::nd_default_print;
@@ -33,7 +33,7 @@ const BT_HDRLEN: u32 = 4;
 pub fn bt_if_print(ndo: &mut Netdissect, h: &PacketHeader, p: &[u8]) -> PrintResult {
     ndo.protocol = "bluetooth";
     nd_print_protocol(ndo)?;
-    tcheck_len(p, 0, BT_HDRLEN as usize)?;
+    tcheck_len_longjmp(p, 0, BT_HDRLEN as usize)?;
     ndo.ll_hdr_len = ndo.ll_hdr_len.wrapping_add(BT_HDRLEN);
     let caplen = h.caplen.wrapping_sub(BT_HDRLEN);
     let length = h.len.wrapping_sub(BT_HDRLEN);

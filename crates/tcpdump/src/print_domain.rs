@@ -22,7 +22,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::{addrtostr, addrtostr6};
-use crate::extract::{after, get_be_u16, get_be_u32, get_bytes, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u16, get_be_u32, get_bytes, get_u8, ttest_len};
 use crate::netdissect::{Netdissect, PrintResult, Stop, nd_print};
 use crate::util_print::{
     nd_print_invalid, nd_print_protocol, nd_print_trunc, nd_printn, tok2str, unsigned_relts_print,
@@ -563,7 +563,7 @@ fn eopt_print(ndo: &mut Netdissect, msg: &[u8], cp: usize) -> Result<Option<usiz
     };
     let cp = cp + 4;
     let len = usize::from(data_len);
-    if tcheck_len(msg, cp, len).is_err() {
+    if !ttest_len(msg, cp, len) {
         return Ok(None);
     }
 
@@ -645,7 +645,7 @@ fn ns_qprint(
     let Some(cp) = ns_nskip(msg, cp) else {
         return Ok(None);
     };
-    if tcheck_len(msg, cp, 4).is_err() {
+    if !ttest_len(msg, cp, 4) {
         return Ok(None);
     }
 
@@ -683,7 +683,7 @@ fn ns_rprint(
     } else {
         ns_nskip(msg, cp)
     };
-    let Some(mut cp) = cp.filter(|&cp| tcheck_len(msg, cp, 10).is_ok()) else {
+    let Some(mut cp) = cp.filter(|&cp| ttest_len(msg, cp, 10)) else {
         return Ok(Some(msg.len()));
     };
 
@@ -713,7 +713,7 @@ fn ns_rprint(
     let len = get_be_u16(msg, cp)?;
     cp += 2;
     nd_print!(ndo, " {}", type_name(typ))?;
-    if tcheck_len(msg, cp, usize::from(len)).is_err() {
+    if !ttest_len(msg, cp, usize::from(len)) {
         return Ok(None);
     }
     let rp = cp + usize::from(len);
@@ -743,7 +743,7 @@ fn ns_rprint(
                 let Some(cp) = fqdn_print(ndo, msg, cp, 0)? else {
                     return Ok(None);
                 };
-                if tcheck_len(msg, cp, 5 * 4).is_err() {
+                if !ttest_len(msg, cp, 5 * 4) {
                     return Ok(None);
                 }
                 for field in 0..5 {
@@ -753,7 +753,7 @@ fn ns_rprint(
         }
         T_MX => {
             nd_print!(ndo, " ")?;
-            if tcheck_len(msg, cp, 2).is_err() || fqdn_print(ndo, msg, cp + 2, 0)?.is_none() {
+            if !ttest_len(msg, cp, 2) || fqdn_print(ndo, msg, cp + 2, 0)?.is_none() {
                 return Ok(None);
             }
             nd_print!(ndo, " {}", get_be_u16(msg, cp)?)?;
@@ -771,7 +771,7 @@ fn ns_rprint(
         }
         T_SRV => {
             nd_print!(ndo, " ")?;
-            if tcheck_len(msg, cp, 6).is_err() || fqdn_print(ndo, msg, cp + 6, 0)?.is_none() {
+            if !ttest_len(msg, cp, 6) || fqdn_print(ndo, msg, cp + 6, 0)?.is_none() {
                 return Ok(None);
             }
             let priority = get_be_u16(msg, cp)?;

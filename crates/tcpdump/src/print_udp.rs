@@ -22,7 +22,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::{get_ip6addr_string, get_ipaddr_string, udpport_string};
-use crate::extract::{after, get_be_u16, get_be_u32, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u16, get_be_u32, get_u8, ttest_len};
 use crate::in_cksum::in_cksum_shouldbe;
 use crate::ipproto::IPPROTO_UDP;
 use crate::netdissect::{Netdissect, PacketType, PrintResult, Stop, nd_print};
@@ -633,7 +633,7 @@ pub fn udp_print(
     // needs the checksum, so it is checked from -v on, also when it is 0.
     let ip6 = get_u8(bp2, 0)? >> 4 == 6;
     if ndo.vflag != 0 && ndo.big_kflag == 0 && !fragmented && ip6 {
-        if tcheck_len(cp, 0, length as usize).is_ok() {
+        if ttest_len(cp, 0, length as usize) {
             let len = length + UDP_HDRLEN as u32;
             let sum = nextproto6_cksum(bp2, bp, len, len as usize, IPPROTO_UDP)?;
             let udp_sum = get_be_u16(bp, UH_SUM)?;
@@ -648,7 +648,7 @@ pub fn udp_print(
         let udp_sum = get_be_u16(bp, UH_SUM)?;
         if udp_sum == 0 {
             nd_print!(ndo, "[no cksum] ")?;
-        } else if tcheck_len(cp, 0, length as usize).is_ok() {
+        } else if ttest_len(cp, 0, length as usize) {
             let len = length + UDP_HDRLEN as u32;
             let sum = nextproto4_cksum(bp2, bp, len, len as usize, IPPROTO_UDP)?;
             if sum != 0 {

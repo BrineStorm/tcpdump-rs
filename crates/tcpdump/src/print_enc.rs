@@ -26,7 +26,7 @@
 use crate::af::{
     BSD_AFNUM_INET, BSD_AFNUM_INET6_BSD, BSD_AFNUM_INET6_DARWIN, BSD_AFNUM_INET6_FREEBSD,
 };
-use crate::extract::{after, get_be_u32, get_bytes, tcheck_len};
+use crate::extract::{after, get_be_u32, get_bytes, tcheck_len_longjmp};
 use crate::netdissect::{Netdissect, PrintResult, nd_print};
 use crate::pcap::PacketHeader;
 use crate::print_ip::ip_print;
@@ -71,7 +71,7 @@ fn enc_print_type(ndo: &mut Netdissect, flags: &mut u32, flag: u32, name: &str) 
 /// The printer for `DLT_ENC`. print-enc.c, enc_if_print.
 pub fn enc_if_print(ndo: &mut Netdissect, h: &PacketHeader, p: &[u8]) -> PrintResult {
     ndo.protocol = "enc";
-    tcheck_len(p, 0, ENC_HDRLEN as usize)?;
+    tcheck_len_longjmp(p, 0, ENC_HDRLEN as usize)?;
     ndo.ll_hdr_len = ndo.ll_hdr_len.wrapping_add(ENC_HDRLEN);
 
     // The address family and the flags are in the byte order of the

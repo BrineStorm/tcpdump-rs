@@ -22,7 +22,7 @@
 
 #![deny(clippy::indexing_slicing)]
 
-use crate::extract::{after, get_be_u16, get_be_u32, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u16, get_be_u32, get_u8, tcheck_len_longjmp};
 use crate::netdissect::{Cmp, Invalid, Netdissect, PrintResult, nd_icheckmsg_u, nd_print};
 use crate::ntp::p_ntp_time_fmt;
 use crate::print::nd_default_print;
@@ -98,7 +98,7 @@ fn zep_body(ndo: &mut Netdissect, bp: &[u8], mut len: u32) -> Result<(), Invalid
     if inner_len != 0 {
         nd_print!(ndo, "\n\t")?;
         if ieee802_15_4_print(ndo, bp, inner_len.into())? != 0 {
-            tcheck_len(bp, 0, len as usize)?;
+            tcheck_len_longjmp(bp, 0, len as usize)?;
             bp = after(bp, len as usize);
             len = 0;
         }

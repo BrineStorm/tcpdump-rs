@@ -14,7 +14,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::extract::{
-    get_be_u16, get_be_u24, get_bytes, get_le_u16, get_le_u32, get_u8, tcheck_len,
+    get_be_u16, get_be_u24, get_bytes, get_le_u16, get_le_u32, get_u8, ttest_len,
 };
 use crate::netdissect::{Netdissect, PrintResult, nd_print};
 use crate::smbutil::{nt_errstr, smb_data_print, smb_errstr, smb_fdata, smb_reset};
@@ -174,12 +174,12 @@ fn print_trans2(
 ) -> PrintResult {
     let w = words + 1;
     let field = |n: usize| get_le_u16(bp, w + n * 2).map(u32::from);
-    if tcheck_len(bp, words, 1).is_err() {
+    if !ttest_len(bp, words, 1) {
         return nd_print_trunc(ndo);
     }
     let (pcnt, param, dcnt, data);
     if ndo.smb.request {
-        if tcheck_len(bp, w + 14 * 2, 2).is_err() {
+        if !ttest_len(bp, w + 14 * 2, 2) {
             return nd_print_trunc(ndo);
         }
         pcnt = field(9)?;
@@ -194,7 +194,7 @@ fn print_trans2(
             nd_print!(ndo, "Trans2Interim\n")?;
             return Ok(());
         }
-        if tcheck_len(bp, w + 7 * 2, 2).is_err() {
+        if !ttest_len(bp, w + 7 * 2, 2) {
             return nd_print_trunc(ndo);
         }
         pcnt = field(3)?;
@@ -311,7 +311,7 @@ fn print_trans(
     let field = |n: usize| get_le_u16(bp, w + n * 2).map(u32::from);
     let (paramlen, param, datalen, data, f1, f2);
     if ndo.smb.request {
-        if tcheck_len(bp, w + 12 * 2, 2).is_err() {
+        if !ttest_len(bp, w + 12 * 2, 2) {
             return nd_print_trunc(ndo);
         }
         paramlen = field(9)?;
@@ -321,7 +321,7 @@ fn print_trans(
         f1 = "TotParamCnt=[u]\nTotDataCnt=[u]\nMaxParmCnt=[u]\nMaxDataCnt=[u]\nMaxSCnt=[u]\nTransFlags=[w]\nRes1=[w]\nRes2=[w]\nRes3=[w]\nParamCnt=[u]\nParamOff=[u]\nDataCnt=[u]\nDataOff=[u]\nSUCnt=[u]\n";
         f2 = "|Name=[S]\n";
     } else {
-        if tcheck_len(bp, w + 7 * 2, 2).is_err() {
+        if !ttest_len(bp, w + 7 * 2, 2) {
             return nd_print_trunc(ndo);
         }
         paramlen = field(3)?;
@@ -817,7 +817,7 @@ pub fn nbt_udp137_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintRe
                 p = fdata!(p, "NumNames=[B]\n", p + 1);
                 while numnames != 0 {
                     p = fdata!(p, "Name=[n2]\t#", maxbuf);
-                    if tcheck_len(bp, p, 1).is_err() {
+                    if !ttest_len(bp, p, 1) {
                         return nd_print_trunc(ndo);
                     }
                     if p >= maxbuf {

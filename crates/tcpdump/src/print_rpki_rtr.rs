@@ -19,7 +19,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::{get_ip6addr_string, get_ipaddr_string};
-use crate::extract::{after, get_be_u16, get_be_u32, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u16, get_be_u32, get_u8, tcheck_len_longjmp};
 use crate::netdissect::{Invalid, Netdissect, PrintResult, Stop, nd_print};
 use crate::util_print::{nd_print_invalid, nd_printn, print_unknown_data, tok2str};
 
@@ -78,7 +78,7 @@ fn indent_string(indent: u32) -> String {
 
 /// `ND_TCHECK_LEN` for a length of the PDU, which stops the packet.
 fn tcheck(tptr: &[u8], len: u32) -> Result<(), Stop> {
-    Ok(tcheck_len(
+    Ok(tcheck_len_longjmp(
         tptr,
         0,
         usize::try_from(len).unwrap_or(usize::MAX),

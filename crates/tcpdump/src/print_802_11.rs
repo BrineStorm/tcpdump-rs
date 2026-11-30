@@ -23,7 +23,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::get_etheraddr_string;
-use crate::extract::{after, get_be_u32, get_bytes, get_le_u16, get_le_u32, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u32, get_bytes, get_le_u16, get_le_u32, get_u8, ttest_len};
 use crate::netdissect::{LladdrInfo, Netdissect, PrintResult, Stop, nd_print};
 use crate::pcap::PacketHeader;
 use crate::print::nd_default_print;
@@ -114,7 +114,7 @@ struct Elements<'a> {
 /// Prints the WEP parameters at the start of a protected body. Returns
 /// false when they are cut. print-802_11.c, wep_print.
 fn wep_print(ndo: &mut Netdissect, p: &[u8]) -> Result<bool, Stop> {
-    if tcheck_len(p, 0, IEEE802_11_IV_LEN + IEEE802_11_KID_LEN).is_err() {
+    if !ttest_len(p, 0, IEEE802_11_IV_LEN + IEEE802_11_KID_LEN) {
         return Ok(false);
     }
     let iv = get_le_u32(p, 0)?;
@@ -139,7 +139,7 @@ fn parse_elements<'a>(
     body: &mut Elements<'a>,
 ) -> bool {
     while length != 0 {
-        if tcheck_len(p, offset, 2).is_err() || length < 2 {
+        if !ttest_len(p, offset, 2) || length < 2 {
             return false;
         }
         let (Ok(id), Ok(elementlen)) = (get_u8(p, offset), get_u8(p, offset + 1)) else {
@@ -245,7 +245,7 @@ fn reason_text(reason_code: u16) -> &'static str {
 /// handle_probe_response.
 fn handle_beacon(ndo: &mut Netdissect, p: &[u8], length: u32, beacon: bool) -> Result<bool, Stop> {
     const FIXED: usize = IEEE802_11_TSTAMP_LEN + IEEE802_11_BCNINT_LEN + IEEE802_11_CAPINFO_LEN;
-    if tcheck_len(p, 0, FIXED).is_err() || length < FIXED as u32 {
+    if !ttest_len(p, 0, FIXED) || length < FIXED as u32 {
         return Ok(false);
     }
     let capability_info = get_le_u16(p, IEEE802_11_TSTAMP_LEN + IEEE802_11_BCNINT_LEN)?;
@@ -268,7 +268,7 @@ fn handle_beacon(ndo: &mut Netdissect, p: &[u8], length: u32, beacon: bool) -> R
 /// print-802_11.c, handle_assoc_request.
 fn handle_assoc_request(ndo: &mut Netdissect, p: &[u8], length: u32) -> Result<bool, Stop> {
     const FIXED: usize = IEEE802_11_CAPINFO_LEN + IEEE802_11_LISTENINT_LEN;
-    if tcheck_len(p, 0, FIXED).is_err() || length < FIXED as u32 {
+    if !ttest_len(p, 0, FIXED) || length < FIXED as u32 {
         return Ok(false);
     }
     let mut body = Elements::default();
@@ -282,7 +282,7 @@ fn handle_assoc_request(ndo: &mut Netdissect, p: &[u8], length: u32) -> Result<b
 /// handle_assoc_response and handle_reassoc_response.
 fn handle_assoc_response(ndo: &mut Netdissect, p: &[u8], length: u32) -> Result<bool, Stop> {
     const FIXED: usize = IEEE802_11_CAPINFO_LEN + IEEE802_11_STATUS_LEN + IEEE802_11_AID_LEN;
-    if tcheck_len(p, 0, FIXED).is_err() || length < FIXED as u32 {
+    if !ttest_len(p, 0, FIXED) || length < FIXED as u32 {
         return Ok(false);
     }
     let capability_info = get_le_u16(p, 0)?;
@@ -309,7 +309,7 @@ fn handle_assoc_response(ndo: &mut Netdissect, p: &[u8], length: u32) -> Result<
 fn handle_reassoc_request(ndo: &mut Netdissect, p: &[u8], length: u32) -> Result<bool, Stop> {
     const AP: usize = IEEE802_11_CAPINFO_LEN + IEEE802_11_LISTENINT_LEN;
     const FIXED: usize = AP + IEEE802_11_AP_LEN;
-    if tcheck_len(p, 0, FIXED).is_err() || length < FIXED as u32 {
+    if !ttest_len(p, 0, FIXED) || length < FIXED as u32 {
         return Ok(false);
     }
     let mut body = Elements::default();
@@ -331,7 +331,7 @@ fn handle_probe_request(ndo: &mut Netdissect, p: &[u8], length: u32) -> Result<b
 
 /// print-802_11.c, handle_disassoc.
 fn handle_disassoc(ndo: &mut Netdissect, p: &[u8], length: u32) -> Result<bool, Stop> {
-    if tcheck_len(p, 0, IEEE802_11_REASON_LEN).is_err() || length < IEEE802_11_REASON_LEN as u32 {
+    if !ttest_len(p, 0, IEEE802_11_REASON_LEN) || length < IEEE802_11_REASON_LEN as u32 {
         return Ok(false);
     }
     let reason = reason_text(get_le_u16(p, 0)?);
@@ -341,7 +341,7 @@ fn handle_disassoc(ndo: &mut Netdissect, p: &[u8], length: u32) -> Result<bool, 
 
 /// print-802_11.c, handle_auth.
 fn handle_auth(ndo: &mut Netdissect, p: &[u8], length: u32) -> Result<bool, Stop> {
-    if tcheck_len(p, 0, 6).is_err() || length < 6 {
+    if !ttest_len(p, 0, 6) || length < 6 {
         return Ok(false);
     }
     let auth_alg = get_le_u16(p, 0)?;
@@ -369,7 +369,7 @@ fn handle_auth(ndo: &mut Netdissect, p: &[u8], length: u32) -> Result<bool, Stop
 
 /// print-802_11.c, handle_deauth.
 fn handle_deauth(ndo: &mut Netdissect, frame: &[u8], p: &[u8], length: u32) -> Result<bool, Stop> {
-    if tcheck_len(p, 0, IEEE802_11_REASON_LEN).is_err() || length < IEEE802_11_REASON_LEN as u32 {
+    if !ttest_len(p, 0, IEEE802_11_REASON_LEN) || length < IEEE802_11_REASON_LEN as u32 {
         return Ok(false);
     }
     let reason = reason_text(get_le_u16(p, 0)?);
@@ -390,7 +390,7 @@ fn action_name(names: &[(u8, &'static str)], action: u8) -> String {
 
 /// print-802_11.c, handle_action.
 fn handle_action(ndo: &mut Netdissect, frame: &[u8], p: &[u8], length: u32) -> Result<bool, Stop> {
-    if tcheck_len(p, 0, 2).is_err() || length < 2 {
+    if !ttest_len(p, 0, 2) || length < 2 {
         return Ok(false);
     }
     if ndo.eflag != 0 {
@@ -501,7 +501,7 @@ fn ctrl_body_print(ndo: &mut Netdissect, fc: u16, frame: &[u8]) -> Result<bool, 
         // A control wrapper needs handling of its own in the original.
         _ => return Ok(true),
     };
-    if tcheck_len(frame, 0, hdrlen as usize).is_err() {
+    if !ttest_len(frame, 0, hdrlen as usize) {
         return Ok(false);
     }
     if subtype == CTRL_PS_POLL {

@@ -22,7 +22,7 @@
 
 #![deny(clippy::indexing_slicing)]
 
-use crate::extract::{after, get_be_u16, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u16, get_u8, tcheck_len_longjmp};
 use crate::netdissect::{Netdissect, PrintResult, Stop, nd_print};
 use crate::pcap::PacketHeader;
 use crate::print_ip::ip_print;
@@ -93,7 +93,7 @@ impl SlipState {
 /// The printer for `DLT_SLIP`. print-sl.c, sl_if_print.
 pub fn sl_if_print(ndo: &mut Netdissect, h: &PacketHeader, p: &[u8]) -> PrintResult {
     ndo.protocol = "slip";
-    tcheck_len(p, 0, SLIP_HDRLEN as usize)?;
+    tcheck_len_longjmp(p, 0, SLIP_HDRLEN as usize)?;
     ndo.ll_hdr_len = ndo.ll_hdr_len.wrapping_add(SLIP_HDRLEN);
     let length = h.len.wrapping_sub(SLIP_HDRLEN);
     let ip = after(p, SLIP_HDRLEN as usize);
@@ -111,7 +111,7 @@ pub fn sl_if_print(ndo: &mut Netdissect, h: &PacketHeader, p: &[u8]) -> PrintRes
 /// prints. print-sl.c, sl_bsdos_if_print.
 pub fn sl_bsdos_if_print(ndo: &mut Netdissect, h: &PacketHeader, p: &[u8]) -> PrintResult {
     ndo.protocol = "slip_bsdos";
-    tcheck_len(p, 0, SLIP_HDRLEN as usize)?;
+    tcheck_len_longjmp(p, 0, SLIP_HDRLEN as usize)?;
     ndo.ll_hdr_len = ndo.ll_hdr_len.wrapping_add(SLIP_HDRLEN);
     let length = h.len.wrapping_sub(SLIP_HDRLEN);
     ip_print(ndo, after(p, SLIP_HDRLEN as usize), length)
@@ -163,10 +163,10 @@ fn sliplink_print(ndo: &mut Netdissect, p: &[u8], ip: &[u8], length: u32) -> Pri
 /// The length in bytes of the IP header `ip` and the TCP header after it,
 /// which the original checks are captured. print-sl.c, sliplink_print.
 fn tcp_ip_header_len(ip: &[u8]) -> Result<u32, Stop> {
-    tcheck_len(ip, 0, 20)?;
+    tcheck_len_longjmp(ip, 0, 20)?;
     let ip_words = usize::from(get_u8(ip, 0)? & 0x0f);
     let tcp = ip_words * 4;
-    tcheck_len(ip, tcp, 20)?;
+    tcheck_len_longjmp(ip, tcp, 20)?;
     let tcp_words = get_u8(ip, tcp + 12)? >> 4;
     Ok((u32::from(get_u8(ip, 0)? & 0x0f) + u32::from(tcp_words)) << 2)
 }

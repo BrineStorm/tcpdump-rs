@@ -27,7 +27,7 @@
 use std::rc::Rc;
 
 use crate::addrtoname::get_ip6addr_string;
-use crate::extract::{after, get_be_u16, get_be_u32, get_bytes, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u16, get_be_u32, get_bytes, get_u8, ttest_len};
 use crate::in_cksum::in_cksum;
 use crate::ipproto::*;
 use crate::netdissect::{End, Netdissect, PrintResult, Stop, Truncated, nd_print};
@@ -63,7 +63,9 @@ const IPV6_RTHDR_TYPE_4: u8 = 4;
 /// final destination. print-ip6.c, the IPPROTO_ROUTING case of ip6_finddst.
 fn routing_dst(ip6: &[u8], cp: usize) -> Option<usize> {
     // The fixed part of struct ip6_rthdr.
-    tcheck_len(ip6, cp, 4).ok()?;
+    if !ttest_len(ip6, cp, 4) {
+        return None;
+    }
     let len = get_u8(ip6, cp + 1).ok()?;
     let mut dst = None;
     match get_u8(ip6, cp + 2).ok()? {
@@ -74,7 +76,7 @@ fn routing_dst(ip6: &[u8], cp: usize) -> Option<usize> {
             // The addresses follow 4 reserved bytes.
             for i in 0..usize::from(len / 2) {
                 let p = cp + 8 + i * IP6_ADDR_LEN;
-                if tcheck_len(ip6, p, IP6_ADDR_LEN).is_err() {
+                if !ttest_len(ip6, p, IP6_ADDR_LEN) {
                     break;
                 }
                 dst = Some(p);
@@ -87,7 +89,7 @@ fn routing_dst(ip6: &[u8], cp: usize) -> Option<usize> {
             // The segments are in reverse order, the first one is the
             // final destination.
             let p = cp + 8;
-            if tcheck_len(ip6, p, IP6_ADDR_LEN).is_ok() {
+            if ttest_len(ip6, p, IP6_ADDR_LEN) {
                 dst = Some(p);
             }
         }
@@ -243,7 +245,7 @@ fn ip6_print_body(ndo: &mut Netdissect, bp: &[u8], length: u32) -> Result<End, S
             "hlim {hlim}, next-header {name} ({nh}), payload length {payload_len}) "
         )?;
     }
-    if tcheck_len(bp, 0, IP6_HDRLEN as usize).is_err() {
+    if !ttest_len(bp, 0, IP6_HDRLEN as usize) {
         return Ok(End::Trunc);
     }
 

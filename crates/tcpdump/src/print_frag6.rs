@@ -21,7 +21,7 @@
 
 #![deny(clippy::indexing_slicing)]
 
-use crate::extract::{get_be_u16, get_be_u32, tcheck_len};
+use crate::extract::{get_be_u16, get_be_u32, tcheck_len_longjmp};
 use crate::netdissect::{Netdissect, Stop, nd_print};
 use crate::print_ip6::{IP6_FRAG_LEN, IP6_HDRLEN, IP6_PLEN};
 
@@ -46,7 +46,7 @@ pub fn frag6_print(
     if ndo.vflag != 0 {
         nd_print!(ndo, "0x{:08x}:", get_be_u32(bp, IP6F_IDENT)?)?;
     } else {
-        tcheck_len(bp, IP6F_IDENT, 4)?;
+        tcheck_len_longjmp(bp, IP6F_IDENT, 4)?;
     }
     let off = get_be_u16(bp, IP6F_OFFLG)? & IP6F_OFF_MASK;
     nd_print!(ndo, "{off}|")?;

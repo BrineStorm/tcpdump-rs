@@ -17,7 +17,7 @@
 
 #![deny(clippy::indexing_slicing)]
 
-use crate::extract::{after, get_u8, tcheck_len};
+use crate::extract::{after, get_u8, tcheck_len_longjmp};
 use crate::netdissect::{LladdrInfo, Netdissect, PrintResult, nd_print};
 use crate::print::nd_default_print;
 use crate::util_print::nd_print_invalid;
@@ -40,7 +40,7 @@ pub fn calm_fast_print(
     if length < 2 {
         nd_print!(ndo, " (length {length} < 2)")?;
         nd_print_invalid(ndo)?;
-        return Ok(tcheck_len(bp, 0, length as usize)?);
+        return Ok(tcheck_len_longjmp(bp, 0, length as usize)?);
     }
     let src_nwref = get_u8(bp, 0)?;
     nd_print!(ndo, "SrcNwref:{src_nwref}; ")?;

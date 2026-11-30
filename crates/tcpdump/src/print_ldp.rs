@@ -18,7 +18,7 @@
 
 use crate::addrtoname::{get_ip6addr_string, get_ipaddr_string};
 use crate::af::{AF_VALUES, AFNUM_INET, AFNUM_INET6};
-use crate::extract::{after, get_be_u16, get_be_u32, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u16, get_be_u32, get_u8, tcheck_len_longjmp};
 use crate::l2vpn::MPLS_PW_TYPES_VALUES;
 use crate::netdissect::{Netdissect, PrintResult, Stop, Truncated, nd_print};
 use crate::print_bgp::{Decoded, decode_prefix4, decode_prefix6};
@@ -162,7 +162,7 @@ pub fn ldp_print(ndo: &mut Netdissect, pptr: &[u8], mut len: u32) -> PrintResult
 /// One PDU and its messages. Returns the length of the PDU, or 0 where the
 /// original stops printing. print-ldp.c, ldp_pdu_print.
 fn ldp_pdu_print(ndo: &mut Netdissect, pptr: &[u8]) -> Result<u32, Stop> {
-    tcheck_len(pptr, 0, COMMON_HEADER_LEN as usize)?;
+    tcheck_len_longjmp(pptr, 0, COMMON_HEADER_LEN as usize)?;
     let prefix = if ndo.vflag < 1 { "" } else { "\n\t" };
     let version = get_be_u16(pptr, 0)?;
     if version != LDP_VERSION {
@@ -193,7 +193,7 @@ fn ldp_pdu_print(ndo: &mut Netdissect, pptr: &[u8]) -> Result<u32, Stop> {
     // An u_short in the original, which a long message wraps.
     let mut tlen: u16 = pdu_len - min_len;
     while tlen > 0 {
-        tcheck_len(pptr, tptr, MSG_HEADER_LEN as usize)?;
+        tcheck_len_longjmp(pptr, tptr, MSG_HEADER_LEN as usize)?;
         let msg_len = get_be_u16(pptr, tptr + 2)?;
         let raw_type = get_be_u16(pptr, tptr)?;
         let msg_type = raw_type & 0x7fff;
@@ -218,7 +218,7 @@ fn ldp_pdu_print(ndo: &mut Netdissect, pptr: &[u8]) -> Result<u32, Stop> {
         )?;
         let mut msg_tptr = tptr + MSG_HEADER_LEN as usize;
         let mut msg_tlen = u32::from(msg_len - min_msg_len);
-        tcheck_len(pptr, tptr, usize::from(msg_len))?;
+        tcheck_len_longjmp(pptr, tptr, usize::from(msg_len))?;
 
         match msg_type {
             LDP_MSG_NOTIF
@@ -299,7 +299,7 @@ fn tlv_tcheck(ndo: &mut Netdissect, tlv_tlen: u32, minlen: u32) -> Result<(), Tl
 /// length with the header, or 0 when it goes past the message.
 /// print-ldp.c, ldp_tlv_print.
 fn ldp_tlv_print(ndo: &mut Netdissect, bp: &[u8], at: usize, msg_tlen: u32) -> Result<u32, Stop> {
-    tcheck_len(bp, at, TLV_HEADER_LEN as usize)?;
+    tcheck_len_longjmp(bp, at, TLV_HEADER_LEN as usize)?;
     let tlv_len = get_be_u16(bp, at + 2)?;
     if u32::from(tlv_len) + TLV_HEADER_LEN > msg_tlen {
         nd_print!(ndo, "\n\t\t TLV contents go past end of message")?;

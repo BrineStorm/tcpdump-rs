@@ -20,7 +20,7 @@
 
 #![deny(clippy::indexing_slicing)]
 
-use crate::extract::{get_le_u16, get_u8, tcheck_len};
+use crate::extract::{get_le_u16, get_u8, tcheck_len_longjmp};
 use crate::netdissect::{Netdissect, PrintResult, nd_print};
 use crate::pcap::PacketHeader;
 use crate::util_print::nd_print_protocol_caps;
@@ -119,7 +119,7 @@ pub fn usb_linux_48_byte_if_print(
     p: &[u8],
 ) -> PrintResult {
     ndo.protocol = "usb_linux_48_byte";
-    tcheck_len(p, 0, USB_HEADER_LEN as usize)?;
+    tcheck_len_longjmp(p, 0, USB_HEADER_LEN as usize)?;
     ndo.ll_hdr_len = ndo.ll_hdr_len.wrapping_add(USB_HEADER_LEN);
     usb_header_print(ndo, p)
 }
@@ -132,7 +132,7 @@ pub fn usb_linux_64_byte_if_print(
     p: &[u8],
 ) -> PrintResult {
     ndo.protocol = "usb_linux_64_byte";
-    tcheck_len(p, 0, USB_HEADER_MMAPPED_LEN as usize)?;
+    tcheck_len_longjmp(p, 0, USB_HEADER_MMAPPED_LEN as usize)?;
     ndo.ll_hdr_len = ndo.ll_hdr_len.wrapping_add(USB_HEADER_MMAPPED_LEN);
     usb_header_print(ndo, p)
 }

@@ -36,7 +36,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::{get_ip6addr_string, get_ipaddr_string};
-use crate::extract::{after, get_be_u16, get_be_u32, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u16, get_be_u32, get_u8, ttest_len};
 use crate::netdissect::{Netdissect, PrintResult, nd_print};
 use crate::print::nd_default_print;
 use crate::print_forces::forces_print;
@@ -193,7 +193,7 @@ pub fn sctp_print(
             Size::HEADER - sctp_packet_length
         );
     }
-    if tcheck_len(bp, 0, Size::HEADER as usize).is_err() {
+    if !ttest_len(bp, 0, Size::HEADER as usize) {
         return nd_print_trunc(ndo);
     }
     let source_port = get_be_u16(bp, 0)?;
@@ -235,7 +235,7 @@ pub fn sctp_print(
                 "{sep}{number}) [chunk descriptor cut off at end of packet]"
             );
         }
-        if tcheck_len(bp, off, usize::from(Size::CHUNK_DESC)).is_err() {
+        if !ttest_len(bp, off, usize::from(Size::CHUNK_DESC)) {
             return nd_print_trunc(ndo);
         }
         let chunk_length = get_be_u16(bp, off + 2)?;
@@ -255,7 +255,7 @@ pub fn sctp_print(
                 "{sep}{number}) [Bad chunk length {chunk_length}, > remaining data in packet]"
             );
         }
-        if tcheck_len(bp, off, usize::from(chunk_length)).is_err() {
+        if !ttest_len(bp, off, usize::from(chunk_length)) {
             return nd_print_trunc(ndo);
         }
 
@@ -419,7 +419,7 @@ pub fn sctp_print(
         }
         if align != 0 {
             // The padding has to be in the captured data.
-            if tcheck_len(bp, off, usize::from(align)).is_err() {
+            if !ttest_len(bp, off, usize::from(align)) {
                 return nd_print_trunc(ndo);
             }
             off += usize::from(align);

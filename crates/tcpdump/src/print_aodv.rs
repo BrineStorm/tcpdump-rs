@@ -36,7 +36,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::{get_ip6addr_string, get_ipaddr_string};
-use crate::extract::{get_be_u32, get_u8, tcheck_len};
+use crate::extract::{get_be_u32, get_u8, ttest_len};
 use crate::netdissect::{Netdissect, PrintResult, Stop, nd_print};
 use crate::util_print::nd_print_trunc;
 
@@ -181,14 +181,14 @@ fn flag(flags: u8, flag: u8, text: &'static str) -> &'static str {
 /// Prints the extension at `ep` with `length` bytes left. print-aodv.c,
 /// aodv_extension.
 fn aodv_extension(ndo: &mut Netdissect, dat: &[u8], ep: usize, length: u32) -> PrintResult {
-    if tcheck_len(dat, ep, Ext::SIZE).is_err() {
+    if !ttest_len(dat, ep, Ext::SIZE) {
         return nd_print_trunc(ndo);
     }
     let ext_type = get_u8(dat, ep)?;
     let ext_length = get_u8(dat, ep + 1)?;
     match ext_type {
         AODV_EXT_HELLO => {
-            if tcheck_len(dat, ep, Ext::HELLO_SIZE).is_err() || length < Ext::HELLO_SIZE as u32 {
+            if !ttest_len(dat, ep, Ext::HELLO_SIZE) || length < Ext::HELLO_SIZE as u32 {
                 return nd_print_trunc(ndo);
             }
             if ext_length < 4 {
@@ -213,7 +213,7 @@ fn extension_after(ndo: &mut Netdissect, dat: &[u8], layout: &Layout, length: u3
 /// Prints a route request. print-aodv.c, aodv_rreq, aodv_v6_rreq and
 /// aodv_v6_draft_01_rreq.
 fn aodv_rreq(ndo: &mut Netdissect, dat: &[u8], length: u32, layout: &Layout) -> PrintResult {
-    if tcheck_len(dat, 0, layout.size).is_err() || length < layout.size as u32 {
+    if !ttest_len(dat, 0, layout.size) || length < layout.size as u32 {
         return nd_print_trunc(ndo);
     }
     // The original takes the flags from the type byte.
@@ -244,7 +244,7 @@ fn aodv_rreq(ndo: &mut Netdissect, dat: &[u8], length: u32, layout: &Layout) -> 
 /// Prints a route reply. print-aodv.c, aodv_rrep, aodv_v6_rrep and
 /// aodv_v6_draft_01_rrep.
 fn aodv_rrep(ndo: &mut Netdissect, dat: &[u8], length: u32, layout: &Layout) -> PrintResult {
-    if tcheck_len(dat, 0, layout.size).is_err() || length < layout.size as u32 {
+    if !ttest_len(dat, 0, layout.size) || length < layout.size as u32 {
         return nd_print_trunc(ndo);
     }
     // The original takes the flags from the type byte.
@@ -268,7 +268,7 @@ fn aodv_rrep(ndo: &mut Netdissect, dat: &[u8], length: u32, layout: &Layout) -> 
 /// Prints a route error with unreachable destinations of IPv6 or IPv4.
 /// print-aodv.c, aodv_rerr, aodv_v6_rerr and aodv_v6_draft_01_rerr.
 fn aodv_rerr(ndo: &mut Netdissect, dat: &[u8], length: u32, ipv6: bool) -> PrintResult {
-    if tcheck_len(dat, 0, Rerr::SIZE).is_err() || length < Rerr::SIZE as u32 {
+    if !ttest_len(dat, 0, Rerr::SIZE) || length < Rerr::SIZE as u32 {
         return nd_print_trunc(ndo);
     }
     let flags = get_u8(dat, 1)?;
@@ -282,7 +282,7 @@ fn aodv_rerr(ndo: &mut Netdissect, dat: &[u8], length: u32, ipv6: bool) -> Print
     let mut dp = Rerr::SIZE;
     let mut i = length - Rerr::SIZE as u32;
     while dc != 0 {
-        if tcheck_len(dat, dp, size).is_err() || i < size as u32 {
+        if !ttest_len(dat, dp, size) || i < size as u32 {
             return nd_print_trunc(ndo);
         }
         let da = addr_string(ndo, dat, dp, ipv6)?;

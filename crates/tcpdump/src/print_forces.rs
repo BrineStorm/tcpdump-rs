@@ -21,7 +21,7 @@
 
 #![deny(clippy::indexing_slicing)]
 
-use crate::extract::{after, get_be_u16, get_be_u32, get_be_u64, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u16, get_be_u32, get_be_u64, get_u8, ttest_len};
 use crate::netdissect::{Netdissect, PrintResult, Stop, nd_print};
 use crate::print_ascii::hex_print;
 use crate::util_print::{nd_print_trunc, tok2str, tok2str_or_else};
@@ -670,7 +670,7 @@ fn prestlv_print(ndo: &mut Netdissect, pptr: &[u8], len: u32, indent: i32) -> Rc
         nd_print!(ndo, "illegal RESULT-TLV: {dlen} bytes!\n")?;
         return Ok(-1);
     }
-    if tcheck_len(tdp, 0, RESLEN as usize).is_err() {
+    if !ttest_len(tdp, 0, RESLEN as usize) {
         return trunc(ndo);
     }
     let result = get_u8(tdp, 0)?;
@@ -690,7 +690,7 @@ fn prestlv_print(ndo: &mut Netdissect, pptr: &[u8], len: u32, indent: i32) -> Rc
 fn fdatatlv_print(ndo: &mut Netdissect, pptr: &[u8], len: u32, indent: i32) -> Rc {
     let tdp = tlv_data(pptr);
     let rlen = len.wrapping_sub(TLV_HDRL);
-    if tcheck_len(pptr, 0, TLV_HDRL as usize).is_err() {
+    if !ttest_len(pptr, 0, TLV_HDRL as usize) {
         return trunc(ndo);
     }
     if get_be_u16(pptr, 0)? != F_TLV_FULD {
@@ -743,7 +743,7 @@ fn sdatailv_print(ndo: &mut Netdissect, pptr: &[u8], len: u32, indent: i32) -> R
 fn sdatatlv_print(ndo: &mut Netdissect, pptr: &[u8], len: u32, indent: i32) -> Rc {
     let tdp = tlv_data(pptr);
     let rlen = len - TLV_HDRL;
-    if tcheck_len(pptr, 0, TLV_HDRL as usize).is_err() {
+    if !ttest_len(pptr, 0, TLV_HDRL as usize) {
         return trunc(ndo);
     }
     if get_be_u16(pptr, 0)? != F_TLV_SPAD {
@@ -786,7 +786,7 @@ fn pdatacnt_print(
         nd_print!(ndo, "{ib}TABLE APPEND\n")?;
     }
     for i in 0..u32::from(idcnt) {
-        if tcheck_len(pptr, 0, 4).is_err() || len < 4 {
+        if !ttest_len(pptr, 0, 4) || len < 4 {
             return trunc(ndo);
         }
         let id = get_be_u32(pptr, 0)?;
@@ -924,7 +924,7 @@ fn pd_err(ndo: &mut Netdissect, tlvl: u16, pptr: &[u8], len: u32) -> Rc {
 /// A path data with its flags and IDs. print-forces.c, pdata_print.
 fn pdata_print(ndo: &mut Netdissect, pptr: &[u8], len: u32, op_msk: u16, indent: i32) -> Rc {
     let ib = indent_pr(indent, false);
-    if tcheck_len(pptr, 0, 4).is_err() || len < 4 {
+    if !ttest_len(pptr, 0, 4) || len < 4 {
         return trunc(ndo);
     }
     let pflags = get_be_u16(pptr, 0)?;
@@ -1227,7 +1227,7 @@ fn lfbselect_print(ndo: &mut Netdissect, pptr: &[u8], len: u32, op_msk: u16, ind
         return Ok(-1);
     }
     let mut rlen = dlen - OP_OFF;
-    if tcheck_len(pptr, 0, 8).is_err() {
+    if !ttest_len(pptr, 0, 8) {
         return trunc(ndo);
     }
     if ndo.vflag >= 3 {
@@ -1340,7 +1340,7 @@ fn forces_type_print(ndo: &mut Netdissect, pptr: &[u8], mlen: u32, tops: &TomH) 
 /// A ForCES message in an SCTP chunk. print-forces.c, forces_print.
 pub fn forces_print(ndo: &mut Netdissect, pptr: &[u8], len: u32) -> PrintResult {
     ndo.protocol = "forces";
-    if tcheck_len(pptr, 0, FORCES_HDRL as usize).is_err() {
+    if !ttest_len(pptr, 0, FORCES_HDRL as usize) {
         return nd_print_trunc(ndo);
     }
     let tom = get_u8(pptr, 1)?;

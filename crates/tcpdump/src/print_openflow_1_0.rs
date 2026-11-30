@@ -61,7 +61,7 @@
 
 use crate::addrtoname::{get_etheraddr_string, get_ipaddr_string, ieee8021q_tci_string};
 use crate::ethertype::{ETHERTYPE_8021Q, ETHERTYPE_ARP, ETHERTYPE_IP};
-use crate::extract::{after, get_be_u16, get_be_u32, get_be_u64, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u16, get_be_u32, get_be_u64, get_u8, tcheck_len_longjmp};
 use crate::ipproto::IPPROTO_ICMP;
 use crate::netdissect::{
     Cmp, Invalid, MAC_ADDR_LEN, Netdissect, PrintResult, nd_icheckmsg_u, nd_print,
@@ -621,7 +621,7 @@ fn bsn_message(ndo: &mut Netdissect, cp: &[u8], len: u32) -> Result<(), Invalid>
             nd_icheckmsg_u(ndo, "len", len, Cmp::Ne, 8)?;
             nd_print!(ndo, ", index {}", get_u8(cp, 0)?)?;
             // pad, the last field
-            tcheck_len(cp, 1, 7)?;
+            tcheck_len_longjmp(cp, 1, 7)?;
         }
         BSN_SET_IP_MASK | BSN_GET_IP_MASK_REPLY => {
             nd_icheckmsg_u(ndo, "len", len, Cmp::Ne, 8)?;
@@ -635,7 +635,7 @@ fn bsn_message(ndo: &mut Netdissect, cp: &[u8], len: u32) -> Result<(), Invalid>
             let report = tok2str_or_else(BSN_ONOFF_STR, report, |v| format!("bogus ({v})"));
             nd_print!(ndo, ", report_mirror_ports {report}")?;
             // pad, the last field
-            tcheck_len(cp, 1, 3)?;
+            tcheck_len_longjmp(cp, 1, 3)?;
         }
         BSN_GET_INTERFACES_REQUEST
         | BSN_GET_L2_TABLE_REQUEST
@@ -664,7 +664,7 @@ fn bsn_message(ndo: &mut Netdissect, cp: &[u8], len: u32) -> Result<(), Invalid>
             nd_icheckmsg_u(ndo, "len", len, Cmp::Ne, 4)?;
             nd_print!(ndo, ", status 0x{:08x}", get_be_u32(cp, 0)?)?;
         }
-        _ => tcheck_len(cp, 0, len as usize)?,
+        _ => tcheck_len_longjmp(cp, 0, len as usize)?,
     }
     Ok(())
 }
@@ -736,7 +736,7 @@ fn bsn_action(ndo: &mut Netdissect, cp: &[u8], len: u32) -> Result<(), Invalid> 
     });
     nd_print!(ndo, " subtype {name}")?;
     if subtype != BSN_ACTION_MIRROR {
-        return Ok(tcheck_len(cp, 0, len as usize)?);
+        return Ok(tcheck_len_longjmp(cp, 0, len as usize)?);
     }
     nd_icheckmsg_u(ndo, "len", len, Cmp::Ne, 12)?;
     nd_print!(ndo, ", dest_port {}", get_be_u32(cp, 0)?)?;
@@ -757,7 +757,7 @@ fn bsn_action(ndo: &mut Netdissect, cp: &[u8], len: u32) -> Result<(), Invalid> 
     });
     nd_print!(ndo, ", copy_stage {stage}")?;
     // pad, the last field
-    Ok(tcheck_len(cp, 9, 3)?)
+    Ok(tcheck_len_longjmp(cp, 9, 3)?)
 }
 
 /// Prints a vendor action. print-openflow-1.0.c, of10_vendor_action_print.
@@ -783,7 +783,7 @@ fn of10_packet_data_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintRes
     }
     nd_print!(ndo, "\n\t data ({len} octets)")?;
     if ndo.vflag < 3 {
-        return Ok(tcheck_len(cp, 0, len as usize)?);
+        return Ok(tcheck_len_longjmp(cp, 0, len as usize)?);
     }
     ndo.vflag -= 3;
     nd_print!(ndo, ", frame decoding below\n")?;
@@ -807,7 +807,7 @@ fn of10_phy_port_print(ndo: &mut Netdissect, cp: &[u8]) -> PrintResult {
     nd_print!(ndo, "'")?;
     let at = 8 + OFP_MAX_PORT_NAME_LEN as usize;
     if ndo.vflag < 2 {
-        return Ok(tcheck_len(cp, at, 24)?);
+        return Ok(tcheck_len_longjmp(cp, at, 24)?);
     }
     let config = get_be_u32(cp, at)?;
     nd_print!(ndo, "\n\t   config 0x{config:08x}")?;
@@ -853,7 +853,7 @@ fn queue_props(ndo: &mut Netdissect, cp: &[u8], len: u32) -> Result<(), Invalid>
         nd_icheckmsg_u(ndo, "property length", plen, Cmp::Lt, OF_QUEUE_PROP_MINLEN)?;
         nd_icheckmsg_u(ndo, "property length", plen, Cmp::Gt, len)?;
         // pad, sometimes the last field
-        tcheck_len(cp, at + 4, 4)?;
+        tcheck_len_longjmp(cp, at + 4, 4)?;
         at += OF_QUEUE_PROP_MINLEN as usize;
         // The checks above keep `len` at `plen` or more.
         len -= OF_QUEUE_PROP_MINLEN;
@@ -874,9 +874,9 @@ fn queue_props(ndo: &mut Netdissect, cp: &[u8], len: u32) -> Result<(), Invalid>
                 nd_print!(ndo, ", rate {}.{}%", rate / 10, rate % 10)?;
             }
             // pad, sometimes the last field
-            tcheck_len(cp, at + 2, 6)?;
+            tcheck_len_longjmp(cp, at + 2, 6)?;
         } else {
-            tcheck_len(cp, at, rest as usize)?;
+            tcheck_len_longjmp(cp, at, rest as usize)?;
         }
         at += rest as usize;
         len -= rest;
@@ -909,7 +909,7 @@ fn queues(ndo: &mut Netdissect, cp: &[u8], len: u32) -> Result<(), Invalid> {
         nd_icheckmsg_u(ndo, what, desclen, Cmp::Lt, OF_PACKET_QUEUE_MINLEN)?;
         nd_icheckmsg_u(ndo, what, desclen, Cmp::Gt, len)?;
         // pad, sometimes the last field
-        tcheck_len(cp, at + 6, 2)?;
+        tcheck_len_longjmp(cp, at + 6, 2)?;
         at += OF_PACKET_QUEUE_MINLEN as usize;
         // The checks above keep `len` at `desclen` or more.
         len -= OF_PACKET_QUEUE_MINLEN;
@@ -917,7 +917,7 @@ fn queues(ndo: &mut Netdissect, cp: &[u8], len: u32) -> Result<(), Invalid> {
         if ndo.vflag >= 2 {
             of10_queue_props_print(ndo, after(cp, at), props)?;
         } else {
-            tcheck_len(cp, at, props as usize)?;
+            tcheck_len_longjmp(cp, at, props as usize)?;
         }
         at += props as usize;
         len -= props;
@@ -994,7 +994,7 @@ fn of10_match_print(ndo: &mut Netdissect, pfx: &str, cp: &[u8]) -> PrintResult {
         let field = if icmp { "icmp_code" } else { "tp_dst" };
         nd_print!(ndo, "{pfx}match {field} {}", get_be_u16(cp, 38)?)?;
     } else {
-        tcheck_len(cp, 38, 2)?;
+        tcheck_len_longjmp(cp, 38, 2)?;
     }
     Ok(())
 }
@@ -1038,7 +1038,7 @@ fn actions(ndo: &mut Netdissect, pfx: &str, cp: &[u8], len: u32) -> Result<(), I
         if bogus == Some(false) {
             action(ndo, action_type, body, body_len)?;
         } else {
-            tcheck_len(body, 0, body_len as usize)?;
+            tcheck_len_longjmp(body, 0, body_len as usize)?;
         }
         at += alen as usize;
         // The checks above keep `len` at `alen` or more.
@@ -1057,23 +1057,23 @@ fn action(ndo: &mut Netdissect, action_type: u32, cp: &[u8], len: u32) -> PrintR
             if u32::from(port) == OFPP_CONTROLLER {
                 nd_print!(ndo, ", max_len {}", get_be_u16(cp, 2)?)?;
             } else {
-                tcheck_len(cp, 2, 2)?;
+                tcheck_len_longjmp(cp, 2, 2)?;
             }
         }
         OFPAT_SET_VLAN_VID => {
             nd_print!(ndo, ", vlan_vid {}", vlan_str(get_be_u16(cp, 0)?))?;
             // pad, sometimes the last field
-            tcheck_len(cp, 2, 2)?;
+            tcheck_len_longjmp(cp, 2, 2)?;
         }
         OFPAT_SET_VLAN_PCP => {
             nd_print!(ndo, ", vlan_pcp {}", pcp_str(get_u8(cp, 0)?))?;
             // pad, sometimes the last field
-            tcheck_len(cp, 1, 3)?;
+            tcheck_len_longjmp(cp, 1, 3)?;
         }
         OFPAT_SET_DL_SRC | OFPAT_SET_DL_DST => {
             nd_print!(ndo, ", dl_addr {}", get_etheraddr_string(ndo, cp, 0)?)?;
             // pad, sometimes the last field
-            tcheck_len(cp, MAC_ADDR_LEN, 6)?;
+            tcheck_len_longjmp(cp, MAC_ADDR_LEN, 6)?;
         }
         OFPAT_SET_NW_SRC | OFPAT_SET_NW_DST => {
             nd_print!(ndo, ", nw_addr {}", get_ipaddr_string(ndo, cp, 0)?)?;
@@ -1081,12 +1081,12 @@ fn action(ndo: &mut Netdissect, action_type: u32, cp: &[u8], len: u32) -> PrintR
         OFPAT_SET_NW_TOS => {
             nd_print!(ndo, ", nw_tos 0x{:02x}", get_u8(cp, 0)?)?;
             // pad, sometimes the last field
-            tcheck_len(cp, 1, 3)?;
+            tcheck_len_longjmp(cp, 1, 3)?;
         }
         OFPAT_SET_TP_SRC | OFPAT_SET_TP_DST => {
             nd_print!(ndo, ", tp_port {}", get_be_u16(cp, 0)?)?;
             // pad, sometimes the last field
-            tcheck_len(cp, 2, 2)?;
+            tcheck_len_longjmp(cp, 2, 2)?;
         }
         OFPAT_ENQUEUE => {
             nd_print!(ndo, ", port {}", port_name(get_be_u16(cp, 0)?))?;
@@ -1097,7 +1097,7 @@ fn action(ndo: &mut Netdissect, action_type: u32, cp: &[u8], len: u32) -> PrintR
         }
         OFPAT_VENDOR => of10_vendor_action_print(ndo, cp, len)?,
         // pad, sometimes the last field
-        OFPAT_STRIP_VLAN => tcheck_len(cp, 0, 4)?,
+        OFPAT_STRIP_VLAN => tcheck_len_longjmp(cp, 0, 4)?,
         // The caller skips the other types.
         _ => {}
     }
@@ -1193,7 +1193,7 @@ fn of10_port_mod_print(ndo: &mut Netdissect, cp: &[u8], _len: u32) -> PrintResul
         of_bitmap_print(ndo, table, value, unassigned)?;
     }
     // pad, the last field
-    Ok(tcheck_len(cp, 20, 4)?)
+    Ok(tcheck_len_longjmp(cp, 20, 4)?)
 }
 
 /// [OF10] Section 5.3.4. print-openflow-1.0.c,
@@ -1201,7 +1201,7 @@ fn of10_port_mod_print(ndo: &mut Netdissect, cp: &[u8], _len: u32) -> PrintResul
 fn of10_queue_get_config_request_print(ndo: &mut Netdissect, cp: &[u8], _len: u32) -> PrintResult {
     nd_print!(ndo, "\n\t port {}", port_name(get_be_u16(cp, 0)?))?;
     // pad, the last field
-    Ok(tcheck_len(cp, 2, 2)?)
+    Ok(tcheck_len_longjmp(cp, 2, 2)?)
 }
 
 /// [OF10] Section 5.3.4. print-openflow-1.0.c,
@@ -1209,7 +1209,7 @@ fn of10_queue_get_config_request_print(ndo: &mut Netdissect, cp: &[u8], _len: u3
 fn of10_queue_get_config_reply_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintResult {
     nd_print!(ndo, "\n\t port {}", port_name(get_be_u16(cp, 0)?))?;
     // pad, sometimes the last field
-    tcheck_len(cp, 2, 6)?;
+    tcheck_len_longjmp(cp, 2, 6)?;
     // The type of the message requires the fixed part.
     let fixlen = OF_QUEUE_GET_CONFIG_REPLY_MINLEN;
     of10_queues_print(ndo, after(cp, fixlen as usize), len - fixlen)
@@ -1257,7 +1257,7 @@ fn stats_request(
             nd_icheckmsg_u(ndo, "len", len, Cmp::Ne, OF_PORT_STATS_REQUEST_FIXLEN)?;
             nd_print!(ndo, "\n\t port_no {}", port_name(get_be_u16(cp, 0)?))?;
             // pad, the last field
-            tcheck_len(cp, 2, 6)?;
+            tcheck_len_longjmp(cp, 2, 6)?;
         }
         OFPST_QUEUE => {
             nd_icheckmsg_u(ndo, "len", len, Cmp::Ne, OF_QUEUE_STATS_REQUEST_FIXLEN)?;
@@ -1344,7 +1344,7 @@ fn of10_aggregate_stats_reply_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -
         nd_print!(ndo, ", byte_count {}", get_be_u64(cp, 8)?)?;
         nd_print!(ndo, ", flow_count {}", get_be_u32(cp, 16)?)?;
         // pad, the last field
-        Ok(tcheck_len(cp, 20, 4)?)
+        Ok(tcheck_len_longjmp(cp, 20, 4)?)
     })
 }
 
@@ -1404,7 +1404,7 @@ fn of10_port_stats_reply_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> Pri
             nd_icheckmsg_u(ndo, "remaining length", len, Cmp::Lt, fixlen)?;
             nd_print!(ndo, " port_no {}", port_name(get_be_u16(cp, at)?))?;
             if ndo.vflag < 2 {
-                tcheck_len(cp, at + 2, fixlen as usize - 2)?;
+                tcheck_len_longjmp(cp, at + 2, fixlen as usize - 2)?;
             } else {
                 // 6 octets of pad
                 for (i, name) in PORT_COUNTERS.into_iter().enumerate() {
@@ -1465,7 +1465,7 @@ fn of10_stats_reply_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintRes
             return decoder(ndo, cp, len);
         }
     }
-    Ok(tcheck_len(cp, 0, len as usize)?)
+    Ok(tcheck_len_longjmp(cp, 0, len as usize)?)
 }
 
 /// [OF10] Section 5.3.6. print-openflow-1.0.c, of10_packet_out_print.
@@ -1495,7 +1495,7 @@ fn of10_packet_in_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintResul
     let reason = tok2str_or_else(OFPR_STR, reason, |v| format!("invalid (0x{v:02x})"));
     nd_print!(ndo, ", reason {reason}")?;
     // pad, sometimes the last field
-    tcheck_len(cp, 9, 1)?;
+    tcheck_len_longjmp(cp, 9, 1)?;
     // The type of the message requires the 10 octets above.
     of10_packet_data_print(ndo, after(cp, 10), len - 10)
 }

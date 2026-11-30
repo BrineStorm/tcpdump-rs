@@ -19,7 +19,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::get_ipaddr_string;
-use crate::extract::{after, get_be_u16, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u16, get_u8, tcheck_len_longjmp};
 use crate::netdissect::{Goto, Netdissect, PrintResult, nd_print, trunc_here};
 use crate::print_ip::ip_print;
 use crate::util_print::nd_print_protocol;
@@ -68,9 +68,9 @@ fn msdp_tlvs(ndo: &mut Netdissect, sp: &[u8], mut length: u32) -> Result<(), Got
                 if len < 8 {
                     return Err(Goto::Trunc);
                 }
-                tcheck_len(sp, off + 4, 4)?;
+                tcheck_len_longjmp(sp, off + 4, 4)?;
                 let entries = entry_count * 12;
-                tcheck_len(sp, off + 8, entries as usize)?;
+                tcheck_len_longjmp(sp, off + 8, entries as usize)?;
                 if len > 8 + entries {
                     // An encapsulated IP packet.
                     nd_print!(ndo, " [w/data]")?;
@@ -87,7 +87,7 @@ fn msdp_tlvs(ndo: &mut Netdissect, sp: &[u8], mut length: u32) -> Result<(), Got
                 if len < 4 {
                     return Err(Goto::Trunc);
                 }
-                tcheck_len(sp, off + 3, 1)?;
+                tcheck_len_longjmp(sp, off + 3, 1)?;
                 if len < 8 {
                     return Err(Goto::Trunc);
                 }
@@ -106,7 +106,7 @@ fn msdp_tlvs(ndo: &mut Netdissect, sp: &[u8], mut length: u32) -> Result<(), Got
             5 => nd_print!(ndo, " Notification")?,
             _ => nd_print!(ndo, " [type={ty} len={len}]")?,
         }
-        tcheck_len(sp, off, len as usize)?;
+        tcheck_len_longjmp(sp, off, len as usize)?;
         off += len as usize;
         length -= len;
     }

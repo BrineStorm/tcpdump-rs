@@ -22,7 +22,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::{get_ip6addr_string, get_ipaddr_string};
-use crate::extract::{get_be_u24, get_be_u32, get_be_u64, get_u8, tcheck_len};
+use crate::extract::{get_be_u24, get_be_u32, get_be_u64, get_u8, tcheck_len_longjmp};
 use crate::netdissect::{Cmp, Invalid, Netdissect, PrintResult, nd_icheckmsg_u, nd_print};
 use crate::util_print::{nd_print_invalid, print_unknown_data, tok2str};
 
@@ -590,7 +590,7 @@ pub fn sflow_print(ndo: &mut Netdissect, pptr: &[u8], len: u32) -> PrintResult {
         Ok(()) => Ok(()),
         Err(Invalid::Jump) => {
             nd_print_invalid(ndo)?;
-            tcheck_len(pptr, tptr, tlen as usize)?;
+            tcheck_len_longjmp(pptr, tptr, tlen as usize)?;
             Ok(())
         }
         Err(Invalid::Stop(stop)) => Err(stop),
@@ -613,7 +613,7 @@ fn datagram_print(
         nd_print_invalid(ndo)?;
         return Ok(());
     }
-    tcheck_len(data, 0, Size::DATAGRAM as usize)?;
+    tcheck_len_longjmp(data, 0, Size::DATAGRAM as usize)?;
 
     // Sanity checking of the header.
     if version != 5 {
@@ -682,7 +682,7 @@ fn datagram_print(
         }
         need(*tlen, sample_len)?;
         // Whether the sample is captured in full.
-        tcheck_len(data, *tptr, sample_len as usize)?;
+        tcheck_len_longjmp(data, *tptr, sample_len as usize)?;
 
         let (p, l) = (*tptr, *tlen);
         match sample_type {

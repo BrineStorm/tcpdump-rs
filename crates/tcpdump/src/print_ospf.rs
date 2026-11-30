@@ -29,7 +29,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::get_ipaddr_string;
-use crate::extract::{get_be_u16, get_be_u24, get_be_u32, get_u8, tcheck_len};
+use crate::extract::{get_be_u16, get_be_u24, get_be_u32, get_u8, tcheck_len_longjmp, ttest_len};
 use crate::gmpls::{
     DIFFSERV_TE_BC_VALUES, GMPLS_ENCODING_VALUES, GMPLS_LINK_PROT_VALUES, GMPLS_SWITCH_CAP_VALUES,
     mbps,
@@ -390,7 +390,7 @@ pub(crate) fn ospf_grace_lsa_print(
     mut ls_length: u32,
 ) -> Result<bool, Stop> {
     while ls_length > 0 {
-        if tcheck_len(bp, tptr, 4).is_err() {
+        if !ttest_len(bp, tptr, 4) {
             return Ok(false);
         }
         if ls_length < 4 {
@@ -415,7 +415,7 @@ pub(crate) fn ospf_grace_lsa_print(
         if tlv_type == 0 || tlv_length == 0 {
             return Ok(false);
         }
-        if tcheck_len(bp, tptr, tlv_length as usize).is_err() {
+        if !ttest_len(bp, tptr, tlv_length as usize) {
             return Ok(false);
         }
         match tlv_type {
@@ -614,7 +614,7 @@ pub(crate) fn ospf_te_lsa_print(
     mut ls_length: u32,
 ) -> Result<bool, Stop> {
     while ls_length != 0 {
-        if tcheck_len(bp, tptr, 4).is_err() {
+        if !ttest_len(bp, tptr, 4) {
             return Ok(false);
         }
         if ls_length < 4 {
@@ -669,7 +669,7 @@ pub(crate) fn ospf_te_lsa_print(
                         )?;
                         return Ok(false);
                     }
-                    if tcheck_len(bp, tptr, subtlv_length as usize).is_err() {
+                    if !ttest_len(bp, tptr, subtlv_length as usize) {
                         return Ok(false);
                     }
                     if !te_link_subtlv_print(ndo, bp, &mut tptr, subtlv_type, subtlv_length)? {
@@ -813,7 +813,7 @@ fn ri_lsa_print(
 ) -> Result<bool, Stop> {
     let mut remaining = ls_length;
     while remaining != 0 {
-        tcheck_len(bp, tptr, 4)?;
+        tcheck_len_longjmp(bp, tptr, 4)?;
         if remaining < 4 {
             nd_print!(ndo, "\n\t    Remaining LS length {remaining} < 4")?;
             return Ok(false);
@@ -835,7 +835,7 @@ fn ri_lsa_print(
             )?;
             return Ok(false);
         }
-        tcheck_len(bp, tptr, tlv_length as usize)?;
+        tcheck_len_longjmp(bp, tptr, tlv_length as usize)?;
         match tlv_type {
             LS_OPAQUE_RI_TLV_CAP => {
                 if tlv_length != 4 {
@@ -884,9 +884,9 @@ fn ospf_print_lsa(ndo: &mut Netdissect, bp: &[u8], lsap: usize) -> Result<usize,
             )?;
             let rla_count = get_be_u16(bp, body + 2)?;
             let mut rlp = body + 4;
-            tcheck_len(bp, rlp, Lsa::RLALINK)?;
+            tcheck_len_longjmp(bp, rlp, Lsa::RLALINK)?;
             for _ in 0..rla_count {
-                tcheck_len(bp, rlp, Lsa::RLALINK)?;
+                tcheck_len_longjmp(bp, rlp, Lsa::RLALINK)?;
                 let link_type = get_u8(bp, rlp + 8)?;
                 let (id_label, data_label) = match link_type {
                     RLA_TYPE_VIRTUAL => ("Virtual Link: Neighbor Router-ID", "Interface Address"),
@@ -917,21 +917,21 @@ fn ospf_print_lsa(ndo: &mut Netdissect, bp: &[u8], lsap: usize) -> Result<usize,
             }
         }
         LS_TYPE_SUM_IP => {
-            tcheck_len(bp, body, 4)?;
+            tcheck_len_longjmp(bp, body, 4)?;
             let mask = get_ipaddr_string(ndo, bp, body)?;
             nd_print!(ndo, "\n\t    Mask {mask}")?;
-            tcheck_len(bp, body + 4, 4)?;
+            tcheck_len_longjmp(bp, body + 4, 4)?;
             summary_metrics_print(ndo, bp, body + 4, ls_end)?;
         }
         LS_TYPE_SUM_ABR => {
-            tcheck_len(bp, body + 4, 4)?;
+            tcheck_len_longjmp(bp, body + 4, 4)?;
             summary_metrics_print(ndo, bp, body + 4, ls_end)?;
         }
         LS_TYPE_ASE | LS_TYPE_NSSA => {
-            tcheck_len(bp, body, 4)?;
+            tcheck_len_longjmp(bp, body, 4)?;
             let mask = get_ipaddr_string(ndo, bp, body)?;
             nd_print!(ndo, "\n\t    Mask {mask}")?;
-            tcheck_len(bp, body + 4, 4)?;
+            tcheck_len_longjmp(bp, body + 4, 4)?;
             let mut almp = body + 4;
             while almp < ls_end {
                 let ul = get_be_u32(bp, almp)?;
@@ -1124,7 +1124,7 @@ fn ospf_decode_v2(ndo: &mut Netdissect, bp: &[u8], dataend: usize) -> PrintResul
         OSPF_TYPE_LS_REQ => {
             let mut lsrp = Hdr::LSR;
             while lsrp < dataend {
-                tcheck_len(bp, lsrp, Lsa::LSR)?;
+                tcheck_len_longjmp(bp, lsrp, Lsa::LSR)?;
                 let router = get_ipaddr_string(ndo, bp, lsrp + 8)?;
                 let ls_type = get_be_u32(bp, lsrp)?;
                 let name = lsa_name(ls_type);
@@ -1216,7 +1216,7 @@ pub fn ospf_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResult {
         nd_print!(ndo, ", Backbone Area")?;
     }
 
-    tcheck_len(bp, Hdr::AUTHDATA, OSPF_AUTH_SIZE)?;
+    tcheck_len_longjmp(bp, Hdr::AUTHDATA, OSPF_AUTH_SIZE)?;
     let authtype = get_be_u16(bp, Hdr::AUTHTYPE)?;
     let auth_name = tok2str(OSPF_AUTHTYPE_VALUES, authtype).unwrap_or("unknown");
     nd_print!(ndo, ", Authentication Type: {auth_name} ({authtype})")?;

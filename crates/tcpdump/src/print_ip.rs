@@ -26,7 +26,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::get_ipaddr_string;
-use crate::extract::{after, get_be_u16, get_be_u32, get_bytes, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u16, get_be_u32, get_bytes, get_u8, ttest_len};
 use crate::in_cksum::{in_cksum, in_cksum_shouldbe};
 use crate::ipproto::*;
 use crate::netdissect::{End, Netdissect, PrintResult, Stop, Truncated, nd_print};
@@ -108,7 +108,7 @@ fn ip_printroute(ndo: &mut Netdissect, cp: &[u8], length: u32) -> Result<bool, S
     }
     let mut len = 3;
     while len < length {
-        if tcheck_len(cp, len as usize, 4).is_err() {
+        if !ttest_len(cp, len as usize, 4) {
             return Ok(false);
         }
         let addr = get_ipaddr_string(ndo, cp, len as usize)?;
@@ -156,7 +156,7 @@ fn ip_printts(ndo: &mut Netdissect, cp: &[u8], length: u32) -> Result<bool, Stop
                 if ptr == len {
                     sep = " ^ ";
                 }
-                if tcheck_len(cp, len as usize, hoplen as usize).is_err() {
+                if !ttest_len(cp, len as usize, hoplen as usize) {
                     return Ok(false);
                 }
                 let stamp = get_be_u32(cp, (len + hoplen - 4) as usize)?;
@@ -214,7 +214,7 @@ fn ip_optprint(ndo: &mut Netdissect, cp: &[u8], mut length: u32) -> Result<bool,
             nd_print!(ndo, " [bad length {option_len}]")?;
             return Ok(true);
         }
-        if tcheck_len(cp, off, option_len as usize).is_err() {
+        if !ttest_len(cp, off, option_len as usize) {
             return Ok(false);
         }
 
@@ -267,7 +267,7 @@ fn ip_finddst(ip: &[u8]) -> Result<[u8; 4], Truncated> {
                 len => len,
             },
         };
-        if length < len || tcheck_len(ip, cp, len).is_err() {
+        if length < len || !ttest_len(ip, cp, len) {
             break;
         }
         // A route option shorter than one address is skipped.
@@ -368,7 +368,7 @@ fn ip_print_body(ndo: &mut Netdissect, bp: &[u8], length: u32) -> Result<End, St
         nd_print!(ndo, "[total length {len} < header length {hlen}]")?;
         return Ok(End::Invalid);
     }
-    if tcheck_len(bp, 0, IP_HDRLEN as usize).is_err() {
+    if !ttest_len(bp, 0, IP_HDRLEN as usize) {
         return Ok(End::Trunc);
     }
     // The data ends with the datagram or with the data around it,
@@ -454,7 +454,7 @@ fn ip_print_body(ndo: &mut Netdissect, bp: &[u8], length: u32) -> Result<End, St
         if ![IPPROTO_TCP, IPPROTO_UDP, IPPROTO_SCTP, IPPROTO_DCCP].contains(&nh) {
             addresses_print(ndo, bp, ": ")?;
         }
-        if tcheck_len(bp, 0, hlen as usize).is_err() {
+        if !ttest_len(bp, 0, hlen as usize) {
             nd_print!(
                 ndo,
                 " [remaining caplen({}) < header length({hlen})]",

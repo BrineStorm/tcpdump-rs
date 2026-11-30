@@ -25,7 +25,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::addrtoname::{get_ip6addr_string, get_ipaddr_string};
-use crate::extract::{after, get_be_u32, get_be_u64, get_bytes, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u32, get_be_u64, get_bytes, get_u8, ttest_len};
 use crate::netdissect::{
     Goto, Netdissect, PrintResult, Stop, Truncated, nd_print, tcheck, trunc_here,
 };
@@ -219,7 +219,7 @@ fn ip_addresses(ip: &[u8]) -> Option<(u8, usize, usize, usize)> {
 /// Remembers the request `rp` that came in the IP packet `ip`. Returns
 /// false when the procedure number is cut off. print-nfs.c, xid_map_enter.
 fn xid_map_enter(ndo: &mut Netdissect, rp: &[u8], ip: &[u8]) -> Result<bool, Truncated> {
-    if tcheck_len(rp, CB_PROC, 4).is_err() {
+    if !ttest_len(rp, CB_PROC, 4) {
         return Ok(false);
     }
     let Some((ipver, src, dst, len)) = ip_addresses(ip) else {
@@ -1026,7 +1026,7 @@ fn parsefh(ndo: &mut Netdissect, rp: &[u8], dp: usize, v3: bool) -> Result<usize
         (dp, NFSX_V2FH / 4)
     };
     let bytes = usize::try_from(len).unwrap_or(usize::MAX).saturating_mul(4);
-    if tcheck_len(rp, dp, bytes).is_err() {
+    if !ttest_len(rp, dp, bytes) {
         return Err(Goto::Trunc);
     }
     nfs_printfh(ndo, after(rp, dp), len)?;

@@ -25,7 +25,7 @@
 
 #![deny(clippy::indexing_slicing)]
 
-use crate::extract::{after, get_be_u24, get_u8, tcheck_len};
+use crate::extract::{after, get_be_u24, get_u8, tcheck_len_longjmp};
 use crate::netdissect::{Netdissect, PrintResult, nd_print};
 use crate::print_ether::ether_print;
 use crate::print_ip::ip_print;
@@ -52,7 +52,7 @@ pub fn vxlan_gpe_print(ndo: &mut Netdissect, bp: &[u8], len: u32) -> PrintResult
     // Two reserved bytes, and one after the VNI.
     let next_protocol = get_u8(bp, 3)?;
     let vni = get_be_u24(bp, 4)?;
-    tcheck_len(bp, 7, 1)?;
+    tcheck_len_longjmp(bp, 7, 1)?;
     let bp = after(bp, VXLAN_GPE_HDR_LEN as usize);
     let len = len - VXLAN_GPE_HDR_LEN;
 
