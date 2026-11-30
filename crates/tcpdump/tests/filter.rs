@@ -351,6 +351,9 @@ struct AcceptTest {
     snaplen: u32,
     netmask: u32,
     optimize: bool,
+    /// For a savefile, whether it has the other byte order. filtertest.c,
+    /// `-S`.
+    savefile: Option<bool>,
     expected: String,
 }
 
@@ -385,9 +388,12 @@ fn accept_tests(root: &Path) -> (Vec<AcceptTest>, usize) {
         if matches!(get("linuxext"), Some(Value::Num(1))) {
             skip = "Linux extensions".to_string();
         }
-        if str_of("generate_offline_filter").is_some_and(|s| !s.is_empty()) {
-            skip = "filters for savefiles of libpcap 1.11.1".to_string();
-        }
+        let savefile = match str_of("generate_offline_filter").as_deref() {
+            None | Some("") => None,
+            Some("unswapped") => Some(false),
+            Some("swapped") => Some(true),
+            Some(other) => panic!("{name}: generate_offline_filter {other}"),
+        };
         let snaplen = match get("snaplen") {
             Some(Value::Num(n)) => *n,
             _ => MAXIMUM_SNAPLEN,
@@ -410,6 +416,7 @@ fn accept_tests(root: &Path) -> (Vec<AcceptTest>, usize) {
                     snaplen,
                     netmask,
                     optimize: kind == "opt",
+                    savefile,
                     expected: normalise(&expected),
                 });
             }
@@ -427,9 +434,17 @@ fn run_accept(test: &AcceptTest, names: &TestNames) -> Result<String, String> {
             .parse()
             .map_err(|_| format!("invalid data link type {}", test.dlt))?,
     };
+    let handle = match test.savefile {
+        Some(swapped) => Handle {
+            savefile: true,
+            swapped,
+            ..Handle::LINUX
+        },
+        None => Handle::LINUX,
+    };
     let prog = compile_with_names(
         test.expr.as_bytes(),
-        Handle::LINUX,
+        handle,
         dlt,
         test.snaplen,
         test.optimize,

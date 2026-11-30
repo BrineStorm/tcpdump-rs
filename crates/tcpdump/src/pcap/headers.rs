@@ -127,6 +127,7 @@ pub(super) const AF_INET: u32 = 2;
 
 /// The values of AF_INET6 in a savefile of DLT_NULL, DLT_LOOP or DLT_ENC.
 /// gencode.c checks them all, because the systems differ.
+pub(super) const BSD_AFNUM_INET: u32 = 2;
 pub(super) const BSD_AFNUM_INET6_BSD: u32 = 24;
 pub(super) const BSD_AFNUM_INET6_FREEBSD: u32 = 28;
 pub(super) const BSD_AFNUM_INET6_DARWIN: u32 = 30;

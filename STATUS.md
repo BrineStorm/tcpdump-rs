@@ -7,7 +7,7 @@ Original test suite: 642 of 642 tests pass, 11 more are skipped by the build set
 test run stands for a build with libcrypto. With the feature `smb` it stands for a build with
 the SMB printer, and all 642 of its tests pass too. `tests/PASSING_SMB.txt` records them.
 
-Filter tests of libpcap 1.11.1: all 4357 accept tests pass, 164 more are skipped. All 15671
+Filter tests of libpcap 1.11.1: all 4381 accept tests pass, 140 more are skipped. All 15671
 reject tests pass, 450 more are skipped. All 1394 apply tests pass. All 178 tests of BPF
 programs written by hand pass, 2 more are skipped.
 

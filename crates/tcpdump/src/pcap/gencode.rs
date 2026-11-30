@@ -1706,8 +1706,8 @@ impl<'a> Compiler<'a> {
             Ok(b'>') => return self.gen_cmp_gt(OffRel::LinkHdr, idx, BPF_B, val),
             Ok(b'|') => BPF_ALU | BPF_OR | BPF_K,
             Ok(b'&') => BPF_ALU | BPF_AND | BPF_K,
-            // The parser gives no other operator, and the C code aborts.
-            _ => return Err(self.bpf_error(format!("unknown byte operator {op_char}"))),
+            // The parser gives no other operator.
+            _ => return self.func_var_int("gen_byteop", "op", op_char),
         };
         // Load the byte first, so the operation works on it.
         let s = self.new_stmt_k(op(code), val);
@@ -1855,23 +1855,104 @@ impl<'a> Compiler<'a> {
         }
     }
 
-    /// The address family in the header of DLT_NULL, DLT_ENC and DLT_LOOP.
-    /// gencode.c, gen_loopback_linktype.
-    ///
-    /// For a capture file in the other byte order the original swaps the
-    /// value. The compiler of the port works without a file, like the
-    /// tests of libpcap.
-    fn gen_loopback_linktype(&mut self, ll_proto: u32) -> R<usize> {
-        // DLT_NULL and DLT_ENC have the value in the byte order of the host
-        // that wrote it, and the BPF machine loads words in network order.
-        let ll_proto = match self.linktype {
-            DLT_NULL | DLT_ENC if self.handle.savefile && self.handle.swapped => {
-                ll_proto.swap_bytes().to_be()
-            }
-            DLT_NULL | DLT_ENC => ll_proto.to_be(),
-            _ => ll_proto,
+    /// gencode.c, gen_endian_linktype.
+    fn gen_endian_linktype(
+        &mut self,
+        offset: u32,
+        size: u16,
+        ll_proto: u32,
+        swapped: bool,
+    ) -> R<usize> {
+        let v = if swapped {
+            ll_proto.swap_bytes()
+        } else {
+            ll_proto
         };
-        self.gen_cmp(OffRel::LinkHdr, 0, BPF_W, ll_proto)
+        self.gen_cmp(OffRel::LinkHdr, offset, size, v)
+    }
+
+    /// The address family of a live capture. gencode.c,
+    /// gen_bsd_af_linktype_live.
+    fn gen_bsd_af_linktype_live(
+        &mut self,
+        offset: u32,
+        size: u16,
+        ll_proto: u32,
+        af_inet6: Option<u32>,
+    ) -> R<usize> {
+        match (ll_proto, af_inet6) {
+            (ETHERTYPE_IP, _) => self.gen_endian_linktype(offset, size, AF_INET, false),
+            (ETHERTYPE_IPV6, Some(af)) => self.gen_endian_linktype(offset, size, af, false),
+            _ => Ok(self.gen_false()),
+        }
+    }
+
+    /// The address family of a savefile, which may come from any system,
+    /// so IPv6 checks every value of AF_INET6. gencode.c,
+    /// gen_bsd_af_linktype_offline.
+    fn gen_bsd_af_linktype_offline(
+        &mut self,
+        offset: u32,
+        size: u16,
+        ll_proto: u32,
+        swapped: bool,
+    ) -> R<usize> {
+        match ll_proto {
+            ETHERTYPE_IP => self.gen_endian_linktype(offset, size, BSD_AFNUM_INET, swapped),
+            ETHERTYPE_IPV6 => {
+                let b0 = self.gen_endian_linktype(offset, size, BSD_AFNUM_INET6_BSD, swapped)?;
+                let b1 =
+                    self.gen_endian_linktype(offset, size, BSD_AFNUM_INET6_FREEBSD, swapped)?;
+                let b1 = self.or(b0, b1);
+                let b0 = self.gen_endian_linktype(offset, size, BSD_AFNUM_INET6_DARWIN, swapped)?;
+                Ok(self.or(b0, b1))
+            }
+            _ => Ok(self.gen_false()),
+        }
+    }
+
+    /// gencode.c, gen_pflog_linktype.
+    fn gen_pflog_linktype(&mut self, ll_proto: u32) -> R<usize> {
+        if self.handle.savefile {
+            self.gen_bsd_af_linktype_offline(PFLOGHDR_AF, BPF_B, ll_proto, false)
+        } else {
+            let af = self.handle.af_inet6;
+            self.gen_bsd_af_linktype_live(PFLOGHDR_AF, BPF_B, ll_proto, af)
+        }
+    }
+
+    /// The address family in the header of DLT_NULL, DLT_ENC and DLT_LOOP.
+    /// gencode.c, gen_loopback_linktype and gen_loopback_linktype_live.
+    fn gen_loopback_linktype(&mut self, ll_proto: u32) -> R<usize> {
+        if !self.handle.savefile {
+            let af = match ll_proto {
+                ETHERTYPE_IP => AF_INET,
+                ETHERTYPE_IPV6 => match self.handle.loopback_af_inet6 {
+                    Some(af) => af,
+                    None => return Ok(self.gen_false()),
+                },
+                _ => return Ok(self.gen_false()),
+            };
+            // DLT_NULL and DLT_ENC have the value in the byte order of the
+            // host, and the BPF machine loads words in network order.
+            let v = match self.linktype {
+                DLT_NULL | DLT_ENC => af.to_be(),
+                _ => af,
+            };
+            return self.gen_cmp(OffRel::LinkHdr, 0, BPF_W, v);
+        }
+        // DLT_NULL and DLT_ENC have the value in the byte order of the host
+        // that captured, which may differ from the order of the file, so
+        // both orders are checked, the order of the file first.
+        match self.linktype {
+            DLT_NULL | DLT_ENC => {
+                let swapped = self.handle.swapped;
+                let b0 = self.gen_bsd_af_linktype_offline(0, BPF_W, ll_proto, swapped)?;
+                let b1 = self.gen_bsd_af_linktype_offline(0, BPF_W, ll_proto, !swapped)?;
+                Ok(self.or(b0, b1))
+            }
+            _ => self.gen_bsd_af_linktype_offline(0, BPF_W, ll_proto, false),
+        }
     }
 
     /// gencode.c, gen_ipnet_linktype.
@@ -2183,29 +2264,8 @@ impl<'a> Compiler<'a> {
                     self.gen_cmp(OffRel::LinkType, 0, BPF_H, ppptype)
                 }
             }
-            // A savefile may come from any system, so its filter checks
-            // every value of AF_INET6. A live capture checks the value of
-            // this system.
-            DLT_NULL | DLT_LOOP | DLT_ENC => match ll_proto {
-                ETHERTYPE_IP => self.gen_loopback_linktype(AF_INET),
-                ETHERTYPE_IPV6 if self.handle.savefile => {
-                    let b0 = self.gen_loopback_linktype(BSD_AFNUM_INET6_BSD)?;
-                    let b1 = self.gen_loopback_linktype(BSD_AFNUM_INET6_FREEBSD)?;
-                    let b1 = self.or(b0, b1);
-                    let b0 = self.gen_loopback_linktype(BSD_AFNUM_INET6_DARWIN)?;
-                    Ok(self.or(b0, b1))
-                }
-                ETHERTYPE_IPV6 => match self.handle.loopback_af_inet6 {
-                    Some(af) => self.gen_loopback_linktype(af),
-                    None => Ok(self.gen_false()),
-                },
-                _ => Ok(self.gen_false()),
-            },
-            DLT_PFLOG => match (ll_proto, self.handle.af_inet6) {
-                (ETHERTYPE_IP, _) => self.gen_cmp(OffRel::LinkHdr, PFLOGHDR_AF, BPF_B, AF_INET),
-                (ETHERTYPE_IPV6, Some(af)) => self.gen_cmp(OffRel::LinkHdr, PFLOGHDR_AF, BPF_B, af),
-                _ => Ok(self.gen_false()),
-            },
+            DLT_NULL | DLT_LOOP | DLT_ENC => self.gen_loopback_linktype(ll_proto),
+            DLT_PFLOG => self.gen_pflog_linktype(ll_proto),
             DLT_ARCNET | DLT_ARCNET_LINUX => match ll_proto {
                 ETHERTYPE_IPV6 => self.gen_cmp(OffRel::LinkType, 0, BPF_B, ARCTYPE_INET6),
                 // Only the system codes of RFC 1201, whose header the
@@ -2709,19 +2769,24 @@ impl<'a> Compiler<'a> {
         // The statements in order. In the C code `s[0]` is an unused
         // statement, so the indexes here are one lower.
         let mut s = Vec::new();
-        let b0 = if proto == Q_IP {
-            let b0 = self.gen_linktype(ETHERTYPE_IP)?;
+        let b0 = self.gen_linktype(if proto == Q_IP {
+            ETHERTYPE_IP
+        } else {
+            ETHERTYPE_IPV6
+        })?;
+        // A link-layer type without the protocol needs no loop.
+        if self.ic.blocks[b0].meaning == Meaning::False {
+            return Ok(b0);
+        }
+        if proto == Q_IP {
             // A is the protocol and X the length of the IPv4 header.
             s.push(self.new_stmt_k(op(BPF_LD | BPF_ABS | BPF_B), nl.wrapping_add(9)));
             s.push(self.new_stmt_k(op(BPF_LDX | BPF_MSH | BPF_B), nl));
-            b0
         } else {
-            let b0 = self.gen_linktype(ETHERTYPE_IPV6)?;
             // A is the next header and X the length of the IPv6 header.
             s.push(self.new_stmt_k(op(BPF_LD | BPF_ABS | BPF_B), nl.wrapping_add(6)));
             s.push(self.new_stmt_k(op(BPF_LDX | BPF_IMM), 40));
-            b0
-        };
+        }
         // The loop starts here, with A the next protocol and X its offset.
         let again = s.len() as u32;
         let fix5 = self.new_stmt_k(jmp(BPF_JEQ), v);
@@ -3914,7 +3979,12 @@ impl<'a> Compiler<'a> {
     }
 
     /// The error of a check that the C code expects to be unreachable.
-    /// gencode.c, ERRSTR_FUNC_VAR_STR.
+    /// gencode.c, ERRSTR_FUNC_VAR_INT.
+    fn func_var_int<T>(&mut self, func: &str, var: &str, value: i32) -> R<T> {
+        Err(self.bpf_error(format!("internal error in {func}(): {var} == {value}")))
+    }
+
+    /// The same for a string. gencode.c, ERRSTR_FUNC_VAR_STR.
     fn func_var_str<T>(&mut self, func: &str, var: &str, value: &str) -> R<T> {
         Err(self.bpf_error(format!("internal error in {func}(): {var} == '{value}'")))
     }
@@ -4838,47 +4908,21 @@ mod tests {
         Ok(String::from_utf8(out).expect("text"))
     }
 
-    /// gen_linktype of gencode.c checks every BSD value of AF_INET6 in a
-    /// savefile, in the byte order of the file, and only the value of the
-    /// system in a live capture. The program of the savefile is that of the
-    /// original on icmpv6-RFC2894-RR.pcap.
+    /// A live capture on DLT_NULL checks only the AF_INET6 of the system,
+    /// in its byte order. gencode.c, gen_loopback_linktype_live. The
+    /// filters of savefiles are checked by the accept tests
+    /// `link_proto_ip6_offline_*` of libpcap.
     #[test]
-    fn ip6_on_null_checks_every_af_inet6_of_a_savefile() {
-        let ip6 = |handle| {
-            let prog = compile(b"ip6", handle, DLT_NULL, 65535, true, 0)?;
-            let mut out = Vec::new();
-            crate::pcap::bpf_dump::bpf_dump(&prog, 1, &mut out).expect("a write to memory");
-            Ok::<_, String>(String::from_utf8(out).expect("text"))
-        };
-        let savefile = |swapped| Handle {
-            savefile: true,
-            swapped,
-            ..Handle::LINUX
-        };
+    fn ip6_on_null_checks_the_af_inet6_of_the_system() {
+        let prog = compile(b"ip6", Handle::LINUX, DLT_NULL, 65535, true, 0).expect("a program");
+        let mut out = Vec::new();
+        crate::pcap::bpf_dump::bpf_dump(&prog, 1, &mut out).expect("a write to memory");
         assert_eq!(
-            ip6(savefile(false)).as_deref(),
-            Ok("(000) ld       [0]\n\
-                (001) jeq      #0x1e000000      jt 4\tjf 2\n\
-                (002) jeq      #0x18000000      jt 4\tjf 3\n\
-                (003) jeq      #0x1c000000      jt 4\tjf 5\n\
-                (004) ret      #65535\n\
-                (005) ret      #0\n")
-        );
-        assert_eq!(
-            ip6(savefile(true)).as_deref(),
-            Ok("(000) ld       [0]\n\
-                (001) jeq      #0x1e            jt 4\tjf 2\n\
-                (002) jeq      #0x18            jt 4\tjf 3\n\
-                (003) jeq      #0x1c            jt 4\tjf 5\n\
-                (004) ret      #65535\n\
-                (005) ret      #0\n")
-        );
-        assert_eq!(
-            ip6(Handle::LINUX).as_deref(),
-            Ok("(000) ld       [0]\n\
-                (001) jeq      #0xa000000       jt 2\tjf 3\n\
-                (002) ret      #65535\n\
-                (003) ret      #0\n")
+            String::from_utf8(out).expect("text"),
+            "(000) ld       [0]\n\
+             (001) jeq      #0xa000000       jt 2\tjf 3\n\
+             (002) ret      #65535\n\
+             (003) ret      #0\n"
         );
     }
 
