@@ -2278,13 +2278,13 @@ impl<'a> Compiler<'a> {
         }
     }
 
+    /// An IPv4 host or network at the offsets of the network header.
     /// gencode.c, gen_hostop.
     fn gen_hostop(
         &mut self,
         addr: u32,
         mask: u32,
         dir: u8,
-        ll_proto: u32,
         src_off: u32,
         dst_off: u32,
     ) -> R<usize> {
@@ -2292,19 +2292,17 @@ impl<'a> Compiler<'a> {
             Q_SRC => src_off,
             Q_DST => dst_off,
             Q_AND | Q_DEFAULT | Q_OR => {
-                let b0 = self.gen_hostop(addr, mask, Q_SRC, ll_proto, src_off, dst_off)?;
-                let b1 = self.gen_hostop(addr, mask, Q_DST, ll_proto, src_off, dst_off)?;
+                let b0 = self.gen_hostop(addr, mask, Q_SRC, src_off, dst_off)?;
+                let b1 = self.gen_hostop(addr, mask, Q_DST, src_off, dst_off)?;
                 return Ok(if dir == Q_AND {
                     self.and(b0, b1)
                 } else {
                     self.or(b0, b1)
                 });
             }
-            _ => return self.not_802_11_qualifier(dir),
+            _ => return self.func_var_str("gen_hostop", "dir", &dqkw(dir)),
         };
-        let b0 = self.gen_linktype(ll_proto)?;
-        let b1 = self.gen_mcmp(OffRel::LinkPl, offset, BPF_W, addr, mask)?;
-        Ok(self.and(b0, b1))
+        self.gen_mcmp(OffRel::LinkPl, offset, BPF_W, addr, mask)
     }
 
     /// An IPv6 host or network in the IPv6 header. gencode.c, gen_hostop6.
@@ -2321,22 +2319,15 @@ impl<'a> Compiler<'a> {
                     self.or(b0, b1)
                 });
             }
-            _ => return self.not_802_11_qualifier(dir),
+            _ => return self.func_var_str("gen_hostop6", "dir", &dqkw(dir)),
         };
         // The C code compares the last word first.
-        let mut b1 = self.gen_mcmp(OffRel::LinkPl, offset + 12, BPF_W, addr[3], mask[3])?;
-        for i in [2, 1, 0] {
-            let b0 = self.gen_mcmp(
-                OffRel::LinkPl,
-                offset + 4 * i,
-                BPF_W,
-                addr[i as usize],
-                mask[i as usize],
-            )?;
+        let mut b1 = self.gen_true();
+        for (i, (a, m)) in (0u32..4).zip(addr.into_iter().zip(mask)).rev() {
+            let b0 = self.gen_mcmp(OffRel::LinkPl, offset + 4 * i, BPF_W, a, m)?;
             b1 = self.and(b0, b1);
         }
-        let b0 = self.gen_linktype(ETHERTYPE_IPV6)?;
-        Ok(self.and(b0, b1))
+        Ok(b1)
     }
 
     /// A MAC address in the link-layer header. gencode.c, gen_ecode.
@@ -3459,12 +3450,6 @@ impl<'a> Compiler<'a> {
         Ok(self.and(b1, b0))
     }
 
-    /// The error for an 802.11 address qualifier on another address, or
-    /// the abort of the original for an unknown direction.
-    fn not_802_11_qualifier<T>(&mut self, dir: u8) -> R<T> {
-        self.invalid_qualifier(dir, "addresses other than 802.11 MAC addresses")
-    }
-
     /// The error for an 802.11 address qualifier on `what`, or the abort of
     /// the original for an unknown direction.
     fn invalid_qualifier<T>(&mut self, dir: u8, what: &str) -> R<T> {
@@ -3581,7 +3566,7 @@ impl<'a> Compiler<'a> {
     }
 
     /// A DECnet host in the routing header. gencode.c, gen_dnhostop.
-    fn gen_dnhostop(&mut self, addr: u32, dir: u8) -> R<usize> {
+    fn gen_dnhostop(&mut self, addr: u16, dir: u8) -> R<usize> {
         let (offset_sh, offset_lh) = match dir {
             Q_DST => (1, 7),
             Q_SRC => (3, 15),
@@ -3594,14 +3579,13 @@ impl<'a> Compiler<'a> {
                     self.or(b0, b1)
                 });
             }
-            _ => return self.not_802_11_qualifier(dir),
+            _ => return self.func_var_str("gen_dnhostop", "dir", &dqkw(dir)),
         };
-        let b0 = self.gen_linktype(ETHERTYPE_DN)?;
-        // The address is little-endian in the packet. The C code swaps it
-        // with ntohs, which swaps on the little-endian hosts of the tests.
-        let addr = u32::from((addr as u16).swap_bytes());
+        // The address is little-endian in the packet.
+        let addr = u32::from(addr.swap_bytes());
         // Long header with padding, then without, then short header with
-        // padding and without.
+        // padding and without. The destination of a short header follows
+        // the length and the flags close enough for one 32-bit load.
         let tmp = self.gen_mcmp(OffRel::LinkPl, 2, BPF_H, 0x8106, 0xff07)?;
         let b1 = self.gen_cmp(OffRel::LinkPl, 2 + 1 + offset_lh, BPF_H, addr)?;
         let b1 = self.and(tmp, b1);
@@ -3609,124 +3593,211 @@ impl<'a> Compiler<'a> {
         let b2 = self.gen_cmp(OffRel::LinkPl, 2 + offset_lh, BPF_H, addr)?;
         let b2 = self.and(tmp, b2);
         let b1 = self.or(b2, b1);
-        let tmp = self.gen_mcmp(OffRel::LinkPl, 2, BPF_H, 0x8102, 0xff07)?;
-        let b2 = self.gen_cmp(OffRel::LinkPl, 2 + 1 + offset_sh, BPF_H, addr)?;
-        let b2 = self.and(tmp, b2);
+        let b2 = if dir == Q_DST {
+            self.gen_mcmp(OffRel::LinkPl, 2, BPF_W, 0x8102_0000 | addr, 0xff07_ffff)?
+        } else {
+            let tmp = self.gen_mcmp(OffRel::LinkPl, 2, BPF_H, 0x8102, 0xff07)?;
+            let b2 = self.gen_cmp(OffRel::LinkPl, 2 + 1 + offset_sh, BPF_H, addr)?;
+            self.and(tmp, b2)
+        };
         let b1 = self.or(b2, b1);
-        let tmp = self.gen_mcmp(OffRel::LinkPl, 2, BPF_B, 0x02, 0x07)?;
-        let b2 = self.gen_cmp(OffRel::LinkPl, 2 + offset_sh, BPF_H, addr)?;
-        let b2 = self.and(tmp, b2);
-        let b1 = self.or(b2, b1);
+        let b2 = if dir == Q_DST {
+            self.gen_mcmp(
+                OffRel::LinkPl,
+                2,
+                BPF_W,
+                0x0200_0000 | addr << 8,
+                0x07ff_ff00,
+            )?
+        } else {
+            let tmp = self.gen_mcmp(OffRel::LinkPl, 2, BPF_B, 0x02, 0x07)?;
+            let b2 = self.gen_cmp(OffRel::LinkPl, 2 + offset_sh, BPF_H, addr)?;
+            self.and(tmp, b2)
+        };
+        Ok(self.or(b2, b1))
+    }
+
+    /// `decnet host area.node`. gencode.c, gen_dnhost.
+    fn gen_dnhost(&mut self, s: Option<&str>, v: u32, q: Qual) -> R<usize> {
+        self.assert_nonwlan_dqual(q.dir)?;
+        if q.addr != Q_DEFAULT && q.addr != Q_HOST {
+            return self.invalid_qual("decnet", &tqkw(q.addr));
+        }
+        let Some(s) = s else {
+            return Err(self.bpf_error(format!("invalid DECnet address '{v}'")));
+        };
+        let Some(addr) = atodn(s) else {
+            return Err(self.bpf_error(format!("invalid DECnet address '{s}'")));
+        };
+        let b0 = self.gen_linktype(ETHERTYPE_DN)?;
+        let b1 = self.gen_dnhostop(addr, q.dir)?;
         Ok(self.and(b0, b1))
     }
 
-    /// An IPv4 or DECnet host or network. gencode.c, gen_host.
-    fn gen_host(&mut self, addr: u32, mask: u32, proto: u8, dir: u8, addr_type: u8) -> R<usize> {
-        let typestr = if addr_type == Q_NET { "net" } else { "host" };
-        let modifier = match proto {
+    /// IPv4 hosts or networks, any of them, or none of them with `not`.
+    /// `context` names the primitive in the error for a wrong protocol.
+    /// gencode.c, gen_host.
+    fn gen_host(
+        &mut self,
+        hosts: &[(u32, u32)],
+        proto: u8,
+        dir: u8,
+        not: bool,
+        context: &str,
+    ) -> R<usize> {
+        // The check of gen_hostop may be left out below.
+        self.assert_nonwlan_dqual(dir)?;
+        let (ll_proto, src_off, dst_off) = match proto {
             Q_DEFAULT => {
-                let b0 = self.gen_host(addr, mask, Q_IP, dir, addr_type)?;
+                let b0 = self.gen_host(hosts, Q_IP, dir, not, context)?;
                 // Under MPLS only IP can follow the labels.
                 if self.label_stack_depth == 0 {
-                    let b1 = self.gen_host(addr, mask, Q_ARP, dir, addr_type)?;
+                    let b1 = self.gen_host(hosts, Q_ARP, dir, not, context)?;
                     let b1 = self.or(b0, b1);
-                    let b0 = self.gen_host(addr, mask, Q_RARP, dir, addr_type)?;
+                    let b0 = self.gen_host(hosts, Q_RARP, dir, not, context)?;
                     return Ok(self.or(b1, b0));
                 }
                 return Ok(b0);
             }
-            Q_IP => return self.gen_hostop(addr, mask, dir, ETHERTYPE_IP, 12, 16),
-            Q_RARP => return self.gen_hostop(addr, mask, dir, ETHERTYPE_REVARP, 14, 24),
-            Q_ARP => return self.gen_hostop(addr, mask, dir, ETHERTYPE_ARP, 14, 24),
-            Q_DECNET => return self.gen_dnhostop(addr, dir),
-            Q_LINK => {
-                let message = format!("link-layer modifier applied to {typestr}");
-                return Err(self.bpf_error(message));
-            }
-            Q_IPV6 => return Err(self.bpf_error("'ip6' modifier applied to ip host")),
-            Q_ATALK | Q_LAT | Q_SCA | Q_MOPRC | Q_MOPDL | Q_AARP | Q_ISO | Q_IPX => {
-                let what = match proto {
-                    Q_ATALK => "AppleTalk",
-                    Q_LAT => "LAT",
-                    Q_SCA => "SCA",
-                    Q_MOPRC => "MOPRC",
-                    Q_MOPDL => "MOPDL",
-                    Q_AARP => "AARP",
-                    Q_ISO => "ISO",
-                    _ => "IPX",
-                };
-                let message = format!("{what} host filtering not implemented");
-                return Err(self.bpf_error(message));
-            }
-            _ => match modifier_name(proto) {
-                Some(modifier) => modifier,
-                None => return self.abort(),
-            },
+            Q_IP => (ETHERTYPE_IP, 12, 16),
+            Q_RARP => (ETHERTYPE_REVARP, 14, 24),
+            Q_ARP => (ETHERTYPE_ARP, 14, 24),
+            _ => return self.invalid_qual(&pqkw(proto), context),
         };
-        Err(self.bpf_error(format!("'{modifier}' modifier applied to {typestr}")))
+        let b0 = self.gen_linktype(ll_proto)?;
+        // A link-layer type without ARP leaves the hosts out, and on PFLOG
+        // they would add the computation of the variable header for nothing.
+        if self.ic.blocks[b0].meaning == Meaning::False {
+            return Ok(b0);
+        }
+        let mut b1 = self.gen_false();
+        for &(addr, mask) in hosts {
+            let host = self.gen_hostop(addr, mask, dir, src_off, dst_off)?;
+            b1 = self.or(b1, host);
+        }
+        if not {
+            self.not(b1);
+        }
+        Ok(self.and(b0, b1))
     }
 
-    /// An IPv6 host or network. gencode.c, gen_host6.
+    /// IPv6 hosts or networks, any of them, or none of them with `not`.
+    /// gencode.c, gen_host6.
     fn gen_host6(
         &mut self,
-        addr: [u32; 4],
-        mask: [u32; 4],
+        hosts: &[([u32; 4], [u32; 4])],
         proto: u8,
         dir: u8,
-        addr_type: u8,
+        not: bool,
+        context: &str,
     ) -> R<usize> {
-        let typestr = if addr_type == Q_NET { "net" } else { "host" };
-        let modifier = match proto {
-            Q_DEFAULT | Q_IPV6 => return self.gen_hostop6(addr, mask, dir),
-            Q_LINK => {
-                let message = format!("link-layer modifier applied to ip6 {typestr}");
-                return Err(self.bpf_error(message));
-            }
-            Q_ATALK => {
-                let message = format!("AppleTalk modifier applied to ip6 {typestr}");
-                return Err(self.bpf_error(message));
-            }
-            Q_IP => "ip",
-            Q_RARP => "rarp",
-            Q_ARP => "arp",
-            Q_DECNET => "decnet",
-            Q_LAT => "lat",
-            Q_SCA => "sca",
-            Q_MOPRC => "moprc",
-            Q_MOPDL => "mopdl",
-            Q_AARP => "aarp",
-            Q_ISO => "iso",
-            Q_IPX => "ipx",
-            _ => match modifier_name(proto) {
-                Some(modifier) => modifier,
-                None => return self.abort(),
-            },
+        self.assert_nonwlan_dqual(dir)?;
+        if proto != Q_DEFAULT && proto != Q_IPV6 {
+            return self.invalid_qual(&pqkw(proto), context);
+        }
+        let linkproto = self.gen_linktype(ETHERTYPE_IPV6)?;
+        let mut host = self.gen_false();
+        for &(addr, mask) in hosts {
+            let b = self.gen_hostop6(addr, mask, dir)?;
+            host = self.or(host, b);
+        }
+        if not {
+            self.not(host);
+        }
+        Ok(self.and(linkproto, host))
+    }
+
+    /// The hosts of a name, its IPv4 addresses in order and then its IPv6
+    /// addresses in order. gencode.c, gen_host46_byname.
+    fn gen_host46_byname(
+        &mut self,
+        name: &str,
+        proto4: u8,
+        proto6: u8,
+        dir: u8,
+        not: bool,
+    ) -> R<usize> {
+        const CONTEXT: &str = "host <Internet hostname>";
+        const MAX_PER_AF: usize = 100;
+        let Some(addrs) = self.names.addrinfo(name) else {
+            return Err(self.bpf_error(format!("unknown host '{name}'")));
         };
-        Err(self.bpf_error(format!("'{modifier}' modifier applied to ip6 {typestr}")))
+        let mut ret = None;
+        if proto4 != Q_IPV6 {
+            let mut hosts: Vec<_> = addrs
+                .iter()
+                .filter_map(|a| match a {
+                    IpAddr::V4(a) => Some(u32::from(*a)),
+                    IpAddr::V6(_) => None,
+                })
+                .collect();
+            if hosts.len() > MAX_PER_AF {
+                let message = format!("More than {MAX_PER_AF} IPv4 addresses per name");
+                return Err(self.bpf_error(message));
+            }
+            hosts.sort_unstable();
+            if !hosts.is_empty() {
+                let hosts: Vec<_> = hosts.into_iter().map(|a| (a, u32::MAX)).collect();
+                ret = Some(self.gen_host(&hosts, proto4, dir, not, CONTEXT)?);
+            }
+        }
+        if !matches!(proto6, Q_ARP | Q_IP | Q_RARP) {
+            let mut hosts: Vec<_> = addrs
+                .iter()
+                .filter_map(|a| match a {
+                    IpAddr::V6(a) => Some(u128::from(*a)),
+                    IpAddr::V4(_) => None,
+                })
+                .collect();
+            if hosts.len() > MAX_PER_AF {
+                let message = format!("More than {MAX_PER_AF} IPv6 addresses per name");
+                return Err(self.bpf_error(message));
+            }
+            hosts.sort_unstable();
+            if !hosts.is_empty() {
+                let hosts: Vec<_> = hosts
+                    .into_iter()
+                    .map(|a| (ipv6_words(a), [u32::MAX; 4]))
+                    .collect();
+                let hosts6 = self.gen_host6(&hosts, proto6, dir, not, CONTEXT)?;
+                ret = Some(match ret {
+                    Some(ret) => self.or(ret, hosts6),
+                    None => hosts6,
+                });
+            }
+        }
+        match ret {
+            Some(ret) => Ok(ret),
+            None => {
+                let family = if proto4 == Q_DEFAULT {
+                    ""
+                } else {
+                    " for specified address family"
+                };
+                Err(self.bpf_error(format!("unknown host '{name}'{family}")))
+            }
+        }
     }
 
     /// gencode.c, gen_ncode.
     fn gen_ncode_internal(&mut self, s: Option<&str>, v: u32, q: Qual) -> R<usize> {
+        if q.proto == Q_DECNET {
+            return self.gen_dnhost(s, v, q);
+        }
         let proto = q.proto;
         let dir = q.dir;
-        let (v, vlen) = match s {
-            None => (v, 32),
-            Some(s) if proto == Q_DECNET => match atodn(s) {
-                Some(v) => (v, 32),
-                None => return Err(self.bpf_error(format!("malformed decnet address '{s}'"))),
-            },
+        let (v, vlen, idstr) = match s {
+            None => (v, 32, v.to_string()),
             Some(s) => match atoin(s) {
-                Some(found) => found,
+                Some((v, vlen)) => (v, vlen, s.to_string()),
                 None => return Err(self.bpf_error(format!("invalid IPv4 address '{s}'"))),
             },
         };
         match q.addr {
             Q_DEFAULT | Q_HOST | Q_NET => {
-                if proto == Q_DECNET {
-                    return self.gen_host(v, 0, proto, dir, q.addr);
-                }
                 if proto == Q_LINK {
-                    return Err(self.bpf_error("illegal link layer address"));
+                    let message = format!("illegal link-layer address '{idstr}'");
+                    return Err(self.bpf_error(message));
                 }
                 let (mut v, mut mask) = (v, 0xffff_ffffu32);
                 if s.is_none() && q.addr == Q_NET {
@@ -3743,35 +3814,70 @@ impl<'a> Compiler<'a> {
                     v = v.wrapping_shl(shift);
                     mask = mask.wrapping_shl(shift);
                 }
-                self.gen_host(v, mask, proto, dir, q.addr)
-            }
-            Q_PORT | Q_PORTRANGE => {
-                let what = if q.addr == Q_PORT {
-                    "port"
+                let context = if q.addr == Q_NET {
+                    "net <IPv4 address>"
                 } else {
-                    "portrange"
+                    "host <IPv4 address>"
                 };
-                if !matches!(proto, Q_UDP | Q_TCP | Q_SCTP | Q_DEFAULT) {
-                    return Err(self.bpf_error(format!("illegal qualifier of '{what}'")));
-                }
-                if v > 65535 {
-                    return Err(self.bpf_error(format!("illegal port number {v} > 65535")));
-                }
-                let ip_proto = match proto {
-                    Q_UDP => Some(IPPROTO_UDP),
-                    Q_TCP => Some(IPPROTO_TCP),
-                    Q_SCTP => Some(IPPROTO_SCTP),
-                    _ => None,
-                };
-                self.gen_port_both(v, v, q.addr == Q_PORTRANGE, ip_proto, dir)
+                self.gen_host(&[(v, mask)], proto, dir, false, context)
             }
-            Q_GATEWAY => Err(self.bpf_error("'gateway' requires a name")),
+            // `portrange N` is the same as `port N`.
+            Q_PORT | Q_PORTRANGE => {
+                let ip_proto = self.port_pq_to_ipproto(proto, &tqkw(q.addr))?;
+                self.assert_maxval("port number", v, 65535)?;
+                self.gen_port_both(v, v, false, ip_proto, dir)
+            }
             Q_PROTO => self.gen_proto(v, proto, dir),
             Q_PROTOCHAIN => self.gen_protochain(v, proto),
             Q_UNDEF => Err(self.bpf_error("syntax error in filter expression")),
-            _ => self.abort(),
+            _ => self.invalid_qual(&tqkw(q.addr), &idstr),
         }
     }
+
+    /// Checks a direction that only 802.11 addresses can have. gencode.c,
+    /// assert_nonwlan_dqual.
+    fn assert_nonwlan_dqual(&mut self, dir: u8) -> R<()> {
+        match dir {
+            Q_SRC | Q_DST | Q_AND | Q_DEFAULT | Q_OR => Ok(()),
+            _ => {
+                let message = format!("'{}' is valid for 802.11 syntax only", dqkw(dir));
+                Err(self.bpf_error(message))
+            }
+        }
+    }
+
+    /// gencode.c, ERRSTR_INVALID_QUAL.
+    fn invalid_qual<T>(&mut self, qual: &str, what: &str) -> R<T> {
+        Err(self.bpf_error(format!("'{qual}' is not a valid qualifier for '{what}'")))
+    }
+
+    /// The error of a check that the C code expects to be unreachable.
+    /// gencode.c, ERRSTR_FUNC_VAR_STR.
+    fn func_var_str<T>(&mut self, func: &str, var: &str, value: &str) -> R<T> {
+        Err(self.bpf_error(format!("internal error in {func}(): {var} == '{value}'")))
+    }
+
+    /// gencode.c, assert_maxval.
+    fn assert_maxval(&mut self, name: &str, val: u32, maxval: u32) -> R<()> {
+        if val > maxval {
+            let message = format!("{name} {val} greater than maximum {maxval}");
+            return Err(self.bpf_error(message));
+        }
+        Ok(())
+    }
+
+    /// The IP protocol of a `port` or `portrange` qualifier, None for any.
+    /// gencode.c, port_pq_to_ipproto.
+    fn port_pq_to_ipproto(&mut self, proto: u8, kw: &str) -> R<Option<u32>> {
+        match proto {
+            Q_UDP => Ok(Some(IPPROTO_UDP)),
+            Q_TCP => Ok(Some(IPPROTO_TCP)),
+            Q_SCTP => Ok(Some(IPPROTO_SCTP)),
+            Q_DEFAULT => Ok(None),
+            _ => self.invalid_qual(&pqkw(proto), kw),
+        }
+    }
+
     /// The number of a protocol name for the qualifier, None for the
     /// qualifiers without names of protocols. gencode.c, lookup_proto.
     fn lookup_proto(&mut self, name: &str, proto: u8) -> R<Option<u32>> {
@@ -3858,6 +3964,11 @@ impl<'a> Compiler<'a> {
     fn gen_scode_internal(&mut self, name: &str, q: Qual) -> R<usize> {
         let proto = q.proto;
         let dir = q.dir;
+        if proto == Q_DECNET {
+            // DECnet has no names of hosts.
+            let addr = if q.addr == Q_DEFAULT { Q_HOST } else { q.addr };
+            return self.invalid_qual("decnet", &tqkw(addr));
+        }
         match q.addr {
             Q_NET => {
                 let mut addr = self.names.nametonetaddr(name);
@@ -3870,13 +3981,18 @@ impl<'a> Compiler<'a> {
                     addr <<= 8;
                     mask <<= 8;
                 }
-                self.gen_host(addr, mask, proto, dir, q.addr)
+                self.gen_host(
+                    &[(addr, mask)],
+                    proto,
+                    dir,
+                    false,
+                    "net <IPv4 network name>",
+                )
             }
-            Q_DEFAULT | Q_HOST => self.gen_host_name(name, proto, dir, q.addr),
+            Q_DEFAULT | Q_HOST if proto == Q_LINK => self.gen_link_host_name(name, dir),
+            Q_DEFAULT | Q_HOST => self.gen_host46_byname(name, proto, proto, dir, false),
             Q_PORT => {
-                if !matches!(proto, Q_UDP | Q_TCP | Q_SCTP | Q_DEFAULT) {
-                    return Err(self.bpf_error("illegal qualifier of 'port'"));
-                }
+                self.port_pq_to_ipproto(proto, "port")?;
                 let Some((port, found)) = nametoport(name) else {
                     return Err(self.bpf_error(format!("unknown port '{name}'")));
                 };
@@ -3886,18 +4002,11 @@ impl<'a> Compiler<'a> {
                 self.gen_port_both(port, port, false, ip_proto, dir)
             }
             Q_PORTRANGE => {
-                if !matches!(proto, Q_UDP | Q_TCP | Q_SCTP | Q_DEFAULT) {
-                    return Err(self.bpf_error("illegal qualifier of 'portrange'"));
-                }
+                self.port_pq_to_ipproto(proto, "portrange")?;
                 let (port1, port2, found) = self.stringtoportrange(name)?;
                 let ip_proto = self.named_port_proto(proto, found, "port in range", name)?;
-                for port in [port1, port2] {
-                    if port > 65535 {
-                        // gencode.c, gen_scode prints the unsigned port with %d.
-                        let port = port as i32;
-                        return Err(self.bpf_error(format!("illegal port number {port} > 65535")));
-                    }
-                }
+                self.assert_maxval("port number", port1, 65535)?;
+                self.assert_maxval("port number", port2, 65535)?;
                 self.gen_port_both(port1, port2, true, ip_proto, dir)
             }
             // libpcap is built with IPv6, which leaves `gateway` out.
@@ -3913,70 +4022,21 @@ impl<'a> Compiler<'a> {
                 }
             }
             Q_UNDEF => Err(self.bpf_error("syntax error in filter expression")),
-            _ => self.abort(),
+            _ => self.invalid_qual(&tqkw(q.addr), name),
         }
     }
 
-    /// A host given by a name, with its MAC address under `ether` and its
-    /// IPv4 and IPv6 addresses otherwise. gencode.c, gen_scode.
-    fn gen_host_name(&mut self, name: &str, proto: u8, dir: u8, addr_type: u8) -> R<usize> {
-        if proto == Q_LINK {
-            let Some(kind) = self.link_host_kind() else {
-                return Err(self.bpf_error(
-                    "only ethernet/FDDI/token ring/802.11/ATM LANE/Fibre Channel supports link-level host name",
-                ));
-            };
-            let Some(e) = self.names.ether_hostton(name) else {
-                return Err(self.bpf_error(format!("unknown {kind} host '{name}'")));
-            };
-            return self.gen_link_hostop(e, dir);
-        }
-        if proto == Q_DECNET {
-            // libpcap is built without DECNETLIB, which gives DECnet names.
-            let message =
-                format!("decnet name support not included, '{name}' cannot be translated\n");
-            return Err(self.bpf_error(message));
-        }
-        let Some(addrs) = self.names.addrinfo(name) else {
-            return Err(self.bpf_error(format!("unknown host '{name}'")));
+    /// A MAC address given by a name. gencode.c, gen_scode.
+    fn gen_link_host_name(&mut self, name: &str, dir: u8) -> R<usize> {
+        let Some(kind) = self.link_host_kind() else {
+            return Err(self.bpf_error(
+                "only ethernet/FDDI/token ring/802.11/ATM LANE/Fibre Channel supports link-level host name",
+            ));
         };
-        // Without a link-layer type field, each address checks its own IP
-        // version.
-        let (mut tproto, mut tproto6) = (proto, proto);
-        if self.off_linktype.constant_part == OFFSET_NOT_SET && proto == Q_DEFAULT {
-            tproto = Q_IP;
-            tproto6 = Q_IPV6;
-        }
-        let mut b = None;
-        for addr in addrs {
-            let tmp = match addr {
-                IpAddr::V4(_) if tproto == Q_IPV6 => continue,
-                IpAddr::V4(a) => {
-                    self.gen_host(u32::from(a), 0xffff_ffff, tproto, dir, addr_type)?
-                }
-                IpAddr::V6(_) if matches!(tproto6, Q_ARP | Q_IP | Q_RARP) => continue,
-                IpAddr::V6(a) => {
-                    let addr = ipv6_words(u128::from(a));
-                    self.gen_host6(addr, [u32::MAX; 4], tproto6, dir, addr_type)?
-                }
-            };
-            let tmp = match b {
-                Some(b) => self.or(b, tmp),
-                None => tmp,
-            };
-            b = Some(tmp);
-        }
-        match b {
-            Some(b) => Ok(b),
-            None => {
-                let family = if proto == Q_DEFAULT {
-                    ""
-                } else {
-                    " for specified address family"
-                };
-                Err(self.bpf_error(format!("unknown host '{name}'{family}")))
-            }
-        }
+        let Some(e) = self.names.ether_hostton(name) else {
+            return Err(self.bpf_error(format!("unknown {kind} host '{name}'")));
+        };
+        self.gen_link_hostop(e, dir)
     }
 
     /// An IPv4 network with a mask, `net/len` or `net mask mask`.
@@ -3988,49 +4048,48 @@ impl<'a> Compiler<'a> {
         masklen: u32,
         q: Qual,
     ) -> R<usize> {
+        if q.proto == Q_DECNET {
+            let addr = if q.addr == Q_DEFAULT { Q_HOST } else { q.addr };
+            return self.invalid_qual("decnet", &tqkw(addr));
+        }
         let Some((n, nlen)) = atoin(s1) else {
             return Err(self.bpf_error(format!("invalid IPv4 address '{s1}'")));
         };
         // As in gen_ncode, the hosts of the tests take the shift modulo 32.
         let n = n.wrapping_shl(32u32.wrapping_sub(nlen));
-        let m = match s2 {
+        let (m, idstr) = match s2 {
             Some(s2) => {
                 let Some((m, mlen)) = atoin(s2) else {
                     return Err(self.bpf_error(format!("invalid IPv4 address '{s2}'")));
                 };
-                let m = m.wrapping_shl(32u32.wrapping_sub(mlen));
-                if n & !m != 0 {
-                    let message = format!("non-network bits set in \"{s1} mask {s2}\"");
-                    return Err(self.bpf_error(message));
-                }
-                m
+                (
+                    m.wrapping_shl(32u32.wrapping_sub(mlen)),
+                    format!("{s1} mask {s2}"),
+                )
             }
             None => {
-                if masklen > 32 {
-                    return Err(self.bpf_error("mask length must be <= 32"));
-                }
+                self.assert_maxval("netmask length", masklen, 32)?;
                 // The C code shifts a 64-bit value, so a length of 0 gives 0.
                 let m = (0xffff_ffff_u64 << (32 - masklen)) as u32;
-                if n & !m != 0 {
-                    let message = format!("non-network bits set in \"{s1}/{masklen}\"");
-                    return Err(self.bpf_error(message));
-                }
-                m
+                (m, format!("{s1}/{masklen}"))
             }
         };
+        if n & !m != 0 {
+            return Err(self.bpf_error(format!("non-network bits set in \"{idstr}\"")));
+        }
         match q.addr {
-            Q_NET => self.gen_host(n, m, q.proto, q.dir, q.addr),
-            _ => Err(self.bpf_error("Mask syntax for networks only")),
+            Q_NET => self.gen_host(&[(n, m)], q.proto, q.dir, false, "net <IPv4 prefix>"),
+            _ => self.invalid_qual(&tqkw(q.addr), &idstr),
         }
     }
 
     /// An IPv6 host, or a network with a mask length. gencode.c,
     /// gen_mcode6.
     fn gen_mcode6_internal(&mut self, s: &str, masklen: u32, q: Qual) -> R<usize> {
-        // The scanner gives only numeric addresses, which getaddrinfo reads
-        // like inet_pton.
+        // The scanner gives only numeric addresses, which the C code reads
+        // with inet_pton.
         let Ok(addr) = s.parse::<std::net::Ipv6Addr>() else {
-            return Err(self.bpf_error(format!("invalid ip6 address {s}")));
+            return Err(self.bpf_error(format!("'{s}' is not a valid IPv6 address")));
         };
         if masklen > 128 {
             return Err(self.bpf_error("mask length must be <= 128"));
@@ -4045,11 +4104,17 @@ impl<'a> Compiler<'a> {
         match q.addr {
             Q_DEFAULT | Q_HOST | Q_NET => {
                 if q.addr != Q_NET && masklen != 128 {
-                    return Err(self.bpf_error("Mask syntax for networks only"));
+                    return self.invalid_qual("host", &format!("{s}/{masklen}"));
                 }
-                self.gen_host6(addr, mask, q.proto, q.dir, q.addr)
+                let context = if q.addr == Q_HOST {
+                    "host <IPv6 address>"
+                } else {
+                    "net <IPv6 prefix>"
+                };
+                self.gen_host6(&[(addr, mask)], q.proto, q.dir, false, context)
             }
-            _ => Err(self.bpf_error("invalid qualifier against IPv6 address")),
+            _ if masklen == 128 => self.invalid_qual(&tqkw(q.addr), s),
+            _ => self.invalid_qual(&tqkw(q.addr), &format!("{s}/{masklen}")),
         }
     }
 }
@@ -4060,37 +4125,63 @@ fn ipv6_words(value: u128) -> [u32; 4] {
     [96, 64, 32, 0].map(|shift| (value >> shift) as u32)
 }
 
-/// The name of a protocol qualifier in the errors of gen_host and
-/// gen_host6, for the qualifiers that both reject the same way.
-fn modifier_name(proto: u8) -> Option<&'static str> {
-    Some(match proto {
-        Q_SCTP => "sctp",
-        Q_TCP => "tcp",
-        Q_UDP => "udp",
-        Q_ICMP => "icmp",
-        Q_IGMP => "igmp",
-        Q_IGRP => "igrp",
-        Q_ICMPV6 => "icmp6",
-        Q_AH => "ah",
-        Q_ESP => "esp",
-        Q_PIM => "pim",
-        Q_VRRP => "vrrp",
-        Q_ESIS => "esis",
-        Q_ISIS => "isis",
-        Q_CLNP => "clnp",
-        Q_STP => "stp",
-        Q_NETBEUI => "netbeui",
-        Q_ISIS_L1 => "l1",
-        Q_ISIS_L2 => "l2",
-        Q_ISIS_IIH => "iih",
-        Q_ISIS_SNP => "snp",
-        Q_ISIS_CSNP => "csnp",
-        Q_ISIS_PSNP => "psnp",
-        Q_ISIS_LSP => "lsp",
-        Q_RADIO => "radio",
-        Q_CARP => "carp",
-        _ => return None,
-    })
+/// A keyword of a qualifier, or a placeholder for a value without one.
+/// gencode.c, qual2kw.
+fn qual2kw(kind: &str, id: u8, tokens: &[&str]) -> String {
+    match tokens.get(usize::from(id)) {
+        Some(token) if !token.is_empty() => (*token).to_string(),
+        _ => format!("<invalid {kind} {id}>"),
+    }
+}
+
+/// The keywords of the protocol qualifiers. gencode.c, pqkw.
+const PQKW: [&str; 40] = [
+    "", "link", "ip", "arp", "rarp", "sctp", "tcp", "udp", "icmp", "igmp", "igrp", "atalk",
+    "decnet", "lat", "sca", "moprc", "mopdl", "ip6", "icmp6", "ah", "esp", "pim", "vrrp", "aarp",
+    "iso", "esis", "isis", "clnp", "stp", "ipx", "netbeui", "l1", "l2", "iih", "snp", "csnp",
+    "psnp", "lsp", "radio", "carp",
+];
+
+/// The keywords of the direction qualifiers. gencode.c, dqkw.
+const DQKW: [&str; 11] = [
+    "",
+    "src",
+    "dst",
+    "src or dst",
+    "src and dst",
+    "addr1",
+    "addr2",
+    "addr3",
+    "addr4",
+    "ra",
+    "ta",
+];
+
+/// The keywords of the type qualifiers. gencode.c, tqkw.
+const TQKW: [&str; 8] = [
+    "",
+    "host",
+    "net",
+    "port",
+    "gateway",
+    "proto",
+    "protochain",
+    "portrange",
+];
+
+/// gencode.c, pqkw.
+fn pqkw(id: u8) -> String {
+    qual2kw("proto", id, &PQKW)
+}
+
+/// gencode.c, dqkw.
+fn dqkw(id: u8) -> String {
+    qual2kw("dir", id, &DQKW)
+}
+
+/// gencode.c, tqkw.
+fn tqkw(id: u8) -> String {
+    qual2kw("type", id, &TQKW)
 }
 
 /// The LAN headers with a MAC address at fixed offsets.
@@ -4473,10 +4564,18 @@ pub(super) const NAMES: &[(&str, i32)] = &[
 ];
 
 /// Reads `#define NAME VALUE` lines with a decimal or hexadecimal value
-/// from headers of libpcap, for the tests.
+/// from headers of libpcap 1.10.7, for the tests.
 #[cfg(test)]
 pub(super) fn defines(files: &[&str]) -> std::collections::BTreeMap<String, i64> {
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream-libpcap");
+    defines_in("upstream-libpcap", files)
+}
+
+/// The same for the headers in the folder `dir` of the project.
+#[cfg(test)]
+pub(super) fn defines_in(dir: &str, files: &[&str]) -> std::collections::BTreeMap<String, i64> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../..")
+        .join(dir);
     let mut defines = std::collections::BTreeMap::new();
     for file in files {
         let text = std::fs::read_to_string(root.join(file)).expect("a header of libpcap");
@@ -4535,10 +4634,42 @@ mod tests {
         }
     }
 
+    /// Compares the keywords of the qualifiers with pqkw, dqkw and tqkw of
+    /// gencode.c in libpcap 1.11.1.
+    #[test]
+    fn qualifier_keywords_match_libpcap() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+        let text = std::fs::read_to_string(root.join("../../upstream-libpcap-1.11.1/gencode.c"))
+            .expect("gencode.c");
+        let header = defines(&["gencode.h"]);
+        for (func, table) in [
+            ("pqkw", &PQKW[..]),
+            ("dqkw", &DQKW[..]),
+            ("tqkw", &TQKW[..]),
+        ] {
+            let body = text
+                .split(&format!("\n{func}(const unsigned id)\n"))
+                .nth(1)
+                .expect(func);
+            let body = body.split("return qual2kw").next().expect(func);
+            let mut found = vec![""; table.len()];
+            for line in body.lines() {
+                let Some((name, keyword)) = line.trim().split_once("] = \"") else {
+                    continue;
+                };
+                let name = name.trim_start_matches('[');
+                let index = usize::try_from(header[name]).expect(name);
+                found[index] = keyword.trim_end_matches("\",");
+            }
+            assert_eq!(found, table, "{func}");
+        }
+    }
+
     /// Computes the offsets of the fields of `struct pfloghdr` from pflog.h.
     #[test]
     fn pflog_offsets_match_the_header_of_libpcap() {
-        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream-libpcap");
+        let root =
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream-libpcap-1.11.1");
         let text = std::fs::read_to_string(root.join("pflog.h")).expect("pflog.h");
         let sizes = defines(&["pflog.h"]);
         let body = text.split("struct pfloghdr {").nth(1).expect("pfloghdr");
@@ -4695,11 +4826,11 @@ mod tests {
         for (expr, message) in [
             (
                 "portrange 3000000000-1",
-                "illegal port number -1294967296 > 65535",
+                "port number 3000000000 greater than maximum 65535",
             ),
             (
                 "portrange 1-2147483648",
-                "illegal port number -2147483648 > 65535",
+                "port number 2147483648 greater than maximum 65535",
             ),
             (
                 "portrange 02147483648-1",
@@ -4852,7 +4983,7 @@ mod tests {
             (
                 "decnet host v4",
                 DLT_EN10MB,
-                "decnet name support not included, 'v4' cannot be translated\n",
+                "'decnet' is not a valid qualifier for 'host'",
             ),
             ("host other", DLT_EN10MB, "unknown host 'other'"),
             (
@@ -4882,8 +5013,8 @@ mod tests {
     }
 
     /// A name gives the same program as its addresses. A network number of
-    /// fewer bytes moves to the top under a shorter mask, and without a
-    /// link-layer type field each address checks its own IP version.
+    /// fewer bytes moves to the top under a shorter mask, and the IPv4
+    /// addresses come before the IPv6 addresses.
     #[test]
     fn names_compile_like_their_addresses() {
         let cases = [
@@ -4895,8 +5026,8 @@ mod tests {
             ("ether host mac", DLT_FDDI, "ether host aa:00:04:00:14:0e"),
             ("host v4", DLT_EN10MB, "host 10.0.0.1"),
             ("ip6 dst host both", DLT_EN10MB, "ip6 dst host fd00::1"),
-            ("host both", DLT_EN10MB, "host fd00::1 or host 10.0.0.1"),
-            ("host both", DLT_RAW, "ip6 host fd00::1 or ip host 10.0.0.1"),
+            ("host both", DLT_EN10MB, "host 10.0.0.1 or host fd00::1"),
+            ("host both", DLT_RAW, "host 10.0.0.1 or host fd00::1"),
             ("net short", DLT_EN10MB, "net 10.20.0.0/16"),
             ("net full", DLT_EN10MB, "net 10.20.0.0/32"),
         ];

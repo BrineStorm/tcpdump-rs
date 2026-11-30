@@ -247,11 +247,13 @@ const EPROTO_DB: &[(&str, u32)] = &[
     ("ip", ETHERTYPE_IP),
     ("ip6", ETHERTYPE_IPV6),
     ("lat", ETHERTYPE_LAT),
+    ("lldp", ETHERTYPE_LLDP),
     ("loopback", ETHERTYPE_LOOPBACK),
     ("mopdl", ETHERTYPE_MOPDL),
     ("moprc", ETHERTYPE_MOPRC),
     ("rarp", ETHERTYPE_REVARP),
     ("sca", ETHERTYPE_SCA),
+    ("slow", ETHERTYPE_SLOW),
 ];
 
 /// nametoaddr.c, llc_db.
@@ -336,47 +338,32 @@ pub(super) fn atoan(s: &str) -> Option<u8> {
     u8::from_str_radix(digits, 16).ok()
 }
 
-/// A DECnet address `area.node`. nametoaddr.c, __pcap_atodn.
-///
-/// The C code reads it with sscanf("%d.%d"), which also takes spaces and a
-/// sign before each number and ignores what follows the second one.
-pub(super) fn atodn(s: &str) -> Option<u32> {
+/// A DECnet address `area.node`, a 6-bit area and a 10-bit node in
+/// decimal digits only. nametoaddr.c, pcapint_atodn.
+pub(super) fn atodn(s: &str) -> Option<u16> {
     const AREASHIFT: u32 = 10;
-    const AREAMASK: u32 = 0o176000;
     const NODEMASK: u32 = 0o1777;
-    let (area, rest) = scan_decimal(s)?;
-    let rest = rest.strip_prefix('.')?;
-    let (node, _) = scan_decimal(rest)?;
-    Some((area << AREASHIFT) & AREAMASK | node & NODEMASK)
-}
-
-/// One `%d` of sscanf. It returns the value and the rest of the string.
-fn scan_decimal(s: &str) -> Option<(u32, &str)> {
-    let s = s.trim_start_matches([' ', '\t', '\n', '\x0b', '\x0c', '\r']);
-    let (negative, s) = match s.as_bytes().first() {
-        Some(b'-') => (true, s.get(1..)?),
-        Some(b'+') => (false, s.get(1..)?),
-        _ => (false, s),
+    const AREAMAX: u32 = 0o176000 >> AREASHIFT;
+    let (area, node) = s.split_once('.')?;
+    let number = |digits: &str, max: u32| -> Option<u32> {
+        if digits.is_empty() || !digits.bytes().all(|c| c.is_ascii_digit()) {
+            return None;
+        }
+        // The C code stops at the first digit that goes over the maximum.
+        digits.bytes().try_fold(0u32, |acc, c| {
+            let acc = acc * 10 + u32::from(c - b'0');
+            (acc <= max).then_some(acc)
+        })
     };
-    let digits = s.bytes().take_while(u8::is_ascii_digit).count();
-    if digits == 0 {
-        return None;
-    }
-    let value = s.bytes().take(digits).fold(0u32, |acc, c| {
-        acc.wrapping_mul(10).wrapping_add(u32::from(c - b'0'))
-    });
-    let value = if negative {
-        value.wrapping_neg()
-    } else {
-        value
-    };
-    Some((value, s.get(digits..)?))
+    let area = number(area, AREAMAX)?;
+    let node = number(node, NODEMASK)?;
+    u16::try_from(area << AREASHIFT | node).ok()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::pcap::gencode::defines;
+    use crate::pcap::gencode::defines_in;
 
     /// Lines of the formats of services(5) and protocols(5).
     const SERVICES: &str = "# comment\n\
@@ -460,7 +447,7 @@ mod tests {
     /// The entries of a table `{ "name", NAME }` in nametoaddr.c.
     fn c_table(start: &str) -> Vec<(String, String)> {
         let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../upstream-libpcap/nametoaddr.c");
+            .join("../../upstream-libpcap-1.11.1/nametoaddr.c");
         let text = std::fs::read_to_string(path).expect("nametoaddr.c");
         let from = text.find(start).expect(start);
         let body = &text[from..];
@@ -477,7 +464,7 @@ mod tests {
 
     #[test]
     fn tables_match_nametoaddr() {
-        let headers = defines(&["ethertype.h", "llc.h"]);
+        let headers = defines_in("upstream-libpcap-1.11.1", &["ethertype.h", "llc.h"]);
         for (start, table, lookup) in [
             (
                 "eproto_db[] = {",
@@ -509,17 +496,19 @@ mod tests {
         assert_eq!(atoin("1.2600"), None);
     }
 
-    /// The results of __pcap_atodn and its sscanf("%d.%d").
+    /// The results of pcapint_atodn.
     #[test]
     fn decnet_addresses() {
         assert_eq!(atodn("50.764"), Some(50 << 10 | 764));
         assert_eq!(atodn("63.1023"), Some(0xffff));
-        // The area keeps six bits and the node ten.
-        assert_eq!(atodn("64.1024"), Some(0));
-        assert_eq!(atodn(" 1. +2x"), Some(1 << 10 | 2));
+        assert_eq!(atodn("64.1"), None);
+        assert_eq!(atodn("1.1024"), None);
+        assert_eq!(atodn("1.2x"), None);
+        assert_eq!(atodn(" 1.2"), None);
         assert_eq!(atodn("1"), None);
         assert_eq!(atodn("1."), None);
-        assert_eq!(atodn("1 .2"), None);
+        assert_eq!(atodn(".2"), None);
+        assert_eq!(atodn("1.2.3"), None);
     }
 
     /// Lines of the format of ethers(5), which glibc reads without case.
