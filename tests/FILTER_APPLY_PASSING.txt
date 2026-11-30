@@ -16,6 +16,8 @@ apply_arp_src_2_unopt
 apply_arp_unopt
 apply_carp_checksum_via_index_opt
 apply_carp_checksum_via_index_unopt
+apply_csnp_C_HDLC_opt
+apply_csnp_C_HDLC_unopt
 apply_csnp_EN10MB_opt
 apply_csnp_EN10MB_unopt
 apply_decnet_dst_1_1_on_decnet_opt

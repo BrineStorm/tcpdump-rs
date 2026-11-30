@@ -74,6 +74,7 @@ pub(super) const ISIS_L1_CSNP: u32 = 24;
 pub(super) const ISIS_L2_CSNP: u32 = 25;
 pub(super) const ISIS_L1_PSNP: u32 = 26;
 pub(super) const ISIS_L2_PSNP: u32 = 27;
+pub(super) const ISIS_PDU_TYPE_MAX: u32 = 0x1f;
 
 /// sunatmpos.h
 pub(super) const SUNATM_PKT_BEGIN_POS: u32 = 4;
@@ -138,7 +139,7 @@ pub(super) const PFLOGHDR_AF: u32 = 1;
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::pcap::gencode::defines;
+    use crate::pcap::gencode::defines_in;
 
     #[test]
     fn values_match_the_headers_of_libpcap() {
@@ -201,7 +202,7 @@ mod tests {
                 ],
             ),
             (
-                "arcnet.h",
+                "gencode.c",
                 &[
                     ("ARCTYPE_IP_OLD", ARCTYPE_IP_OLD),
                     ("ARCTYPE_ARP_OLD", ARCTYPE_ARP_OLD),
@@ -213,7 +214,7 @@ mod tests {
                 ],
             ),
             (
-                "nlpid.h",
+                "gencode.c",
                 &[
                     ("ISO8473_CLNP", ISO8473_CLNP),
                     ("ISO9542_ESIS", ISO9542_ESIS),
@@ -227,10 +228,11 @@ mod tests {
                     ("ISIS_L2_CSNP", ISIS_L2_CSNP),
                     ("ISIS_L1_PSNP", ISIS_L1_PSNP),
                     ("ISIS_L2_PSNP", ISIS_L2_PSNP),
+                    ("ISIS_PDU_TYPE_MAX", ISIS_PDU_TYPE_MAX),
                 ],
             ),
             (
-                "sunatmpos.h",
+                "gencode.c",
                 &[
                     ("SUNATM_PKT_BEGIN_POS", SUNATM_PKT_BEGIN_POS),
                     ("PT_LANE", PT_LANE),
@@ -238,7 +240,7 @@ mod tests {
                 ],
             ),
             (
-                "atmuni31.h",
+                "gencode.c",
                 &[
                     ("MSG_TYPE_POS", MSG_TYPE_POS),
                     ("CALL_PROCEED", CALL_PROCEED),
@@ -285,7 +287,7 @@ mod tests {
             ),
         ];
         for (file, values) in groups {
-            let defined = defines(&[file]);
+            let defined = defines_in("upstream-libpcap-1.11.1", &[file]);
             for (name, value) in *values {
                 assert_eq!(
                     defined.get(*name),
