@@ -1355,15 +1355,21 @@ impl<'a> Compiler<'a> {
             return Ok(b1);
         }
         match proto {
-            Q_SCTP => self.gen_proto(IPPROTO_SCTP, Q_DEFAULT),
-            Q_TCP => self.gen_proto(IPPROTO_TCP, Q_DEFAULT),
-            Q_UDP => self.gen_proto(IPPROTO_UDP, Q_DEFAULT),
-            Q_ICMP => self.gen_proto(IPPROTO_ICMP, Q_IP),
-            Q_IGMP => self.gen_proto(IPPROTO_IGMP, Q_IP),
-            Q_IGRP => self.gen_proto(IPPROTO_IGRP, Q_IP),
-            Q_PIM => self.gen_proto(IPPROTO_PIM, Q_DEFAULT),
-            Q_VRRP => self.gen_proto(IPPROTO_VRRP, Q_IP),
-            Q_CARP => self.gen_proto(IPPROTO_CARP, Q_IP),
+            // Protocols over IPv4 or IPv6.
+            Q_SCTP | Q_TCP | Q_UDP | Q_AH | Q_ESP | Q_PIM => {
+                let v = self.pq_to_ipproto(proto)?;
+                self.gen_proto(v, Q_DEFAULT)
+            }
+            // Protocols over IPv4 only.
+            Q_ICMP | Q_IGMP | Q_IGRP | Q_VRRP | Q_CARP => {
+                let v = self.pq_to_ipproto(proto)?;
+                self.gen_proto(v, Q_IP)
+            }
+            // Protocols over IPv6 only.
+            Q_ICMPV6 => {
+                let v = self.pq_to_ipproto(proto)?;
+                self.gen_proto(v, Q_IPV6)
+            }
             Q_IP => self.gen_linktype(ETHERTYPE_IP),
             Q_ARP => self.gen_linktype(ETHERTYPE_ARP),
             Q_RARP => self.gen_linktype(ETHERTYPE_REVARP),
@@ -1375,9 +1381,6 @@ impl<'a> Compiler<'a> {
             Q_MOPDL => self.gen_linktype(ETHERTYPE_MOPDL),
             Q_MOPRC => self.gen_linktype(ETHERTYPE_MOPRC),
             Q_IPV6 => self.gen_linktype(ETHERTYPE_IPV6),
-            Q_ICMPV6 => self.gen_proto(IPPROTO_ICMPV6, Q_IPV6),
-            Q_AH => self.gen_proto(IPPROTO_AH, Q_DEFAULT),
-            Q_ESP => self.gen_proto(IPPROTO_ESP, Q_DEFAULT),
             Q_ISO => self.gen_linktype(LLCSAP_ISONS),
             Q_ESIS => self.gen_proto(ISO9542_ESIS, Q_ISO),
             Q_ISIS => self.gen_proto(ISO10589_ISIS, Q_ISO),
