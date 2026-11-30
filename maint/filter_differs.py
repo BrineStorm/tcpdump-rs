@@ -52,8 +52,6 @@ HEADER = """# Filter tests of libpcap 1.11.1 whose expected programs or filter r
 # wlan-ba        the 802.11 subtypes `ba` and `bar`
 # ppi-wlan       802.11 types and directions after a PPI header
 # eproto-names   the Ethernet protocols `lldp` and `slow`
-# gateway        the `gateway` keyword, which 1.10.7 leaves out when it is
-#                built with IPv6
 # jset-ones      the optimizer takes `jset #0xffffffff` as true for every
 #                value of A, 1.11.1 takes it as A != 0
 #
@@ -72,7 +70,7 @@ ORDER = ['relation', 'neg-constant', 'byteop-load', 'host-linktype', 'decnet-dst
          'port-any', 'arcnet-old', 'wlan-data', 'field-neq', 'slip-dir', 'mpls-bos', 'pppoes-sess',
          'isis-hdlc',
          'dsa-tag', 'bacnet', 'vxlan', 'wlan-ba', 'ppi-wlan', 'eproto-names',
-         'gateway', 'jset-ones',
+         'jset-ones',
          'message', 'dlt-names', 'new-check']
 
 # The sources of libpcap 1.10.7 that print errors of filtertest.
@@ -196,8 +194,6 @@ def rejected_reason(label, expr, error):
         return 'ppi-wlan'
     if re.fullmatch(r"unknown ether proto '(lldp|slow)'", error):
         return 'eproto-names'
-    if error == "'gateway' not supported in this configuration":
-        return 'gateway'
     if (error == 'expression rejects all packets'
             and re.search(r'& 0xFFFFFFFF == 0$', expr) and '_opt_' in label):
         return 'jset-ones'

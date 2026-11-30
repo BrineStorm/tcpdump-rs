@@ -3663,6 +3663,25 @@ impl<'a> Compiler<'a> {
         }
     }
 
+    /// A packet that goes through the host `name` as a router, with its
+    /// MAC address and none of its IPv4 addresses. gencode.c, gen_gateway.
+    fn gen_gateway(&mut self, name: &str, proto: u8) -> R<usize> {
+        if !matches!(proto, Q_DEFAULT | Q_IP | Q_ARP | Q_RARP) {
+            return self.invalid_qual(&pqkw(proto), "gateway");
+        }
+        if self.label_stack_depth > 0 {
+            return Err(self.bpf_error("'gateway' cannot be used within MPLS"));
+        }
+        if self.is_geneve {
+            return Err(self.bpf_error("'gateway' cannot be used within VXLAN or Geneve"));
+        }
+        let b0 = self.gen_mac48host_byname(name, Q_OR, "gateway")?;
+        // The IPv6 addresses of the name are left out, `gateway` is
+        // documented for IPv4 only.
+        let b1 = self.gen_host46_byname(name, proto, Q_IP, Q_OR, true)?;
+        Ok(self.and(b0, b1))
+    }
+
     /// gencode.c, gen_ncode.
     fn gen_ncode_internal(&mut self, s: Option<&str>, v: u32, q: Qual) -> R<usize> {
         if q.proto == Q_DECNET {
@@ -3938,8 +3957,7 @@ impl<'a> Compiler<'a> {
                 self.assert_maxval("port number", port2, 65535)?;
                 self.gen_port_both(port1, port2, ip_proto, dir, "portrange")
             }
-            // libpcap is built with IPv6, which leaves `gateway` out.
-            Q_GATEWAY => Err(self.bpf_error("'gateway' not supported in this configuration")),
+            Q_GATEWAY => self.gen_gateway(name, proto),
             Q_PROTO | Q_PROTOCHAIN => {
                 let Some(v) = self.lookup_proto(name, proto)? else {
                     return Err(self.bpf_error(format!("unknown protocol: {name}")));
@@ -4963,9 +4981,19 @@ mod tests {
             ),
             ("net other", DLT_EN10MB, "unknown network 'other'"),
             (
-                "gateway v4",
+                "gateway other",
                 DLT_EN10MB,
-                "'gateway' not supported in this configuration",
+                "unknown Ethernet-like host 'other'",
+            ),
+            (
+                "gateway v4",
+                DLT_RAW,
+                "'gateway' not supported on DLT_RAW (Raw IPv4/IPv6)",
+            ),
+            (
+                "tcp gateway v4",
+                DLT_EN10MB,
+                "'tcp' is not a valid qualifier for 'gateway'",
             ),
         ];
         for (expr, linktype, error) in cases {

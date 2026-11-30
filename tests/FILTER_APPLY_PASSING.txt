@@ -4,6 +4,8 @@ apply_arp_dst_1_opt
 apply_arp_dst_1_unopt
 apply_arp_dst_2_opt
 apply_arp_dst_2_unopt
+apply_arp_gateway_eth_ipv4_ipv6_opt
+apply_arp_gateway_eth_ipv4_ipv6_unopt
 apply_arp_host_opt
 apply_arp_host_unopt
 apply_arp_opt
@@ -62,6 +64,10 @@ apply_dpc_le_2_opt
 apply_dpc_le_2_unopt
 apply_dpc_lt_2_opt
 apply_dpc_lt_2_unopt
+apply_gateway_eth_ipv4_ipv6_opt
+apply_gateway_eth_ipv4_ipv6_unopt
+apply_gateway_eth_ipv4_noipv6_opt
+apply_gateway_eth_ipv4_noipv6_unopt
 apply_geneve_10_opt
 apply_geneve_10_unopt
 apply_geneve_11_opt
@@ -108,6 +114,8 @@ apply_ip_dst_1_opt
 apply_ip_dst_1_unopt
 apply_ip_dst_2_opt
 apply_ip_dst_2_unopt
+apply_ip_gateway_eth_ipv4_ipv6_opt
+apply_ip_gateway_eth_ipv4_ipv6_unopt
 apply_ip_host_opt
 apply_ip_host_unopt
 apply_ip_protochain_108_tunnel_opt
@@ -1224,6 +1232,8 @@ apply_radio_index_byte_opt
 apply_radio_index_byte_unopt
 apply_rarp_dst_opt
 apply_rarp_dst_unopt
+apply_rarp_gateway_eth_ipv4_ipv6_opt
+apply_rarp_gateway_eth_ipv4_ipv6_unopt
 apply_rarp_host_1_opt
 apply_rarp_host_1_unopt
 apply_rarp_host_2_opt
