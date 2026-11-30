@@ -427,16 +427,6 @@ enum OffRel {
     TranIpv6,
 }
 
-/// The ports that gen_port and gen_portrange look for, and the version of
-/// IP.
-#[derive(Debug, Clone, Copy)]
-struct Ports {
-    first: u32,
-    last: u32,
-    range: bool,
-    v6: bool,
-}
-
 /// What gencode.c learns from the handle it compiles for, which differs
 /// between a savefile and a live capture or a dead handle.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -2837,28 +2827,26 @@ impl<'a> Compiler<'a> {
     /// The UDP port of Geneve, version 0 and the VNI, with the transport
     /// header over IPv4 or IPv6. gencode.c, gen_geneve_check.
     fn gen_geneve_check(&mut self, v6: bool, vni: Option<u32>) -> R<usize> {
-        let ports = Ports {
-            first: GENEVE_PORT,
-            last: GENEVE_PORT,
-            range: false,
-            v6,
-        };
         let offrel = if v6 {
             OffRel::TranIpv6
         } else {
             OffRel::TranIpv4
         };
-        let b0 = self.gen_port(ports, Some(IPPROTO_UDP), Q_DST)?;
+        let b0 = self.gen_port(
+            GENEVE_PORT,
+            GENEVE_PORT,
+            Some(IPPROTO_UDP),
+            Q_DST,
+            "port",
+            v6,
+        )?;
         // The version is in the top two bits of the first byte of the
         // Geneve header, after the 8 bytes of the UDP header.
         let b1 = self.gen_mcmp(offrel, 8, BPF_B, 0, 0xc0)?;
         let b1 = self.and(b0, b1);
         let mut b0 = b1;
         if let Some(vni) = vni {
-            if vni > 0xff_ffff {
-                let message = format!("Geneve VNI {vni} greater than maximum {}", 0xff_ffff);
-                return Err(self.bpf_error(message));
-            }
+            self.assert_maxval("Geneve VNI", vni, 0xff_ffff)?;
             let b1 = self.gen_mcmp(offrel, 12, BPF_W, vni << 8, 0xffff_ff00)?;
             let b1 = self.and(b0, b1);
             b0 = b1;
@@ -3450,97 +3438,90 @@ impl<'a> Compiler<'a> {
         Ok(self.and(b1, b0))
     }
 
-    /// The error for an 802.11 address qualifier on `what`, or the abort of
-    /// the original for an unknown direction.
-    fn invalid_qualifier<T>(&mut self, dir: u8, what: &str) -> R<T> {
-        let which = match dir {
-            Q_ADDR1 => "'addr1' and 'address1' are not valid qualifiers",
-            Q_ADDR2 => "'addr2' and 'address2' are not valid qualifiers",
-            Q_ADDR3 => "'addr3' and 'address3' are not valid qualifiers",
-            Q_ADDR4 => "'addr4' and 'address4' are not valid qualifiers",
-            Q_RA => "'ra' is not a valid qualifier",
-            Q_TA => "'ta' is not a valid qualifier",
-            _ => return self.abort(),
-        };
-        Err(self.bpf_error(format!("{which} for {what}")))
+    /// A port, or a range of ports when `first` and `last` differ, at `off`
+    /// in the transport header. gencode.c, gen_portatom, gen_portatom6,
+    /// gen_portrangeatom and gen_portrangeatom6.
+    fn gen_portatom(&mut self, tran: OffRel, off: u32, first: u32, last: u32) -> R<usize> {
+        if first == last {
+            return self.gen_cmp(tran, off, BPF_H, first);
+        }
+        // gen_cmp_ge and gen_cmp_le.
+        let b1 = self.gen_ncmp(
+            tran,
+            off,
+            BPF_H,
+            0xffff_ffff,
+            BPF_JGE,
+            false,
+            first.min(last),
+        )?;
+        let b2 = self.gen_ncmp(
+            tran,
+            off,
+            BPF_H,
+            0xffff_ffff,
+            BPF_JGT,
+            true,
+            first.max(last),
+        )?;
+        Ok(self.and(b1, b2))
     }
 
-    /// A port or a range of ports. gencode.c, gen_portatom, gen_portatom6,
-    /// gen_portrangeatom and gen_portrangeatom6.
-    fn gen_portatom(&mut self, off: u32, ports: Ports) -> R<usize> {
-        let tran = if ports.v6 {
+    /// The ports of TCP, UDP or SCTP, or of any of the three without a
+    /// protocol, over IPv4 or IPv6. `what` names the keyword for the error
+    /// on an 802.11 direction. gencode.c, gen_port, gen_port6,
+    /// gen_portrange, gen_portrange6, gen_port_common and gen_port6_common.
+    fn gen_port(
+        &mut self,
+        first: u32,
+        last: u32,
+        ip_proto: Option<u32>,
+        dir: u8,
+        what: &str,
+        v6: bool,
+    ) -> R<usize> {
+        let tran = if v6 {
             OffRel::TranIpv6
         } else {
             OffRel::TranIpv4
         };
-        if !ports.range {
-            return self.gen_cmp(tran, off, BPF_H, ports.first);
-        }
-        let (v1, v2) = if ports.first > ports.last {
-            (ports.last, ports.first)
-        } else {
-            (ports.first, ports.last)
-        };
-        // gen_cmp_ge and gen_cmp_le.
-        let b1 = self.gen_ncmp(tran, off, BPF_H, 0xffff_ffff, BPF_JGE, false, v1)?;
-        let b2 = self.gen_ncmp(tran, off, BPF_H, 0xffff_ffff, BPF_JGT, true, v2)?;
-        Ok(self.and(b1, b2))
-    }
-
-    /// The ports of one transport protocol. gencode.c, gen_portop,
-    /// gen_portop6, gen_portrangeop and gen_portrangeop6.
-    fn gen_portop(&mut self, ports: Ports, proto: u32, dir: u8) -> R<usize> {
-        let b0 = if ports.v6 {
-            // Only the header right after the IPv6 header.
-            self.gen_cmp(OffRel::LinkPl, 6, BPF_B, proto)?
-        } else {
-            // Only the first fragment has the ports.
-            let tmp = self.gen_cmp(OffRel::LinkPl, 9, BPF_B, proto)?;
-            let b0 = self.gen_ipfrag()?;
-            self.and(tmp, b0)
-        };
         let b1 = match dir {
-            Q_SRC => self.gen_portatom(0, ports)?,
-            Q_DST => self.gen_portatom(2, ports)?,
+            Q_SRC => self.gen_portatom(tran, 0, first, last)?,
+            Q_DST => self.gen_portatom(tran, 2, first, last)?,
             Q_AND | Q_DEFAULT | Q_OR => {
-                let tmp = self.gen_portatom(0, ports)?;
-                let b1 = self.gen_portatom(2, ports)?;
+                let tmp = self.gen_portatom(tran, 0, first, last)?;
+                let b1 = self.gen_portatom(tran, 2, first, last)?;
                 if dir == Q_AND {
                     self.and(tmp, b1)
                 } else {
                     self.or(tmp, b1)
                 }
             }
-            // The IPv6 functions have no error texts, the IPv4 ones come
-            // first.
-            _ if ports.v6 => return self.abort(),
-            _ if ports.range => return self.invalid_qualifier(dir, "port ranges"),
-            _ => return self.invalid_qualifier(dir, "ports"),
+            _ => return self.invalid_qual(&dqkw(dir), what),
         };
-        Ok(self.and(b0, b1))
-    }
-
-    /// The ports of TCP, UDP or SCTP, or of all three without a protocol.
-    /// gencode.c, gen_port, gen_port6, gen_portrange and gen_portrange6.
-    fn gen_port(&mut self, ports: Ports, ip_proto: Option<u32>, dir: u8) -> R<usize> {
-        let b0 = self.gen_linktype(if ports.v6 {
-            ETHERTYPE_IPV6
-        } else {
-            ETHERTYPE_IP
-        })?;
-        let b1 = match ip_proto {
-            Some(p @ (IPPROTO_UDP | IPPROTO_TCP | IPPROTO_SCTP)) => {
-                self.gen_portop(ports, p, dir)?
-            }
-            Some(_) => return self.abort(),
+        // The protocol field of IPv4 or the next header of IPv6. The three
+        // protocols have the ports at the same offsets, so the ports are
+        // checked once.
+        let proto_off = if v6 { 6 } else { 9 };
+        let tmp = match ip_proto {
+            Some(p) => self.gen_cmp(OffRel::LinkPl, proto_off, BPF_B, p)?,
             None => {
-                let tmp = self.gen_portop(ports, IPPROTO_TCP, dir)?;
-                let b1 = self.gen_portop(ports, IPPROTO_UDP, dir)?;
-                let b1 = self.or(tmp, b1);
-                let tmp = self.gen_portop(ports, IPPROTO_SCTP, dir)?;
-                self.or(tmp, b1)
+                let tmp = self.gen_cmp(OffRel::LinkPl, proto_off, BPF_B, IPPROTO_SCTP)?;
+                let b = self.gen_cmp(OffRel::LinkPl, proto_off, BPF_B, IPPROTO_UDP)?;
+                let tmp = self.or(b, tmp);
+                let b = self.gen_cmp(OffRel::LinkPl, proto_off, BPF_B, IPPROTO_TCP)?;
+                self.or(b, tmp)
             }
         };
+        let b1 = if v6 {
+            self.and(tmp, b1)
+        } else {
+            // Only the first fragment has the ports.
+            let b0 = self.gen_ipfrag()?;
+            let b0 = self.and(tmp, b0);
+            self.and(b0, b1)
+        };
+        let b0 = self.gen_linktype(if v6 { ETHERTYPE_IPV6 } else { ETHERTYPE_IP })?;
         Ok(self.and(b0, b1))
     }
 
@@ -3549,19 +3530,12 @@ impl<'a> Compiler<'a> {
         &mut self,
         first: u32,
         last: u32,
-        range: bool,
         ip_proto: Option<u32>,
         dir: u8,
+        what: &str,
     ) -> R<usize> {
-        let mut ports = Ports {
-            first,
-            last,
-            range,
-            v6: false,
-        };
-        let b = self.gen_port(ports, ip_proto, dir)?;
-        ports.v6 = true;
-        let b6 = self.gen_port(ports, ip_proto, dir)?;
+        let b = self.gen_port(first, last, ip_proto, dir, what, false)?;
+        let b6 = self.gen_port(first, last, ip_proto, dir, what, true)?;
         Ok(self.or(b6, b))
     }
 
@@ -3825,7 +3799,7 @@ impl<'a> Compiler<'a> {
             Q_PORT | Q_PORTRANGE => {
                 let ip_proto = self.port_pq_to_ipproto(proto, &tqkw(q.addr))?;
                 self.assert_maxval("port number", v, 65535)?;
-                self.gen_port_both(v, v, false, ip_proto, dir)
+                self.gen_port_both(v, v, ip_proto, dir, &tqkw(q.addr))
             }
             Q_PROTO => self.gen_proto(v, proto, dir),
             Q_PROTOCHAIN => self.gen_protochain(v, proto),
@@ -3999,7 +3973,7 @@ impl<'a> Compiler<'a> {
                 let ip_proto = self.named_port_proto(proto, found, "port", name)?;
                 // The services file gives ports below 65536, the C code
                 // checks them again.
-                self.gen_port_both(port, port, false, ip_proto, dir)
+                self.gen_port_both(port, port, ip_proto, dir, "port")
             }
             Q_PORTRANGE => {
                 self.port_pq_to_ipproto(proto, "portrange")?;
@@ -4007,7 +3981,7 @@ impl<'a> Compiler<'a> {
                 let ip_proto = self.named_port_proto(proto, found, "port in range", name)?;
                 self.assert_maxval("port number", port1, 65535)?;
                 self.assert_maxval("port number", port2, 65535)?;
-                self.gen_port_both(port1, port2, true, ip_proto, dir)
+                self.gen_port_both(port1, port2, ip_proto, dir, "portrange")
             }
             // libpcap is built with IPv6, which leaves `gateway` out.
             Q_GATEWAY => Err(self.bpf_error("'gateway' not supported in this configuration")),
