@@ -229,7 +229,7 @@ pub trait Gen {
     fn gen_broadcast(&mut self, proto: i32) -> Option<Self::Block>;
     fn gen_multicast(&mut self, proto: i32) -> Option<Self::Block>;
     fn gen_ifindex(&mut self, ifindex: i32) -> Option<Self::Block>;
-    fn gen_inbound(&mut self, dir: i32) -> Option<Self::Block>;
+    fn gen_inbound_outbound(&mut self, dir: i32) -> Option<Self::Block>;
 
     fn gen_llc(&mut self) -> Option<Self::Block>;
     fn gen_llc_i(&mut self) -> Option<Self::Block>;
@@ -243,6 +243,7 @@ pub trait Gen {
     fn gen_pppoed(&mut self) -> Option<Self::Block>;
     fn gen_pppoes(&mut self, sess_num: u32, has_sess_num: bool) -> Option<Self::Block>;
     fn gen_geneve(&mut self, vni: u32, has_vni: bool) -> Option<Self::Block>;
+    fn gen_vxlan(&mut self, vni: u32, has_vni: bool) -> Option<Self::Block>;
 
     fn gen_atmfield_code(
         &mut self,
@@ -372,6 +373,13 @@ struct Arth {
     b: Option<usize>,
     s: usize,
     regno: usize,
+}
+
+/// An encapsulation over UDP that `geneve` and `vxlan` look into.
+#[derive(Debug, Clone, Copy)]
+enum Encap {
+    Geneve,
+    Vxlan,
 }
 
 /// `bpf_abs_offset`, an offset from the beginning of the packet. A
@@ -508,7 +516,7 @@ pub struct Compiler<'a> {
     off_vci: u32,
     off_proto: u32,
     off_payload: u32,
-    is_geneve: bool,
+    is_encap: bool,
     is_vlan_vloffset: bool,
     off_nl: u32,
     off_nl_nosnap: u32,
@@ -606,7 +614,7 @@ impl<'a> Compiler<'a> {
             off_vci: OFFSET_NOT_SET,
             off_proto: OFFSET_NOT_SET,
             off_payload: OFFSET_NOT_SET,
-            is_geneve: false,
+            is_encap: false,
             is_vlan_vloffset: false,
             off_nl: 0,
             off_nl_nosnap: 0,
@@ -804,7 +812,7 @@ impl<'a> Compiler<'a> {
         self.off_vci = OFFSET_NOT_SET;
         self.off_proto = OFFSET_NOT_SET;
         self.off_payload = OFFSET_NOT_SET;
-        self.is_geneve = false;
+        self.is_encap = false;
         self.is_vlan_vloffset = false;
         self.off_li = OFFSET_NOT_SET;
         self.off_li_hsl = OFFSET_NOT_SET;
@@ -1922,8 +1930,8 @@ impl<'a> Compiler<'a> {
     /// Rejects the frames that the outer link layer marks as having no
     /// inner one. gencode.c, gen_prevlinkhdr_check.
     fn gen_prevlinkhdr_check(&mut self) -> R<Option<usize>> {
-        if self.is_geneve {
-            return self.gen_geneve_ll_check().map(Some);
+        if self.is_encap {
+            return self.gen_encap_ll_check().map(Some);
         }
         if self.prevlinktype == DLT_SUNATM {
             // LANE frames start with 0xff00.
@@ -1934,10 +1942,10 @@ impl<'a> Compiler<'a> {
         Ok(None)
     }
 
-    /// Matches when a Geneve packet has an Ethernet frame inside, that is
-    /// when the link-layer header and its payload start apart.
-    /// gencode.c, gen_geneve_ll_check.
-    fn gen_geneve_ll_check(&mut self) -> R<usize> {
+    /// Matches when a Geneve or VXLAN packet has an Ethernet frame inside,
+    /// that is when the link-layer header and its payload start apart.
+    /// gencode.c, gen_encap_ll_check.
+    fn gen_encap_ll_check(&mut self) -> R<usize> {
         let linkhdr = self.off_linkhdr.reg.map_or(u32::MAX, |r| r as u32);
         let linkpl = self.off_linkpl.reg.map_or(u32::MAX, |r| r as u32);
         let s = self.new_stmt_k(op(BPF_LD | BPF_MEM), linkhdr);
@@ -2114,7 +2122,7 @@ impl<'a> Compiler<'a> {
             | DLT_NETANALYZER_TRANSPARENT
             | DLT_DSA_TAG_BRCM
             | DLT_DSA_TAG_DSA => {
-                let b0 = if self.is_geneve {
+                let b0 = if self.is_encap {
                     None
                 } else {
                     self.gen_prevlinkhdr_check()?
@@ -2552,8 +2560,8 @@ impl<'a> Compiler<'a> {
     }
 
     /// Packets sent by the host when `outbound` is set, received ones
-    /// otherwise. gencode.c, gen_inbound.
-    fn gen_inbound_internal(&mut self, outbound: bool) -> R<usize> {
+    /// otherwise. gencode.c, gen_inbound_outbound.
+    fn gen_inbound_outbound_internal(&mut self, outbound: bool) -> R<usize> {
         const IPNET_OUTBOUND: u32 = 1;
         const IPNET_INBOUND: u32 = 2;
         const LINUX_SLL_OUTGOING: u32 = 4;
@@ -2815,39 +2823,57 @@ impl<'a> Compiler<'a> {
     /// of the filter looks at the encapsulated frame. gencode.c,
     /// gen_geneve.
     fn gen_geneve_internal(&mut self, vni: Option<u32>) -> R<usize> {
-        let b0 = self.gen_geneve4(vni)?;
-        let b1 = self.gen_geneve6(vni)?;
+        let b0 = self.gen_encap4(Encap::Geneve, vni)?;
+        let b1 = self.gen_encap6(Encap::Geneve, vni)?;
         let b0 = self.or(b0, b1);
         let s = self.gen_geneve_offsets()?;
         let t = self.gen_true();
         let offsets = self.sprepend_to_block(Some(s), t);
-        self.is_geneve = true;
+        self.is_encap = true;
         Ok(self.and(b0, offsets))
     }
 
-    /// The UDP port of Geneve, version 0 and the VNI, with the transport
-    /// header over IPv4 or IPv6. gencode.c, gen_geneve_check.
-    fn gen_geneve_check(&mut self, v6: bool, vni: Option<u32>) -> R<usize> {
+    /// A VXLAN packet over UDP, with the VNI `vni` when given. The rest of
+    /// the filter looks at the encapsulated Ethernet frame. gencode.c,
+    /// gen_vxlan.
+    fn gen_vxlan_internal(&mut self, vni: Option<u32>) -> R<usize> {
+        // libpcap avoids a bug of its optimizer on these blocks.
+        self.no_optimize = true;
+        let b0 = self.gen_encap4(Encap::Vxlan, vni)?;
+        let b1 = self.gen_encap6(Encap::Vxlan, vni)?;
+        let b0 = self.or(b0, b1);
+        let s = self.gen_vxlan_offsets()?;
+        let t = self.gen_true();
+        let offsets = self.sprepend_to_block(Some(s), t);
+        self.is_encap = true;
+        Ok(self.and(b0, offsets))
+    }
+
+    /// The UDP port of the encapsulation, its flags and the VNI, with the
+    /// transport header over IPv4 or IPv6. gencode.c, gen_geneve_check and
+    /// gen_vxlan_check.
+    fn gen_encap_check(&mut self, encap: Encap, v6: bool, vni: Option<u32>) -> R<usize> {
         let offrel = if v6 {
             OffRel::TranIpv6
         } else {
             OffRel::TranIpv4
         };
-        let b0 = self.gen_port(
-            GENEVE_PORT,
-            GENEVE_PORT,
-            Some(IPPROTO_UDP),
-            Q_DST,
-            "port",
-            v6,
-        )?;
-        // The version is in the top two bits of the first byte of the
-        // Geneve header, after the 8 bytes of the UDP header.
-        let b1 = self.gen_mcmp(offrel, 8, BPF_B, 0, 0xc0)?;
+        let (port, name) = match encap {
+            Encap::Geneve => (GENEVE_PORT, "Geneve VNI"),
+            Encap::Vxlan => (VXLAN_PORT, "VXLAN VNI"),
+        };
+        let b0 = self.gen_port(port, port, Some(IPPROTO_UDP), Q_DST, "port", v6)?;
+        // The first byte of the header, after the 8 bytes of the UDP
+        // header, has the version of Geneve in its top two bits. In VXLAN
+        // only the flag of a valid VNI is set.
+        let b1 = match encap {
+            Encap::Geneve => self.gen_mcmp(offrel, 8, BPF_B, 0, 0xc0)?,
+            Encap::Vxlan => self.gen_cmp(offrel, 8, BPF_B, 0x08)?,
+        };
         let b1 = self.and(b0, b1);
         let mut b0 = b1;
         if let Some(vni) = vni {
-            self.assert_maxval("Geneve VNI", vni, 0xff_ffff)?;
+            self.assert_maxval(name, vni, 0xff_ffff)?;
             let b1 = self.gen_mcmp(offrel, 12, BPF_W, vni << 8, 0xffff_ff00)?;
             let b1 = self.and(b0, b1);
             b0 = b1;
@@ -2855,10 +2881,10 @@ impl<'a> Compiler<'a> {
         Ok(b0)
     }
 
-    /// Geneve over IPv4, leaving the length of the IPv4 header in A.
-    /// gencode.c, gen_geneve4.
-    fn gen_geneve4(&mut self, vni: Option<u32>) -> R<usize> {
-        let b0 = self.gen_geneve_check(false, vni)?;
+    /// The encapsulation over IPv4, leaving the length of the IPv4 header
+    /// in A. gencode.c, gen_geneve4 and gen_vxlan4.
+    fn gen_encap4(&mut self, encap: Encap, vni: Option<u32>) -> R<usize> {
+        let b0 = self.gen_encap_check(encap, false, vni)?;
         let s = self.gen_loadx_iphdrlen()?;
         let s1 = self.new_stmt(op(BPF_MISC | BPF_TXA));
         self.sappend(s, s1);
@@ -2869,10 +2895,10 @@ impl<'a> Compiler<'a> {
         Ok(self.and(b0, b1))
     }
 
-    /// Geneve over IPv6, leaving the offset of the IPv6 payload in A.
-    /// gencode.c, gen_geneve6.
-    fn gen_geneve6(&mut self, vni: Option<u32>) -> R<usize> {
-        let b0 = self.gen_geneve_check(true, vni)?;
+    /// The encapsulation over IPv6, leaving the offset of the IPv6 payload
+    /// in A. gencode.c, gen_geneve6 and gen_vxlan6.
+    fn gen_encap6(&mut self, encap: Encap, vni: Option<u32>) -> R<usize> {
+        let b0 = self.gen_encap_check(encap, true, vni)?;
         let s = match self.gen_abs_offset_varpart(AbsWhich::LinkPl)? {
             Some(s) => {
                 let s1 = self.new_stmt_k(op(BPF_LD | BPF_IMM), 40);
@@ -2969,6 +2995,52 @@ impl<'a> Compiler<'a> {
         Ok(s)
     }
 
+    /// Computes the offsets of the encapsulated Ethernet frame from A, the
+    /// length of the IP header, into registers. gencode.c,
+    /// gen_vxlan_offsets.
+    fn gen_vxlan_offsets(&mut self) -> R<usize> {
+        let nl = self.off_linkpl.constant_part.wrapping_add(self.off_nl);
+        // The UDP header, then the 8 bytes of the VXLAN header.
+        let s = self.new_stmt_k(op(BPF_ALU | BPF_ADD | BPF_K), nl.wrapping_add(8));
+        let s1 = self.new_stmt_k(op(BPF_ALU | BPF_ADD | BPF_K), 8);
+        self.sappend(s, s1);
+        let reg = self.alloc_reg()?;
+        let linkhdr = AbsOffset {
+            is_variable: true,
+            constant_part: 0,
+            reg: Some(reg),
+        };
+        self.push_linkhdr(DLT_EN10MB, linkhdr);
+        let s1 = self.new_stmt_k(op(BPF_ST), reg as u32);
+        self.sappend(s, s1);
+        // The type of the Ethernet frame is 12 bytes further.
+        let s1 = self.new_stmt_k(op(BPF_ALU | BPF_ADD | BPF_K), 12);
+        self.sappend(s, s1);
+        let reg = self.alloc_reg()?;
+        self.off_linktype = AbsOffset {
+            is_variable: true,
+            constant_part: 0,
+            reg: Some(reg),
+        };
+        let s1 = self.new_stmt_k(op(BPF_ST), reg as u32);
+        self.sappend(s, s1);
+        // The payload follows the type.
+        let s1 = self.new_stmt_k(op(BPF_ALU | BPF_ADD | BPF_K), 2);
+        self.sappend(s, s1);
+        let s1 = self.new_stmt(op(BPF_MISC | BPF_TAX));
+        self.sappend(s, s1);
+        let reg = self.alloc_reg()?;
+        self.off_linkpl = AbsOffset {
+            is_variable: true,
+            constant_part: 0,
+            reg: Some(reg),
+        };
+        let s1 = self.new_stmt_k(op(BPF_STX), reg as u32);
+        self.sappend(s, s1);
+        self.off_nl = 0;
+        Ok(s)
+    }
+
     /// Moves the link-layer header to an encapsulated one of type
     /// `linktype`. gencode.c, PUSH_LINKHDR.
     fn push_linkhdr(&mut self, linktype: u32, linkhdr: AbsOffset) {
@@ -2976,7 +3048,7 @@ impl<'a> Compiler<'a> {
         self.off_prevlinkhdr = self.off_linkhdr;
         self.linktype = linktype;
         self.off_linkhdr = linkhdr;
-        self.is_geneve = false;
+        self.is_encap = false;
     }
 
     /// A cell on VPI 0 and the VCI `vci`. gencode.c, the cases of
@@ -3726,7 +3798,7 @@ impl<'a> Compiler<'a> {
         if self.label_stack_depth > 0 {
             return Err(self.bpf_error("'gateway' cannot be used within MPLS"));
         }
-        if self.is_geneve {
+        if self.is_encap {
             return Err(self.bpf_error("'gateway' cannot be used within VXLAN or Geneve"));
         }
         let b0 = self.gen_mac48host_byname(name, Q_OR, "gateway")?;
@@ -4341,8 +4413,8 @@ impl Gen for Compiler<'_> {
         self.gen_ifindex_internal(ifindex).ok()
     }
 
-    fn gen_inbound(&mut self, dir: i32) -> Option<usize> {
-        self.gen_inbound_internal(dir != 0).ok()
+    fn gen_inbound_outbound(&mut self, dir: i32) -> Option<usize> {
+        self.gen_inbound_outbound_internal(dir != 0).ok()
     }
 
     fn gen_llc(&mut self) -> Option<usize> {
@@ -4390,6 +4462,10 @@ impl Gen for Compiler<'_> {
 
     fn gen_geneve(&mut self, vni: u32, has_vni: bool) -> Option<usize> {
         self.gen_geneve_internal(has_vni.then_some(vni)).ok()
+    }
+
+    fn gen_vxlan(&mut self, vni: u32, has_vni: bool) -> Option<usize> {
+        self.gen_vxlan_internal(has_vni.then_some(vni)).ok()
     }
 
     fn gen_atmfield_code(

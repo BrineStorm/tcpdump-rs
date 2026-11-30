@@ -27,8 +27,6 @@
 # The tests below fail because libpcap 1.10.7 rejects the filter.
 #
 # bacnet         addresses and broadcast of BACnet MS/TP
-# vxlan          the `vxlan` keyword
-# wlan-ba        the 802.11 subtypes `ba` and `bar`
 # ppi-wlan       802.11 types and directions after a PPI header
 # eproto-names   the Ethernet protocols `lldp` and `slow`
 # jset-ones      the optimizer takes `jset #0xffffffff` as true for every
@@ -499,46 +497,8 @@ accept_vrrp_carp_index_PPI_opt_0	relation tran-load wlan-data
 accept_vrrp_carp_index_PPI_opt_1	relation tran-load wlan-data
 accept_vrrp_carp_index_PPI_unopt_0	relation tran-load wlan-data
 accept_vrrp_carp_index_PPI_unopt_1	relation tran-load wlan-data
-accept_vxlan_and_tcp_index_IEEE802_11_RADIO_opt_0	vxlan
-accept_vxlan_and_tcp_index_IEEE802_11_RADIO_unopt_0	vxlan
-accept_vxlan_and_vxlan_opt_0	vxlan
-accept_vxlan_and_vxlan_unopt_0	vxlan
-accept_vxlan_nullary_opt_0	vxlan
-accept_vxlan_nullary_unopt_0	vxlan
-accept_vxlan_unary_opt_0	vxlan
-accept_vxlan_unary_unopt_0	vxlan
-accept_wlan_subtype_ba_opt_0	wlan-ba
-accept_wlan_subtype_ba_opt_1	wlan-ba
-accept_wlan_subtype_ba_opt_2	wlan-ba
-accept_wlan_subtype_ba_opt_3	wlan-ba
-accept_wlan_subtype_ba_opt_4	wlan-ba
-accept_wlan_subtype_ba_opt_5	wlan-ba
-accept_wlan_subtype_ba_opt_10	wlan-ba
-accept_wlan_subtype_ba_opt_11	wlan-ba
-accept_wlan_subtype_ba_unopt_0	wlan-ba
-accept_wlan_subtype_ba_unopt_1	wlan-ba
-accept_wlan_subtype_ba_unopt_2	wlan-ba
-accept_wlan_subtype_ba_unopt_3	wlan-ba
-accept_wlan_subtype_ba_unopt_4	wlan-ba
-accept_wlan_subtype_ba_unopt_5	wlan-ba
-accept_wlan_subtype_ba_unopt_10	wlan-ba
-accept_wlan_subtype_ba_unopt_11	wlan-ba
-accept_wlan_subtype_bar_opt_0	wlan-ba
-accept_wlan_subtype_bar_opt_1	wlan-ba
-accept_wlan_subtype_bar_opt_2	wlan-ba
-accept_wlan_subtype_bar_opt_3	wlan-ba
-accept_wlan_subtype_bar_opt_4	wlan-ba
-accept_wlan_subtype_bar_opt_5	wlan-ba
-accept_wlan_subtype_bar_opt_10	wlan-ba
-accept_wlan_subtype_bar_opt_11	wlan-ba
-accept_wlan_subtype_bar_unopt_0	wlan-ba
-accept_wlan_subtype_bar_unopt_1	wlan-ba
-accept_wlan_subtype_bar_unopt_2	wlan-ba
-accept_wlan_subtype_bar_unopt_3	wlan-ba
-accept_wlan_subtype_bar_unopt_4	wlan-ba
-accept_wlan_subtype_bar_unopt_5	wlan-ba
-accept_wlan_subtype_bar_unopt_10	wlan-ba
-accept_wlan_subtype_bar_unopt_11	wlan-ba
+accept_vxlan_and_tcp_index_IEEE802_11_RADIO_opt_0	relation const-fold tran-load wlan-data
+accept_vxlan_and_tcp_index_IEEE802_11_RADIO_unopt_0	relation const-fold tran-load wlan-data
 apply_dpc_ne_0_opt	field-neq
 apply_dpc_ne_0_unopt	field-neq
 apply_opc_ne_0_opt	field-neq
@@ -551,16 +511,4 @@ apply_slip_outbound_on_invalid_opt	slip-dir
 apply_slip_outbound_on_invalid_unopt	slip-dir
 apply_sls_ne_9_opt	field-neq
 apply_sls_ne_9_unopt	field-neq
-apply_vxlan_100_opt	vxlan
-apply_vxlan_100_unopt	vxlan
-apply_vxlan_101_opt	vxlan
-apply_vxlan_101_unopt	vxlan
-apply_vxlan_and_icmp_reply_opt	vxlan
-apply_vxlan_and_icmp_reply_unopt	vxlan
-apply_vxlan_opt	vxlan
-apply_vxlan_unopt	vxlan
 reject_ether_host	message
-reject_vxlan_123456789	vxlan
-reject_vxlan_6_times	vxlan
-reject_vxlan_and_gateway	vxlan
-reject_vxlan_and_protochain_4	vxlan

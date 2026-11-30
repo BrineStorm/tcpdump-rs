@@ -114,6 +114,7 @@ static TOKENS: &[&str] = &[
     "PPPOED",
     "PPPOES",
     "GENEVE",
+    "VXLAN",
     "ISO",
     "ESIS",
     "CLNP",
@@ -234,6 +235,7 @@ enum Act {
     Pppoed,
     Pppoes(bool),
     Geneve(bool),
+    Vxlan(bool),
     PfIfname,
     PfRset,
     PfRnr,
@@ -418,6 +420,8 @@ static GRAMMAR: &[Rule] = &[
     r("other", &["PPPOES"], Pppoes(false)),
     r("other", &["GENEVE", "pnum"], Geneve(true)),
     r("other", &["GENEVE"], Geneve(false)),
+    r("other", &["VXLAN", "pnum"], Vxlan(true)),
+    r("other", &["VXLAN"], Vxlan(false)),
     r("other", &["pfvar"], Keep),
     r("other", &["pqual", "p80211"], Second),
     r("other", &["pllc"], Keep),
@@ -569,6 +573,8 @@ static IEEE80211_MGT_SUBTYPES: &[Tok] = &[
 ];
 
 static IEEE80211_CTL_SUBTYPES: &[Tok] = &[
+    (0x80, "bar"),
+    (0x90, "ba"),
     (0xa0, "ps-poll"),
     (0xb0, "rts"),
     (0xc0, "cts"),
@@ -985,13 +991,14 @@ fn act<G: Gen>(act: Act, args: &Args<'_, G::Block, G::Arth>, cg: &mut G) -> Opti
         Less => Value::Block(cg.gen_less(args.int(2))?),
         Greater => Value::Block(cg.gen_greater(args.int(2))?),
         Byteop => Value::Block(cg.gen_byteop(args.int(3), args.int(2), args.num(4))?),
-        Inbound(dir) => Value::Block(cg.gen_inbound(dir)?),
+        Inbound(dir) => Value::Block(cg.gen_inbound_outbound(dir)?),
         Ifindex => Value::Block(cg.gen_ifindex(args.int(2))?),
         Vlan(has) => Value::Block(cg.gen_vlan(if has { args.num(2) } else { 0 }, has)?),
         Mpls(has) => Value::Block(cg.gen_mpls(if has { args.num(2) } else { 0 }, has)?),
         Pppoed => Value::Block(cg.gen_pppoed()?),
         Pppoes(has) => Value::Block(cg.gen_pppoes(if has { args.num(2) } else { 0 }, has)?),
         Geneve(has) => Value::Block(cg.gen_geneve(if has { args.num(2) } else { 0 }, has)?),
+        Vxlan(has) => Value::Block(cg.gen_vxlan(if has { args.num(2) } else { 0 }, has)?),
         PfIfname => Value::Block(cg.gen_pf_ifname(&args.str(2)?)?),
         PfRset => Value::Block(cg.gen_pf_ruleset(&args.str(2)?)?),
         PfRnr => Value::Block(cg.gen_pf_rnr(args.int(2))?),
@@ -1807,7 +1814,8 @@ mod tests {
     use std::collections::BTreeSet;
 
     fn source(file: &str) -> String {
-        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream-libpcap");
+        let root =
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream-libpcap-1.11.1");
         std::fs::read_to_string(root.join(file)).expect("a file of libpcap")
     }
 
@@ -1949,13 +1957,14 @@ mod tests {
                 Less => &["gen_less"],
                 Greater => &["gen_greater"],
                 Byteop => &["gen_byteop"],
-                Inbound(_) => &["gen_inbound"],
+                Inbound(_) => &["gen_inbound_outbound"],
                 Ifindex => &["gen_ifindex"],
                 Vlan(_) => &["gen_vlan"],
                 Mpls(_) => &["gen_mpls"],
                 Pppoed => &["gen_pppoed"],
                 Pppoes(_) => &["gen_pppoes"],
                 Geneve(_) => &["gen_geneve"],
+                Vxlan(_) => &["gen_vxlan"],
                 PfIfname => &["gen_pf_ifname"],
                 PfRset => &["gen_pf_ruleset"],
                 PfRnr => &["gen_pf_rnr"],
@@ -2000,7 +2009,7 @@ mod tests {
         fn flag(self) -> Option<bool> {
             match self {
                 Relation(f) | AtmRelation(f) | Mtp3Relation(f) | Vlan(f) | Mpls(f) | Pppoes(f)
-                | Geneve(f) => Some(f),
+                | Geneve(f) | Vxlan(f) => Some(f),
                 Inbound(dir) => Some(dir == 1),
                 _ => None,
             }
@@ -2043,7 +2052,7 @@ mod tests {
 
     #[test]
     fn constants_and_flags_match_the_actions() {
-        let defines = defines(&["gencode.h", "pcap/bpf.h"]);
+        let defines = defines_in("upstream-libpcap-1.11.1", &["gencode.h", "pcap/bpf.h"]);
         for (ours, theirs) in GRAMMAR.iter().zip(source_rules()) {
             let action = inner(&theirs.action);
             if let Some(value) = ours.act.constant() {
@@ -2088,7 +2097,10 @@ mod tests {
 
     #[test]
     fn tables_match_the_grammar_of_libpcap() {
-        let defines = defines(&["ieee80211.h", "llc.h", "pflog.h"]);
+        let defines = defines_in(
+            "upstream-libpcap-1.11.1",
+            &["ieee80211.h", "llc.h", "pflog.h"],
+        );
         let tables: [(&str, &[Tok]); 8] = [
             ("ieee80211_types", IEEE80211_TYPES),
             ("ieee80211_mgt_subtypes", IEEE80211_MGT_SUBTYPES),
@@ -2309,7 +2321,7 @@ mod tests {
         fn gen_ifindex(&mut self, ifindex: i32) -> Option<usize> {
             self.make(format!("ifindex {ifindex}"))
         }
-        fn gen_inbound(&mut self, dir: i32) -> Option<usize> {
+        fn gen_inbound_outbound(&mut self, dir: i32) -> Option<usize> {
             self.make(format!("inbound {dir}"))
         }
         fn gen_llc(&mut self) -> Option<usize> {
@@ -2344,6 +2356,9 @@ mod tests {
         }
         fn gen_geneve(&mut self, vni: u32, has: bool) -> Option<usize> {
             self.make(format!("geneve {vni} {}", u8::from(has)))
+        }
+        fn gen_vxlan(&mut self, vni: u32, has: bool) -> Option<usize> {
+            self.make(format!("vxlan {vni} {}", u8::from(has)))
         }
         fn gen_atmfield_code(&mut self, f: i32, v: u32, ty: i32, rev: bool) -> Option<usize> {
             self.make(format!("atmfield_code {f} {v} {ty} {}", u8::from(rev)))

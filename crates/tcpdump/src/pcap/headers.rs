@@ -101,6 +101,7 @@ pub(super) const LINUX_SLL_P_802_2: u32 = 0x0004;
 /// gencode.c
 pub(super) const ETHERMTU: u32 = 1500;
 pub(super) const GENEVE_PORT: u32 = 6081;
+pub(super) const VXLAN_PORT: u32 = 4789;
 pub(super) const IPPROTO_IGRP: u32 = 9;
 pub(super) const IPPROTO_HOPOPTS: u32 = 0;
 pub(super) const IPPROTO_ROUTING: u32 = 43;
@@ -267,6 +268,7 @@ mod tests {
                 &[
                     ("ETHERMTU", ETHERMTU),
                     ("GENEVE_PORT", GENEVE_PORT),
+                    ("VXLAN_PORT", VXLAN_PORT),
                     ("BSD_AFNUM_INET6_BSD", BSD_AFNUM_INET6_BSD),
                     ("BSD_AFNUM_INET6_FREEBSD", BSD_AFNUM_INET6_FREEBSD),
                     ("BSD_AFNUM_INET6_DARWIN", BSD_AFNUM_INET6_DARWIN),

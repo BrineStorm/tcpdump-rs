@@ -43,8 +43,6 @@ HEADER = """# Filter tests of libpcap 1.11.1 whose expected programs or filter r
 # The tests below fail because libpcap 1.10.7 rejects the filter.
 #
 # bacnet         addresses and broadcast of BACnet MS/TP
-# vxlan          the `vxlan` keyword
-# wlan-ba        the 802.11 subtypes `ba` and `bar`
 # ppi-wlan       802.11 types and directions after a PPI header
 # eproto-names   the Ethernet protocols `lldp` and `slow`
 # jset-ones      the optimizer takes `jset #0xffffffff` as true for every
@@ -64,7 +62,7 @@ ORDER = ['relation', 'neg-constant', 'host-linktype', 'decnet-dst', 'const-fold'
          'tran-load', 'range-one',
          'port-any', 'arcnet-old', 'wlan-data', 'field-neq', 'slip-dir', 'pppoes-sess',
          'isis-hdlc',
-         'bacnet', 'vxlan', 'wlan-ba', 'ppi-wlan', 'eproto-names',
+         'bacnet', 'ppi-wlan', 'eproto-names',
          'jset-ones',
          'message', 'dlt-names', 'new-check']
 
@@ -177,11 +175,6 @@ def rejected_reason(label, expr, error):
     """The reason for an error of libpcap 1.10.7 on a filter of 1.11.1."""
     if '_BACNET_MS_TP' in label or label.startswith('apply_mstp_'):
         return 'bacnet'
-    if re.search(r'\bvxlan\b', expr) and error.endswith('syntax error'):
-        return 'vxlan'
-    if (error.startswith('unknown 802.11 ')
-            and re.search(r'\bsubtype ba(r)?$', expr)):
-        return 'wlan-ba'
     if '_PPI' in label and re.search(r'only (on|with) 802.11', error):
         return 'ppi-wlan'
     if re.fullmatch(r"unknown ether proto '(lldp|slow)'", error):
