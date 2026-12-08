@@ -3,6 +3,8 @@
 Upstream: tcpdump 4.99.7, tag `tcpdump-4.99.7`. Capture files are read the way libpcap 1.11.1
 reads them.
 
+Version 0.1.0 is published on crates.io as `tcpdump-rs`.
+
 Original test suite: 642 of 642 tests pass, 11 more are skipped by the build settings. The
 test run stands for a build with libcrypto. With the feature `smb` it stands for a build with
 the SMB printer, and all 642 of its tests pass too. `tests/PASSING_SMB.txt` records them.
@@ -209,7 +211,7 @@ programs written by hand pass, 2 more are skipped.
 
 ## Next
 
-- Publishing on crates.io.
+- A comparison of speed with the original.
 
 ## Deliberate differences
 
