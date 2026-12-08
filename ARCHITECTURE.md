@@ -123,4 +123,6 @@ compares the output with the expected file byte for byte. **tests/PASSING.txt** 
 passing tests. The filter tests of libpcap run the same way, and their lists are the other
 **tests/FILTER_\*** files. The captures in **tests/printers**, **tests/smb**, **tests/signed** and
 **tests/regress** add cases that the original lacks, and their expected outputs come from a
-build of the original. See the README for the platforms.
+build of the original. Every six hours **maint/fuzz.py** damages packets of these captures for
+three hours on GitHub and compares the output of the port with a build of the original. See
+the README for the platforms.

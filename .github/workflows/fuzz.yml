@@ -1,0 +1,67 @@
+name: Fuzz
+
+# Compares the port with the original on damaged packets for three hours
+# every six hours, at other hours than the fuzzing of the other projects of
+# the account.
+on:
+  schedule:
+    - cron: "17 0,6,12,18 * * *"
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: Minutes of fuzzing
+        default: "170"
+
+concurrency:
+  group: fuzz
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  TCPDUMP_TAG: tcpdump-4.99.7
+  LIBPCAP_TAG: libpcap-1.11.1
+
+jobs:
+  fuzz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      # The fuzzer takes its packets from the captures of the tests of the
+      # original.
+      - name: Sources of the original
+        run: |
+          git clone --depth 1 --branch "$TCPDUMP_TAG" -c core.autocrlf=false -c core.eol=lf https://github.com/the-tcpdump-group/tcpdump upstream
+          git clone --depth 1 --branch "$LIBPCAP_TAG" -c core.autocrlf=false -c core.eol=lf https://github.com/the-tcpdump-group/libpcap upstream-libpcap
+      - name: Cache of the original
+        id: original
+        uses: actions/cache@v4
+        with:
+          path: target/oracle/root
+          key: oracle-${{ env.TCPDUMP_TAG }}-${{ env.LIBPCAP_TAG }}-${{ hashFiles('maint/build-oracle.sh') }}
+      - name: Build the original
+        if: steps.original.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake flex bison libssl-dev
+          sh maint/build-oracle.sh
+      - run: cargo build --release -p tcpdump-rs
+      - name: Fuzz
+        run: python3 -I maint/fuzz.py --minutes "${{ inputs.minutes || '170' }}" --port target/release/tcpdump
+      - name: Summary
+        if: always()
+        run: tail -n 3 target/fuzz/log.txt || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fuzz-${{ github.run_id }}
+          path: |
+            target/fuzz/findings.txt
+            target/fuzz/log.txt
+            target/fuzz/cases/
+          if-no-files-found: ignore
+      # A finding fails the run, so that GitHub sends a mail about it.
+      - name: No findings
+        run: test ! -s target/fuzz/findings.txt
