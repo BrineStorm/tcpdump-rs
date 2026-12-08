@@ -1,7 +1,7 @@
 [package]
 name = "tcpdump-rs"
 version.workspace = true
-description = "The tcpdump packet analyzer ported to Rust, with the same output byte for byte"
+description = "Pure Rust port of tcpdump 4.99.7. Passes the full tcpdump test suite byte for byte, with packets parsed in safe code."
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
