@@ -6,23 +6,32 @@
 
 [![tcpdump 4.99.7](https://img.shields.io/badge/tcpdump-4.99.7-informational)](https://github.com/the-tcpdump-group/tcpdump/releases/tag/tcpdump-4.99.7)
 [![libpcap 1.11.1](https://img.shields.io/badge/libpcap-1.11.1-informational)](https://github.com/the-tcpdump-group/libpcap/releases/tag/libpcap-1.11.1)
-[![Tests 642/642](https://img.shields.io/badge/tests-642%2F642-brightgreen)](STATUS.md)
+[![Tests 642/642](https://img.shields.io/badge/tests-642%2F642-brightgreen)](https://github.com/BrineStorm/tcpdump-rs/blob/main/STATUS.md)
 [![Rust 2024](https://img.shields.io/badge/rust-2024%20edition-orange?logo=rust)](https://doc.rust-lang.org/edition-guide/rust-2024/)
-[![Licence](https://img.shields.io/badge/licence-BSD--3--Clause-blue)](LICENSE)
+[![Licence](https://img.shields.io/badge/licence-BSD--3--Clause-blue)](https://github.com/BrineStorm/tcpdump-rs/blob/main/LICENSE)
 
 Every test of tcpdump passes · Same output byte for byte · Packets parsed in safe code
 
-[Status](STATUS.md) ·
-[Cryptography](CRYPTO.md) ·
-[AI disclosure](AI-disclosure.md)
+[Status](https://github.com/BrineStorm/tcpdump-rs/blob/main/STATUS.md) ·
+[Architecture](https://github.com/BrineStorm/tcpdump-rs/blob/main/ARCHITECTURE.md) ·
+[Cryptography](https://github.com/BrineStorm/tcpdump-rs/blob/main/CRYPTO.md) ·
+[AI disclosure](https://github.com/BrineStorm/tcpdump-rs/blob/main/AI-disclosure.md)
 
 </div>
 
 The port follows tcpdump 4.99.7 and reads capture files and compiles filters like libpcap
 1.11.1. It builds with Cargo alone, without a C compiler or other crates.
-[STATUS.md](STATUS.md) lists what is done and the known gaps.
+[STATUS.md](https://github.com/BrineStorm/tcpdump-rs/blob/main/STATUS.md) lists what is done and the known gaps.
 
-`tcpdump-rs` is a working name.
+## Install
+
+```
+cargo install tcpdump-rs
+```
+
+The program is installed as `tcpdump` in the `bin` folder of Cargo. When that folder comes
+before the system folders in `PATH`, the shell runs the port in place of the tcpdump of the
+system.
 
 ## Build
 
@@ -40,7 +49,7 @@ tests.
 ## Cryptography
 
 `-E` and `-M` use ciphers and hashes of the port in place of libcrypto.
-[CRYPTO.md](CRYPTO.md) lists the standards they follow and the tests that compare them with
+[CRYPTO.md](https://github.com/BrineStorm/tcpdump-rs/blob/main/CRYPTO.md) lists the standards they follow and the tests that compare them with
 libcrypto.
 
 ## SMB

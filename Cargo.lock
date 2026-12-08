@@ -4,14 +4,14 @@ version = 4
 
 [[package]]
 name = "tcpdump-capture"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "tcpdump-sys",
 ]
 
 [[package]]
 name = "tcpdump-rs"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "tcpdump-capture",
  "tcpdump-sys",
@@ -19,4 +19,4 @@ dependencies = [
 
 [[package]]
 name = "tcpdump-sys"
-version = "0.0.0"
+version = "0.1.0"

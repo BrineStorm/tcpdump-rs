@@ -1,10 +1,13 @@
 [package]
 name = "tcpdump-rs"
-version = "0.0.0"
-description = "Port of tcpdump to Rust"
+version.workspace = true
+description = "The tcpdump packet analyzer ported to Rust, with the same output byte for byte"
 edition.workspace = true
 license.workspace = true
-publish.workspace = true
+repository.workspace = true
+readme = "../../README.md"
+keywords = ["tcpdump", "pcap", "pcapng", "packet", "network"]
+categories = ["command-line-utilities", "network-programming", "parser-implementations"]
 # Every file in tests/ would be linked into its own executable.
 autotests = false
 
@@ -24,5 +27,5 @@ workspace = true
 smb = []
 
 [dependencies]
-tcpdump-capture = { path = "../capture" }
-tcpdump-sys = { path = "../sys" }
+tcpdump-capture = { path = "../capture", version = "0.1.0" }
+tcpdump-sys = { path = "../sys", version = "0.1.0" }

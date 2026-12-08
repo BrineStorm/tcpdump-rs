@@ -1,13 +1,14 @@
 [package]
 name = "tcpdump-capture"
-version = "0.0.0"
+version.workspace = true
 description = "Capture from network interfaces through libpcap for the port of tcpdump"
 edition.workspace = true
 license.workspace = true
-publish.workspace = true
+repository.workspace = true
+categories = ["network-programming"]
 
 [target.'cfg(windows)'.dependencies]
-tcpdump-sys = { path = "../sys" }
+tcpdump-sys = { path = "../sys", version = "0.1.0" }
 
 # One of the two crates of the project with unsafe code, so it has lints of
 # its own in place of the lints of the workspace.
