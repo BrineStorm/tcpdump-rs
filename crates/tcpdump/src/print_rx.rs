@@ -1338,8 +1338,9 @@ fn vldb_reply_print(ndo: &mut Netdissect, bp: &[u8], length: u32, opcode: u32) -
             // Get entry by ID U and by name U.
             526 | 527 => {
                 a.vector(ndo, "", VLNAMEMAX)?;
+                nd_print!(ndo, " numservers")?;
                 let nservers = a.u32()?;
-                nd_print!(ndo, " numservers {nservers} servers")?;
+                nd_print!(ndo, " {nservers} servers")?;
                 for i in 0..13 {
                     if i < nservers {
                         a.afsuuid(ndo, " afsuuid")?;
@@ -1366,8 +1367,11 @@ fn vldb_entry(ndo: &mut Netdissect, a: &mut Args, slots: u32, spare: bool) -> St
         a.check(4)?;
         a.skip(4);
     }
+    // The label goes out before the number is read, as in print-rx.c,
+    // vldb_reply_print.
+    nd_print!(ndo, " numservers")?;
     let nservers = a.u32()?;
-    nd_print!(ndo, " numservers {nservers} servers")?;
+    nd_print!(ndo, " {nservers} servers")?;
     for i in 0..slots {
         a.check(4)?;
         if i < nservers {
@@ -2238,6 +2242,25 @@ mod tests {
                  10.0.0.1 10.0.0.2 partitions b 30 rwvol 5 rovol 6 backup 7 ({})",
                 reply.len()
             )
+        );
+        // A reply cut before the number of servers keeps the label, which
+        // the original prints before the read.
+        let cut = reply.get(..header(1, 0, 1).len() + 66 * 4).expect("cut");
+        let mut out = Vec::new();
+        {
+            let mut ndo = Netdissect::new(&mut out);
+            let length = u32::try_from(request.len()).expect("length");
+            let ip_to = ip(CLIENT, SERVER);
+            assert!(rx_print(&mut ndo, &request, length, 1000, VLDB_RX_PORT, &ip_to).is_ok());
+            let length = u32::try_from(reply.len()).expect("length");
+            let ip_from = ip(SERVER, CLIENT);
+            let result = rx_print(&mut ndo, cut, length, VLDB_RX_PORT, 1000, &ip_from);
+            assert!(matches!(result, Err(Stop::Truncated)));
+        }
+        assert!(
+            String::from_utf8(out)
+                .expect("text")
+                .ends_with(" reply get-entry-by-id \"vol\" numservers")
         );
     }
 
