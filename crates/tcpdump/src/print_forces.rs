@@ -378,8 +378,9 @@ const FORCES_TLV_ERR: &[(u32, &str)] = &[
 
 /// The name of a TLV or the number with `#`. tok2str of the original
 /// without a format.
-fn tok<T: PartialEq + Copy + std::fmt::Display>(table: &[(T, &'static str)], value: T) -> String {
-    tok2str_or_else(table, value, |v| format!("#{v}"))
+fn tok<T: PartialEq + Copy + Into<u32>>(table: &[(T, &'static str)], value: T) -> String {
+    // The format "#%d" of tok2str prints the unsigned value as signed.
+    tok2str_or_else(table, value, |v| format!("#{}", v.into() as i32))
 }
 
 /// print-forces.c, tlv_valid.
@@ -1945,6 +1946,10 @@ mod tests {
                 sp(10)
             )
         );
+        // An unknown class above 0x7fffffff has a negative number.
+        let data = [[0xff, 0, 0, 1, 0, 0, 0, 2].as_slice(), &ops].concat();
+        let (text, _) = run(3, |ndo| lfbselect_print(ndo, &data, 24, CFG_QY, 9));
+        assert!(text.starts_with(&format!("\n{ib}#-16777215(Classid ff000001) instance 2\n")));
         let (text, rc) = run(3, |ndo| lfbselect_print(ndo, &[], 16, CFG_QY, 9));
         assert_eq!(rc, -1);
         assert_eq!(text, "\n\t\ttruncated lfb selector: 0 bytes missing! ");

@@ -155,8 +155,10 @@ fn print_probe(ndo: &mut Netdissect, bp: &[u8], len: u32) -> PrintResult {
         nd_print!(ndo, " [full length {len} < 4]")?;
         return nd_print_invalid(ndo);
     }
-    let sep = if ndo.vflag > 1 { "\n\t" } else { " " };
-    nd_print!(ndo, "{sep}genid {}", get_be_u32(bp, 0)?)?;
+    // The separator goes out before the genid is read, so a cut packet
+    // shows it before the marker.
+    nd_print!(ndo, "{}", if ndo.vflag > 1 { "\n\t" } else { " " })?;
+    nd_print!(ndo, "genid {}", get_be_u32(bp, 0)?)?;
     if ndo.vflag < 2 {
         return Ok(());
     }
@@ -332,6 +334,10 @@ mod tests {
             print(DVMRP_PROBE, &probe[..3], 1),
             " Probe [full length 3 < 4] (invalid)"
         );
+        // A cut genid, after the separator.
+        let cut = [&[0x13, DVMRP_PROBE, 0, 0, 0, 0, 5, 3][..], &probe[..2]].concat();
+        assert_eq!(print_with(&cut, 16, 1), " Probe  [|dvmrp]");
+        assert_eq!(print_with(&cut, 16, 2), " Probe\n\t [|dvmrp]");
     }
 
     #[test]
