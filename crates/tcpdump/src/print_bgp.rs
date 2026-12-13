@@ -774,14 +774,17 @@ fn decode_rt_routing_info(ndo: &mut Netdissect, pptr: &[u8]) -> Result<Option<us
         nd_print!(ndo, "\n\t      default route target")?;
         return Ok(Some(1));
     }
-    let plen = match plen.checked_sub(32) {
-        Some(plen) if plen <= 64 => plen,
-        _ => {
-            nd_print!(ndo, "\n\t      (illegal prefix length)")?;
-            return Ok(None);
-        }
+    let Some(plen) = plen.checked_sub(32) else {
+        nd_print!(ndo, "\n\t      (illegal prefix length)")?;
+        return Ok(None);
     };
+    // The original reads the origin AS before it checks the upper limit, so
+    // a cut packet is truncated even when the length is too long.
     let origin = as_printf(ndo, get_be_u32(pptr, 1)?);
+    if plen > 64 {
+        nd_print!(ndo, "\n\t      (illegal prefix length)")?;
+        return Ok(None);
+    }
     let route_target = prefix_bytes::<8>(pptr, 5, plen)?;
     let text = bgp_rt_prefix_print(ndo, route_target, plen);
     nd_print!(ndo, "\n\t      origin AS: {origin}, {text}")?;
@@ -2939,6 +2942,34 @@ mod tests {
         assert_eq!(
             rt([9, 0x99, 0, 0, 0, 0, 0, 0], 16),
             "route target: unknown-type(0999) (0999/16)"
+        );
+    }
+
+    #[test]
+    fn route_target_prefix_lengths() {
+        // The text and the advance, or None when the packet is cut.
+        let info = |bytes: &[u8]| {
+            let mut out = Vec::new();
+            let result = decode_rt_routing_info(&mut Netdissect::new(&mut out), bytes);
+            let advance = match result {
+                Ok(advance) => Some(advance),
+                Err(Stop::Truncated) => None,
+                Err(_) => panic!("not a truncation"),
+            };
+            (String::from_utf8(out).expect("text"), advance)
+        };
+        let illegal = "\n\t      (illegal prefix length)".to_string();
+        // Below 32 the length is illegal before the origin AS is read,
+        // above 96 only after it.
+        assert_eq!(info(&[31]), (illegal.clone(), Some(None)));
+        assert_eq!(info(&[97, 0, 0, 0, 1]), (illegal, Some(None)));
+        assert_eq!(info(&[97, 0, 0, 0]), (String::new(), None));
+        assert_eq!(
+            info(&[32, 0, 0, 0, 1]),
+            (
+                "\n\t      origin AS: 1, route-target: 0:0/0".to_string(),
+                Some(Some(5))
+            )
         );
     }
 
