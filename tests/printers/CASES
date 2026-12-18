@@ -91,6 +91,9 @@ aodv-v aodv.pcap aodv-v.out -v
 lmp lmp.pcap lmp.out
 lmp-v lmp.pcap lmp-v.out -v
 lmp-vv lmp.pcap lmp-vv.out -vv
+rsvp rsvp.pcap rsvp.out
+rsvp-v rsvp.pcap rsvp-v.out -v
+rsvp-vv rsvp.pcap rsvp-vv.out -vv
 juniper_ggsn juniper_ggsn.pcap juniper_ggsn.out
 juniper_ggsn-evv juniper_ggsn.pcap juniper_ggsn-evv.out -evv
 juniper_es juniper_es.pcap juniper_es.out

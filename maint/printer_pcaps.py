@@ -1040,9 +1040,84 @@ def juniper_printer(name):
     return make
 
 
+def rsvp():
+    """print-rsvp.c, rsvp_print as IP protocol 46."""
+    def obj(cls, ctype, body):
+        return struct.pack('>HBB', 4 + len(body), cls, ctype) + body
+
+    def msg(mtype, objs, version=0x10, length=None):
+        body = b''.join(objs)
+        return struct.pack('>BBHBBH', version, mtype, 0xabcd, 63, 0,
+                           8 + len(body) if length is None else length) + body
+    pattern = bytes((i * 7 + 1) & 0xff for i in range(48))
+    a4, a6 = b'\x0a\x00\x00\x09', bytes(range(32, 48))
+    classes = [1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 34, 35,
+               36, 37, 50, 63, 66, 125, 129, 130, 131, 134, 195, 196, 204, 205, 207, 229, 230, 236, 240]
+    sweep = [obj(c, t, pattern) for c in classes for t in range(1, 15)]
+    short = [obj(c, t, b'') for c in classes for t in (1, 2, 3, 4, 7, 12, 13, 14)]
+
+    def ero(*subs):
+        return b''.join(subs)
+    eros = [ero(b'\x01\x08' + a4 + b'\x20\x00', b'\x81\x08' + a4 + b'\x18\x00', b'\x01\x06' + a4,
+                b'\x03\x08\x01\x02\x00\x00\x01\x00', b'\x83\x04\x00\x02', b'\x20\x04\x00\x00'),
+            ero(b'\x01\x00\x00\x00'), ero(b'\x01\x10' + a4 + b'\x20\x00')]
+    unis = [b'\x00\x08\x01\x01' + a4 + b'\x00\x14\x02\x02' + a6 + b'\x00\x08\x01\x03' + a4
+            + b'\x00\x10\x04\x00\x80\x00\x00\x05\x00\x00\x00\x06\x00\x00\x00\x07'
+            + b'\x00\x08\x05\x00\x09\x00\x00\x00' + b'\x00\x08\x03\x00' + a4 + b'\x00\x08\x09\x00' + a4,
+            b'\x00\x04\x01\x01\x00\x10\x01\x01' + a4, b'\x00\x02\x01\x01', b'\x00\x08\x01\x01\x0a\x00',
+            b'\x00\x04\x01\x02\x00\x08\x04\x00' + a4 + b'\x00\x04\x05\x00']
+    bw = struct.pack('>f', 1.25e6)
+    params = (b'\x04\x00\x00\x01\x00\x00\x00\x03' + b'\x06\x00\x00\x01' + bw + b'\x08\x00\x00\x01\x00\x00\x00\x10'
+              + b'\x08\x00\x00\x01\xff\xff\xff\xff' + b'\x0a\x00\x00\x01\x00\x00\x05\xdc'
+              + b'\x7f\x00\x00\x05' + bw + bw + bw + b'\x00\x00\x00\x40\x00\x00\x05\xdc'
+              + b'\x82\x00\x00\x02' + bw + b'\x00\x00\x00\x0a' + b'\x85\x00\x00\x01\x00\x00\x00\x01'
+              + b'\x86\x00\x00\x01\x00\x00\x00\x02' + b'\x87\x00\x00\x01\x00\x00\x00\x03'
+              + b'\x88\x00\x00\x01\x00\x00\x00\x04' + b'\xc8\x00\x00\x01\x00\x00\x00\x05'
+              + b'\x7f\x00\x00\x01\x00\x00\x00\x00' + b'\x04\x00\x00\x09')
+    intserv = (b'\x00\x00\x00\x1f' + b'\x01\x80' + struct.pack('>H', len(params) // 4) + params
+               + b'\x05\x00\x00\x00' + b'\x02\x00\x00\x08')
+    frr = struct.pack('>BBBB', 7, 7, 2, 0x03) + bw + struct.pack('>III', 1, 2, 3)
+    targeted = ([obj(20, 1, e) for e in eros] + [obj(21, 1, e) for e in eros]
+                + [obj(229, 1, u) for u in unis]
+                + [obj(c, 2, intserv) for c in (9, 12, 13)] + [obj(9, 2, b'\x00\x00\x00\x01\x05\x00\x00\x02')]
+                + [obj(207, 7, b'\x07\x07\x1f\x05lsp-1\x00\x00\x00'), obj(207, 7, b'\x07\x07\x00\x10ab\x00\x00'),
+                   obj(204, 1, b'\x00\x01' + b'\x01\x04\x01\x02' + b'\x02\x06\x00\x00\x00\x01' + b'\x03\x02'),
+                   obj(204, 1, b'\x00\x01\x01\x10\x00\x00'), obj(204, 1, b'\x00\x01\x01\x01\x00\x00'),
+                   obj(25, 1, b'\x00\x00\x00\x05\x00\x00\x00\x01\x00\x00\x00\x02'),
+                   obj(23, 1, b'\x00\x00\x00\x05\x00\x00\x00\x01'), obj(24, 2, b'\x00\x00\x00\x05\x00\x00\x00\x02')]
+                + [obj(6, t, a + struct.pack('>BBH', 0x03, code, value))
+                   for t, a in ((1, a4), (2, a6), (3, a4), (4, a6))
+                   for code, value in ((24, 5), (28, 3), (125, 2), (1, 0), (25, 1))]
+                + [obj(36, 1, struct.pack('>BBHI', a, 0, 0x0100, 0x10) + b'\x00\x00\x00\x20') for a in range(5)]
+                + [obj(36, 1, b'\x00\x00\x01\x00'), obj(36, 1, b'\x00\x00\x02\x00\x00\x00\x00\x01')]
+                + [obj(205, 1, frr), obj(205, 7, frr[:16]), obj(4, 1, b'\x80\x00\x00\x00' + bytes(8) + struct.pack('>I', 9) + bytes(16)),
+                   obj(4, 1, b'\x00\x00\x00\x00' + bytes(8) + struct.pack('>I', 9) + bytes(16)),
+                   obj(196, 1, b'\x80\x00\x00\x07'), obj(130, 1, pattern[:12]), obj(37, 1, pattern[:8]),
+                   obj(63, 7, a4 + a4 + a4 + a4), obj(66, 1, b'\x00\x00\x00\x03'), obj(125, 1, b'\x00\x00\x00\x09'),
+                   obj(16, 1, b'\x00\x00\x01\x00\x00\x00\x02\x00'), obj(16, 2, b'\x00\x00\x00\x01'),
+                   obj(16, 3, b'\x00\x01\x02\x03\x00\x00\x00\x04\x00\x00\x00\x05'),
+                   obj(19, 1, b'\x00\x00\x08\x00\x00\x00\x86\xdd'), obj(19, 2, b'\x00\x00\x08\x00\x00\x10\x00\x20\x00\x30\x00\x40'),
+                   obj(19, 3, b'\x00\x00\x08\x00\x00\x01\x00\x02\x00\x03\x00\x04'), obj(19, 4, b'\x02\x09\x00\x0a'),
+                   obj(8, 1, b'\x00\x00\x00\x0a'), obj(8, 1, b'\x00\x00\x00\x11'), obj(8, 1, b'\x00\x00\x00\x12')])
+    groups = [sweep[i:i + 2] for i in range(0, len(sweep), 2)] + [[o] for o in short]
+    groups += [[o] for o in targeted]
+    types = [1, 2, 3, 4, 5, 6, 7, 13, 14, 15, 20]
+    msgs = [msg(types[i % len(types)], g) for i, g in enumerate(groups)]
+    inner = msg(1, [obj(1, 1, a4 + b'\x11\x00\x00\x50')])
+    msgs += [msg(12, [inner, msg(20, [obj(22, 1, pattern[:8])])]), msg(12, [inner, msg(1, [], version=0x20)]),
+             msg(12, [inner, msg(1, [], length=4)]), msg(12, [inner[:-4] + b'\xff\xff\xff\xff', msg(1, [], length=40)]),
+             msg(99, [obj(1, 1, pattern[:8])]), msg(1, [], version=0x20), msg(1, [obj(1, 1, pattern[:8])], length=4),
+             msg(1, [obj(1, 1, pattern[:8])], length=100), msg(1, [b'\x00\x06\x01\x01\x00\x00\x00\x00']),
+             msg(1, [b'\x00\x00\x01\x01']), msg(1, [b'\x00\x40\x01\x01\x00\x00\x00\x00']),
+             msg(1, [obj(204, 1, b'\x00\x01\x01\x00\x00\x00')])]
+    frames = [ether(0x0800, ipv4(46, m)) for m in msgs]
+    frames += cuts(frames[len(groups) - 2], IP_START)
+    return DLT_EN10MB, frames, ['', '-v', '-vv']
+
+
 PRINTERS = [carp, mobile, egp, beep, msdp, ap1394, symantec, ipfc, enc, zep, mpcp,
             realtek, rpc, cnfp, lwapp, token, fddi, lane, ppi, bt, usb, usb_mmapped, pflog,
-            wpan, wpan_ie, wpan_mp, ltalk, atalk, lwres, sll, sll2, aodv, lmp] + [
+            wpan, wpan_ie, wpan_mp, ltalk, atalk, lwres, sll, sll2, aodv, lmp, rsvp] + [
             juniper_printer(name) for name in juniper_bodies()]
 
 
