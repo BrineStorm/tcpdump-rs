@@ -1422,6 +1422,135 @@ def rx():
     return DLT_EN10MB, frames, ['', '-v', '-vvv']
 
 
+def tok_codes(source, table):
+    """The codes of a tok table of the original, with its macros resolved."""
+    text = open(source, encoding='utf-8').read()
+    defines = dict(re.findall(r'#define\s+(\w+)\s+(0x[0-9a-fA-F]+|\d+)\b', text))
+    body = re.search(r'static const struct tok %s\[\] = \{(.*?)\n\};' % table, text, re.S).group(1)
+    codes = []
+    for code in re.findall(r'\{\s*(\w+)\s*,', body):
+        code = defines.get(code, code)
+        if re.fullmatch(r'0x[0-9a-fA-F]+|\d+', code) and code not in ('0', 'NULL'):
+            codes.append(int(code, 0))
+    return codes
+
+
+def isoclns():
+    """print-isoclns.c, IS-IS, CLNP and ES-IS over LLC."""
+    src = 'upstream/print-isoclns.c'
+    pattern = (b'\x41\x20\x00\x00\x01\x02\x03\x04\x05\x06\x07\x08\x10\x20\x30\x40' * 20)
+
+    def tlv(type_, value):
+        return bytes([type_, len(value)]) + value
+
+    def llc(pdu):
+        return ether(len(pdu) + 3, b'\xfe\xfe\x03' + pdu)
+
+    def isis(pdu_type, tlvs=b'', fixed=None, version=1, id_len=0, max_area=0, pdu_len=None):
+        sizes = {15: 19, 16: 19, 17: 12, 18: 19, 20: 19, 24: 25, 25: 25, 26: 9, 27: 9}
+        body = bytearray(pattern[:sizes.get(pdu_type, 4)])
+        total = 8 + len(body) + len(tlvs)
+        length = total if pdu_len is None else pdu_len
+        if pdu_type in (15, 16, 17):
+            body[0] = 3
+            body[9:11] = struct.pack('>H', length)
+        elif pdu_type in (18, 20):
+            body[0:2] = struct.pack('>H', length)
+        elif pdu_type in (24, 25, 26, 27):
+            body[0:2] = struct.pack('>H', length)
+        head = bytes([0x83, 8 + len(body) if fixed is None else fixed, version, id_len, pdu_type, 1, 0, max_area])
+        return llc(head + bytes(body) + tlvs)
+
+    def psnp(tlvs):
+        return isis(26, tlvs)
+
+    lens = (0, 1, 3, 5, 12, 40)
+    frames = []
+    for type_ in tok_codes(src, 'isis_tlv_values') + [99]:
+        for n in lens:
+            frames.append(psnp(tlv(type_, pattern[:n])))
+    is_subs = tok_codes(src, 'isis_ext_is_reach_subtlv_values') + [99]
+    for st in is_subs:
+        subs = b''.join(tlv(st, pattern[:n]) for n in (1, 4, 8, 32, 36))
+        neighbor = pattern[:7] + b'\x00\x00\x0a' + bytes([len(subs)]) + subs
+        frames.append(psnp(tlv(22, neighbor)))
+    neighbor = pattern[:7] + b'\x00\x00\x0a\x06' + tlv(3, b'\x00\x00\x00\x07')
+    frames += [psnp(tlv(222, b'\x00\x02' + neighbor + neighbor)), psnp(tlv(223, b'\x00\x02' + neighbor)),
+               psnp(tlv(22, neighbor + neighbor[:5])), psnp(tlv(22, pattern[:7] + b'\x00\x00\x0a\x09'))]
+    for st in tok_codes(src, 'isis_ext_ip_reach_subtlv_values') + [99]:
+        subs = b''.join(tlv(st, pattern[:n]) for n in (1, 4, 8, 12))
+        v4 = b'\x00\x00\x00\x0a' + bytes([0xc0 | 24]) + b'\x0a\x01\x02' + bytes([len(subs)]) + subs
+        v6 = b'\x00\x00\x00\x0a' + b'\xe0\x40' + bytes(8) + bytes([len(subs)]) + subs
+        frames += [psnp(tlv(135, v4)), psnp(tlv(236, v6))]
+    v4 = b'\x00\x00\x00\x0a\x18\x0a\x01\x02'
+    v6 = b'\x00\x00\x00\x0a\x00\x40' + bytes(8)
+    frames += [psnp(tlv(235, b'\x00\x02' + v4 + v4)), psnp(tlv(237, b'\x00\x02' + v6 + v6)),
+               psnp(tlv(135, b'\x00\x00\x00\x0a\x21')), psnp(tlv(236, b'\x00\x00\x00\x0a\x00\x81')),
+               psnp(tlv(135, v4 + v4[:3]))]
+    for st in tok_codes(src, 'isis_router_capability_subtlv_values') + [99]:
+        subs = b''.join(tlv(st, pattern[:n]) for n in (1, 3, 5, 9, 14))
+        frames.append(psnp(tlv(242, b'\x0a\x00\x00\x01\x03' + subs)))
+    for table, outer in (('isis_mt_capability_subtlv_values', 144), ('isis_mt_port_cap_subtlv_values', 143)):
+        for st in tok_codes(src, table) + [99]:
+            for n in (1, 4, 8, 19, 27, 36, 110):
+                frames.append(psnp(tlv(outer, b'\x00\x02' + tlv(st, pattern[:n]))))
+    for st in tok_codes(src, 'isis_subtlv_auth_values') + [99]:
+        for n in (0, 2, 5, 16):
+            frames.append(psnp(tlv(10, bytes([st]) + pattern[:n])))
+    for st in tok_codes(src, 'isis_subtlv_idrp_values') + [99]:
+        for n in (0, 1, 2, 5):
+            frames.append(psnp(tlv(131, bytes([st]) + pattern[:n])))
+    frames += [psnp(tlv(1, b'\x03\x49\x00\x01\x05\x49')), psnp(tlv(229, b'\x00\x02\x40\x00\x00')),
+               psnp(tlv(229, b'\x00\x02\x00')), psnp(tlv(9, pattern[:16])), psnp(tlv(240, b'\x02')),
+               psnp(tlv(240, b'\x02\x00\x00\x00\x05')), psnp(tlv(240, b'\x02\x00\x00\x00\x05' + pattern[:11])),
+               psnp(tlv(211, b'\x03\x00\x1e')), psnp(tlv(211, b'\x07\x00\x1e' + pattern[:6]))]
+    for type_ in tok_codes(src, 'isis_pdu_values') + [99]:
+        tlvs = tlv(1, b'\x03\x49\x00\x01') + tlv(129, b'\xcc\x8e')
+        frames += [isis(type_, tlvs), isis(type_, tlvs, fixed=8), isis(type_, tlvs, pdu_len=12)]
+    frames += [isis(26, version=2), isis(26, id_len=3), isis(26, max_area=255), isis(26, fixed=4),
+               isis(26, id_len=255), isis(26, max_area=3), isis(26, tlv(1, b'')[:1]),
+               isis(18, tlv(12, b'\x00\x00')), isis(18, tlv(12, b'\x00'))]
+
+    def clnp(type_flags, options=b'', data=b'', version=1, li=None, seg=b''):
+        addrs = b'\x03\x49\x00\x01' + b'\x03\x49\x00\x02'
+        fixed = 9 + len(addrs) + len(seg) + len(options)
+        head = bytes([0x81, fixed if li is None else li, version, 20, type_flags]) + struct.pack('>HH', fixed + len(data), 0)
+        return llc(head + addrs + seg + options + data)
+    for op in tok_codes(src, 'clnp_option_values') + [99]:
+        for n in (0, 1, 2, 6):
+            frames.append(clnp(0x1c, tlv(op, pattern[:n])))
+    for op in (0xc8, 0xcb):
+        for value in (b'\x00\x01', b'\x01\x00', b'\x01\x09', b'\x00\x03\x03\x49\x00\x01\x00\x02\x49\x00',
+                      b'\x00\x03\x09\x49'):
+            frames.append(clnp(0x1c, tlv(op, value)))
+    for err in (0x00, 0x05, 0x80, 0x81, 0x90, 0x91, 0xa0, 0xa1, 0xb0, 0xb1, 0xc0, 0xc1, 0xd0, 0xd1, 0xf0):
+        frames.append(clnp(0x01, tlv(0xc1, bytes([err]))))
+    for qos in (b'\xc0', b'\xc7', b'\x40', b'\x80'):
+        frames.append(clnp(0x1c, tlv(0xc3, qos)))
+    inner = clnp(0x1c, data=b'xyz')[17:]
+    frames += [clnp(0x01, tlv(0xc1, b'\x81'), inner), clnp(0x01, data=b'\x00\x01\x02'),
+               clnp(0x1e, data=inner), clnp(0x1f, data=b'abc'), clnp(0x1c, data=b'abcdef'),
+               clnp(0x9c, seg=struct.pack('>HHH', 7, 8, 100)), clnp(0x9c, li=17), clnp(0x1c, version=2),
+               clnp(0x1c, li=200), clnp(0x1c, li=4), clnp(0x1c, li=10), clnp(0x1c, li=13), clnp(0x1c, li=15),
+               clnp(0x1c, b'\xc3'), clnp(0x1c, b'\xc3\x05\x00'), clnp(0x1c, tlv(0xcc, b'\x05\x05')),
+               clnp(0x05, data=b'x')]
+
+    def esis(type_, body, options=b'', version=1, li=None):
+        fixed = 9 + len(body) + len(options)
+        return llc(bytes([0x82, fixed if li is None else li, version, 0, type_, 0, 30, 0, 0]) + body + options)
+    for op in tok_codes(src, 'esis_option_values') + [99]:
+        for n in (0, 1, 2, 4, 6):
+            frames.append(esis(4, b'\x03\x49\x00\x01', tlv(op, pattern[:n])))
+    frames += [esis(2, b'\x02\x03\x49\x00\x01\x02\x49\x02'), esis(2, b'\x00'), esis(2, b'\x02\x03\x49'),
+               esis(6, b'\x03\x49\x00\x01\x06' + pattern[:6] + b'\x03\x49\x00\x02'),
+               esis(6, b'\x03\x49\x00\x01\x06' + pattern[:6] + b'\x00'), esis(6, b'\x03\x49'),
+               esis(4, b''), esis(4, b'\x09\x49'), esis(99, b'abcd'), esis(4, b'\x03\x49\x00\x01', version=2),
+               esis(4, b'\x03\x49\x00\x01', li=200), esis(4, b'\x03\x49\x00\x01', li=5)]
+    frames += [llc(bytes([nlpid]) + pattern[:12]) for nlpid in (0x00, 0x08, 0x80, 0xcc, 0x8e, 0x99)]
+    frames += cuts(isis(18, tlv(1, b'\x03\x49\x00\x01') + tlv(22, neighbor)), 17)
+    return DLT_EN10MB, frames, ['', '-v', '-vv']
+
+
 def nfs_exchanges(transport):
     """NFS calls and their replies, matched by xid, over one transport.
 
@@ -1507,7 +1636,7 @@ def nfs_rpc():
 PRINTERS = [carp, mobile, egp, beep, msdp, ap1394, symantec, ipfc, enc, zep, mpcp,
             realtek, rpc, cnfp, lwapp, token, fddi, lane, ppi, bt, usb, usb_mmapped, pflog,
             wpan, wpan_ie, wpan_mp, ltalk, atalk, lwres, sll, sll2, aodv, lmp, rsvp, slow, l2tp, pgm,
-            dvmrp, cfm, lspping, rx, nfs, nfs_rpc] + [
+            dvmrp, cfm, lspping, rx, nfs, nfs_rpc, isoclns] + [
             juniper_printer(name) for name in juniper_bodies()]
 
 
