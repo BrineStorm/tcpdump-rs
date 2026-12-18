@@ -64,18 +64,23 @@ jobs:
       # The 32-bit build calls other functions of the C library for time.
       - run: cargo check --workspace --all-targets --target i686-unknown-linux-musl
       - name: Fuzz
-        run: python3 -I maint/fuzz.py --minutes "${{ inputs.minutes || '170' }}" --port target/release/tcpdump
-      - name: Summary
+        run: python3 -I maint/fuzz.py --quiet --minutes "${{ inputs.minutes || '170' }}" --port target/release/tcpdump
+      # The artifact of a public repository can be downloaded by anyone, so the
+      # findings and the crashes of the original go into it encrypted.
+      - name: Encrypt the results
         if: always()
-        run: tail -n 3 target/fuzz/log.txt || true
+        env:
+          FUZZ_KEY: ${{ secrets.FUZZ_KEY }}
+        run: |
+          test -n "$FUZZ_KEY" || exit 0
+          cd target/fuzz
+          tar czf - --ignore-failed-read findings.txt log.txt orig-crashes.txt cases orig-crashes |
+            openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:FUZZ_KEY -out ../../fuzz.tar.gz.enc
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: fuzz-${{ github.run_id }}-${{ matrix.shard }}
-          path: |
-            target/fuzz/findings.txt
-            target/fuzz/log.txt
-            target/fuzz/cases/
+          path: fuzz.tar.gz.enc
           if-no-files-found: ignore
       # A finding fails the run, so that GitHub sends a mail about it.
       - name: No findings

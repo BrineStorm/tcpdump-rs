@@ -253,6 +253,9 @@ def main():
     ap.add_argument('--port', default=os.path.join(proj, 'target', 'wsl', 'release', 'tcpdump'))
     ap.add_argument('--case', type=int, help='run only this case of the seed and keep its file')
     ap.add_argument('--smb', action='store_true', help='compare the builds with the SMB printer')
+    # A public CI log shows neither the seed nor the crashes of the original:
+    # with them anyone could rebuild a capture that crashes the original.
+    ap.add_argument('--quiet', action='store_true', help='print only the counts of cases and findings')
     opts = ap.parse_args()
     if opts.orig is None:
         build = 'oracle-smb' if opts.smb else 'oracle'
@@ -308,6 +311,8 @@ def main():
                 opts.seed, number, counts['same'], counts['finding'], counts['orig-crash'])
             log.write(line + '\n')
             log.flush()
+            if opts.quiet:
+                line = 'cases %d findings %d' % (number, counts['finding'])
             print(line, flush=True)
 
 
