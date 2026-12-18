@@ -1711,6 +1711,180 @@ def bgp():
     return DLT_EN10MB, frames, ['', '-v', '-vv']
 
 
+def isakmp():
+    """print-isakmp.c, IKEv1 and IKEv2 over UDP ports 500 and 4500."""
+    ones = bytes(range(1, 65))
+    icookie, rcookie = b'\x11' * 8, b'\x22' * 8
+
+    def gen(np, body, critical=0):
+        return struct.pack('>BBH', np, critical, 4 + len(body)) + body
+
+    def chain(payloads):
+        """Payloads (type, body) linked by their next payload fields."""
+        out = b''
+        for i, (_, body) in enumerate(payloads):
+            nxt = payloads[i + 1][0] if i + 1 < len(payloads) else 0
+            out += gen(nxt, body)
+        return out
+
+    def message(payloads, vers=0x10, etype=2, flags=0, msgid=0, rck=rcookie, length=None, ick=icookie):
+        first = payloads[0][0] if payloads else 0
+        body = chain(payloads)
+        total = 28 + len(body) if length is None else length
+        return ick + rck + struct.pack('>BBBBII', first, vers, etype, flags, msgid, total) + body
+
+    def udp(data, sport=500, dport=500, back=False):
+        src, dst = b'\x0a\x00\x00\x01', b'\x0a\x00\x00\x02'
+        if back:
+            src, dst = dst, src
+        return ether(0x0800, ipv4(17, struct.pack('>HHHH', sport, dport, 8 + len(data), 0) + data, src=src, dst=dst))
+
+    def attrs(types, tv=True):
+        out = b''
+        for t in types:
+            if tv:
+                out += struct.pack('>HH', 0x8000 | t, (t % 7) + 1)
+            else:
+                out += struct.pack('>HH', t, 4) + b'\x00\x00\x0e\x10'
+        return out
+
+    def v1_t(t_id, body, t_no=1):
+        return bytes([t_no, t_id]) + b'\x00\x00' + body
+
+    def v1_p(prot, transforms, spi=b''):
+        return bytes([1, prot, len(spi), len(transforms)]) + spi + chain([(3, t) for t in transforms])
+
+    def v1_sa(props, doi=1, sit=1):
+        extra = b'' if sit == 1 else b'\x00\x00\x00\x05'
+        return struct.pack('>II', doi, sit) + extra + chain([(2, p) for p in props])
+
+    frames = []
+    v1_maps = {1: range(0, 5), 2: range(0, 8), 3: range(0, 20), 4: range(0, 6), 7: range(0, 3)}
+    for prot, ids in v1_maps.items():
+        transforms = [v1_t(i, attrs(range(1, 22)), n) for n, i in enumerate(ids)]
+        transforms.append(v1_t(1, attrs(range(1, 22), tv=False)))
+        transforms.append(v1_t(1, attrs([1, 2]) + b'\x00\x05\x00\x09\xaa'))
+        sa = v1_sa([v1_p(prot, transforms, b'\xaa\xbb\xcc\xdd' if prot != 1 else b'')])
+        for msgid in (0, 1):
+            frames.append(udp(message([(1, sa)], msgid=msgid, rck=bytes(8))))
+    for doi, sit in ((1, 1), (1, 3), (1, 7), (1, 0), (2, 1)):
+        frames.append(udp(message([(1, v1_sa([v1_p(1, [v1_t(1, b'')])], doi, sit))])))
+    for id_type in range(0, 14):
+        for data in (b'\x0a\x00\x00\x01', b'\x0a\x00\x00\x01\xff\xff\xff\x00', b'host.example',
+                     bytes(15) + b'\x01', bytes(15) + b'\x01' + b'\xff' * 16, ones[:2], b''):
+            body = bytes([id_type, 17]) + b'\x01\xf4' + data
+            for msgid in ((0, 1) if data == b'\x0a\x00\x00\x01' else (1,)):
+                frames.append(udp(message([(5, body)], msgid=msgid)))
+    frames += [udp(message([(5, b'\x01\x00')])), udp(message([(5, b'\x01\x06\x00\x00\x0a\x00\x00\x01')], msgid=1))]
+    for t in list(range(0, 31)) + [8191, 8192, 16383, 16384, 24575, 24576, 24577, 24578, 24579, 32768, 40000]:
+        frames.append(udp(message([(11, struct.pack('>IBBH', 3, 3, 0, t))], etype=5)))
+        for doi in (1,):
+            for spi, data in ((b'', b''), (b'\xaa\xbb\xcc\xdd', b'\x00\x00\x00\x01'),
+                              (b'\xaa' * 16, b'\x00\x01\x00\x02\x80\x0b\x00\x01\x00\x0c\x00\x04\x00\x00\x0e\x10'),
+                              (b'', ones[:40])):
+                body = struct.pack('>IBBH', doi, 3, len(spi), t) + spi + data
+                frames.append(udp(message([(11, body)], etype=5)))
+    for doi in (1, 3):
+        for spi_size, n in ((4, 2), (16, 1), (0, 3), (4, 0)):
+            body = struct.pack('>IBBH', doi, 3, spi_size, n) + ones[:spi_size * n]
+            frames.append(udp(message([(12, body)], etype=5)))
+    frames.append(udp(message([(12, b'\x00\x00\x00\x01\x03\x04\x00\x05\xaa')], etype=5)))
+    for np in range(0, 20):
+        for n in (0, 4, 20):
+            frames.append(udp(message([(np, ones[:n])], etype=4)))
+    vids = [b'\xaf\xca\xd7\x13\x68\xa1\xf1\xc9\x6b\x86\x96\xfc\x77\x57\x01\x00', b'\x4a\x13\x1c\x81\x07\x03\x58\x45\x5c\x57\x28\xf2\x0e\x95\x45\x2f']
+    frames.append(udp(message([(13, v) for v in vids] + [(13, ones[:16])])))
+    for cert in range(0, 16):
+        frames += [udp(message([(6, bytes([cert]) + ones[:8])])), udp(message([(7, bytes([cert]) + ones[:8])]))]
+    for etype in list(range(0, 8)) + [32, 33, 99]:
+        for flags in (0, 1, 2, 3, 4, 7):
+            frames.append(udp(message([(10, ones[:16])], etype=etype, flags=flags)))
+    frames += [udp(message([(1, ones[:20])], flags=1)), udp(message([(10, ones[:8])], length=100)),
+               udp(message([(10, ones[:8])], vers=0x30)), udp(message([], vers=0x10)),
+               udp(message([(10, ones[:8])])[:28 + 2]), udp(message([(10, ones[:8])])[:20]),
+               udp(message([(1, v1_sa([v1_p(1, [v1_t(1, b'')])]))])[:28 + 4 + 8 + 2]),
+               udp(message([(1, v1_sa([], doi=1, sit=2))])), udp(gen(0, ones[:4]) * 2)]
+    # The initiator and responder of a phase 1 exchange, matched by the cookie cache.
+    sa = v1_sa([v1_p(1, [v1_t(1, attrs([1, 2, 3, 4]))])])
+    frames += [udp(message([(1, sa)], rck=bytes(8), ick=b'\x33' * 8)),
+               udp(message([(1, sa)], ick=b'\x33' * 8), back=True),
+               udp(message([(10, ones[:8])], ick=b'\x33' * 8)), udp(message([(10, ones[:8])], ick=b'\x33' * 8), back=True),
+               udp(message([(1, sa)], rck=bytes(8), ick=b'\x44' * 8), sport=501),
+               udp(message([(10, ones[:8])], ick=b'\x44' * 8), sport=501, back=True)]
+    for ick in (b'\x55' * 8, b'\x66' * 8):
+        first = message([(1, sa)], rck=bytes(8), ick=ick)
+        frames.append(ether(0x86dd, udp6_ports(500, 500, first)))
+        frames.append(ether(0x86dd, udp6_ports(500, 500, message([(10, ones[:8])], ick=ick))))
+    frames.append(udp(message([(10, ones[:8])], ick=b'\x55' * 8)))
+
+    # IKEv2
+    def v2_t(type_, id_, attr=b'', last=True):
+        body = struct.pack('>BBH', 0 if last else 3, 0, 8 + len(attr)) + struct.pack('>BBH', type_, 0, id_) + attr
+        return body
+
+    def v2_p(prot, transforms, spi=b'', last=True, num=1):
+        body = bytes([num, prot, len(spi), len(transforms)]) + spi + b''.join(transforms)
+        return struct.pack('>BBH', 0 if last else 2, 0, 4 + len(body)) + body
+
+    transforms = []
+    for type_ in range(0, 7):
+        for id_ in range(0, 35):
+            transforms.append(v2_t(type_, id_, b'\x80\x0e\x00\x80' if id_ % 5 == 0 else b'', last=False))
+    for prot in range(0, 5):
+        props = [v2_p(prot, transforms[i:i + 40], b'\xaa\xbb\xcc\xdd' if prot > 1 else b'', last=i + 40 >= 245)
+                 for i in range(0, 245 if prot == 1 else 40, 40)]
+        frames.append(udp(message([(33, b''.join(props))], vers=0x20, etype=34, flags=8)))
+    frames += [udp(message([(33, v2_p(1, [v2_t(1, 12, b'\x00\x0e\x00\x02\x00\x80')]))], vers=0x20, etype=34)),
+               udp(message([(33, v2_p(1, [v2_t(1, 12)], num=2))], vers=0x20, etype=34)),
+               udp(message([(33, v2_p(1, [v2_t(1, 12)[:6]]))], vers=0x20, etype=34)),
+               udp(message([(33, b'\x00\x00\x00\x02')], vers=0x20, etype=34))]
+    v2_bodies = {
+        34: [struct.pack('>HH', g, 0) + ones[:n] for g in (1, 2, 14, 19, 99) for n in (0, 8, 40)],
+        35: [bytes([t, 0, 0, 0]) + d for t in range(0, 13) for d in (b'\x0a\x00\x00\x01', b'host.example', bytes(15) + b'\x01')],
+        37: [bytes([c]) + ones[:n] for c in range(0, 16) for n in (0, 8)],
+        38: [bytes([c]) + ones[:20] for c in (4, 99)],
+        39: [bytes([m, 0, 0, 0]) + ones[:n] for m in (0, 1, 2, 3, 9, 14, 99) for n in (0, 8, 32)],
+        40: [ones[:n] for n in (0, 16, 40)],
+        42: [struct.pack('>BBH', p, s, n) + ones[:s * n] for p, s, n in ((1, 0, 0), (3, 4, 2), (2, 4, 1), (3, 4, 9))],
+        43: [ones[:n] for n in (0, 8, 40)] + vids,
+        44: [b'\x01\x00\x00\x00' + struct.pack('>BBHHH', 7, 6, 16, 0, 65535) + b'\x0a\x00\x00\x01\x0a\x00\x00\xff',
+             b'\x02\x00\x00\x00' + (struct.pack('>BBHHH', 8, 17, 40, 500, 500) + bytes(15) + b'\x01' + bytes(15) + b'\x02') * 2,
+             b'\x01\x00\x00\x00' + struct.pack('>BBHHH', 9, 0, 8, 0, 0)],
+        46: [ones[:n] for n in (0, 8, 40)],
+        47: [bytes([t, 0, 0, 0]) + struct.pack('>HH', a, 4) + b'\x0a\x00\x00\x01' for t in (1, 2, 3, 4, 9) for a in (1, 3, 8)],
+        48: [struct.pack('>BBHB', c, 1, 5 + n, 1) + ones[:n] for c in (1, 2, 3, 4, 9) for n in (0, 4)] + [b'\x01'],
+        53: [ones[:n] for n in (0, 4, 8, 40)],
+    }
+    v2_bodies[36] = v2_bodies[35][:6]
+    v2_bodies[45] = v2_bodies[44][:1]
+    for np, bodies in v2_bodies.items():
+        for body in bodies:
+            frames.append(udp(message([(np, body)], vers=0x20, etype=35, flags=0x20, msgid=1)))
+    for t in list(range(0, 50)) + [8191, 8192, 16384, 16385, 16386, 16387, 16388, 16389, 16390, 16391, 16392, 16393,
+                                   16394, 16395, 16396, 16397, 16398, 16399, 16400, 16401, 16402, 16403, 16404, 40000]:
+        for prot, spi, data in ((0, b'', b''), (3, b'\xaa\xbb\xcc\xdd', ones[:8]), (1, b'', ones[:40])):
+            body = struct.pack('>BBH', prot, len(spi), t) + spi + data
+            frames.append(udp(message([(41, body)], vers=0x20, etype=37, flags=0x08)))
+    for etype in (34, 35, 36, 37, 38, 99):
+        for flags in (0x00, 0x08, 0x10, 0x20, 0x38):
+            frames.append(udp(message([(40, ones[:16])], vers=0x20, etype=etype, flags=flags)))
+    frames += [udp(message([(46, ones[:32])], vers=0x20, etype=35, flags=1)),
+               udp(message([(40, ones[:8])], vers=0x20, length=10)),
+               udp(message([(99, ones[:8]), (40, ones[:4])], vers=0x20)),
+               udp(message([(40, ones[:8])], vers=0x20)[:30]),
+               udp(message([(33, b'')], vers=0x20))]
+    critical = message([(40, b'')], vers=0x20)
+    frames.append(udp(critical[:29] + b'\x80' + critical[30:]))
+    # NAT traversal on port 4500
+    frames += [udp(b'\x00' * 4 + message([(10, ones[:8])]), 4500, 4500), udp(b'\xff', 4500, 4500),
+               udp(b'\x00\x00\x01\x00' + ones[:20], 4500, 4500), udp(b'\x00\x00', 4500, 4500),
+               udp(b'\x00' * 4, 4500, 4500), udp(b'\x00' * 4 + message([(40, ones[:8])], vers=0x20), 4500, 4500)]
+    frames += cuts(udp(message([(1, sa), (5, b'\x01\x11\x01\xf4\x0a\x00\x00\x01'), (11, struct.pack('>IBBH', 1, 1, 0, 24578))])), IP_START + 8)
+    frames += cuts(udp(message([(33, v2_p(1, transforms[:3])), (40, ones[:8]), (41, b'\x00\x00\x40\x04' + ones[:20])],
+                               vers=0x20, etype=34)), IP_START + 8 + 28)
+    return DLT_EN10MB, frames, ['', '-v', '-vv', '-vvvv']
+
+
 def nfs_exchanges(transport):
     """NFS calls and their replies, matched by xid, over one transport.
 
@@ -1796,7 +1970,7 @@ def nfs_rpc():
 PRINTERS = [carp, mobile, egp, beep, msdp, ap1394, symantec, ipfc, enc, zep, mpcp,
             realtek, rpc, cnfp, lwapp, token, fddi, lane, ppi, bt, usb, usb_mmapped, pflog,
             wpan, wpan_ie, wpan_mp, ltalk, atalk, lwres, sll, sll2, aodv, lmp, rsvp, slow, l2tp, pgm,
-            dvmrp, cfm, lspping, rx, nfs, nfs_rpc, isoclns, bgp] + [
+            dvmrp, cfm, lspping, rx, nfs, nfs_rpc, isoclns, bgp, isakmp] + [
             juniper_printer(name) for name in juniper_bodies()]
 
 

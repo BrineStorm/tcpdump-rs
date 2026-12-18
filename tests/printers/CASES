@@ -126,6 +126,10 @@ isoclns-vv isoclns.pcap isoclns-vv.out -vv
 bgp bgp.pcap bgp.out
 bgp-v bgp.pcap bgp-v.out -v
 bgp-vv bgp.pcap bgp-vv.out -vv
+isakmp isakmp.pcap isakmp.out
+isakmp-v isakmp.pcap isakmp-v.out -v
+isakmp-vv isakmp.pcap isakmp-vv.out -vv
+isakmp-vvvv isakmp.pcap isakmp-vvvv.out -vvvv
 juniper_ggsn juniper_ggsn.pcap juniper_ggsn.out
 juniper_ggsn-evv juniper_ggsn.pcap juniper_ggsn-evv.out -evv
 juniper_es juniper_es.pcap juniper_es.out
