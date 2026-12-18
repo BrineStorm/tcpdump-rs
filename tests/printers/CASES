@@ -130,6 +130,15 @@ isakmp isakmp.pcap isakmp.out
 isakmp-v isakmp.pcap isakmp-v.out -v
 isakmp-vv isakmp.pcap isakmp-vv.out -vv
 isakmp-vvvv isakmp.pcap isakmp-vvvv.out -vvvv
+wlan wlan.pcap wlan.out
+wlan-v wlan.pcap wlan-v.out -v
+wlan-e wlan.pcap wlan-e.out -e
+radiotap radiotap.pcap radiotap.out
+radiotap-e radiotap.pcap radiotap-e.out -e
+prism prism.pcap prism.out
+prism-e prism.pcap prism-e.out -e
+avs avs.pcap avs.out
+avs-e avs.pcap avs-e.out -e
 juniper_ggsn juniper_ggsn.pcap juniper_ggsn.out
 juniper_ggsn-evv juniper_ggsn.pcap juniper_ggsn-evv.out -evv
 juniper_es juniper_es.pcap juniper_es.out

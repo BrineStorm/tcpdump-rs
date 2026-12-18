@@ -1885,6 +1885,180 @@ def isakmp():
     return DLT_EN10MB, frames, ['', '-v', '-vv', '-vvvv']
 
 
+MAC1, MAC2, MAC3, MAC4 = (bytes([0x02, 0, 0, 0, 0, n]) for n in (1, 2, 3, 4))
+
+
+def wlan_frames():
+    """802.11 frames of every type and subtype, print-802_11.c."""
+    ones = bytes(range(1, 65))
+
+    def hdr(type_, subtype, flags=0, addr4=False):
+        fc = bytes([(subtype << 4) | (type_ << 2), flags])
+        h = fc + b'\x3a\x01' + MAC1 + MAC2 + MAC3 + b'\x10\x00'
+        return h + (MAC4 if addr4 else b'')
+
+    def el(eid, value):
+        return bytes([eid, len(value)]) + value
+
+    elements = [
+        el(0, b''), el(0, b'net-one'), el(0, b'x' * 33), el(1, b''), el(1, b'\x82\x84\x0b\x16'),
+        el(1, b'\x82\x84\x8b\x96\x0c\x12\x18\x24\x30'), el(2, b'\x64\x00\x01\x02\x03'), el(2, b'\x01'),
+        el(3, b'\x06'), el(3, b'\x06\x07'), el(4, b'\x01\x02\x03\x00\x04\x00'), el(4, b'\x01\x02'),
+        el(5, b''), el(5, b'\x00\x01\x00'), el(5, b'\x00\x01\x00\x0f\xff'), el(5, b'\x00\x01\x00' + b'\xaa' * 252),
+        el(6, b'\x02\x00'), el(16, b''), el(16, b'challenge text'), el(16, b'c' * 254), el(221, ones[:10]),
+        el(0, b'second'), el(1, b'\x02\x04'), b'\x00', b'\x05\x09\x00']
+    full = b''.join(elements[:-2])
+    fixed = {0: b'\x01\x04\x0a\x00', 1: b'\x01\x04\x00\x00\x01\xc0', 2: b'\x01\x04\x0a\x00' + MAC4,
+             3: b'\x01\x04\x00\x00\x01\xc0', 4: b'', 5: ones[:8] + b'\x64\x00\x01\x04', 8: ones[:8] + b'\x64\x00\x31\x04',
+             10: b'\x08\x00', 11: b'\x00\x00\x01\x00\x00\x00', 12: b'\x03\x00', 9: b''}
+    frames = []
+    for st in range(16):
+        body = fixed.get(st, b'')
+        frames.append(hdr(0, st) + body + full)
+        frames.append(hdr(0, st) + body)
+        frames.append(hdr(0, st) + body[:1])
+        for e in elements:
+            frames.append(hdr(0, st) + body + e)
+    for alg, seq, status in ((0, 1, 0), (1, 2, 0), (1, 3, 1), (1, 4, 99), (2, 1, 0), (3, 1, 0), (99, 1, 0), (1, 5, 0)):
+        frames.append(hdr(0, 11) + struct.pack('<HHH', alg, seq, status) + el(16, b'challenge'))
+    for reason in list(range(0, 26)) + [45, 99]:
+        frames += [hdr(0, 10) + struct.pack('<H', reason), hdr(0, 12) + struct.pack('<H', reason)]
+    for status in list(range(0, 50, 3)) + [99]:
+        frames.append(hdr(0, 1) + struct.pack('<HHH', 0x0401, status, 0xc001) + full)
+    for cat in (0, 1, 2, 3, 7, 13, 14, 15, 99, 127):
+        for act in range(0, 12):
+            frames.append(hdr(0, 13) + bytes([cat, act]) + ones[:4])
+    frames += [hdr(0, 13) + b'\x03', hdr(0, 13), hdr(0, 13, 0x40) + ones[:20], hdr(0, 8, 0x80) + fixed[8] + full,
+               hdr(0, 5, 0x08) + fixed[5] + b'\x00\x03net', hdr(0, 0)[:20], hdr(0, 4, 0x01, True)]
+    ctrl = {7: MAC1 + b'\x00\x00' + ones[:4] + ones[:10], 8: MAC1 + MAC2 + b'\x05\x00\x10\x00',
+            9: MAC1 + MAC2 + b'\x05\x00\x10\x00' + ones[:8], 10: MAC1 + MAC2, 11: MAC1 + MAC2, 12: MAC1, 13: MAC1,
+            14: MAC1 + MAC2, 15: MAC1 + MAC2}
+    for st in range(16):
+        body = ctrl.get(st, MAC1 + MAC2)
+        fc = bytes([(st << 4) | 4, 0])
+        frames.append(fc + b'\x3a\x01' + body)
+        frames += [fc + b'\x3a\x01' + body[:n] for n in (0, 3, 6, 9, 12, len(body) - 1) if n < len(body)]
+        frames.append(fc + b'\x3a\x01' + body + ones[:8])
+    llc = b'\xaa\xaa\x03\x00\x00\x00\x08\x00' + ipv4(17, struct.pack('>HHHH', 1, 2, 12, 0) + b'abcd')
+    for st in range(16):
+        for flags in (0, 1, 2, 3, 0x40, 0x80 | 2, 0x08 | 0x10 | 0x20 | 0x04):
+            qos = b'\x05\x00' if st & 8 else b''
+            ht = b'\x00\x00\x00\x00' if (flags & 0x80) and qos else b''
+            frames.append(hdr(2, st, flags, (flags & 3) == 3) + qos + ht + llc)
+    for mesh in (b'\x00\x05\x01\x00\x00\x00', b'\x01\x05\x01\x00\x00\x00' + MAC4, b'\x02\x05\x01\x00\x00\x00' + MAC4 + MAC3,
+                 b'\x03\x05\x01\x00\x00\x00' + MAC4 + MAC3):
+        frames.append(hdr(2, 8, 3, True) + b'\x00\x01' + mesh + llc)
+    frames += [hdr(2, 8, 3, True) + b'\x00\x01' + b'\x02', hdr(2, 0, 0x40) + ones[:4] + ones[:20],
+               hdr(2, 0, 0x40) + ones[:3], hdr(2, 0)[:22], hdr(3, 0) + ones[:8], bytes([1, 0]) + ones[:20],
+               b'\x08', hdr(2, 0, 3)[:26], hdr(2, 8)[:25]]
+    return frames
+
+
+def wlan():
+    """print-802_11.c on DLT_IEEE802_11."""
+    frames = wlan_frames()
+    return 105, frames + cuts(wlan_frames()[0][:36] + b'\x00\x03net\x01\x02\x82\x84\x03\x01\x06', 0), ['', '-v', '-e']
+
+
+def radiotap():
+    """print-802_11.c, the radiotap header before 802.11 frames."""
+    sizes = {0: (8, 8), 1: (1, 1), 2: (1, 1), 3: (2, 4), 4: (1, 2), 5: (1, 1), 6: (1, 1), 7: (2, 2), 8: (2, 2),
+             9: (2, 2), 10: (1, 1), 11: (1, 1), 12: (1, 1), 13: (1, 1), 14: (2, 2), 15: (2, 2), 16: (1, 1),
+             17: (1, 1), 18: (4, 8), 19: (1, 3), 20: (4, 8), 21: (2, 12), 22: (8, 12), 23: (2, 12)}
+
+    def rt(words, values, tail=b'', length=None):
+        """A radiotap header with the presence words and the field values in order."""
+        data = bytearray(b'\x00\x00\x00\x00' + b''.join(struct.pack('<I', w) for w in words))
+        for align, value in values:
+            while len(data) % align:
+                data.append(0)
+            data += value
+        n = len(data) if length is None else length
+        data[2:4] = struct.pack('<H', n)
+        return bytes(data) + tail
+
+    def fields(word, pick):
+        vals = []
+        for bit in range(32):
+            if word & (1 << bit) and bit in sizes:
+                align, size = sizes[bit]
+                vals.append((align, pick(bit, size)))
+        return vals
+
+    beacon = wlan_frames()[0][:36] + b'\x00\x03net\x01\x02\x82\x84\x03\x01\x06'
+    frames = []
+    word = sum(1 << b for b in sizes)
+    for seed in range(6):
+        def pick(bit, size, seed=seed):
+            return bytes((seed * 37 + bit * 11 + i * 5) & 0xff for i in range(size))
+        frames.append(rt([word], fields(word, pick), beacon))
+    for bit in sizes:
+        for value in (b'\x00', b'\xff', b'\x80', b'\x10', b'\x07', b'\x8f', b'\x02'):
+            body = (value * sizes[bit][1])[:sizes[bit][1]]
+            frames.append(rt([1 << bit], [(sizes[bit][0], body)], beacon))
+    for rate in list(range(0x80, 0x90)) + [0x02, 0x0b, 0x6c, 0x90]:
+        frames.append(rt([1 << 2], [(1, bytes([rate]))], beacon))
+    for freq in (2412, 2484, 5180, 4920, 900, 0):
+        for flags in (0x00a0, 0x0140, 0x0480, 0x00c0, 0x0010, 0x0020, 0x2000, 0x4000, 0x8000, 0x1000, 0x0800, 0x0100):
+            frames.append(rt([1 << 3], [(2, struct.pack('<HH', freq, flags))], beacon))
+            frames.append(rt([1 << 18], [(4, struct.pack('<IHBB', flags | 0x40000 | 0x20000, freq, 6, 20))], beacon))
+        frames.append(rt([(1 << 3) | (1 << 18)], [(2, struct.pack('<HH', freq, 0xa0)), (4, struct.pack('<IHBB', 0xa0, freq, 6, 20))], beacon))
+    for known in (0x00, 0x02, 0x3f, 0x07, 0x7f):
+        for flags in (0x00, 0x01, 0x02, 0x03, 0x04, 0x08, 0x10, 0x20, 0x60, 0x17, 0x7f):
+            for mcs in (0, 7, 31, 76, 77, 200):
+                frames.append(rt([1 << 19], [(1, bytes([known, flags, mcs]))], beacon))
+    for flags in (0x00, 0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x0f, 0x3f):
+        frames.append(rt([1 << 20], [(4, struct.pack('<IHBB', 7, flags, 3, 0))], beacon))
+    for known in (0x0000, 0x01ff, 0x0040, 0x0004):
+        for bw in list(range(0, 27)) + [31]:
+            frames.append(rt([1 << 21], [(2, struct.pack('<HBB', known, 0x3f, bw) + b'\x12\x34\x56\x78\x01\x00\x01\x00')], beacon))
+    for flags in (0x10, 0x20, 0x40, 0x30, 0x01, 0x02, 0x04, 0x08):
+        frames.append(rt([1 << 1], [(1, bytes([flags]))], beacon[:2] + beacon[2:] + b'\x00\x00\x00\x00'))
+        frames.append(rt([1 << 1], [(1, bytes([flags]))], wlan_frames()[-20]))
+    ns = (1 << 29) | (1 << 31)
+    vend = (1 << 30) | (1 << 31)
+    frames += [
+        rt([(1 << 1) | (1 << 31), 1 << 2], [(1, b'\x00'), (1, b'\x02')], beacon),
+        rt([(1 << 1) | vend, 0x3, 1 << 2], [(1, b'\x00'), (2, b'\x00\x11\x22\x01\x04\x00'), (1, b'\xaa\xbb\xcc\xdd'), (1, b'\x0c')], beacon),
+        rt([(1 << 1) | vend, (1 << 29) | (1 << 31), 1 << 2], [(1, b'\x00'), (2, b'\x00\x11\x22\x01\x02\x00'), (1, b'\xaa\xbb'), (1, b'\x0c')], beacon),
+        rt([(1 << 1) | ns | (1 << 30)], [(1, b'\x00')], beacon),
+        rt([(1 << 1) | vend], [(1, b'\x00'), (2, b'\x00\x11\x22\x01\x40\x00')], beacon),
+        rt([(1 << 1) | vend], [(1, b'\x00'), (2, b'\x00\x11')], b''),
+        rt([1 << 31, 1 << 31, 1 << 31, 1 << 1], [(1, b'\x10')], beacon),
+        rt([1 << 31], [], b'', length=8), rt([1 << 0], [], beacon[:0], length=12),
+        rt([1 << 1], [(1, b'\x00')], beacon, length=4), rt([1 << 1], [(1, b'\x00')], beacon, length=300),
+        rt([1 << 24], [(1, b'\x00\x00')], beacon), rt([1 << 1 | 1 << 2], [(1, b'\x00')], b'', length=9),
+        b'\x00\x00\x08', rt([0], [], beacon)[:6], rt([1 << 0], [(8, b'\x01' * 4)], b''),
+    ]
+    for word in (0x0001, 0x000f, 0x00ff, 0x0fff, 0xffff, 0xffffff):
+        frames.append(rt([word], fields(word, lambda bit, size: b'\x41' * size), b'')[:-3])
+    frames += cuts(frames[0], 0)
+    return 127, frames, ['', '-e']
+
+
+def prism():
+    """print-802_11.c, Prism and AVS headers before 802.11 frames."""
+    beacon = wlan_frames()[0][:36] + b'\x00\x03net\x01\x02\x82\x84\x03\x01\x06'
+    data = wlan_frames()[-20]
+    frames = []
+    for cookie in (0x80211001, 0x80211002):
+        for hlen in (64, 8, 4, 2000):
+            for frame in (beacon, data):
+                frames.append(struct.pack('>II', cookie, hlen) + bytes(56) + frame)
+    frames += [b'\x80\x21', b'\x80\x21\x10\x01\x00\x00', bytes(144) + beacon, bytes(144) + data, bytes(100),
+               bytes(144)]
+    frames += cuts(struct.pack('>II', 0x80211001, 64) + bytes(56) + beacon, 0)
+    return 119, frames, ['', '-e']
+
+
+def avs():
+    """print-802_11.c on DLT_IEEE802_11_RADIO_AVS."""
+    beacon = wlan_frames()[0]
+    frames = [struct.pack('>II', 0x80211001, hlen) + bytes(56) + beacon for hlen in (64, 8, 4, 2000)]
+    frames += [b'\x80\x21\x10\x01', struct.pack('>II', 0x80211001, 64) + bytes(56) + beacon[:10]]
+    return 163, frames, ['', '-e']
+
+
 def nfs_exchanges(transport):
     """NFS calls and their replies, matched by xid, over one transport.
 
@@ -1970,7 +2144,7 @@ def nfs_rpc():
 PRINTERS = [carp, mobile, egp, beep, msdp, ap1394, symantec, ipfc, enc, zep, mpcp,
             realtek, rpc, cnfp, lwapp, token, fddi, lane, ppi, bt, usb, usb_mmapped, pflog,
             wpan, wpan_ie, wpan_mp, ltalk, atalk, lwres, sll, sll2, aodv, lmp, rsvp, slow, l2tp, pgm,
-            dvmrp, cfm, lspping, rx, nfs, nfs_rpc, isoclns, bgp, isakmp] + [
+            dvmrp, cfm, lspping, rx, nfs, nfs_rpc, isoclns, bgp, isakmp, wlan, radiotap, prism, avs] + [
             juniper_printer(name) for name in juniper_bodies()]
 
 
