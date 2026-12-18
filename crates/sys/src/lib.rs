@@ -7,11 +7,19 @@
 #[cfg(not(any(windows, unix)))]
 compile_error!("the program calls the C library of Windows or of a Unix");
 
-// The bindings take `time_t` and `suseconds_t` as `long`. That holds on
-// 64-bit Unix systems. 32-bit systems may have a 64-bit `time_t`, and
-// NetBSD has an `int` for the microseconds and renames `localtime_r`.
-#[cfg(all(unix, any(not(target_pointer_width = "64"), target_os = "netbsd")))]
-compile_error!("the C bindings are checked only on 64-bit Unix systems other than NetBSD");
+// The bindings take `time_t` as `long` on 64-bit Unix systems. On 32-bit
+// Linux they call the functions with a 64-bit `time_t` of glibc 2.34 and
+// musl 1.2, so times after 2038 print like in the expected outputs. Other
+// 32-bit systems may have a `time_t` of either size, and NetBSD renames
+// `localtime_r`.
+#[cfg(all(
+    unix,
+    any(
+        all(not(target_pointer_width = "64"), not(target_os = "linux")),
+        target_os = "netbsd"
+    )
+))]
+compile_error!("the C bindings are checked only on 64-bit Unix systems and Linux, not NetBSD");
 
 use std::ffi::c_int;
 use std::sync::{Once, OnceLock};
@@ -165,9 +173,13 @@ fn from_ansi(text: &[u8]) -> String {
 #[cfg(unix)]
 unsafe extern "C" {
     safe fn tzset();
-    fn localtime_r(time: *const std::ffi::c_long, tm: *mut CTm) -> *mut CTm;
-    #[link_name = "mktime"]
-    fn c_mktime(tm: *mut CTm) -> std::ffi::c_long;
+    // `time_t` has 64 bits here, as `long` of a 64-bit system or as the
+    // `time_t` of the functions for 32-bit Linux.
+    #[cfg_attr(not(target_pointer_width = "64"), link_name = "__localtime64_r")]
+    fn localtime_r(time: *const i64, tm: *mut CTm) -> *mut CTm;
+    #[cfg_attr(target_pointer_width = "64", link_name = "mktime")]
+    #[cfg_attr(not(target_pointer_width = "64"), link_name = "__mktime64")]
+    fn c_mktime(tm: *mut CTm) -> i64;
 }
 
 #[cfg(unix)]
@@ -296,7 +308,6 @@ pub fn localtime(time: i64) -> Option<Tm> {
     };
     #[cfg(unix)]
     let zone = {
-        let time = std::ffi::c_long::try_from(time).ok()?;
         // SAFETY: Both pointers come from references to live values. `tm`
         // has room for the whole `struct tm` of the C library.
         if unsafe { localtime_r(&time, &mut tm) }.is_null() {
@@ -343,12 +354,8 @@ pub fn mktime(tm: &Tm) -> i64 {
     #[cfg(windows)]
     let time = unsafe { _mktime64(&mut c) };
     #[cfg(unix)]
-    #[allow(
-        clippy::useless_conversion,
-        reason = "c_long has 32 bits on some Unix targets"
-    )]
     // SAFETY: As above.
-    let time = i64::from(unsafe { c_mktime(&mut c) });
+    let time = unsafe { c_mktime(&mut c) };
     time
 }
 

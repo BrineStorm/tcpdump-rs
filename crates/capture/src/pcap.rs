@@ -32,7 +32,8 @@ struct PcapIf {
 
 /// The `struct timeval` of the system. Both fields are a `long`, except
 /// on macOS, where the microseconds are an `int`. The crate refuses to
-/// build for the Unix systems where this layout is unchecked.
+/// build for the Unix systems where this layout is unchecked, and does not
+/// load libpcap on 32-bit Linux.
 #[repr(C)]
 struct Timeval {
     tv_sec: c_long,
@@ -730,7 +731,14 @@ mod sys {
 
     /// tcpdump links libpcap when it is built. The port loads it at the
     /// first call, so it reads and writes files on a machine without it.
+    ///
+    /// A libpcap of 32-bit Linux has a `struct timeval` of 32 or 64 bits,
+    /// as the distribution built it, and the library does not tell which.
+    /// The port reads the packet header only where its layout is known.
     pub(super) fn load() -> Result<*mut c_void, String> {
+        if cfg!(not(target_pointer_width = "64")) {
+            return Err("capture needs a 64-bit build of the port".to_string());
+        }
         let mut reason = Vec::new();
         for name in NAMES {
             let c_name = super::c_string(name.as_bytes());

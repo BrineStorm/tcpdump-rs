@@ -248,8 +248,9 @@ programs written by hand pass, 2 more are skipped.
 - On Unix with the standard output closed the port prints nothing and exits 0, since Rust opens
   `/dev/null` in its place at start. The original also exits 0 unless `-l` makes it flush after
   each packet. With `-l` it ends with `Bad file descriptor` and the status 14.
-- The build stops on 32-bit Unix systems and on NetBSD, where the C bindings of the port are
-  unchecked.
+- On 32-bit Linux the port prints times after 2038 like the 64-bit builds and does not capture,
+  since libpcap of such a system may have a `struct timeval` of either size. The build stops on
+  other 32-bit Unix systems and on NetBSD, where the C bindings of the port are unchecked.
 
 ## Known gaps
 

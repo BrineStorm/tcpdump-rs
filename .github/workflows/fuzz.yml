@@ -28,6 +28,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: i686-unknown-linux-musl
       - uses: Swatinem/rust-cache@v2
       # The fuzzer takes its packets from the captures of the tests of the
       # original.
@@ -50,6 +52,8 @@ jobs:
       - run: cargo build --release -p tcpdump-rs
       # The build with the SMB printer is not tested anywhere else.
       - run: cargo check -p tcpdump-rs --features smb --all-targets
+      # The 32-bit build calls other functions of the C library for time.
+      - run: cargo check --workspace --all-targets --target i686-unknown-linux-musl
       - name: Fuzz
         run: python3 -I maint/fuzz.py --minutes "${{ inputs.minutes || '170' }}" --port target/release/tcpdump
       - name: Summary

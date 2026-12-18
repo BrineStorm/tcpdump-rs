@@ -2358,10 +2358,10 @@ mod tests {
     }
 
     /// tcpdump.c, print_version and print_usage with the macros of a Linux
-    /// build with libcrypto and without libsmi, on a 64-bit system.
+    /// build with libcrypto and without libsmi.
     const USAGE: &str = "PROGRAM version 4.99.7\n\
         LIBPCAP\n\
-        64-bit build, 64-bit time_t\n\
+        BITS-bit build, 64-bit time_t\n\
         Usage: PROGRAM [-AbdDefghHIJKlLnNOpqStuUvxX#] [ -B size ] [ -c count ] [--count]\n\
         \t\t[ -C file_size ] [ -E algo:secret ] [ -F file ] [ -G seconds ]\n\
         \t\t[ -i interface ] [ --immediate-mode ] [ -j tstamptype ]\n\
@@ -2376,6 +2376,7 @@ mod tests {
         USAGE
             .replace("PROGRAM", program)
             .replace("LIBPCAP", &pcap_lib_version())
+            .replace("BITS", &usize::BITS.to_string())
             .replace("Z_USAGE", Z_FLAG_USAGE)
     }
 

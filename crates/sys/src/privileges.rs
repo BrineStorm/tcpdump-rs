@@ -95,14 +95,12 @@ fn last_error_text() -> String {
 mod tests {
     use super::*;
 
+    /// One test, since `getpwnam` of musl frees its buffer when another
+    /// thread calls it. tcpdump calls it from one thread.
     #[test]
-    fn root_is_a_user_of_every_unix() {
+    fn users_are_found_by_name() {
         let root = find_user(b"root").expect("root");
         assert_eq!((root.uid, root.name.as_bytes()), (0, &b"root"[..]));
-    }
-
-    #[test]
-    fn unknown_users_are_not_found() {
         assert_eq!(find_user(b"no such user of tcpdump"), None);
         assert_eq!(find_user(b"nul\0inside"), None);
     }
