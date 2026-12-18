@@ -1,9 +1,9 @@
 CVE-2014-8767 cve-2014-8767-OLSR
 CVE-2014-8768 cve-2014-8768-Geonet
 CVE-2014-8769 cve-2014-8769-AODV
-CVE-2014-9140 -
+CVE-2014-9140 cve/ppp-hdlc cve/ppp-hdlc-v
 CVE-2015-0261 cve2015-0261_01
-CVE-2015-2153 -
+CVE-2015-2153 kday2 kday3 kday4 kday5 kday7 kday8
 CVE-2017-11108 stp-v4-length-sigsegv
 CVE-2017-11541 hoobr_safeputs
 CVE-2017-11542 hoobr_pimv1
@@ -96,7 +96,7 @@ CVE-2017-13690 isakmp-various-oobr
 CVE-2017-13725 hoobr_rt6_print
 CVE-2017-16808 aoe-oobr-1
 CVE-2018-10103 -
-CVE-2018-10105 -
+CVE-2018-10105 sflow_print-segv
 CVE-2018-14461 ldp-ldp_tlv_print-oobr
 CVE-2018-14462 icmp-icmp_print-oobr-1 icmp-icmp_print-oobr-2
 CVE-2018-14463 vrrp-vrrp_print-oobr
@@ -115,11 +115,11 @@ CVE-2018-16227 ieee802.11_meshhdr-oobr
 CVE-2018-16228 hncp_prefix-oobr
 CVE-2018-16229 dccp_options-oobr
 CVE-2018-16230 bgp_mp_reach_nlri-oobr
-CVE-2018-16300 -
+CVE-2018-16300 cve/bgp-attr-set-v
 CVE-2018-16301 -
 CVE-2018-16451 -
 CVE-2018-16452 -
 CVE-2019-15166 lmp-lmp_print_data_link_subobjs-oobr lmpv1_busyloop
 CVE-2019-15167 vrrp-vrrp_print-oobr-2
-CVE-2023-1801 -
-CVE-2024-2397 -
+CVE-2023-1801 smb/tcp445-vvv
+CVE-2024-2397 cve/ppp-hdlc cve/ppp-hdlc-v

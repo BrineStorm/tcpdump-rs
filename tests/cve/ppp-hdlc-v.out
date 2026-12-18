@@ -1,0 +1,69 @@
+    1  1970-01-01 00:16:40.000000 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 33)
+    10.0.0.1.1024 > 10.0.0.2.2048: UDP, length 5
+    2  1970-01-01 00:16:41.000001 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 33)
+    10.0.0.1.1024 > 10.0.0.2.2048: UDP, length 5
+    3  1970-01-01 00:16:42.000002 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 33)
+    10.0.0.1.1024 > 10.0.0.2.2048: UDP, length 5
+    4  1970-01-01 00:16:43.000003 (protocol 0x7e7e invalid)
+    5  1970-01-01 00:16:44.000004 (protocol 0x7e21 invalid)
+    6  1970-01-01 00:16:45.000005 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 33)
+    10.0.0.1.1024 > 10.0.0.2.2048: UDP, length 5
+    7  1970-01-01 00:16:46.000006 
+    8  1970-01-01 00:16:47.000007 
+    9  1970-01-01 00:16:48.000008 
+   10  1970-01-01 00:16:49.000009  [|ppp]
+   11  1970-01-01 00:16:50.000010  [|ppp]
+   12  1970-01-01 00:16:51.000011 IP  [length 0 < 20] (invalid)
+   13  1970-01-01 00:16:52.000012 IP  [length 1 < 20] (invalid)
+   14  1970-01-01 00:16:53.000013 IP  [length 2 < 20] (invalid)
+   15  1970-01-01 00:16:54.000014 IP  [length 3 < 20] (invalid)
+   16  1970-01-01 00:16:55.000015 IP  [length 4 < 20] (invalid)
+   17  1970-01-01 00:16:56.000016 IP  [length 5 < 20] (invalid)
+   18  1970-01-01 00:16:57.000017 IP  [length 6 < 20] (invalid)
+   19  1970-01-01 00:16:58.000018 IP  [length 7 < 20] (invalid)
+   20  1970-01-01 00:16:59.000019 IP  [length 8 < 20] (invalid)
+   21  1970-01-01 00:17:00.000020 IP  [length 9 < 20] (invalid)
+   22  1970-01-01 00:17:01.000021 IP  [length 10 < 20] (invalid)
+   23  1970-01-01 00:17:02.000022 IP  [length 11 < 20] (invalid)
+   24  1970-01-01 00:17:03.000023 IP  [length 12 < 20] (invalid)
+   25  1970-01-01 00:17:04.000024 IP  [length 13 < 20] (invalid)
+   26  1970-01-01 00:17:05.000025 IP  [length 14 < 20] (invalid)
+   27  1970-01-01 00:17:06.000026 IP  [length 15 < 20] (invalid)
+   28  1970-01-01 00:17:07.000027 IP  [length 16 < 20] (invalid)
+   29  1970-01-01 00:17:08.000028 IP  [length 17 < 20] (invalid)
+   30  1970-01-01 00:17:09.000029 IP  [length 18 < 20] (invalid)
+   31  1970-01-01 00:17:10.000030 IP  [length 19 < 20] (invalid)
+   32  1970-01-01 00:17:11.000031 IP [total length 33 > length 20] (invalid) (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 33)
+    10.0.0.1 > 10.0.0.2:  [|udp]
+   33  1970-01-01 00:17:12.000032 IP [total length 33 > length 21] (invalid) (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 33)
+    10.0.0.1 > 10.0.0.2:  [|udp]
+   34  1970-01-01 00:17:13.000033 IP [total length 33 > length 22] (invalid) (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 33)
+    10.0.0.1 > 10.0.0.2:  [|udp]
+   35  1970-01-01 00:17:14.000034 IP [total length 33 > length 23] (invalid) (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 33)
+    10.0.0.1 > 10.0.0.2:  [|udp]
+   36  1970-01-01 00:17:15.000035 IP [total length 33 > length 24] (invalid) (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 33)
+    10.0.0.1.1024 > 10.0.0.2.2048: truncated-udp 4
+   37  1970-01-01 00:17:16.000036 IP [total length 33 > length 25] (invalid) (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 33)
+    10.0.0.1.1024 > 10.0.0.2.2048: truncated-udp 5
+   38  1970-01-01 00:17:17.000037 IP [total length 33 > length 26] (invalid) (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 33)
+    10.0.0.1.1024 > 10.0.0.2.2048: truncated-udp 6
+   39  1970-01-01 00:17:18.000038 IP [total length 33 > length 27] (invalid) (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 33)
+    10.0.0.1.1024 > 10.0.0.2.2048: truncated-udp 7
+   40  1970-01-01 00:17:19.000039 IP [total length 33 > length 28] (invalid) (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 33)
+    10.0.0.1.1024 > 10.0.0.2.2048: UDP, bad length 5 > 0
+   41  1970-01-01 00:17:20.000040 IP [total length 33 > length 28] (invalid) (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 33)
+    10.0.0.1.1024 > 10.0.0.2.2048: UDP, bad length 5 > 0
+   42  1970-01-01 00:17:21.000041 IP [total length 33 > length 29] (invalid) (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 33)
+    10.0.0.1.1024 > 10.0.0.2.2048: UDP, bad length 5 > 1
+   43  1970-01-01 00:17:22.000042 IP [total length 33 > length 29] (invalid) (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 33)
+    10.0.0.1.1024 > 10.0.0.2.2048: UDP, bad length 5 > 1
+   44  1970-01-01 00:17:23.000043 IP [total length 33 > length 30] (invalid) (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 33)
+    10.0.0.1.1024 > 10.0.0.2.2048: UDP, bad length 5 > 2
+   45  1970-01-01 00:17:24.000044 IP [total length 33 > length 31] (invalid) (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 33)
+    10.0.0.1.1024 > 10.0.0.2.2048: UDP, bad length 5 > 3
+   46  1970-01-01 00:17:25.000045 IP [total length 33 > length 31] (invalid) (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 33)
+    10.0.0.1.1024 > 10.0.0.2.2048: UDP, bad length 5 > 3
+   47  1970-01-01 00:17:26.000046 IP [total length 33 > length 32] (invalid) (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 33)
+    10.0.0.1.1024 > 10.0.0.2.2048: UDP, bad length 5 > 4
+   48  1970-01-01 00:17:27.000047 IP [total length 33 > length 32] (invalid) (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 33)
+    10.0.0.1.1024 > 10.0.0.2.2048: UDP, bad length 5 > 4

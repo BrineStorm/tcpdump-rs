@@ -2476,14 +2476,15 @@ mod tests {
     #[test]
     fn the_list_of_v_gives_one_name_a_line() {
         let long = "y".repeat(PATH_MAX + 10);
-        let text = format!("a\n\nb c\nd\0e\n{long}\nlast");
+        // A line that starts with NUL gives an empty name, CVE-2018-14879.
+        let text = format!("a\n\nb c\nd\0e\n\0f\n{long}\nlast");
         let mut list = text.as_bytes();
         let mut names = Vec::new();
         while let Some(name) = get_next_file(&mut list) {
             names.push(name.to_string_lossy().into_owned());
         }
         let (head, tail) = long.split_at(PATH_MAX - 1);
-        assert_eq!(names, ["a", "", "b c", "d", head, tail, "last"]);
+        assert_eq!(names, ["a", "", "b c", "d", "", head, tail, "last"]);
     }
 
     /// tcpdump.c, main, with the names of pcap.c, dlt_choices.

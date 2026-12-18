@@ -7,10 +7,12 @@ Usage, from the root of the project:
 
 A CVE is linked to a test when a commit names the CVE in its message and adds
 or renames the capture file or the expected output of that test, or changes
-it with the CVE named in the subject. Commits of every branch count, since the fixes of 4.9.3 went to its own
-branch first. The output has a line per CVE of CHANGES, the CVE first, then
-the tests of TESTLIST and of the *.tests files, or a dash when no commit
-touches a test for it.
+it with the CVE named in the subject, or when a comment of TESTLIST names
+the CVE just before the test. Commits of every branch count, since the
+fixes of 4.9.3 went to their own branch first. Captures of this project
+for CVEs whose fixes came without a test are named with their folder, such
+as cve/ppp-hdlc. The output has a line per CVE of CHANGES, the CVE first,
+then its tests, or a dash when it has none.
 """
 import collections
 import os
@@ -26,13 +28,23 @@ changes = open(os.path.join('upstream', 'CHANGES'), encoding='utf-8').read()
 cves = sorted(set(CVE.findall(changes)), key=lambda c: tuple(map(int, c[4:].split('-'))))
 
 # TESTLIST: name, input, output, options. A file can feed several tests.
+# A comment that names a CVE, such as "# cve-2015-2153 -- fuzz testing on TCP
+# printer", is about the test on the next line.
 by_file = collections.defaultdict(set)
+commented = collections.defaultdict(set)
+comment_cves = set()
 for line in open(os.path.join('upstream', 'tests', 'TESTLIST'), encoding='utf-8'):
+    if line.startswith('#'):
+        comment_cves = set(CVE.findall(line.upper()))
+        continue
     fields = line.split()
-    if len(fields) < 3 or line.startswith('#'):
+    if len(fields) < 3:
         continue
     by_file[fields[1]].add(fields[0])
     by_file[fields[2]].add(fields[0])
+    for cve in comment_cves:
+        commented[cve].add(fields[0])
+    comment_cves = set()
 
 # The *.tests files hold Perl hashes with a name, an input and an output.
 FIELD = re.compile(r"\b(name|input|output)\s*=>\s*'([^']*)'")
@@ -77,9 +89,21 @@ MANUAL = {
     'CVE-2019-15166': {'lmp-lmp_print_data_link_subobjs-oobr', 'lmpv1_busyloop'},
     # a152aebf "(for 4.9.3) VRRP: Add a missing bounds check", test in f29e996d.
     'CVE-2019-15167': {'vrrp-vrrp_print-oobr-2'},
+    # 1af0defd "Do bounds checking when unescaping PPP." and b9811ef5 "ppp:
+    # use the buffer stack for the de-escaping buffer." Captures of
+    # maint/cve_pcaps.py.
+    'CVE-2014-9140': {'cve/ppp-hdlc', 'cve/ppp-hdlc-v'},
+    'CVE-2024-2397': {'cve/ppp-hdlc', 'cve/ppp-hdlc-v'},
+    # 756d0a13 "BGP: prevent stack exhaustion". A capture of maint/cve_pcaps.py.
+    'CVE-2018-16300': {'cve/bgp-attr-set-v'},
+    # 5caf4211 "smbutil.c: Fix the strftime buffer size". The random times of
+    # maint/smb_pcaps.py include years of five digits.
+    'CVE-2023-1801': {'smb/tcp445-vvv'},
 }
 
 linked = collections.defaultdict(set, {cve: set(t) for cve, t in MANUAL.items()})
+for cve, tests in commented.items():
+    linked[cve] |= tests
 # A commit that names the CVE in its subject is the fix, and every test whose
 # files it adds or changes counts. A commit that names it only in its body,
 # such as one that changes many expected outputs, counts with the tests it

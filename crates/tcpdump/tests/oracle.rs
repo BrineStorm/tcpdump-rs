@@ -553,6 +553,14 @@ fn regressions_match_the_original() {
     assert_eq!(run_extra_cases("regress"), 6);
 }
 
+/// Some CVEs of the original were fixed without a test. maint/cve_pcaps.py
+/// writes captures for them, and their expected outputs come from a build
+/// of the original.
+#[test]
+fn cves_without_original_tests_match_the_original() {
+    assert_eq!(run_extra_cases("cve"), 3);
+}
+
 /// The tests of the original reach little of the SMB printer.
 /// maint/smb_pcaps.py writes captures for it, and their expected outputs
 /// come from the SMB build of the original.
@@ -759,6 +767,15 @@ fn tests_of_fixed_cves_pass() {
     ];
     for line in corpus.lines() {
         for test in line.split_whitespace().skip(1).filter(|&t| t != "-") {
+            // A capture of this project, which the tests of its folder run.
+            if let Some((dir, name)) = test.split_once('/') {
+                let listed = read(&format!("tests/{dir}/CASES"));
+                assert!(
+                    listed.lines().any(|l| l.split(' ').next() == Some(name)),
+                    "{line}: no case {test}"
+                );
+                continue;
+            }
             let named: Vec<&TestCase> = cases.iter().filter(|c| c.name == test).collect();
             assert!(!named.is_empty(), "{line}: no test {test}");
             let skipped = named
