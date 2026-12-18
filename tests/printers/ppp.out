@@ -1,0 +1,810 @@
+    1  1970-01-01 00:16:40.000000 LCP, Conf-Request (0x01), id 1, length 35
+    2  1970-01-01 00:16:41.000001 LCP, Conf-Request (0x01), id 1, length 35
+    3  1970-01-01 00:16:42.000002 LCP, Conf-Request (0x01), id 1, length 25
+    4  1970-01-01 00:16:43.000003 LCP, Conf-Request (0x01), id 1, length 31
+    5  1970-01-01 00:16:44.000004 LCP, Conf-Request (0x01), id 1, length 33
+    6  1970-01-01 00:16:45.000005 LCP, Conf-Request (0x01), id 1, length 34
+    7  1970-01-01 00:16:46.000006 LCP, Conf-Request (0x01), id 1, length 35
+    8  1970-01-01 00:16:47.000007 LCP, Conf-Request (0x01), id 1, length 35
+    9  1970-01-01 00:16:48.000008 LCP, Conf-Request (0x01), id 1, length 35
+   10  1970-01-01 00:16:49.000009 LCP, Conf-Request (0x01), id 1, length 25
+   11  1970-01-01 00:16:50.000010 LCP, Conf-Request (0x01), id 1, length 31
+   12  1970-01-01 00:16:51.000011 LCP, Conf-Request (0x01), id 1, length 33
+   13  1970-01-01 00:16:52.000012 LCP, Conf-Request (0x01), id 1, length 34
+   14  1970-01-01 00:16:53.000013 LCP, Conf-Request (0x01), id 1, length 35
+   15  1970-01-01 00:16:54.000014 LCP, Conf-Request (0x01), id 1, length 35
+   16  1970-01-01 00:16:55.000015 LCP, Conf-Request (0x01), id 1, length 35
+   17  1970-01-01 00:16:56.000016 LCP, Conf-Request (0x01), id 1, length 25
+   18  1970-01-01 00:16:57.000017 LCP, Conf-Request (0x01), id 1, length 31
+   19  1970-01-01 00:16:58.000018 LCP, Conf-Request (0x01), id 1, length 33
+   20  1970-01-01 00:16:59.000019 LCP, Conf-Request (0x01), id 1, length 34
+   21  1970-01-01 00:17:00.000020 LCP, Conf-Request (0x01), id 1, length 35
+   22  1970-01-01 00:17:01.000021 LCP, Conf-Request (0x01), id 1, length 35
+   23  1970-01-01 00:17:02.000022 LCP, Conf-Request (0x01), id 1, length 35
+   24  1970-01-01 00:17:03.000023 LCP, Conf-Request (0x01), id 1, length 25
+   25  1970-01-01 00:17:04.000024 LCP, Conf-Request (0x01), id 1, length 31
+   26  1970-01-01 00:17:05.000025 LCP, Conf-Request (0x01), id 1, length 33
+   27  1970-01-01 00:17:06.000026 LCP, Conf-Request (0x01), id 1, length 34
+   28  1970-01-01 00:17:07.000027 LCP, Conf-Request (0x01), id 1, length 35
+   29  1970-01-01 00:17:08.000028 LCP, Conf-Request (0x01), id 1, length 35
+   30  1970-01-01 00:17:09.000029 LCP, Conf-Request (0x01), id 1, length 35
+   31  1970-01-01 00:17:10.000030 LCP, Conf-Request (0x01), id 1, length 25
+   32  1970-01-01 00:17:11.000031 LCP, Conf-Request (0x01), id 1, length 31
+   33  1970-01-01 00:17:12.000032 LCP, Conf-Request (0x01), id 1, length 33
+   34  1970-01-01 00:17:13.000033 LCP, Conf-Request (0x01), id 1, length 34
+   35  1970-01-01 00:17:14.000034 LCP, Conf-Request (0x01), id 1, length 35
+   36  1970-01-01 00:17:15.000035 LCP, Conf-Request (0x01), id 1, length 35
+   37  1970-01-01 00:17:16.000036 LCP, Conf-Request (0x01), id 1, length 35
+   38  1970-01-01 00:17:17.000037 LCP, Conf-Request (0x01), id 1, length 25
+   39  1970-01-01 00:17:18.000038 LCP, Conf-Request (0x01), id 1, length 42
+   40  1970-01-01 00:17:19.000039 LCP, Conf-Request (0x01), id 1, length 34
+   41  1970-01-01 00:17:20.000040 LCP, Conf-Request (0x01), id 1, length 35
+   42  1970-01-01 00:17:21.000041 LCP, Conf-Request (0x01), id 1, length 38
+   43  1970-01-01 00:17:22.000042 LCP, Conf-Request (0x01), id 1, length 35
+   44  1970-01-01 00:17:23.000043 LCP, Conf-Ack (0x02), id 2, length 8
+   45  1970-01-01 00:17:24.000044 LCP, Conf-Ack (0x02), id 2, length 9
+   46  1970-01-01 00:17:25.000045 LCP, Conf-Ack (0x02), id 2, length 10
+   47  1970-01-01 00:17:26.000046 LCP, Conf-Ack (0x02), id 2, length 12
+   48  1970-01-01 00:17:27.000047 LCP, Conf-Ack (0x02), id 2, length 18
+   49  1970-01-01 00:17:28.000048 LCP, Conf-Ack (0x02), id 2, length 8
+   50  1970-01-01 00:17:29.000049 LCP, Conf-Ack (0x02), id 2, length 8
+   51  1970-01-01 00:17:30.000050 LCP, Conf-Ack (0x02), id 2, length 8
+   52  1970-01-01 00:17:31.000051 LCP, Conf-Ack (0x02), id 2, length 9
+   53  1970-01-01 00:17:32.000052 LCP, Conf-Ack (0x02), id 2, length 10
+   54  1970-01-01 00:17:33.000053 LCP, Conf-Ack (0x02), id 2, length 12
+   55  1970-01-01 00:17:34.000054 LCP, Conf-Ack (0x02), id 2, length 18
+   56  1970-01-01 00:17:35.000055 LCP, Conf-Ack (0x02), id 2, length 8
+   57  1970-01-01 00:17:36.000056 LCP, Conf-Ack (0x02), id 2, length 8
+   58  1970-01-01 00:17:37.000057 LCP, Conf-Ack (0x02), id 2, length 8
+   59  1970-01-01 00:17:38.000058 LCP, Conf-Ack (0x02), id 2, length 9
+   60  1970-01-01 00:17:39.000059 LCP, Conf-Ack (0x02), id 2, length 10
+   61  1970-01-01 00:17:40.000060 LCP, Conf-Ack (0x02), id 2, length 12
+   62  1970-01-01 00:17:41.000061 LCP, Conf-Ack (0x02), id 2, length 18
+   63  1970-01-01 00:17:42.000062 LCP, Conf-Ack (0x02), id 2, length 8
+   64  1970-01-01 00:17:43.000063 LCP, Conf-Ack (0x02), id 2, length 8
+   65  1970-01-01 00:17:44.000064 LCP, Conf-Ack (0x02), id 2, length 8
+   66  1970-01-01 00:17:45.000065 LCP, Conf-Ack (0x02), id 2, length 9
+   67  1970-01-01 00:17:46.000066 LCP, Conf-Ack (0x02), id 2, length 10
+   68  1970-01-01 00:17:47.000067 LCP, Conf-Ack (0x02), id 2, length 12
+   69  1970-01-01 00:17:48.000068 LCP, Conf-Ack (0x02), id 2, length 18
+   70  1970-01-01 00:17:49.000069 LCP, Conf-Ack (0x02), id 2, length 8
+   71  1970-01-01 00:17:50.000070 LCP, Conf-Ack (0x02), id 2, length 8
+   72  1970-01-01 00:17:51.000071 LCP, Conf-Ack (0x02), id 2, length 8
+   73  1970-01-01 00:17:52.000072 LCP, Conf-Ack (0x02), id 2, length 9
+   74  1970-01-01 00:17:53.000073 LCP, Conf-Ack (0x02), id 2, length 10
+   75  1970-01-01 00:17:54.000074 LCP, Conf-Ack (0x02), id 2, length 12
+   76  1970-01-01 00:17:55.000075 LCP, Conf-Ack (0x02), id 2, length 18
+   77  1970-01-01 00:17:56.000076 LCP, Conf-Ack (0x02), id 2, length 8
+   78  1970-01-01 00:17:57.000077 LCP, Conf-Ack (0x02), id 2, length 8
+   79  1970-01-01 00:17:58.000078 LCP, Conf-Ack (0x02), id 2, length 8
+   80  1970-01-01 00:17:59.000079 LCP, Conf-Ack (0x02), id 2, length 9
+   81  1970-01-01 00:18:00.000080 LCP, Conf-Ack (0x02), id 2, length 10
+   82  1970-01-01 00:18:01.000081 LCP, Conf-Ack (0x02), id 2, length 12
+   83  1970-01-01 00:18:02.000082 LCP, Conf-Ack (0x02), id 2, length 18
+   84  1970-01-01 00:18:03.000083 LCP, Conf-Ack (0x02), id 2, length 8
+   85  1970-01-01 00:18:04.000084 LCP, Conf-Ack (0x02), id 2, length 8
+   86  1970-01-01 00:18:05.000085 LCP, Conf-Ack (0x02), id 2, length 8
+   87  1970-01-01 00:18:06.000086 LCP, Conf-Ack (0x02), id 2, length 9
+   88  1970-01-01 00:18:07.000087 LCP, Conf-Ack (0x02), id 2, length 10
+   89  1970-01-01 00:18:08.000088 LCP, Conf-Ack (0x02), id 2, length 12
+   90  1970-01-01 00:18:09.000089 LCP, Conf-Ack (0x02), id 2, length 18
+   91  1970-01-01 00:18:10.000090 LCP, Conf-Ack (0x02), id 2, length 8
+   92  1970-01-01 00:18:11.000091 LCP, Conf-Ack (0x02), id 2, length 8
+   93  1970-01-01 00:18:12.000092 LCP, Conf-Ack (0x02), id 2, length 8
+   94  1970-01-01 00:18:13.000093 LCP, Conf-Ack (0x02), id 2, length 9
+   95  1970-01-01 00:18:14.000094 LCP, Conf-Ack (0x02), id 2, length 10
+   96  1970-01-01 00:18:15.000095 LCP, Conf-Ack (0x02), id 2, length 12
+   97  1970-01-01 00:18:16.000096 LCP, Conf-Ack (0x02), id 2, length 18
+   98  1970-01-01 00:18:17.000097 LCP, Conf-Ack (0x02), id 2, length 8
+   99  1970-01-01 00:18:18.000098 LCP, Conf-Ack (0x02), id 2, length 8
+  100  1970-01-01 00:18:19.000099 LCP, Conf-Ack (0x02), id 2, length 8
+  101  1970-01-01 00:18:20.000100 LCP, Conf-Ack (0x02), id 2, length 9
+  102  1970-01-01 00:18:21.000101 LCP, Conf-Ack (0x02), id 2, length 10
+  103  1970-01-01 00:18:22.000102 LCP, Conf-Ack (0x02), id 2, length 12
+  104  1970-01-01 00:18:23.000103 LCP, Conf-Ack (0x02), id 2, length 18
+  105  1970-01-01 00:18:24.000104 LCP, Conf-Ack (0x02), id 2, length 8
+  106  1970-01-01 00:18:25.000105 LCP, Conf-Ack (0x02), id 2, length 8
+  107  1970-01-01 00:18:26.000106 LCP, Conf-Ack (0x02), id 2, length 8
+  108  1970-01-01 00:18:27.000107 LCP, Conf-Ack (0x02), id 2, length 9
+  109  1970-01-01 00:18:28.000108 LCP, Conf-Ack (0x02), id 2, length 10
+  110  1970-01-01 00:18:29.000109 LCP, Conf-Ack (0x02), id 2, length 12
+  111  1970-01-01 00:18:30.000110 LCP, Conf-Ack (0x02), id 2, length 18
+  112  1970-01-01 00:18:31.000111 LCP, Conf-Ack (0x02), id 2, length 8
+  113  1970-01-01 00:18:32.000112 LCP, Conf-Ack (0x02), id 2, length 8
+  114  1970-01-01 00:18:33.000113 LCP, Conf-Ack (0x02), id 2, length 8
+  115  1970-01-01 00:18:34.000114 LCP, Conf-Ack (0x02), id 2, length 9
+  116  1970-01-01 00:18:35.000115 LCP, Conf-Ack (0x02), id 2, length 10
+  117  1970-01-01 00:18:36.000116 LCP, Conf-Ack (0x02), id 2, length 12
+  118  1970-01-01 00:18:37.000117 LCP, Conf-Ack (0x02), id 2, length 18
+  119  1970-01-01 00:18:38.000118 LCP, Conf-Ack (0x02), id 2, length 8
+  120  1970-01-01 00:18:39.000119 LCP, Conf-Ack (0x02), id 2, length 8
+  121  1970-01-01 00:18:40.000120 LCP, Conf-Ack (0x02), id 2, length 8
+  122  1970-01-01 00:18:41.000121 LCP, Conf-Ack (0x02), id 2, length 9
+  123  1970-01-01 00:18:42.000122 LCP, Conf-Ack (0x02), id 2, length 10
+  124  1970-01-01 00:18:43.000123 LCP, Conf-Ack (0x02), id 2, length 12
+  125  1970-01-01 00:18:44.000124 LCP, Conf-Ack (0x02), id 2, length 18
+  126  1970-01-01 00:18:45.000125 LCP, Conf-Ack (0x02), id 2, length 8
+  127  1970-01-01 00:18:46.000126 LCP, Conf-Ack (0x02), id 2, length 8
+  128  1970-01-01 00:18:47.000127 LCP, Conf-Ack (0x02), id 2, length 8
+  129  1970-01-01 00:18:48.000128 LCP, Conf-Ack (0x02), id 2, length 9
+  130  1970-01-01 00:18:49.000129 LCP, Conf-Ack (0x02), id 2, length 10
+  131  1970-01-01 00:18:50.000130 LCP, Conf-Ack (0x02), id 2, length 12
+  132  1970-01-01 00:18:51.000131 LCP, Conf-Ack (0x02), id 2, length 18
+  133  1970-01-01 00:18:52.000132 LCP, Conf-Ack (0x02), id 2, length 8
+  134  1970-01-01 00:18:53.000133 LCP, Conf-Ack (0x02), id 2, length 8
+  135  1970-01-01 00:18:54.000134 LCP, Conf-Ack (0x02), id 2, length 8
+  136  1970-01-01 00:18:55.000135 LCP, Conf-Ack (0x02), id 2, length 9
+  137  1970-01-01 00:18:56.000136 LCP, Conf-Ack (0x02), id 2, length 10
+  138  1970-01-01 00:18:57.000137 LCP, Conf-Ack (0x02), id 2, length 12
+  139  1970-01-01 00:18:58.000138 LCP, Conf-Ack (0x02), id 2, length 18
+  140  1970-01-01 00:18:59.000139 LCP, Conf-Ack (0x02), id 2, length 8
+  141  1970-01-01 00:19:00.000140 LCP, Conf-Ack (0x02), id 2, length 8
+  142  1970-01-01 00:19:01.000141 LCP, Conf-Ack (0x02), id 2, length 8
+  143  1970-01-01 00:19:02.000142 LCP, Conf-Ack (0x02), id 2, length 9
+  144  1970-01-01 00:19:03.000143 LCP, Conf-Ack (0x02), id 2, length 10
+  145  1970-01-01 00:19:04.000144 LCP, Conf-Ack (0x02), id 2, length 12
+  146  1970-01-01 00:19:05.000145 LCP, Conf-Ack (0x02), id 2, length 18
+  147  1970-01-01 00:19:06.000146 LCP, Conf-Ack (0x02), id 2, length 8
+  148  1970-01-01 00:19:07.000147 LCP, Conf-Ack (0x02), id 2, length 8
+  149  1970-01-01 00:19:08.000148 LCP, Conf-Ack (0x02), id 2, length 8
+  150  1970-01-01 00:19:09.000149 LCP, Conf-Ack (0x02), id 2, length 9
+  151  1970-01-01 00:19:10.000150 LCP, Conf-Ack (0x02), id 2, length 10
+  152  1970-01-01 00:19:11.000151 LCP, Conf-Ack (0x02), id 2, length 12
+  153  1970-01-01 00:19:12.000152 LCP, Conf-Ack (0x02), id 2, length 18
+  154  1970-01-01 00:19:13.000153 LCP, Conf-Ack (0x02), id 2, length 8
+  155  1970-01-01 00:19:14.000154 LCP, Conf-Ack (0x02), id 2, length 8
+  156  1970-01-01 00:19:15.000155 LCP, Conf-Ack (0x02), id 2, length 8
+  157  1970-01-01 00:19:16.000156 LCP, Conf-Ack (0x02), id 2, length 9
+  158  1970-01-01 00:19:17.000157 LCP, Conf-Ack (0x02), id 2, length 10
+  159  1970-01-01 00:19:18.000158 LCP, Conf-Ack (0x02), id 2, length 12
+  160  1970-01-01 00:19:19.000159 LCP, Conf-Ack (0x02), id 2, length 18
+  161  1970-01-01 00:19:20.000160 LCP, Conf-Ack (0x02), id 2, length 8
+  162  1970-01-01 00:19:21.000161 LCP, Conf-Ack (0x02), id 2, length 8
+  163  1970-01-01 00:19:22.000162 LCP, Conf-Ack (0x02), id 2, length 8
+  164  1970-01-01 00:19:23.000163 LCP, Conf-Ack (0x02), id 2, length 9
+  165  1970-01-01 00:19:24.000164 LCP, Conf-Ack (0x02), id 2, length 10
+  166  1970-01-01 00:19:25.000165 LCP, Conf-Ack (0x02), id 2, length 12
+  167  1970-01-01 00:19:26.000166 LCP, Conf-Ack (0x02), id 2, length 18
+  168  1970-01-01 00:19:27.000167 LCP, Conf-Ack (0x02), id 2, length 8
+  169  1970-01-01 00:19:28.000168 LCP, Conf-Ack (0x02), id 2, length 8
+  170  1970-01-01 00:19:29.000169 LCP, Conf-Ack (0x02), id 2, length 8
+  171  1970-01-01 00:19:30.000170 LCP, Conf-Ack (0x02), id 2, length 9
+  172  1970-01-01 00:19:31.000171 LCP, Conf-Ack (0x02), id 2, length 10
+  173  1970-01-01 00:19:32.000172 LCP, Conf-Ack (0x02), id 2, length 12
+  174  1970-01-01 00:19:33.000173 LCP, Conf-Ack (0x02), id 2, length 18
+  175  1970-01-01 00:19:34.000174 LCP, Conf-Ack (0x02), id 2, length 8
+  176  1970-01-01 00:19:35.000175 LCP, Conf-Ack (0x02), id 2, length 8
+  177  1970-01-01 00:19:36.000176 LCP, Conf-Ack (0x02), id 2, length 8
+  178  1970-01-01 00:19:37.000177 LCP, Conf-Ack (0x02), id 2, length 9
+  179  1970-01-01 00:19:38.000178 LCP, Conf-Ack (0x02), id 2, length 10
+  180  1970-01-01 00:19:39.000179 LCP, Conf-Ack (0x02), id 2, length 12
+  181  1970-01-01 00:19:40.000180 LCP, Conf-Ack (0x02), id 2, length 18
+  182  1970-01-01 00:19:41.000181 LCP, Conf-Ack (0x02), id 2, length 8
+  183  1970-01-01 00:19:42.000182 LCP, Conf-Ack (0x02), id 2, length 8
+  184  1970-01-01 00:19:43.000183 LCP, Conf-Ack (0x02), id 2, length 8
+  185  1970-01-01 00:19:44.000184 LCP, Conf-Ack (0x02), id 2, length 9
+  186  1970-01-01 00:19:45.000185 LCP, Conf-Ack (0x02), id 2, length 10
+  187  1970-01-01 00:19:46.000186 LCP, Conf-Ack (0x02), id 2, length 12
+  188  1970-01-01 00:19:47.000187 LCP, Conf-Ack (0x02), id 2, length 18
+  189  1970-01-01 00:19:48.000188 LCP, Conf-Ack (0x02), id 2, length 8
+  190  1970-01-01 00:19:49.000189 LCP, Conf-Ack (0x02), id 2, length 8
+  191  1970-01-01 00:19:50.000190 LCP, Conf-Ack (0x02), id 2, length 8
+  192  1970-01-01 00:19:51.000191 LCP, Conf-Ack (0x02), id 2, length 9
+  193  1970-01-01 00:19:52.000192 LCP, Conf-Ack (0x02), id 2, length 10
+  194  1970-01-01 00:19:53.000193 LCP, Conf-Ack (0x02), id 2, length 12
+  195  1970-01-01 00:19:54.000194 LCP, Conf-Ack (0x02), id 2, length 18
+  196  1970-01-01 00:19:55.000195 LCP, Conf-Ack (0x02), id 2, length 8
+  197  1970-01-01 00:19:56.000196 LCP, Conf-Ack (0x02), id 2, length 8
+  198  1970-01-01 00:19:57.000197 LCP, Conf-Ack (0x02), id 2, length 8
+  199  1970-01-01 00:19:58.000198 LCP, Conf-Ack (0x02), id 2, length 9
+  200  1970-01-01 00:19:59.000199 LCP, Conf-Ack (0x02), id 2, length 10
+  201  1970-01-01 00:20:00.000200 LCP, Conf-Ack (0x02), id 2, length 12
+  202  1970-01-01 00:20:01.000201 LCP, Conf-Ack (0x02), id 2, length 18
+  203  1970-01-01 00:20:02.000202 LCP, Conf-Ack (0x02), id 2, length 8
+  204  1970-01-01 00:20:03.000203 LCP, Conf-Ack (0x02), id 2, length 8
+  205  1970-01-01 00:20:04.000204 LCP, Conf-Ack (0x02), id 2, length 8
+  206  1970-01-01 00:20:05.000205 LCP, Conf-Ack (0x02), id 2, length 9
+  207  1970-01-01 00:20:06.000206 LCP, Conf-Ack (0x02), id 2, length 10
+  208  1970-01-01 00:20:07.000207 LCP, Conf-Ack (0x02), id 2, length 12
+  209  1970-01-01 00:20:08.000208 LCP, Conf-Ack (0x02), id 2, length 18
+  210  1970-01-01 00:20:09.000209 LCP, Conf-Ack (0x02), id 2, length 8
+  211  1970-01-01 00:20:10.000210 LCP, Conf-Ack (0x02), id 2, length 8
+  212  1970-01-01 00:20:11.000211 LCP, Conf-Ack (0x02), id 2, length 8
+  213  1970-01-01 00:20:12.000212 LCP, Conf-Ack (0x02), id 2, length 9
+  214  1970-01-01 00:20:13.000213 LCP, Conf-Ack (0x02), id 2, length 10
+  215  1970-01-01 00:20:14.000214 LCP, Conf-Ack (0x02), id 2, length 12
+  216  1970-01-01 00:20:15.000215 LCP, Conf-Ack (0x02), id 2, length 18
+  217  1970-01-01 00:20:16.000216 LCP, Conf-Ack (0x02), id 2, length 8
+  218  1970-01-01 00:20:17.000217 LCP, Conf-Ack (0x02), id 2, length 8
+  219  1970-01-01 00:20:18.000218 LCP, Conf-Ack (0x02), id 2, length 8
+  220  1970-01-01 00:20:19.000219 LCP, Conf-Ack (0x02), id 2, length 9
+  221  1970-01-01 00:20:20.000220 LCP, Conf-Ack (0x02), id 2, length 10
+  222  1970-01-01 00:20:21.000221 LCP, Conf-Ack (0x02), id 2, length 12
+  223  1970-01-01 00:20:22.000222 LCP, Conf-Ack (0x02), id 2, length 18
+  224  1970-01-01 00:20:23.000223 LCP, Conf-Ack (0x02), id 2, length 8
+  225  1970-01-01 00:20:24.000224 LCP, Conf-Ack (0x02), id 2, length 8
+  226  1970-01-01 00:20:25.000225 LCP, Conf-Ack (0x02), id 2, length 8
+  227  1970-01-01 00:20:26.000226 LCP, Conf-Ack (0x02), id 2, length 9
+  228  1970-01-01 00:20:27.000227 LCP, Conf-Ack (0x02), id 2, length 10
+  229  1970-01-01 00:20:28.000228 LCP, Conf-Ack (0x02), id 2, length 12
+  230  1970-01-01 00:20:29.000229 LCP, Conf-Ack (0x02), id 2, length 18
+  231  1970-01-01 00:20:30.000230 LCP, Conf-Ack (0x02), id 2, length 8
+  232  1970-01-01 00:20:31.000231 LCP, Conf-Ack (0x02), id 2, length 8
+  233  1970-01-01 00:20:32.000232 LCP, Conf-Ack (0x02), id 2, length 8
+  234  1970-01-01 00:20:33.000233 LCP, Conf-Ack (0x02), id 2, length 9
+  235  1970-01-01 00:20:34.000234 LCP, Conf-Ack (0x02), id 2, length 10
+  236  1970-01-01 00:20:35.000235 LCP, Conf-Ack (0x02), id 2, length 12
+  237  1970-01-01 00:20:36.000236 LCP, Conf-Ack (0x02), id 2, length 18
+  238  1970-01-01 00:20:37.000237 LCP, Conf-Ack (0x02), id 2, length 8
+  239  1970-01-01 00:20:38.000238 LCP, Conf-Ack (0x02), id 2, length 8
+  240  1970-01-01 00:20:39.000239 LCP, Conf-Ack (0x02), id 2, length 8
+  241  1970-01-01 00:20:40.000240 LCP, Conf-Ack (0x02), id 2, length 9
+  242  1970-01-01 00:20:41.000241 LCP, Conf-Ack (0x02), id 2, length 10
+  243  1970-01-01 00:20:42.000242 LCP, Conf-Ack (0x02), id 2, length 12
+  244  1970-01-01 00:20:43.000243 LCP, Conf-Ack (0x02), id 2, length 18
+  245  1970-01-01 00:20:44.000244 LCP, Conf-Ack (0x02), id 2, length 8
+  246  1970-01-01 00:20:45.000245 LCP, Conf-Ack (0x02), id 2, length 8
+  247  1970-01-01 00:20:46.000246 LCP, Conf-Ack (0x02), id 2, length 8
+  248  1970-01-01 00:20:47.000247 LCP, Conf-Ack (0x02), id 2, length 9
+  249  1970-01-01 00:20:48.000248 LCP, Conf-Ack (0x02), id 2, length 10
+  250  1970-01-01 00:20:49.000249 LCP, Conf-Ack (0x02), id 2, length 12
+  251  1970-01-01 00:20:50.000250 LCP, Conf-Ack (0x02), id 2, length 18
+  252  1970-01-01 00:20:51.000251 LCP, Conf-Ack (0x02), id 2, length 8
+  253  1970-01-01 00:20:52.000252 LCP, Conf-Ack (0x02), id 2, length 8
+  254  1970-01-01 00:20:53.000253 LCP, Conf-Ack (0x02), id 2, length 8
+  255  1970-01-01 00:20:54.000254 LCP, Conf-Ack (0x02), id 2, length 9
+  256  1970-01-01 00:20:55.000255 LCP, Conf-Ack (0x02), id 2, length 10
+  257  1970-01-01 00:20:56.000256 LCP, Conf-Ack (0x02), id 2, length 12
+  258  1970-01-01 00:20:57.000257 LCP, Conf-Ack (0x02), id 2, length 18
+  259  1970-01-01 00:20:58.000258 LCP, Conf-Ack (0x02), id 2, length 8
+  260  1970-01-01 00:20:59.000259 LCP, Conf-Ack (0x02), id 2, length 8
+  261  1970-01-01 00:21:00.000260 LCP, Conf-Ack (0x02), id 2, length 8
+  262  1970-01-01 00:21:01.000261 LCP, Conf-Ack (0x02), id 2, length 9
+  263  1970-01-01 00:21:02.000262 LCP, Conf-Ack (0x02), id 2, length 10
+  264  1970-01-01 00:21:03.000263 LCP, Conf-Ack (0x02), id 2, length 12
+  265  1970-01-01 00:21:04.000264 LCP, Conf-Ack (0x02), id 2, length 18
+  266  1970-01-01 00:21:05.000265 LCP, Conf-Ack (0x02), id 2, length 8
+  267  1970-01-01 00:21:06.000266 LCP, Conf-Ack (0x02), id 2, length 8
+  268  1970-01-01 00:21:07.000267 LCP, Conf-Ack (0x02), id 2, length 8
+  269  1970-01-01 00:21:08.000268 LCP, Conf-Ack (0x02), id 2, length 9
+  270  1970-01-01 00:21:09.000269 LCP, Conf-Ack (0x02), id 2, length 10
+  271  1970-01-01 00:21:10.000270 LCP, Conf-Ack (0x02), id 2, length 12
+  272  1970-01-01 00:21:11.000271 LCP, Conf-Ack (0x02), id 2, length 18
+  273  1970-01-01 00:21:12.000272 LCP, Conf-Ack (0x02), id 2, length 8
+  274  1970-01-01 00:21:13.000273 LCP, Conf-Ack (0x02), id 2, length 8
+  275  1970-01-01 00:21:14.000274 LCP, Conf-Ack (0x02), id 2, length 12
+  276  1970-01-01 00:21:15.000275 LCP, Conf-Ack (0x02), id 2, length 16
+  277  1970-01-01 00:21:16.000276 LCP, Conf-Ack (0x02), id 2, length 10
+  278  1970-01-01 00:21:17.000277 LCP, Conf-Ack (0x02), id 2, length 11
+  279  1970-01-01 00:21:18.000278 LCP, Conf-Ack (0x02), id 2, length 11
+  280  1970-01-01 00:21:19.000279 LCP, Conf-Ack (0x02), id 2, length 11
+  281  1970-01-01 00:21:20.000280 LCP, Conf-Ack (0x02), id 2, length 11
+  282  1970-01-01 00:21:21.000281 LCP, Conf-Ack (0x02), id 2, length 10
+  283  1970-01-01 00:21:22.000282 LCP, Conf-Ack (0x02), id 2, length 10
+  284  1970-01-01 00:21:23.000283 LCP, Conf-Ack (0x02), id 2, length 10
+  285  1970-01-01 00:21:24.000284 LCP, Conf-Ack (0x02), id 2, length 10
+  286  1970-01-01 00:21:25.000285 LCP, Conf-Ack (0x02), id 2, length 12
+  287  1970-01-01 00:21:26.000286 LCP, Conf-Ack (0x02), id 2, length 14
+  288  1970-01-01 00:21:27.000287 LCP, Conf-Ack (0x02), id 2, length 10
+  289  1970-01-01 00:21:28.000288 LCP, Conf-Ack (0x02), id 2, length 9
+  290  1970-01-01 00:21:29.000289 LCP, Conf-Ack (0x02), id 2, length 9
+  291  1970-01-01 00:21:30.000290 LCP, Conf-Ack (0x02), id 2, length 9
+  292  1970-01-01 00:21:31.000291 LCP, Conf-Ack (0x02), id 2, length 9
+  293  1970-01-01 00:21:32.000292 LCP, Conf-Ack (0x02), id 2, length 13
+  294  1970-01-01 00:21:33.000293 LCP, Conf-Ack (0x02), id 2, length 13
+  295  1970-01-01 00:21:34.000294 LCP, Conf-Ack (0x02), id 2, length 15
+  296  1970-01-01 00:21:35.000295 LCP, Conf-Ack (0x02), id 2, length 15
+  297  1970-01-01 00:21:36.000296 LCP, Conf-Ack (0x02), id 2, length 11
+  298  1970-01-01 00:21:37.000297 LCP, Conf-Ack (0x02), id 2, length 10
+  299  1970-01-01 00:21:38.000298 LCP, Conf-Ack (0x02), id 2, length 9
+  300  1970-01-01 00:21:39.000299 LCP, Conf-Ack (0x02), id 2, length 9
+  301  1970-01-01 00:21:40.000300 LCP, Conf-Ack (0x02), id 2, length 11
+  302  1970-01-01 00:21:41.000301 LCP, Vendor-Extension (0x00), id 3, length 6
+  303  1970-01-01 00:21:42.000302 LCP, Vendor-Extension (0x00), id 3, length 8
+  304  1970-01-01 00:21:43.000303 LCP, Vendor-Extension (0x00), id 3, length 10
+  305  1970-01-01 00:21:44.000304 LCP, Vendor-Extension (0x00), id 3, length 16
+  306  1970-01-01 00:21:45.000305 LCP, Vendor-Extension (0x00), id 3, length 20
+  307  1970-01-01 00:21:46.000306 LCP, Vendor-Extension (0x00), id 3, length 12
+  308  1970-01-01 00:21:47.000307 LCP, Conf-Request (0x01), id 3, length 6
+  309  1970-01-01 00:21:48.000308 LCP, Conf-Request (0x01), id 3, length 8
+  310  1970-01-01 00:21:49.000309 LCP, Conf-Request (0x01), id 3, length 10
+  311  1970-01-01 00:21:50.000310 LCP, Conf-Request (0x01), id 3, length 16
+  312  1970-01-01 00:21:51.000311 LCP, Conf-Request (0x01), id 3, length 20
+  313  1970-01-01 00:21:52.000312 LCP, Conf-Request (0x01), id 3, length 12
+  314  1970-01-01 00:21:53.000313 LCP, Conf-Ack (0x02), id 3, length 6
+  315  1970-01-01 00:21:54.000314 LCP, Conf-Ack (0x02), id 3, length 8
+  316  1970-01-01 00:21:55.000315 LCP, Conf-Ack (0x02), id 3, length 10
+  317  1970-01-01 00:21:56.000316 LCP, Conf-Ack (0x02), id 3, length 16
+  318  1970-01-01 00:21:57.000317 LCP, Conf-Ack (0x02), id 3, length 20
+  319  1970-01-01 00:21:58.000318 LCP, Conf-Ack (0x02), id 3, length 12
+  320  1970-01-01 00:21:59.000319 LCP, Conf-Nack (0x03), id 3, length 6
+  321  1970-01-01 00:22:00.000320 LCP, Conf-Nack (0x03), id 3, length 8
+  322  1970-01-01 00:22:01.000321 LCP, Conf-Nack (0x03), id 3, length 10
+  323  1970-01-01 00:22:02.000322 LCP, Conf-Nack (0x03), id 3, length 16
+  324  1970-01-01 00:22:03.000323 LCP, Conf-Nack (0x03), id 3, length 20
+  325  1970-01-01 00:22:04.000324 LCP, Conf-Nack (0x03), id 3, length 12
+  326  1970-01-01 00:22:05.000325 LCP, Conf-Reject (0x04), id 3, length 6
+  327  1970-01-01 00:22:06.000326 LCP, Conf-Reject (0x04), id 3, length 8
+  328  1970-01-01 00:22:07.000327 LCP, Conf-Reject (0x04), id 3, length 10
+  329  1970-01-01 00:22:08.000328 LCP, Conf-Reject (0x04), id 3, length 16
+  330  1970-01-01 00:22:09.000329 LCP, Conf-Reject (0x04), id 3, length 20
+  331  1970-01-01 00:22:10.000330 LCP, Conf-Reject (0x04), id 3, length 12
+  332  1970-01-01 00:22:11.000331 LCP, Term-Request (0x05), id 3, length 6
+  333  1970-01-01 00:22:12.000332 LCP, Term-Request (0x05), id 3, length 8
+  334  1970-01-01 00:22:13.000333 LCP, Term-Request (0x05), id 3, length 10
+  335  1970-01-01 00:22:14.000334 LCP, Term-Request (0x05), id 3, length 16
+  336  1970-01-01 00:22:15.000335 LCP, Term-Request (0x05), id 3, length 20
+  337  1970-01-01 00:22:16.000336 LCP, Term-Request (0x05), id 3, length 12
+  338  1970-01-01 00:22:17.000337 LCP, Term-Ack (0x06), id 3, length 6
+  339  1970-01-01 00:22:18.000338 LCP, Term-Ack (0x06), id 3, length 8
+  340  1970-01-01 00:22:19.000339 LCP, Term-Ack (0x06), id 3, length 10
+  341  1970-01-01 00:22:20.000340 LCP, Term-Ack (0x06), id 3, length 16
+  342  1970-01-01 00:22:21.000341 LCP, Term-Ack (0x06), id 3, length 20
+  343  1970-01-01 00:22:22.000342 LCP, Term-Ack (0x06), id 3, length 12
+  344  1970-01-01 00:22:23.000343 LCP, Code-Reject (0x07), id 3, length 6
+  345  1970-01-01 00:22:24.000344 LCP, Code-Reject (0x07), id 3, length 8
+  346  1970-01-01 00:22:25.000345 LCP, Code-Reject (0x07), id 3, length 10
+  347  1970-01-01 00:22:26.000346 LCP, Code-Reject (0x07), id 3, length 16
+  348  1970-01-01 00:22:27.000347 LCP, Code-Reject (0x07), id 3, length 20
+  349  1970-01-01 00:22:28.000348 LCP, Code-Reject (0x07), id 3, length 12
+  350  1970-01-01 00:22:29.000349 LCP, Prot-Reject (0x08), id 3, length 6
+  351  1970-01-01 00:22:30.000350 LCP, Prot-Reject (0x08), id 3, length 8
+  352  1970-01-01 00:22:31.000351 LCP, Prot-Reject (0x08), id 3, length 10
+  353  1970-01-01 00:22:32.000352 LCP, Prot-Reject (0x08), id 3, length 16
+  354  1970-01-01 00:22:33.000353 LCP, Prot-Reject (0x08), id 3, length 20
+  355  1970-01-01 00:22:34.000354 LCP, Prot-Reject (0x08), id 3, length 12
+  356  1970-01-01 00:22:35.000355 LCP, Echo-Request (0x09), id 3, length 6
+  357  1970-01-01 00:22:36.000356 LCP, Echo-Request (0x09), id 3, length 8
+  358  1970-01-01 00:22:37.000357 LCP, Echo-Request (0x09), id 3, length 10
+  359  1970-01-01 00:22:38.000358 LCP, Echo-Request (0x09), id 3, length 16
+  360  1970-01-01 00:22:39.000359 LCP, Echo-Request (0x09), id 3, length 20
+  361  1970-01-01 00:22:40.000360 LCP, Echo-Request (0x09), id 3, length 12
+  362  1970-01-01 00:22:41.000361 LCP, Echo-Reply (0x0a), id 3, length 6
+  363  1970-01-01 00:22:42.000362 LCP, Echo-Reply (0x0a), id 3, length 8
+  364  1970-01-01 00:22:43.000363 LCP, Echo-Reply (0x0a), id 3, length 10
+  365  1970-01-01 00:22:44.000364 LCP, Echo-Reply (0x0a), id 3, length 16
+  366  1970-01-01 00:22:45.000365 LCP, Echo-Reply (0x0a), id 3, length 20
+  367  1970-01-01 00:22:46.000366 LCP, Echo-Reply (0x0a), id 3, length 12
+  368  1970-01-01 00:22:47.000367 LCP, Disc-Req (0x0b), id 3, length 6
+  369  1970-01-01 00:22:48.000368 LCP, Disc-Req (0x0b), id 3, length 8
+  370  1970-01-01 00:22:49.000369 LCP, Disc-Req (0x0b), id 3, length 10
+  371  1970-01-01 00:22:50.000370 LCP, Disc-Req (0x0b), id 3, length 16
+  372  1970-01-01 00:22:51.000371 LCP, Disc-Req (0x0b), id 3, length 20
+  373  1970-01-01 00:22:52.000372 LCP, Disc-Req (0x0b), id 3, length 12
+  374  1970-01-01 00:22:53.000373 LCP, Ident (0x0c), id 3, length 6
+  375  1970-01-01 00:22:54.000374 LCP, Ident (0x0c), id 3, length 8
+  376  1970-01-01 00:22:55.000375 LCP, Ident (0x0c), id 3, length 10
+  377  1970-01-01 00:22:56.000376 LCP, Ident (0x0c), id 3, length 16
+  378  1970-01-01 00:22:57.000377 LCP, Ident (0x0c), id 3, length 20
+  379  1970-01-01 00:22:58.000378 LCP, Ident (0x0c), id 3, length 12
+  380  1970-01-01 00:22:59.000379 LCP, Time-Rem (0x0d), id 3, length 6
+  381  1970-01-01 00:23:00.000380 LCP, Time-Rem (0x0d), id 3, length 8
+  382  1970-01-01 00:23:01.000381 LCP, Time-Rem (0x0d), id 3, length 10
+  383  1970-01-01 00:23:02.000382 LCP, Time-Rem (0x0d), id 3, length 16
+  384  1970-01-01 00:23:03.000383 LCP, Time-Rem (0x0d), id 3, length 20
+  385  1970-01-01 00:23:04.000384 LCP, Time-Rem (0x0d), id 3, length 12
+  386  1970-01-01 00:23:05.000385 LCP, Reset-Req (0x0e), id 3, length 6
+  387  1970-01-01 00:23:06.000386 LCP, Reset-Req (0x0e), id 3, length 8
+  388  1970-01-01 00:23:07.000387 LCP, Reset-Req (0x0e), id 3, length 10
+  389  1970-01-01 00:23:08.000388 LCP, Reset-Req (0x0e), id 3, length 16
+  390  1970-01-01 00:23:09.000389 LCP, Reset-Req (0x0e), id 3, length 20
+  391  1970-01-01 00:23:10.000390 LCP, Reset-Req (0x0e), id 3, length 12
+  392  1970-01-01 00:23:11.000391 LCP, Reset-Ack (0x0f), id 3, length 6
+  393  1970-01-01 00:23:12.000392 LCP, Reset-Ack (0x0f), id 3, length 8
+  394  1970-01-01 00:23:13.000393 LCP, Reset-Ack (0x0f), id 3, length 10
+  395  1970-01-01 00:23:14.000394 LCP, Reset-Ack (0x0f), id 3, length 16
+  396  1970-01-01 00:23:15.000395 LCP, Reset-Ack (0x0f), id 3, length 20
+  397  1970-01-01 00:23:16.000396 LCP, Reset-Ack (0x0f), id 3, length 12
+  398  1970-01-01 00:23:17.000397 LCP, Unknown Opcode (0x10), id 3, length 6
+  399  1970-01-01 00:23:18.000398 LCP, Unknown Opcode (0x10), id 3, length 8
+  400  1970-01-01 00:23:19.000399 LCP, Unknown Opcode (0x10), id 3, length 10
+  401  1970-01-01 00:23:20.000400 LCP, Unknown Opcode (0x10), id 3, length 16
+  402  1970-01-01 00:23:21.000401 LCP, Unknown Opcode (0x10), id 3, length 20
+  403  1970-01-01 00:23:22.000402 LCP, Unknown Opcode (0x10), id 3, length 12
+  404  1970-01-01 00:23:23.000403 LCP, Unknown Opcode (0x11), id 3, length 6
+  405  1970-01-01 00:23:24.000404 LCP, Unknown Opcode (0x11), id 3, length 8
+  406  1970-01-01 00:23:25.000405 LCP, Unknown Opcode (0x11), id 3, length 10
+  407  1970-01-01 00:23:26.000406 LCP, Unknown Opcode (0x11), id 3, length 16
+  408  1970-01-01 00:23:27.000407 LCP, Unknown Opcode (0x11), id 3, length 20
+  409  1970-01-01 00:23:28.000408 LCP, Unknown Opcode (0x11), id 3, length 12
+  410  1970-01-01 00:23:29.000409 LCP, Conf-Request (0x01), id 1, length 6
+  411  1970-01-01 00:23:30.000410 LCP, Conf-Request (0x01), id 1, length 10
+  412  1970-01-01 00:23:31.000411 LCP, [|LCP]
+  413  1970-01-01 00:23:32.000412 LCP, Conf-Request (0x01), id 1, length 11
+  414  1970-01-01 00:23:33.000413 LCP, Conf-Reject (0x04), id 1, length 8
+  415  1970-01-01 00:23:34.000414 IPCP, Conf-Request (0x01), id 4, length 8
+  416  1970-01-01 00:23:35.000415 IPCP, Conf-Request (0x01), id 4, length 9
+  417  1970-01-01 00:23:36.000416 IPCP, Conf-Request (0x01), id 4, length 10
+  418  1970-01-01 00:23:37.000417 IPCP, Conf-Request (0x01), id 4, length 12
+  419  1970-01-01 00:23:38.000418 IPCP, Conf-Request (0x01), id 4, length 18
+  420  1970-01-01 00:23:39.000419 IPCP, Conf-Request (0x01), id 4, length 8
+  421  1970-01-01 00:23:40.000420 IPCP, Conf-Request (0x01), id 4, length 8
+  422  1970-01-01 00:23:41.000421 IPCP, Conf-Request (0x01), id 4, length 8
+  423  1970-01-01 00:23:42.000422 IPCP, Conf-Request (0x01), id 4, length 9
+  424  1970-01-01 00:23:43.000423 IPCP, Conf-Request (0x01), id 4, length 10
+  425  1970-01-01 00:23:44.000424 IPCP, Conf-Request (0x01), id 4, length 12
+  426  1970-01-01 00:23:45.000425 IPCP, Conf-Request (0x01), id 4, length 18
+  427  1970-01-01 00:23:46.000426 IPCP, Conf-Request (0x01), id 4, length 8
+  428  1970-01-01 00:23:47.000427 IPCP, Conf-Request (0x01), id 4, length 8
+  429  1970-01-01 00:23:48.000428 IPCP, Conf-Request (0x01), id 4, length 8
+  430  1970-01-01 00:23:49.000429 IPCP, Conf-Request (0x01), id 4, length 9
+  431  1970-01-01 00:23:50.000430 IPCP, Conf-Request (0x01), id 4, length 10
+  432  1970-01-01 00:23:51.000431 IPCP, Conf-Request (0x01), id 4, length 12
+  433  1970-01-01 00:23:52.000432 IPCP, Conf-Request (0x01), id 4, length 18
+  434  1970-01-01 00:23:53.000433 IPCP, Conf-Request (0x01), id 4, length 8
+  435  1970-01-01 00:23:54.000434 IPCP, Conf-Request (0x01), id 4, length 8
+  436  1970-01-01 00:23:55.000435 IPCP, Conf-Request (0x01), id 4, length 8
+  437  1970-01-01 00:23:56.000436 IPCP, Conf-Request (0x01), id 4, length 9
+  438  1970-01-01 00:23:57.000437 IPCP, Conf-Request (0x01), id 4, length 10
+  439  1970-01-01 00:23:58.000438 IPCP, Conf-Request (0x01), id 4, length 12
+  440  1970-01-01 00:23:59.000439 IPCP, Conf-Request (0x01), id 4, length 18
+  441  1970-01-01 00:24:00.000440 IPCP, Conf-Request (0x01), id 4, length 8
+  442  1970-01-01 00:24:01.000441 IPCP, Conf-Request (0x01), id 4, length 8
+  443  1970-01-01 00:24:02.000442 IPCP, Conf-Request (0x01), id 4, length 8
+  444  1970-01-01 00:24:03.000443 IPCP, Conf-Request (0x01), id 4, length 9
+  445  1970-01-01 00:24:04.000444 IPCP, Conf-Request (0x01), id 4, length 10
+  446  1970-01-01 00:24:05.000445 IPCP, Conf-Request (0x01), id 4, length 12
+  447  1970-01-01 00:24:06.000446 IPCP, Conf-Request (0x01), id 4, length 18
+  448  1970-01-01 00:24:07.000447 IPCP, Conf-Request (0x01), id 4, length 8
+  449  1970-01-01 00:24:08.000448 IPCP, Conf-Request (0x01), id 4, length 8
+  450  1970-01-01 00:24:09.000449 IPCP, Conf-Request (0x01), id 4, length 8
+  451  1970-01-01 00:24:10.000450 IPCP, Conf-Request (0x01), id 4, length 9
+  452  1970-01-01 00:24:11.000451 IPCP, Conf-Request (0x01), id 4, length 10
+  453  1970-01-01 00:24:12.000452 IPCP, Conf-Request (0x01), id 4, length 12
+  454  1970-01-01 00:24:13.000453 IPCP, Conf-Request (0x01), id 4, length 18
+  455  1970-01-01 00:24:14.000454 IPCP, Conf-Request (0x01), id 4, length 8
+  456  1970-01-01 00:24:15.000455 IPCP, Conf-Request (0x01), id 4, length 8
+  457  1970-01-01 00:24:16.000456 IPCP, Conf-Request (0x01), id 4, length 8
+  458  1970-01-01 00:24:17.000457 IPCP, Conf-Request (0x01), id 4, length 9
+  459  1970-01-01 00:24:18.000458 IPCP, Conf-Request (0x01), id 4, length 10
+  460  1970-01-01 00:24:19.000459 IPCP, Conf-Request (0x01), id 4, length 12
+  461  1970-01-01 00:24:20.000460 IPCP, Conf-Request (0x01), id 4, length 18
+  462  1970-01-01 00:24:21.000461 IPCP, Conf-Request (0x01), id 4, length 8
+  463  1970-01-01 00:24:22.000462 IPCP, Conf-Request (0x01), id 4, length 8
+  464  1970-01-01 00:24:23.000463 IPCP, Conf-Request (0x01), id 4, length 8
+  465  1970-01-01 00:24:24.000464 IPCP, Conf-Request (0x01), id 4, length 9
+  466  1970-01-01 00:24:25.000465 IPCP, Conf-Request (0x01), id 4, length 10
+  467  1970-01-01 00:24:26.000466 IPCP, Conf-Request (0x01), id 4, length 12
+  468  1970-01-01 00:24:27.000467 IPCP, Conf-Request (0x01), id 4, length 18
+  469  1970-01-01 00:24:28.000468 IPCP, Conf-Request (0x01), id 4, length 8
+  470  1970-01-01 00:24:29.000469 IPCP, Conf-Request (0x01), id 4, length 8
+  471  1970-01-01 00:24:30.000470 IPCP, Conf-Request (0x01), id 4, length 8
+  472  1970-01-01 00:24:31.000471 IPCP, Conf-Request (0x01), id 4, length 9
+  473  1970-01-01 00:24:32.000472 IPCP, Conf-Request (0x01), id 4, length 10
+  474  1970-01-01 00:24:33.000473 IPCP, Conf-Request (0x01), id 4, length 12
+  475  1970-01-01 00:24:34.000474 IPCP, Conf-Request (0x01), id 4, length 18
+  476  1970-01-01 00:24:35.000475 IPCP, Conf-Request (0x01), id 4, length 8
+  477  1970-01-01 00:24:36.000476 IPCP, Conf-Request (0x01), id 4, length 8
+  478  1970-01-01 00:24:37.000477 IPCP, Conf-Request (0x01), id 4, length 8
+  479  1970-01-01 00:24:38.000478 IPCP, Conf-Request (0x01), id 4, length 9
+  480  1970-01-01 00:24:39.000479 IPCP, Conf-Request (0x01), id 4, length 10
+  481  1970-01-01 00:24:40.000480 IPCP, Conf-Request (0x01), id 4, length 12
+  482  1970-01-01 00:24:41.000481 IPCP, Conf-Request (0x01), id 4, length 18
+  483  1970-01-01 00:24:42.000482 IPCP, Conf-Request (0x01), id 4, length 8
+  484  1970-01-01 00:24:43.000483 IPCP, Conf-Request (0x01), id 4, length 8
+  485  1970-01-01 00:24:44.000484 IPCP, Conf-Request (0x01), id 4, length 8
+  486  1970-01-01 00:24:45.000485 IPCP, Conf-Request (0x01), id 4, length 9
+  487  1970-01-01 00:24:46.000486 IPCP, Conf-Request (0x01), id 4, length 10
+  488  1970-01-01 00:24:47.000487 IPCP, Conf-Request (0x01), id 4, length 12
+  489  1970-01-01 00:24:48.000488 IPCP, Conf-Request (0x01), id 4, length 18
+  490  1970-01-01 00:24:49.000489 IPCP, Conf-Request (0x01), id 4, length 8
+  491  1970-01-01 00:24:50.000490 IPCP, Conf-Request (0x01), id 4, length 8
+  492  1970-01-01 00:24:51.000491 IPCP, Conf-Request (0x01), id 4, length 12
+  493  1970-01-01 00:24:52.000492 IPCP, Conf-Request (0x01), id 4, length 10
+  494  1970-01-01 00:24:53.000493 IPCP, Conf-Request (0x01), id 4, length 20
+  495  1970-01-01 00:24:54.000494 IPCP, Conf-Request (0x01), id 4, length 22
+  496  1970-01-01 00:24:55.000495 IPCP, Conf-Request (0x01), id 4, length 24
+  497  1970-01-01 00:24:56.000496 IPCP, Conf-Request (0x01), id 4, length 18
+  498  1970-01-01 00:24:57.000497 IPCP, Conf-Request (0x01), id 4, length 20
+  499  1970-01-01 00:24:58.000498 IPCP, Conf-Request (0x01), id 4, length 21
+  500  1970-01-01 00:24:59.000499 IPCP, Conf-Request (0x01), id 4, length 20
+  501  1970-01-01 00:25:00.000500 IPCP, Conf-Request (0x01), id 4, length 12
+  502  1970-01-01 00:25:01.000501 IPCP, Conf-Request (0x01), id 4, length 16
+  503  1970-01-01 00:25:02.000502 IPCP, Conf-Request (0x01), id 4, length 12
+  504  1970-01-01 00:25:03.000503 IPCP, Conf-Request (0x01), id 4, length 12
+  505  1970-01-01 00:25:04.000504 IP6CP, Conf-Request (0x01), id 5, length 8
+  506  1970-01-01 00:25:05.000505 IP6CP, Conf-Request (0x01), id 5, length 9
+  507  1970-01-01 00:25:06.000506 IP6CP, Conf-Request (0x01), id 5, length 10
+  508  1970-01-01 00:25:07.000507 IP6CP, Conf-Request (0x01), id 5, length 12
+  509  1970-01-01 00:25:08.000508 IP6CP, Conf-Request (0x01), id 5, length 18
+  510  1970-01-01 00:25:09.000509 IP6CP, Conf-Request (0x01), id 5, length 8
+  511  1970-01-01 00:25:10.000510 IP6CP, Conf-Request (0x01), id 5, length 8
+  512  1970-01-01 00:25:11.000511 IP6CP, Conf-Request (0x01), id 5, length 8
+  513  1970-01-01 00:25:12.000512 IP6CP, Conf-Request (0x01), id 5, length 9
+  514  1970-01-01 00:25:13.000513 IP6CP, Conf-Request (0x01), id 5, length 10
+  515  1970-01-01 00:25:14.000514 IP6CP, Conf-Request (0x01), id 5, length 12
+  516  1970-01-01 00:25:15.000515 IP6CP, Conf-Request (0x01), id 5, length 18
+  517  1970-01-01 00:25:16.000516 IP6CP, Conf-Request (0x01), id 5, length 8
+  518  1970-01-01 00:25:17.000517 IP6CP, Conf-Request (0x01), id 5, length 8
+  519  1970-01-01 00:25:18.000518 IP6CP, Conf-Request (0x01), id 5, length 8
+  520  1970-01-01 00:25:19.000519 IP6CP, Conf-Request (0x01), id 5, length 9
+  521  1970-01-01 00:25:20.000520 IP6CP, Conf-Request (0x01), id 5, length 10
+  522  1970-01-01 00:25:21.000521 IP6CP, Conf-Request (0x01), id 5, length 12
+  523  1970-01-01 00:25:22.000522 IP6CP, Conf-Request (0x01), id 5, length 18
+  524  1970-01-01 00:25:23.000523 IP6CP, Conf-Request (0x01), id 5, length 8
+  525  1970-01-01 00:25:24.000524 IP6CP, Conf-Request (0x01), id 5, length 8
+  526  1970-01-01 00:25:25.000525 IP6CP, Conf-Request (0x01), id 5, length 8
+  527  1970-01-01 00:25:26.000526 IP6CP, Conf-Request (0x01), id 5, length 9
+  528  1970-01-01 00:25:27.000527 IP6CP, Conf-Request (0x01), id 5, length 10
+  529  1970-01-01 00:25:28.000528 IP6CP, Conf-Request (0x01), id 5, length 12
+  530  1970-01-01 00:25:29.000529 IP6CP, Conf-Request (0x01), id 5, length 18
+  531  1970-01-01 00:25:30.000530 IP6CP, Conf-Request (0x01), id 5, length 8
+  532  1970-01-01 00:25:31.000531 IP6CP, Conf-Request (0x01), id 5, length 8
+  533  1970-01-01 00:25:32.000532 IP6CP, Conf-Request (0x01), id 5, length 16
+  534  1970-01-01 00:25:33.000533 IP6CP, Conf-Request (0x01), id 5, length 10
+  535  1970-01-01 00:25:34.000534 CCP, Conf-Request (0x01), id 6, length 21
+  536  1970-01-01 00:25:35.000535 CCP, Conf-Request (0x01), id 6, length 24
+  537  1970-01-01 00:25:36.000536 CCP, Conf-Request (0x01), id 6, length 31
+  538  1970-01-01 00:25:37.000537 CCP, Conf-Request (0x01), id 6, length 15
+  539  1970-01-01 00:25:38.000538 CCP, Conf-Request (0x01), id 6, length 30
+  540  1970-01-01 00:25:39.000539 CCP, Conf-Request (0x01), id 6, length 17
+  541  1970-01-01 00:25:40.000540 CCP, Conf-Request (0x01), id 6, length 28
+  542  1970-01-01 00:25:41.000541 CCP, Conf-Request (0x01), id 6, length 21
+  543  1970-01-01 00:25:42.000542 CCP, Conf-Request (0x01), id 6, length 24
+  544  1970-01-01 00:25:43.000543 CCP, Conf-Request (0x01), id 6, length 31
+  545  1970-01-01 00:25:44.000544 CCP, Conf-Request (0x01), id 6, length 15
+  546  1970-01-01 00:25:45.000545 CCP, Conf-Request (0x01), id 6, length 30
+  547  1970-01-01 00:25:46.000546 CCP, Conf-Request (0x01), id 6, length 17
+  548  1970-01-01 00:25:47.000547 CCP, Conf-Request (0x01), id 6, length 28
+  549  1970-01-01 00:25:48.000548 CCP, Conf-Request (0x01), id 6, length 21
+  550  1970-01-01 00:25:49.000549 CCP, Conf-Request (0x01), id 6, length 24
+  551  1970-01-01 00:25:50.000550 CCP, Conf-Request (0x01), id 6, length 31
+  552  1970-01-01 00:25:51.000551 CCP, Conf-Request (0x01), id 6, length 15
+  553  1970-01-01 00:25:52.000552 CCP, Conf-Request (0x01), id 6, length 30
+  554  1970-01-01 00:25:53.000553 CCP, Conf-Request (0x01), id 6, length 17
+  555  1970-01-01 00:25:54.000554 CCP, Conf-Request (0x01), id 6, length 28
+  556  1970-01-01 00:25:55.000555 CCP, Conf-Request (0x01), id 6, length 21
+  557  1970-01-01 00:25:56.000556 CCP, Conf-Request (0x01), id 6, length 24
+  558  1970-01-01 00:25:57.000557 CCP, Conf-Request (0x01), id 6, length 31
+  559  1970-01-01 00:25:58.000558 CCP, Conf-Request (0x01), id 6, length 15
+  560  1970-01-01 00:25:59.000559 CCP, Conf-Request (0x01), id 6, length 30
+  561  1970-01-01 00:26:00.000560 CCP, Conf-Request (0x01), id 6, length 17
+  562  1970-01-01 00:26:01.000561 CCP, Conf-Request (0x01), id 6, length 28
+  563  1970-01-01 00:26:02.000562 CCP, Conf-Request (0x01), id 6, length 21
+  564  1970-01-01 00:26:03.000563 CCP, Conf-Request (0x01), id 6, length 24
+  565  1970-01-01 00:26:04.000564 CCP, Conf-Request (0x01), id 6, length 31
+  566  1970-01-01 00:26:05.000565 CCP, Conf-Request (0x01), id 6, length 15
+  567  1970-01-01 00:26:06.000566 CCP, Conf-Request (0x01), id 6, length 30
+  568  1970-01-01 00:26:07.000567 CCP, Conf-Request (0x01), id 6, length 17
+  569  1970-01-01 00:26:08.000568 CCP, Conf-Request (0x01), id 6, length 28
+  570  1970-01-01 00:26:09.000569 CCP, Conf-Request (0x01), id 6, length 21
+  571  1970-01-01 00:26:10.000570 CCP, Conf-Request (0x01), id 6, length 24
+  572  1970-01-01 00:26:11.000571 CCP, Conf-Request (0x01), id 6, length 31
+  573  1970-01-01 00:26:12.000572 CCP, Conf-Request (0x01), id 6, length 15
+  574  1970-01-01 00:26:13.000573 CCP, Conf-Request (0x01), id 6, length 30
+  575  1970-01-01 00:26:14.000574 CCP, Conf-Request (0x01), id 6, length 17
+  576  1970-01-01 00:26:15.000575 CCP, Conf-Request (0x01), id 6, length 28
+  577  1970-01-01 00:26:16.000576 CCP, Conf-Request (0x01), id 6, length 21
+  578  1970-01-01 00:26:17.000577 CCP, Conf-Request (0x01), id 6, length 24
+  579  1970-01-01 00:26:18.000578 CCP, Conf-Request (0x01), id 6, length 31
+  580  1970-01-01 00:26:19.000579 CCP, Conf-Request (0x01), id 6, length 15
+  581  1970-01-01 00:26:20.000580 CCP, Conf-Request (0x01), id 6, length 30
+  582  1970-01-01 00:26:21.000581 CCP, Conf-Request (0x01), id 6, length 17
+  583  1970-01-01 00:26:22.000582 CCP, Conf-Request (0x01), id 6, length 28
+  584  1970-01-01 00:26:23.000583 CCP, Conf-Request (0x01), id 6, length 21
+  585  1970-01-01 00:26:24.000584 CCP, Conf-Request (0x01), id 6, length 25
+  586  1970-01-01 00:26:25.000585 CCP, Conf-Request (0x01), id 6, length 25
+  587  1970-01-01 00:26:26.000586 CCP, Conf-Request (0x01), id 6, length 10
+  588  1970-01-01 00:26:27.000587 CCP, Reset-Req (0x0e), id 7, length 8
+  589  1970-01-01 00:26:28.000588 CCP, Reset-Ack (0x0f), id 7, length 8
+  590  1970-01-01 00:26:29.000589 CCP, Conf-Request (0x01), id 7, length 8
+  591  1970-01-01 00:26:30.000590 CCP, Unknown Opcode (0x63), id 7, length 8
+  592  1970-01-01 00:26:31.000591 BACP, Conf-Request (0x01), id 8, length 8
+  593  1970-01-01 00:26:32.000592 BACP, Conf-Request (0x01), id 8, length 9
+  594  1970-01-01 00:26:33.000593 BACP, Conf-Request (0x01), id 8, length 10
+  595  1970-01-01 00:26:34.000594 BACP, Conf-Request (0x01), id 8, length 12
+  596  1970-01-01 00:26:35.000595 BACP, Conf-Request (0x01), id 8, length 18
+  597  1970-01-01 00:26:36.000596 BACP, Conf-Request (0x01), id 8, length 8
+  598  1970-01-01 00:26:37.000597 BACP, Conf-Request (0x01), id 8, length 8
+  599  1970-01-01 00:26:38.000598 BACP, Conf-Request (0x01), id 8, length 8
+  600  1970-01-01 00:26:39.000599 BACP, Conf-Request (0x01), id 8, length 9
+  601  1970-01-01 00:26:40.000600 BACP, Conf-Request (0x01), id 8, length 10
+  602  1970-01-01 00:26:41.000601 BACP, Conf-Request (0x01), id 8, length 12
+  603  1970-01-01 00:26:42.000602 BACP, Conf-Request (0x01), id 8, length 18
+  604  1970-01-01 00:26:43.000603 BACP, Conf-Request (0x01), id 8, length 8
+  605  1970-01-01 00:26:44.000604 BACP, Conf-Request (0x01), id 8, length 8
+  606  1970-01-01 00:26:45.000605 BACP, Conf-Request (0x01), id 8, length 8
+  607  1970-01-01 00:26:46.000606 BACP, Conf-Request (0x01), id 8, length 9
+  608  1970-01-01 00:26:47.000607 BACP, Conf-Request (0x01), id 8, length 10
+  609  1970-01-01 00:26:48.000608 BACP, Conf-Request (0x01), id 8, length 12
+  610  1970-01-01 00:26:49.000609 BACP, Conf-Request (0x01), id 8, length 18
+  611  1970-01-01 00:26:50.000610 BACP, Conf-Request (0x01), id 8, length 8
+  612  1970-01-01 00:26:51.000611 BACP, Conf-Request (0x01), id 8, length 8
+  613  1970-01-01 00:26:52.000612 BACP, Conf-Request (0x01), id 8, length 12
+  614  1970-01-01 00:26:53.000613 OSICP, Conf-Request (0x01), id 9, length 10
+  615  1970-01-01 00:26:54.000614 MPLSCP, Conf-Request (0x01), id 9, length 10
+  616  1970-01-01 00:26:55.000615 
+  617  1970-01-01 00:26:56.000616 NSCP 
+	0x0000:  0102 0304
+  618  1970-01-01 00:26:57.000617 LQM 
+	0x0000:  0102 0304
+  619  1970-01-01 00:26:58.000618 compressed PPP data
+  620  1970-01-01 00:26:59.000619 HELLO 
+	0x0000:  0102 0304
+  621  1970-01-01 00:27:00.000620 unknown PPP protocol (0x1234) 
+	0x0000:  0102 0304
+  622  1970-01-01 00:27:01.000621 BRPDU 
+	0x0000:  0102 0304
+  623  1970-01-01 00:27:02.000622 CHAP, unknown (0x00), id 10
+  624  1970-01-01 00:27:03.000623 PAP, unknown (0x00), id 11
+  625  1970-01-01 00:27:04.000624 CHAP, unknown (0x00), id 10
+  626  1970-01-01 00:27:05.000625 PAP, unknown (0x00), id 11
+  627  1970-01-01 00:27:06.000626 CHAP, unknown (0x00), id 10
+  628  1970-01-01 00:27:07.000627 PAP, unknown (0x00), id 11
+  629  1970-01-01 00:27:08.000628 CHAP, unknown (0x00), id 10
+  630  1970-01-01 00:27:09.000629 PAP, unknown (0x00), id 11
+  631  1970-01-01 00:27:10.000630 CHAP, unknown (0x00), id 10
+  632  1970-01-01 00:27:11.000631 PAP, unknown (0x00), id 11
+  633  1970-01-01 00:27:12.000632 CHAP, unknown (0x00), id 10
+  634  1970-01-01 00:27:13.000633 PAP, unknown (0x00), id 11
+  635  1970-01-01 00:27:14.000634 CHAP, Challenge (0x01), id 10
+  636  1970-01-01 00:27:15.000635 PAP, Auth-Req (0x01), id 11[|pap]
+  637  1970-01-01 00:27:16.000636 CHAP, Challenge (0x01), id 10, Value aabbccdd, Name name
+  638  1970-01-01 00:27:17.000637 PAP, Auth-Req (0x01), id 11, Peer M-*M-;M-LM-]
+  639  1970-01-01 00:27:18.000638 CHAP, Challenge (0x01), id 10, Value 11111111111111111111111111111111, Name host
+  640  1970-01-01 00:27:19.000639 PAP, Auth-Req (0x01), id 11, Peer ^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q
+  641  1970-01-01 00:27:20.000640 CHAP, Challenge (0x01), id 10
+  642  1970-01-01 00:27:21.000641 PAP, Auth-Req (0x01), id 11
+  643  1970-01-01 00:27:22.000642 CHAP, Challenge (0x01), id 10
+  644  1970-01-01 00:27:23.000643 PAP, Auth-Req (0x01), id 11
+  645  1970-01-01 00:27:24.000644 CHAP, Challenge (0x01), id 10
+  646  1970-01-01 00:27:25.000645 PAP, Auth-Req (0x01), id 11[|pap]
+  647  1970-01-01 00:27:26.000646 CHAP, Response (0x02), id 10
+  648  1970-01-01 00:27:27.000647 PAP, Auth-ACK (0x02), id 11[|pap]
+  649  1970-01-01 00:27:28.000648 CHAP, Response (0x02), id 10, Value aabbccdd, Name name
+  650  1970-01-01 00:27:29.000649 PAP, Auth-ACK (0x02), id 11, Msg M-*M-;M-LM-]
+  651  1970-01-01 00:27:30.000650 CHAP, Response (0x02), id 10, Value 11111111111111111111111111111111, Name host
+  652  1970-01-01 00:27:31.000651 PAP, Auth-ACK (0x02), id 11, Msg ^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q
+  653  1970-01-01 00:27:32.000652 CHAP, Response (0x02), id 10
+  654  1970-01-01 00:27:33.000653 PAP, Auth-ACK (0x02), id 11
+  655  1970-01-01 00:27:34.000654 CHAP, Response (0x02), id 10
+  656  1970-01-01 00:27:35.000655 PAP, Auth-ACK (0x02), id 11
+  657  1970-01-01 00:27:36.000656 CHAP, Response (0x02), id 10
+  658  1970-01-01 00:27:37.000657 PAP, Auth-ACK (0x02), id 11
+  659  1970-01-01 00:27:38.000658 CHAP, Success (0x03), id 10, Msg 
+  660  1970-01-01 00:27:39.000659 PAP, Auth-NACK (0x03), id 11[|pap]
+  661  1970-01-01 00:27:40.000660 CHAP, Success (0x03), id 10, Msg ^DM-*M-;M-LM-]name
+  662  1970-01-01 00:27:41.000661 PAP, Auth-NACK (0x03), id 11, Msg M-*M-;M-LM-]
+  663  1970-01-01 00:27:42.000662 CHAP, Success (0x03), id 10, Msg ^P^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Qhost
+  664  1970-01-01 00:27:43.000663 PAP, Auth-NACK (0x03), id 11, Msg ^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q
+  665  1970-01-01 00:27:44.000664 CHAP, Success (0x03), id 10, Msg ^Hab
+  666  1970-01-01 00:27:45.000665 PAP, Auth-NACK (0x03), id 11
+  667  1970-01-01 00:27:46.000666 CHAP, Success (0x03), id 10, Msg Welcome^A
+  668  1970-01-01 00:27:47.000667 PAP, Auth-NACK (0x03), id 11
+  669  1970-01-01 00:27:48.000668 CHAP, Success (0x03), id 10, Msg ^E
+  670  1970-01-01 00:27:49.000669 PAP, Auth-NACK (0x03), id 11
+  671  1970-01-01 00:27:50.000670 CHAP, Fail (0x04), id 10, Msg 
+  672  1970-01-01 00:27:51.000671 PAP, unknown (0x04), id 11
+  673  1970-01-01 00:27:52.000672 CHAP, Fail (0x04), id 10, Msg ^DM-*M-;M-LM-]name
+  674  1970-01-01 00:27:53.000673 PAP, unknown (0x04), id 11
+  675  1970-01-01 00:27:54.000674 CHAP, Fail (0x04), id 10, Msg ^P^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Qhost
+  676  1970-01-01 00:27:55.000675 PAP, unknown (0x04), id 11
+  677  1970-01-01 00:27:56.000676 CHAP, Fail (0x04), id 10, Msg ^Hab
+  678  1970-01-01 00:27:57.000677 PAP, unknown (0x04), id 11
+  679  1970-01-01 00:27:58.000678 CHAP, Fail (0x04), id 10, Msg Welcome^A
+  680  1970-01-01 00:27:59.000679 PAP, unknown (0x04), id 11
+  681  1970-01-01 00:28:00.000680 CHAP, Fail (0x04), id 10, Msg ^E
+  682  1970-01-01 00:28:01.000681 PAP, unknown (0x04), id 11
+  683  1970-01-01 00:28:02.000682 CHAP, unknown (0x05), id 10
+  684  1970-01-01 00:28:03.000683 PAP, unknown (0x05), id 11
+  685  1970-01-01 00:28:04.000684 CHAP, unknown (0x05), id 10
+  686  1970-01-01 00:28:05.000685 PAP, unknown (0x05), id 11
+  687  1970-01-01 00:28:06.000686 CHAP, unknown (0x05), id 10
+  688  1970-01-01 00:28:07.000687 PAP, unknown (0x05), id 11
+  689  1970-01-01 00:28:08.000688 CHAP, unknown (0x05), id 10
+  690  1970-01-01 00:28:09.000689 PAP, unknown (0x05), id 11
+  691  1970-01-01 00:28:10.000690 CHAP, unknown (0x05), id 10
+  692  1970-01-01 00:28:11.000691 PAP, unknown (0x05), id 11
+  693  1970-01-01 00:28:12.000692 CHAP, unknown (0x05), id 10
+  694  1970-01-01 00:28:13.000693 PAP, unknown (0x05), id 11
+  695  1970-01-01 00:28:14.000694 PAP, Auth-Req (0x01), id 1, Peer user, Name pass
+  696  1970-01-01 00:28:15.000695 PAP, Auth-Req (0x01), id 1, Peer user
+  697  1970-01-01 00:28:16.000696 PAP, Auth-Req (0x01), id 1
+  698  1970-01-01 00:28:17.000697 PAP, Auth-ACK (0x02), id 1, Msg ok
+  699  1970-01-01 00:28:18.000698 PAP, Auth-NACK (0x03), id 1
+  700  1970-01-01 00:28:19.000699 PAP, Auth-ACK (0x02), id 1
+  701  1970-01-01 00:28:20.000700 PAP, Auth-Req (0x01), id 1, length 40 > packet size
+  702  1970-01-01 00:28:21.000701 PAP, Auth-Req (0x01), id 1, length 3 < PAP header length
+  703  1970-01-01 00:28:22.000702 CHAP, Challenge (0x01), id 1, Value 61616161, Name  [|ppp]
+  704  1970-01-01 00:28:23.000703 CHAP, Challenge (0x01), id 1
+  705  1970-01-01 00:28:24.000704 LCP, [|LCP]
+  706  1970-01-01 00:28:25.000705 LCP, [|LCP]
+  707  1970-01-01 00:28:26.000706 LCP, [|LCP]
+  708  1970-01-01 00:28:27.000707 [|chap]
+  709  1970-01-01 00:28:28.000708 [|chap 0x01]
+  710  1970-01-01 00:28:29.000709 [|chap 0x01]
+  711  1970-01-01 00:28:30.000710 [|pap]
+  712  1970-01-01 00:28:31.000711 [|pap 0x01]
+  713  1970-01-01 00:28:32.000712 [|pap 0x01]
+  714  1970-01-01 00:28:33.000713 MLPPP, seq 0x000, Flags [none], length 36
+  715  1970-01-01 00:28:34.000714 MLPPP, seq 0x000, Flags [end], length 36
+  716  1970-01-01 00:28:35.000715 MLPPP, seq 0x000, Flags [begin], length 36
+  717  1970-01-01 00:28:36.000716 MLPPP, seq 0x000, Flags [begin, end], length 36
+  718  1970-01-01 00:28:37.000717 MLPPP, seq 0xf00, Flags [none], length 36
+  719  1970-01-01 00:28:38.000718 MLPPP, [|mlppp]
+  720  1970-01-01 00:28:39.000719 MLPPP, [|mlppp]
+  721  1970-01-01 00:28:40.000720 IP 10.0.0.1.1 > 10.0.0.2.2: UDP, length 2
+  722  1970-01-01 00:28:41.000721 IP6 fe80::1.1 > fe80::2.2: UDP, length 0
+  723  1970-01-01 00:28:42.000722 IPX 00020001.00:02:00:0a:00:00.6162 > 00004011.66:cc:0a:00:00:01.0a00: ipx-#a00 0
+  724  1970-01-01 00:28:43.000723 OSI NLPID 0x45 unknown, length: 30
+	0x0000:  4500 001e 0001 0000 4011 66cc 0a00 0001
+	0x0010:  0a00 0002 0001 0002 000a 0000 6162
+  725  1970-01-01 00:28:44.000724 MPLS (label 282624, tc 0, ttl 30) (label 16, tc 0, ttl 0) (label 262422, tc 3, ttl 204) (label 40960, tc 0, ttl 1) (label 40960, tc 0, ttl 2) (label 16, tc 0, ttl 2) (label 160, tc 0, ttl 0) (invalid)
+  726  1970-01-01 00:28:45.000725 MPLS (label 282624, tc 0, ttl 30) (label 16, tc 0, ttl 0) (label 262422, tc 3, ttl 204) (label 40960, tc 0, ttl 1) (label 40960, tc 0, ttl 2) (label 16, tc 0, ttl 2) (label 160, tc 0, ttl 0) (invalid)
+  727  1970-01-01 00:28:46.000726 IP 10.0.0.1.1 > 10.0.0.2.2: UDP, length 2
+  728  1970-01-01 00:28:47.000727 IP 10.0.0.1.1 > 10.0.0.2.2: UDP, length 2
+  729  1970-01-01 00:28:48.000728 IP6 fe80::1.1 > fe80::2.2: UDP, length 0
+  730  1970-01-01 00:28:49.000729 unknown PPP protocol (0x0081) 
+	0x0000:  3745 0000 1e00 0100 0040 1166 cc0a 0000
+	0x0010:  010a 0000 0200 0100 0200 0a00 0061 62
+  731  1970-01-01 00:28:50.000730 LCP, Conf-Request (0x01), id 1, length 35
+  732  1970-01-01 00:28:51.000731 LCP, Conf-Request (0x01), id 1, length 35
+  733  1970-01-01 00:28:52.000732 LCP, Conf-Request (0x01), id 1, length 35
+  734  1970-01-01 00:28:53.000733 IP 10.0.0.1.0 > 10.0.0.2.0: truncated-udplength 0
+  735  1970-01-01 00:28:54.000734 IP 10.0.0.1.0 > 10.0.0.2.0: truncated-udplength 0
+  736  1970-01-01 00:28:55.000735 IPCP, Conf-Request (0x01), id 1, length 35
+  737  1970-01-01 00:28:56.000736  [|ppp]
+  738  1970-01-01 00:28:57.000737  [|ppp]
+  739  1970-01-01 00:28:58.000738  [|ppp]
+  740  1970-01-01 00:28:59.000739  [|ppp]
+  741  1970-01-01 00:29:00.000740 unknown PPP protocol (0x00ff) 
+	0x0000:  03c0 2101 0100 0801 0405 dc
+  742  1970-01-01 00:29:01.000741  [|ppp]
+  743  1970-01-01 00:29:02.000742 IP 10.0.0.1.0 > 10.0.0.2.0: truncated-udplength 0
+  744  1970-01-01 00:29:03.000743 unknown PPP protocol (0x007d) 
+  745  1970-01-01 00:29:04.000744 unknown PPP protocol (0xffff) 
+	0x0000:  03c0 2101 0100 0801 0405 dc
+  746  1970-01-01 00:29:05.000745  [|ppp]
+  747  1970-01-01 00:29:06.000746 unknown PPP protocol (0xff21) 
+	0x0000:  4500 001c 0001 0000 4011 66ce 0a00 0001
+	0x0010:  0a00 0002 0000 0000 0000 0000
+  748  1970-01-01 00:29:07.000747 unknown PPP protocol (0xff7d) 
+  749  1970-01-01 00:29:08.000748 unknown PPP protocol (0x00ff) 
+	0x0000:  03c0 2101 0100 0801 0405 dc
+  750  1970-01-01 00:29:09.000749  [|ppp]
+  751  1970-01-01 00:29:10.000750 IP 10.0.0.1.0 > 10.0.0.2.0: truncated-udplength 0
+  752  1970-01-01 00:29:11.000751 unknown PPP protocol (0x007d) 
+  753  1970-01-01 00:29:12.000752 unknown PPP protocol (0x007d) 
+	0x0000:  23ff 7d23 c021 0101 0008 7d21 0405 dc
+  754  1970-01-01 00:29:13.000753 unknown PPP protocol (0x007d) 
+	0x0000:  237d
+  755  1970-01-01 00:29:14.000754 unknown PPP protocol (0x007d) 
+	0x0000:  2321 4500 001c 0001 0000 4011 66ce 0a00
+	0x0010:  0001 0a00 0002 0000 0000 0000 0000
+  756  1970-01-01 00:29:15.000755 unknown PPP protocol (0x007d) 
+	0x0000:  237d 5d7d
+  757  1970-01-01 00:29:16.000756  [|ppp]
+  758  1970-01-01 00:29:17.000757  [|ppp]
+  759  1970-01-01 00:29:18.000758 LCP, [|LCP]
+  760  1970-01-01 00:29:19.000759 LCP, [|LCP]
+  761  1970-01-01 00:29:20.000760 LCP, Conf-Request (0x01), id 1, length 35
+  762  1970-01-01 00:29:21.000761 LCP, Conf-Request (0x01), id 1, length 35
+  763  1970-01-01 00:29:22.000762 LCP, Conf-Request (0x01), id 1, length 35
+  764  1970-01-01 00:29:23.000763 LCP, Conf-Request (0x01), id 1, length 35
+  765  1970-01-01 00:29:24.000764 LCP, Conf-Request (0x01), id 1, length 35
+  766  1970-01-01 00:29:25.000765 LCP, Conf-Request (0x01), id 1, length 35
+  767  1970-01-01 00:29:26.000766 LCP, Conf-Request (0x01), id 1, length 35
+  768  1970-01-01 00:29:27.000767 LCP, Conf-Request (0x01), id 1, length 35
+  769  1970-01-01 00:29:28.000768 LCP, Conf-Request (0x01), id 1, length 35
+  770  1970-01-01 00:29:29.000769 LCP, Conf-Request (0x01), id 1, length 35
+  771  1970-01-01 00:29:30.000770 LCP, Conf-Request (0x01), id 1, length 35
+  772  1970-01-01 00:29:31.000771 LCP, Conf-Request (0x01), id 1, length 35
+  773  1970-01-01 00:29:32.000772 LCP, Conf-Request (0x01), id 1, length 35
+  774  1970-01-01 00:29:33.000773 LCP, Conf-Request (0x01), id 1, length 35
+  775  1970-01-01 00:29:34.000774 LCP, Conf-Request (0x01), id 1, length 35
+  776  1970-01-01 00:29:35.000775 LCP, Conf-Request (0x01), id 1, length 35
+  777  1970-01-01 00:29:36.000776 LCP, Conf-Request (0x01), id 1, length 35
+  778  1970-01-01 00:29:37.000777 LCP, Conf-Request (0x01), id 1, length 35
+  779  1970-01-01 00:29:38.000778 LCP, Conf-Request (0x01), id 1, length 35
+  780  1970-01-01 00:29:39.000779 LCP, Conf-Request (0x01), id 1, length 35
+  781  1970-01-01 00:29:40.000780 LCP, Conf-Request (0x01), id 1, length 35
+  782  1970-01-01 00:29:41.000781 LCP, Conf-Request (0x01), id 1, length 35
+  783  1970-01-01 00:29:42.000782 LCP, Conf-Request (0x01), id 1, length 35
+  784  1970-01-01 00:29:43.000783 LCP, Conf-Request (0x01), id 1, length 35
+  785  1970-01-01 00:29:44.000784 LCP, Conf-Request (0x01), id 1, length 35
+  786  1970-01-01 00:29:45.000785 LCP, Conf-Request (0x01), id 1, length 35
+  787  1970-01-01 00:29:46.000786 LCP, Conf-Request (0x01), id 1, length 35
+  788  1970-01-01 00:29:47.000787 LCP, Conf-Request (0x01), id 1, length 35
+  789  1970-01-01 00:29:48.000788 LCP, Conf-Request (0x01), id 1, length 35
+  790  1970-01-01 00:29:49.000789 LCP, Conf-Request (0x01), id 1, length 35
+  791  1970-01-01 00:29:50.000790 LCP, Conf-Request (0x01), id 1, length 35

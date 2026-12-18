@@ -1,0 +1,7 @@
+    1  1970-01-01 00:16:40.000000 LCP (0xc021), length 37: LCP, Conf-Request (0x01), id 1, length 35
+    2  1970-01-01 00:16:41.000001 In  LCP (0xc021), length 37: LCP, Conf-Request (0x01), id 1, length 35
+    3  1970-01-01 00:16:42.000002 Out IP (0x0021), length 32: 10.0.0.1.0 > 10.0.0.2.0: truncated-udplength 0
+    4  1970-01-01 00:16:43.000003 IP (0x0021), length 30: 10.0.0.1.0 > 10.0.0.2.0: truncated-udplength 0
+    5  1970-01-01 00:16:44.000004 IP (0x0021), length 29: 10.0.0.1.0 > 10.0.0.2.0: truncated-udplength 0
+    6  1970-01-01 00:16:45.000005 unknown (0x1234), length 6
+    7  1970-01-01 00:16:46.000006  [|ppp]

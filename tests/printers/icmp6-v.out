@@ -1,0 +1,1478 @@
+    1  1970-01-01 00:16:40.000000 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, destination unreachable, unreachable route fe80::1
+    2  1970-01-01 00:16:41.000001 IP6 (hlim 255, next-header ICMPv6 (58), payload length 68) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, destination unreachable, unreachable route fe80::1
+    3  1970-01-01 00:16:42.000002 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, destination unreachable,  unreachable prohibited fe80::1
+    4  1970-01-01 00:16:43.000003 IP6 (hlim 255, next-header ICMPv6 (58), payload length 68) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, destination unreachable,  unreachable prohibited fe80::1
+    5  1970-01-01 00:16:44.000004 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, destination unreachable, beyond scope fe80::1, source address 2001:db8::5
+    6  1970-01-01 00:16:45.000005 IP6 (hlim 255, next-header ICMPv6 (58), payload length 68) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, destination unreachable, beyond scope fe80::1, source address 2001:db8::5
+    7  1970-01-01 00:16:46.000006 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, destination unreachable, unreachable address fe80::1
+    8  1970-01-01 00:16:47.000007 IP6 (hlim 255, next-header ICMPv6 (58), payload length 68) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, destination unreachable, unreachable address fe80::1
+    9  1970-01-01 00:16:48.000008 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, destination unreachable, unreachable port, fe80::1 udp port 53
+   10  1970-01-01 00:16:49.000009 IP6 (hlim 255, next-header ICMPv6 (58), payload length 68) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, destination unreachable, unreachable port, fe80::1 tcp port 80
+   11  1970-01-01 00:16:50.000010 IP6 (hlim 255, next-header ICMPv6 (58), payload length 64) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, destination unreachable, unreachable port, ff02::1 udp port 9
+   12  1970-01-01 00:16:51.000011 IP6 (hlim 255, next-header ICMPv6 (58), payload length 60) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, destination unreachable, unreachable port, ff02::1 udp port 9
+   13  1970-01-01 00:16:52.000012 IP6 (hlim 255, next-header ICMPv6 (58), payload length 58) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, destination unreachable, unreachable port [|icmp6]
+   14  1970-01-01 00:16:53.000013 IP6 (hlim 255, next-header ICMPv6 (58), payload length 60) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, destination unreachable, unreachable port, ff02::1 udp port 9
+   15  1970-01-01 00:16:54.000014 IP6 (hlim 255, next-header ICMPv6 (58), payload length 60) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, destination unreachable, unreachable port [|icmp6]
+   16  1970-01-01 00:16:55.000015 IP6 (hlim 255, next-header ICMPv6 (58), payload length 76) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, destination unreachable, unreachable port, ff02::1 udp port 9
+   17  1970-01-01 00:16:56.000016 IP6 (hlim 255, next-header ICMPv6 (58), payload length 49) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, destination unreachable, unreachable port [|icmp6]
+   18  1970-01-01 00:16:57.000017 IP6 (hlim 255, next-header ICMPv6 (58), payload length 49) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, destination unreachable, unreachable port [|icmp6]
+   19  1970-01-01 00:16:58.000018 IP6 (hlim 255, next-header ICMPv6 (58), payload length 50) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, destination unreachable, unreachable port [|icmp6]
+   20  1970-01-01 00:16:59.000019 IP6 (hlim 255, next-header ICMPv6 (58), payload length 50) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, destination unreachable, unreachable port [|icmp6]
+   21  1970-01-01 00:17:00.000020 IP6 (hlim 255, next-header ICMPv6 (58), payload length 14) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, destination unreachable, unreachable port [|icmp6]
+   22  1970-01-01 00:17:01.000021 IP6 (hlim 255, next-header ICMPv6 (58), payload length 8) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, destination unreachable, unreachable port [|icmp6]
+   23  1970-01-01 00:17:02.000022 IP6 (hlim 255, next-header ICMPv6 (58), payload length 49) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, destination unreachable, unreachable port [|icmp6]
+   24  1970-01-01 00:17:03.000023 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, destination unreachable, unknown unreach code (5)
+	0x0000:  0105 5dac 0000 0000 6000 0000 0008 11ff
+	0x0010:  2001 0db8 0000 0000 0000 0000 0000 0005
+	0x0020:  fe80 0000 0000 0000 0000 0000 0000 0001
+	0x0030:  04d2 0035 0008 0000
+   25  1970-01-01 00:17:04.000024 IP6 (hlim 255, next-header ICMPv6 (58), payload length 68) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, destination unreachable, unknown unreach code (5)
+	0x0000:  0105 147e 0000 0000 6000 0000 0014 06ff
+	0x0010:  2001 0db8 0000 0000 0000 0000 0000 0005
+	0x0020:  fe80 0000 0000 0000 0000 0000 0000 0001
+	0x0030:  04d2 0050 0000 0001 0000 0000 5002 0400
+	0x0040:  0000 0000
+   26  1970-01-01 00:17:05.000025 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, destination unreachable, unknown unreach code (6)
+	0x0000:  0106 5dab 0000 0000 6000 0000 0008 11ff
+	0x0010:  2001 0db8 0000 0000 0000 0000 0000 0005
+	0x0020:  fe80 0000 0000 0000 0000 0000 0000 0001
+	0x0030:  04d2 0035 0008 0000
+   27  1970-01-01 00:17:06.000026 IP6 (hlim 255, next-header ICMPv6 (58), payload length 68) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, destination unreachable, unknown unreach code (6)
+	0x0000:  0106 147d 0000 0000 6000 0000 0014 06ff
+	0x0010:  2001 0db8 0000 0000 0000 0000 0000 0005
+	0x0020:  fe80 0000 0000 0000 0000 0000 0000 0001
+	0x0030:  04d2 0050 0000 0001 0000 0000 5002 0400
+	0x0040:  0000 0000
+   28  1970-01-01 00:17:07.000027 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, destination unreachable, unknown unreach code (7)
+	0x0000:  0107 5daa 0000 0000 6000 0000 0008 11ff
+	0x0010:  2001 0db8 0000 0000 0000 0000 0000 0005
+	0x0020:  fe80 0000 0000 0000 0000 0000 0000 0001
+	0x0030:  04d2 0035 0008 0000
+   29  1970-01-01 00:17:08.000028 IP6 (hlim 255, next-header ICMPv6 (58), payload length 68) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, destination unreachable, unknown unreach code (7)
+	0x0000:  0107 147c 0000 0000 6000 0000 0014 06ff
+	0x0010:  2001 0db8 0000 0000 0000 0000 0000 0005
+	0x0020:  fe80 0000 0000 0000 0000 0000 0000 0001
+	0x0030:  04d2 0050 0000 0001 0000 0000 5002 0400
+	0x0040:  0000 0000
+   30  1970-01-01 00:17:09.000029 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, destination unreachable, unknown unreach code (8)
+	0x0000:  0108 5da9 0000 0000 6000 0000 0008 11ff
+	0x0010:  2001 0db8 0000 0000 0000 0000 0000 0005
+	0x0020:  fe80 0000 0000 0000 0000 0000 0000 0001
+	0x0030:  04d2 0035 0008 0000
+   31  1970-01-01 00:17:10.000030 IP6 (hlim 255, next-header ICMPv6 (58), payload length 68) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, destination unreachable, unknown unreach code (8)
+	0x0000:  0108 147b 0000 0000 6000 0000 0014 06ff
+	0x0010:  2001 0db8 0000 0000 0000 0000 0000 0005
+	0x0020:  fe80 0000 0000 0000 0000 0000 0000 0001
+	0x0030:  04d2 0050 0000 0001 0000 0000 5002 0400
+	0x0040:  0000 0000
+   32  1970-01-01 00:17:11.000031 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, packet too big, mtu 1280
+   33  1970-01-01 00:17:12.000032 IP6 (hlim 255, next-header ICMPv6 (58), payload length 8) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, packet too big, mtu 1280
+   34  1970-01-01 00:17:13.000033 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, time exceeded in-transit for fe80::1
+   35  1970-01-01 00:17:14.000034 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, time exceeded in-transit (reassembly)
+   36  1970-01-01 00:17:15.000035 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, time exceeded in-transit, unknown code (2)
+   37  1970-01-01 00:17:16.000036 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, parameter problem, erroneous - octet 40
+   38  1970-01-01 00:17:17.000037 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, parameter problem, next header - octet 40
+   39  1970-01-01 00:17:18.000038 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, parameter problem, option - octet 40
+   40  1970-01-01 00:17:19.000039 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, parameter problem, incomplete header chain - octet 40
+   41  1970-01-01 00:17:20.000040 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, parameter problem, code-#4
+   42  1970-01-01 00:17:21.000041 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, parameter problem, code-#5
+   43  1970-01-01 00:17:22.000042 IP6 (hlim 255, next-header ICMPv6 (58), payload length 12) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, echo request, id 4660, seq 1
+   44  1970-01-01 00:17:23.000043 IP6 (hlim 255, next-header ICMPv6 (58), payload length 8) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, echo reply, id 4660, seq 2
+   45  1970-01-01 00:17:24.000044 IP6 (hlim 255, next-header ICMPv6 (58), payload length 5) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, echo request [|icmp6]
+   46  1970-01-01 00:17:25.000045 IP6 (hlim 255, next-header ICMPv6 (58), payload length 8) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, unknown icmp6 type (255), length 8
+	0x0000:  ff00 3e70 6162 6364
+   47  1970-01-01 00:17:26.000046 IP6 (hlim 255, next-header ICMPv6 (58), payload length 4) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, unknown icmp6 type (99), length 4
+	0x0000:  6303 9f38
+   48  1970-01-01 00:17:27.000047 IP6 (hlim 255, next-header ICMPv6 (58), payload length 8) fe80::1 > ff02::1: [bad icmp6 cksum 0x0000 -> 0x7002!] ICMP6, echo request, id 4660, seq 1
+   49  1970-01-01 00:17:28.000048 IP6 (hlim 255, next-header ICMPv6 (58), payload length 24) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener querymax resp delay: 1000 addr: ff02::5
+   50  1970-01-01 00:17:29.000049 IP6 (hlim 255, next-header ICMPv6 (58), payload length 24) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener reportmax resp delay: 1000 addr: ff02::5
+   51  1970-01-01 00:17:30.000050 IP6 (hlim 255, next-header ICMPv6 (58), payload length 24) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener donemax resp delay: 1000 addr: ff02::5
+   52  1970-01-01 00:17:31.000051 IP6 (hlim 255, next-header ICMPv6 (58), payload length 14) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener query unknown-version (len 14) 
+   53  1970-01-01 00:17:32.000052 IP6 (hlim 255, next-header ICMPv6 (58), payload length 28) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener query v2 [max resp delay=100] [gaddr :: qqi=0]
+   54  1970-01-01 00:17:33.000053 IP6 (hlim 255, next-header ICMPv6 (58), payload length 44) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener query v2 [max resp delay=100] [gaddr :: qqi=0, 1 source(s)]
+   55  1970-01-01 00:17:34.000054 IP6 (hlim 255, next-header ICMPv6 (58), payload length 60) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener query v2 [max resp delay=100] [gaddr :: qqi=0, 2 source(s)]
+   56  1970-01-01 00:17:35.000055 IP6 (hlim 255, next-header ICMPv6 (58), payload length 28) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener query v2 [max resp delay=100] [gaddr :: qqi=125]
+   57  1970-01-01 00:17:36.000056 IP6 (hlim 255, next-header ICMPv6 (58), payload length 44) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener query v2 [max resp delay=100] [gaddr :: qqi=125, 1 source(s)]
+   58  1970-01-01 00:17:37.000057 IP6 (hlim 255, next-header ICMPv6 (58), payload length 60) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener query v2 [max resp delay=100] [gaddr :: qqi=125, 2 source(s)]
+   59  1970-01-01 00:17:38.000058 IP6 (hlim 255, next-header ICMPv6 (58), payload length 28) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener query v2 [max resp delay=32768] [gaddr :: qqi=3072]
+   60  1970-01-01 00:17:39.000059 IP6 (hlim 255, next-header ICMPv6 (58), payload length 44) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener query v2 [max resp delay=32768] [gaddr :: qqi=3072, 1 source(s)]
+   61  1970-01-01 00:17:40.000060 IP6 (hlim 255, next-header ICMPv6 (58), payload length 60) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener query v2 [max resp delay=32768] [gaddr :: qqi=3072, 2 source(s)]
+   62  1970-01-01 00:17:41.000061 IP6 (hlim 255, next-header ICMPv6 (58), payload length 28) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener query v2 [max resp delay=100] [gaddr :: sflag robustness=2 qqi=0]
+   63  1970-01-01 00:17:42.000062 IP6 (hlim 255, next-header ICMPv6 (58), payload length 44) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener query v2 [max resp delay=100] [gaddr :: sflag robustness=2 qqi=0, 1 source(s)]
+   64  1970-01-01 00:17:43.000063 IP6 (hlim 255, next-header ICMPv6 (58), payload length 60) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener query v2 [max resp delay=100] [gaddr :: sflag robustness=2 qqi=0, 2 source(s)]
+   65  1970-01-01 00:17:44.000064 IP6 (hlim 255, next-header ICMPv6 (58), payload length 28) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener query v2 [max resp delay=100] [gaddr :: sflag robustness=2 qqi=125]
+   66  1970-01-01 00:17:45.000065 IP6 (hlim 255, next-header ICMPv6 (58), payload length 44) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener query v2 [max resp delay=100] [gaddr :: sflag robustness=2 qqi=125, 1 source(s)]
+   67  1970-01-01 00:17:46.000066 IP6 (hlim 255, next-header ICMPv6 (58), payload length 60) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener query v2 [max resp delay=100] [gaddr :: sflag robustness=2 qqi=125, 2 source(s)]
+   68  1970-01-01 00:17:47.000067 IP6 (hlim 255, next-header ICMPv6 (58), payload length 28) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener query v2 [max resp delay=32768] [gaddr :: sflag robustness=2 qqi=3072]
+   69  1970-01-01 00:17:48.000068 IP6 (hlim 255, next-header ICMPv6 (58), payload length 44) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener query v2 [max resp delay=32768] [gaddr :: sflag robustness=2 qqi=3072, 1 source(s)]
+   70  1970-01-01 00:17:49.000069 IP6 (hlim 255, next-header ICMPv6 (58), payload length 60) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener query v2 [max resp delay=32768] [gaddr :: sflag robustness=2 qqi=3072, 2 source(s)]
+   71  1970-01-01 00:17:50.000070 IP6 (hlim 255, next-header ICMPv6 (58), payload length 28) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener query v2 [max resp delay=100] [gaddr :: robustness=2 qqi=0]
+   72  1970-01-01 00:17:51.000071 IP6 (hlim 255, next-header ICMPv6 (58), payload length 44) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener query v2 [max resp delay=100] [gaddr :: robustness=2 qqi=0, 1 source(s)]
+   73  1970-01-01 00:17:52.000072 IP6 (hlim 255, next-header ICMPv6 (58), payload length 60) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener query v2 [max resp delay=100] [gaddr :: robustness=2 qqi=0, 2 source(s)]
+   74  1970-01-01 00:17:53.000073 IP6 (hlim 255, next-header ICMPv6 (58), payload length 28) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener query v2 [max resp delay=100] [gaddr :: robustness=2 qqi=125]
+   75  1970-01-01 00:17:54.000074 IP6 (hlim 255, next-header ICMPv6 (58), payload length 44) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener query v2 [max resp delay=100] [gaddr :: robustness=2 qqi=125, 1 source(s)]
+   76  1970-01-01 00:17:55.000075 IP6 (hlim 255, next-header ICMPv6 (58), payload length 60) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener query v2 [max resp delay=100] [gaddr :: robustness=2 qqi=125, 2 source(s)]
+   77  1970-01-01 00:17:56.000076 IP6 (hlim 255, next-header ICMPv6 (58), payload length 28) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener query v2 [max resp delay=32768] [gaddr :: robustness=2 qqi=3072]
+   78  1970-01-01 00:17:57.000077 IP6 (hlim 255, next-header ICMPv6 (58), payload length 44) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener query v2 [max resp delay=32768] [gaddr :: robustness=2 qqi=3072, 1 source(s)]
+   79  1970-01-01 00:17:58.000078 IP6 (hlim 255, next-header ICMPv6 (58), payload length 60) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener query v2 [max resp delay=32768] [gaddr :: robustness=2 qqi=3072, 2 source(s)]
+   80  1970-01-01 00:17:59.000079 IP6 (hlim 255, next-header ICMPv6 (58), payload length 44) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener query v2 [max resp delay=100] [gaddr :: robustness=2 qqi=125 [invalid number of sources]]
+   81  1970-01-01 00:18:00.000080 IP6 (hlim 255, next-header ICMPv6 (58), payload length 26) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener query unknown-version (len 26) 
+   82  1970-01-01 00:18:01.000081 IP6 (hlim 255, next-header ICMPv6 (58), payload length 48) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener report v2, 2 group record(s) [gaddr ff0e::1 is_in, 0 source(s)] [gaddr ff0e::1 is_in, 0 source(s)]
+   83  1970-01-01 00:18:02.000082 IP6 (hlim 255, next-header ICMPv6 (58), payload length 80) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener report v2, 2 group record(s) [gaddr ff0e::1 is_in, 1 source(s)] [gaddr ff0e::1 is_in, 1 source(s)]
+   84  1970-01-01 00:18:03.000083 IP6 (hlim 255, next-header ICMPv6 (58), payload length 112) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener report v2, 2 group record(s) [gaddr ff0e::1 is_in, 2 source(s)] [gaddr ff0e::1 is_in, 2 source(s)]
+   85  1970-01-01 00:18:04.000084 IP6 (hlim 255, next-header ICMPv6 (58), payload length 48) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener report v2, 2 group record(s) [gaddr ff0e::1 is_ex, 0 source(s)] [gaddr ff0e::1 is_ex, 0 source(s)]
+   86  1970-01-01 00:18:05.000085 IP6 (hlim 255, next-header ICMPv6 (58), payload length 80) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener report v2, 2 group record(s) [gaddr ff0e::1 is_ex, 1 source(s)] [gaddr ff0e::1 is_ex, 1 source(s)]
+   87  1970-01-01 00:18:06.000086 IP6 (hlim 255, next-header ICMPv6 (58), payload length 112) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener report v2, 2 group record(s) [gaddr ff0e::1 is_ex, 2 source(s)] [gaddr ff0e::1 is_ex, 2 source(s)]
+   88  1970-01-01 00:18:07.000087 IP6 (hlim 255, next-header ICMPv6 (58), payload length 48) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener report v2, 2 group record(s) [gaddr ff0e::1 to_in, 0 source(s)] [gaddr ff0e::1 to_in, 0 source(s)]
+   89  1970-01-01 00:18:08.000088 IP6 (hlim 255, next-header ICMPv6 (58), payload length 80) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener report v2, 2 group record(s) [gaddr ff0e::1 to_in, 1 source(s)] [gaddr ff0e::1 to_in, 1 source(s)]
+   90  1970-01-01 00:18:09.000089 IP6 (hlim 255, next-header ICMPv6 (58), payload length 112) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener report v2, 2 group record(s) [gaddr ff0e::1 to_in, 2 source(s)] [gaddr ff0e::1 to_in, 2 source(s)]
+   91  1970-01-01 00:18:10.000090 IP6 (hlim 255, next-header ICMPv6 (58), payload length 48) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener report v2, 2 group record(s) [gaddr ff0e::1 to_ex, 0 source(s)] [gaddr ff0e::1 to_ex, 0 source(s)]
+   92  1970-01-01 00:18:11.000091 IP6 (hlim 255, next-header ICMPv6 (58), payload length 80) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener report v2, 2 group record(s) [gaddr ff0e::1 to_ex, 1 source(s)] [gaddr ff0e::1 to_ex, 1 source(s)]
+   93  1970-01-01 00:18:12.000092 IP6 (hlim 255, next-header ICMPv6 (58), payload length 112) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener report v2, 2 group record(s) [gaddr ff0e::1 to_ex, 2 source(s)] [gaddr ff0e::1 to_ex, 2 source(s)]
+   94  1970-01-01 00:18:13.000093 IP6 (hlim 255, next-header ICMPv6 (58), payload length 48) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener report v2, 2 group record(s) [gaddr ff0e::1 allow, 0 source(s)] [gaddr ff0e::1 allow, 0 source(s)]
+   95  1970-01-01 00:18:14.000094 IP6 (hlim 255, next-header ICMPv6 (58), payload length 80) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener report v2, 2 group record(s) [gaddr ff0e::1 allow, 1 source(s)] [gaddr ff0e::1 allow, 1 source(s)]
+   96  1970-01-01 00:18:15.000095 IP6 (hlim 255, next-header ICMPv6 (58), payload length 112) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener report v2, 2 group record(s) [gaddr ff0e::1 allow, 2 source(s)] [gaddr ff0e::1 allow, 2 source(s)]
+   97  1970-01-01 00:18:16.000096 IP6 (hlim 255, next-header ICMPv6 (58), payload length 48) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener report v2, 2 group record(s) [gaddr ff0e::1 block, 0 source(s)] [gaddr ff0e::1 block, 0 source(s)]
+   98  1970-01-01 00:18:17.000097 IP6 (hlim 255, next-header ICMPv6 (58), payload length 80) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener report v2, 2 group record(s) [gaddr ff0e::1 block, 1 source(s)] [gaddr ff0e::1 block, 1 source(s)]
+   99  1970-01-01 00:18:18.000098 IP6 (hlim 255, next-header ICMPv6 (58), payload length 112) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener report v2, 2 group record(s) [gaddr ff0e::1 block, 2 source(s)] [gaddr ff0e::1 block, 2 source(s)]
+  100  1970-01-01 00:18:19.000099 IP6 (hlim 255, next-header ICMPv6 (58), payload length 48) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener report v2, 2 group record(s) [gaddr ff0e::1  [v2-report-#7], 0 source(s)] [gaddr ff0e::1  [v2-report-#7], 0 source(s)]
+  101  1970-01-01 00:18:20.000100 IP6 (hlim 255, next-header ICMPv6 (58), payload length 80) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener report v2, 2 group record(s) [gaddr ff0e::1  [v2-report-#7], 1 source(s)] [gaddr ff0e::1  [v2-report-#7], 1 source(s)]
+  102  1970-01-01 00:18:21.000101 IP6 (hlim 255, next-header ICMPv6 (58), payload length 112) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener report v2, 2 group record(s) [gaddr ff0e::1  [v2-report-#7], 2 source(s)] [gaddr ff0e::1  [v2-report-#7], 2 source(s)]
+  103  1970-01-01 00:18:22.000102 IP6 (hlim 255, next-header ICMPv6 (58), payload length 28) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener report v2, 3 group record(s) [gaddr :: is_in [invalid number of sources 9]
+  104  1970-01-01 00:18:23.000103 IP6 (hlim 255, next-header ICMPv6 (58), payload length 6) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener report v2 [invalid len 6]
+  105  1970-01-01 00:18:24.000104 IP6 (hlim 255, next-header ICMPv6 (58), payload length 10) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, multicast listener report v2, 1 group record(s) [invalid number of groups]
+  106  1970-01-01 00:18:25.000105 IP6 (hlim 255, next-header ICMPv6 (58), payload length 8) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router solicitation, length 8
+  107  1970-01-01 00:18:26.000106 IP6 (hlim 255, next-header ICMPv6 (58), payload length 80) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router solicitation, length 80
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s
+  108  1970-01-01 00:18:27.000107 IP6 (hlim 255, next-header ICMPv6 (58), payload length 144) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router solicitation, length 144
+	  prefix info option (3), length 40 (5): 2001:db8::5/48badlen, Flags [router], valid time 86400s, pref. time 0s
+	  prefix info option (3), length 16 (2): 407::6000:0:8:11ff/64badlen, Flags [none], valid time 59s, pref. time 61s
+	  redirected header option (4), length 56 (7): 
+	    0x0000:  0305 3020 0001 5180 0000 0000 0000 0000
+	    0x0010:  2001 0db8 0000 0000 0000 0000 0000 0005
+	    0x0020:  0000 0000 0000 0000 0302 4000 0000 003b
+	    0x0030:  0000 003d 0000 0000
+	  mtu option (5), length 8 (1):  1500
+	  mtu option (5), length 16 (2):  1500bad option length
+  109  1970-01-01 00:18:28.000108 IP6 (hlim 255, next-header ICMPv6 (58), payload length 112) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router solicitation, length 112
+	  rdnss option (25), length 40 (5):  lifetime 600s, addr: 2001:db8::5 addr: fe80::1
+	  rdnss option (25), length 8 (1):  lifetime 600s,
+	  dnssl option (31), length 32 (4):  lifetime 4294967295s, domain(s): example.com. lab.
+	  dnssl option (31), length 16 (2):  lifetime 30s, domain(s): exam^@^@^@.^A^@^@^@^@^CM-h. [|icmp6]
+  110  1970-01-01 00:18:29.000109 IP6 (hlim 255, next-header ICMPv6 (58), payload length 96) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router solicitation, length 96
+	  homeagent information option (8), length 8 (1):  preference 10, lifetime 3600
+	  route info option (24), length 8 (1):  ::/0, pref=high, lifetime=1800s
+	  route info option (24), length 16 (2):  2001:db8:1::/48, pref=low, lifetime=1800s
+	  route info option (24), length 24 (3):  2001:db8::5/64, pref=rsv, lifetime=infinity
+	  route info option (24), length 32 (4):  [|icmp6]
+  111  1970-01-01 00:18:30.000110 IP6 (hlim 255, next-header ICMPv6 (58), payload length 40) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router solicitation, length 40
+	  unknown option (14), length 8 (1): 
+	  0x0000:  6162 6364 6566
+  112  1970-01-01 00:18:31.000111 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router advertisement, length 16
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+  113  1970-01-01 00:18:32.000112 IP6 (hlim 255, next-header ICMPv6 (58), payload length 88) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router advertisement, length 88
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s
+  114  1970-01-01 00:18:33.000113 IP6 (hlim 255, next-header ICMPv6 (58), payload length 152) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router advertisement, length 152
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  prefix info option (3), length 40 (5): 2001:db8::5/48badlen, Flags [router], valid time 86400s, pref. time 0s
+	  prefix info option (3), length 16 (2): 407::6000:0:8:11ff/64badlen, Flags [none], valid time 59s, pref. time 61s
+	  redirected header option (4), length 56 (7): 
+	    0x0000:  0305 3020 0001 5180 0000 0000 0000 0000
+	    0x0010:  2001 0db8 0000 0000 0000 0000 0000 0005
+	    0x0020:  0000 0000 0000 0000 0302 4000 0000 003b
+	    0x0030:  0000 003d 0000 0000
+	  mtu option (5), length 8 (1):  1500
+	  mtu option (5), length 16 (2):  1500bad option length
+  115  1970-01-01 00:18:34.000114 IP6 (hlim 255, next-header ICMPv6 (58), payload length 120) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router advertisement, length 120
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  rdnss option (25), length 40 (5):  lifetime 600s, addr: 2001:db8::5 addr: fe80::1
+	  rdnss option (25), length 8 (1):  lifetime 600s,
+	  dnssl option (31), length 32 (4):  lifetime 4294967295s, domain(s): example.com. lab.
+	  dnssl option (31), length 16 (2):  lifetime 30s, domain(s): exam^@^@^@.^A^@^@^@^@^CM-h. [|icmp6]
+  116  1970-01-01 00:18:35.000115 IP6 (hlim 255, next-header ICMPv6 (58), payload length 104) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router advertisement, length 104
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  homeagent information option (8), length 8 (1):  preference 10, lifetime 3600
+	  route info option (24), length 8 (1):  ::/0, pref=high, lifetime=1800s
+	  route info option (24), length 16 (2):  2001:db8:1::/48, pref=low, lifetime=1800s
+	  route info option (24), length 24 (3):  2001:db8::5/64, pref=rsv, lifetime=infinity
+	  route info option (24), length 32 (4):  [|icmp6]
+  117  1970-01-01 00:18:36.000116 IP6 (hlim 255, next-header ICMPv6 (58), payload length 48) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router advertisement, length 48
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  unknown option (14), length 8 (1): 
+	  0x0000:  6162 6364 6566
+  118  1970-01-01 00:18:37.000117 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router advertisement, length 16
+	hop limit 0, Flags [none], pref medium, router lifetime 0s, reachable time 0ms, retrans timer 0ms
+  119  1970-01-01 00:18:38.000118 IP6 (hlim 255, next-header ICMPv6 (58), payload length 88) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router advertisement, length 88
+	hop limit 0, Flags [none], pref medium, router lifetime 0s, reachable time 0ms, retrans timer 0ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s
+  120  1970-01-01 00:18:39.000119 IP6 (hlim 255, next-header ICMPv6 (58), payload length 152) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router advertisement, length 152
+	hop limit 0, Flags [none], pref medium, router lifetime 0s, reachable time 0ms, retrans timer 0ms
+	  prefix info option (3), length 40 (5): 2001:db8::5/48badlen, Flags [router], valid time 86400s, pref. time 0s
+	  prefix info option (3), length 16 (2): 407::6000:0:8:11ff/64badlen, Flags [none], valid time 59s, pref. time 61s
+	  redirected header option (4), length 56 (7): 
+	    0x0000:  0305 3020 0001 5180 0000 0000 0000 0000
+	    0x0010:  2001 0db8 0000 0000 0000 0000 0000 0005
+	    0x0020:  0000 0000 0000 0000 0302 4000 0000 003b
+	    0x0030:  0000 003d 0000 0000
+	  mtu option (5), length 8 (1):  1500
+	  mtu option (5), length 16 (2):  1500bad option length
+  121  1970-01-01 00:18:40.000120 IP6 (hlim 255, next-header ICMPv6 (58), payload length 120) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router advertisement, length 120
+	hop limit 0, Flags [none], pref medium, router lifetime 0s, reachable time 0ms, retrans timer 0ms
+	  rdnss option (25), length 40 (5):  lifetime 600s, addr: 2001:db8::5 addr: fe80::1
+	  rdnss option (25), length 8 (1):  lifetime 600s,
+	  dnssl option (31), length 32 (4):  lifetime 4294967295s, domain(s): example.com. lab.
+	  dnssl option (31), length 16 (2):  lifetime 30s, domain(s): exam^@^@^@.^A^@^@^@^@^CM-h. [|icmp6]
+  122  1970-01-01 00:18:41.000121 IP6 (hlim 255, next-header ICMPv6 (58), payload length 104) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router advertisement, length 104
+	hop limit 0, Flags [none], pref medium, router lifetime 0s, reachable time 0ms, retrans timer 0ms
+	  homeagent information option (8), length 8 (1):  preference 10, lifetime 3600
+	  route info option (24), length 8 (1):  ::/0, pref=high, lifetime=1800s
+	  route info option (24), length 16 (2):  2001:db8:1::/48, pref=low, lifetime=1800s
+	  route info option (24), length 24 (3):  2001:db8::5/64, pref=rsv, lifetime=infinity
+	  route info option (24), length 32 (4):  [|icmp6]
+  123  1970-01-01 00:18:42.000122 IP6 (hlim 255, next-header ICMPv6 (58), payload length 48) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router advertisement, length 48
+	hop limit 0, Flags [none], pref medium, router lifetime 0s, reachable time 0ms, retrans timer 0ms
+	  unknown option (14), length 8 (1): 
+	  0x0000:  6162 6364 6566
+  124  1970-01-01 00:18:43.000123 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router advertisement, length 16
+	hop limit 255, Flags [none], pref low, router lifetime 9000s, reachable time 1ms, retrans timer 2ms
+  125  1970-01-01 00:18:44.000124 IP6 (hlim 255, next-header ICMPv6 (58), payload length 88) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router advertisement, length 88
+	hop limit 255, Flags [none], pref low, router lifetime 9000s, reachable time 1ms, retrans timer 2ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s
+  126  1970-01-01 00:18:45.000125 IP6 (hlim 255, next-header ICMPv6 (58), payload length 152) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router advertisement, length 152
+	hop limit 255, Flags [none], pref low, router lifetime 9000s, reachable time 1ms, retrans timer 2ms
+	  prefix info option (3), length 40 (5): 2001:db8::5/48badlen, Flags [router], valid time 86400s, pref. time 0s
+	  prefix info option (3), length 16 (2): 407::6000:0:8:11ff/64badlen, Flags [none], valid time 59s, pref. time 61s
+	  redirected header option (4), length 56 (7): 
+	    0x0000:  0305 3020 0001 5180 0000 0000 0000 0000
+	    0x0010:  2001 0db8 0000 0000 0000 0000 0000 0005
+	    0x0020:  0000 0000 0000 0000 0302 4000 0000 003b
+	    0x0030:  0000 003d 0000 0000
+	  mtu option (5), length 8 (1):  1500
+	  mtu option (5), length 16 (2):  1500bad option length
+  127  1970-01-01 00:18:46.000126 IP6 (hlim 255, next-header ICMPv6 (58), payload length 120) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router advertisement, length 120
+	hop limit 255, Flags [none], pref low, router lifetime 9000s, reachable time 1ms, retrans timer 2ms
+	  rdnss option (25), length 40 (5):  lifetime 600s, addr: 2001:db8::5 addr: fe80::1
+	  rdnss option (25), length 8 (1):  lifetime 600s,
+	  dnssl option (31), length 32 (4):  lifetime 4294967295s, domain(s): example.com. lab.
+	  dnssl option (31), length 16 (2):  lifetime 30s, domain(s): exam^@^@^@.^A^@^@^@^@^CM-h. [|icmp6]
+  128  1970-01-01 00:18:47.000127 IP6 (hlim 255, next-header ICMPv6 (58), payload length 104) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router advertisement, length 104
+	hop limit 255, Flags [none], pref low, router lifetime 9000s, reachable time 1ms, retrans timer 2ms
+	  homeagent information option (8), length 8 (1):  preference 10, lifetime 3600
+	  route info option (24), length 8 (1):  ::/0, pref=high, lifetime=1800s
+	  route info option (24), length 16 (2):  2001:db8:1::/48, pref=low, lifetime=1800s
+	  route info option (24), length 24 (3):  2001:db8::5/64, pref=rsv, lifetime=infinity
+	  route info option (24), length 32 (4):  [|icmp6]
+  129  1970-01-01 00:18:48.000128 IP6 (hlim 255, next-header ICMPv6 (58), payload length 48) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router advertisement, length 48
+	hop limit 255, Flags [none], pref low, router lifetime 9000s, reachable time 1ms, retrans timer 2ms
+	  unknown option (14), length 8 (1): 
+	  0x0000:  6162 6364 6566
+  130  1970-01-01 00:18:49.000129 IP6 (hlim 255, next-header ICMPv6 (58), payload length 24) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, neighbor solicitation, length 24, who has 2001:db8::5
+  131  1970-01-01 00:18:50.000130 IP6 (hlim 255, next-header ICMPv6 (58), payload length 96) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, neighbor solicitation, length 96, who has 2001:db8::5
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s
+  132  1970-01-01 00:18:51.000131 IP6 (hlim 255, next-header ICMPv6 (58), payload length 160) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, neighbor solicitation, length 160, who has 2001:db8::5
+	  prefix info option (3), length 40 (5): 2001:db8::5/48badlen, Flags [router], valid time 86400s, pref. time 0s
+	  prefix info option (3), length 16 (2): 407::6000:0:8:11ff/64badlen, Flags [none], valid time 59s, pref. time 61s
+	  redirected header option (4), length 56 (7): 
+	    0x0000:  0305 3020 0001 5180 0000 0000 0000 0000
+	    0x0010:  2001 0db8 0000 0000 0000 0000 0000 0005
+	    0x0020:  0000 0000 0000 0000 0302 4000 0000 003b
+	    0x0030:  0000 003d 0000 0000
+	  mtu option (5), length 8 (1):  1500
+	  mtu option (5), length 16 (2):  1500bad option length
+  133  1970-01-01 00:18:52.000132 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, neighbor solicitation, length 128, who has 2001:db8::5
+	  rdnss option (25), length 40 (5):  lifetime 600s, addr: 2001:db8::5 addr: fe80::1
+	  rdnss option (25), length 8 (1):  lifetime 600s,
+	  dnssl option (31), length 32 (4):  lifetime 4294967295s, domain(s): example.com. lab.
+	  dnssl option (31), length 16 (2):  lifetime 30s, domain(s): exam^@^@^@.^A^@^@^@^@^CM-h. [|icmp6]
+  134  1970-01-01 00:18:53.000133 IP6 (hlim 255, next-header ICMPv6 (58), payload length 112) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, neighbor solicitation, length 112, who has 2001:db8::5
+	  homeagent information option (8), length 8 (1):  preference 10, lifetime 3600
+	  route info option (24), length 8 (1):  ::/0, pref=high, lifetime=1800s
+	  route info option (24), length 16 (2):  2001:db8:1::/48, pref=low, lifetime=1800s
+	  route info option (24), length 24 (3):  2001:db8::5/64, pref=rsv, lifetime=infinity
+	  route info option (24), length 32 (4):  [|icmp6]
+  135  1970-01-01 00:18:54.000134 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, neighbor solicitation, length 56, who has 2001:db8::5
+	  unknown option (14), length 8 (1): 
+	  0x0000:  6162 6364 6566
+  136  1970-01-01 00:18:55.000135 IP6 (hlim 255, next-header ICMPv6 (58), payload length 24) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, neighbor advertisement, length 24, tgt is 2001:db8::5, Flags [router, solicited, override]
+  137  1970-01-01 00:18:56.000136 IP6 (hlim 255, next-header ICMPv6 (58), payload length 96) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, neighbor advertisement, length 96, tgt is 2001:db8::5, Flags [router, solicited, override]
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s
+  138  1970-01-01 00:18:57.000137 IP6 (hlim 255, next-header ICMPv6 (58), payload length 160) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, neighbor advertisement, length 160, tgt is 2001:db8::5, Flags [router, solicited, override]
+	  prefix info option (3), length 40 (5): 2001:db8::5/48badlen, Flags [router], valid time 86400s, pref. time 0s
+	  prefix info option (3), length 16 (2): 407::6000:0:8:11ff/64badlen, Flags [none], valid time 59s, pref. time 61s
+	  redirected header option (4), length 56 (7): 
+	    0x0000:  0305 3020 0001 5180 0000 0000 0000 0000
+	    0x0010:  2001 0db8 0000 0000 0000 0000 0000 0005
+	    0x0020:  0000 0000 0000 0000 0302 4000 0000 003b
+	    0x0030:  0000 003d 0000 0000
+	  mtu option (5), length 8 (1):  1500
+	  mtu option (5), length 16 (2):  1500bad option length
+  139  1970-01-01 00:18:58.000138 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, neighbor advertisement, length 128, tgt is 2001:db8::5, Flags [router, solicited, override]
+	  rdnss option (25), length 40 (5):  lifetime 600s, addr: 2001:db8::5 addr: fe80::1
+	  rdnss option (25), length 8 (1):  lifetime 600s,
+	  dnssl option (31), length 32 (4):  lifetime 4294967295s, domain(s): example.com. lab.
+	  dnssl option (31), length 16 (2):  lifetime 30s, domain(s): exam^@^@^@.^A^@^@^@^@^CM-h. [|icmp6]
+  140  1970-01-01 00:18:59.000139 IP6 (hlim 255, next-header ICMPv6 (58), payload length 112) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, neighbor advertisement, length 112, tgt is 2001:db8::5, Flags [router, solicited, override]
+	  homeagent information option (8), length 8 (1):  preference 10, lifetime 3600
+	  route info option (24), length 8 (1):  ::/0, pref=high, lifetime=1800s
+	  route info option (24), length 16 (2):  2001:db8:1::/48, pref=low, lifetime=1800s
+	  route info option (24), length 24 (3):  2001:db8::5/64, pref=rsv, lifetime=infinity
+	  route info option (24), length 32 (4):  [|icmp6]
+  141  1970-01-01 00:19:00.000140 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, neighbor advertisement, length 56, tgt is 2001:db8::5, Flags [router, solicited, override]
+	  unknown option (14), length 8 (1): 
+	  0x0000:  6162 6364 6566
+  142  1970-01-01 00:19:01.000141 IP6 (hlim 255, next-header ICMPv6 (58), payload length 24) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, neighbor advertisement, length 24, tgt is 2001:db8::5, Flags [none]
+  143  1970-01-01 00:19:02.000142 IP6 (hlim 255, next-header ICMPv6 (58), payload length 96) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, neighbor advertisement, length 96, tgt is 2001:db8::5, Flags [none]
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s
+  144  1970-01-01 00:19:03.000143 IP6 (hlim 255, next-header ICMPv6 (58), payload length 160) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, neighbor advertisement, length 160, tgt is 2001:db8::5, Flags [none]
+	  prefix info option (3), length 40 (5): 2001:db8::5/48badlen, Flags [router], valid time 86400s, pref. time 0s
+	  prefix info option (3), length 16 (2): 407::6000:0:8:11ff/64badlen, Flags [none], valid time 59s, pref. time 61s
+	  redirected header option (4), length 56 (7): 
+	    0x0000:  0305 3020 0001 5180 0000 0000 0000 0000
+	    0x0010:  2001 0db8 0000 0000 0000 0000 0000 0005
+	    0x0020:  0000 0000 0000 0000 0302 4000 0000 003b
+	    0x0030:  0000 003d 0000 0000
+	  mtu option (5), length 8 (1):  1500
+	  mtu option (5), length 16 (2):  1500bad option length
+  145  1970-01-01 00:19:04.000144 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, neighbor advertisement, length 128, tgt is 2001:db8::5, Flags [none]
+	  rdnss option (25), length 40 (5):  lifetime 600s, addr: 2001:db8::5 addr: fe80::1
+	  rdnss option (25), length 8 (1):  lifetime 600s,
+	  dnssl option (31), length 32 (4):  lifetime 4294967295s, domain(s): example.com. lab.
+	  dnssl option (31), length 16 (2):  lifetime 30s, domain(s): exam^@^@^@.^A^@^@^@^@^CM-h. [|icmp6]
+  146  1970-01-01 00:19:05.000145 IP6 (hlim 255, next-header ICMPv6 (58), payload length 112) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, neighbor advertisement, length 112, tgt is 2001:db8::5, Flags [none]
+	  homeagent information option (8), length 8 (1):  preference 10, lifetime 3600
+	  route info option (24), length 8 (1):  ::/0, pref=high, lifetime=1800s
+	  route info option (24), length 16 (2):  2001:db8:1::/48, pref=low, lifetime=1800s
+	  route info option (24), length 24 (3):  2001:db8::5/64, pref=rsv, lifetime=infinity
+	  route info option (24), length 32 (4):  [|icmp6]
+  147  1970-01-01 00:19:06.000146 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, neighbor advertisement, length 56, tgt is 2001:db8::5, Flags [none]
+	  unknown option (14), length 8 (1): 
+	  0x0000:  6162 6364 6566
+  148  1970-01-01 00:19:07.000147 IP6 (hlim 255, next-header ICMPv6 (58), payload length 40) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, redirect, length 40, fe80::1 to 2001:db8::5
+  149  1970-01-01 00:19:08.000148 IP6 (hlim 255, next-header ICMPv6 (58), payload length 112) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, redirect, length 112, fe80::1 to 2001:db8::5
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s
+  150  1970-01-01 00:19:09.000149 IP6 (hlim 255, next-header ICMPv6 (58), payload length 176) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, redirect, length 176, fe80::1 to 2001:db8::5
+	  prefix info option (3), length 40 (5): 2001:db8::5/48badlen, Flags [router], valid time 86400s, pref. time 0s
+	  prefix info option (3), length 16 (2): 407::6000:0:8:11ff/64badlen, Flags [none], valid time 59s, pref. time 61s
+	  redirected header option (4), length 56 (7): 
+	    0x0000:  0305 3020 0001 5180 0000 0000 0000 0000
+	    0x0010:  2001 0db8 0000 0000 0000 0000 0000 0005
+	    0x0020:  0000 0000 0000 0000 0302 4000 0000 003b
+	    0x0030:  0000 003d 0000 0000
+	  mtu option (5), length 8 (1):  1500
+	  mtu option (5), length 16 (2):  1500bad option length
+  151  1970-01-01 00:19:10.000150 IP6 (hlim 255, next-header ICMPv6 (58), payload length 144) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, redirect, length 144, fe80::1 to 2001:db8::5
+	  rdnss option (25), length 40 (5):  lifetime 600s, addr: 2001:db8::5 addr: fe80::1
+	  rdnss option (25), length 8 (1):  lifetime 600s,
+	  dnssl option (31), length 32 (4):  lifetime 4294967295s, domain(s): example.com. lab.
+	  dnssl option (31), length 16 (2):  lifetime 30s, domain(s): exam^@^@^@.^A^@^@^@^@^CM-h. [|icmp6]
+  152  1970-01-01 00:19:11.000151 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, redirect, length 128, fe80::1 to 2001:db8::5
+	  homeagent information option (8), length 8 (1):  preference 10, lifetime 3600
+	  route info option (24), length 8 (1):  ::/0, pref=high, lifetime=1800s
+	  route info option (24), length 16 (2):  2001:db8:1::/48, pref=low, lifetime=1800s
+	  route info option (24), length 24 (3):  2001:db8::5/64, pref=rsv, lifetime=infinity
+	  route info option (24), length 32 (4):  [|icmp6]
+  153  1970-01-01 00:19:12.000152 IP6 (hlim 255, next-header ICMPv6 (58), payload length 72) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, redirect, length 72, fe80::1 to 2001:db8::5
+	  unknown option (14), length 8 (1): 
+	  0x0000:  6162 6364 6566
+  154  1970-01-01 00:19:13.000153 IP6 (hlim 255, next-header ICMPv6 (58), payload length 24) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router advertisement, length 24
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+  155  1970-01-01 00:19:14.000154 IP6 (hlim 255, next-header ICMPv6 (58), payload length 32) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router advertisement, length 32
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+  156  1970-01-01 00:19:15.000155 IP6 (hlim 255, next-header ICMPv6 (58), payload length 24) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router advertisement, length 24
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+  157  1970-01-01 00:19:16.000156 IP6 (hlim 255, next-header ICMPv6 (58), payload length 24) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router advertisement, length 24
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+  158  1970-01-01 00:19:17.000157 IP6 (hlim 255, next-header ICMPv6 (58), payload length 48) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router advertisement, length 48
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s
+  159  1970-01-01 00:19:18.000158 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router advertisement, length 56
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  prefix info option (3), length 40 (5): 2001:db8::5/48badlen, Flags [router], valid time 86400s, pref. time 0s
+  160  1970-01-01 00:19:19.000159 IP6 (hlim 255, next-header ICMPv6 (58), payload length 32) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router advertisement, length 32
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  prefix info option (3), length 16 (2):  [|icmp6]
+  161  1970-01-01 00:19:20.000160 IP6 (hlim 255, next-header ICMPv6 (58), payload length 72) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router advertisement, length 72
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  redirected header option (4), length 56 (7): 
+	    0x0000:  0407 0000 0000 0000 6000 0000 0008 11ff
+	    0x0010:  2001 0db8 0000 0000 0000 0000 0000 0005
+	    0x0020:  fe80 0000 0000 0000 0000 0000 0000 0001
+	    0x0030:  04d2 0035 0008 0000
+  162  1970-01-01 00:19:21.000161 IP6 (hlim 255, next-header ICMPv6 (58), payload length 24) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router advertisement, length 24
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  mtu option (5), length 8 (1):  1500
+  163  1970-01-01 00:19:22.000162 IP6 (hlim 255, next-header ICMPv6 (58), payload length 32) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router advertisement, length 32
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  mtu option (5), length 16 (2):  1500bad option length
+  164  1970-01-01 00:19:23.000163 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router advertisement, length 56
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  rdnss option (25), length 40 (5):  lifetime 600s, addr: 2001:db8::5 addr: fe80::1
+  165  1970-01-01 00:19:24.000164 IP6 (hlim 255, next-header ICMPv6 (58), payload length 24) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router advertisement, length 24
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  rdnss option (25), length 8 (1):  lifetime 600s,
+  166  1970-01-01 00:19:25.000165 IP6 (hlim 255, next-header ICMPv6 (58), payload length 48) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router advertisement, length 48
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  dnssl option (31), length 32 (4):  lifetime 4294967295s, domain(s): example.com. lab.
+  167  1970-01-01 00:19:26.000166 IP6 (hlim 255, next-header ICMPv6 (58), payload length 32) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router advertisement, length 32
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  dnssl option (31), length 16 (2):  lifetime 30s, domain(s): exam^@^@^@. [|icmp6]
+  168  1970-01-01 00:19:27.000167 IP6 (hlim 255, next-header ICMPv6 (58), payload length 24) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router advertisement, length 24
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  advertisement interval option (7), length 8 (1):  1000ms
+  169  1970-01-01 00:19:28.000168 IP6 (hlim 255, next-header ICMPv6 (58), payload length 24) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router advertisement, length 24
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  homeagent information option (8), length 8 (1):  preference 10, lifetime 3600
+  170  1970-01-01 00:19:29.000169 IP6 (hlim 255, next-header ICMPv6 (58), payload length 24) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router advertisement, length 24
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  route info option (24), length 8 (1):  ::/0, pref=high, lifetime=1800s
+  171  1970-01-01 00:19:30.000170 IP6 (hlim 255, next-header ICMPv6 (58), payload length 32) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router advertisement, length 32
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  route info option (24), length 16 (2):  2001:db8:1::/48, pref=low, lifetime=1800s
+  172  1970-01-01 00:19:31.000171 IP6 (hlim 255, next-header ICMPv6 (58), payload length 40) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router advertisement, length 40
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  route info option (24), length 24 (3):  2001:db8::5/64, pref=rsv, lifetime=infinity
+  173  1970-01-01 00:19:32.000172 IP6 (hlim 255, next-header ICMPv6 (58), payload length 48) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router advertisement, length 48
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  route info option (24), length 32 (4):  [|icmp6]
+  174  1970-01-01 00:19:33.000173 IP6 (hlim 255, next-header ICMPv6 (58), payload length 24) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router advertisement, length 24
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  unknown option (14), length 8 (1): 
+	  0x0000:  6162 6364 6566
+  175  1970-01-01 00:19:34.000174 IP6 (hlim 255, next-header ICMPv6 (58), payload length 24) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router advertisement, length 24
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  unknown option (200), length 8 (1): 
+	  0x0000:  0102 0304 0506
+  176  1970-01-01 00:19:35.000175 IP6 (hlim 255, next-header ICMPv6 (58), payload length 24) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router advertisement, length 24
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms [|icmp6]
+  177  1970-01-01 00:19:36.000176 IP6 (hlim 255, next-header ICMPv6 (58), payload length 24) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router advertisement, length 24
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms [|icmp6]
+  178  1970-01-01 00:19:37.000177 IP6 (hlim 255, next-header ICMPv6 (58), payload length 22) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router advertisement, length 22
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms [|icmp6]
+  179  1970-01-01 00:19:38.000178 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, neighbor solicitation, length 16 [|icmp6]
+  180  1970-01-01 00:19:39.000179 IP6 (hlim 255, next-header ICMPv6 (58), payload length 8) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, neighbor advertisement, length 8 [|icmp6]
+  181  1970-01-01 00:19:40.000180 IP6 (hlim 255, next-header ICMPv6 (58), payload length 24) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, redirect, length 24 [|icmp6]
+  182  1970-01-01 00:19:41.000181 IP6 (hlim 255, next-header ICMPv6 (58), payload length 12) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router advertisement, length 12 [|icmp6]
+  183  1970-01-01 00:19:42.000182 IP6 (hlim 255, next-header ICMPv6 (58), payload length 4) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router solicitation, length 4
+  184  1970-01-01 00:19:43.000183 IP6 (hlim 255, next-header ICMPv6 (58), payload length 72) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router renumbering, command, seq=42[seg=0,maxdelay=1000] match(add,ord=1,min=48,max=64,2001:db8::5/64) [|icmp6]
+  185  1970-01-01 00:19:44.000184 IP6 (hlim 255, next-header ICMPv6 (58), payload length 72) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router renumbering, command, seq=42[seg=7,maxdelay=1000] match(add,ord=1,min=48,max=64,2001:db8::5/64) [|icmp6]
+  186  1970-01-01 00:19:45.000185 IP6 (hlim 255, next-header ICMPv6 (58), payload length 72) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router renumbering, command, seq=42[TRASP,seg=0,maxdelay=1000] match(add,ord=1,min=48,max=64,2001:db8::5/64) [|icmp6]
+  187  1970-01-01 00:19:46.000186 IP6 (hlim 255, next-header ICMPv6 (58), payload length 72) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router renumbering, command, seq=42[TRASP,seg=7,maxdelay=1000] match(add,ord=1,min=48,max=64,2001:db8::5/64) [|icmp6]
+  188  1970-01-01 00:19:47.000187 IP6 (hlim 255, next-header ICMPv6 (58), payload length 72) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router renumbering, result, seq=42[seg=0,maxdelay=1000]
+  189  1970-01-01 00:19:48.000188 IP6 (hlim 255, next-header ICMPv6 (58), payload length 72) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router renumbering, result, seq=42[seg=7,maxdelay=1000]
+  190  1970-01-01 00:19:49.000189 IP6 (hlim 255, next-header ICMPv6 (58), payload length 72) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router renumbering, result, seq=42[TRASP,seg=0,maxdelay=1000]
+  191  1970-01-01 00:19:50.000190 IP6 (hlim 255, next-header ICMPv6 (58), payload length 72) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router renumbering, result, seq=42[TRASP,seg=7,maxdelay=1000]
+  192  1970-01-01 00:19:51.000191 IP6 (hlim 255, next-header ICMPv6 (58), payload length 72) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router renumbering, sequence number reset, seq=42[seg=0,maxdelay=1000]
+  193  1970-01-01 00:19:52.000192 IP6 (hlim 255, next-header ICMPv6 (58), payload length 72) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router renumbering, sequence number reset, seq=42[seg=7,maxdelay=1000]
+  194  1970-01-01 00:19:53.000193 IP6 (hlim 255, next-header ICMPv6 (58), payload length 72) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router renumbering, sequence number reset, seq=42[TRASP,seg=0,maxdelay=1000]
+  195  1970-01-01 00:19:54.000194 IP6 (hlim 255, next-header ICMPv6 (58), payload length 72) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router renumbering, sequence number reset, seq=42[TRASP,seg=7,maxdelay=1000]
+  196  1970-01-01 00:19:55.000195 IP6 (hlim 255, next-header ICMPv6 (58), payload length 104) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router renumbering, command, seq=1[seg=0,maxdelay=0] match(#0,ord=1,min=48,max=64,2001:db8::5/64) [|icmp6]
+  197  1970-01-01 00:19:56.000196 IP6 (hlim 255, next-header ICMPv6 (58), payload length 104) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router renumbering, command, seq=1[seg=0,maxdelay=0] match(add,ord=1,min=48,max=64,2001:db8::5/64) [|icmp6]
+  198  1970-01-01 00:19:57.000197 IP6 (hlim 255, next-header ICMPv6 (58), payload length 104) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router renumbering, command, seq=1[seg=0,maxdelay=0] match(change,ord=1,min=48,max=64,2001:db8::5/64) [|icmp6]
+  199  1970-01-01 00:19:58.000198 IP6 (hlim 255, next-header ICMPv6 (58), payload length 104) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router renumbering, command, seq=1[seg=0,maxdelay=0] match(setglobal,ord=1,min=48,max=64,2001:db8::5/64) [|icmp6]
+  200  1970-01-01 00:19:59.000199 IP6 (hlim 255, next-header ICMPv6 (58), payload length 104) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router renumbering, command, seq=1[seg=0,maxdelay=0] match(#4,ord=1,min=48,max=64,2001:db8::5/64) [|icmp6]
+  201  1970-01-01 00:20:00.000200 IP6 (hlim 255, next-header ICMPv6 (58), payload length 104) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router renumbering, command, seq=1[seg=0,maxdelay=0] match(#5,ord=1,min=48,max=64,2001:db8::5/64) [|icmp6]
+  202  1970-01-01 00:20:01.000201 IP6 (hlim 255, next-header ICMPv6 (58), payload length 36) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router renumbering, result, seq=1[seg=0,maxdelay=0]
+  203  1970-01-01 00:20:02.000202 IP6 (hlim 255, next-header ICMPv6 (58), payload length 12) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router renumbering [|icmp6]
+  204  1970-01-01 00:20:03.000203 IP6 (hlim 255, next-header ICMPv6 (58), payload length 26) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, router renumbering, command, seq=1[seg=0,maxdelay=0] [|icmp6]
+  205  1970-01-01 00:20:04.000204 IP6 (hlim 255, next-header ICMPv6 (58), payload length 32) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (noop, invalid len)
+  206  1970-01-01 00:20:05.000205 IP6 (hlim 255, next-header ICMPv6 (58), payload length 30) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (noop, invalid len)
+  207  1970-01-01 00:20:06.000206 IP6 (hlim 255, next-header ICMPv6 (58), payload length 20) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (noop, invalid len)
+  208  1970-01-01 00:20:07.000207 IP6 (hlim 255, next-header ICMPv6 (58), payload length 20) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (noop, invalid len)
+  209  1970-01-01 00:20:08.000208 IP6 (hlim 255, next-header ICMPv6 (58), payload length 18) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (noop, invalid len)
+  210  1970-01-01 00:20:09.000209 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (noop)
+  211  1970-01-01 00:20:10.000210 IP6 (hlim 255, next-header ICMPv6 (58), payload length 18) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (noop, invalid len)
+  212  1970-01-01 00:20:11.000211 IP6 (hlim 255, next-header ICMPv6 (58), payload length 32) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (noop, invalid len)
+  213  1970-01-01 00:20:12.000212 IP6 (hlim 255, next-header ICMPv6 (58), payload length 30) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (noop, invalid len)
+  214  1970-01-01 00:20:13.000213 IP6 (hlim 255, next-header ICMPv6 (58), payload length 20) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (noop, invalid len)
+  215  1970-01-01 00:20:14.000214 IP6 (hlim 255, next-header ICMPv6 (58), payload length 20) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (noop, invalid len)
+  216  1970-01-01 00:20:15.000215 IP6 (hlim 255, next-header ICMPv6 (58), payload length 18) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (noop, invalid len)
+  217  1970-01-01 00:20:16.000216 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (noop)
+  218  1970-01-01 00:20:17.000217 IP6 (hlim 255, next-header ICMPv6 (58), payload length 18) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (noop, invalid len)
+  219  1970-01-01 00:20:18.000218 IP6 (hlim 255, next-header ICMPv6 (58), payload length 32) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (noop, invalid len)
+  220  1970-01-01 00:20:19.000219 IP6 (hlim 255, next-header ICMPv6 (58), payload length 30) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (noop, invalid len)
+  221  1970-01-01 00:20:20.000220 IP6 (hlim 255, next-header ICMPv6 (58), payload length 20) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (noop, invalid len)
+  222  1970-01-01 00:20:21.000221 IP6 (hlim 255, next-header ICMPv6 (58), payload length 20) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (noop, invalid len)
+  223  1970-01-01 00:20:22.000222 IP6 (hlim 255, next-header ICMPv6 (58), payload length 18) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (noop, invalid len)
+  224  1970-01-01 00:20:23.000223 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (noop)
+  225  1970-01-01 00:20:24.000224 IP6 (hlim 255, next-header ICMPv6 (58), payload length 18) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (noop, invalid len)
+  226  1970-01-01 00:20:25.000225 IP6 (hlim 255, next-header ICMPv6 (58), payload length 32) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (unknown, subject=2001:db8::5)
+  227  1970-01-01 00:20:26.000226 IP6 (hlim 255, next-header ICMPv6 (58), payload length 30) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (unknown, subject=DNS name, "host.example.")
+  228  1970-01-01 00:20:27.000227 IP6 (hlim 255, next-header ICMPv6 (58), payload length 20) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (unknown, subject=10.0.0.1)
+  229  1970-01-01 00:20:28.000228 IP6 (hlim 255, next-header ICMPv6 (58), payload length 20) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (unknown)
+  230  1970-01-01 00:20:29.000229 IP6 (hlim 255, next-header ICMPv6 (58), payload length 18) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (unknown)
+  231  1970-01-01 00:20:30.000230 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (unknown, subject=DNS name, "")
+  232  1970-01-01 00:20:31.000231 IP6 (hlim 255, next-header ICMPv6 (58), payload length 18) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (unknown, unknown subject)
+  233  1970-01-01 00:20:32.000232 IP6 (hlim 255, next-header ICMPv6 (58), payload length 32) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (unknown, subject=2001:db8::5)
+  234  1970-01-01 00:20:33.000233 IP6 (hlim 255, next-header ICMPv6 (58), payload length 30) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (unknown, subject=DNS name, "host.example.")
+  235  1970-01-01 00:20:34.000234 IP6 (hlim 255, next-header ICMPv6 (58), payload length 20) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (unknown, subject=10.0.0.1)
+  236  1970-01-01 00:20:35.000235 IP6 (hlim 255, next-header ICMPv6 (58), payload length 20) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (unknown)
+  237  1970-01-01 00:20:36.000236 IP6 (hlim 255, next-header ICMPv6 (58), payload length 18) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (unknown)
+  238  1970-01-01 00:20:37.000237 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (unknown, subject=DNS name, "")
+  239  1970-01-01 00:20:38.000238 IP6 (hlim 255, next-header ICMPv6 (58), payload length 18) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (unknown, unknown subject)
+  240  1970-01-01 00:20:39.000239 IP6 (hlim 255, next-header ICMPv6 (58), payload length 32) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (unknown, subject=2001:db8::5)
+  241  1970-01-01 00:20:40.000240 IP6 (hlim 255, next-header ICMPv6 (58), payload length 30) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (unknown, subject=DNS name, "host.example.")
+  242  1970-01-01 00:20:41.000241 IP6 (hlim 255, next-header ICMPv6 (58), payload length 20) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (unknown, subject=10.0.0.1)
+  243  1970-01-01 00:20:42.000242 IP6 (hlim 255, next-header ICMPv6 (58), payload length 20) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (unknown)
+  244  1970-01-01 00:20:43.000243 IP6 (hlim 255, next-header ICMPv6 (58), payload length 18) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (unknown)
+  245  1970-01-01 00:20:44.000244 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (unknown, subject=DNS name, "")
+  246  1970-01-01 00:20:45.000245 IP6 (hlim 255, next-header ICMPv6 (58), payload length 18) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (unknown, unknown subject)
+  247  1970-01-01 00:20:46.000246 IP6 (hlim 255, next-header ICMPv6 (58), payload length 32) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (node name, subject=2001:db8::5)
+  248  1970-01-01 00:20:47.000247 IP6 (hlim 255, next-header ICMPv6 (58), payload length 30) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (node name, subject=DNS name, "host.example.")
+  249  1970-01-01 00:20:48.000248 IP6 (hlim 255, next-header ICMPv6 (58), payload length 20) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (node name, subject=10.0.0.1)
+  250  1970-01-01 00:20:49.000249 IP6 (hlim 255, next-header ICMPv6 (58), payload length 20) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (node name)
+  251  1970-01-01 00:20:50.000250 IP6 (hlim 255, next-header ICMPv6 (58), payload length 18) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (node name)
+  252  1970-01-01 00:20:51.000251 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (node name, subject=DNS name, "")
+  253  1970-01-01 00:20:52.000252 IP6 (hlim 255, next-header ICMPv6 (58), payload length 18) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (node name, unknown subject)
+  254  1970-01-01 00:20:53.000253 IP6 (hlim 255, next-header ICMPv6 (58), payload length 32) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (node name, subject=2001:db8::5)
+  255  1970-01-01 00:20:54.000254 IP6 (hlim 255, next-header ICMPv6 (58), payload length 30) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (node name, subject=DNS name, "host.example.")
+  256  1970-01-01 00:20:55.000255 IP6 (hlim 255, next-header ICMPv6 (58), payload length 20) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (node name, subject=10.0.0.1)
+  257  1970-01-01 00:20:56.000256 IP6 (hlim 255, next-header ICMPv6 (58), payload length 20) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (node name)
+  258  1970-01-01 00:20:57.000257 IP6 (hlim 255, next-header ICMPv6 (58), payload length 18) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (node name)
+  259  1970-01-01 00:20:58.000258 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (node name, subject=DNS name, "")
+  260  1970-01-01 00:20:59.000259 IP6 (hlim 255, next-header ICMPv6 (58), payload length 18) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (node name, unknown subject)
+  261  1970-01-01 00:21:00.000260 IP6 (hlim 255, next-header ICMPv6 (58), payload length 32) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (node name, subject=2001:db8::5)
+  262  1970-01-01 00:21:01.000261 IP6 (hlim 255, next-header ICMPv6 (58), payload length 30) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (node name, subject=DNS name, "host.example.")
+  263  1970-01-01 00:21:02.000262 IP6 (hlim 255, next-header ICMPv6 (58), payload length 20) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (node name, subject=10.0.0.1)
+  264  1970-01-01 00:21:03.000263 IP6 (hlim 255, next-header ICMPv6 (58), payload length 20) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (node name)
+  265  1970-01-01 00:21:04.000264 IP6 (hlim 255, next-header ICMPv6 (58), payload length 18) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (node name)
+  266  1970-01-01 00:21:05.000265 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (node name, subject=DNS name, "")
+  267  1970-01-01 00:21:06.000266 IP6 (hlim 255, next-header ICMPv6 (58), payload length 18) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (node name, unknown subject)
+  268  1970-01-01 00:21:07.000267 IP6 (hlim 255, next-header ICMPv6 (58), payload length 32) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (node addresses, subject=2001:db8::5)
+  269  1970-01-01 00:21:08.000268 IP6 (hlim 255, next-header ICMPv6 (58), payload length 30) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (node addresses, subject=DNS name, "host.example.")
+  270  1970-01-01 00:21:09.000269 IP6 (hlim 255, next-header ICMPv6 (58), payload length 20) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (node addresses, subject=10.0.0.1)
+  271  1970-01-01 00:21:10.000270 IP6 (hlim 255, next-header ICMPv6 (58), payload length 20) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (node addresses)
+  272  1970-01-01 00:21:11.000271 IP6 (hlim 255, next-header ICMPv6 (58), payload length 18) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (node addresses)
+  273  1970-01-01 00:21:12.000272 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (node addresses, subject=DNS name, "")
+  274  1970-01-01 00:21:13.000273 IP6 (hlim 255, next-header ICMPv6 (58), payload length 18) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (node addresses, unknown subject)
+  275  1970-01-01 00:21:14.000274 IP6 (hlim 255, next-header ICMPv6 (58), payload length 32) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (node addresses [TACLSG] [invalid flag Truncate present], subject=2001:db8::5)
+  276  1970-01-01 00:21:15.000275 IP6 (hlim 255, next-header ICMPv6 (58), payload length 30) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (node addresses [TACLSG] [invalid flag Truncate present], subject=DNS name, "host.example.")
+  277  1970-01-01 00:21:16.000276 IP6 (hlim 255, next-header ICMPv6 (58), payload length 20) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (node addresses [TACLSG] [invalid flag Truncate present], subject=10.0.0.1)
+  278  1970-01-01 00:21:17.000277 IP6 (hlim 255, next-header ICMPv6 (58), payload length 20) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (node addresses [TACLSG] [invalid flag Truncate present])
+  279  1970-01-01 00:21:18.000278 IP6 (hlim 255, next-header ICMPv6 (58), payload length 18) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (node addresses [TACLSG] [invalid flag Truncate present])
+  280  1970-01-01 00:21:19.000279 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (node addresses [TACLSG] [invalid flag Truncate present], subject=DNS name, "")
+  281  1970-01-01 00:21:20.000280 IP6 (hlim 255, next-header ICMPv6 (58), payload length 18) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (node addresses [TACLSG] [invalid flag Truncate present], unknown subject)
+  282  1970-01-01 00:21:21.000281 IP6 (hlim 255, next-header ICMPv6 (58), payload length 32) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (node addresses [T] [invalid flag Truncate present], subject=2001:db8::5)
+  283  1970-01-01 00:21:22.000282 IP6 (hlim 255, next-header ICMPv6 (58), payload length 30) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (node addresses [T] [invalid flag Truncate present], subject=DNS name, "host.example.")
+  284  1970-01-01 00:21:23.000283 IP6 (hlim 255, next-header ICMPv6 (58), payload length 20) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (node addresses [T] [invalid flag Truncate present], subject=10.0.0.1)
+  285  1970-01-01 00:21:24.000284 IP6 (hlim 255, next-header ICMPv6 (58), payload length 20) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (node addresses [T] [invalid flag Truncate present])
+  286  1970-01-01 00:21:25.000285 IP6 (hlim 255, next-header ICMPv6 (58), payload length 18) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (node addresses [T] [invalid flag Truncate present])
+  287  1970-01-01 00:21:26.000286 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (node addresses [T] [invalid flag Truncate present], subject=DNS name, "")
+  288  1970-01-01 00:21:27.000287 IP6 (hlim 255, next-header ICMPv6 (58), payload length 18) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (node addresses [T] [invalid flag Truncate present], unknown subject)
+  289  1970-01-01 00:21:28.000288 IP6 (hlim 255, next-header ICMPv6 (58), payload length 32) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (ipv4 addresses, subject=2001:db8::5)
+  290  1970-01-01 00:21:29.000289 IP6 (hlim 255, next-header ICMPv6 (58), payload length 30) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (ipv4 addresses, subject=DNS name, "host.example.")
+  291  1970-01-01 00:21:30.000290 IP6 (hlim 255, next-header ICMPv6 (58), payload length 20) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (ipv4 addresses, subject=10.0.0.1)
+  292  1970-01-01 00:21:31.000291 IP6 (hlim 255, next-header ICMPv6 (58), payload length 20) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (ipv4 addresses)
+  293  1970-01-01 00:21:32.000292 IP6 (hlim 255, next-header ICMPv6 (58), payload length 18) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (ipv4 addresses)
+  294  1970-01-01 00:21:33.000293 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (ipv4 addresses, subject=DNS name, "")
+  295  1970-01-01 00:21:34.000294 IP6 (hlim 255, next-header ICMPv6 (58), payload length 18) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (ipv4 addresses, unknown subject)
+  296  1970-01-01 00:21:35.000295 IP6 (hlim 255, next-header ICMPv6 (58), payload length 32) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (ipv4 addresses [TA] [invalid flag Truncate present], subject=2001:db8::5)
+  297  1970-01-01 00:21:36.000296 IP6 (hlim 255, next-header ICMPv6 (58), payload length 30) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (ipv4 addresses [TA] [invalid flag Truncate present], subject=DNS name, "host.example.")
+  298  1970-01-01 00:21:37.000297 IP6 (hlim 255, next-header ICMPv6 (58), payload length 20) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (ipv4 addresses [TA] [invalid flag Truncate present], subject=10.0.0.1)
+  299  1970-01-01 00:21:38.000298 IP6 (hlim 255, next-header ICMPv6 (58), payload length 20) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (ipv4 addresses [TA] [invalid flag Truncate present])
+  300  1970-01-01 00:21:39.000299 IP6 (hlim 255, next-header ICMPv6 (58), payload length 18) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (ipv4 addresses [TA] [invalid flag Truncate present])
+  301  1970-01-01 00:21:40.000300 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (ipv4 addresses [TA] [invalid flag Truncate present], subject=DNS name, "")
+  302  1970-01-01 00:21:41.000301 IP6 (hlim 255, next-header ICMPv6 (58), payload length 18) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (ipv4 addresses [TA] [invalid flag Truncate present], unknown subject)
+  303  1970-01-01 00:21:42.000302 IP6 (hlim 255, next-header ICMPv6 (58), payload length 32) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (ipv4 addresses [T] [invalid flag Truncate present], subject=2001:db8::5)
+  304  1970-01-01 00:21:43.000303 IP6 (hlim 255, next-header ICMPv6 (58), payload length 30) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (ipv4 addresses [T] [invalid flag Truncate present], subject=DNS name, "host.example.")
+  305  1970-01-01 00:21:44.000304 IP6 (hlim 255, next-header ICMPv6 (58), payload length 20) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (ipv4 addresses [T] [invalid flag Truncate present], subject=10.0.0.1)
+  306  1970-01-01 00:21:45.000305 IP6 (hlim 255, next-header ICMPv6 (58), payload length 20) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (ipv4 addresses [T] [invalid flag Truncate present])
+  307  1970-01-01 00:21:46.000306 IP6 (hlim 255, next-header ICMPv6 (58), payload length 18) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (ipv4 addresses [T] [invalid flag Truncate present])
+  308  1970-01-01 00:21:47.000307 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (ipv4 addresses [T] [invalid flag Truncate present], subject=DNS name, "")
+  309  1970-01-01 00:21:48.000308 IP6 (hlim 255, next-header ICMPv6 (58), payload length 18) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (ipv4 addresses [T] [invalid flag Truncate present], unknown subject)
+  310  1970-01-01 00:21:49.000309 IP6 (hlim 255, next-header ICMPv6 (58), payload length 32) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (unknown, subject=2001:db8::5)
+  311  1970-01-01 00:21:50.000310 IP6 (hlim 255, next-header ICMPv6 (58), payload length 30) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (unknown, subject=DNS name, "host.example.")
+  312  1970-01-01 00:21:51.000311 IP6 (hlim 255, next-header ICMPv6 (58), payload length 20) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (unknown, subject=10.0.0.1)
+  313  1970-01-01 00:21:52.000312 IP6 (hlim 255, next-header ICMPv6 (58), payload length 20) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (unknown)
+  314  1970-01-01 00:21:53.000313 IP6 (hlim 255, next-header ICMPv6 (58), payload length 18) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (unknown)
+  315  1970-01-01 00:21:54.000314 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (unknown, subject=DNS name, "")
+  316  1970-01-01 00:21:55.000315 IP6 (hlim 255, next-header ICMPv6 (58), payload length 18) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (unknown, unknown subject)
+  317  1970-01-01 00:21:56.000316 IP6 (hlim 255, next-header ICMPv6 (58), payload length 32) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (unknown, subject=2001:db8::5)
+  318  1970-01-01 00:21:57.000317 IP6 (hlim 255, next-header ICMPv6 (58), payload length 30) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (unknown, subject=DNS name, "host.example.")
+  319  1970-01-01 00:21:58.000318 IP6 (hlim 255, next-header ICMPv6 (58), payload length 20) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (unknown, subject=10.0.0.1)
+  320  1970-01-01 00:21:59.000319 IP6 (hlim 255, next-header ICMPv6 (58), payload length 20) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (unknown)
+  321  1970-01-01 00:22:00.000320 IP6 (hlim 255, next-header ICMPv6 (58), payload length 18) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (unknown)
+  322  1970-01-01 00:22:01.000321 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (unknown, subject=DNS name, "")
+  323  1970-01-01 00:22:02.000322 IP6 (hlim 255, next-header ICMPv6 (58), payload length 18) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (unknown, unknown subject)
+  324  1970-01-01 00:22:03.000323 IP6 (hlim 255, next-header ICMPv6 (58), payload length 32) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (unknown, subject=2001:db8::5)
+  325  1970-01-01 00:22:04.000324 IP6 (hlim 255, next-header ICMPv6 (58), payload length 30) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (unknown, subject=DNS name, "host.example.")
+  326  1970-01-01 00:22:05.000325 IP6 (hlim 255, next-header ICMPv6 (58), payload length 20) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (unknown, subject=10.0.0.1)
+  327  1970-01-01 00:22:06.000326 IP6 (hlim 255, next-header ICMPv6 (58), payload length 20) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (unknown)
+  328  1970-01-01 00:22:07.000327 IP6 (hlim 255, next-header ICMPv6 (58), payload length 18) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (unknown)
+  329  1970-01-01 00:22:08.000328 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (unknown, subject=DNS name, "")
+  330  1970-01-01 00:22:09.000329 IP6 (hlim 255, next-header ICMPv6 (58), payload length 18) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (unknown, unknown subject)
+  331  1970-01-01 00:22:10.000330 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (noop)
+  332  1970-01-01 00:22:11.000331 IP6 (hlim 255, next-header ICMPv6 (58), payload length 8) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query [|icmp6]
+  333  1970-01-01 00:22:12.000332 IP6 (hlim 255, next-header ICMPv6 (58), payload length 17) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information query (noop, invalid len)
+  334  1970-01-01 00:22:13.000333 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (success, noop)
+  335  1970-01-01 00:22:14.000334 IP6 (hlim 255, next-header ICMPv6 (58), payload length 41) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (success, noop, invalid length)
+  336  1970-01-01 00:22:15.000335 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (success, noop, invalid length)
+  337  1970-01-01 00:22:16.000336 IP6 (hlim 255, next-header ICMPv6 (58), payload length 24) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (success, noop, invalid length)
+  338  1970-01-01 00:22:17.000337 IP6 (hlim 255, next-header ICMPv6 (58), payload length 25) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (success, noop, invalid length)
+  339  1970-01-01 00:22:18.000338 IP6 (hlim 255, next-header ICMPv6 (58), payload length 27) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (success, noop, invalid length)
+  340  1970-01-01 00:22:19.000339 IP6 (hlim 255, next-header ICMPv6 (58), payload length 19) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (success, noop, invalid length)
+  341  1970-01-01 00:22:20.000340 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (refused)
+  342  1970-01-01 00:22:21.000341 IP6 (hlim 255, next-header ICMPv6 (58), payload length 41) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (refused, invalid length)
+  343  1970-01-01 00:22:22.000342 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (refused, invalid length)
+  344  1970-01-01 00:22:23.000343 IP6 (hlim 255, next-header ICMPv6 (58), payload length 24) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (refused, invalid length)
+  345  1970-01-01 00:22:24.000344 IP6 (hlim 255, next-header ICMPv6 (58), payload length 25) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (refused, invalid length)
+  346  1970-01-01 00:22:25.000345 IP6 (hlim 255, next-header ICMPv6 (58), payload length 27) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (refused, invalid length)
+  347  1970-01-01 00:22:26.000346 IP6 (hlim 255, next-header ICMPv6 (58), payload length 19) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (refused, invalid length)
+  348  1970-01-01 00:22:27.000347 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (unknown)
+  349  1970-01-01 00:22:28.000348 IP6 (hlim 255, next-header ICMPv6 (58), payload length 41) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (unknown, invalid length)
+  350  1970-01-01 00:22:29.000349 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (unknown, invalid length)
+  351  1970-01-01 00:22:30.000350 IP6 (hlim 255, next-header ICMPv6 (58), payload length 24) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (unknown, invalid length)
+  352  1970-01-01 00:22:31.000351 IP6 (hlim 255, next-header ICMPv6 (58), payload length 25) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (unknown, invalid length)
+  353  1970-01-01 00:22:32.000352 IP6 (hlim 255, next-header ICMPv6 (58), payload length 27) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (unknown, invalid length)
+  354  1970-01-01 00:22:33.000353 IP6 (hlim 255, next-header ICMPv6 (58), payload length 19) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (unknown, invalid length)
+  355  1970-01-01 00:22:34.000354 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply ()
+  356  1970-01-01 00:22:35.000355 IP6 (hlim 255, next-header ICMPv6 (58), payload length 41) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply ()
+  357  1970-01-01 00:22:36.000356 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply ()
+  358  1970-01-01 00:22:37.000357 IP6 (hlim 255, next-header ICMPv6 (58), payload length 24) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply ()
+  359  1970-01-01 00:22:38.000358 IP6 (hlim 255, next-header ICMPv6 (58), payload length 25) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply ()
+  360  1970-01-01 00:22:39.000359 IP6 (hlim 255, next-header ICMPv6 (58), payload length 27) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply ()
+  361  1970-01-01 00:22:40.000360 IP6 (hlim 255, next-header ICMPv6 (58), payload length 19) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply ()
+  362  1970-01-01 00:22:41.000361 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (success, unknown)
+  363  1970-01-01 00:22:42.000362 IP6 (hlim 255, next-header ICMPv6 (58), payload length 41) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (success, unknown)
+  364  1970-01-01 00:22:43.000363 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (success, unknown)
+  365  1970-01-01 00:22:44.000364 IP6 (hlim 255, next-header ICMPv6 (58), payload length 24) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (success, unknown)
+  366  1970-01-01 00:22:45.000365 IP6 (hlim 255, next-header ICMPv6 (58), payload length 25) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (success, unknown)
+  367  1970-01-01 00:22:46.000366 IP6 (hlim 255, next-header ICMPv6 (58), payload length 27) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (success, unknown)
+  368  1970-01-01 00:22:47.000367 IP6 (hlim 255, next-header ICMPv6 (58), payload length 19) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (success, unknown)
+  369  1970-01-01 00:22:48.000368 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (refused)
+  370  1970-01-01 00:22:49.000369 IP6 (hlim 255, next-header ICMPv6 (58), payload length 41) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (refused, invalid length)
+  371  1970-01-01 00:22:50.000370 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (refused, invalid length)
+  372  1970-01-01 00:22:51.000371 IP6 (hlim 255, next-header ICMPv6 (58), payload length 24) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (refused, invalid length)
+  373  1970-01-01 00:22:52.000372 IP6 (hlim 255, next-header ICMPv6 (58), payload length 25) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (refused, invalid length)
+  374  1970-01-01 00:22:53.000373 IP6 (hlim 255, next-header ICMPv6 (58), payload length 27) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (refused, invalid length)
+  375  1970-01-01 00:22:54.000374 IP6 (hlim 255, next-header ICMPv6 (58), payload length 19) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (refused, invalid length)
+  376  1970-01-01 00:22:55.000375 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (unknown)
+  377  1970-01-01 00:22:56.000376 IP6 (hlim 255, next-header ICMPv6 (58), payload length 41) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (unknown, invalid length)
+  378  1970-01-01 00:22:57.000377 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (unknown, invalid length)
+  379  1970-01-01 00:22:58.000378 IP6 (hlim 255, next-header ICMPv6 (58), payload length 24) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (unknown, invalid length)
+  380  1970-01-01 00:22:59.000379 IP6 (hlim 255, next-header ICMPv6 (58), payload length 25) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (unknown, invalid length)
+  381  1970-01-01 00:23:00.000380 IP6 (hlim 255, next-header ICMPv6 (58), payload length 27) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (unknown, invalid length)
+  382  1970-01-01 00:23:01.000381 IP6 (hlim 255, next-header ICMPv6 (58), payload length 19) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (unknown, invalid length)
+  383  1970-01-01 00:23:02.000382 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply ()
+  384  1970-01-01 00:23:03.000383 IP6 (hlim 255, next-header ICMPv6 (58), payload length 41) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply ()
+  385  1970-01-01 00:23:04.000384 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply ()
+  386  1970-01-01 00:23:05.000385 IP6 (hlim 255, next-header ICMPv6 (58), payload length 24) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply ()
+  387  1970-01-01 00:23:06.000386 IP6 (hlim 255, next-header ICMPv6 (58), payload length 25) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply ()
+  388  1970-01-01 00:23:07.000387 IP6 (hlim 255, next-header ICMPv6 (58), payload length 27) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply ()
+  389  1970-01-01 00:23:08.000388 IP6 (hlim 255, next-header ICMPv6 (58), payload length 19) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply ()
+  390  1970-01-01 00:23:09.000389 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (success, node name, "" [|icmp6]
+  391  1970-01-01 00:23:10.000390 IP6 (hlim 255, next-header ICMPv6 (58), payload length 41) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (success, node name, "host.example???" [TTL=30])
+  392  1970-01-01 00:23:11.000391 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (success, node name, "^A^MM-8^@^@^@^@^@^@^@^@^@^@^@^E^@^@^@<M-~M-^@^@^@^@^@^@^@^@^@^@^@^@???" [TTL=30])
+  393  1970-01-01 00:23:12.000392 IP6 (hlim 255, next-header ICMPv6 (58), payload length 24) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (success, node name, "???" [TTL=30])
+  394  1970-01-01 00:23:13.000393 IP6 (hlim 255, next-header ICMPv6 (58), payload length 25) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (success, node name, "host" [TTL=30])
+  395  1970-01-01 00:23:14.000394 IP6 (hlim 255, next-header ICMPv6 (58), payload length 27) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (success, node name, "host" [TTL=30])
+  396  1970-01-01 00:23:15.000395 IP6 (hlim 255, next-header ICMPv6 (58), payload length 19) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (success, node name, "" [|icmp6]
+  397  1970-01-01 00:23:16.000396 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (refused)
+  398  1970-01-01 00:23:17.000397 IP6 (hlim 255, next-header ICMPv6 (58), payload length 41) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (refused, invalid length)
+  399  1970-01-01 00:23:18.000398 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (refused, invalid length)
+  400  1970-01-01 00:23:19.000399 IP6 (hlim 255, next-header ICMPv6 (58), payload length 24) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (refused, invalid length)
+  401  1970-01-01 00:23:20.000400 IP6 (hlim 255, next-header ICMPv6 (58), payload length 25) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (refused, invalid length)
+  402  1970-01-01 00:23:21.000401 IP6 (hlim 255, next-header ICMPv6 (58), payload length 27) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (refused, invalid length)
+  403  1970-01-01 00:23:22.000402 IP6 (hlim 255, next-header ICMPv6 (58), payload length 19) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (refused, invalid length)
+  404  1970-01-01 00:23:23.000403 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (unknown)
+  405  1970-01-01 00:23:24.000404 IP6 (hlim 255, next-header ICMPv6 (58), payload length 41) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (unknown, invalid length)
+  406  1970-01-01 00:23:25.000405 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (unknown, invalid length)
+  407  1970-01-01 00:23:26.000406 IP6 (hlim 255, next-header ICMPv6 (58), payload length 24) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (unknown, invalid length)
+  408  1970-01-01 00:23:27.000407 IP6 (hlim 255, next-header ICMPv6 (58), payload length 25) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (unknown, invalid length)
+  409  1970-01-01 00:23:28.000408 IP6 (hlim 255, next-header ICMPv6 (58), payload length 27) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (unknown, invalid length)
+  410  1970-01-01 00:23:29.000409 IP6 (hlim 255, next-header ICMPv6 (58), payload length 19) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (unknown, invalid length)
+  411  1970-01-01 00:23:30.000410 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply ()
+  412  1970-01-01 00:23:31.000411 IP6 (hlim 255, next-header ICMPv6 (58), payload length 41) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply ()
+  413  1970-01-01 00:23:32.000412 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply ()
+  414  1970-01-01 00:23:33.000413 IP6 (hlim 255, next-header ICMPv6 (58), payload length 24) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply ()
+  415  1970-01-01 00:23:34.000414 IP6 (hlim 255, next-header ICMPv6 (58), payload length 25) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply ()
+  416  1970-01-01 00:23:35.000415 IP6 (hlim 255, next-header ICMPv6 (58), payload length 27) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply ()
+  417  1970-01-01 00:23:36.000416 IP6 (hlim 255, next-header ICMPv6 (58), payload length 19) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply ()
+  418  1970-01-01 00:23:37.000417 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (success, node addresses [TAC])
+  419  1970-01-01 00:23:38.000418 IP6 (hlim 255, next-header ICMPv6 (58), payload length 41) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (success, node addresses [TAC] 468:6f73:7407:6578:616d:706c:6500:56f(30))
+  420  1970-01-01 00:23:39.000419 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (success, node addresses [TAC] 2001:db8::5(30) fe80::1(60))
+  421  1970-01-01 00:23:40.000420 IP6 (hlim 255, next-header ICMPv6 (58), payload length 24) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (success, node addresses [TAC])
+  422  1970-01-01 00:23:41.000421 IP6 (hlim 255, next-header ICMPv6 (58), payload length 25) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (success, node addresses [TAC])
+  423  1970-01-01 00:23:42.000422 IP6 (hlim 255, next-header ICMPv6 (58), payload length 27) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (success, node addresses [TAC])
+  424  1970-01-01 00:23:43.000423 IP6 (hlim 255, next-header ICMPv6 (58), payload length 19) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (success, node addresses [TAC])
+  425  1970-01-01 00:23:44.000424 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (refused)
+  426  1970-01-01 00:23:45.000425 IP6 (hlim 255, next-header ICMPv6 (58), payload length 41) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (refused, invalid length)
+  427  1970-01-01 00:23:46.000426 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (refused, invalid length)
+  428  1970-01-01 00:23:47.000427 IP6 (hlim 255, next-header ICMPv6 (58), payload length 24) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (refused, invalid length)
+  429  1970-01-01 00:23:48.000428 IP6 (hlim 255, next-header ICMPv6 (58), payload length 25) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (refused, invalid length)
+  430  1970-01-01 00:23:49.000429 IP6 (hlim 255, next-header ICMPv6 (58), payload length 27) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (refused, invalid length)
+  431  1970-01-01 00:23:50.000430 IP6 (hlim 255, next-header ICMPv6 (58), payload length 19) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (refused, invalid length)
+  432  1970-01-01 00:23:51.000431 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (unknown)
+  433  1970-01-01 00:23:52.000432 IP6 (hlim 255, next-header ICMPv6 (58), payload length 41) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (unknown, invalid length)
+  434  1970-01-01 00:23:53.000433 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (unknown, invalid length)
+  435  1970-01-01 00:23:54.000434 IP6 (hlim 255, next-header ICMPv6 (58), payload length 24) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (unknown, invalid length)
+  436  1970-01-01 00:23:55.000435 IP6 (hlim 255, next-header ICMPv6 (58), payload length 25) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (unknown, invalid length)
+  437  1970-01-01 00:23:56.000436 IP6 (hlim 255, next-header ICMPv6 (58), payload length 27) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (unknown, invalid length)
+  438  1970-01-01 00:23:57.000437 IP6 (hlim 255, next-header ICMPv6 (58), payload length 19) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (unknown, invalid length)
+  439  1970-01-01 00:23:58.000438 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply ()
+  440  1970-01-01 00:23:59.000439 IP6 (hlim 255, next-header ICMPv6 (58), payload length 41) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply ()
+  441  1970-01-01 00:24:00.000440 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply ()
+  442  1970-01-01 00:24:01.000441 IP6 (hlim 255, next-header ICMPv6 (58), payload length 24) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply ()
+  443  1970-01-01 00:24:02.000442 IP6 (hlim 255, next-header ICMPv6 (58), payload length 25) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply ()
+  444  1970-01-01 00:24:03.000443 IP6 (hlim 255, next-header ICMPv6 (58), payload length 27) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply ()
+  445  1970-01-01 00:24:04.000444 IP6 (hlim 255, next-header ICMPv6 (58), payload length 19) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply ()
+  446  1970-01-01 00:24:05.000445 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (success, ipv4 addresses [TAC])
+  447  1970-01-01 00:24:06.000446 IP6 (hlim 255, next-header ICMPv6 (58), payload length 41) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (success, ipv4 addresses [TAC] 4.104.111.115(30) 97.109.112.108(1946641784) 116.104.101.114(1694500207) [|icmp6]
+  448  1970-01-01 00:24:07.000447 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (success, ipv4 addresses [TAC] 32.1.13.184(30) 0.0.0.0(0) 0.0.0.60(5) 0.0.0.0(4269801472) 0.0.0.1(0))
+  449  1970-01-01 00:24:08.000448 IP6 (hlim 255, next-header ICMPv6 (58), payload length 24) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (success, ipv4 addresses [TAC] 10.0.0.1(30))
+  450  1970-01-01 00:24:09.000449 IP6 (hlim 255, next-header ICMPv6 (58), payload length 25) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (success, ipv4 addresses [TAC] 4.104.111.115(30) [|icmp6]
+  451  1970-01-01 00:24:10.000450 IP6 (hlim 255, next-header ICMPv6 (58), payload length 27) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (success, ipv4 addresses [TAC] 4.104.111.115(30) [|icmp6]
+  452  1970-01-01 00:24:11.000451 IP6 (hlim 255, next-header ICMPv6 (58), payload length 19) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (success, ipv4 addresses [TAC] [|icmp6]
+  453  1970-01-01 00:24:12.000452 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (refused)
+  454  1970-01-01 00:24:13.000453 IP6 (hlim 255, next-header ICMPv6 (58), payload length 41) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (refused, invalid length)
+  455  1970-01-01 00:24:14.000454 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (refused, invalid length)
+  456  1970-01-01 00:24:15.000455 IP6 (hlim 255, next-header ICMPv6 (58), payload length 24) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (refused, invalid length)
+  457  1970-01-01 00:24:16.000456 IP6 (hlim 255, next-header ICMPv6 (58), payload length 25) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (refused, invalid length)
+  458  1970-01-01 00:24:17.000457 IP6 (hlim 255, next-header ICMPv6 (58), payload length 27) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (refused, invalid length)
+  459  1970-01-01 00:24:18.000458 IP6 (hlim 255, next-header ICMPv6 (58), payload length 19) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (refused, invalid length)
+  460  1970-01-01 00:24:19.000459 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (unknown)
+  461  1970-01-01 00:24:20.000460 IP6 (hlim 255, next-header ICMPv6 (58), payload length 41) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (unknown, invalid length)
+  462  1970-01-01 00:24:21.000461 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (unknown, invalid length)
+  463  1970-01-01 00:24:22.000462 IP6 (hlim 255, next-header ICMPv6 (58), payload length 24) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (unknown, invalid length)
+  464  1970-01-01 00:24:23.000463 IP6 (hlim 255, next-header ICMPv6 (58), payload length 25) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (unknown, invalid length)
+  465  1970-01-01 00:24:24.000464 IP6 (hlim 255, next-header ICMPv6 (58), payload length 27) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (unknown, invalid length)
+  466  1970-01-01 00:24:25.000465 IP6 (hlim 255, next-header ICMPv6 (58), payload length 19) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (unknown, invalid length)
+  467  1970-01-01 00:24:26.000466 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply ()
+  468  1970-01-01 00:24:27.000467 IP6 (hlim 255, next-header ICMPv6 (58), payload length 41) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply ()
+  469  1970-01-01 00:24:28.000468 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply ()
+  470  1970-01-01 00:24:29.000469 IP6 (hlim 255, next-header ICMPv6 (58), payload length 24) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply ()
+  471  1970-01-01 00:24:30.000470 IP6 (hlim 255, next-header ICMPv6 (58), payload length 25) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply ()
+  472  1970-01-01 00:24:31.000471 IP6 (hlim 255, next-header ICMPv6 (58), payload length 27) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply ()
+  473  1970-01-01 00:24:32.000472 IP6 (hlim 255, next-header ICMPv6 (58), payload length 19) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply ()
+  474  1970-01-01 00:24:33.000473 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (success, unknown)
+  475  1970-01-01 00:24:34.000474 IP6 (hlim 255, next-header ICMPv6 (58), payload length 41) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (success, unknown)
+  476  1970-01-01 00:24:35.000475 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (success, unknown)
+  477  1970-01-01 00:24:36.000476 IP6 (hlim 255, next-header ICMPv6 (58), payload length 24) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (success, unknown)
+  478  1970-01-01 00:24:37.000477 IP6 (hlim 255, next-header ICMPv6 (58), payload length 25) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (success, unknown)
+  479  1970-01-01 00:24:38.000478 IP6 (hlim 255, next-header ICMPv6 (58), payload length 27) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (success, unknown)
+  480  1970-01-01 00:24:39.000479 IP6 (hlim 255, next-header ICMPv6 (58), payload length 19) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (success, unknown)
+  481  1970-01-01 00:24:40.000480 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (refused)
+  482  1970-01-01 00:24:41.000481 IP6 (hlim 255, next-header ICMPv6 (58), payload length 41) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (refused, invalid length)
+  483  1970-01-01 00:24:42.000482 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (refused, invalid length)
+  484  1970-01-01 00:24:43.000483 IP6 (hlim 255, next-header ICMPv6 (58), payload length 24) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (refused, invalid length)
+  485  1970-01-01 00:24:44.000484 IP6 (hlim 255, next-header ICMPv6 (58), payload length 25) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (refused, invalid length)
+  486  1970-01-01 00:24:45.000485 IP6 (hlim 255, next-header ICMPv6 (58), payload length 27) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (refused, invalid length)
+  487  1970-01-01 00:24:46.000486 IP6 (hlim 255, next-header ICMPv6 (58), payload length 19) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (refused, invalid length)
+  488  1970-01-01 00:24:47.000487 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (unknown)
+  489  1970-01-01 00:24:48.000488 IP6 (hlim 255, next-header ICMPv6 (58), payload length 41) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (unknown, invalid length)
+  490  1970-01-01 00:24:49.000489 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (unknown, invalid length)
+  491  1970-01-01 00:24:50.000490 IP6 (hlim 255, next-header ICMPv6 (58), payload length 24) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (unknown, invalid length)
+  492  1970-01-01 00:24:51.000491 IP6 (hlim 255, next-header ICMPv6 (58), payload length 25) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (unknown, invalid length)
+  493  1970-01-01 00:24:52.000492 IP6 (hlim 255, next-header ICMPv6 (58), payload length 27) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (unknown, invalid length)
+  494  1970-01-01 00:24:53.000493 IP6 (hlim 255, next-header ICMPv6 (58), payload length 19) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply (unknown, invalid length)
+  495  1970-01-01 00:24:54.000494 IP6 (hlim 255, next-header ICMPv6 (58), payload length 16) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply ()
+  496  1970-01-01 00:24:55.000495 IP6 (hlim 255, next-header ICMPv6 (58), payload length 41) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply ()
+  497  1970-01-01 00:24:56.000496 IP6 (hlim 255, next-header ICMPv6 (58), payload length 56) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply ()
+  498  1970-01-01 00:24:57.000497 IP6 (hlim 255, next-header ICMPv6 (58), payload length 24) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply ()
+  499  1970-01-01 00:24:58.000498 IP6 (hlim 255, next-header ICMPv6 (58), payload length 25) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply ()
+  500  1970-01-01 00:24:59.000499 IP6 (hlim 255, next-header ICMPv6 (58), payload length 27) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply ()
+  501  1970-01-01 00:25:00.000500 IP6 (hlim 255, next-header ICMPv6 (58), payload length 19) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, node information reply ()
+  502  1970-01-01 00:25:01.000501 IP6 (hlim 255, next-header ICMPv6 (58), payload length 32) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, inverse neighbor solicitation
+  503  1970-01-01 00:25:02.000502 IP6 (hlim 255, next-header ICMPv6 (58), payload length 32) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, inverse neighbor advertisement
+  504  1970-01-01 00:25:03.000503 IP6 (hlim 255, next-header ICMPv6 (58), payload length 8) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, ha discovery request, id 0x1234
+  505  1970-01-01 00:25:04.000504 IP6 (hlim 255, next-header ICMPv6 (58), payload length 8) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, mobile router solicitation, id 0x1234
+  506  1970-01-01 00:25:05.000505 IP6 (hlim 255, next-header ICMPv6 (58), payload length 40) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, ha discovery reply, length 40, id 0x1234, 2001:db8::5, fe80::1
+  507  1970-01-01 00:25:06.000506 IP6 (hlim 255, next-header ICMPv6 (58), payload length 14) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, ha discovery reply, length 14, id 0x1234 [|icmp6]
+  508  1970-01-01 00:25:07.000507 IP6 (hlim 255, next-header ICMPv6 (58), payload length 40) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, mobile router advertisement, length 40, id 0x1234 MO
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s
+  509  1970-01-01 00:25:08.000508 IP6 (hlim 255, next-header ICMPv6 (58), payload length 8) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, mobile router advertisement, length 8, id 0x1234
+  510  1970-01-01 00:25:09.000509 IP6 (hlim 255, next-header ICMPv6 (58), payload length 5) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, ha discovery request [|icmp6]
+  511  1970-01-01 00:25:10.000510 IP6 (hlim 255, next-header ICMPv6 (58), payload length 41) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, RPL, (CLR)DODAG Information Object [dagid:fd00::9,seq:4,instance:1,rank:256,grounded,mop:storing,prf:0]
+  512  1970-01-01 00:25:11.000511 IP6 (hlim 255, next-header ICMPv6 (58), payload length 70) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, RPL, (CLR)DODAG Information Object [dagid:fd00::9,seq:4,instance:1,rank:256,grounded,mop:storing,prf:0]
+  513  1970-01-01 00:25:12.000512 IP6 (hlim 255, next-header ICMPv6 (58), payload length 48) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, RPL, (CLR)DODAG Information Object [dagid:fd00::9,seq:4,instance:1,rank:256,grounded,mop:storing,prf:0]
+  514  1970-01-01 00:25:13.000513 IP6 (hlim 255, next-header ICMPv6 (58), payload length 32) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, RPL, (CLR)DODAG Information Object [dagid:fd00::9,seq:4,instance:1,rank:256,grounded,mop:storing,prf:0]
+  515  1970-01-01 00:25:14.000514 IP6 (hlim 255, next-header ICMPv6 (58), payload length 28) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, RPL, (CLR)DODAG Information Object [dagid:fd00::9,seq:4,instance:1,rank:256,mop:nonstoring,prf:0]
+  516  1970-01-01 00:25:15.000515 IP6 (hlim 255, next-header ICMPv6 (58), payload length 28) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, RPL, (CLR)DODAG Information Object [dagid:fd00::9,seq:4,instance:1,rank:256,mop:storing,prf:0]
+  517  1970-01-01 00:25:16.000516 IP6 (hlim 255, next-header ICMPv6 (58), payload length 28) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, RPL, (CLR)DODAG Information Object [dagid:fd00::9,seq:4,instance:1,rank:256,mop:storing-multicast,prf:0]
+  518  1970-01-01 00:25:17.000517 IP6 (hlim 255, next-header ICMPv6 (58), payload length 28) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, RPL, (CLR)DODAG Information Object [dagid:fd00::9,seq:4,instance:1,rank:256,mop:mop5,prf:0]
+  519  1970-01-01 00:25:18.000518 IP6 (hlim 255, next-header ICMPv6 (58), payload length 28) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, RPL, (CLR)DODAG Information Object [dagid:fd00::9,seq:4,instance:1,rank:256,mop:mop7,prf:0]
+  520  1970-01-01 00:25:19.000519 IP6 (hlim 255, next-header ICMPv6 (58), payload length 28) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, RPL, (CLR)DODAG Information Object [dagid:fd00::9,seq:4,instance:1,rank:256,mop:nonstoring,prf:7]
+  521  1970-01-01 00:25:20.000520 IP6 (hlim 255, next-header ICMPv6 (58), payload length 32) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, RPL, (CLR)Destination Advertisement Object [dagid:<elided>,seq:7,instance:1,flags:00]
+  522  1970-01-01 00:25:21.000521 IP6 (hlim 255, next-header ICMPv6 (58), payload length 8) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, RPL, (CLR)Destination Advertisement Object Ack [dagid:<elided>,seq:7,instance:1,status:0]
+  523  1970-01-01 00:25:22.000522 IP6 (hlim 255, next-header ICMPv6 (58), payload length 48) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, RPL, (CLR)Destination Advertisement Object [dagid:fd00::9,seq:7,instance:1,Dagid,flags:40]
+  524  1970-01-01 00:25:23.000523 IP6 (hlim 255, next-header ICMPv6 (58), payload length 8) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, RPL, (CLR)Destination Advertisement Object Ack [dagid:<elided>,seq:7,instance:1,status:0]
+  525  1970-01-01 00:25:24.000524 IP6 (hlim 255, next-header ICMPv6 (58), payload length 32) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, RPL, (CLR)Destination Advertisement Object [dagid:<elided>,seq:7,instance:1,acK,flags:80]
+  526  1970-01-01 00:25:25.000525 IP6 (hlim 255, next-header ICMPv6 (58), payload length 24) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, RPL, (CLR)Destination Advertisement Object Ack [dagid:fd00::9,seq:7,instance:1,status:0]
+  527  1970-01-01 00:25:26.000526 IP6 (hlim 255, next-header ICMPv6 (58), payload length 48) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, RPL, (CLR)Destination Advertisement Object [dagid:fd00::9,seq:7,instance:1,acK,Dagid,flags:c0]
+  528  1970-01-01 00:25:27.000527 IP6 (hlim 255, next-header ICMPv6 (58), payload length 24) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, RPL, (CLR)Destination Advertisement Object Ack [dagid:fd00::9,seq:7,instance:1,status:0]
+  529  1970-01-01 00:25:28.000528 IP6 (hlim 255, next-header ICMPv6 (58), payload length 10) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, RPL, (CLR)DODAG Information Solicitation
+  530  1970-01-01 00:25:29.000529 IP6 (hlim 255, next-header ICMPv6 (58), payload length 12) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, RPL, (SEC) [worktodo]
+  531  1970-01-01 00:25:30.000530 IP6 (hlim 255, next-header ICMPv6 (58), payload length 12) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, RPL, (SEC) [worktodo]
+  532  1970-01-01 00:25:31.000531 IP6 (hlim 255, next-header ICMPv6 (58), payload length 12) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, RPL, (SEC) [worktodo]
+  533  1970-01-01 00:25:32.000532 IP6 (hlim 255, next-header ICMPv6 (58), payload length 12) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, RPL, (SEC) [worktodo]
+  534  1970-01-01 00:25:33.000533 IP6 (hlim 255, next-header ICMPv6 (58), payload length 12) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, RPL, (SEC) [worktodo]
+  535  1970-01-01 00:25:34.000534 IP6 (hlim 255, next-header ICMPv6 (58), payload length 12) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, RPL, (CLR)RPL message, unknown code 9
+  536  1970-01-01 00:25:35.000535 IP6 (hlim 255, next-header ICMPv6 (58), payload length 6) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, RPL, (CLR)Destination Advertisement Object [|icmp6]
+  537  1970-01-01 00:25:36.000536 IP6 (hlim 255, next-header ICMPv6 (58), payload length 9) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, RPL, (CLR)Destination Advertisement Object [|icmp6]
+  538  1970-01-01 00:25:37.000537 IP6 (hlim 255, next-header ICMPv6 (58), payload length 9) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, RPL, (CLR)Destination Advertisement Object Ack [|icmp6]
+  539  1970-01-01 00:25:38.000538 IP6 (hlim 255, next-header ICMPv6 (58), payload length 5) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, RPL, (CLR)Destination Advertisement Object Ack [|icmp6]
+  540  1970-01-01 00:25:39.000539 IP6 (hlim 255, next-header ICMPv6 (58), payload length 14) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, RPL, (CLR)DODAG Information Object [length 10 < 24] (invalid)
+  541  1970-01-01 00:25:40.000540 IP6 (hlim 255, next-header ICMPv6 (58), payload length 31) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, RPL, (CLR)DODAG Information Object [dagid:fd00::9,seq:4,instance:1,rank:256,grounded,mop:storing,prf:0]
+  542  1970-01-01 00:25:41.000541 IP6 (hlim 255, next-header ICMPv6 (58), payload length 29) fe80::1 > ff02::1: [icmp6 sum ok] ICMP6, RPL, (CLR)DODAG Information Object [dagid:fd00::9,seq:4,instance:1,rank:256,grounded,mop:storing,prf:0]
+  543  1970-01-01 00:25:42.000542 IP6 (hlim 255, next-header ICMPv6 (58), payload length 0) fe80::1 > ff02::1: ICMP6, length 0 (invalid)
+  544  1970-01-01 00:25:43.000543 IP6 (hlim 255, next-header ICMPv6 (58), payload length 1) fe80::1 > ff02::1:  [|icmp6]
+  545  1970-01-01 00:25:44.000544 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1:  [|icmp6]
+  546  1970-01-01 00:25:45.000545 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128 [|icmp6]
+  547  1970-01-01 00:25:46.000546 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128 [|icmp6]
+  548  1970-01-01 00:25:47.000547 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128 [|icmp6]
+  549  1970-01-01 00:25:48.000548 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128 [|icmp6]
+  550  1970-01-01 00:25:49.000549 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128 [|icmp6]
+  551  1970-01-01 00:25:50.000550 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128 [|icmp6]
+  552  1970-01-01 00:25:51.000551 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128 [|icmp6]
+  553  1970-01-01 00:25:52.000552 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128 [|icmp6]
+  554  1970-01-01 00:25:53.000553 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128 [|icmp6]
+  555  1970-01-01 00:25:54.000554 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128 [|icmp6]
+  556  1970-01-01 00:25:55.000555 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128 [|icmp6]
+  557  1970-01-01 00:25:56.000556 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128 [|icmp6]
+  558  1970-01-01 00:25:57.000557 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128 [|icmp6]
+  559  1970-01-01 00:25:58.000558 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128 [|icmp6]
+  560  1970-01-01 00:25:59.000559 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128 [|icmp6]
+  561  1970-01-01 00:26:00.000560 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+  562  1970-01-01 00:26:01.000561 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms [|icmp6]
+  563  1970-01-01 00:26:02.000562 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms [|icmp6]
+  564  1970-01-01 00:26:03.000563 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms [|icmp6]
+  565  1970-01-01 00:26:04.000564 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms [|icmp6]
+  566  1970-01-01 00:26:05.000565 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms [|icmp6]
+  567  1970-01-01 00:26:06.000566 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms [|icmp6]
+  568  1970-01-01 00:26:07.000567 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms [|icmp6]
+  569  1970-01-01 00:26:08.000568 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+  570  1970-01-01 00:26:09.000569 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55 [|icmp6]
+  571  1970-01-01 00:26:10.000570 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55 [|icmp6]
+  572  1970-01-01 00:26:11.000571 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55 [|icmp6]
+  573  1970-01-01 00:26:12.000572 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55 [|icmp6]
+  574  1970-01-01 00:26:13.000573 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55 [|icmp6]
+  575  1970-01-01 00:26:14.000574 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55 [|icmp6]
+  576  1970-01-01 00:26:15.000575 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55 [|icmp6]
+  577  1970-01-01 00:26:16.000576 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55 [|icmp6]
+  578  1970-01-01 00:26:17.000577 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55 [|icmp6]
+  579  1970-01-01 00:26:18.000578 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55 [|icmp6]
+  580  1970-01-01 00:26:19.000579 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55 [|icmp6]
+  581  1970-01-01 00:26:20.000580 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55 [|icmp6]
+  582  1970-01-01 00:26:21.000581 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55 [|icmp6]
+  583  1970-01-01 00:26:22.000582 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55 [|icmp6]
+  584  1970-01-01 00:26:23.000583 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55 [|icmp6]
+  585  1970-01-01 00:26:24.000584 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+  586  1970-01-01 00:26:25.000585 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00 [|icmp6]
+  587  1970-01-01 00:26:26.000586 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00 [|icmp6]
+  588  1970-01-01 00:26:27.000587 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00 [|icmp6]
+  589  1970-01-01 00:26:28.000588 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00 [|icmp6]
+  590  1970-01-01 00:26:29.000589 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00 [|icmp6]
+  591  1970-01-01 00:26:30.000590 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00 [|icmp6]
+  592  1970-01-01 00:26:31.000591 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00 [|icmp6]
+  593  1970-01-01 00:26:32.000592 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+  594  1970-01-01 00:26:33.000593 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00 [|icmp6]
+  595  1970-01-01 00:26:34.000594 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00 [|icmp6]
+  596  1970-01-01 00:26:35.000595 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00 [|icmp6]
+  597  1970-01-01 00:26:36.000596 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00 [|icmp6]
+  598  1970-01-01 00:26:37.000597 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00 [|icmp6]
+  599  1970-01-01 00:26:38.000598 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00 [|icmp6]
+  600  1970-01-01 00:26:39.000599 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00 [|icmp6]
+  601  1970-01-01 00:26:40.000600 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+  602  1970-01-01 00:26:41.000601 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00 [|icmp6]
+  603  1970-01-01 00:26:42.000602 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00 [|icmp6]
+  604  1970-01-01 00:26:43.000603 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00 [|icmp6]
+  605  1970-01-01 00:26:44.000604 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00 [|icmp6]
+  606  1970-01-01 00:26:45.000605 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00 [|icmp6]
+  607  1970-01-01 00:26:46.000606 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00 [|icmp6]
+  608  1970-01-01 00:26:47.000607 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00 [|icmp6]
+  609  1970-01-01 00:26:48.000608 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00 [|icmp6]
+  610  1970-01-01 00:26:49.000609 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00 [|icmp6]
+  611  1970-01-01 00:26:50.000610 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00 [|icmp6]
+  612  1970-01-01 00:26:51.000611 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00 [|icmp6]
+  613  1970-01-01 00:26:52.000612 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00 [|icmp6]
+  614  1970-01-01 00:26:53.000613 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00 [|icmp6]
+  615  1970-01-01 00:26:54.000614 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00 [|icmp6]
+  616  1970-01-01 00:26:55.000615 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00 [|icmp6]
+  617  1970-01-01 00:26:56.000616 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00 [|icmp6]
+  618  1970-01-01 00:26:57.000617 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00 [|icmp6]
+  619  1970-01-01 00:26:58.000618 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00 [|icmp6]
+  620  1970-01-01 00:26:59.000619 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00 [|icmp6]
+  621  1970-01-01 00:27:00.000620 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00 [|icmp6]
+  622  1970-01-01 00:27:01.000621 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00 [|icmp6]
+  623  1970-01-01 00:27:02.000622 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00 [|icmp6]
+  624  1970-01-01 00:27:03.000623 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00 [|icmp6]
+  625  1970-01-01 00:27:04.000624 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00 [|icmp6]
+  626  1970-01-01 00:27:05.000625 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00 [|icmp6]
+  627  1970-01-01 00:27:06.000626 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00 [|icmp6]
+  628  1970-01-01 00:27:07.000627 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00 [|icmp6]
+  629  1970-01-01 00:27:08.000628 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00 [|icmp6]
+  630  1970-01-01 00:27:09.000629 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00 [|icmp6]
+  631  1970-01-01 00:27:10.000630 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00 [|icmp6]
+  632  1970-01-01 00:27:11.000631 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00 [|icmp6]
+  633  1970-01-01 00:27:12.000632 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s
+  634  1970-01-01 00:27:13.000633 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s [|icmp6]
+  635  1970-01-01 00:27:14.000634 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s [|icmp6]
+  636  1970-01-01 00:27:15.000635 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s [|icmp6]
+  637  1970-01-01 00:27:16.000636 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s [|icmp6]
+  638  1970-01-01 00:27:17.000637 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s [|icmp6]
+  639  1970-01-01 00:27:18.000638 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s [|icmp6]
+  640  1970-01-01 00:27:19.000639 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s [|icmp6]
+  641  1970-01-01 00:27:20.000640 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s [|icmp6]
+  642  1970-01-01 00:27:21.000641 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s [|icmp6]
+  643  1970-01-01 00:27:22.000642 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s [|icmp6]
+  644  1970-01-01 00:27:23.000643 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s [|icmp6]
+  645  1970-01-01 00:27:24.000644 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s [|icmp6]
+  646  1970-01-01 00:27:25.000645 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s [|icmp6]
+  647  1970-01-01 00:27:26.000646 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s [|icmp6]
+  648  1970-01-01 00:27:27.000647 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s [|icmp6]
+  649  1970-01-01 00:27:28.000648 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s [|icmp6]
+  650  1970-01-01 00:27:29.000649 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s [|icmp6]
+  651  1970-01-01 00:27:30.000650 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s [|icmp6]
+  652  1970-01-01 00:27:31.000651 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s [|icmp6]
+  653  1970-01-01 00:27:32.000652 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s [|icmp6]
+  654  1970-01-01 00:27:33.000653 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s [|icmp6]
+  655  1970-01-01 00:27:34.000654 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s [|icmp6]
+  656  1970-01-01 00:27:35.000655 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s [|icmp6]
+  657  1970-01-01 00:27:36.000656 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s [|icmp6]
+  658  1970-01-01 00:27:37.000657 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s [|icmp6]
+  659  1970-01-01 00:27:38.000658 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s [|icmp6]
+  660  1970-01-01 00:27:39.000659 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s [|icmp6]
+  661  1970-01-01 00:27:40.000660 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s [|icmp6]
+  662  1970-01-01 00:27:41.000661 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s [|icmp6]
+  663  1970-01-01 00:27:42.000662 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s [|icmp6]
+  664  1970-01-01 00:27:43.000663 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s [|icmp6]
+  665  1970-01-01 00:27:44.000664 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s [|icmp6]
+  666  1970-01-01 00:27:45.000665 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s [|icmp6]
+  667  1970-01-01 00:27:46.000666 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s [|icmp6]
+  668  1970-01-01 00:27:47.000667 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s [|icmp6]
+  669  1970-01-01 00:27:48.000668 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s [|icmp6]
+  670  1970-01-01 00:27:49.000669 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s [|icmp6]
+  671  1970-01-01 00:27:50.000670 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s [|icmp6]
+  672  1970-01-01 00:27:51.000671 IP6 (hlim 255, next-header ICMPv6 (58), payload length 128) fe80::1 > ff02::1: ICMP6, router advertisement, length 128
+	hop limit 64, Flags [managed, other stateful], pref low, router lifetime 1800s, reachable time 30000ms, retrans timer 1000ms
+	  source link-address option (1), length 8 (1): 00:11:22:33:44:55
+	  destination link-address option (2), length 16 (2): 00:11:22:33:44:55:66:77:88:99:00:00:00:00
+	  source link-address option (1), length 8 (1): 00:00:00:00:00:00
+	  destination link-address option (2), length 8 (1): 01:00:00:00:00:00
+	  prefix info option (3), length 32 (4): 2001:db8::5/64, Flags [onlink, auto], valid time infinity, pref. time 3600s [|icmp6]

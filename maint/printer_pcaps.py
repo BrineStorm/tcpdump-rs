@@ -2059,6 +2059,488 @@ def avs():
     return 163, frames, ['', '-e']
 
 
+def snmp():
+    """print-snmp.c, SNMPv1, v2c and v3 over UDP ports 161 and 162."""
+    def ber(tag, value, long_len=False):
+        n = len(value)
+        if long_len or n > 127:
+            size = n.to_bytes(2, 'big')
+            return bytes([tag, 0x80 | len(size)]) + size + value
+        return bytes([tag, n]) + value
+
+    def integer(v):
+        return ber(0x02, v.to_bytes(max(1, (v.bit_length() + 8) // 8), 'big', signed=True))
+
+    def seq(*items):
+        return ber(0x30, b''.join(items))
+
+    def octets(s):
+        return ber(0x04, s)
+
+    def oid(*arcs):
+        out = bytearray()
+        for a in (arcs[0] * 40 + arcs[1],) + arcs[2:]:
+            chunk = [a & 0x7f]
+            a >>= 7
+            while a:
+                chunk.append(0x80 | (a & 0x7f))
+                a >>= 7
+            out += bytes(reversed(chunk))
+        return ber(0x06, bytes(out))
+
+    sysdescr = oid(1, 3, 6, 1, 2, 1, 1, 1, 0)
+    values = [b'\x05\x00', integer(0), integer(-1), integer(2 ** 31 - 1), integer(-2 ** 31), integer(2 ** 40),
+              octets(b'Linux box'), octets(b'\x00\x01\xff\x10'), octets(b''), octets(b'tab\there\nline'),
+              oid(1, 3, 6, 1, 4, 1, 2021, 4294967295), oid(2, 999, 3), oid(0, 0), ber(0x06, b''), ber(0x06, b'\x2b\x86'),
+              ber(0x40, b'\x0a\x00\x00\x01'), ber(0x40, b'\x0a\x00'), ber(0x41, b'\xff\xff\xff\xff'), ber(0x42, b'\x01\x00'),
+              ber(0x43, b'\x00\x01\x86\xa0'), ber(0x44, b'\x01\x02'), ber(0x45, b'\x01'), ber(0x46, b'\x01' * 8),
+              ber(0x46, b'\x00\xff\xff\xff\xff\xff\xff\xff\xff'), ber(0x46, b'\x01'), ber(0x47, b'\x01'),
+              ber(0x80, b''), ber(0x81, b''), ber(0x82, b''), ber(0x83, b''), ber(0x02, b''), ber(0x02, b'\x80' + bytes(8)),
+              ber(0x41, b''), ber(0x41, b'\x01' * 6), ber(0x43, b'\xff'), ber(0x05, b'\x01'), ber(0x01, b'\x01'),
+              ber(0x09, b'\x01'), ber(0x1f, b'\x01'), b'\x1f\x81\x01\x00', b'\x1f\x81', b'\x5f\x01\x00', b'\xc4\x00',
+              ber(0xa0, b''), ber(0x31, integer(1)), ber(0x23, octets(b'ab')), ber(0xe1, b''), b'\x04\x82\x00',
+              b'\x04\x85\x01\x00\x00\x00\x00', b'\x04\x80\x01\x00\x00', b'\x04\x10ab', b'\x04', b'',
+              ber(0x04, b'long-length', long_len=True)]
+    varbinds = [seq(sysdescr, v) for v in values]
+
+    def pdu(tag, binds, reqid=1234, status=0, index=0):
+        return ber(tag, integer(reqid) + integer(status) + integer(index) + seq(*binds))
+
+    def message(version, community, body):
+        return seq(integer(version), octets(community), body)
+
+    def udp(data, dport=161, sport=1161):
+        return ether(0x0800, udp_ports(sport, dport, data))
+
+    frames = []
+    for i in range(0, len(varbinds), 8):
+        frames.append(udp(message(1, b'public', pdu(0xa2, varbinds[i:i + 8]))))
+    for v in values:
+        frames.append(udp(message(1, b'public', pdu(0xa2, [seq(sysdescr, v)]))))
+    for tag in range(0xa0, 0xaa):
+        for version in (0, 1, 2, 3, 7):
+            frames.append(udp(message(version, b'public', pdu(tag, varbinds[:3]))))
+    for status in list(range(0, 20)) + [99, -1]:
+        for index in (0, 1, 2, 5):
+            frames.append(udp(message(1, b'private', pdu(0xa2, varbinds[:2], status=status, index=index))))
+    frames += [udp(message(1, b'public', ber(0xa5, integer(1) + integer(0) + integer(10) + seq(*varbinds[:2])))),
+               udp(message(1, b'pu\x01lic', pdu(0xa0, [seq(sysdescr, b'\x05\x00')]))),
+               udp(message(1, b'', pdu(0xa0, [seq(sysdescr, b'\x05\x00')])))]
+    for generic in range(0, 8):
+        for addr in (ber(0x40, b'\x0a\x00\x00\x01'), integer(5), ber(0x40, b'\x0a')):
+            trap = ber(0xa4, oid(1, 3, 6, 1, 4, 1, 99) + addr + integer(generic) + integer(17)
+                       + ber(0x43, b'\x01\x02') + seq(*varbinds[:2]))
+            frames.append(udp(message(0, b'public', trap), 162))
+    trap_parts = [oid(1, 3, 6, 1, 4, 1, 99), ber(0x40, b'\x0a\x00\x00\x01'), integer(6), integer(17), ber(0x43, b'\x01\x02'),
+                  seq(*varbinds[:2])]
+    for k in range(len(trap_parts)):
+        bad = trap_parts[:k] + [octets(b'x')] + trap_parts[k + 1:]
+        frames.append(udp(message(0, b'public', ber(0xa4, b''.join(bad))), 162))
+        frames.append(udp(message(0, b'public', ber(0xa4, b''.join(trap_parts[:k]))), 162))
+    pdu_parts = [integer(1), integer(0), integer(0), seq(*varbinds[:2])]
+    for k in range(len(pdu_parts)):
+        bad = pdu_parts[:k] + [octets(b'x')] + pdu_parts[k + 1:]
+        frames.append(udp(message(1, b'public', ber(0xa0, b''.join(bad)))))
+        frames.append(udp(message(1, b'public', ber(0xa0, b''.join(pdu_parts[:k])))))
+    for bind in (seq(octets(b'x'), b'\x05\x00'), seq(sysdescr), octets(b'x'), seq(), ber(0x30, sysdescr + b'\x05')):
+        frames.append(udp(message(1, b'public', pdu(0xa0, [bind]))))
+    frames.append(udp(message(1, b'public', ber(0xa0, integer(1) + integer(0) + integer(0) + octets(b'x')))))
+    msg_parts = [integer(1), octets(b'public'), pdu(0xa0, varbinds[:1])]
+    for k in range(len(msg_parts)):
+        bad = msg_parts[:k] + [ber(0x05, b'')] + msg_parts[k + 1:]
+        frames.append(udp(seq(*bad)))
+        frames.append(udp(seq(*msg_parts[:k])))
+    frames += [udp(octets(b'x')), udp(b''), udp(seq(integer(1), octets(b'p'), pdu(0xa0, [])) + b'\x00'),
+               udp(b'\x30\x80' + integer(1)), udp(b'\x30\x84\x00\x00\x00\x05\x02\x01\x01'),
+               udp(b'\x30\x82\x01'), udp(b'\x30\x10' + integer(1))]
+
+    # SNMPv3
+    def usm(engine=b'\x80\x00\x1f\x88\x04engine', boots=3, time=100, user=b'admin', auth=b'', priv=b''):
+        return seq(octets(engine), integer(boots), integer(time), octets(user), octets(auth), octets(priv))
+
+    def v3(flags=b'\x04', model=3, secparams=None, scoped=None, msgid=77, maxsize=65507):
+        if secparams is None:
+            secparams = octets(usm())
+        if scoped is None:
+            scoped = seq(octets(b'\x80\x00\x1f\x88\x04engine'), octets(b'ctx'), pdu(0xa0, varbinds[:1]))
+        return seq(integer(3), seq(integer(msgid), integer(maxsize), octets(flags), integer(model)), secparams, scoped)
+
+    for flags in (b'\x00', b'\x01', b'\x02', b'\x03', b'\x04', b'\x07', b'\x08', b'', b'\x01\x02'):
+        frames.append(udp(v3(flags=flags)))
+    for model in (0, 1, 2, 3, 4, 99):
+        frames.append(udp(v3(model=model)))
+    frames += [udp(v3(flags=b'\x03', scoped=octets(b'\x01\x02\x03\x04encrypted'))),
+               udp(v3(secparams=octets(usm(auth=b'\xaa' * 12, priv=b'\xbb' * 8)))),
+               udp(v3(secparams=octets(b'\x05\x00'))), udp(v3(secparams=integer(1))),
+               udp(v3(scoped=integer(1))), udp(v3(scoped=seq(octets(b''), octets(b''), pdu(0xa2, varbinds[:2])))),
+               udp(v3(scoped=seq(integer(1)))), udp(v3(scoped=seq(octets(b'e'), integer(1)))),
+               udp(v3(scoped=seq(octets(b'e'), octets(b'c'), octets(b'x')))), udp(v3(scoped=seq(octets(b'e'))))]
+    usm_parts = [octets(b'\x80\x00'), integer(3), integer(100), octets(b'admin'), octets(b''), octets(b'')]
+    for k in range(len(usm_parts)):
+        bad = usm_parts[:k] + [ber(0x05, b'')] + usm_parts[k + 1:]
+        frames.append(udp(v3(secparams=octets(seq(*bad)))))
+        frames.append(udp(v3(secparams=octets(seq(*usm_parts[:k])))))
+    frames.append(udp(v3(secparams=octets(octets(b'x')))))
+    head_parts = [integer(77), integer(65507), octets(b'\x04'), integer(3)]
+    for k in range(len(head_parts)):
+        bad = head_parts[:k] + [ber(0x05, b'')] + head_parts[k + 1:]
+        frames.append(udp(seq(integer(3), seq(*bad), octets(usm()), seq())))
+        frames.append(udp(seq(integer(3), seq(*head_parts[:k]))))
+    frames += [udp(seq(integer(3), octets(b'x'))), udp(seq(integer(3))), udp(v3(msgid=-1, maxsize=100)),
+               udp(seq(integer(3), seq(*head_parts), octets(usm())))]
+    frames += cuts(udp(message(0, b'public', ber(0xa4, b''.join(trap_parts)))), IP_START + 8)
+    frames += cuts(udp(v3(secparams=octets(usm(auth=b'\xaa' * 4)))), IP_START + 8)
+    return DLT_EN10MB, frames, ['', '-v']
+
+
+def ppp_bodies():
+    """print-ppp.c, the payloads behind a PPP protocol number."""
+    def cp(code, ident, data, length=None):
+        return bytes([code, ident]) + (4 + len(data) if length is None else length).to_bytes(2, 'big') + data
+
+    def opts(kinds, payloads=(b'', b'\x01', b'\x01\x02', b'\x00\x01\x02\x03', b'\x00\x00\x00\x00\x00\x00\x00\x00\x01\x02')):
+        out = []
+        for kind in kinds:
+            for data in payloads:
+                out.append(bytes([kind, 2 + len(data)]) + data)
+            out.append(bytes([kind, 1]))
+            out.append(bytes([kind, 0]))
+        return out
+
+    ip = ipv4(17, b'\x00\x01\x00\x02\x00\x0a\x00\x00ab')
+    bodies = []
+    lcp_extra = [b'\x00\x06\x00\x00\x0c\x01', b'\x00\x0a\x00\x10\x00\x01\x02\x03\x04\x05', b'\x03\x04\xc0\x23',
+                 b'\x03\x05\xc2\x23\x05', b'\x03\x05\xc2\x23\x80', b'\x03\x05\xc2\x23\x81', b'\x03\x05\xc2\x23\x99',
+                 b'\x03\x04\xc2\x27', b'\x03\x04\xc0\x27', b'\x03\x04\xc1\x23', b'\x03\x04\x12\x34', b'\x03\x06\xc2\x23\x05\x00',
+                 b'\x04\x08\xc0\x25\x00\x00\x00\x10', b'\x04\x04\x12\x34', b'\x0d\x03\x00', b'\x0d\x03\x06', b'\x0d\x03\x09',
+                 b'\x13\x03\x00', b'\x13\x07\x01\x01\x02\x03\x04', b'\x13\x07\x02\x0a\x00\x00\x01', b'\x13\x09\x03' + bytes(6),
+                 b'\x13\x09\x04\x01\x02\x03\x04\x05\x06', b'\x13\x05\x05\x01\x02', b'\x13\x04\x09\x00', b'\x13\x03\x02',
+                 b'\x13\x03\x03', b'\x13\x05\x03\x01\x02']
+    lcp_opts = opts(range(0, 33)) + lcp_extra
+    for i in range(0, len(lcp_opts), 6):
+        bodies.append((0xc021, cp(1, 1, b''.join(lcp_opts[i:i + 6]))))
+    for o in lcp_opts:
+        bodies.append((0xc021, cp(2, 2, o)))
+    for code in range(0, 18):
+        for data in (b'', b'\x01\x02', b'\x00\x00\x12\x34', b'\x00\x00\x12\x34\x00\x00\x00\x3c\x41\x42',
+                     b'\x00\x00\x12\x34\x00\x00\x0c\x05abcdef', b'\xc0\x21\x01\x02\x00\x04'):
+            bodies.append((0xc021, cp(code, 3, data)))
+    bodies += [(0xc021, cp(1, 1, b'', 2)), (0xc021, cp(1, 1, b'\x01\x04\x05\xdc', 40)), (0xc021, b'\x01\x01\x00'),
+               (0xc021, cp(1, 1, b'\x01\x04\x05\xdc\x02')), (0xc021, cp(4, 1, b'\x01\x04'))]
+    ipcp_extra = [b'\x02\x06\x00\x2d\x0f\x01', b'\x02\x04\x00\x2d', b'\x02\x0e\x00\x61\x00\x0f\x00\x0f\x00\x0f\x00\x0f\x01\x02',
+                  b'\x02\x10\x00\x61\x00\x0f\x00\x0f\x00\x0f\x00\x0f\x01\x02\x03\x04',
+                  b'\x02\x12\x00\x61\x00\x0f\x00\x0f\x00\x0f\x00\x0f\x01\x02\x03\x04\x05\x06', b'\x02\x0c\x00\x61\x00\x0f\x00\x0f\x00\x0f\x00\x0f',
+                  b'\x02\x0e\x00\x61\x00\x0f\x00\x0f\x00\x0f\x00\x0f\x09\x02', b'\x02\x0f\x00\x61\x00\x0f\x00\x0f\x00\x0f\x00\x0f\x01\x02\x00',
+                  b'\x02\x0e\x00\x61\x00\x0f\x00\x0f\x00\x0f\x00\x0f\x01\x01', b'\x02\x06\x12\x34\x00\x00',
+                  b'\x01\x0a\x0a\x00\x00\x01\x0a\x00\x00\x02', b'\x03\x06\x0a\x00\x00\x01', b'\x81\x06\x08\x08\x08\x08']
+    ipcp_opts = opts(list(range(0, 5)) + list(range(0x81, 0x86)) + [0x90]) + ipcp_extra
+    for o in ipcp_opts:
+        bodies.append((0x8021, cp(1, 4, o)))
+    ip6cp_opts = opts(range(0, 4)) + [b'\x01\x0a\x00\x00\x00\x00\x00\x00\x00\x01', b'\x02\x04\x00\x4f']
+    for o in ip6cp_opts:
+        bodies.append((0x8057, cp(1, 5, o)))
+    ccp_opts = opts(list(range(0, 28)) + [255]) + [b'\x15\x03\x41', b'\x15\x03\x3f', b'\x11\x06\x01\x00\x01\x00',
+                                                   b'\x12\x06\x01\x00\x00\x01', b'\x1a\x04\x78\x00', b'\x18\x04\x00\x00']
+    for i in range(0, len(ccp_opts), 4):
+        bodies.append((0x80fd, cp(1, 6, b''.join(ccp_opts[i:i + 4]))))
+    for code in (14, 15, 1, 99):
+        bodies.append((0x80fd, cp(code, 7, b'\x01\x02')))
+    for o in opts(range(0, 3)) + [b'\x01\x06\x12\x34\x56\x78']:
+        bodies.append((0xc02b, cp(1, 8, o)))
+    for proto in (0x8023, 0x8281):
+        bodies.append((proto, cp(1, 9, b'\x01\x04\x00\x00')))
+    for proto in (0xc02d, 0x8025, 0xc025, 0x00fd, 0x0201, 0x1234, 0x0031):
+        bodies.append((proto, b'\x01\x02\x03\x04'))
+    # CHAP and PAP
+    for code in range(0, 6):
+        for data in (b'', b'\x04\xaa\xbb\xcc\xddname', b'\x10' + b'\x11' * 16 + b'host', b'\x08ab', b'Welcome\x01', b'\x05'):
+            bodies.append((0xc223, cp(code, 10, data)))
+            bodies.append((0xc023, cp(code, 11, data)))
+    bodies += [(0xc023, cp(1, 1, b'\x04user\x04pass')), (0xc023, cp(1, 1, b'\x04user\x09pass')),
+               (0xc023, cp(1, 1, b'\x09user')), (0xc023, cp(2, 1, b'\x02ok')), (0xc023, cp(3, 1, b'\x05no')),
+               (0xc023, cp(2, 1, b'\x09no')), (0xc023, cp(1, 1, b'\x04user\x04pass', 40)), (0xc023, cp(1, 1, b'', 3)),
+               (0xc223, cp(1, 1, b'\x04aaaa', 40)), (0xc223, cp(1, 1, b'', 3))]
+    for proto in (0xc021, 0xc223, 0xc023):
+        bodies += [(proto, b''), (proto, b'\x01'), (proto, b'\x01\x02\x00')]
+    # Multilink
+    for flags in (0x00, 0x40, 0x80, 0xc0, 0x3f):
+        bodies.append((0x003d, bytes([flags, 0x00, 0x01, 0x02]) + b'\x00\x21' + ip))
+    bodies += [(0x003d, b'\x80'), (0x003d, b'')]
+    # Network protocols
+    for proto in (0x0021, 0x0057, 0x002b, 0x0023, 0x0281, 0x0283, 0x002f, 0x0800, 0x86dd, 0x8137):
+        bodies.append((proto, ip if proto not in (0x0057, 0x86dd) else ipv6_bytes()))
+    return bodies
+
+
+def ipv6_bytes():
+    return (b'\x60\x00\x00\x00\x00\x08\x11\x40' + b'\xfe\x80' + bytes(13) + b'\x01' + b'\xfe\x80' + bytes(13) + b'\x02'
+            + b'\x00\x01\x00\x02\x00\x08\x00\x00')
+
+
+def ppp():
+    """print-ppp.c over DLT_PPP: address and control, PFC, pppd direction and HDLC escapes."""
+    frames = []
+    for proto, body in ppp_bodies():
+        frames.append(b'\xff\x03' + proto.to_bytes(2, 'big') + body)
+    sample = ppp_bodies()[0][1]
+    frames += [b'\x00\x03\xc0\x21' + sample, b'\x01\x03\xc0\x21' + sample, b'\xc0\x21' + sample, b'\x21' + ipv4(17, b'\x00' * 8),
+               b'\xff\x03\x21' + ipv4(17, b'\x00' * 8), b'\x00\x03\x80\x21' + sample, b'\xff', b'\xff\x03', b'\xff\x03\xc0', b'\x02\x03']
+    escaped = b'\xff\x7d\x23\xc0\x21\x01\x01\x00\x08\x7d\x21\x04\x05\xdc'
+    for start in (b'\xff\x03\x7e\x00', b'\xff\x03\x7e\xff', b'\x7e\x00', b'\xff\x03\x7d\x23'):
+        frames.append(start + escaped)
+        frames.append(start + b'\x7d')
+        frames.append(start + b'\x21' + ipv4(17, b'\x00' * 8))
+        frames.append(start + b'\x7d\x5d\x7d')
+    frames += cuts(b'\xff\x03\xc0\x21' + sample, 2)
+    return 9, frames, ['', '-v', '-e']
+
+
+def ppp_serial():
+    """print-ppp.c, ppp_hdlc_if_print: PPP in HDLC framing or Cisco HDLC."""
+    frames = []
+    for proto, body in ppp_bodies()[::7]:
+        frames.append(b'\xff\x03' + proto.to_bytes(2, 'big') + body)
+    ip = ipv4(17, b'\x00' * 8)
+    frames += [b'\x0f\x00\x08\x00' + ip, b'\x8f\x00\x08\x00' + ip, b'\x0f\x00\x80\x35' + bytes(20), b'\x12\x34\x56\x78',
+               b'\xff\x03\x00\x21' + ip, b'\xff', b'\x0f', b'\x0f\x00', b'\xff\x03\xc0', b'\xff\x03\x00\x57' + ipv6_bytes()]
+    return 50, frames, ['', '-e']
+
+
+def ppp_pppd():
+    """print-ppp.c over DLT_PPP_PPPD."""
+    sample = ppp_bodies()[0][1]
+    ip = ipv4(17, b'\x00' * 8)
+    frames = [b'\xff\x03\xc0\x21' + sample, b'\x00\x03\xc0\x21' + sample, b'\x01\x03\x00\x21' + ip, b'\x00\x21' + ip,
+              b'\x21' + ip, b'\xff\x03\x12\x34ab', b'\x00']
+    return 166, frames, ['', '-e']
+
+
+def icmp6():
+    """print-icmp6.c: errors with the quoted packet, MLD, neighbour discovery, node information, renumbering, RPL."""
+    lla = b'\xfe\x80' + bytes(13) + b'\x01'
+    glob = b'\x20\x01\x0d\xb8' + bytes(11) + b'\x05'
+
+    def ip6(nh, payload, src=lla, dst=b'\xff\x02' + bytes(13) + b'\x01', plen=None):
+        return (struct.pack('>IHBB', 0x60000000, len(payload) if plen is None else plen, nh, 255) + src + dst + payload)
+
+    def msg(kind, code, body, fix=True):
+        data = bytes([kind, code, 0, 0]) + body
+        if fix:
+            pseudo = lla + b'\xff\x02' + bytes(13) + b'\x01' + struct.pack('>IxxxB', len(data), 58)
+            data = data[:2] + struct.pack('>H', cksum(pseudo + data)) + data[4:]
+        return ether(0x86dd, ip6(58, data))
+
+    def opt(kind, data):
+        return bytes([kind, (2 + len(data) + 7) // 8]) + data + bytes((-(2 + len(data))) % 8)
+
+    def name(*labels):
+        return b''.join(bytes([len(x)]) + x for x in labels) + b'\x00'
+
+    quoted_udp = ip6(17, struct.pack('>HHHH', 1234, 53, 8, 0), src=glob, dst=lla)
+    quoted_tcp = ip6(6, struct.pack('>HHIIBBHHH', 1234, 80, 1, 0, 0x50, 2, 1024, 0, 0), src=glob, dst=lla)
+    hbh = b'\x11\x00' + bytes(6)
+    frag0, frag1 = b'\x11\x00\x00\x00\x00\x00\x00\x01', b'\x11\x00\x00\x08\x00\x00\x00\x01'
+    ah = b'\x11\x04\x00\x00' + bytes(20)
+    quoted = [quoted_udp, quoted_tcp, ip6(0, hbh + struct.pack('>HHHH', 7, 9, 8, 0)), ip6(60, hbh + b'\x00\x07\x00\x09'),
+              ip6(43, hbh + b'\x00\x07'), ip6(44, frag0 + b'\x00\x07\x00\x09'), ip6(44, frag1 + b'\x00\x07\x00\x09'),
+              ip6(51, ah + b'\x00\x07\x00\x09'), ip6(51, b'\x11'), ip6(0, b'\x11'), ip6(44, b'\x11\x00'), ip6(58, b'\x80\x00'),
+              b'\x60\x00\x00\x00\x00\x00', b'', ip6(17, b'\x04')]
+    frames = []
+    for code in range(0, 9):
+        for q in quoted[:2] + ([] if code != 4 else quoted[2:]):
+            frames.append(msg(1, code, bytes(4) + q))
+    frames += [msg(2, 0, struct.pack('>I', 1280) + quoted_udp), msg(2, 1, struct.pack('>I', 1280))]
+    for code in range(0, 3):
+        frames.append(msg(3, code, bytes(4) + quoted_udp))
+    for code in range(0, 6):
+        frames.append(msg(4, code, struct.pack('>I', 40) + quoted_udp))
+    frames += [msg(128, 0, b'\x12\x34\x00\x01abcd'), msg(129, 0, b'\x12\x34\x00\x02'), msg(128, 0, b'\x12'),
+               msg(255, 0, b'abcd'), msg(99, 3, b''), msg(128, 0, b'\x12\x34\x00\x01', fix=False)]
+    # MLD
+    mld = struct.pack('>HH', 1000, 0) + b'\xff\x02' + bytes(13) + b'\x05'
+    frames += [msg(130, 0, mld), msg(131, 0, mld), msg(132, 0, mld), msg(130, 0, mld[:10])]
+    for qrv in (0x00, 0x0a, 0x02):
+        for qqic in (0, 125, 200):
+            for srcs in (0, 1, 2):
+                q = struct.pack('>HH', 0x8000 if qqic == 200 else 100, 0) + bytes(16) + bytes([qrv, qqic]) + struct.pack('>H', srcs)
+                frames.append(msg(130, 0, q + glob * srcs))
+    frames += [msg(130, 0, struct.pack('>HH', 100, 0) + bytes(16) + b'\x02\x7d\x00\x05' + glob),
+               msg(130, 0, struct.pack('>HH', 100, 0) + bytes(16) + b'\x02\x7d')]
+    for rtype in range(1, 8):
+        for srcs in (0, 1, 2):
+            rec = bytes([rtype, 0]) + struct.pack('>H', srcs) + b'\xff\x0e' + bytes(13) + b'\x01' + glob * srcs
+            frames.append(msg(143, 0, struct.pack('>HH', 0, 2) + rec + rec))
+    frames += [msg(143, 0, struct.pack('>HH', 0, 3) + b'\x01\x00\x00\x09' + bytes(16)), msg(143, 0, b'\x00\x00'),
+               msg(143, 0, struct.pack('>HH', 0, 1) + b'\x01\x00')]
+    # Neighbour discovery
+    options = [opt(1, b'\x00\x11\x22\x33\x44\x55'), opt(2, b'\x00\x11\x22\x33\x44\x55\x66\x77\x88\x99'),
+               opt(1, b''), opt(2, b'\x01'),
+               opt(3, bytes([64, 0xc0]) + struct.pack('>II', 0xffffffff, 3600) + bytes(4) + glob),
+               opt(3, bytes([48, 0x20]) + struct.pack('>II', 86400, 0) + bytes(4) + glob + bytes(8)),
+               opt(3, bytes([64, 0x00]) + struct.pack('>II', 59, 61)), opt(4, bytes(6) + quoted_udp),
+               opt(5, b'\x00\x00' + struct.pack('>I', 1500)), opt(5, b'\x00\x00' + struct.pack('>I', 1500) + bytes(8)),
+               opt(25, b'\x00\x00' + struct.pack('>I', 600) + glob + lla), opt(25, b'\x00\x00' + struct.pack('>I', 600)),
+               opt(31, b'\x00\x00' + struct.pack('>I', 0xffffffff) + name(b'example', b'com') + name(b'lab')),
+               opt(31, b'\x00\x00' + struct.pack('>I', 30) + b'\x07exam'), opt(7, b'\x00\x00' + struct.pack('>I', 1000)),
+               opt(8, b'\x00\x00\x00\x0a\x0e\x10'), opt(24, bytes([0, 0x08]) + struct.pack('>I', 1800)),
+               opt(24, bytes([48, 0x18]) + struct.pack('>I', 1800) + b'\x20\x01\x0d\xb8\x00\x01\x00\x00'),
+               opt(24, bytes([64, 0x10]) + struct.pack('>I', 0xffffffff) + glob), opt(24, bytes([64, 0x18]) + struct.pack('>I', 1) + glob + bytes(8)),
+               opt(14, b'abcdef'), opt(200, b'\x01\x02\x03\x04\x05\x06'), b'\x01\x00' + bytes(6), b'\x05\x08' + bytes(6)]
+    ra = struct.pack('>BBHII', 64, 0xd8, 1800, 30000, 1000)
+    bodies = [(133, bytes(4)), (134, ra), (134, struct.pack('>BBHII', 0, 0x00, 0, 0, 0)), (134, struct.pack('>BBHII', 255, 0x18, 9000, 1, 2)),
+              (135, bytes(4) + glob), (136, b'\xe0\x00\x00\x00' + glob), (136, b'\x00\x00\x00\x00' + glob), (137, bytes(4) + glob + lla)]
+    for kind, body in bodies:
+        frames.append(msg(kind, 0, body))
+        for i in range(0, len(options), 5):
+            frames.append(msg(kind, 0, body + b''.join(options[i:i + 5])))
+    for o in options:
+        frames.append(msg(134, 0, ra + o))
+    frames += [msg(134, 0, ra + b'\x03\x04' + bytes(4)), msg(135, 0, bytes(4) + glob[:8]), msg(136, 0, bytes(4)),
+               msg(137, 0, bytes(4) + glob), msg(134, 0, ra[:8]), msg(133, 0, b'')]
+    # Router renumbering
+    match = bytes([1, 6, 1, 64, 48, 64, 0, 0]) + glob
+    use = bytes([64, 48, 0xc0, 0x80]) + struct.pack('>IIBxxx', 3600, 1800, 0x40) + glob
+    for code in (0, 1, 255):
+        for flags in (0x00, 0xf8):
+            for seg in (0, 7):
+                head = struct.pack('>IBBH', 42, seg, flags, 1000) + bytes(4)
+                frames.append(msg(138, code, head + match + use))
+    for op in range(0, 6):
+        frames.append(msg(138, 0, struct.pack('>IBBH', 1, 0, 0, 0) + bytes(4) + bytes([op]) + match[1:] + use + use))
+    frames += [msg(138, 1, struct.pack('>IBBH', 1, 0, 0, 0) + bytes(4) + b'\x00\x03' + bytes(2) + glob),
+               msg(138, 0, struct.pack('>IBBH', 1, 0, 0, 0)), msg(138, 0, struct.pack('>IBBH', 1, 0, 0, 0) + bytes(4) + match[:10])]
+    # Node information
+    nonce = b'\x01\x02\x03\x04\x05\x06\x07\x08'
+    for qtype in range(0, 6):
+        for flags in (0, 0x3f, 0x01):
+            for code, subj in ((0, glob), (1, name(b'host', b'example')), (2, b'\x0a\x00\x00\x01'), (0, glob[:4]),
+                               (2, b'\x0a\x00'), (1, b''), (5, b'xy')):
+                frames.append(msg(139, code, struct.pack('>HH', qtype, flags) + nonce + subj))
+    frames += [msg(139, 0, struct.pack('>HH', 0, 0) + nonce), msg(139, 0, struct.pack('>HH', 0, 0)),
+               msg(139, 0, struct.pack('>HH', 0, 0) + nonce + b'\x00')]
+    for qtype in range(0, 6):
+        for code in (0, 1, 2, 9):
+            for data in (b'', struct.pack('>I', 30) + name(b'host', b'example') + name(b'other'),
+                         struct.pack('>I', 30) + glob + struct.pack('>I', 60) + lla, struct.pack('>I', 30) + b'\x0a\x00\x00\x01',
+                         struct.pack('>I', 30) + b'\x04host', b'\x00\x00\x00\x1e\x04host\x00\x00', bytes(3)):
+                frames.append(msg(140, code, struct.pack('>HH', qtype, 0x0007) + nonce + data))
+    # Inverse ND, mobility, home agent discovery
+    for kind in (141, 142):
+        frames.append(msg(kind, 0, bytes(4) + options[0] + options[1]))
+    frames += [msg(144, 0, b'\x12\x34\x00\x00'), msg(146, 0, b'\x12\x34\x00\x00'),
+               msg(145, 0, b'\x12\x34\x00\x00' + glob + lla), msg(145, 0, b'\x12\x34\x00\x00' + glob[:6]),
+               msg(147, 0, b'\x12\x34\xc0\x00' + options[4]), msg(147, 0, b'\x12\x34\x00\x00'), msg(144, 0, b'\x12')]
+    # RPL
+    dag = b'\xfd\x00' + bytes(13) + b'\x09'
+    rpl_opts = [b'\x00', b'\x01\x02\x00\x00', b'\x02\x06' + bytes(6), b'\x03\x04\x00\x40\x00\x00', b'\x04\x0e' + bytes(14),
+                b'\x05\x12\x40' + bytes(17), b'\x06\x10\x00\x00' + bytes(12), b'\x07\x00', b'\x09\x01', b'\x08\x02\x00\x00']
+    dio = struct.pack('>BBHBBBB', 1, 2, 256, 0x88, 4, 0, 0) + dag
+    for i in range(0, len(rpl_opts), 3):
+        frames.append(msg(155, 1, dio + b''.join(rpl_opts[i:i + 3])))
+    for mop in (0x00, 0x08, 0x18, 0x28, 0x38, 0x07):
+        frames.append(msg(155, 1, struct.pack('>BBHBBBB', 1, 2, 256, mop, 4, 0, 0) + dag))
+    for flags in (0x00, 0x40, 0x80, 0xc0):
+        frames.append(msg(155, 2, bytes([1, flags, 0, 7]) + (dag if flags & 0x40 else b'') + rpl_opts[1] + rpl_opts[5]))
+        frames.append(msg(155, 3, bytes([1, flags & 0x80, 7, 0]) + (dag if flags & 0x80 else b'')))
+    frames += [msg(155, 0, b'\x00\x00' + rpl_opts[1]), msg(155, 0x80, bytes(8)), msg(155, 0x81, bytes(8)), msg(155, 0x82, bytes(8)),
+               msg(155, 0x83, bytes(8)), msg(155, 0x8a, bytes(8)), msg(155, 9, bytes(8)), msg(155, 2, b'\x01\x40'),
+               msg(155, 2, b'\x01\x40\x00\x07\xfd'), msg(155, 3, b'\x01\x80\x07\x00\xfd'), msg(155, 3, b'\x01'),
+               msg(155, 1, dio[:10]), msg(155, 1, dio + b'\x02\x09\x00'), msg(155, 1, dio + b'\x02')]
+    frames += [ether(0x86dd, ip6(58, b'', plen=0)), ether(0x86dd, ip6(58, b'\x80'))]
+    frames += cuts(msg(134, 0, ra + b''.join(options[:6])), 14 + 40)
+    return DLT_EN10MB, frames, ['', '-v', '-vvv']
+
+
+def ospf():
+    """print-ospf.c, OSPFv2 packets, every LSA type, opaque TE, grace and RI LSAs, LLS."""
+    rid, area = b'\x0a\x00\x00\x01', b'\x00\x00\x00\x01'
+
+    def packet(kind, body, auth=0, authdata=bytes(8), version=2, area=area, extra=b'', length=None):
+        total = 24 + len(body) if length is None else length
+        head = struct.pack('>BBH', version, kind, total) + rid + area + struct.pack('>HH', 0, auth) + authdata
+        return ether(0x0800, ipv4(89, head + body + extra, dst=b'\xe0\x00\x00\x05'))
+
+    def lsa(kind, body, lsid=b'\x0a\x00\x00\x09', options=0x02, length=None):
+        return struct.pack('>HBB', 10, options, kind) + lsid + rid + struct.pack('>IHH', 0x80000001, 0x1234,
+                                                                              20 + len(body) if length is None else length) + body
+
+    def tlv(kind, data, length=None):
+        return struct.pack('>HH', kind, len(data) if length is None else length) + data + bytes(-len(data) % 4)
+
+    bw = struct.pack('>f', 1.25e8)
+    te_sub = [tlv(1, b'\x01'), tlv(1, b'\x02'), tlv(1, b'\x07'), tlv(1, b''), tlv(2, b'\x0a\x00\x00\x02'),
+              tlv(3, b'\x0a\x00\x00\x03\x0a\x00\x00\x04'), tlv(4, b'\x0a\x00\x00\x05'), tlv(5, b'\x00\x00\x00\x0a'),
+              tlv(6, bw), tlv(7, bw), tlv(8, bw * 8), tlv(8, bw * 2), tlv(9, b'\x00\x00\x00\x81'),
+              tlv(11, b'\x00\x00\x00\x01\x00\x00\x00\x02'), tlv(11, b'\x00\x00\x00\x01'), tlv(14, b'\x0f\x00\x00\x00'),
+              tlv(14, b'\x00'), tlv(15, b'\x01\x02\x00\x00' + bw * 8 + b'\x00\x00\x05\xdc\x00\x00\x00\x00'),
+              tlv(15, b'\x33\x01\x00\x00' + bw * 8), tlv(15, b'\x01'), tlv(16, b'\x00\x00\x00\x01\x00\x00\x00\x02'),
+              tlv(16, b'\x00\x00'), tlv(17, b'\x00' + bytes(3) + bw * 3), tlv(17, b'\x09' + bytes(3) + bw * 9),
+              tlv(17, b'\x01'), tlv(3, b'\x0a'), tlv(6, b'\x01'), tlv(9, b'\x01'), tlv(99, b'abcd'), tlv(0, b'xyz1'),
+              tlv(5, b'\x00\x00\x00\x0a', 40)]
+    te_tlvs = [tlv(1, b'\x0a\x00\x00\x01'), tlv(1, b'\x0a'), tlv(1, b'\x0a\x00\x00\x01\x00\x00\x00\x00'), tlv(5, b'abcd'),
+               tlv(0, b'abcd'), tlv(2, b'\x00\x00'), tlv(2, b'', 60), tlv(2, b'\x00\x01\x00\x00')]
+    for i in range(0, len(te_sub), 4):
+        te_tlvs.append(tlv(2, b''.join(te_sub[i:i + 4])))
+    grace = [tlv(1, b'\x00\x00\x00\x78'), tlv(2, b'\x01'), tlv(2, b'\x09'), tlv(3, b'\x0a\x00\x00\x01'), tlv(1, b'\x01'),
+             tlv(2, b''), tlv(3, b'\x0a'), tlv(9, b'ab'), tlv(1, b'\x00\x00\x00\x01', 40)]
+    ri = [tlv(1, b'\xf0\x00\x00\x00'), tlv(1, b'\x00'), tlv(1, b'\x00\x00\x00\x01\x00\x00\x00\x01'), tlv(2, b'abcd'),
+          tlv(1, b'', 40)]
+    router_links = b''
+    for ltype in (1, 2, 3, 4, 9):
+        router_links += b'\x0a\x00\x00\x02\x0a\x00\x00\x03' + struct.pack('>BBH', ltype, 1, 10) + b'\x01\x00\x00\x14'
+    lsas = [lsa(1, struct.pack('>BxH', 0x07, 5) + router_links), lsa(1, struct.pack('>BxH', 0x00, 1) + router_links[:12]),
+            lsa(1, struct.pack('>BxH', 0x00, 2) + b'\x0a\x00\x00\x02\x0a\x00\x00\x03\x01\x00\x00\x0a'),
+            lsa(2, b'\xff\xff\xff\x00\x0a\x00\x00\x01\x0a\x00\x00\x02'), lsa(2, b'\xff\xff'),
+            lsa(3, b'\xff\xff\xff\x00\x00\x00\x00\x0a\x01\x00\x00\x14'), lsa(4, b'\x00\x00\x00\x00\x00\x00\x00\x0a'),
+            lsa(3, b'\xff\xff\xff\x00\x00\x00\x00\x0a\x01\x00'),
+            lsa(5, b'\xff\xff\x00\x00\x80\x00\x00\x14\x0a\x00\x00\x01\x00\x00\x00\x07\x05\x00\x00\x08\x00\x00\x00\x00\x00\x00\x00\x00'),
+            lsa(5, b'\xff\xff\x00\x00\x00\x00\x00\x14\x00\x00\x00\x00\x00\x00\x00\x00'),
+            lsa(7, b'\xff\xff\x00\x00\x80\x00\x00\x14\x0a\x00\x00\x01\x00\x00\x00\x07'),
+            lsa(6, b'\x00\x00\x00\x01\x0a\x00\x00\x01\x00\x00\x00\x02\x0a\x00\x00\x02\x00\x00\x00\x07\x0a\x00\x00\x03'),
+            lsa(8, b'abcd'), lsa(99, b'abcd'), lsa(1, b'', length=10), lsa(2, b'\xff\xff\xff\x00', length=200)]
+    for opaque in (9, 10, 11):
+        lsas.append(lsa(opaque, b''.join(te_tlvs[:4]), lsid=b'\x01\x00\x00\x07'))
+    for t in te_tlvs:
+        lsas.append(lsa(10, t, lsid=b'\x01\x00\x00\x07'))
+    lsas += [lsa(9, b''.join(grace), lsid=b'\x03\x00\x00\x00'), lsa(10, b''.join(ri), lsid=b'\x04\x00\x00\x00'),
+             lsa(10, b'abcd', lsid=b'\x63\x00\x00\x00'), lsa(10, b'\x00\x01', lsid=b'\x01\x00\x00\x00'),
+             lsa(10, b'\x00\x01', lsid=b'\x03\x00\x00\x00'), lsa(10, b'\x00\x01', lsid=b'\x04\x00\x00\x00')]
+    for g in grace + ri:
+        lsas.append(lsa(9, g, lsid=b'\x03\x00\x00\x00'))
+        lsas.append(lsa(10, g, lsid=b'\x04\x00\x00\x00'))
+    frames = []
+    for i in range(0, len(lsas), 4):
+        frames.append(packet(4, struct.pack('>I', len(lsas[i:i + 4])) + b''.join(lsas[i:i + 4])))
+    frames.append(packet(4, struct.pack('>I', 9) + lsas[0]))
+    hello = b'\xff\xff\xff\x00' + struct.pack('>HBBI', 10, 0x02, 1, 40) + b'\x0a\x00\x00\x01\x0a\x00\x00\x02\x0a\x00\x00\x03'
+    lls = struct.pack('>HH', 0xabcd, 9) + tlv(1, b'\x00\x00\x00\x03') + tlv(2, b'\x00\x00\x00\x05' + b'\xaa' * 16) + tlv(1, b'\x01')\
+        + tlv(2, b'\x01') + tlv(7, b'ab')
+    for opts in (0x02, 0x12, 0xff, 0x00):
+        frames.append(packet(1, b'\xff\xff\xff\x00' + struct.pack('>HBBI', 10, opts, 1, 40) + hello[12:], extra=lls if opts & 0x10 else b''))
+    frames += [packet(1, hello[:8]), packet(1, hello + b'\x0a\x00'),
+               packet(1, b'\xff\xff\xff\x00' + struct.pack('>HBBI', 10, 0x12, 1, 40) + hello[12:], extra=b'\x12\x34'),
+               packet(1, b'\xff\xff\xff\x00' + struct.pack('>HBBI', 10, 0x12, 1, 40) + hello[12:], auth=2,
+                      authdata=b'\x00\x00\x01\x10\x00\x00\x00\x05', extra=b'\xaa' * 16 + lls)]
+    for flags in (0x00, 0x07, 0x08, 0x0f):
+        for opts in (0x02, 0x52):
+            frames.append(packet(2, struct.pack('>HBBI', 1500, opts, flags, 0x1234) + lsas[0][:20] + lsas[3][:20],
+                                 extra=lls if opts & 0x10 else b''))
+    frames += [packet(2, struct.pack('>HBBI', 1500, 0x12, 0, 1), extra=b'\x00\x00\x00\x04' + tlv(1, b'\x00\x00\x00\x01')),
+               packet(2, struct.pack('>HBB', 1500, 2, 0))]
+    req = b''
+    for kind, lsid in ((1, b'\x0a\x00\x00\x01'), (10, b'\x01\x00\x00\x07'), (9, b'\x04\x00\x00\x00'), (11, b'\x03\x00\x00\x01'), (5, b'\x0a\x00\x00\x00')):
+        req += struct.pack('>I', kind) + lsid + rid
+    frames += [packet(3, req), packet(3, req[:6]), packet(5, lsas[0][:20] + lsas[5][:20] + lsas[20][:20]),
+               packet(5, lsas[0][:10]), packet(4, b'\x00\x00\x00\x01' + lsas[0][:12])]
+    for auth, data in ((0, bytes(8)), (1, b'secret\x00\x00'), (1, b'12345678'), (2, b'\x00\x00\x01\x10\x00\x00\x00\x05'), (3, bytes(8)), (99, bytes(8))):
+        frames.append(packet(1, hello, auth=auth, authdata=data, extra=b'\xaa' * 16 if auth == 2 else b''))
+    frames += [packet(1, hello, area=bytes(4)), packet(9, b'abcd'), packet(0, b'abcd'), packet(1, hello, version=3),
+               packet(1, hello, version=1), packet(1, hello, length=30), packet(1, hello, length=200), packet(1, b'', length=24),
+               ether(0x0800, ipv4(89, b'\x02\x01\x00')), ether(0x0800, ipv4(89, b''))]
+    frames += cuts(packet(4, struct.pack('>I', 2) + lsas[0] + lsas[30]), IP_START + 20)
+    return DLT_EN10MB, frames, ['', '-v', '-vv']
+
+
 def nfs_exchanges(transport):
     """NFS calls and their replies, matched by xid, over one transport.
 
@@ -2144,7 +2626,7 @@ def nfs_rpc():
 PRINTERS = [carp, mobile, egp, beep, msdp, ap1394, symantec, ipfc, enc, zep, mpcp,
             realtek, rpc, cnfp, lwapp, token, fddi, lane, ppi, bt, usb, usb_mmapped, pflog,
             wpan, wpan_ie, wpan_mp, ltalk, atalk, lwres, sll, sll2, aodv, lmp, rsvp, slow, l2tp, pgm,
-            dvmrp, cfm, lspping, rx, nfs, nfs_rpc, isoclns, bgp, isakmp, wlan, radiotap, prism, avs] + [
+            dvmrp, cfm, lspping, rx, nfs, nfs_rpc, isoclns, bgp, isakmp, wlan, radiotap, prism, avs, snmp, ppp, ppp_serial, ppp_pppd, icmp6, ospf] + [
             juniper_printer(name) for name in juniper_bodies()]
 
 

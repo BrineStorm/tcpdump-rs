@@ -139,6 +139,21 @@ prism prism.pcap prism.out
 prism-e prism.pcap prism-e.out -e
 avs avs.pcap avs.out
 avs-e avs.pcap avs-e.out -e
+snmp snmp.pcap snmp.out
+snmp-v snmp.pcap snmp-v.out -v
+ppp ppp.pcap ppp.out
+ppp-v ppp.pcap ppp-v.out -v
+ppp-e ppp.pcap ppp-e.out -e
+ppp_serial ppp_serial.pcap ppp_serial.out
+ppp_serial-e ppp_serial.pcap ppp_serial-e.out -e
+ppp_pppd ppp_pppd.pcap ppp_pppd.out
+ppp_pppd-e ppp_pppd.pcap ppp_pppd-e.out -e
+icmp6 icmp6.pcap icmp6.out
+icmp6-v icmp6.pcap icmp6-v.out -v
+icmp6-vvv icmp6.pcap icmp6-vvv.out -vvv
+ospf ospf.pcap ospf.out
+ospf-v ospf.pcap ospf-v.out -v
+ospf-vv ospf.pcap ospf-vv.out -vv
 juniper_ggsn juniper_ggsn.pcap juniper_ggsn.out
 juniper_ggsn-evv juniper_ggsn.pcap juniper_ggsn-evv.out -evv
 juniper_es juniper_es.pcap juniper_es.out

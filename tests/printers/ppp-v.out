@@ -1,0 +1,2644 @@
+    1  1970-01-01 00:16:40.000000 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  Vend-Ext Option (0x00), length 2 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 3 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 4 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 6: Vendor: Unknown (258)
+	  Vend-Ext Option (0x00), length 12: Vendor: Ethernet (0)
+	  Vend-Ext Option (0x00), length 1 (length bogus, should be >= 2)
+    2  1970-01-01 00:16:41.000001 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  Vend-Ext Option (0x00), length 0 (length bogus, should be >= 2)
+    3  1970-01-01 00:16:42.000002 LCP, Conf-Request (0x01), id 1, length 25
+	encoded length 23 (=Option(s) length 19)
+	  MRU Option (0x01), length 1 (length bogus, should be >= 2)
+    4  1970-01-01 00:16:43.000003 LCP, Conf-Request (0x01), id 1, length 31
+	encoded length 29 (=Option(s) length 25)
+	  ACCM Option (0x02), length 12 (length bogus, should be = 6)
+	  ACCM Option (0x02), length 1 (length bogus, should be >= 2)
+    5  1970-01-01 00:16:44.000004 LCP, Conf-Request (0x01), id 1, length 33
+	encoded length 31 (=Option(s) length 27)
+	  Auth-Prot Option (0x03), length 6: Unknown Auth Proto (0x04x)
+	0x0000:  0306 0001 0203
+	  Auth-Prot Option (0x03), length 12: Unknown Auth Proto (0x04x)
+	0x0000:  030c 0000 0000 0000 0000 0102
+	  Auth-Prot Option (0x03), length 1 (length bogus, should be >= 2)
+    6  1970-01-01 00:16:45.000005 LCP, Conf-Request (0x01), id 1, length 34
+	encoded length 32 (=Option(s) length 28)
+	  Qual-Prot Option (0x04), length 4: unknown
+	  Qual-Prot Option (0x04), length 6: unknown
+	  Qual-Prot Option (0x04), length 12: unknown
+	  Qual-Prot Option (0x04), length 1 (length bogus, should be >= 2)
+    7  1970-01-01 00:16:46.000006 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  Magic-Num Option (0x05), length 3 (length bogus, should be = 6)
+    8  1970-01-01 00:16:47.000007 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  deprecated(6) Option (0x06), length 2
+	  deprecated(6) Option (0x06), length 3
+	    0x0000:  01
+	  deprecated(6) Option (0x06), length 4
+	    0x0000:  0102
+	  deprecated(6) Option (0x06), length 6
+	    0x0000:  0001 0203
+	  deprecated(6) Option (0x06), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+	  deprecated(6) Option (0x06), length 1 (length bogus, should be >= 2)
+    9  1970-01-01 00:16:48.000008 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  deprecated(6) Option (0x06), length 0 (length bogus, should be >= 2)
+   10  1970-01-01 00:16:49.000009 LCP, Conf-Request (0x01), id 1, length 25
+	encoded length 23 (=Option(s) length 19)
+	  PFC Option (0x07), length 1 (length bogus, should be >= 2)
+   11  1970-01-01 00:16:50.000010 LCP, Conf-Request (0x01), id 1, length 31
+	encoded length 29 (=Option(s) length 25)
+	  ACFC Option (0x08), length 12
+	  ACFC Option (0x08), length 1 (length bogus, should be >= 2)
+   12  1970-01-01 00:16:51.000011 LCP, Conf-Request (0x01), id 1, length 33
+	encoded length 31 (=Option(s) length 27)
+	  FCS-Alt Option (0x09), length 6
+	    0x0000:  0001 0203
+	  FCS-Alt Option (0x09), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+	  FCS-Alt Option (0x09), length 1 (length bogus, should be >= 2)
+   13  1970-01-01 00:16:52.000012 LCP, Conf-Request (0x01), id 1, length 34
+	encoded length 32 (=Option(s) length 28)
+	  SDP Option (0x0a), length 4
+	    0x0000:  0102
+	  SDP Option (0x0a), length 6
+	    0x0000:  0001 0203
+	  SDP Option (0x0a), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+	  SDP Option (0x0a), length 1 (length bogus, should be >= 2)
+   14  1970-01-01 00:16:53.000013 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  Num-Mode Option (0x0b), length 3
+	    0x0000:  01
+	  Num-Mode Option (0x0b), length 4
+	    0x0000:  0102
+	  Num-Mode Option (0x0b), length 6
+	    0x0000:  0001 0203
+	  Num-Mode Option (0x0b), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+	  Num-Mode Option (0x0b), length 1 (length bogus, should be >= 2)
+   15  1970-01-01 00:16:54.000014 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  deprecated(12) Option (0x0c), length 2
+	  deprecated(12) Option (0x0c), length 3
+	    0x0000:  01
+	  deprecated(12) Option (0x0c), length 4
+	    0x0000:  0102
+	  deprecated(12) Option (0x0c), length 6
+	    0x0000:  0001 0203
+	  deprecated(12) Option (0x0c), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+	  deprecated(12) Option (0x0c), length 1 (length bogus, should be >= 2)
+   16  1970-01-01 00:16:55.000015 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  deprecated(12) Option (0x0c), length 0 (length bogus, should be >= 2)
+   17  1970-01-01 00:16:56.000016 LCP, Conf-Request (0x01), id 1, length 25
+	encoded length 23 (=Option(s) length 19)
+	  Call-Back Option (0x0d), length 1 (length bogus, should be >= 2)
+   18  1970-01-01 00:16:57.000017 LCP, Conf-Request (0x01), id 1, length 31
+	encoded length 29 (=Option(s) length 25)
+	  deprecated(14) Option (0x0e), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+	  deprecated(14) Option (0x0e), length 1 (length bogus, should be >= 2)
+   19  1970-01-01 00:16:58.000018 LCP, Conf-Request (0x01), id 1, length 33
+	encoded length 31 (=Option(s) length 27)
+	  deprecated(15) Option (0x0f), length 6
+	    0x0000:  0001 0203
+	  deprecated(15) Option (0x0f), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+	  deprecated(15) Option (0x0f), length 1 (length bogus, should be >= 2)
+   20  1970-01-01 00:16:59.000019 LCP, Conf-Request (0x01), id 1, length 34
+	encoded length 32 (=Option(s) length 28)
+	  deprecated(16) Option (0x10), length 4
+	    0x0000:  0102
+	  deprecated(16) Option (0x10), length 6
+	    0x0000:  0001 0203
+	  deprecated(16) Option (0x10), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+	  deprecated(16) Option (0x10), length 1 (length bogus, should be >= 2)
+   21  1970-01-01 00:17:00.000020 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  MRRU Option (0x11), length 3 (length bogus, should be = 4)
+   22  1970-01-01 00:17:01.000021 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  12-Bit seq # Option (0x12), length 2
+	  12-Bit seq # Option (0x12), length 3
+	    0x0000:  01
+	  12-Bit seq # Option (0x12), length 4
+	    0x0000:  0102
+	  12-Bit seq # Option (0x12), length 6
+	    0x0000:  0001 0203
+	  12-Bit seq # Option (0x12), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+	  12-Bit seq # Option (0x12), length 1 (length bogus, should be >= 2)
+   23  1970-01-01 00:17:02.000022 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  12-Bit seq # Option (0x12), length 0 (length bogus, should be >= 2)
+   24  1970-01-01 00:17:03.000023 LCP, Conf-Request (0x01), id 1, length 25
+	encoded length 23 (=Option(s) length 19)
+	  End-Disc Option (0x13), length 1 (length bogus, should be >= 2)
+   25  1970-01-01 00:17:04.000024 LCP, Conf-Request (0x01), id 1, length 31
+	encoded length 29 (=Option(s) length 25)
+	  Proprietary Option (0x14), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+	  Proprietary Option (0x14), length 1 (length bogus, should be >= 2)
+   26  1970-01-01 00:17:05.000025 LCP, Conf-Request (0x01), id 1, length 33
+	encoded length 31 (=Option(s) length 27)
+	  DCE-Id Option (0x15), length 6
+	    0x0000:  0001 0203
+	  DCE-Id Option (0x15), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+	  DCE-Id Option (0x15), length 1 (length bogus, should be >= 2)
+   27  1970-01-01 00:17:06.000026 LCP, Conf-Request (0x01), id 1, length 34
+	encoded length 32 (=Option(s) length 28)
+	  MP+ Option (0x16), length 4
+	    0x0000:  0102
+	  MP+ Option (0x16), length 6
+	    0x0000:  0001 0203
+	  MP+ Option (0x16), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+	  MP+ Option (0x16), length 1 (length bogus, should be >= 2)
+   28  1970-01-01 00:17:07.000027 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  Link-Disc Option (0x17), length 3 (length bogus, should be = 4)
+   29  1970-01-01 00:17:08.000028 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  LCP-Auth-Opt Option (0x18), length 2
+	  LCP-Auth-Opt Option (0x18), length 3
+	    0x0000:  01
+	  LCP-Auth-Opt Option (0x18), length 4
+	    0x0000:  0102
+	  LCP-Auth-Opt Option (0x18), length 6
+	    0x0000:  0001 0203
+	  LCP-Auth-Opt Option (0x18), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+	  LCP-Auth-Opt Option (0x18), length 1 (length bogus, should be >= 2)
+   30  1970-01-01 00:17:09.000029 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  LCP-Auth-Opt Option (0x18), length 0 (length bogus, should be >= 2)
+   31  1970-01-01 00:17:10.000030 LCP, Conf-Request (0x01), id 1, length 25
+	encoded length 23 (=Option(s) length 19)
+	  COBS Option (0x19), length 1 (length bogus, should be >= 2)
+   32  1970-01-01 00:17:11.000031 LCP, Conf-Request (0x01), id 1, length 31
+	encoded length 29 (=Option(s) length 25)
+	  Prefix-elision Option (0x1a), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+	  Prefix-elision Option (0x1a), length 1 (length bogus, should be >= 2)
+   33  1970-01-01 00:17:12.000032 LCP, Conf-Request (0x01), id 1, length 33
+	encoded length 31 (=Option(s) length 27)
+	  Multilink-header-Form Option (0x1b), length 6
+	    0x0000:  0001 0203
+	  Multilink-header-Form Option (0x1b), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+	  Multilink-header-Form Option (0x1b), length 1 (length bogus, should be >= 2)
+   34  1970-01-01 00:17:13.000033 LCP, Conf-Request (0x01), id 1, length 34
+	encoded length 32 (=Option(s) length 28)
+	  I18N Option (0x1c), length 4
+	    0x0000:  0102
+	  I18N Option (0x1c), length 6
+	    0x0000:  0001 0203
+	  I18N Option (0x1c), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+	  I18N Option (0x1c), length 1 (length bogus, should be >= 2)
+   35  1970-01-01 00:17:14.000034 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  SDL-over-SONET/SDH Option (0x1d), length 3
+	    0x0000:  01
+	  SDL-over-SONET/SDH Option (0x1d), length 4
+	    0x0000:  0102
+	  SDL-over-SONET/SDH Option (0x1d), length 6
+	    0x0000:  0001 0203
+	  SDL-over-SONET/SDH Option (0x1d), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+	  SDL-over-SONET/SDH Option (0x1d), length 1 (length bogus, should be >= 2)
+   36  1970-01-01 00:17:15.000035 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  PPP-Muxing Option (0x1e), length 2
+	  PPP-Muxing Option (0x1e), length 3
+	    0x0000:  01
+	  PPP-Muxing Option (0x1e), length 4
+	    0x0000:  0102
+	  PPP-Muxing Option (0x1e), length 6
+	    0x0000:  0001 0203
+	  PPP-Muxing Option (0x1e), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+	  PPP-Muxing Option (0x1e), length 1 (length bogus, should be >= 2)
+   37  1970-01-01 00:17:16.000036 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  PPP-Muxing Option (0x1e), length 0 (length bogus, should be >= 2)
+   38  1970-01-01 00:17:17.000037 LCP, Conf-Request (0x01), id 1, length 25
+	encoded length 23 (=Option(s) length 19)
+	unknown LCP option 0x1f
+   39  1970-01-01 00:17:18.000038 LCP, Conf-Request (0x01), id 1, length 42
+	encoded length 40 (=Option(s) length 36)
+	unknown LCP option 0x20
+	unknown LCP option 0x20
+   40  1970-01-01 00:17:19.000039 LCP, Conf-Request (0x01), id 1, length 34
+	encoded length 32 (=Option(s) length 28)
+	  Auth-Prot Option (0x03), length 5: CHAP, MD5
+	  Auth-Prot Option (0x03), length 5: CHAP, MS-CHAPv1
+	  Auth-Prot Option (0x03), length 5: CHAP, MS-CHAPv2
+	  Auth-Prot Option (0x03), length 5: CHAP, Unknown Auth Alg 153
+	  Auth-Prot Option (0x03), length 4: EAP
+	  Auth-Prot Option (0x03), length 4: SPAP
+   41  1970-01-01 00:17:20.000040 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  Auth-Prot Option (0x03), length 4: Old-SPAP
+	  Auth-Prot Option (0x03), length 4: Unknown Auth Proto (0x04x)
+	0x0000:  0304 1234
+	  Auth-Prot Option (0x03), length 6: CHAP, MD5
+	  Qual-Prot Option (0x04), length 8: LQR
+	  Qual-Prot Option (0x04), length 4: unknown
+	  Call-Back Option (0x0d), length 3: Callback Operation UserAuth (0)
+   42  1970-01-01 00:17:21.000041 LCP, Conf-Request (0x01), id 1, length 38
+	encoded length 36 (=Option(s) length 32)
+	  Call-Back Option (0x0d), length 3: Callback Operation CBCP (6)
+	  Call-Back Option (0x0d), length 3: Callback Operation Unknown (9)
+	  End-Disc Option (0x13), length 3: Null
+	  End-Disc Option (0x13), length 7: Local
+	  End-Disc Option (0x13), length 7: IPv4 10.0.0.1
+	  End-Disc Option (0x13), length 9: MAC 00:00:00:00:00:00
+   43  1970-01-01 00:17:22.000042 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  End-Disc Option (0x13), length 9: Magic-Num-Block
+	  End-Disc Option (0x13), length 5: PSNDN
+	  End-Disc Option (0x13), length 4: Unknown class 9
+	  End-Disc Option (0x13), length 3 (length bogus, should be = 7)
+   44  1970-01-01 00:17:23.000043 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Vend-Ext Option (0x00), length 2 (length bogus, should be >= 6)
+   45  1970-01-01 00:17:24.000044 LCP, Conf-Ack (0x02), id 2, length 9
+	encoded length 7 (=Option(s) length 3)
+	  Vend-Ext Option (0x00), length 3 (length bogus, should be >= 6)
+   46  1970-01-01 00:17:25.000045 LCP, Conf-Ack (0x02), id 2, length 10
+	encoded length 8 (=Option(s) length 4)
+	  Vend-Ext Option (0x00), length 4 (length bogus, should be >= 6)
+   47  1970-01-01 00:17:26.000046 LCP, Conf-Ack (0x02), id 2, length 12
+	encoded length 10 (=Option(s) length 6)
+	  Vend-Ext Option (0x00), length 6: Vendor: Unknown (258)
+   48  1970-01-01 00:17:27.000047 LCP, Conf-Ack (0x02), id 2, length 18
+	encoded length 16 (=Option(s) length 12)
+	  Vend-Ext Option (0x00), length 12: Vendor: Ethernet (0)
+   49  1970-01-01 00:17:28.000048 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Vend-Ext Option (0x00), length 1 (length bogus, should be >= 2)
+   50  1970-01-01 00:17:29.000049 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Vend-Ext Option (0x00), length 0 (length bogus, should be >= 2)
+   51  1970-01-01 00:17:30.000050 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  MRU Option (0x01), length 2 (length bogus, should be = 4)
+   52  1970-01-01 00:17:31.000051 LCP, Conf-Ack (0x02), id 2, length 9
+	encoded length 7 (=Option(s) length 3)
+	  MRU Option (0x01), length 3 (length bogus, should be = 4)
+   53  1970-01-01 00:17:32.000052 LCP, Conf-Ack (0x02), id 2, length 10
+	encoded length 8 (=Option(s) length 4)
+	  MRU Option (0x01), length 4: 258
+   54  1970-01-01 00:17:33.000053 LCP, Conf-Ack (0x02), id 2, length 12
+	encoded length 10 (=Option(s) length 6)
+	  MRU Option (0x01), length 6 (length bogus, should be = 4)
+   55  1970-01-01 00:17:34.000054 LCP, Conf-Ack (0x02), id 2, length 18
+	encoded length 16 (=Option(s) length 12)
+	  MRU Option (0x01), length 12 (length bogus, should be = 4)
+   56  1970-01-01 00:17:35.000055 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  MRU Option (0x01), length 1 (length bogus, should be >= 2)
+   57  1970-01-01 00:17:36.000056 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  MRU Option (0x01), length 0 (length bogus, should be >= 2)
+   58  1970-01-01 00:17:37.000057 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  ACCM Option (0x02), length 2 (length bogus, should be = 6)
+   59  1970-01-01 00:17:38.000058 LCP, Conf-Ack (0x02), id 2, length 9
+	encoded length 7 (=Option(s) length 3)
+	  ACCM Option (0x02), length 3 (length bogus, should be = 6)
+   60  1970-01-01 00:17:39.000059 LCP, Conf-Ack (0x02), id 2, length 10
+	encoded length 8 (=Option(s) length 4)
+	  ACCM Option (0x02), length 4 (length bogus, should be = 6)
+   61  1970-01-01 00:17:40.000060 LCP, Conf-Ack (0x02), id 2, length 12
+	encoded length 10 (=Option(s) length 6)
+	  ACCM Option (0x02), length 6: 0x00010203
+   62  1970-01-01 00:17:41.000061 LCP, Conf-Ack (0x02), id 2, length 18
+	encoded length 16 (=Option(s) length 12)
+	  ACCM Option (0x02), length 12 (length bogus, should be = 6)
+   63  1970-01-01 00:17:42.000062 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  ACCM Option (0x02), length 1 (length bogus, should be >= 2)
+   64  1970-01-01 00:17:43.000063 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  ACCM Option (0x02), length 0 (length bogus, should be >= 2)
+   65  1970-01-01 00:17:44.000064 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Auth-Prot Option (0x03), length 2 (length bogus, should be >= 4)
+   66  1970-01-01 00:17:45.000065 LCP, Conf-Ack (0x02), id 2, length 9
+	encoded length 7 (=Option(s) length 3)
+	  Auth-Prot Option (0x03), length 3 (length bogus, should be >= 4)
+   67  1970-01-01 00:17:46.000066 LCP, Conf-Ack (0x02), id 2, length 10
+	encoded length 8 (=Option(s) length 4)
+	  Auth-Prot Option (0x03), length 4: Unknown Auth Proto (0x04x)
+	0x0000:  0304 0102
+   68  1970-01-01 00:17:47.000067 LCP, Conf-Ack (0x02), id 2, length 12
+	encoded length 10 (=Option(s) length 6)
+	  Auth-Prot Option (0x03), length 6: Unknown Auth Proto (0x04x)
+	0x0000:  0306 0001 0203
+   69  1970-01-01 00:17:48.000068 LCP, Conf-Ack (0x02), id 2, length 18
+	encoded length 16 (=Option(s) length 12)
+	  Auth-Prot Option (0x03), length 12: Unknown Auth Proto (0x04x)
+	0x0000:  030c 0000 0000 0000 0000 0102
+   70  1970-01-01 00:17:49.000069 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Auth-Prot Option (0x03), length 1 (length bogus, should be >= 2)
+   71  1970-01-01 00:17:50.000070 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Auth-Prot Option (0x03), length 0 (length bogus, should be >= 2)
+   72  1970-01-01 00:17:51.000071 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Qual-Prot Option (0x04), length 2 (length bogus, should be >= 4)
+   73  1970-01-01 00:17:52.000072 LCP, Conf-Ack (0x02), id 2, length 9
+	encoded length 7 (=Option(s) length 3)
+	  Qual-Prot Option (0x04), length 3 (length bogus, should be >= 4)
+   74  1970-01-01 00:17:53.000073 LCP, Conf-Ack (0x02), id 2, length 10
+	encoded length 8 (=Option(s) length 4)
+	  Qual-Prot Option (0x04), length 4: unknown
+   75  1970-01-01 00:17:54.000074 LCP, Conf-Ack (0x02), id 2, length 12
+	encoded length 10 (=Option(s) length 6)
+	  Qual-Prot Option (0x04), length 6: unknown
+   76  1970-01-01 00:17:55.000075 LCP, Conf-Ack (0x02), id 2, length 18
+	encoded length 16 (=Option(s) length 12)
+	  Qual-Prot Option (0x04), length 12: unknown
+   77  1970-01-01 00:17:56.000076 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Qual-Prot Option (0x04), length 1 (length bogus, should be >= 2)
+   78  1970-01-01 00:17:57.000077 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Qual-Prot Option (0x04), length 0 (length bogus, should be >= 2)
+   79  1970-01-01 00:17:58.000078 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Magic-Num Option (0x05), length 2 (length bogus, should be = 6)
+   80  1970-01-01 00:17:59.000079 LCP, Conf-Ack (0x02), id 2, length 9
+	encoded length 7 (=Option(s) length 3)
+	  Magic-Num Option (0x05), length 3 (length bogus, should be = 6)
+   81  1970-01-01 00:18:00.000080 LCP, Conf-Ack (0x02), id 2, length 10
+	encoded length 8 (=Option(s) length 4)
+	  Magic-Num Option (0x05), length 4 (length bogus, should be = 6)
+   82  1970-01-01 00:18:01.000081 LCP, Conf-Ack (0x02), id 2, length 12
+	encoded length 10 (=Option(s) length 6)
+	  Magic-Num Option (0x05), length 6: 0x00010203
+   83  1970-01-01 00:18:02.000082 LCP, Conf-Ack (0x02), id 2, length 18
+	encoded length 16 (=Option(s) length 12)
+	  Magic-Num Option (0x05), length 12 (length bogus, should be = 6)
+   84  1970-01-01 00:18:03.000083 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Magic-Num Option (0x05), length 1 (length bogus, should be >= 2)
+   85  1970-01-01 00:18:04.000084 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Magic-Num Option (0x05), length 0 (length bogus, should be >= 2)
+   86  1970-01-01 00:18:05.000085 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  deprecated(6) Option (0x06), length 2
+   87  1970-01-01 00:18:06.000086 LCP, Conf-Ack (0x02), id 2, length 9
+	encoded length 7 (=Option(s) length 3)
+	  deprecated(6) Option (0x06), length 3
+	    0x0000:  01
+   88  1970-01-01 00:18:07.000087 LCP, Conf-Ack (0x02), id 2, length 10
+	encoded length 8 (=Option(s) length 4)
+	  deprecated(6) Option (0x06), length 4
+	    0x0000:  0102
+   89  1970-01-01 00:18:08.000088 LCP, Conf-Ack (0x02), id 2, length 12
+	encoded length 10 (=Option(s) length 6)
+	  deprecated(6) Option (0x06), length 6
+	    0x0000:  0001 0203
+   90  1970-01-01 00:18:09.000089 LCP, Conf-Ack (0x02), id 2, length 18
+	encoded length 16 (=Option(s) length 12)
+	  deprecated(6) Option (0x06), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+   91  1970-01-01 00:18:10.000090 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  deprecated(6) Option (0x06), length 1 (length bogus, should be >= 2)
+   92  1970-01-01 00:18:11.000091 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  deprecated(6) Option (0x06), length 0 (length bogus, should be >= 2)
+   93  1970-01-01 00:18:12.000092 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  PFC Option (0x07), length 2
+   94  1970-01-01 00:18:13.000093 LCP, Conf-Ack (0x02), id 2, length 9
+	encoded length 7 (=Option(s) length 3)
+	  PFC Option (0x07), length 3
+   95  1970-01-01 00:18:14.000094 LCP, Conf-Ack (0x02), id 2, length 10
+	encoded length 8 (=Option(s) length 4)
+	  PFC Option (0x07), length 4
+   96  1970-01-01 00:18:15.000095 LCP, Conf-Ack (0x02), id 2, length 12
+	encoded length 10 (=Option(s) length 6)
+	  PFC Option (0x07), length 6
+   97  1970-01-01 00:18:16.000096 LCP, Conf-Ack (0x02), id 2, length 18
+	encoded length 16 (=Option(s) length 12)
+	  PFC Option (0x07), length 12
+   98  1970-01-01 00:18:17.000097 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  PFC Option (0x07), length 1 (length bogus, should be >= 2)
+   99  1970-01-01 00:18:18.000098 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  PFC Option (0x07), length 0 (length bogus, should be >= 2)
+  100  1970-01-01 00:18:19.000099 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  ACFC Option (0x08), length 2
+  101  1970-01-01 00:18:20.000100 LCP, Conf-Ack (0x02), id 2, length 9
+	encoded length 7 (=Option(s) length 3)
+	  ACFC Option (0x08), length 3
+  102  1970-01-01 00:18:21.000101 LCP, Conf-Ack (0x02), id 2, length 10
+	encoded length 8 (=Option(s) length 4)
+	  ACFC Option (0x08), length 4
+  103  1970-01-01 00:18:22.000102 LCP, Conf-Ack (0x02), id 2, length 12
+	encoded length 10 (=Option(s) length 6)
+	  ACFC Option (0x08), length 6
+  104  1970-01-01 00:18:23.000103 LCP, Conf-Ack (0x02), id 2, length 18
+	encoded length 16 (=Option(s) length 12)
+	  ACFC Option (0x08), length 12
+  105  1970-01-01 00:18:24.000104 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  ACFC Option (0x08), length 1 (length bogus, should be >= 2)
+  106  1970-01-01 00:18:25.000105 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  ACFC Option (0x08), length 0 (length bogus, should be >= 2)
+  107  1970-01-01 00:18:26.000106 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  FCS-Alt Option (0x09), length 2
+  108  1970-01-01 00:18:27.000107 LCP, Conf-Ack (0x02), id 2, length 9
+	encoded length 7 (=Option(s) length 3)
+	  FCS-Alt Option (0x09), length 3
+	    0x0000:  01
+  109  1970-01-01 00:18:28.000108 LCP, Conf-Ack (0x02), id 2, length 10
+	encoded length 8 (=Option(s) length 4)
+	  FCS-Alt Option (0x09), length 4
+	    0x0000:  0102
+  110  1970-01-01 00:18:29.000109 LCP, Conf-Ack (0x02), id 2, length 12
+	encoded length 10 (=Option(s) length 6)
+	  FCS-Alt Option (0x09), length 6
+	    0x0000:  0001 0203
+  111  1970-01-01 00:18:30.000110 LCP, Conf-Ack (0x02), id 2, length 18
+	encoded length 16 (=Option(s) length 12)
+	  FCS-Alt Option (0x09), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+  112  1970-01-01 00:18:31.000111 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  FCS-Alt Option (0x09), length 1 (length bogus, should be >= 2)
+  113  1970-01-01 00:18:32.000112 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  FCS-Alt Option (0x09), length 0 (length bogus, should be >= 2)
+  114  1970-01-01 00:18:33.000113 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  SDP Option (0x0a), length 2
+  115  1970-01-01 00:18:34.000114 LCP, Conf-Ack (0x02), id 2, length 9
+	encoded length 7 (=Option(s) length 3)
+	  SDP Option (0x0a), length 3
+	    0x0000:  01
+  116  1970-01-01 00:18:35.000115 LCP, Conf-Ack (0x02), id 2, length 10
+	encoded length 8 (=Option(s) length 4)
+	  SDP Option (0x0a), length 4
+	    0x0000:  0102
+  117  1970-01-01 00:18:36.000116 LCP, Conf-Ack (0x02), id 2, length 12
+	encoded length 10 (=Option(s) length 6)
+	  SDP Option (0x0a), length 6
+	    0x0000:  0001 0203
+  118  1970-01-01 00:18:37.000117 LCP, Conf-Ack (0x02), id 2, length 18
+	encoded length 16 (=Option(s) length 12)
+	  SDP Option (0x0a), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+  119  1970-01-01 00:18:38.000118 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  SDP Option (0x0a), length 1 (length bogus, should be >= 2)
+  120  1970-01-01 00:18:39.000119 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  SDP Option (0x0a), length 0 (length bogus, should be >= 2)
+  121  1970-01-01 00:18:40.000120 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Num-Mode Option (0x0b), length 2
+  122  1970-01-01 00:18:41.000121 LCP, Conf-Ack (0x02), id 2, length 9
+	encoded length 7 (=Option(s) length 3)
+	  Num-Mode Option (0x0b), length 3
+	    0x0000:  01
+  123  1970-01-01 00:18:42.000122 LCP, Conf-Ack (0x02), id 2, length 10
+	encoded length 8 (=Option(s) length 4)
+	  Num-Mode Option (0x0b), length 4
+	    0x0000:  0102
+  124  1970-01-01 00:18:43.000123 LCP, Conf-Ack (0x02), id 2, length 12
+	encoded length 10 (=Option(s) length 6)
+	  Num-Mode Option (0x0b), length 6
+	    0x0000:  0001 0203
+  125  1970-01-01 00:18:44.000124 LCP, Conf-Ack (0x02), id 2, length 18
+	encoded length 16 (=Option(s) length 12)
+	  Num-Mode Option (0x0b), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+  126  1970-01-01 00:18:45.000125 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Num-Mode Option (0x0b), length 1 (length bogus, should be >= 2)
+  127  1970-01-01 00:18:46.000126 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Num-Mode Option (0x0b), length 0 (length bogus, should be >= 2)
+  128  1970-01-01 00:18:47.000127 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  deprecated(12) Option (0x0c), length 2
+  129  1970-01-01 00:18:48.000128 LCP, Conf-Ack (0x02), id 2, length 9
+	encoded length 7 (=Option(s) length 3)
+	  deprecated(12) Option (0x0c), length 3
+	    0x0000:  01
+  130  1970-01-01 00:18:49.000129 LCP, Conf-Ack (0x02), id 2, length 10
+	encoded length 8 (=Option(s) length 4)
+	  deprecated(12) Option (0x0c), length 4
+	    0x0000:  0102
+  131  1970-01-01 00:18:50.000130 LCP, Conf-Ack (0x02), id 2, length 12
+	encoded length 10 (=Option(s) length 6)
+	  deprecated(12) Option (0x0c), length 6
+	    0x0000:  0001 0203
+  132  1970-01-01 00:18:51.000131 LCP, Conf-Ack (0x02), id 2, length 18
+	encoded length 16 (=Option(s) length 12)
+	  deprecated(12) Option (0x0c), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+  133  1970-01-01 00:18:52.000132 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  deprecated(12) Option (0x0c), length 1 (length bogus, should be >= 2)
+  134  1970-01-01 00:18:53.000133 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  deprecated(12) Option (0x0c), length 0 (length bogus, should be >= 2)
+  135  1970-01-01 00:18:54.000134 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Call-Back Option (0x0d), length 2 (length bogus, should be >= 3)
+  136  1970-01-01 00:18:55.000135 LCP, Conf-Ack (0x02), id 2, length 9
+	encoded length 7 (=Option(s) length 3)
+	  Call-Back Option (0x0d), length 3: Callback Operation DialString (1)
+  137  1970-01-01 00:18:56.000136 LCP, Conf-Ack (0x02), id 2, length 10
+	encoded length 8 (=Option(s) length 4)
+	  Call-Back Option (0x0d), length 4: Callback Operation DialString (1)
+  138  1970-01-01 00:18:57.000137 LCP, Conf-Ack (0x02), id 2, length 12
+	encoded length 10 (=Option(s) length 6)
+	  Call-Back Option (0x0d), length 6: Callback Operation UserAuth (0)
+  139  1970-01-01 00:18:58.000138 LCP, Conf-Ack (0x02), id 2, length 18
+	encoded length 16 (=Option(s) length 12)
+	  Call-Back Option (0x0d), length 12: Callback Operation UserAuth (0)
+  140  1970-01-01 00:18:59.000139 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Call-Back Option (0x0d), length 1 (length bogus, should be >= 2)
+  141  1970-01-01 00:19:00.000140 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Call-Back Option (0x0d), length 0 (length bogus, should be >= 2)
+  142  1970-01-01 00:19:01.000141 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  deprecated(14) Option (0x0e), length 2
+  143  1970-01-01 00:19:02.000142 LCP, Conf-Ack (0x02), id 2, length 9
+	encoded length 7 (=Option(s) length 3)
+	  deprecated(14) Option (0x0e), length 3
+	    0x0000:  01
+  144  1970-01-01 00:19:03.000143 LCP, Conf-Ack (0x02), id 2, length 10
+	encoded length 8 (=Option(s) length 4)
+	  deprecated(14) Option (0x0e), length 4
+	    0x0000:  0102
+  145  1970-01-01 00:19:04.000144 LCP, Conf-Ack (0x02), id 2, length 12
+	encoded length 10 (=Option(s) length 6)
+	  deprecated(14) Option (0x0e), length 6
+	    0x0000:  0001 0203
+  146  1970-01-01 00:19:05.000145 LCP, Conf-Ack (0x02), id 2, length 18
+	encoded length 16 (=Option(s) length 12)
+	  deprecated(14) Option (0x0e), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+  147  1970-01-01 00:19:06.000146 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  deprecated(14) Option (0x0e), length 1 (length bogus, should be >= 2)
+  148  1970-01-01 00:19:07.000147 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  deprecated(14) Option (0x0e), length 0 (length bogus, should be >= 2)
+  149  1970-01-01 00:19:08.000148 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  deprecated(15) Option (0x0f), length 2
+  150  1970-01-01 00:19:09.000149 LCP, Conf-Ack (0x02), id 2, length 9
+	encoded length 7 (=Option(s) length 3)
+	  deprecated(15) Option (0x0f), length 3
+	    0x0000:  01
+  151  1970-01-01 00:19:10.000150 LCP, Conf-Ack (0x02), id 2, length 10
+	encoded length 8 (=Option(s) length 4)
+	  deprecated(15) Option (0x0f), length 4
+	    0x0000:  0102
+  152  1970-01-01 00:19:11.000151 LCP, Conf-Ack (0x02), id 2, length 12
+	encoded length 10 (=Option(s) length 6)
+	  deprecated(15) Option (0x0f), length 6
+	    0x0000:  0001 0203
+  153  1970-01-01 00:19:12.000152 LCP, Conf-Ack (0x02), id 2, length 18
+	encoded length 16 (=Option(s) length 12)
+	  deprecated(15) Option (0x0f), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+  154  1970-01-01 00:19:13.000153 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  deprecated(15) Option (0x0f), length 1 (length bogus, should be >= 2)
+  155  1970-01-01 00:19:14.000154 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  deprecated(15) Option (0x0f), length 0 (length bogus, should be >= 2)
+  156  1970-01-01 00:19:15.000155 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  deprecated(16) Option (0x10), length 2
+  157  1970-01-01 00:19:16.000156 LCP, Conf-Ack (0x02), id 2, length 9
+	encoded length 7 (=Option(s) length 3)
+	  deprecated(16) Option (0x10), length 3
+	    0x0000:  01
+  158  1970-01-01 00:19:17.000157 LCP, Conf-Ack (0x02), id 2, length 10
+	encoded length 8 (=Option(s) length 4)
+	  deprecated(16) Option (0x10), length 4
+	    0x0000:  0102
+  159  1970-01-01 00:19:18.000158 LCP, Conf-Ack (0x02), id 2, length 12
+	encoded length 10 (=Option(s) length 6)
+	  deprecated(16) Option (0x10), length 6
+	    0x0000:  0001 0203
+  160  1970-01-01 00:19:19.000159 LCP, Conf-Ack (0x02), id 2, length 18
+	encoded length 16 (=Option(s) length 12)
+	  deprecated(16) Option (0x10), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+  161  1970-01-01 00:19:20.000160 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  deprecated(16) Option (0x10), length 1 (length bogus, should be >= 2)
+  162  1970-01-01 00:19:21.000161 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  deprecated(16) Option (0x10), length 0 (length bogus, should be >= 2)
+  163  1970-01-01 00:19:22.000162 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  MRRU Option (0x11), length 2 (length bogus, should be = 4)
+  164  1970-01-01 00:19:23.000163 LCP, Conf-Ack (0x02), id 2, length 9
+	encoded length 7 (=Option(s) length 3)
+	  MRRU Option (0x11), length 3 (length bogus, should be = 4)
+  165  1970-01-01 00:19:24.000164 LCP, Conf-Ack (0x02), id 2, length 10
+	encoded length 8 (=Option(s) length 4)
+	  MRRU Option (0x11), length 4: 258
+  166  1970-01-01 00:19:25.000165 LCP, Conf-Ack (0x02), id 2, length 12
+	encoded length 10 (=Option(s) length 6)
+	  MRRU Option (0x11), length 6 (length bogus, should be = 4)
+  167  1970-01-01 00:19:26.000166 LCP, Conf-Ack (0x02), id 2, length 18
+	encoded length 16 (=Option(s) length 12)
+	  MRRU Option (0x11), length 12 (length bogus, should be = 4)
+  168  1970-01-01 00:19:27.000167 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  MRRU Option (0x11), length 1 (length bogus, should be >= 2)
+  169  1970-01-01 00:19:28.000168 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  MRRU Option (0x11), length 0 (length bogus, should be >= 2)
+  170  1970-01-01 00:19:29.000169 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  12-Bit seq # Option (0x12), length 2
+  171  1970-01-01 00:19:30.000170 LCP, Conf-Ack (0x02), id 2, length 9
+	encoded length 7 (=Option(s) length 3)
+	  12-Bit seq # Option (0x12), length 3
+	    0x0000:  01
+  172  1970-01-01 00:19:31.000171 LCP, Conf-Ack (0x02), id 2, length 10
+	encoded length 8 (=Option(s) length 4)
+	  12-Bit seq # Option (0x12), length 4
+	    0x0000:  0102
+  173  1970-01-01 00:19:32.000172 LCP, Conf-Ack (0x02), id 2, length 12
+	encoded length 10 (=Option(s) length 6)
+	  12-Bit seq # Option (0x12), length 6
+	    0x0000:  0001 0203
+  174  1970-01-01 00:19:33.000173 LCP, Conf-Ack (0x02), id 2, length 18
+	encoded length 16 (=Option(s) length 12)
+	  12-Bit seq # Option (0x12), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+  175  1970-01-01 00:19:34.000174 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  12-Bit seq # Option (0x12), length 1 (length bogus, should be >= 2)
+  176  1970-01-01 00:19:35.000175 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  12-Bit seq # Option (0x12), length 0 (length bogus, should be >= 2)
+  177  1970-01-01 00:19:36.000176 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  End-Disc Option (0x13), length 2 (length bogus, should be >= 3)
+  178  1970-01-01 00:19:37.000177 LCP, Conf-Ack (0x02), id 2, length 9
+	encoded length 7 (=Option(s) length 3)
+	  End-Disc Option (0x13), length 3: Local
+  179  1970-01-01 00:19:38.000178 LCP, Conf-Ack (0x02), id 2, length 10
+	encoded length 8 (=Option(s) length 4)
+	  End-Disc Option (0x13), length 4: Local
+  180  1970-01-01 00:19:39.000179 LCP, Conf-Ack (0x02), id 2, length 12
+	encoded length 10 (=Option(s) length 6)
+	  End-Disc Option (0x13), length 6: Null
+  181  1970-01-01 00:19:40.000180 LCP, Conf-Ack (0x02), id 2, length 18
+	encoded length 16 (=Option(s) length 12)
+	  End-Disc Option (0x13), length 12: Null
+  182  1970-01-01 00:19:41.000181 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  End-Disc Option (0x13), length 1 (length bogus, should be >= 2)
+  183  1970-01-01 00:19:42.000182 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  End-Disc Option (0x13), length 0 (length bogus, should be >= 2)
+  184  1970-01-01 00:19:43.000183 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Proprietary Option (0x14), length 2
+  185  1970-01-01 00:19:44.000184 LCP, Conf-Ack (0x02), id 2, length 9
+	encoded length 7 (=Option(s) length 3)
+	  Proprietary Option (0x14), length 3
+	    0x0000:  01
+  186  1970-01-01 00:19:45.000185 LCP, Conf-Ack (0x02), id 2, length 10
+	encoded length 8 (=Option(s) length 4)
+	  Proprietary Option (0x14), length 4
+	    0x0000:  0102
+  187  1970-01-01 00:19:46.000186 LCP, Conf-Ack (0x02), id 2, length 12
+	encoded length 10 (=Option(s) length 6)
+	  Proprietary Option (0x14), length 6
+	    0x0000:  0001 0203
+  188  1970-01-01 00:19:47.000187 LCP, Conf-Ack (0x02), id 2, length 18
+	encoded length 16 (=Option(s) length 12)
+	  Proprietary Option (0x14), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+  189  1970-01-01 00:19:48.000188 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Proprietary Option (0x14), length 1 (length bogus, should be >= 2)
+  190  1970-01-01 00:19:49.000189 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Proprietary Option (0x14), length 0 (length bogus, should be >= 2)
+  191  1970-01-01 00:19:50.000190 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  DCE-Id Option (0x15), length 2
+  192  1970-01-01 00:19:51.000191 LCP, Conf-Ack (0x02), id 2, length 9
+	encoded length 7 (=Option(s) length 3)
+	  DCE-Id Option (0x15), length 3
+	    0x0000:  01
+  193  1970-01-01 00:19:52.000192 LCP, Conf-Ack (0x02), id 2, length 10
+	encoded length 8 (=Option(s) length 4)
+	  DCE-Id Option (0x15), length 4
+	    0x0000:  0102
+  194  1970-01-01 00:19:53.000193 LCP, Conf-Ack (0x02), id 2, length 12
+	encoded length 10 (=Option(s) length 6)
+	  DCE-Id Option (0x15), length 6
+	    0x0000:  0001 0203
+  195  1970-01-01 00:19:54.000194 LCP, Conf-Ack (0x02), id 2, length 18
+	encoded length 16 (=Option(s) length 12)
+	  DCE-Id Option (0x15), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+  196  1970-01-01 00:19:55.000195 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  DCE-Id Option (0x15), length 1 (length bogus, should be >= 2)
+  197  1970-01-01 00:19:56.000196 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  DCE-Id Option (0x15), length 0 (length bogus, should be >= 2)
+  198  1970-01-01 00:19:57.000197 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  MP+ Option (0x16), length 2
+  199  1970-01-01 00:19:58.000198 LCP, Conf-Ack (0x02), id 2, length 9
+	encoded length 7 (=Option(s) length 3)
+	  MP+ Option (0x16), length 3
+	    0x0000:  01
+  200  1970-01-01 00:19:59.000199 LCP, Conf-Ack (0x02), id 2, length 10
+	encoded length 8 (=Option(s) length 4)
+	  MP+ Option (0x16), length 4
+	    0x0000:  0102
+  201  1970-01-01 00:20:00.000200 LCP, Conf-Ack (0x02), id 2, length 12
+	encoded length 10 (=Option(s) length 6)
+	  MP+ Option (0x16), length 6
+	    0x0000:  0001 0203
+  202  1970-01-01 00:20:01.000201 LCP, Conf-Ack (0x02), id 2, length 18
+	encoded length 16 (=Option(s) length 12)
+	  MP+ Option (0x16), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+  203  1970-01-01 00:20:02.000202 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  MP+ Option (0x16), length 1 (length bogus, should be >= 2)
+  204  1970-01-01 00:20:03.000203 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  MP+ Option (0x16), length 0 (length bogus, should be >= 2)
+  205  1970-01-01 00:20:04.000204 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Link-Disc Option (0x17), length 2 (length bogus, should be = 4)
+  206  1970-01-01 00:20:05.000205 LCP, Conf-Ack (0x02), id 2, length 9
+	encoded length 7 (=Option(s) length 3)
+	  Link-Disc Option (0x17), length 3 (length bogus, should be = 4)
+  207  1970-01-01 00:20:06.000206 LCP, Conf-Ack (0x02), id 2, length 10
+	encoded length 8 (=Option(s) length 4)
+	  Link-Disc Option (0x17), length 4: 0x0102
+  208  1970-01-01 00:20:07.000207 LCP, Conf-Ack (0x02), id 2, length 12
+	encoded length 10 (=Option(s) length 6)
+	  Link-Disc Option (0x17), length 6 (length bogus, should be = 4)
+  209  1970-01-01 00:20:08.000208 LCP, Conf-Ack (0x02), id 2, length 18
+	encoded length 16 (=Option(s) length 12)
+	  Link-Disc Option (0x17), length 12 (length bogus, should be = 4)
+  210  1970-01-01 00:20:09.000209 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Link-Disc Option (0x17), length 1 (length bogus, should be >= 2)
+  211  1970-01-01 00:20:10.000210 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Link-Disc Option (0x17), length 0 (length bogus, should be >= 2)
+  212  1970-01-01 00:20:11.000211 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  LCP-Auth-Opt Option (0x18), length 2
+  213  1970-01-01 00:20:12.000212 LCP, Conf-Ack (0x02), id 2, length 9
+	encoded length 7 (=Option(s) length 3)
+	  LCP-Auth-Opt Option (0x18), length 3
+	    0x0000:  01
+  214  1970-01-01 00:20:13.000213 LCP, Conf-Ack (0x02), id 2, length 10
+	encoded length 8 (=Option(s) length 4)
+	  LCP-Auth-Opt Option (0x18), length 4
+	    0x0000:  0102
+  215  1970-01-01 00:20:14.000214 LCP, Conf-Ack (0x02), id 2, length 12
+	encoded length 10 (=Option(s) length 6)
+	  LCP-Auth-Opt Option (0x18), length 6
+	    0x0000:  0001 0203
+  216  1970-01-01 00:20:15.000215 LCP, Conf-Ack (0x02), id 2, length 18
+	encoded length 16 (=Option(s) length 12)
+	  LCP-Auth-Opt Option (0x18), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+  217  1970-01-01 00:20:16.000216 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  LCP-Auth-Opt Option (0x18), length 1 (length bogus, should be >= 2)
+  218  1970-01-01 00:20:17.000217 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  LCP-Auth-Opt Option (0x18), length 0 (length bogus, should be >= 2)
+  219  1970-01-01 00:20:18.000218 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  COBS Option (0x19), length 2
+  220  1970-01-01 00:20:19.000219 LCP, Conf-Ack (0x02), id 2, length 9
+	encoded length 7 (=Option(s) length 3)
+	  COBS Option (0x19), length 3
+	    0x0000:  01
+  221  1970-01-01 00:20:20.000220 LCP, Conf-Ack (0x02), id 2, length 10
+	encoded length 8 (=Option(s) length 4)
+	  COBS Option (0x19), length 4
+	    0x0000:  0102
+  222  1970-01-01 00:20:21.000221 LCP, Conf-Ack (0x02), id 2, length 12
+	encoded length 10 (=Option(s) length 6)
+	  COBS Option (0x19), length 6
+	    0x0000:  0001 0203
+  223  1970-01-01 00:20:22.000222 LCP, Conf-Ack (0x02), id 2, length 18
+	encoded length 16 (=Option(s) length 12)
+	  COBS Option (0x19), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+  224  1970-01-01 00:20:23.000223 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  COBS Option (0x19), length 1 (length bogus, should be >= 2)
+  225  1970-01-01 00:20:24.000224 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  COBS Option (0x19), length 0 (length bogus, should be >= 2)
+  226  1970-01-01 00:20:25.000225 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Prefix-elision Option (0x1a), length 2
+  227  1970-01-01 00:20:26.000226 LCP, Conf-Ack (0x02), id 2, length 9
+	encoded length 7 (=Option(s) length 3)
+	  Prefix-elision Option (0x1a), length 3
+	    0x0000:  01
+  228  1970-01-01 00:20:27.000227 LCP, Conf-Ack (0x02), id 2, length 10
+	encoded length 8 (=Option(s) length 4)
+	  Prefix-elision Option (0x1a), length 4
+	    0x0000:  0102
+  229  1970-01-01 00:20:28.000228 LCP, Conf-Ack (0x02), id 2, length 12
+	encoded length 10 (=Option(s) length 6)
+	  Prefix-elision Option (0x1a), length 6
+	    0x0000:  0001 0203
+  230  1970-01-01 00:20:29.000229 LCP, Conf-Ack (0x02), id 2, length 18
+	encoded length 16 (=Option(s) length 12)
+	  Prefix-elision Option (0x1a), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+  231  1970-01-01 00:20:30.000230 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Prefix-elision Option (0x1a), length 1 (length bogus, should be >= 2)
+  232  1970-01-01 00:20:31.000231 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Prefix-elision Option (0x1a), length 0 (length bogus, should be >= 2)
+  233  1970-01-01 00:20:32.000232 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Multilink-header-Form Option (0x1b), length 2
+  234  1970-01-01 00:20:33.000233 LCP, Conf-Ack (0x02), id 2, length 9
+	encoded length 7 (=Option(s) length 3)
+	  Multilink-header-Form Option (0x1b), length 3
+	    0x0000:  01
+  235  1970-01-01 00:20:34.000234 LCP, Conf-Ack (0x02), id 2, length 10
+	encoded length 8 (=Option(s) length 4)
+	  Multilink-header-Form Option (0x1b), length 4
+	    0x0000:  0102
+  236  1970-01-01 00:20:35.000235 LCP, Conf-Ack (0x02), id 2, length 12
+	encoded length 10 (=Option(s) length 6)
+	  Multilink-header-Form Option (0x1b), length 6
+	    0x0000:  0001 0203
+  237  1970-01-01 00:20:36.000236 LCP, Conf-Ack (0x02), id 2, length 18
+	encoded length 16 (=Option(s) length 12)
+	  Multilink-header-Form Option (0x1b), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+  238  1970-01-01 00:20:37.000237 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Multilink-header-Form Option (0x1b), length 1 (length bogus, should be >= 2)
+  239  1970-01-01 00:20:38.000238 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Multilink-header-Form Option (0x1b), length 0 (length bogus, should be >= 2)
+  240  1970-01-01 00:20:39.000239 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  I18N Option (0x1c), length 2
+  241  1970-01-01 00:20:40.000240 LCP, Conf-Ack (0x02), id 2, length 9
+	encoded length 7 (=Option(s) length 3)
+	  I18N Option (0x1c), length 3
+	    0x0000:  01
+  242  1970-01-01 00:20:41.000241 LCP, Conf-Ack (0x02), id 2, length 10
+	encoded length 8 (=Option(s) length 4)
+	  I18N Option (0x1c), length 4
+	    0x0000:  0102
+  243  1970-01-01 00:20:42.000242 LCP, Conf-Ack (0x02), id 2, length 12
+	encoded length 10 (=Option(s) length 6)
+	  I18N Option (0x1c), length 6
+	    0x0000:  0001 0203
+  244  1970-01-01 00:20:43.000243 LCP, Conf-Ack (0x02), id 2, length 18
+	encoded length 16 (=Option(s) length 12)
+	  I18N Option (0x1c), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+  245  1970-01-01 00:20:44.000244 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  I18N Option (0x1c), length 1 (length bogus, should be >= 2)
+  246  1970-01-01 00:20:45.000245 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  I18N Option (0x1c), length 0 (length bogus, should be >= 2)
+  247  1970-01-01 00:20:46.000246 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  SDL-over-SONET/SDH Option (0x1d), length 2
+  248  1970-01-01 00:20:47.000247 LCP, Conf-Ack (0x02), id 2, length 9
+	encoded length 7 (=Option(s) length 3)
+	  SDL-over-SONET/SDH Option (0x1d), length 3
+	    0x0000:  01
+  249  1970-01-01 00:20:48.000248 LCP, Conf-Ack (0x02), id 2, length 10
+	encoded length 8 (=Option(s) length 4)
+	  SDL-over-SONET/SDH Option (0x1d), length 4
+	    0x0000:  0102
+  250  1970-01-01 00:20:49.000249 LCP, Conf-Ack (0x02), id 2, length 12
+	encoded length 10 (=Option(s) length 6)
+	  SDL-over-SONET/SDH Option (0x1d), length 6
+	    0x0000:  0001 0203
+  251  1970-01-01 00:20:50.000250 LCP, Conf-Ack (0x02), id 2, length 18
+	encoded length 16 (=Option(s) length 12)
+	  SDL-over-SONET/SDH Option (0x1d), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+  252  1970-01-01 00:20:51.000251 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  SDL-over-SONET/SDH Option (0x1d), length 1 (length bogus, should be >= 2)
+  253  1970-01-01 00:20:52.000252 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  SDL-over-SONET/SDH Option (0x1d), length 0 (length bogus, should be >= 2)
+  254  1970-01-01 00:20:53.000253 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  PPP-Muxing Option (0x1e), length 2
+  255  1970-01-01 00:20:54.000254 LCP, Conf-Ack (0x02), id 2, length 9
+	encoded length 7 (=Option(s) length 3)
+	  PPP-Muxing Option (0x1e), length 3
+	    0x0000:  01
+  256  1970-01-01 00:20:55.000255 LCP, Conf-Ack (0x02), id 2, length 10
+	encoded length 8 (=Option(s) length 4)
+	  PPP-Muxing Option (0x1e), length 4
+	    0x0000:  0102
+  257  1970-01-01 00:20:56.000256 LCP, Conf-Ack (0x02), id 2, length 12
+	encoded length 10 (=Option(s) length 6)
+	  PPP-Muxing Option (0x1e), length 6
+	    0x0000:  0001 0203
+  258  1970-01-01 00:20:57.000257 LCP, Conf-Ack (0x02), id 2, length 18
+	encoded length 16 (=Option(s) length 12)
+	  PPP-Muxing Option (0x1e), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+  259  1970-01-01 00:20:58.000258 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  PPP-Muxing Option (0x1e), length 1 (length bogus, should be >= 2)
+  260  1970-01-01 00:20:59.000259 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	  PPP-Muxing Option (0x1e), length 0 (length bogus, should be >= 2)
+  261  1970-01-01 00:21:00.000260 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	unknown LCP option 0x1f
+  262  1970-01-01 00:21:01.000261 LCP, Conf-Ack (0x02), id 2, length 9
+	encoded length 7 (=Option(s) length 3)
+	unknown LCP option 0x1f
+  263  1970-01-01 00:21:02.000262 LCP, Conf-Ack (0x02), id 2, length 10
+	encoded length 8 (=Option(s) length 4)
+	unknown LCP option 0x1f
+  264  1970-01-01 00:21:03.000263 LCP, Conf-Ack (0x02), id 2, length 12
+	encoded length 10 (=Option(s) length 6)
+	unknown LCP option 0x1f
+  265  1970-01-01 00:21:04.000264 LCP, Conf-Ack (0x02), id 2, length 18
+	encoded length 16 (=Option(s) length 12)
+	unknown LCP option 0x1f
+  266  1970-01-01 00:21:05.000265 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	unknown LCP option 0x1f
+  267  1970-01-01 00:21:06.000266 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	unknown LCP option 0x1f
+  268  1970-01-01 00:21:07.000267 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	unknown LCP option 0x20
+  269  1970-01-01 00:21:08.000268 LCP, Conf-Ack (0x02), id 2, length 9
+	encoded length 7 (=Option(s) length 3)
+	unknown LCP option 0x20
+  270  1970-01-01 00:21:09.000269 LCP, Conf-Ack (0x02), id 2, length 10
+	encoded length 8 (=Option(s) length 4)
+	unknown LCP option 0x20
+  271  1970-01-01 00:21:10.000270 LCP, Conf-Ack (0x02), id 2, length 12
+	encoded length 10 (=Option(s) length 6)
+	unknown LCP option 0x20
+  272  1970-01-01 00:21:11.000271 LCP, Conf-Ack (0x02), id 2, length 18
+	encoded length 16 (=Option(s) length 12)
+	unknown LCP option 0x20
+  273  1970-01-01 00:21:12.000272 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	unknown LCP option 0x20
+  274  1970-01-01 00:21:13.000273 LCP, Conf-Ack (0x02), id 2, length 8
+	encoded length 6 (=Option(s) length 2)
+	unknown LCP option 0x20
+  275  1970-01-01 00:21:14.000274 LCP, Conf-Ack (0x02), id 2, length 12
+	encoded length 10 (=Option(s) length 6)
+	  Vend-Ext Option (0x00), length 6: Vendor: Cisco (12)
+  276  1970-01-01 00:21:15.000275 LCP, Conf-Ack (0x02), id 2, length 16
+	encoded length 14 (=Option(s) length 10)
+	  Vend-Ext Option (0x00), length 10: Vendor: Unknown (4096)
+  277  1970-01-01 00:21:16.000276 LCP, Conf-Ack (0x02), id 2, length 10
+	encoded length 8 (=Option(s) length 4)
+	  Auth-Prot Option (0x03), length 4: PAP
+  278  1970-01-01 00:21:17.000277 LCP, Conf-Ack (0x02), id 2, length 11
+	encoded length 9 (=Option(s) length 5)
+	  Auth-Prot Option (0x03), length 5: CHAP, MD5
+  279  1970-01-01 00:21:18.000278 LCP, Conf-Ack (0x02), id 2, length 11
+	encoded length 9 (=Option(s) length 5)
+	  Auth-Prot Option (0x03), length 5: CHAP, MS-CHAPv1
+  280  1970-01-01 00:21:19.000279 LCP, Conf-Ack (0x02), id 2, length 11
+	encoded length 9 (=Option(s) length 5)
+	  Auth-Prot Option (0x03), length 5: CHAP, MS-CHAPv2
+  281  1970-01-01 00:21:20.000280 LCP, Conf-Ack (0x02), id 2, length 11
+	encoded length 9 (=Option(s) length 5)
+	  Auth-Prot Option (0x03), length 5: CHAP, Unknown Auth Alg 153
+  282  1970-01-01 00:21:21.000281 LCP, Conf-Ack (0x02), id 2, length 10
+	encoded length 8 (=Option(s) length 4)
+	  Auth-Prot Option (0x03), length 4: EAP
+  283  1970-01-01 00:21:22.000282 LCP, Conf-Ack (0x02), id 2, length 10
+	encoded length 8 (=Option(s) length 4)
+	  Auth-Prot Option (0x03), length 4: SPAP
+  284  1970-01-01 00:21:23.000283 LCP, Conf-Ack (0x02), id 2, length 10
+	encoded length 8 (=Option(s) length 4)
+	  Auth-Prot Option (0x03), length 4: Old-SPAP
+  285  1970-01-01 00:21:24.000284 LCP, Conf-Ack (0x02), id 2, length 10
+	encoded length 8 (=Option(s) length 4)
+	  Auth-Prot Option (0x03), length 4: Unknown Auth Proto (0x04x)
+	0x0000:  0304 1234
+  286  1970-01-01 00:21:25.000285 LCP, Conf-Ack (0x02), id 2, length 12
+	encoded length 10 (=Option(s) length 6)
+	  Auth-Prot Option (0x03), length 6: CHAP, MD5
+  287  1970-01-01 00:21:26.000286 LCP, Conf-Ack (0x02), id 2, length 14
+	encoded length 12 (=Option(s) length 8)
+	  Qual-Prot Option (0x04), length 8: LQR
+  288  1970-01-01 00:21:27.000287 LCP, Conf-Ack (0x02), id 2, length 10
+	encoded length 8 (=Option(s) length 4)
+	  Qual-Prot Option (0x04), length 4: unknown
+  289  1970-01-01 00:21:28.000288 LCP, Conf-Ack (0x02), id 2, length 9
+	encoded length 7 (=Option(s) length 3)
+	  Call-Back Option (0x0d), length 3: Callback Operation UserAuth (0)
+  290  1970-01-01 00:21:29.000289 LCP, Conf-Ack (0x02), id 2, length 9
+	encoded length 7 (=Option(s) length 3)
+	  Call-Back Option (0x0d), length 3: Callback Operation CBCP (6)
+  291  1970-01-01 00:21:30.000290 LCP, Conf-Ack (0x02), id 2, length 9
+	encoded length 7 (=Option(s) length 3)
+	  Call-Back Option (0x0d), length 3: Callback Operation Unknown (9)
+  292  1970-01-01 00:21:31.000291 LCP, Conf-Ack (0x02), id 2, length 9
+	encoded length 7 (=Option(s) length 3)
+	  End-Disc Option (0x13), length 3: Null
+  293  1970-01-01 00:21:32.000292 LCP, Conf-Ack (0x02), id 2, length 13
+	encoded length 11 (=Option(s) length 7)
+	  End-Disc Option (0x13), length 7: Local
+  294  1970-01-01 00:21:33.000293 LCP, Conf-Ack (0x02), id 2, length 13
+	encoded length 11 (=Option(s) length 7)
+	  End-Disc Option (0x13), length 7: IPv4 10.0.0.1
+  295  1970-01-01 00:21:34.000294 LCP, Conf-Ack (0x02), id 2, length 15
+	encoded length 13 (=Option(s) length 9)
+	  End-Disc Option (0x13), length 9: MAC 00:00:00:00:00:00
+  296  1970-01-01 00:21:35.000295 LCP, Conf-Ack (0x02), id 2, length 15
+	encoded length 13 (=Option(s) length 9)
+	  End-Disc Option (0x13), length 9: Magic-Num-Block
+  297  1970-01-01 00:21:36.000296 LCP, Conf-Ack (0x02), id 2, length 11
+	encoded length 9 (=Option(s) length 5)
+	  End-Disc Option (0x13), length 5: PSNDN
+  298  1970-01-01 00:21:37.000297 LCP, Conf-Ack (0x02), id 2, length 10
+	encoded length 8 (=Option(s) length 4)
+	  End-Disc Option (0x13), length 4: Unknown class 9
+  299  1970-01-01 00:21:38.000298 LCP, Conf-Ack (0x02), id 2, length 9
+	encoded length 7 (=Option(s) length 3)
+	  End-Disc Option (0x13), length 3 (length bogus, should be = 7)
+  300  1970-01-01 00:21:39.000299 LCP, Conf-Ack (0x02), id 2, length 9
+	encoded length 7 (=Option(s) length 3)
+	  End-Disc Option (0x13), length 3 (length bogus, should be = 9)
+  301  1970-01-01 00:21:40.000300 LCP, Conf-Ack (0x02), id 2, length 11
+	encoded length 9 (=Option(s) length 5)
+	  End-Disc Option (0x13), length 5 (length bogus, should be = 9)
+  302  1970-01-01 00:21:41.000301 LCP, Vendor-Extension (0x00), id 3, length 6
+	encoded length 4 (=Option(s) length 0)
+  303  1970-01-01 00:21:42.000302 LCP, Vendor-Extension (0x00), id 3, length 8
+	encoded length 6 (=Option(s) length 2)
+  304  1970-01-01 00:21:43.000303 LCP, Vendor-Extension (0x00), id 3, length 10
+	encoded length 8 (=Option(s) length 4)
+  305  1970-01-01 00:21:44.000304 LCP, Vendor-Extension (0x00), id 3, length 16
+	encoded length 14 (=Option(s) length 10)
+	  Magic-Num 0x00001234 Vendor: Ethernet (0)
+  306  1970-01-01 00:21:45.000305 LCP, Vendor-Extension (0x00), id 3, length 20
+	encoded length 18 (=Option(s) length 14)
+	  Magic-Num 0x00001234 Vendor: Cisco (12)
+  307  1970-01-01 00:21:46.000306 LCP, Vendor-Extension (0x00), id 3, length 12
+	encoded length 10 (=Option(s) length 6)
+  308  1970-01-01 00:21:47.000307 LCP, Conf-Request (0x01), id 3, length 6
+	encoded length 4 (=Option(s) length 0)
+  309  1970-01-01 00:21:48.000308 LCP, Conf-Request (0x01), id 3, length 8
+	encoded length 6 (=Option(s) length 2)
+	  MRU Option (0x01), length 2 (length bogus, should be = 4)
+  310  1970-01-01 00:21:49.000309 LCP, Conf-Request (0x01), id 3, length 10
+	encoded length 8 (=Option(s) length 4)
+	  Vend-Ext Option (0x00), length 0 (length bogus, should be >= 2)
+  311  1970-01-01 00:21:50.000310 LCP, Conf-Request (0x01), id 3, length 16
+	encoded length 14 (=Option(s) length 10)
+	  Vend-Ext Option (0x00), length 0 (length bogus, should be >= 2)
+  312  1970-01-01 00:21:51.000311 LCP, Conf-Request (0x01), id 3, length 20
+	encoded length 18 (=Option(s) length 14)
+	  Vend-Ext Option (0x00), length 0 (length bogus, should be >= 2)
+  313  1970-01-01 00:21:52.000312 LCP, Conf-Request (0x01), id 3, length 12
+	encoded length 10 (=Option(s) length 6)
+  314  1970-01-01 00:21:53.000313 LCP, Conf-Ack (0x02), id 3, length 6
+	encoded length 4 (=Option(s) length 0)
+  315  1970-01-01 00:21:54.000314 LCP, Conf-Ack (0x02), id 3, length 8
+	encoded length 6 (=Option(s) length 2)
+	  MRU Option (0x01), length 2 (length bogus, should be = 4)
+  316  1970-01-01 00:21:55.000315 LCP, Conf-Ack (0x02), id 3, length 10
+	encoded length 8 (=Option(s) length 4)
+	  Vend-Ext Option (0x00), length 0 (length bogus, should be >= 2)
+  317  1970-01-01 00:21:56.000316 LCP, Conf-Ack (0x02), id 3, length 16
+	encoded length 14 (=Option(s) length 10)
+	  Vend-Ext Option (0x00), length 0 (length bogus, should be >= 2)
+  318  1970-01-01 00:21:57.000317 LCP, Conf-Ack (0x02), id 3, length 20
+	encoded length 18 (=Option(s) length 14)
+	  Vend-Ext Option (0x00), length 0 (length bogus, should be >= 2)
+  319  1970-01-01 00:21:58.000318 LCP, Conf-Ack (0x02), id 3, length 12
+	encoded length 10 (=Option(s) length 6)
+  320  1970-01-01 00:21:59.000319 LCP, Conf-Nack (0x03), id 3, length 6
+	encoded length 4 (=Option(s) length 0)
+  321  1970-01-01 00:22:00.000320 LCP, Conf-Nack (0x03), id 3, length 8
+	encoded length 6 (=Option(s) length 2)
+	  MRU Option (0x01), length 2 (length bogus, should be = 4)
+  322  1970-01-01 00:22:01.000321 LCP, Conf-Nack (0x03), id 3, length 10
+	encoded length 8 (=Option(s) length 4)
+	  Vend-Ext Option (0x00), length 0 (length bogus, should be >= 2)
+  323  1970-01-01 00:22:02.000322 LCP, Conf-Nack (0x03), id 3, length 16
+	encoded length 14 (=Option(s) length 10)
+	  Vend-Ext Option (0x00), length 0 (length bogus, should be >= 2)
+  324  1970-01-01 00:22:03.000323 LCP, Conf-Nack (0x03), id 3, length 20
+	encoded length 18 (=Option(s) length 14)
+	  Vend-Ext Option (0x00), length 0 (length bogus, should be >= 2)
+  325  1970-01-01 00:22:04.000324 LCP, Conf-Nack (0x03), id 3, length 12
+	encoded length 10 (=Option(s) length 6)
+  326  1970-01-01 00:22:05.000325 LCP, Conf-Reject (0x04), id 3, length 6
+	encoded length 4 (=Option(s) length 0)
+  327  1970-01-01 00:22:06.000326 LCP, Conf-Reject (0x04), id 3, length 8
+	encoded length 6 (=Option(s) length 2)
+	  MRU Option (0x01), length 2 (length bogus, should be = 4)
+  328  1970-01-01 00:22:07.000327 LCP, Conf-Reject (0x04), id 3, length 10
+	encoded length 8 (=Option(s) length 4)
+	  Vend-Ext Option (0x00), length 0 (length bogus, should be >= 2)
+  329  1970-01-01 00:22:08.000328 LCP, Conf-Reject (0x04), id 3, length 16
+	encoded length 14 (=Option(s) length 10)
+	  Vend-Ext Option (0x00), length 0 (length bogus, should be >= 2)
+  330  1970-01-01 00:22:09.000329 LCP, Conf-Reject (0x04), id 3, length 20
+	encoded length 18 (=Option(s) length 14)
+	  Vend-Ext Option (0x00), length 0 (length bogus, should be >= 2)
+  331  1970-01-01 00:22:10.000330 LCP, Conf-Reject (0x04), id 3, length 12
+	encoded length 10 (=Option(s) length 6)
+  332  1970-01-01 00:22:11.000331 LCP, Term-Request (0x05), id 3, length 6
+	encoded length 4 (=Option(s) length 0)
+  333  1970-01-01 00:22:12.000332 LCP, Term-Request (0x05), id 3, length 8
+	encoded length 6 (=Option(s) length 2)
+  334  1970-01-01 00:22:13.000333 LCP, Term-Request (0x05), id 3, length 10
+	encoded length 8 (=Option(s) length 4)
+  335  1970-01-01 00:22:14.000334 LCP, Term-Request (0x05), id 3, length 16
+	encoded length 14 (=Option(s) length 10)
+  336  1970-01-01 00:22:15.000335 LCP, Term-Request (0x05), id 3, length 20
+	encoded length 18 (=Option(s) length 14)
+  337  1970-01-01 00:22:16.000336 LCP, Term-Request (0x05), id 3, length 12
+	encoded length 10 (=Option(s) length 6)
+  338  1970-01-01 00:22:17.000337 LCP, Term-Ack (0x06), id 3, length 6
+	encoded length 4 (=Option(s) length 0)
+  339  1970-01-01 00:22:18.000338 LCP, Term-Ack (0x06), id 3, length 8
+	encoded length 6 (=Option(s) length 2)
+  340  1970-01-01 00:22:19.000339 LCP, Term-Ack (0x06), id 3, length 10
+	encoded length 8 (=Option(s) length 4)
+  341  1970-01-01 00:22:20.000340 LCP, Term-Ack (0x06), id 3, length 16
+	encoded length 14 (=Option(s) length 10)
+  342  1970-01-01 00:22:21.000341 LCP, Term-Ack (0x06), id 3, length 20
+	encoded length 18 (=Option(s) length 14)
+  343  1970-01-01 00:22:22.000342 LCP, Term-Ack (0x06), id 3, length 12
+	encoded length 10 (=Option(s) length 6)
+  344  1970-01-01 00:22:23.000343 LCP, Code-Reject (0x07), id 3, length 6
+	encoded length 4 (=Option(s) length 0)
+  345  1970-01-01 00:22:24.000344 LCP, Code-Reject (0x07), id 3, length 8
+	encoded length 6 (=Option(s) length 2)
+  346  1970-01-01 00:22:25.000345 LCP, Code-Reject (0x07), id 3, length 10
+	encoded length 8 (=Option(s) length 4)
+  347  1970-01-01 00:22:26.000346 LCP, Code-Reject (0x07), id 3, length 16
+	encoded length 14 (=Option(s) length 10)
+  348  1970-01-01 00:22:27.000347 LCP, Code-Reject (0x07), id 3, length 20
+	encoded length 18 (=Option(s) length 14)
+  349  1970-01-01 00:22:28.000348 LCP, Code-Reject (0x07), id 3, length 12
+	encoded length 10 (=Option(s) length 6)
+  350  1970-01-01 00:22:29.000349 LCP, Prot-Reject (0x08), id 3, length 6
+	encoded length 4 (=Option(s) length 0)
+  351  1970-01-01 00:22:30.000350 LCP, Prot-Reject (0x08), id 3, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Rejected unknown Protocol (0x0102)
+  352  1970-01-01 00:22:31.000351 LCP, Prot-Reject (0x08), id 3, length 10
+	encoded length 8 (=Option(s) length 4)
+	  Rejected unknown Protocol (0x0000)
+	  Rejected Packet
+	    0x0000:  1234
+  353  1970-01-01 00:22:32.000352 LCP, Prot-Reject (0x08), id 3, length 16
+	encoded length 14 (=Option(s) length 10)
+	  Rejected unknown Protocol (0x0000)
+	  Rejected Packet
+	    0x0000:  1234 0000 003c 4142
+  354  1970-01-01 00:22:33.000353 LCP, Prot-Reject (0x08), id 3, length 20
+	encoded length 18 (=Option(s) length 14)
+	  Rejected unknown Protocol (0x0000)
+	  Rejected Packet
+	    0x0000:  1234 0000 0c05 6162 6364 6566
+  355  1970-01-01 00:22:34.000354 LCP, Prot-Reject (0x08), id 3, length 12
+	encoded length 10 (=Option(s) length 6)
+	  Rejected LCP Protocol (0xc021)
+	  Rejected Packet
+	    0x0000:  0102 0004
+  356  1970-01-01 00:22:35.000355 LCP, Echo-Request (0x09), id 3, length 6
+	encoded length 4 (=Option(s) length 0)
+  357  1970-01-01 00:22:36.000356 LCP, Echo-Request (0x09), id 3, length 8
+	encoded length 6 (=Option(s) length 2)
+  358  1970-01-01 00:22:37.000357 LCP, Echo-Request (0x09), id 3, length 10
+	encoded length 8 (=Option(s) length 4)
+	  Magic-Num 0x00001234
+  359  1970-01-01 00:22:38.000358 LCP, Echo-Request (0x09), id 3, length 16
+	encoded length 14 (=Option(s) length 10)
+	  Magic-Num 0x00001234
+	  -----trailing data-----
+	  0x0000:  0000 003c 4142
+  360  1970-01-01 00:22:39.000359 LCP, Echo-Request (0x09), id 3, length 20
+	encoded length 18 (=Option(s) length 14)
+	  Magic-Num 0x00001234
+	  -----trailing data-----
+	  0x0000:  0000 0c05 6162 6364 6566
+  361  1970-01-01 00:22:40.000360 LCP, Echo-Request (0x09), id 3, length 12
+	encoded length 10 (=Option(s) length 6)
+	  Magic-Num 0xc0210102
+	  -----trailing data-----
+	  0x0000:  0004
+  362  1970-01-01 00:22:41.000361 LCP, Echo-Reply (0x0a), id 3, length 6
+	encoded length 4 (=Option(s) length 0)
+  363  1970-01-01 00:22:42.000362 LCP, Echo-Reply (0x0a), id 3, length 8
+	encoded length 6 (=Option(s) length 2)
+  364  1970-01-01 00:22:43.000363 LCP, Echo-Reply (0x0a), id 3, length 10
+	encoded length 8 (=Option(s) length 4)
+	  Magic-Num 0x00001234
+  365  1970-01-01 00:22:44.000364 LCP, Echo-Reply (0x0a), id 3, length 16
+	encoded length 14 (=Option(s) length 10)
+	  Magic-Num 0x00001234
+	  -----trailing data-----
+	  0x0000:  0000 003c 4142
+  366  1970-01-01 00:22:45.000365 LCP, Echo-Reply (0x0a), id 3, length 20
+	encoded length 18 (=Option(s) length 14)
+	  Magic-Num 0x00001234
+	  -----trailing data-----
+	  0x0000:  0000 0c05 6162 6364 6566
+  367  1970-01-01 00:22:46.000366 LCP, Echo-Reply (0x0a), id 3, length 12
+	encoded length 10 (=Option(s) length 6)
+	  Magic-Num 0xc0210102
+	  -----trailing data-----
+	  0x0000:  0004
+  368  1970-01-01 00:22:47.000367 LCP, Disc-Req (0x0b), id 3, length 6
+	encoded length 4 (=Option(s) length 0)
+  369  1970-01-01 00:22:48.000368 LCP, Disc-Req (0x0b), id 3, length 8
+	encoded length 6 (=Option(s) length 2)
+  370  1970-01-01 00:22:49.000369 LCP, Disc-Req (0x0b), id 3, length 10
+	encoded length 8 (=Option(s) length 4)
+	  Magic-Num 0x00001234
+  371  1970-01-01 00:22:50.000370 LCP, Disc-Req (0x0b), id 3, length 16
+	encoded length 14 (=Option(s) length 10)
+	  Magic-Num 0x00001234
+	  -----trailing data-----
+	  0x0000:  0000 003c 4142
+  372  1970-01-01 00:22:51.000371 LCP, Disc-Req (0x0b), id 3, length 20
+	encoded length 18 (=Option(s) length 14)
+	  Magic-Num 0x00001234
+	  -----trailing data-----
+	  0x0000:  0000 0c05 6162 6364 6566
+  373  1970-01-01 00:22:52.000372 LCP, Disc-Req (0x0b), id 3, length 12
+	encoded length 10 (=Option(s) length 6)
+	  Magic-Num 0xc0210102
+	  -----trailing data-----
+	  0x0000:  0004
+  374  1970-01-01 00:22:53.000373 LCP, Ident (0x0c), id 3, length 6
+	encoded length 4 (=Option(s) length 0)
+  375  1970-01-01 00:22:54.000374 LCP, Ident (0x0c), id 3, length 8
+	encoded length 6 (=Option(s) length 2)
+  376  1970-01-01 00:22:55.000375 LCP, Ident (0x0c), id 3, length 10
+	encoded length 8 (=Option(s) length 4)
+	  Magic-Num 0x00001234
+  377  1970-01-01 00:22:56.000376 LCP, Ident (0x0c), id 3, length 16
+	encoded length 14 (=Option(s) length 10)
+	  Magic-Num 0x00001234
+	  Message
+	    ^@^@^@<AB[|LCP]
+  378  1970-01-01 00:22:57.000377 LCP, Ident (0x0c), id 3, length 20
+	encoded length 18 (=Option(s) length 14)
+	  Magic-Num 0x00001234
+	  Message
+	    ^@^@^L^Eabcdef[|LCP]
+  379  1970-01-01 00:22:58.000378 LCP, Ident (0x0c), id 3, length 12
+	encoded length 10 (=Option(s) length 6)
+	  Magic-Num 0xc0210102
+	  Message
+	    ^@^D[|LCP]
+  380  1970-01-01 00:22:59.000379 LCP, Time-Rem (0x0d), id 3, length 6
+	encoded length 4 (=Option(s) length 0)
+  381  1970-01-01 00:23:00.000380 LCP, Time-Rem (0x0d), id 3, length 8
+	encoded length 6 (=Option(s) length 2)
+  382  1970-01-01 00:23:01.000381 LCP, Time-Rem (0x0d), id 3, length 10
+	encoded length 8 (=Option(s) length 4)
+  383  1970-01-01 00:23:02.000382 LCP, Time-Rem (0x0d), id 3, length 16
+	encoded length 14 (=Option(s) length 10)
+	  Magic-Num 0x00001234, Seconds-Remaining 60s
+  384  1970-01-01 00:23:03.000383 LCP, Time-Rem (0x0d), id 3, length 20
+	encoded length 18 (=Option(s) length 14)
+	  Magic-Num 0x00001234, Seconds-Remaining 3077s
+  385  1970-01-01 00:23:04.000384 LCP, Time-Rem (0x0d), id 3, length 12
+	encoded length 10 (=Option(s) length 6)
+  386  1970-01-01 00:23:05.000385 LCP, Reset-Req (0x0e), id 3, length 6
+	encoded length 4 (=Option(s) length 0)
+  387  1970-01-01 00:23:06.000386 LCP, Reset-Req (0x0e), id 3, length 8
+	encoded length 6 (=Option(s) length 2)
+	  0x0000:  c021 0e03 0006 0102
+  388  1970-01-01 00:23:07.000387 LCP, Reset-Req (0x0e), id 3, length 10
+	encoded length 8 (=Option(s) length 4)
+	  0x0000:  c021 0e03 0008 0000 1234
+  389  1970-01-01 00:23:08.000388 LCP, Reset-Req (0x0e), id 3, length 16
+	encoded length 14 (=Option(s) length 10)
+	  0x0000:  c021 0e03 000e 0000 1234 0000 003c 4142
+  390  1970-01-01 00:23:09.000389 LCP, Reset-Req (0x0e), id 3, length 20
+	encoded length 18 (=Option(s) length 14)
+	  0x0000:  c021 0e03 0012 0000 1234 0000 0c05 6162
+	  0x0010:  6364 6566
+  391  1970-01-01 00:23:10.000390 LCP, Reset-Req (0x0e), id 3, length 12
+	encoded length 10 (=Option(s) length 6)
+	  0x0000:  c021 0e03 000a c021 0102 0004
+  392  1970-01-01 00:23:11.000391 LCP, Reset-Ack (0x0f), id 3, length 6
+	encoded length 4 (=Option(s) length 0)
+  393  1970-01-01 00:23:12.000392 LCP, Reset-Ack (0x0f), id 3, length 8
+	encoded length 6 (=Option(s) length 2)
+	  0x0000:  c021 0f03 0006 0102
+  394  1970-01-01 00:23:13.000393 LCP, Reset-Ack (0x0f), id 3, length 10
+	encoded length 8 (=Option(s) length 4)
+	  0x0000:  c021 0f03 0008 0000 1234
+  395  1970-01-01 00:23:14.000394 LCP, Reset-Ack (0x0f), id 3, length 16
+	encoded length 14 (=Option(s) length 10)
+	  0x0000:  c021 0f03 000e 0000 1234 0000 003c 4142
+  396  1970-01-01 00:23:15.000395 LCP, Reset-Ack (0x0f), id 3, length 20
+	encoded length 18 (=Option(s) length 14)
+	  0x0000:  c021 0f03 0012 0000 1234 0000 0c05 6162
+	  0x0010:  6364 6566
+  397  1970-01-01 00:23:16.000396 LCP, Reset-Ack (0x0f), id 3, length 12
+	encoded length 10 (=Option(s) length 6)
+	  0x0000:  c021 0f03 000a c021 0102 0004
+  398  1970-01-01 00:23:17.000397 LCP, Unknown Opcode (0x10), id 3, length 6
+	encoded length 4 (=Option(s) length 0)
+  399  1970-01-01 00:23:18.000398 LCP, Unknown Opcode (0x10), id 3, length 8
+	encoded length 6 (=Option(s) length 2)
+	  0x0000:  c021 1003 0006 0102
+  400  1970-01-01 00:23:19.000399 LCP, Unknown Opcode (0x10), id 3, length 10
+	encoded length 8 (=Option(s) length 4)
+	  0x0000:  c021 1003 0008 0000 1234
+  401  1970-01-01 00:23:20.000400 LCP, Unknown Opcode (0x10), id 3, length 16
+	encoded length 14 (=Option(s) length 10)
+	  0x0000:  c021 1003 000e 0000 1234 0000 003c 4142
+  402  1970-01-01 00:23:21.000401 LCP, Unknown Opcode (0x10), id 3, length 20
+	encoded length 18 (=Option(s) length 14)
+	  0x0000:  c021 1003 0012 0000 1234 0000 0c05 6162
+	  0x0010:  6364 6566
+  403  1970-01-01 00:23:22.000402 LCP, Unknown Opcode (0x10), id 3, length 12
+	encoded length 10 (=Option(s) length 6)
+	  0x0000:  c021 1003 000a c021 0102 0004
+  404  1970-01-01 00:23:23.000403 LCP, Unknown Opcode (0x11), id 3, length 6
+	encoded length 4 (=Option(s) length 0)
+  405  1970-01-01 00:23:24.000404 LCP, Unknown Opcode (0x11), id 3, length 8
+	encoded length 6 (=Option(s) length 2)
+	  0x0000:  c021 1103 0006 0102
+  406  1970-01-01 00:23:25.000405 LCP, Unknown Opcode (0x11), id 3, length 10
+	encoded length 8 (=Option(s) length 4)
+	  0x0000:  c021 1103 0008 0000 1234
+  407  1970-01-01 00:23:26.000406 LCP, Unknown Opcode (0x11), id 3, length 16
+	encoded length 14 (=Option(s) length 10)
+	  0x0000:  c021 1103 000e 0000 1234 0000 003c 4142
+  408  1970-01-01 00:23:27.000407 LCP, Unknown Opcode (0x11), id 3, length 20
+	encoded length 18 (=Option(s) length 14)
+	  0x0000:  c021 1103 0012 0000 1234 0000 0c05 6162
+	  0x0010:  6364 6566
+  409  1970-01-01 00:23:28.000408 LCP, Unknown Opcode (0x11), id 3, length 12
+	encoded length 10 (=Option(s) length 6)
+	  0x0000:  c021 1103 000a c021 0102 0004
+  410  1970-01-01 00:23:29.000409 LCP, Conf-Request (0x01), id 1, length 6
+	encoded length 2 (< 4))
+  411  1970-01-01 00:23:30.000410 LCP, Conf-Request (0x01), id 1, length 10
+	encoded length 40 (> packet length 8))
+  412  1970-01-01 00:23:31.000411 LCP, [|LCP]
+  413  1970-01-01 00:23:32.000412 LCP, Conf-Request (0x01), id 1, length 11
+	encoded length 9 (=Option(s) length 5)
+	  MRU Option (0x01), length 4: 1500[|lcp]
+  414  1970-01-01 00:23:33.000413 LCP, Conf-Reject (0x04), id 1, length 8
+	encoded length 6 (=Option(s) length 2)
+	  MRU Option (0x01), length 4 [|ppp]
+  415  1970-01-01 00:23:34.000414 IPCP, Conf-Request (0x01), id 4, length 8
+	encoded length 6 (=Option(s) length 2)
+	  unknown Option (0x00), length 2
+  416  1970-01-01 00:23:35.000415 IPCP, Conf-Request (0x01), id 4, length 9
+	encoded length 7 (=Option(s) length 3)
+	  unknown Option (0x00), length 3
+	    0x0000:  01
+  417  1970-01-01 00:23:36.000416 IPCP, Conf-Request (0x01), id 4, length 10
+	encoded length 8 (=Option(s) length 4)
+	  unknown Option (0x00), length 4
+	    0x0000:  0102
+  418  1970-01-01 00:23:37.000417 IPCP, Conf-Request (0x01), id 4, length 12
+	encoded length 10 (=Option(s) length 6)
+	  unknown Option (0x00), length 6
+	    0x0000:  0001 0203
+  419  1970-01-01 00:23:38.000418 IPCP, Conf-Request (0x01), id 4, length 18
+	encoded length 16 (=Option(s) length 12)
+	  unknown Option (0x00), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+  420  1970-01-01 00:23:39.000419 IPCP, Conf-Request (0x01), id 4, length 8
+	encoded length 6 (=Option(s) length 2)
+	  unknown Option (0x00), length 1 (length bogus, should be >= 2)
+  421  1970-01-01 00:23:40.000420 IPCP, Conf-Request (0x01), id 4, length 8
+	encoded length 6 (=Option(s) length 2)
+	  unknown Option (0x00), length 0 (length bogus, should be >= 2)
+  422  1970-01-01 00:23:41.000421 IPCP, Conf-Request (0x01), id 4, length 8
+	encoded length 6 (=Option(s) length 2)
+	  IP-Addrs Option (0x01), length 2 (length bogus, should be = 10)
+  423  1970-01-01 00:23:42.000422 IPCP, Conf-Request (0x01), id 4, length 9
+	encoded length 7 (=Option(s) length 3)
+	  IP-Addrs Option (0x01), length 3 (length bogus, should be = 10)
+  424  1970-01-01 00:23:43.000423 IPCP, Conf-Request (0x01), id 4, length 10
+	encoded length 8 (=Option(s) length 4)
+	  IP-Addrs Option (0x01), length 4 (length bogus, should be = 10)
+  425  1970-01-01 00:23:44.000424 IPCP, Conf-Request (0x01), id 4, length 12
+	encoded length 10 (=Option(s) length 6)
+	  IP-Addrs Option (0x01), length 6 (length bogus, should be = 10)
+  426  1970-01-01 00:23:45.000425 IPCP, Conf-Request (0x01), id 4, length 18
+	encoded length 16 (=Option(s) length 12)
+	  IP-Addrs Option (0x01), length 12 (length bogus, should be = 10)
+  427  1970-01-01 00:23:46.000426 IPCP, Conf-Request (0x01), id 4, length 8
+	encoded length 6 (=Option(s) length 2)
+	  IP-Addrs Option (0x01), length 1 (length bogus, should be >= 2)
+  428  1970-01-01 00:23:47.000427 IPCP, Conf-Request (0x01), id 4, length 8
+	encoded length 6 (=Option(s) length 2)
+	  IP-Addrs Option (0x01), length 0 (length bogus, should be >= 2)
+  429  1970-01-01 00:23:48.000428 IPCP, Conf-Request (0x01), id 4, length 8
+	encoded length 6 (=Option(s) length 2)
+	  IP-Comp Option (0x02), length 2 (length bogus, should be >= 4)
+  430  1970-01-01 00:23:49.000429 IPCP, Conf-Request (0x01), id 4, length 9
+	encoded length 7 (=Option(s) length 3)
+	  IP-Comp Option (0x02), length 3 (length bogus, should be >= 4)
+  431  1970-01-01 00:23:50.000430 IPCP, Conf-Request (0x01), id 4, length 10
+	encoded length 8 (=Option(s) length 4)
+	  IP-Comp Option (0x02), length 4: Unknown (0x102):
+  432  1970-01-01 00:23:51.000431 IPCP, Conf-Request (0x01), id 4, length 12
+	encoded length 10 (=Option(s) length 6)
+	  IP-Comp Option (0x02), length 6: Unknown (0x01):
+  433  1970-01-01 00:23:52.000432 IPCP, Conf-Request (0x01), id 4, length 18
+	encoded length 16 (=Option(s) length 12)
+	  IP-Comp Option (0x02), length 12: Unknown (0x00):
+  434  1970-01-01 00:23:53.000433 IPCP, Conf-Request (0x01), id 4, length 8
+	encoded length 6 (=Option(s) length 2)
+	  IP-Comp Option (0x02), length 1 (length bogus, should be >= 2)
+  435  1970-01-01 00:23:54.000434 IPCP, Conf-Request (0x01), id 4, length 8
+	encoded length 6 (=Option(s) length 2)
+	  IP-Comp Option (0x02), length 0 (length bogus, should be >= 2)
+  436  1970-01-01 00:23:55.000435 IPCP, Conf-Request (0x01), id 4, length 8
+	encoded length 6 (=Option(s) length 2)
+	  IP-Addr Option (0x03), length 2 (length bogus, should be = 6)
+  437  1970-01-01 00:23:56.000436 IPCP, Conf-Request (0x01), id 4, length 9
+	encoded length 7 (=Option(s) length 3)
+	  IP-Addr Option (0x03), length 3 (length bogus, should be = 6)
+  438  1970-01-01 00:23:57.000437 IPCP, Conf-Request (0x01), id 4, length 10
+	encoded length 8 (=Option(s) length 4)
+	  IP-Addr Option (0x03), length 4 (length bogus, should be = 6)
+  439  1970-01-01 00:23:58.000438 IPCP, Conf-Request (0x01), id 4, length 12
+	encoded length 10 (=Option(s) length 6)
+	  IP-Addr Option (0x03), length 6: 0.1.2.3
+  440  1970-01-01 00:23:59.000439 IPCP, Conf-Request (0x01), id 4, length 18
+	encoded length 16 (=Option(s) length 12)
+	  IP-Addr Option (0x03), length 12 (length bogus, should be = 6)
+  441  1970-01-01 00:24:00.000440 IPCP, Conf-Request (0x01), id 4, length 8
+	encoded length 6 (=Option(s) length 2)
+	  IP-Addr Option (0x03), length 1 (length bogus, should be >= 2)
+  442  1970-01-01 00:24:01.000441 IPCP, Conf-Request (0x01), id 4, length 8
+	encoded length 6 (=Option(s) length 2)
+	  IP-Addr Option (0x03), length 0 (length bogus, should be >= 2)
+  443  1970-01-01 00:24:02.000442 IPCP, Conf-Request (0x01), id 4, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Home-Addr Option (0x04), length 2 (length bogus, should be = 6)
+  444  1970-01-01 00:24:03.000443 IPCP, Conf-Request (0x01), id 4, length 9
+	encoded length 7 (=Option(s) length 3)
+	  Home-Addr Option (0x04), length 3 (length bogus, should be = 6)
+  445  1970-01-01 00:24:04.000444 IPCP, Conf-Request (0x01), id 4, length 10
+	encoded length 8 (=Option(s) length 4)
+	  Home-Addr Option (0x04), length 4 (length bogus, should be = 6)
+  446  1970-01-01 00:24:05.000445 IPCP, Conf-Request (0x01), id 4, length 12
+	encoded length 10 (=Option(s) length 6)
+	  Home-Addr Option (0x04), length 6: 0.1.2.3
+  447  1970-01-01 00:24:06.000446 IPCP, Conf-Request (0x01), id 4, length 18
+	encoded length 16 (=Option(s) length 12)
+	  Home-Addr Option (0x04), length 12 (length bogus, should be = 6)
+  448  1970-01-01 00:24:07.000447 IPCP, Conf-Request (0x01), id 4, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Home-Addr Option (0x04), length 1 (length bogus, should be >= 2)
+  449  1970-01-01 00:24:08.000448 IPCP, Conf-Request (0x01), id 4, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Home-Addr Option (0x04), length 0 (length bogus, should be >= 2)
+  450  1970-01-01 00:24:09.000449 IPCP, Conf-Request (0x01), id 4, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Pri-DNS Option (0x81), length 2 (length bogus, should be = 6)
+  451  1970-01-01 00:24:10.000450 IPCP, Conf-Request (0x01), id 4, length 9
+	encoded length 7 (=Option(s) length 3)
+	  Pri-DNS Option (0x81), length 3 (length bogus, should be = 6)
+  452  1970-01-01 00:24:11.000451 IPCP, Conf-Request (0x01), id 4, length 10
+	encoded length 8 (=Option(s) length 4)
+	  Pri-DNS Option (0x81), length 4 (length bogus, should be = 6)
+  453  1970-01-01 00:24:12.000452 IPCP, Conf-Request (0x01), id 4, length 12
+	encoded length 10 (=Option(s) length 6)
+	  Pri-DNS Option (0x81), length 6: 0.1.2.3
+  454  1970-01-01 00:24:13.000453 IPCP, Conf-Request (0x01), id 4, length 18
+	encoded length 16 (=Option(s) length 12)
+	  Pri-DNS Option (0x81), length 12 (length bogus, should be = 6)
+  455  1970-01-01 00:24:14.000454 IPCP, Conf-Request (0x01), id 4, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Pri-DNS Option (0x81), length 1 (length bogus, should be >= 2)
+  456  1970-01-01 00:24:15.000455 IPCP, Conf-Request (0x01), id 4, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Pri-DNS Option (0x81), length 0 (length bogus, should be >= 2)
+  457  1970-01-01 00:24:16.000456 IPCP, Conf-Request (0x01), id 4, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Pri-NBNS Option (0x82), length 2 (length bogus, should be = 6)
+  458  1970-01-01 00:24:17.000457 IPCP, Conf-Request (0x01), id 4, length 9
+	encoded length 7 (=Option(s) length 3)
+	  Pri-NBNS Option (0x82), length 3 (length bogus, should be = 6)
+  459  1970-01-01 00:24:18.000458 IPCP, Conf-Request (0x01), id 4, length 10
+	encoded length 8 (=Option(s) length 4)
+	  Pri-NBNS Option (0x82), length 4 (length bogus, should be = 6)
+  460  1970-01-01 00:24:19.000459 IPCP, Conf-Request (0x01), id 4, length 12
+	encoded length 10 (=Option(s) length 6)
+	  Pri-NBNS Option (0x82), length 6: 0.1.2.3
+  461  1970-01-01 00:24:20.000460 IPCP, Conf-Request (0x01), id 4, length 18
+	encoded length 16 (=Option(s) length 12)
+	  Pri-NBNS Option (0x82), length 12 (length bogus, should be = 6)
+  462  1970-01-01 00:24:21.000461 IPCP, Conf-Request (0x01), id 4, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Pri-NBNS Option (0x82), length 1 (length bogus, should be >= 2)
+  463  1970-01-01 00:24:22.000462 IPCP, Conf-Request (0x01), id 4, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Pri-NBNS Option (0x82), length 0 (length bogus, should be >= 2)
+  464  1970-01-01 00:24:23.000463 IPCP, Conf-Request (0x01), id 4, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Sec-DNS Option (0x83), length 2 (length bogus, should be = 6)
+  465  1970-01-01 00:24:24.000464 IPCP, Conf-Request (0x01), id 4, length 9
+	encoded length 7 (=Option(s) length 3)
+	  Sec-DNS Option (0x83), length 3 (length bogus, should be = 6)
+  466  1970-01-01 00:24:25.000465 IPCP, Conf-Request (0x01), id 4, length 10
+	encoded length 8 (=Option(s) length 4)
+	  Sec-DNS Option (0x83), length 4 (length bogus, should be = 6)
+  467  1970-01-01 00:24:26.000466 IPCP, Conf-Request (0x01), id 4, length 12
+	encoded length 10 (=Option(s) length 6)
+	  Sec-DNS Option (0x83), length 6: 0.1.2.3
+  468  1970-01-01 00:24:27.000467 IPCP, Conf-Request (0x01), id 4, length 18
+	encoded length 16 (=Option(s) length 12)
+	  Sec-DNS Option (0x83), length 12 (length bogus, should be = 6)
+  469  1970-01-01 00:24:28.000468 IPCP, Conf-Request (0x01), id 4, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Sec-DNS Option (0x83), length 1 (length bogus, should be >= 2)
+  470  1970-01-01 00:24:29.000469 IPCP, Conf-Request (0x01), id 4, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Sec-DNS Option (0x83), length 0 (length bogus, should be >= 2)
+  471  1970-01-01 00:24:30.000470 IPCP, Conf-Request (0x01), id 4, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Sec-NBNS Option (0x84), length 2 (length bogus, should be = 6)
+  472  1970-01-01 00:24:31.000471 IPCP, Conf-Request (0x01), id 4, length 9
+	encoded length 7 (=Option(s) length 3)
+	  Sec-NBNS Option (0x84), length 3 (length bogus, should be = 6)
+  473  1970-01-01 00:24:32.000472 IPCP, Conf-Request (0x01), id 4, length 10
+	encoded length 8 (=Option(s) length 4)
+	  Sec-NBNS Option (0x84), length 4 (length bogus, should be = 6)
+  474  1970-01-01 00:24:33.000473 IPCP, Conf-Request (0x01), id 4, length 12
+	encoded length 10 (=Option(s) length 6)
+	  Sec-NBNS Option (0x84), length 6: 0.1.2.3
+  475  1970-01-01 00:24:34.000474 IPCP, Conf-Request (0x01), id 4, length 18
+	encoded length 16 (=Option(s) length 12)
+	  Sec-NBNS Option (0x84), length 12 (length bogus, should be = 6)
+  476  1970-01-01 00:24:35.000475 IPCP, Conf-Request (0x01), id 4, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Sec-NBNS Option (0x84), length 1 (length bogus, should be >= 2)
+  477  1970-01-01 00:24:36.000476 IPCP, Conf-Request (0x01), id 4, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Sec-NBNS Option (0x84), length 0 (length bogus, should be >= 2)
+  478  1970-01-01 00:24:37.000477 IPCP, Conf-Request (0x01), id 4, length 8
+	encoded length 6 (=Option(s) length 2)
+	  unknown Option (0x85), length 2
+  479  1970-01-01 00:24:38.000478 IPCP, Conf-Request (0x01), id 4, length 9
+	encoded length 7 (=Option(s) length 3)
+	  unknown Option (0x85), length 3
+	    0x0000:  01
+  480  1970-01-01 00:24:39.000479 IPCP, Conf-Request (0x01), id 4, length 10
+	encoded length 8 (=Option(s) length 4)
+	  unknown Option (0x85), length 4
+	    0x0000:  0102
+  481  1970-01-01 00:24:40.000480 IPCP, Conf-Request (0x01), id 4, length 12
+	encoded length 10 (=Option(s) length 6)
+	  unknown Option (0x85), length 6
+	    0x0000:  0001 0203
+  482  1970-01-01 00:24:41.000481 IPCP, Conf-Request (0x01), id 4, length 18
+	encoded length 16 (=Option(s) length 12)
+	  unknown Option (0x85), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+  483  1970-01-01 00:24:42.000482 IPCP, Conf-Request (0x01), id 4, length 8
+	encoded length 6 (=Option(s) length 2)
+	  unknown Option (0x85), length 1 (length bogus, should be >= 2)
+  484  1970-01-01 00:24:43.000483 IPCP, Conf-Request (0x01), id 4, length 8
+	encoded length 6 (=Option(s) length 2)
+	  unknown Option (0x85), length 0 (length bogus, should be >= 2)
+  485  1970-01-01 00:24:44.000484 IPCP, Conf-Request (0x01), id 4, length 8
+	encoded length 6 (=Option(s) length 2)
+	  unknown Option (0x90), length 2
+  486  1970-01-01 00:24:45.000485 IPCP, Conf-Request (0x01), id 4, length 9
+	encoded length 7 (=Option(s) length 3)
+	  unknown Option (0x90), length 3
+	    0x0000:  01
+  487  1970-01-01 00:24:46.000486 IPCP, Conf-Request (0x01), id 4, length 10
+	encoded length 8 (=Option(s) length 4)
+	  unknown Option (0x90), length 4
+	    0x0000:  0102
+  488  1970-01-01 00:24:47.000487 IPCP, Conf-Request (0x01), id 4, length 12
+	encoded length 10 (=Option(s) length 6)
+	  unknown Option (0x90), length 6
+	    0x0000:  0001 0203
+  489  1970-01-01 00:24:48.000488 IPCP, Conf-Request (0x01), id 4, length 18
+	encoded length 16 (=Option(s) length 12)
+	  unknown Option (0x90), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+  490  1970-01-01 00:24:49.000489 IPCP, Conf-Request (0x01), id 4, length 8
+	encoded length 6 (=Option(s) length 2)
+	  unknown Option (0x90), length 1 (length bogus, should be >= 2)
+  491  1970-01-01 00:24:50.000490 IPCP, Conf-Request (0x01), id 4, length 8
+	encoded length 6 (=Option(s) length 2)
+	  unknown Option (0x90), length 0 (length bogus, should be >= 2)
+  492  1970-01-01 00:24:51.000491 IPCP, Conf-Request (0x01), id 4, length 12
+	encoded length 10 (=Option(s) length 6)
+	  IP-Comp Option (0x02), length 6: VJ-Comp (0x2d):
+  493  1970-01-01 00:24:52.000492 IPCP, Conf-Request (0x01), id 4, length 10
+	encoded length 8 (=Option(s) length 4)
+	  IP-Comp Option (0x02), length 4: VJ-Comp (0x2d):
+  494  1970-01-01 00:24:53.000493 IPCP, Conf-Request (0x01), id 4, length 20
+	encoded length 18 (=Option(s) length 14)
+	  IP-Comp Option (0x02), length 14: IP Header Compression (0x61):[|ipcp]
+  495  1970-01-01 00:24:54.000494 IPCP, Conf-Request (0x01), id 4, length 22
+	encoded length 20 (=Option(s) length 16)
+	  IP-Comp Option (0x02), length 16: IP Header Compression (0x61):
+	    TCP Space 15, non-TCP Space 15, maxPeriod 15, maxTime 15, maxHdr 258
+	      Suboptions, length 2
+		Unknown Suboption #3, length 4 [remaining suboptions length 2 < 4] (invalid)
+  496  1970-01-01 00:24:55.000495 IPCP, Conf-Request (0x01), id 4, length 24
+	encoded length 22 (=Option(s) length 18)
+	  IP-Comp Option (0x02), length 18: IP Header Compression (0x61):
+	    TCP Space 15, non-TCP Space 15, maxPeriod 15, maxTime 15, maxHdr 258
+	      Suboptions, length 4
+		Unknown Suboption #3, length 4
+  497  1970-01-01 00:24:56.000496 IPCP, Conf-Request (0x01), id 4, length 18
+	encoded length 16 (=Option(s) length 12)
+	  IP-Comp Option (0x02), length 12: IP Header Compression (0x61): (length bogus, should be >= 14)
+  498  1970-01-01 00:24:57.000497 IPCP, Conf-Request (0x01), id 4, length 20
+	encoded length 18 (=Option(s) length 14)
+	  IP-Comp Option (0x02), length 14: IP Header Compression (0x61):[|ipcp]
+  499  1970-01-01 00:24:58.000498 IPCP, Conf-Request (0x01), id 4, length 21
+	encoded length 19 (=Option(s) length 15)
+	  IP-Comp Option (0x02), length 15: IP Header Compression (0x61):[|ipcp]
+  500  1970-01-01 00:24:59.000499 IPCP, Conf-Request (0x01), id 4, length 20
+	encoded length 18 (=Option(s) length 14)
+	  IP-Comp Option (0x02), length 14: IP Header Compression (0x61):[|ipcp]
+  501  1970-01-01 00:25:00.000500 IPCP, Conf-Request (0x01), id 4, length 12
+	encoded length 10 (=Option(s) length 6)
+	  IP-Comp Option (0x02), length 6: Unknown (0x1234):
+  502  1970-01-01 00:25:01.000501 IPCP, Conf-Request (0x01), id 4, length 16
+	encoded length 14 (=Option(s) length 10)
+	  IP-Addrs Option (0x01), length 10: src 10.0.0.1, dst 10.0.0.2
+  503  1970-01-01 00:25:02.000502 IPCP, Conf-Request (0x01), id 4, length 12
+	encoded length 10 (=Option(s) length 6)
+	  IP-Addr Option (0x03), length 6: 10.0.0.1
+  504  1970-01-01 00:25:03.000503 IPCP, Conf-Request (0x01), id 4, length 12
+	encoded length 10 (=Option(s) length 6)
+	  Pri-DNS Option (0x81), length 6: 8.8.8.8
+  505  1970-01-01 00:25:04.000504 IP6CP, Conf-Request (0x01), id 5, length 8
+	encoded length 6 (=Option(s) length 2)
+	  unknown Option (0x00), length 2
+  506  1970-01-01 00:25:05.000505 IP6CP, Conf-Request (0x01), id 5, length 9
+	encoded length 7 (=Option(s) length 3)
+	  unknown Option (0x00), length 3
+	    0x0000:  01
+  507  1970-01-01 00:25:06.000506 IP6CP, Conf-Request (0x01), id 5, length 10
+	encoded length 8 (=Option(s) length 4)
+	  unknown Option (0x00), length 4
+	    0x0000:  0102
+  508  1970-01-01 00:25:07.000507 IP6CP, Conf-Request (0x01), id 5, length 12
+	encoded length 10 (=Option(s) length 6)
+	  unknown Option (0x00), length 6
+	    0x0000:  0001 0203
+  509  1970-01-01 00:25:08.000508 IP6CP, Conf-Request (0x01), id 5, length 18
+	encoded length 16 (=Option(s) length 12)
+	  unknown Option (0x00), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+  510  1970-01-01 00:25:09.000509 IP6CP, Conf-Request (0x01), id 5, length 8
+	encoded length 6 (=Option(s) length 2)
+	  unknown Option (0x00), length 1 (length bogus, should be >= 2)
+  511  1970-01-01 00:25:10.000510 IP6CP, Conf-Request (0x01), id 5, length 8
+	encoded length 6 (=Option(s) length 2)
+	  unknown Option (0x00), length 0 (length bogus, should be >= 2)
+  512  1970-01-01 00:25:11.000511 IP6CP, Conf-Request (0x01), id 5, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Interface-ID Option (0x01), length 2 (length bogus, should be = 10)
+  513  1970-01-01 00:25:12.000512 IP6CP, Conf-Request (0x01), id 5, length 9
+	encoded length 7 (=Option(s) length 3)
+	  Interface-ID Option (0x01), length 3 (length bogus, should be = 10)
+  514  1970-01-01 00:25:13.000513 IP6CP, Conf-Request (0x01), id 5, length 10
+	encoded length 8 (=Option(s) length 4)
+	  Interface-ID Option (0x01), length 4 (length bogus, should be = 10)
+  515  1970-01-01 00:25:14.000514 IP6CP, Conf-Request (0x01), id 5, length 12
+	encoded length 10 (=Option(s) length 6)
+	  Interface-ID Option (0x01), length 6 (length bogus, should be = 10)
+  516  1970-01-01 00:25:15.000515 IP6CP, Conf-Request (0x01), id 5, length 18
+	encoded length 16 (=Option(s) length 12)
+	  Interface-ID Option (0x01), length 12 (length bogus, should be = 10)
+  517  1970-01-01 00:25:16.000516 IP6CP, Conf-Request (0x01), id 5, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Interface-ID Option (0x01), length 1 (length bogus, should be >= 2)
+  518  1970-01-01 00:25:17.000517 IP6CP, Conf-Request (0x01), id 5, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Interface-ID Option (0x01), length 0 (length bogus, should be >= 2)
+  519  1970-01-01 00:25:18.000518 IP6CP, Conf-Request (0x01), id 5, length 8
+	encoded length 6 (=Option(s) length 2)
+	  unknown Option (0x02), length 2
+  520  1970-01-01 00:25:19.000519 IP6CP, Conf-Request (0x01), id 5, length 9
+	encoded length 7 (=Option(s) length 3)
+	  unknown Option (0x02), length 3
+	    0x0000:  01
+  521  1970-01-01 00:25:20.000520 IP6CP, Conf-Request (0x01), id 5, length 10
+	encoded length 8 (=Option(s) length 4)
+	  unknown Option (0x02), length 4
+	    0x0000:  0102
+  522  1970-01-01 00:25:21.000521 IP6CP, Conf-Request (0x01), id 5, length 12
+	encoded length 10 (=Option(s) length 6)
+	  unknown Option (0x02), length 6
+	    0x0000:  0001 0203
+  523  1970-01-01 00:25:22.000522 IP6CP, Conf-Request (0x01), id 5, length 18
+	encoded length 16 (=Option(s) length 12)
+	  unknown Option (0x02), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+  524  1970-01-01 00:25:23.000523 IP6CP, Conf-Request (0x01), id 5, length 8
+	encoded length 6 (=Option(s) length 2)
+	  unknown Option (0x02), length 1 (length bogus, should be >= 2)
+  525  1970-01-01 00:25:24.000524 IP6CP, Conf-Request (0x01), id 5, length 8
+	encoded length 6 (=Option(s) length 2)
+	  unknown Option (0x02), length 0 (length bogus, should be >= 2)
+  526  1970-01-01 00:25:25.000525 IP6CP, Conf-Request (0x01), id 5, length 8
+	encoded length 6 (=Option(s) length 2)
+	  unknown Option (0x03), length 2
+  527  1970-01-01 00:25:26.000526 IP6CP, Conf-Request (0x01), id 5, length 9
+	encoded length 7 (=Option(s) length 3)
+	  unknown Option (0x03), length 3
+	    0x0000:  01
+  528  1970-01-01 00:25:27.000527 IP6CP, Conf-Request (0x01), id 5, length 10
+	encoded length 8 (=Option(s) length 4)
+	  unknown Option (0x03), length 4
+	    0x0000:  0102
+  529  1970-01-01 00:25:28.000528 IP6CP, Conf-Request (0x01), id 5, length 12
+	encoded length 10 (=Option(s) length 6)
+	  unknown Option (0x03), length 6
+	    0x0000:  0001 0203
+  530  1970-01-01 00:25:29.000529 IP6CP, Conf-Request (0x01), id 5, length 18
+	encoded length 16 (=Option(s) length 12)
+	  unknown Option (0x03), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+  531  1970-01-01 00:25:30.000530 IP6CP, Conf-Request (0x01), id 5, length 8
+	encoded length 6 (=Option(s) length 2)
+	  unknown Option (0x03), length 1 (length bogus, should be >= 2)
+  532  1970-01-01 00:25:31.000531 IP6CP, Conf-Request (0x01), id 5, length 8
+	encoded length 6 (=Option(s) length 2)
+	  unknown Option (0x03), length 0 (length bogus, should be >= 2)
+  533  1970-01-01 00:25:32.000532 IP6CP, Conf-Request (0x01), id 5, length 16
+	encoded length 14 (=Option(s) length 10)
+	  Interface-ID Option (0x01), length 10: 0000:0000:0000:0001
+  534  1970-01-01 00:25:33.000533 IP6CP, Conf-Request (0x01), id 5, length 10
+	encoded length 8 (=Option(s) length 4)
+	  unknown Option (0x02), length 4
+	    0x0000:  004f
+  535  1970-01-01 00:25:34.000534 CCP, Conf-Request (0x01), id 6, length 21
+	encoded length 19 (=Option(s) length 15)
+	  OUI Option (0x00), length 2
+	  OUI Option (0x00), length 3
+	    0x0000:  01
+	  OUI Option (0x00), length 4
+	    0x0000:  0102
+	  OUI Option (0x00), length 6
+	    0x0000:  0001 0203
+  536  1970-01-01 00:25:35.000535 CCP, Conf-Request (0x01), id 6, length 24
+	encoded length 22 (=Option(s) length 18)
+	  OUI Option (0x00), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+	  OUI Option (0x00), length 1 (length bogus, should be >= 2)
+  537  1970-01-01 00:25:36.000536 CCP, Conf-Request (0x01), id 6, length 31
+	encoded length 29 (=Option(s) length 25)
+	  Pred-1 Option (0x01), length 3
+	    0x0000:  01
+	  Pred-1 Option (0x01), length 4
+	    0x0000:  0102
+	  Pred-1 Option (0x01), length 6
+	    0x0000:  0001 0203
+	  Pred-1 Option (0x01), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+  538  1970-01-01 00:25:37.000537 CCP, Conf-Request (0x01), id 6, length 15
+	encoded length 13 (=Option(s) length 9)
+	  Pred-1 Option (0x01), length 1 (length bogus, should be >= 2)
+  539  1970-01-01 00:25:38.000538 CCP, Conf-Request (0x01), id 6, length 30
+	encoded length 28 (=Option(s) length 24)
+	  Pred-2 Option (0x02), length 4
+	    0x0000:  0102
+	  Pred-2 Option (0x02), length 6
+	    0x0000:  0001 0203
+	  Pred-2 Option (0x02), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+	  Pred-2 Option (0x02), length 1 (length bogus, should be >= 2)
+  540  1970-01-01 00:25:39.000539 CCP, Conf-Request (0x01), id 6, length 17
+	encoded length 15 (=Option(s) length 11)
+	  Pred-2 Option (0x02), length 0 (length bogus, should be >= 2)
+  541  1970-01-01 00:25:40.000540 CCP, Conf-Request (0x01), id 6, length 28
+	encoded length 26 (=Option(s) length 22)
+	  Puddle Option (0x03), length 6
+	    0x0000:  0001 0203
+	  Puddle Option (0x03), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+	  Puddle Option (0x03), length 1 (length bogus, should be >= 2)
+  542  1970-01-01 00:25:41.000541 CCP, Conf-Request (0x01), id 6, length 21
+	encoded length 19 (=Option(s) length 15)
+	  Unknown Option (0x04), length 2
+	  Unknown Option (0x04), length 3
+	    0x0000:  01
+	  Unknown Option (0x04), length 4
+	    0x0000:  0102
+	  Unknown Option (0x04), length 6
+	    0x0000:  0001 0203
+  543  1970-01-01 00:25:42.000542 CCP, Conf-Request (0x01), id 6, length 24
+	encoded length 22 (=Option(s) length 18)
+	  Unknown Option (0x04), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+	  Unknown Option (0x04), length 1 (length bogus, should be >= 2)
+  544  1970-01-01 00:25:43.000543 CCP, Conf-Request (0x01), id 6, length 31
+	encoded length 29 (=Option(s) length 25)
+	  Unknown Option (0x05), length 3
+	    0x0000:  01
+	  Unknown Option (0x05), length 4
+	    0x0000:  0102
+	  Unknown Option (0x05), length 6
+	    0x0000:  0001 0203
+	  Unknown Option (0x05), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+  545  1970-01-01 00:25:44.000544 CCP, Conf-Request (0x01), id 6, length 15
+	encoded length 13 (=Option(s) length 9)
+	  Unknown Option (0x05), length 1 (length bogus, should be >= 2)
+  546  1970-01-01 00:25:45.000545 CCP, Conf-Request (0x01), id 6, length 30
+	encoded length 28 (=Option(s) length 24)
+	  Unknown Option (0x06), length 4
+	    0x0000:  0102
+	  Unknown Option (0x06), length 6
+	    0x0000:  0001 0203
+	  Unknown Option (0x06), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+	  Unknown Option (0x06), length 1 (length bogus, should be >= 2)
+  547  1970-01-01 00:25:46.000546 CCP, Conf-Request (0x01), id 6, length 17
+	encoded length 15 (=Option(s) length 11)
+	  Unknown Option (0x06), length 0 (length bogus, should be >= 2)
+  548  1970-01-01 00:25:47.000547 CCP, Conf-Request (0x01), id 6, length 28
+	encoded length 26 (=Option(s) length 22)
+	  Unknown Option (0x07), length 6
+	    0x0000:  0001 0203
+	  Unknown Option (0x07), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+	  Unknown Option (0x07), length 1 (length bogus, should be >= 2)
+  549  1970-01-01 00:25:48.000548 CCP, Conf-Request (0x01), id 6, length 21
+	encoded length 19 (=Option(s) length 15)
+	  Unknown Option (0x08), length 2
+	  Unknown Option (0x08), length 3
+	    0x0000:  01
+	  Unknown Option (0x08), length 4
+	    0x0000:  0102
+	  Unknown Option (0x08), length 6
+	    0x0000:  0001 0203
+  550  1970-01-01 00:25:49.000549 CCP, Conf-Request (0x01), id 6, length 24
+	encoded length 22 (=Option(s) length 18)
+	  Unknown Option (0x08), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+	  Unknown Option (0x08), length 1 (length bogus, should be >= 2)
+  551  1970-01-01 00:25:50.000550 CCP, Conf-Request (0x01), id 6, length 31
+	encoded length 29 (=Option(s) length 25)
+	  Unknown Option (0x09), length 3
+	    0x0000:  01
+	  Unknown Option (0x09), length 4
+	    0x0000:  0102
+	  Unknown Option (0x09), length 6
+	    0x0000:  0001 0203
+	  Unknown Option (0x09), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+  552  1970-01-01 00:25:51.000551 CCP, Conf-Request (0x01), id 6, length 15
+	encoded length 13 (=Option(s) length 9)
+	  Unknown Option (0x09), length 1 (length bogus, should be >= 2)
+  553  1970-01-01 00:25:52.000552 CCP, Conf-Request (0x01), id 6, length 30
+	encoded length 28 (=Option(s) length 24)
+	  Unknown Option (0x0a), length 4
+	    0x0000:  0102
+	  Unknown Option (0x0a), length 6
+	    0x0000:  0001 0203
+	  Unknown Option (0x0a), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+	  Unknown Option (0x0a), length 1 (length bogus, should be >= 2)
+  554  1970-01-01 00:25:53.000553 CCP, Conf-Request (0x01), id 6, length 17
+	encoded length 15 (=Option(s) length 11)
+	  Unknown Option (0x0a), length 0 (length bogus, should be >= 2)
+  555  1970-01-01 00:25:54.000554 CCP, Conf-Request (0x01), id 6, length 28
+	encoded length 26 (=Option(s) length 22)
+	  Unknown Option (0x0b), length 6
+	    0x0000:  0001 0203
+	  Unknown Option (0x0b), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+	  Unknown Option (0x0b), length 1 (length bogus, should be >= 2)
+  556  1970-01-01 00:25:55.000555 CCP, Conf-Request (0x01), id 6, length 21
+	encoded length 19 (=Option(s) length 15)
+	  Unknown Option (0x0c), length 2
+	  Unknown Option (0x0c), length 3
+	    0x0000:  01
+	  Unknown Option (0x0c), length 4
+	    0x0000:  0102
+	  Unknown Option (0x0c), length 6
+	    0x0000:  0001 0203
+  557  1970-01-01 00:25:56.000556 CCP, Conf-Request (0x01), id 6, length 24
+	encoded length 22 (=Option(s) length 18)
+	  Unknown Option (0x0c), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+	  Unknown Option (0x0c), length 1 (length bogus, should be >= 2)
+  558  1970-01-01 00:25:57.000557 CCP, Conf-Request (0x01), id 6, length 31
+	encoded length 29 (=Option(s) length 25)
+	  Unknown Option (0x0d), length 3
+	    0x0000:  01
+	  Unknown Option (0x0d), length 4
+	    0x0000:  0102
+	  Unknown Option (0x0d), length 6
+	    0x0000:  0001 0203
+	  Unknown Option (0x0d), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+  559  1970-01-01 00:25:58.000558 CCP, Conf-Request (0x01), id 6, length 15
+	encoded length 13 (=Option(s) length 9)
+	  Unknown Option (0x0d), length 1 (length bogus, should be >= 2)
+  560  1970-01-01 00:25:59.000559 CCP, Conf-Request (0x01), id 6, length 30
+	encoded length 28 (=Option(s) length 24)
+	  Unknown Option (0x0e), length 4
+	    0x0000:  0102
+	  Unknown Option (0x0e), length 6
+	    0x0000:  0001 0203
+	  Unknown Option (0x0e), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+	  Unknown Option (0x0e), length 1 (length bogus, should be >= 2)
+  561  1970-01-01 00:26:00.000560 CCP, Conf-Request (0x01), id 6, length 17
+	encoded length 15 (=Option(s) length 11)
+	  Unknown Option (0x0e), length 0 (length bogus, should be >= 2)
+  562  1970-01-01 00:26:01.000561 CCP, Conf-Request (0x01), id 6, length 28
+	encoded length 26 (=Option(s) length 22)
+	  Unknown Option (0x0f), length 6
+	    0x0000:  0001 0203
+	  Unknown Option (0x0f), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+	  Unknown Option (0x0f), length 1 (length bogus, should be >= 2)
+  563  1970-01-01 00:26:02.000562 CCP, Conf-Request (0x01), id 6, length 21
+	encoded length 19 (=Option(s) length 15)
+	  HP-PPC Option (0x10), length 2
+	  HP-PPC Option (0x10), length 3
+	    0x0000:  01
+	  HP-PPC Option (0x10), length 4
+	    0x0000:  0102
+	  HP-PPC Option (0x10), length 6
+	    0x0000:  0001 0203
+  564  1970-01-01 00:26:03.000563 CCP, Conf-Request (0x01), id 6, length 24
+	encoded length 22 (=Option(s) length 18)
+	  HP-PPC Option (0x10), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+	  HP-PPC Option (0x10), length 1 (length bogus, should be >= 2)
+  565  1970-01-01 00:26:04.000564 CCP, Conf-Request (0x01), id 6, length 31
+	encoded length 29 (=Option(s) length 25)
+	  Stac-LZS Option (0x11), length 3
+	    0x0000:  01
+	  Stac-LZS Option (0x11), length 4
+	    0x0000:  0102
+	  Stac-LZS Option (0x11), length 6
+	    0x0000:  0001 0203
+	  Stac-LZS Option (0x11), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+  566  1970-01-01 00:26:05.000565 CCP, Conf-Request (0x01), id 6, length 15
+	encoded length 13 (=Option(s) length 9)
+	  Stac-LZS Option (0x11), length 1 (length bogus, should be >= 2)
+  567  1970-01-01 00:26:06.000566 CCP, Conf-Request (0x01), id 6, length 30
+	encoded length 28 (=Option(s) length 24)
+	  MPPC Option (0x12), length 4
+	    0x0000:  0102
+	  MPPC Option (0x12), length 6
+	    0x0000:  0001 0203
+	  MPPC Option (0x12), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+	  MPPC Option (0x12), length 1 (length bogus, should be >= 2)
+  568  1970-01-01 00:26:07.000567 CCP, Conf-Request (0x01), id 6, length 17
+	encoded length 15 (=Option(s) length 11)
+	  MPPC Option (0x12), length 0 (length bogus, should be >= 2)
+  569  1970-01-01 00:26:08.000568 CCP, Conf-Request (0x01), id 6, length 28
+	encoded length 26 (=Option(s) length 22)
+	  Gand-FZA Option (0x13), length 6
+	    0x0000:  0001 0203
+	  Gand-FZA Option (0x13), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+	  Gand-FZA Option (0x13), length 1 (length bogus, should be >= 2)
+  570  1970-01-01 00:26:09.000569 CCP, Conf-Request (0x01), id 6, length 21
+	encoded length 19 (=Option(s) length 15)
+	  V.42bis Option (0x14), length 2
+	  V.42bis Option (0x14), length 3
+	    0x0000:  01
+	  V.42bis Option (0x14), length 4
+	    0x0000:  0102
+	  V.42bis Option (0x14), length 6
+	    0x0000:  0001 0203
+  571  1970-01-01 00:26:10.000570 CCP, Conf-Request (0x01), id 6, length 24
+	encoded length 22 (=Option(s) length 18)
+	  V.42bis Option (0x14), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+	  V.42bis Option (0x14), length 1 (length bogus, should be >= 2)
+  572  1970-01-01 00:26:11.000571 CCP, Conf-Request (0x01), id 6, length 31
+	encoded length 29 (=Option(s) length 25)
+	  BSD-Comp Option (0x15), length 3: Version: 0, Dictionary Bits: 1
+	  BSD-Comp Option (0x15), length 4: Version: 0, Dictionary Bits: 1
+	  BSD-Comp Option (0x15), length 6: Version: 0, Dictionary Bits: 0
+	  BSD-Comp Option (0x15), length 12: Version: 0, Dictionary Bits: 0
+  573  1970-01-01 00:26:12.000572 CCP, Conf-Request (0x01), id 6, length 15
+	encoded length 13 (=Option(s) length 9)
+	  BSD-Comp Option (0x15), length 1 (length bogus, should be >= 2)
+  574  1970-01-01 00:26:13.000573 CCP, Conf-Request (0x01), id 6, length 30
+	encoded length 28 (=Option(s) length 24)
+	  Unknown Option (0x16), length 4
+	    0x0000:  0102
+	  Unknown Option (0x16), length 6
+	    0x0000:  0001 0203
+	  Unknown Option (0x16), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+	  Unknown Option (0x16), length 1 (length bogus, should be >= 2)
+  575  1970-01-01 00:26:14.000574 CCP, Conf-Request (0x01), id 6, length 17
+	encoded length 15 (=Option(s) length 11)
+	  Unknown Option (0x16), length 0 (length bogus, should be >= 2)
+  576  1970-01-01 00:26:15.000575 CCP, Conf-Request (0x01), id 6, length 28
+	encoded length 26 (=Option(s) length 22)
+	  LZS-DCP Option (0x17), length 6
+	    0x0000:  0001 0203
+	  LZS-DCP Option (0x17), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+	  LZS-DCP Option (0x17), length 1 (length bogus, should be >= 2)
+  577  1970-01-01 00:26:16.000576 CCP, Conf-Request (0x01), id 6, length 21
+	encoded length 19 (=Option(s) length 15)
+	  MVRCA Option (0x18), length 2 (length bogus, should be >= 4)
+	  MVRCA Option (0x18), length 3 (length bogus, should be >= 4)
+	  MVRCA Option (0x18), length 4: Features: 0, PxP: Disabled, History: 1, #CTX-ID: 2
+	  MVRCA Option (0x18), length 6: Features: 0, PxP: Disabled, History: 0, #CTX-ID: 1
+  578  1970-01-01 00:26:17.000577 CCP, Conf-Request (0x01), id 6, length 24
+	encoded length 22 (=Option(s) length 18)
+	  MVRCA Option (0x18), length 12: Features: 0, PxP: Disabled, History: 0, #CTX-ID: 0
+	  MVRCA Option (0x18), length 1 (length bogus, should be >= 2)
+  579  1970-01-01 00:26:18.000578 CCP, Conf-Request (0x01), id 6, length 31
+	encoded length 29 (=Option(s) length 25)
+	  DEC Option (0x19), length 3
+	    0x0000:  01
+	  DEC Option (0x19), length 4
+	    0x0000:  0102
+	  DEC Option (0x19), length 6
+	    0x0000:  0001 0203
+	  DEC Option (0x19), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+  580  1970-01-01 00:26:19.000579 CCP, Conf-Request (0x01), id 6, length 15
+	encoded length 13 (=Option(s) length 9)
+	  DEC Option (0x19), length 1 (length bogus, should be >= 2)
+  581  1970-01-01 00:26:20.000580 CCP, Conf-Request (0x01), id 6, length 30
+	encoded length 28 (=Option(s) length 24)
+	  Deflate Option (0x1a), length 4: Window: 0K, Method: unknown (0x1), MBZ: 0, CHK: 2
+	  Deflate Option (0x1a), length 6: Window: 0K, Method: unknown (0x0), MBZ: 0, CHK: 1
+	  Deflate Option (0x1a), length 12: Window: 0K, Method: unknown (0x0), MBZ: 0, CHK: 0
+	  Deflate Option (0x1a), length 1 (length bogus, should be >= 2)
+  582  1970-01-01 00:26:21.000581 CCP, Conf-Request (0x01), id 6, length 17
+	encoded length 15 (=Option(s) length 11)
+	  Deflate Option (0x1a), length 0 (length bogus, should be >= 2)
+  583  1970-01-01 00:26:22.000582 CCP, Conf-Request (0x01), id 6, length 28
+	encoded length 26 (=Option(s) length 22)
+	  Unknown Option (0x1b), length 6
+	    0x0000:  0001 0203
+	  Unknown Option (0x1b), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+	  Unknown Option (0x1b), length 1 (length bogus, should be >= 2)
+  584  1970-01-01 00:26:23.000583 CCP, Conf-Request (0x01), id 6, length 21
+	encoded length 19 (=Option(s) length 15)
+	  Reserved Option (0xff), length 2
+	  Reserved Option (0xff), length 3
+	    0x0000:  01
+	  Reserved Option (0xff), length 4
+	    0x0000:  0102
+	  Reserved Option (0xff), length 6
+	    0x0000:  0001 0203
+  585  1970-01-01 00:26:24.000584 CCP, Conf-Request (0x01), id 6, length 25
+	encoded length 23 (=Option(s) length 19)
+	  Reserved Option (0xff), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+	  Reserved Option (0xff), length 1 (length bogus, should be >= 2)
+  586  1970-01-01 00:26:25.000585 CCP, Conf-Request (0x01), id 6, length 25
+	encoded length 23 (=Option(s) length 19)
+	  BSD-Comp Option (0x15), length 3: Version: 1, Dictionary Bits: 31
+	  Stac-LZS Option (0x11), length 6
+	    0x0000:  0100 0100
+	  MPPC Option (0x12), length 6
+	    0x0000:  0100 0001
+	  Deflate Option (0x1a), length 4: Window: 7K, Method: zlib (0x8), MBZ: 0, CHK: 0
+  587  1970-01-01 00:26:26.000586 CCP, Conf-Request (0x01), id 6, length 10
+	encoded length 8 (=Option(s) length 4)
+	  MVRCA Option (0x18), length 4: Features: 0, PxP: Disabled, History: 0, #CTX-ID: 0
+  588  1970-01-01 00:26:27.000587 CCP, Reset-Req (0x0e), id 7, length 8
+	encoded length 6 (=Option(s) length 2)
+	  0x0000:  80fd 0e07 0006 0102
+  589  1970-01-01 00:26:28.000588 CCP, Reset-Ack (0x0f), id 7, length 8
+	encoded length 6 (=Option(s) length 2)
+	  0x0000:  80fd 0f07 0006 0102
+  590  1970-01-01 00:26:29.000589 CCP, Conf-Request (0x01), id 7, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Pred-1 Option (0x01), length 2
+  591  1970-01-01 00:26:30.000590 CCP, Unknown Opcode (0x63), id 7, length 8
+	encoded length 6 (=Option(s) length 2)
+	  0x0000:  80fd 6307 0006 0102
+  592  1970-01-01 00:26:31.000591 BACP, Conf-Request (0x01), id 8, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Unknown Option (0x00), length 2
+  593  1970-01-01 00:26:32.000592 BACP, Conf-Request (0x01), id 8, length 9
+	encoded length 7 (=Option(s) length 3)
+	  Unknown Option (0x00), length 3
+	    0x0000:  01
+  594  1970-01-01 00:26:33.000593 BACP, Conf-Request (0x01), id 8, length 10
+	encoded length 8 (=Option(s) length 4)
+	  Unknown Option (0x00), length 4
+	    0x0000:  0102
+  595  1970-01-01 00:26:34.000594 BACP, Conf-Request (0x01), id 8, length 12
+	encoded length 10 (=Option(s) length 6)
+	  Unknown Option (0x00), length 6
+	    0x0000:  0001 0203
+  596  1970-01-01 00:26:35.000595 BACP, Conf-Request (0x01), id 8, length 18
+	encoded length 16 (=Option(s) length 12)
+	  Unknown Option (0x00), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+  597  1970-01-01 00:26:36.000596 BACP, Conf-Request (0x01), id 8, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Unknown Option (0x00), length 1 (length bogus, should be >= 2)
+  598  1970-01-01 00:26:37.000597 BACP, Conf-Request (0x01), id 8, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Unknown Option (0x00), length 0 (length bogus, should be >= 2)
+  599  1970-01-01 00:26:38.000598 BACP, Conf-Request (0x01), id 8, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Favored-Peer Option (0x01), length 2 (length bogus, should be = 6)
+  600  1970-01-01 00:26:39.000599 BACP, Conf-Request (0x01), id 8, length 9
+	encoded length 7 (=Option(s) length 3)
+	  Favored-Peer Option (0x01), length 3 (length bogus, should be = 6)
+  601  1970-01-01 00:26:40.000600 BACP, Conf-Request (0x01), id 8, length 10
+	encoded length 8 (=Option(s) length 4)
+	  Favored-Peer Option (0x01), length 4 (length bogus, should be = 6)
+  602  1970-01-01 00:26:41.000601 BACP, Conf-Request (0x01), id 8, length 12
+	encoded length 10 (=Option(s) length 6)
+	  Favored-Peer Option (0x01), length 6: Magic-Num 0x00010203
+  603  1970-01-01 00:26:42.000602 BACP, Conf-Request (0x01), id 8, length 18
+	encoded length 16 (=Option(s) length 12)
+	  Favored-Peer Option (0x01), length 12 (length bogus, should be = 6)
+  604  1970-01-01 00:26:43.000603 BACP, Conf-Request (0x01), id 8, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Favored-Peer Option (0x01), length 1 (length bogus, should be >= 2)
+  605  1970-01-01 00:26:44.000604 BACP, Conf-Request (0x01), id 8, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Favored-Peer Option (0x01), length 0 (length bogus, should be >= 2)
+  606  1970-01-01 00:26:45.000605 BACP, Conf-Request (0x01), id 8, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Unknown Option (0x02), length 2
+  607  1970-01-01 00:26:46.000606 BACP, Conf-Request (0x01), id 8, length 9
+	encoded length 7 (=Option(s) length 3)
+	  Unknown Option (0x02), length 3
+	    0x0000:  01
+  608  1970-01-01 00:26:47.000607 BACP, Conf-Request (0x01), id 8, length 10
+	encoded length 8 (=Option(s) length 4)
+	  Unknown Option (0x02), length 4
+	    0x0000:  0102
+  609  1970-01-01 00:26:48.000608 BACP, Conf-Request (0x01), id 8, length 12
+	encoded length 10 (=Option(s) length 6)
+	  Unknown Option (0x02), length 6
+	    0x0000:  0001 0203
+  610  1970-01-01 00:26:49.000609 BACP, Conf-Request (0x01), id 8, length 18
+	encoded length 16 (=Option(s) length 12)
+	  Unknown Option (0x02), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+  611  1970-01-01 00:26:50.000610 BACP, Conf-Request (0x01), id 8, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Unknown Option (0x02), length 1 (length bogus, should be >= 2)
+  612  1970-01-01 00:26:51.000611 BACP, Conf-Request (0x01), id 8, length 8
+	encoded length 6 (=Option(s) length 2)
+	  Unknown Option (0x02), length 0 (length bogus, should be >= 2)
+  613  1970-01-01 00:26:52.000612 BACP, Conf-Request (0x01), id 8, length 12
+	encoded length 10 (=Option(s) length 6)
+	  Favored-Peer Option (0x01), length 6: Magic-Num 0x12345678
+  614  1970-01-01 00:26:53.000613 OSICP, Conf-Request (0x01), id 9, length 10
+	encoded length 8 (=Option(s) length 4)
+  615  1970-01-01 00:26:54.000614 MPLSCP, Conf-Request (0x01), id 9, length 10
+	encoded length 8 (=Option(s) length 4)
+  616  1970-01-01 00:26:55.000615 
+  617  1970-01-01 00:26:56.000616 NSCP 
+	0x0000:  0102 0304
+  618  1970-01-01 00:26:57.000617 LQM 
+	0x0000:  0102 0304
+  619  1970-01-01 00:26:58.000618 compressed PPP data
+  620  1970-01-01 00:26:59.000619 HELLO 
+	0x0000:  0102 0304
+  621  1970-01-01 00:27:00.000620 unknown PPP protocol (0x1234) 
+	0x0000:  0102 0304
+  622  1970-01-01 00:27:01.000621 BRPDU 
+	0x0000:  0102 0304
+  623  1970-01-01 00:27:02.000622 CHAP, unknown (0x00), id 10
+  624  1970-01-01 00:27:03.000623 PAP, unknown (0x00), id 11
+  625  1970-01-01 00:27:04.000624 CHAP, unknown (0x00), id 10
+  626  1970-01-01 00:27:05.000625 PAP, unknown (0x00), id 11
+  627  1970-01-01 00:27:06.000626 CHAP, unknown (0x00), id 10
+  628  1970-01-01 00:27:07.000627 PAP, unknown (0x00), id 11
+  629  1970-01-01 00:27:08.000628 CHAP, unknown (0x00), id 10
+  630  1970-01-01 00:27:09.000629 PAP, unknown (0x00), id 11
+  631  1970-01-01 00:27:10.000630 CHAP, unknown (0x00), id 10
+  632  1970-01-01 00:27:11.000631 PAP, unknown (0x00), id 11
+  633  1970-01-01 00:27:12.000632 CHAP, unknown (0x00), id 10
+  634  1970-01-01 00:27:13.000633 PAP, unknown (0x00), id 11
+  635  1970-01-01 00:27:14.000634 CHAP, Challenge (0x01), id 10
+  636  1970-01-01 00:27:15.000635 PAP, Auth-Req (0x01), id 11[|pap]
+  637  1970-01-01 00:27:16.000636 CHAP, Challenge (0x01), id 10, Value aabbccdd, Name name
+  638  1970-01-01 00:27:17.000637 PAP, Auth-Req (0x01), id 11, Peer M-*M-;M-LM-]
+  639  1970-01-01 00:27:18.000638 CHAP, Challenge (0x01), id 10, Value 11111111111111111111111111111111, Name host
+  640  1970-01-01 00:27:19.000639 PAP, Auth-Req (0x01), id 11, Peer ^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q
+  641  1970-01-01 00:27:20.000640 CHAP, Challenge (0x01), id 10
+  642  1970-01-01 00:27:21.000641 PAP, Auth-Req (0x01), id 11
+  643  1970-01-01 00:27:22.000642 CHAP, Challenge (0x01), id 10
+  644  1970-01-01 00:27:23.000643 PAP, Auth-Req (0x01), id 11
+  645  1970-01-01 00:27:24.000644 CHAP, Challenge (0x01), id 10
+  646  1970-01-01 00:27:25.000645 PAP, Auth-Req (0x01), id 11[|pap]
+  647  1970-01-01 00:27:26.000646 CHAP, Response (0x02), id 10
+  648  1970-01-01 00:27:27.000647 PAP, Auth-ACK (0x02), id 11[|pap]
+  649  1970-01-01 00:27:28.000648 CHAP, Response (0x02), id 10, Value aabbccdd, Name name
+  650  1970-01-01 00:27:29.000649 PAP, Auth-ACK (0x02), id 11, Msg M-*M-;M-LM-]
+  651  1970-01-01 00:27:30.000650 CHAP, Response (0x02), id 10, Value 11111111111111111111111111111111, Name host
+  652  1970-01-01 00:27:31.000651 PAP, Auth-ACK (0x02), id 11, Msg ^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q
+  653  1970-01-01 00:27:32.000652 CHAP, Response (0x02), id 10
+  654  1970-01-01 00:27:33.000653 PAP, Auth-ACK (0x02), id 11
+  655  1970-01-01 00:27:34.000654 CHAP, Response (0x02), id 10
+  656  1970-01-01 00:27:35.000655 PAP, Auth-ACK (0x02), id 11
+  657  1970-01-01 00:27:36.000656 CHAP, Response (0x02), id 10
+  658  1970-01-01 00:27:37.000657 PAP, Auth-ACK (0x02), id 11
+  659  1970-01-01 00:27:38.000658 CHAP, Success (0x03), id 10, Msg 
+  660  1970-01-01 00:27:39.000659 PAP, Auth-NACK (0x03), id 11[|pap]
+  661  1970-01-01 00:27:40.000660 CHAP, Success (0x03), id 10, Msg ^DM-*M-;M-LM-]name
+  662  1970-01-01 00:27:41.000661 PAP, Auth-NACK (0x03), id 11, Msg M-*M-;M-LM-]
+  663  1970-01-01 00:27:42.000662 CHAP, Success (0x03), id 10, Msg ^P^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Qhost
+  664  1970-01-01 00:27:43.000663 PAP, Auth-NACK (0x03), id 11, Msg ^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q
+  665  1970-01-01 00:27:44.000664 CHAP, Success (0x03), id 10, Msg ^Hab
+  666  1970-01-01 00:27:45.000665 PAP, Auth-NACK (0x03), id 11
+  667  1970-01-01 00:27:46.000666 CHAP, Success (0x03), id 10, Msg Welcome^A
+  668  1970-01-01 00:27:47.000667 PAP, Auth-NACK (0x03), id 11
+  669  1970-01-01 00:27:48.000668 CHAP, Success (0x03), id 10, Msg ^E
+  670  1970-01-01 00:27:49.000669 PAP, Auth-NACK (0x03), id 11
+  671  1970-01-01 00:27:50.000670 CHAP, Fail (0x04), id 10, Msg 
+  672  1970-01-01 00:27:51.000671 PAP, unknown (0x04), id 11
+  673  1970-01-01 00:27:52.000672 CHAP, Fail (0x04), id 10, Msg ^DM-*M-;M-LM-]name
+  674  1970-01-01 00:27:53.000673 PAP, unknown (0x04), id 11
+  675  1970-01-01 00:27:54.000674 CHAP, Fail (0x04), id 10, Msg ^P^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Q^Qhost
+  676  1970-01-01 00:27:55.000675 PAP, unknown (0x04), id 11
+  677  1970-01-01 00:27:56.000676 CHAP, Fail (0x04), id 10, Msg ^Hab
+  678  1970-01-01 00:27:57.000677 PAP, unknown (0x04), id 11
+  679  1970-01-01 00:27:58.000678 CHAP, Fail (0x04), id 10, Msg Welcome^A
+  680  1970-01-01 00:27:59.000679 PAP, unknown (0x04), id 11
+  681  1970-01-01 00:28:00.000680 CHAP, Fail (0x04), id 10, Msg ^E
+  682  1970-01-01 00:28:01.000681 PAP, unknown (0x04), id 11
+  683  1970-01-01 00:28:02.000682 CHAP, unknown (0x05), id 10
+  684  1970-01-01 00:28:03.000683 PAP, unknown (0x05), id 11
+  685  1970-01-01 00:28:04.000684 CHAP, unknown (0x05), id 10
+  686  1970-01-01 00:28:05.000685 PAP, unknown (0x05), id 11
+  687  1970-01-01 00:28:06.000686 CHAP, unknown (0x05), id 10
+  688  1970-01-01 00:28:07.000687 PAP, unknown (0x05), id 11
+  689  1970-01-01 00:28:08.000688 CHAP, unknown (0x05), id 10
+  690  1970-01-01 00:28:09.000689 PAP, unknown (0x05), id 11
+  691  1970-01-01 00:28:10.000690 CHAP, unknown (0x05), id 10
+  692  1970-01-01 00:28:11.000691 PAP, unknown (0x05), id 11
+  693  1970-01-01 00:28:12.000692 CHAP, unknown (0x05), id 10
+  694  1970-01-01 00:28:13.000693 PAP, unknown (0x05), id 11
+  695  1970-01-01 00:28:14.000694 PAP, Auth-Req (0x01), id 1, Peer user, Name pass
+  696  1970-01-01 00:28:15.000695 PAP, Auth-Req (0x01), id 1, Peer user
+  697  1970-01-01 00:28:16.000696 PAP, Auth-Req (0x01), id 1
+  698  1970-01-01 00:28:17.000697 PAP, Auth-ACK (0x02), id 1, Msg ok
+  699  1970-01-01 00:28:18.000698 PAP, Auth-NACK (0x03), id 1
+  700  1970-01-01 00:28:19.000699 PAP, Auth-ACK (0x02), id 1
+  701  1970-01-01 00:28:20.000700 PAP, Auth-Req (0x01), id 1, length 40 > packet size
+  702  1970-01-01 00:28:21.000701 PAP, Auth-Req (0x01), id 1, length 3 < PAP header length
+  703  1970-01-01 00:28:22.000702 CHAP, Challenge (0x01), id 1, Value 61616161, Name  [|ppp]
+  704  1970-01-01 00:28:23.000703 CHAP, Challenge (0x01), id 1
+  705  1970-01-01 00:28:24.000704 LCP, [|LCP]
+  706  1970-01-01 00:28:25.000705 LCP, [|LCP]
+  707  1970-01-01 00:28:26.000706 LCP, [|LCP]
+  708  1970-01-01 00:28:27.000707 [|chap]
+  709  1970-01-01 00:28:28.000708 [|chap 0x01]
+  710  1970-01-01 00:28:29.000709 [|chap 0x01]
+  711  1970-01-01 00:28:30.000710 [|pap]
+  712  1970-01-01 00:28:31.000711 [|pap 0x01]
+  713  1970-01-01 00:28:32.000712 [|pap 0x01]
+  714  1970-01-01 00:28:33.000713 MLPPP, seq 0x000, Flags [none], length 36
+  715  1970-01-01 00:28:34.000714 MLPPP, seq 0x000, Flags [end], length 36
+  716  1970-01-01 00:28:35.000715 MLPPP, seq 0x000, Flags [begin], length 36
+  717  1970-01-01 00:28:36.000716 MLPPP, seq 0x000, Flags [begin, end], length 36
+  718  1970-01-01 00:28:37.000717 MLPPP, seq 0xf00, Flags [none], length 36
+  719  1970-01-01 00:28:38.000718 MLPPP, [|mlppp]
+  720  1970-01-01 00:28:39.000719 MLPPP, [|mlppp]
+  721  1970-01-01 00:28:40.000720 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 30)
+    10.0.0.1.1 > 10.0.0.2.2: UDP, length 2
+  722  1970-01-01 00:28:41.000721 IP6 (hlim 64, next-header UDP (17), payload length 8) fe80::1.1 > fe80::2.2: [bad udp cksum 0x0000 -> 0x02d7!] UDP, length 0
+  723  1970-01-01 00:28:42.000722 IPX 00020001.00:02:00:0a:00:00.6162 > 00004011.66:cc:0a:00:00:01.0a00: ipx-#a00 0
+  724  1970-01-01 00:28:43.000723 OSI NLPID 0x45 unknown, length: 30
+	0x0000:  4500 001e 0001 0000 4011 66cc 0a00 0001
+	0x0010:  0a00 0002 0001 0002 000a 0000 6162
+  725  1970-01-01 00:28:44.000724 MPLS (label 282624, tc 0, ttl 30)
+	(label 16, tc 0, ttl 0)
+	(label 262422, tc 3, ttl 204)
+	(label 40960, tc 0, ttl 1)
+	(label 40960, tc 0, ttl 2)
+	(label 16, tc 0, ttl 2)
+	(label 160, tc 0, ttl 0) (invalid)
+  726  1970-01-01 00:28:45.000725 MPLS (label 282624, tc 0, ttl 30)
+	(label 16, tc 0, ttl 0)
+	(label 262422, tc 3, ttl 204)
+	(label 40960, tc 0, ttl 1)
+	(label 40960, tc 0, ttl 2)
+	(label 16, tc 0, ttl 2)
+	(label 160, tc 0, ttl 0) (invalid)
+  727  1970-01-01 00:28:46.000726 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 30)
+    10.0.0.1.1 > 10.0.0.2.2: UDP, length 2
+  728  1970-01-01 00:28:47.000727 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 30)
+    10.0.0.1.1 > 10.0.0.2.2: UDP, length 2
+  729  1970-01-01 00:28:48.000728 IP6 (hlim 64, next-header UDP (17), payload length 8) fe80::1.1 > fe80::2.2: [bad udp cksum 0x0000 -> 0x02d7!] UDP, length 0
+  730  1970-01-01 00:28:49.000729 unknown PPP protocol (0x0081) 
+	0x0000:  3745 0000 1e00 0100 0040 1166 cc0a 0000
+	0x0010:  010a 0000 0200 0100 0200 0a00 0061 62
+  731  1970-01-01 00:28:50.000730 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  Vend-Ext Option (0x00), length 2 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 3 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 4 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 6: Vendor: Unknown (258)
+	  Vend-Ext Option (0x00), length 12: Vendor: Ethernet (0)
+	  Vend-Ext Option (0x00), length 1 (length bogus, should be >= 2)
+  732  1970-01-01 00:28:51.000731 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  Vend-Ext Option (0x00), length 2 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 3 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 4 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 6: Vendor: Unknown (258)
+	  Vend-Ext Option (0x00), length 12: Vendor: Ethernet (0)
+	  Vend-Ext Option (0x00), length 1 (length bogus, should be >= 2)
+  733  1970-01-01 00:28:52.000732 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  Vend-Ext Option (0x00), length 2 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 3 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 4 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 6: Vendor: Unknown (258)
+	  Vend-Ext Option (0x00), length 12: Vendor: Ethernet (0)
+	  Vend-Ext Option (0x00), length 1 (length bogus, should be >= 2)
+  734  1970-01-01 00:28:53.000733 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 28)
+    10.0.0.1.0 > 10.0.0.2.0: truncated-udplength 0
+  735  1970-01-01 00:28:54.000734 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 28)
+    10.0.0.1.0 > 10.0.0.2.0: truncated-udplength 0
+  736  1970-01-01 00:28:55.000735 IPCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  unknown Option (0x00), length 2
+	  unknown Option (0x00), length 3
+	    0x0000:  01
+	  unknown Option (0x00), length 4
+	    0x0000:  0102
+	  unknown Option (0x00), length 6
+	    0x0000:  0001 0203
+	  unknown Option (0x00), length 12
+	    0x0000:  0000 0000 0000 0000 0102
+	  unknown Option (0x00), length 1 (length bogus, should be >= 2)
+  737  1970-01-01 00:28:56.000736  [|ppp]
+  738  1970-01-01 00:28:57.000737  [|ppp]
+  739  1970-01-01 00:28:58.000738  [|ppp]
+  740  1970-01-01 00:28:59.000739  [|ppp]
+  741  1970-01-01 00:29:00.000740 unknown PPP protocol (0x00ff) 
+	0x0000:  03c0 2101 0100 0801 0405 dc
+  742  1970-01-01 00:29:01.000741  [|ppp]
+  743  1970-01-01 00:29:02.000742 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 28)
+    10.0.0.1.0 > 10.0.0.2.0: truncated-udplength 0
+  744  1970-01-01 00:29:03.000743 unknown PPP protocol (0x007d) 
+  745  1970-01-01 00:29:04.000744 unknown PPP protocol (0xffff) 
+	0x0000:  03c0 2101 0100 0801 0405 dc
+  746  1970-01-01 00:29:05.000745  [|ppp]
+  747  1970-01-01 00:29:06.000746 unknown PPP protocol (0xff21) 
+	0x0000:  4500 001c 0001 0000 4011 66ce 0a00 0001
+	0x0010:  0a00 0002 0000 0000 0000 0000
+  748  1970-01-01 00:29:07.000747 unknown PPP protocol (0xff7d) 
+  749  1970-01-01 00:29:08.000748 unknown PPP protocol (0x00ff) 
+	0x0000:  03c0 2101 0100 0801 0405 dc
+  750  1970-01-01 00:29:09.000749  [|ppp]
+  751  1970-01-01 00:29:10.000750 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 28)
+    10.0.0.1.0 > 10.0.0.2.0: truncated-udplength 0
+  752  1970-01-01 00:29:11.000751 unknown PPP protocol (0x007d) 
+  753  1970-01-01 00:29:12.000752 unknown PPP protocol (0x007d) 
+	0x0000:  23ff 7d23 c021 0101 0008 7d21 0405 dc
+  754  1970-01-01 00:29:13.000753 unknown PPP protocol (0x007d) 
+	0x0000:  237d
+  755  1970-01-01 00:29:14.000754 unknown PPP protocol (0x007d) 
+	0x0000:  2321 4500 001c 0001 0000 4011 66ce 0a00
+	0x0010:  0001 0a00 0002 0000 0000 0000 0000
+  756  1970-01-01 00:29:15.000755 unknown PPP protocol (0x007d) 
+	0x0000:  237d 5d7d
+  757  1970-01-01 00:29:16.000756  [|ppp]
+  758  1970-01-01 00:29:17.000757  [|ppp]
+  759  1970-01-01 00:29:18.000758 LCP, [|LCP]
+  760  1970-01-01 00:29:19.000759 LCP, [|LCP]
+  761  1970-01-01 00:29:20.000760 LCP, Conf-Request (0x01), id 1, length 35 [|ppp]
+  762  1970-01-01 00:29:21.000761 LCP, Conf-Request (0x01), id 1, length 35 [|ppp]
+  763  1970-01-01 00:29:22.000762 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)[|lcp]
+  764  1970-01-01 00:29:23.000763 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)[|lcp]
+  765  1970-01-01 00:29:24.000764 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  Vend-Ext Option (0x00), length 2 (length bogus, should be >= 6)[|lcp]
+  766  1970-01-01 00:29:25.000765 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  Vend-Ext Option (0x00), length 2 (length bogus, should be >= 6)[|lcp]
+  767  1970-01-01 00:29:26.000766 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  Vend-Ext Option (0x00), length 2 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 3 (length bogus, should be >= 6)[|lcp]
+  768  1970-01-01 00:29:27.000767 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  Vend-Ext Option (0x00), length 2 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 3 (length bogus, should be >= 6)[|lcp]
+  769  1970-01-01 00:29:28.000768 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  Vend-Ext Option (0x00), length 2 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 3 (length bogus, should be >= 6)[|lcp]
+  770  1970-01-01 00:29:29.000769 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  Vend-Ext Option (0x00), length 2 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 3 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 4 (length bogus, should be >= 6)[|lcp]
+  771  1970-01-01 00:29:30.000770 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  Vend-Ext Option (0x00), length 2 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 3 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 4 (length bogus, should be >= 6)[|lcp]
+  772  1970-01-01 00:29:31.000771 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  Vend-Ext Option (0x00), length 2 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 3 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 4 (length bogus, should be >= 6)[|lcp]
+  773  1970-01-01 00:29:32.000772 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  Vend-Ext Option (0x00), length 2 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 3 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 4 (length bogus, should be >= 6)[|lcp]
+  774  1970-01-01 00:29:33.000773 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  Vend-Ext Option (0x00), length 2 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 3 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 4 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 6 [|ppp]
+  775  1970-01-01 00:29:34.000774 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  Vend-Ext Option (0x00), length 2 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 3 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 4 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 6 [|ppp]
+  776  1970-01-01 00:29:35.000775 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  Vend-Ext Option (0x00), length 2 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 3 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 4 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 6 [|ppp]
+  777  1970-01-01 00:29:36.000776 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  Vend-Ext Option (0x00), length 2 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 3 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 4 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 6: Vendor: Unknown (258)[|lcp]
+  778  1970-01-01 00:29:37.000777 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  Vend-Ext Option (0x00), length 2 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 3 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 4 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 6: Vendor: Unknown (258)[|lcp]
+  779  1970-01-01 00:29:38.000778 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  Vend-Ext Option (0x00), length 2 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 3 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 4 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 6: Vendor: Unknown (258)[|lcp]
+  780  1970-01-01 00:29:39.000779 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  Vend-Ext Option (0x00), length 2 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 3 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 4 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 6: Vendor: Unknown (258)
+	  Vend-Ext Option (0x00), length 12 [|ppp]
+  781  1970-01-01 00:29:40.000780 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  Vend-Ext Option (0x00), length 2 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 3 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 4 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 6: Vendor: Unknown (258)
+	  Vend-Ext Option (0x00), length 12 [|ppp]
+  782  1970-01-01 00:29:41.000781 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  Vend-Ext Option (0x00), length 2 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 3 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 4 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 6: Vendor: Unknown (258)
+	  Vend-Ext Option (0x00), length 12 [|ppp]
+  783  1970-01-01 00:29:42.000782 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  Vend-Ext Option (0x00), length 2 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 3 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 4 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 6: Vendor: Unknown (258)
+	  Vend-Ext Option (0x00), length 12: Vendor: Ethernet (0)[|lcp]
+  784  1970-01-01 00:29:43.000783 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  Vend-Ext Option (0x00), length 2 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 3 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 4 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 6: Vendor: Unknown (258)
+	  Vend-Ext Option (0x00), length 12: Vendor: Ethernet (0)[|lcp]
+  785  1970-01-01 00:29:44.000784 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  Vend-Ext Option (0x00), length 2 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 3 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 4 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 6: Vendor: Unknown (258)
+	  Vend-Ext Option (0x00), length 12: Vendor: Ethernet (0)[|lcp]
+  786  1970-01-01 00:29:45.000785 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  Vend-Ext Option (0x00), length 2 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 3 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 4 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 6: Vendor: Unknown (258)
+	  Vend-Ext Option (0x00), length 12: Vendor: Ethernet (0)[|lcp]
+  787  1970-01-01 00:29:46.000786 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  Vend-Ext Option (0x00), length 2 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 3 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 4 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 6: Vendor: Unknown (258)
+	  Vend-Ext Option (0x00), length 12: Vendor: Ethernet (0)[|lcp]
+  788  1970-01-01 00:29:47.000787 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  Vend-Ext Option (0x00), length 2 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 3 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 4 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 6: Vendor: Unknown (258)
+	  Vend-Ext Option (0x00), length 12: Vendor: Ethernet (0)[|lcp]
+  789  1970-01-01 00:29:48.000788 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  Vend-Ext Option (0x00), length 2 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 3 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 4 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 6: Vendor: Unknown (258)
+	  Vend-Ext Option (0x00), length 12: Vendor: Ethernet (0)[|lcp]
+  790  1970-01-01 00:29:49.000789 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  Vend-Ext Option (0x00), length 2 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 3 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 4 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 6: Vendor: Unknown (258)
+	  Vend-Ext Option (0x00), length 12: Vendor: Ethernet (0)[|lcp]
+  791  1970-01-01 00:29:50.000790 LCP, Conf-Request (0x01), id 1, length 35
+	encoded length 33 (=Option(s) length 29)
+	  Vend-Ext Option (0x00), length 2 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 3 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 4 (length bogus, should be >= 6)
+	  Vend-Ext Option (0x00), length 6: Vendor: Unknown (258)
+	  Vend-Ext Option (0x00), length 12: Vendor: Ethernet (0)[|lcp]

@@ -1,0 +1,3704 @@
+    1  1970-01-01 00:16:40.000000 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 256)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 236
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 4 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 16
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [none]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology default (0), metric 513
+	    0x0000:  0000 0001 0a00 0002 0a00 0003 0101 000a
+	  LSA #3
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 16
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [none]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+	      Unknown Router Link Type (10)
+	  LSA #4
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 12
+	    Network LSA (2), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Mask 255.255.255.0
+	    Connected Routers:
+	      10.0.0.1
+	      10.0.0.2
+	    0x0000:  ffff ff00 0a00 0001 0a00 0002
+    2  1970-01-01 00:16:41.000001 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 160)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 140
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 4 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 2
+	    Network LSA (2), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Mask 255.255.0.10
+	    Connected Routers:
+	    0x0000:  ffff
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 12
+	    Summary LSA (3), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Mask 255.255.255.0
+		topology default (0) metric 10
+		topology multicast (1) metric 20
+	    0x0000:  ffff ff00 0000 000a 0100 0014
+	  LSA #3
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 8
+	    ASBR Summary LSA (4), LSA-ID: 10.0.0.9
+	    Options: [External]
+		topology default (0) metric 10
+	    0x0000:  0000 0000 0000 000a
+	  LSA #4
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 10
+	    Summary LSA (3), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Mask 255.255.255.0
+		topology default (0) metric 10 [|ospf2]
+    3  1970-01-01 00:16:42.000002 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 4 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 28
+	    External LSA (5), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Mask 255.255.0.0
+		topology default (0), type 2, metric 20, forward 10.0.0.1, tag 0.0.0.7
+		topology Unknown (5), type 1, metric 8
+	    0x0000:  ffff 0000 8000 0014 0a00 0001 0000 0007
+	    0x0010:  0500 0008 0000 0000 0000 0000
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 16
+	    External LSA (5), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Mask 255.255.0.0
+		topology default (0), type 1, metric 20
+	    0x0000:  ffff 0000 0000 0014 0000 0000 0000 0000
+	  LSA #3
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 16
+	    NSSA LSA (7), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Mask 255.255.0.0
+		topology default (0), type 2, metric 20, forward 10.0.0.1, tag 0.0.0.7
+	    0x0000:  ffff 0000 8000 0014 0a00 0001 0000 0007
+	  LSA #4
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 24
+	    Multicast Group LSA (6), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router Router-ID 10.0.0.1
+	    Network Designated Router 10.0.0.2
+	    unknown VertexType (7)
+	    0x0000:  0000 0001 0a00 0001 0000 0002 0a00 0002
+	    0x0010:  0000 0007 0a00 0003
+    4  1970-01-01 00:16:43.000003 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 140)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 120
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 4 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 4
+	    unknown LSA (8), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    0x0000:  6162 6364
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 4
+	    unknown LSA (99), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    0x0000:  6162 6364
+	  LSA #3
+	    Bogus length 10 < header (20) [|ospf2]
+    5  1970-01-01 00:16:44.000004 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 244)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 224
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 4 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 36
+	    Link Local Opaque LSA (9), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Router Address TLV (1), length: 4, 10.0.0.1
+	    Router Address TLV (1), length: 1
+	    TLV length 1 < 4
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 36
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Router Address TLV (1), length: 4, 10.0.0.1
+	    Router Address TLV (1), length: 1
+	    TLV length 1 < 4
+	  LSA #3
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 36
+	    Domain Wide Opaque LSA (11), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Router Address TLV (1), length: 4, 10.0.0.1
+	    Router Address TLV (1), length: 1
+	    TLV length 1 < 4
+	  LSA #4
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 8
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Router Address TLV (1), length: 4, 10.0.0.1
+	    0x0000:  0001 0004 0a00 0001
+    6  1970-01-01 00:16:45.000005 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 164)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 144
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 4 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 8
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Router Address TLV (1), length: 1
+	    TLV length 1 < 4
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 12
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Router Address TLV (1), length: 8, 10.0.0.1
+	    0x0000:  0001 0008 0a00 0001 0000 0000
+	  LSA #3
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 8
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    unknown TLV (5), length: 4
+	    0x0000:  0005 0004 6162 6364
+	  LSA #4
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 8
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    unknown TLV (0), length: 4
+    7  1970-01-01 00:16:46.000006 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 180)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 160
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 4 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 8
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Link TLV (2), length: 2
+	    Remaining TLV length 2 < 4
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 4
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Link TLV (2), length: 60
+	    Bogus length 60 > 0
+	  LSA #3
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 8
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Link TLV (2), length: 4 (invalid)
+	  LSA #4
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 32
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Link TLV (2), length: 28
+	      Link Type subTLV (1), length: 1, Point-to-point (1)
+	      Link Type subTLV (1), length: 1, Multi-Access (2)
+	      Link Type subTLV (1), length: 1, unknown (7) (invalid)
+    8  1970-01-01 00:16:47.000007 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 384)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 364
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 4 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 40
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Link TLV (2), length: 36
+	      Link ID subTLV (2), length: 4, 10.0.0.2 (0x0a000002)
+	      Local Interface IP address subTLV (3), length: 8 != 4 (invalid)
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 68
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Link TLV (2), length: 64
+	      Maximum Bandwidth subTLV (6), length: 4, 1000.000 Mbps
+	      Maximum Reservable Bandwidth subTLV (7), length: 4, 1000.000 Mbps
+	      Unreserved Bandwidth subTLV (8), length: 32
+		TE-Class 0: 1000.000 Mbps
+		TE-Class 1: 1000.000 Mbps
+		TE-Class 2: 1000.000 Mbps
+		TE-Class 3: 1000.000 Mbps
+		TE-Class 4: 1000.000 Mbps
+		TE-Class 5: 1000.000 Mbps
+		TE-Class 6: 1000.000 Mbps
+		TE-Class 7: 1000.000 Mbps
+	      Unreserved Bandwidth subTLV (8), length: 8 != 32 (invalid)
+	  LSA #3
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 40
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Link TLV (2), length: 36
+	      Administrative Group subTLV (9), length: 4, 0x00000081
+	      Link Local/Remote Identifier subTLV (11), length: 8, 0.0.0.1 (0x00000001), 0.0.0.2 (0x00000002)
+	      Link Local/Remote Identifier subTLV (11), length: 4, 0.0.0.1 (0x00000001)
+	      Link Protection Type subTLV (14), length: 4, Extra Traffic, Unprotected, Shared, Dedicated 1:1
+	    unknown TLV (10), length: 522
+	    Bogus length 522 > 32
+	  LSA #4
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 108
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Link TLV (2), length: 104
+	      Link Protection Type subTLV (14), length: 1 != 4 (invalid)
+    9  1970-01-01 00:16:48.000008 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 348)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 328
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 4 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 88
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Link TLV (2), length: 84
+	      Shared Risk Link Group subTLV (16), length: 8
+		  Shared risk group: 1, 2
+	      Bandwidth Constraints subTLV (17), length: 16
+		Bandwidth Constraints Model ID: Russian dolls (0)
+		  Bandwidth constraint CT0: 1000.000 Mbps
+		  Bandwidth constraint CT1: 1000.000 Mbps
+		  Bandwidth constraint CT2: 1000.000 Mbps
+	      Bandwidth Constraints subTLV (17), length: 40
+		Bandwidth Constraints Model ID: unknown (9)
+		length 40 > 36 (invalid)
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 36
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Link TLV (2), length: 32
+	      Bandwidth Constraints subTLV (17), length: 1 < 4 (invalid)
+	  LSA #3
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 28
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Link TLV (2), length: 24
+	      unknown subTLV (99), length: 4 (invalid)
+	  LSA #4
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 68
+	    Link Local Opaque LSA (9), Opaque-Type Graceful restart LSA (3), Opaque-ID 0
+	    Options: [External]
+	    Grace Period TLV (1), length 4, value: 120s
+	    Graceful restart Reason TLV (2), length 1, value: Software Restart (1)
+	    Graceful restart Reason TLV (2), length 1, value: Unknown (9)
+	    IPv4 interface address TLV (3), length 4, value: 10.0.0.1
+	    Grace Period TLV (1), length 1, value: 
+	    Bogus length 1 != 4
+   10  1970-01-01 00:16:49.000009 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 176)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 156
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 4 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 40
+	    Area Local Opaque LSA (10), Opaque-Type Router Information LSA (4), Opaque-ID 0
+	    Options: [External]
+	    Router Capabilities TLV (1), length: 4, value: Capabilities: Unknown
+	    Router Capabilities TLV (1), length: 1, value: 
+	    Bogus length 1 != 4
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 4
+	    Area Local Opaque LSA (10), Opaque-Type unknown LSA (99), Opaque-ID 0
+	    Options: [External]
+	    0x0000:  6162 6364
+	  LSA #3
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 2
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 0
+	    Options: [External]
+	    Remaining LS length 2 < 4
+	  LSA #4
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 2
+	    Area Local Opaque LSA (10), Opaque-Type Graceful restart LSA (3), Opaque-ID 0
+	    Options: [External]
+   11  1970-01-01 00:16:50.000010 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 154)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 134
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 4 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 2
+	    Area Local Opaque LSA (10), Opaque-Type Router Information LSA (4), Opaque-ID 0
+	    Options: [External]
+	    Remaining LS length 2 < 4
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 8
+	    Link Local Opaque LSA (9), Opaque-Type Graceful restart LSA (3), Opaque-ID 0
+	    Options: [External]
+	    Grace Period TLV (1), length 4, value: 120s
+	    0x0000:  0001 0004 0000 0078
+	  LSA #3
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 8
+	    Area Local Opaque LSA (10), Opaque-Type Router Information LSA (4), Opaque-ID 0
+	    Options: [External]
+	    Router Capabilities TLV (1), length: 4, value: Capabilities: Reserved, graceful restart capable, graceful restart helper, Stub router support
+	    0x0000:  0001 0004 0000 0078
+	  LSA #4
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 8
+	    Link Local Opaque LSA (9), Opaque-Type Graceful restart LSA (3), Opaque-ID 0
+	    Options: [External]
+	    Graceful restart Reason TLV (2), length 1, value: Software Restart (1)
+	    0x0000:  0002 0001 0100 0000
+   12  1970-01-01 00:16:51.000011 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 160)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 140
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 4 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 8
+	    Area Local Opaque LSA (10), Opaque-Type Router Information LSA (4), Opaque-ID 0
+	    Options: [External]
+	    unknown TLV (2), length: 1, value: 
+	    0x0000:  0002 0001 0100 0000
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 8
+	    Link Local Opaque LSA (9), Opaque-Type Graceful restart LSA (3), Opaque-ID 0
+	    Options: [External]
+	    Graceful restart Reason TLV (2), length 1, value: Unknown (9)
+	    0x0000:  0002 0001 0900 0000
+	  LSA #3
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 8
+	    Area Local Opaque LSA (10), Opaque-Type Router Information LSA (4), Opaque-ID 0
+	    Options: [External]
+	    unknown TLV (2), length: 1, value: 
+	    0x0000:  0002 0001 0900 0000
+	  LSA #4
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 8
+	    Link Local Opaque LSA (9), Opaque-Type Graceful restart LSA (3), Opaque-ID 0
+	    Options: [External]
+	    IPv4 interface address TLV (3), length 4, value: 10.0.0.1
+	    0x0000:  0003 0004 0a00 0001
+   13  1970-01-01 00:16:52.000012 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 156)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 136
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 4 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 8
+	    Area Local Opaque LSA (10), Opaque-Type Router Information LSA (4), Opaque-ID 0
+	    Options: [External]
+	    unknown TLV (3), length: 4, value: 
+	    0x0000:  0003 0004 0a00 0001
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 8
+	    Link Local Opaque LSA (9), Opaque-Type Graceful restart LSA (3), Opaque-ID 0
+	    Options: [External]
+	    Grace Period TLV (1), length 1, value: 
+	    Bogus length 1 != 4
+	  LSA #3
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 8
+	    Area Local Opaque LSA (10), Opaque-Type Router Information LSA (4), Opaque-ID 0
+	    Options: [External]
+	    Router Capabilities TLV (1), length: 1, value: 
+	    Bogus length 1 != 4
+	  LSA #4
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 4
+	    Link Local Opaque LSA (9), Opaque-Type Graceful restart LSA (3), Opaque-ID 0
+	    Options: [External]
+	    Graceful restart Reason TLV (2), length 0, value: 
+   14  1970-01-01 00:16:53.000013 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 156)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 136
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 4 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 4
+	    Area Local Opaque LSA (10), Opaque-Type Router Information LSA (4), Opaque-ID 0
+	    Options: [External]
+	    unknown TLV (2), length: 0, value: 
+	    0x0000:  0002 0000
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 8
+	    Link Local Opaque LSA (9), Opaque-Type Graceful restart LSA (3), Opaque-ID 0
+	    Options: [External]
+	    IPv4 interface address TLV (3), length 1, value: 
+	    Bogus length 1 != 4
+	  LSA #3
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 8
+	    Area Local Opaque LSA (10), Opaque-Type Router Information LSA (4), Opaque-ID 0
+	    Options: [External]
+	    unknown TLV (3), length: 1, value: 
+	    0x0000:  0003 0001 0a00 0000
+	  LSA #4
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 8
+	    Link Local Opaque LSA (9), Opaque-Type Graceful restart LSA (3), Opaque-ID 0
+	    Options: [External]
+	    unknown TLV (9), length 2, value: 
+	    0x0000:  0009 0002 6162 0000
+   15  1970-01-01 00:16:54.000014 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 160)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 140
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 4 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 8
+	    Area Local Opaque LSA (10), Opaque-Type Router Information LSA (4), Opaque-ID 0
+	    Options: [External]
+	    unknown TLV (9), length: 2, value: 
+	    0x0000:  0009 0002 6162 0000
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 8
+	    Link Local Opaque LSA (9), Opaque-Type Graceful restart LSA (3), Opaque-ID 0
+	    Options: [External]
+	    Grace Period TLV (1), length 40, value: 
+	    Bogus length 40 > 4
+	  LSA #3
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 8
+	    Area Local Opaque LSA (10), Opaque-Type Router Information LSA (4), Opaque-ID 0
+	    Options: [External]
+	    Router Capabilities TLV (1), length: 40, value: 
+	    Bogus length 40 > remaining LS length 4
+	  LSA #4
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 8
+	    Link Local Opaque LSA (9), Opaque-Type Graceful restart LSA (3), Opaque-ID 0
+	    Options: [External]
+	    Grace Period TLV (1), length 4, value: 4026531840s
+	    0x0000:  0001 0004 f000 0000
+   16  1970-01-01 00:16:55.000015 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 164)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 144
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 4 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 8
+	    Area Local Opaque LSA (10), Opaque-Type Router Information LSA (4), Opaque-ID 0
+	    Options: [External]
+	    Router Capabilities TLV (1), length: 4, value: Capabilities: Unknown
+	    0x0000:  0001 0004 f000 0000
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 8
+	    Link Local Opaque LSA (9), Opaque-Type Graceful restart LSA (3), Opaque-ID 0
+	    Options: [External]
+	    Grace Period TLV (1), length 1, value: 
+	    Bogus length 1 != 4
+	  LSA #3
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 8
+	    Area Local Opaque LSA (10), Opaque-Type Router Information LSA (4), Opaque-ID 0
+	    Options: [External]
+	    Router Capabilities TLV (1), length: 1, value: 
+	    Bogus length 1 != 4
+	  LSA #4
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 12
+	    Link Local Opaque LSA (9), Opaque-Type Graceful restart LSA (3), Opaque-ID 0
+	    Options: [External]
+	    Grace Period TLV (1), length 8, value: 
+	    Bogus length 8 != 4
+   17  1970-01-01 00:16:56.000016 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 160)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 140
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 4 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 12
+	    Area Local Opaque LSA (10), Opaque-Type Router Information LSA (4), Opaque-ID 0
+	    Options: [External]
+	    Router Capabilities TLV (1), length: 8, value: 
+	    Bogus length 8 != 4
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 8
+	    Link Local Opaque LSA (9), Opaque-Type Graceful restart LSA (3), Opaque-ID 0
+	    Options: [External]
+	    Graceful restart Reason TLV (2), length 4, value: 
+	    Bogus length 4 != 1
+	  LSA #3
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 8
+	    Area Local Opaque LSA (10), Opaque-Type Router Information LSA (4), Opaque-ID 0
+	    Options: [External]
+	    unknown TLV (2), length: 4, value: 
+	    0x0000:  0002 0004 6162 6364
+	  LSA #4
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 4
+	    Link Local Opaque LSA (9), Opaque-Type Graceful restart LSA (3), Opaque-ID 0
+	    Options: [External]
+	    Grace Period TLV (1), length 40, value: 
+	    Bogus length 40 > 0
+   18  1970-01-01 00:16:57.000017 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 72)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 52
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 1 LSA
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 4
+	    Area Local Opaque LSA (10), Opaque-Type Router Information LSA (4), Opaque-ID 0
+	    Options: [External]
+	    Router Capabilities TLV (1), length: 40, value: 
+	    Bogus length 40 > remaining LS length 0
+   19  1970-01-01 00:16:58.000018 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 152)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 132
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 9 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2 [|ospf2]
+   20  1970-01-01 00:16:59.000019 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 68)
+    10.0.0.1 > 224.0.0.5: OSPFv2, Hello, length 48
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0)
+	Options [External]
+	  Hello Timer 10s, Dead Timer 40s, Mask 255.255.255.0, Priority 1
+	  Designated Router 10.0.0.1, Backup Designated Router 10.0.0.2
+	  Neighbor List:
+	    10.0.0.3
+   21  1970-01-01 00:17:00.000020 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 128)
+    10.0.0.1 > 224.0.0.5: OSPFv2, Hello, length 108 [len 48]
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0)
+	Options [External, LLS]
+	  Hello Timer 10s, Dead Timer 40s, Mask 255.255.255.0, Priority 1
+	  Designated Router 10.0.0.1, Backup Designated Router 10.0.0.2
+	  Neighbor List:
+	    10.0.0.3
+	  LLS: checksum: 0xabcd, length: 9
+	    Extended Options (1), length: 4
+	      Options: 0x00000003 [LSDB resync, Restart]
+	    MD5 Authentication (2), length: 20
+	      Sequence number: 0x00000005
+	    Extended Options (1), length: 1 [should be 4]
+	      Options: 0x01000000 [?]
+	    MD5 Authentication (2), length: 1 [should be 20]
+	      Sequence number: 0x01000000
+   22  1970-01-01 00:17:01.000021 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 128)
+    10.0.0.1 > 224.0.0.5: OSPFv2, Hello, length 108 [len 48]
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0)
+	Options [MultiTopology, External, Multicast, NSSA, LLS, Demand Circuit, Opaque, Up/Down]
+	  Hello Timer 10s, Dead Timer 40s, Mask 255.255.255.0, Priority 1
+	  Designated Router 10.0.0.1, Backup Designated Router 10.0.0.2
+	  Neighbor List:
+	    10.0.0.3
+	  LLS: checksum: 0xabcd, length: 9
+	    Extended Options (1), length: 4
+	      Options: 0x00000003 [LSDB resync, Restart]
+	    MD5 Authentication (2), length: 20
+	      Sequence number: 0x00000005
+	    Extended Options (1), length: 1 [should be 4]
+	      Options: 0x01000000 [?]
+	    MD5 Authentication (2), length: 1 [should be 20]
+	      Sequence number: 0x01000000
+   23  1970-01-01 00:17:02.000022 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 68)
+    10.0.0.1 > 224.0.0.5: OSPFv2, Hello, length 48
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0)
+	Options [none]
+	  Hello Timer 10s, Dead Timer 40s, Mask 255.255.255.0, Priority 1
+	  Designated Router 10.0.0.1, Backup Designated Router 10.0.0.2
+	  Neighbor List:
+	    10.0.0.3
+   24  1970-01-01 00:17:03.000023 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 52)
+    10.0.0.1 > 224.0.0.5: OSPFv2, Hello, length 32
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0)
+	Options [External] [|ospf2]
+   25  1970-01-01 00:17:04.000024 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 70)
+    10.0.0.1 > 224.0.0.5: OSPFv2, Hello, length 50
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0)
+	Options [External]
+	  Hello Timer 10s, Dead Timer 40s, Mask 255.255.255.0, Priority 1
+	  Designated Router 10.0.0.1, Backup Designated Router 10.0.0.2
+	  Neighbor List:
+	    10.0.0.3 [|ospf2]
+   26  1970-01-01 00:17:05.000025 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 70)
+    10.0.0.1 > 224.0.0.5: OSPFv2, Hello, length 50 [len 48]
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0)
+	Options [External, LLS]
+	  Hello Timer 10s, Dead Timer 40s, Mask 255.255.255.0, Priority 1
+	  Designated Router 10.0.0.1, Backup Designated Router 10.0.0.2
+	  Neighbor List:
+	    10.0.0.3
+	  LLS: checksum: 0x1234 [|ospf2]
+   27  1970-01-01 00:17:06.000026 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 144)
+    10.0.0.1 > 224.0.0.5: OSPFv2, Hello, length 108 [len 48]
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: MD5 (2)
+	Key-ID: 1, Auth-Length: 16, Crypto Sequence Number: 0x00000005
+	Options [External, LLS]
+	  Hello Timer 10s, Dead Timer 40s, Mask 255.255.255.0, Priority 1
+	  Designated Router 10.0.0.1, Backup Designated Router 10.0.0.2
+	  Neighbor List:
+	    10.0.0.3
+	  LLS: checksum: 0xabcd, length: 9
+	    Extended Options (1), length: 4
+	      Options: 0x00000003 [LSDB resync, Restart]
+	    MD5 Authentication (2), length: 20
+	      Sequence number: 0x00000005
+	    Extended Options (1), length: 1 [should be 4]
+	      Options: 0x01000000 [?]
+   28  1970-01-01 00:17:07.000027 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 92)
+    10.0.0.1 > 224.0.0.5: OSPFv2, Database Description, length 72
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0)
+	Options [External], DD Flags [none], MTU: 1500, Sequence: 0x00001234
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 12
+	    Network LSA (2), LSA-ID: 10.0.0.9
+	    Options: [External]
+   29  1970-01-01 00:17:08.000028 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 152)
+    10.0.0.1 > 224.0.0.5: OSPFv2, Database Description, length 132 [len 72]
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0)
+	Options [External, LLS, Opaque], DD Flags [none], MTU: 1500, Sequence: 0x00001234
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 12
+	    Network LSA (2), LSA-ID: 10.0.0.9
+	    Options: [External]
+	  LLS: checksum: 0xabcd, length: 9
+	    Extended Options (1), length: 4
+	      Options: 0x00000003 [LSDB resync, Restart]
+	    MD5 Authentication (2), length: 20
+	      Sequence number: 0x00000005
+	    Extended Options (1), length: 1 [should be 4]
+	      Options: 0x01000000 [?]
+	    MD5 Authentication (2), length: 1 [should be 20]
+	      Sequence number: 0x01000000
+   30  1970-01-01 00:17:09.000029 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 92)
+    10.0.0.1 > 224.0.0.5: OSPFv2, Database Description, length 72
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0)
+	Options [External], DD Flags [Init, More, Master], MTU: 1500, Sequence: 0x00001234
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 12
+	    Network LSA (2), LSA-ID: 10.0.0.9
+	    Options: [External]
+   31  1970-01-01 00:17:10.000030 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 152)
+    10.0.0.1 > 224.0.0.5: OSPFv2, Database Description, length 132 [len 72]
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0)
+	Options [External, LLS, Opaque], DD Flags [Init, More, Master], MTU: 1500, Sequence: 0x00001234
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 12
+	    Network LSA (2), LSA-ID: 10.0.0.9
+	    Options: [External]
+	  LLS: checksum: 0xabcd, length: 9
+	    Extended Options (1), length: 4
+	      Options: 0x00000003 [LSDB resync, Restart]
+	    MD5 Authentication (2), length: 20
+	      Sequence number: 0x00000005
+	    Extended Options (1), length: 1 [should be 4]
+	      Options: 0x01000000 [?]
+	    MD5 Authentication (2), length: 1 [should be 20]
+	      Sequence number: 0x01000000
+   32  1970-01-01 00:17:11.000031 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 92)
+    10.0.0.1 > 224.0.0.5: OSPFv2, Database Description, length 72
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0)
+	Options [External], DD Flags [OOBResync], MTU: 1500, Sequence: 0x00001234
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 12
+	    Network LSA (2), LSA-ID: 10.0.0.9
+	    Options: [External]
+   33  1970-01-01 00:17:12.000032 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 152)
+    10.0.0.1 > 224.0.0.5: OSPFv2, Database Description, length 132 [len 72]
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0)
+	Options [External, LLS, Opaque], DD Flags [OOBResync], MTU: 1500, Sequence: 0x00001234
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 12
+	    Network LSA (2), LSA-ID: 10.0.0.9
+	    Options: [External]
+	  LLS: checksum: 0xabcd, length: 9
+	    Extended Options (1), length: 4
+	      Options: 0x00000003 [LSDB resync, Restart]
+	    MD5 Authentication (2), length: 20
+	      Sequence number: 0x00000005
+	    Extended Options (1), length: 1 [should be 4]
+	      Options: 0x01000000 [?]
+	    MD5 Authentication (2), length: 1 [should be 20]
+	      Sequence number: 0x01000000
+   34  1970-01-01 00:17:13.000033 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 92)
+    10.0.0.1 > 224.0.0.5: OSPFv2, Database Description, length 72
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0)
+	Options [External], DD Flags [Init, More, Master, OOBResync], MTU: 1500, Sequence: 0x00001234
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 12
+	    Network LSA (2), LSA-ID: 10.0.0.9
+	    Options: [External]
+   35  1970-01-01 00:17:14.000034 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 152)
+    10.0.0.1 > 224.0.0.5: OSPFv2, Database Description, length 132 [len 72]
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0)
+	Options [External, LLS, Opaque], DD Flags [Init, More, Master, OOBResync], MTU: 1500, Sequence: 0x00001234
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 12
+	    Network LSA (2), LSA-ID: 10.0.0.9
+	    Options: [External]
+	  LLS: checksum: 0xabcd, length: 9
+	    Extended Options (1), length: 4
+	      Options: 0x00000003 [LSDB resync, Restart]
+	    MD5 Authentication (2), length: 20
+	      Sequence number: 0x00000005
+	    Extended Options (1), length: 1 [should be 4]
+	      Options: 0x01000000 [?]
+	    MD5 Authentication (2), length: 1 [should be 20]
+	      Sequence number: 0x01000000
+   36  1970-01-01 00:17:15.000035 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 64)
+    10.0.0.1 > 224.0.0.5: OSPFv2, Database Description, length 44 [len 32]
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0)
+	Options [External, LLS], DD Flags [none], MTU: 1500, Sequence: 0x00000001
+	  LLS: checksum: 0x0000, length: 4
+	    Extended Options (1), length: 4
+	      Options: 0x00000001 [LSDB resync]
+   37  1970-01-01 00:17:16.000036 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 48)
+    10.0.0.1 > 224.0.0.5: OSPFv2, Database Description, length 28
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0)
+	Options [External], DD Flags [none], MTU: 1500 [|ospf2]
+   38  1970-01-01 00:17:17.000037 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 104)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Request, length 84
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0)
+	  Advertising Router: 10.0.0.1, Router LSA (1), LSA-ID: 10.0.0.1
+	  Advertising Router: 10.0.0.1, Area Local Opaque LSA (10), Opaque-Type: Traffic Engineering LSA (1), Opaque-ID: 7
+	  Advertising Router: 10.0.0.1, Link Local Opaque LSA (9), Opaque-Type: Router Information LSA (4), Opaque-ID: 0
+	  Advertising Router: 10.0.0.1, Domain Wide Opaque LSA (11), Opaque-Type: Graceful restart LSA (3), Opaque-ID: 1
+	  Advertising Router: 10.0.0.1, External LSA (5), LSA-ID: 10.0.0.0
+   39  1970-01-01 00:17:18.000038 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 50)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Request, length 30
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0) [|ospf2]
+   40  1970-01-01 00:17:19.000039 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 104)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Ack, length 84
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0)
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 12
+	    Summary LSA (3), LSA-ID: 10.0.0.9
+	    Options: [External]
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 8
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+   41  1970-01-01 00:17:20.000040 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 54)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Ack, length 34
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0) [|ospf2]
+   42  1970-01-01 00:17:21.000041 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 60)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 40
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 1 LSA
+	  LSA #1 [|ospf2]
+   43  1970-01-01 00:17:22.000042 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 68)
+    10.0.0.1 > 224.0.0.5: OSPFv2, Hello, length 48
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0)
+	Options [External]
+	  Hello Timer 10s, Dead Timer 40s, Mask 255.255.255.0, Priority 1
+	  Designated Router 10.0.0.1, Backup Designated Router 10.0.0.2
+	  Neighbor List:
+	    10.0.0.3
+   44  1970-01-01 00:17:23.000043 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 68)
+    10.0.0.1 > 224.0.0.5: OSPFv2, Hello, length 48
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: simple (1)
+	Simple text password: secret
+	Options [External]
+	  Hello Timer 10s, Dead Timer 40s, Mask 255.255.255.0, Priority 1
+	  Designated Router 10.0.0.1, Backup Designated Router 10.0.0.2
+	  Neighbor List:
+	    10.0.0.3
+   45  1970-01-01 00:17:24.000044 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 68)
+    10.0.0.1 > 224.0.0.5: OSPFv2, Hello, length 48
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: simple (1)
+	Simple text password: 12345678
+	Options [External]
+	  Hello Timer 10s, Dead Timer 40s, Mask 255.255.255.0, Priority 1
+	  Designated Router 10.0.0.1, Backup Designated Router 10.0.0.2
+	  Neighbor List:
+	    10.0.0.3
+   46  1970-01-01 00:17:25.000045 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 84)
+    10.0.0.1 > 224.0.0.5: OSPFv2, Hello, length 48
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: MD5 (2)
+	Key-ID: 1, Auth-Length: 16, Crypto Sequence Number: 0x00000005
+	Options [External]
+	  Hello Timer 10s, Dead Timer 40s, Mask 255.255.255.0, Priority 1
+	  Designated Router 10.0.0.1, Backup Designated Router 10.0.0.2
+	  Neighbor List:
+	    10.0.0.3
+   47  1970-01-01 00:17:26.000046 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 68)
+    10.0.0.1 > 224.0.0.5: OSPFv2, Hello, length 48
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: unknown (3)
+   48  1970-01-01 00:17:27.000047 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 68)
+    10.0.0.1 > 224.0.0.5: OSPFv2, Hello, length 48
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: unknown (99)
+   49  1970-01-01 00:17:28.000048 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 68)
+    10.0.0.1 > 224.0.0.5: OSPFv2, Hello, length 48
+	Router-ID 10.0.0.1, Backbone Area, Authentication Type: none (0)
+	Options [External]
+	  Hello Timer 10s, Dead Timer 40s, Mask 255.255.255.0, Priority 1
+	  Designated Router 10.0.0.1, Backup Designated Router 10.0.0.2
+	  Neighbor List:
+	    10.0.0.3
+   50  1970-01-01 00:17:29.000049 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 48)
+    10.0.0.1 > 224.0.0.5: OSPFv2, unknown LS-type 9, length 28
+   51  1970-01-01 00:17:30.000050 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 48)
+    10.0.0.1 > 224.0.0.5: OSPFv2, unknown LS-type 0, length 28
+   52  1970-01-01 00:17:31.000051 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 68)
+    10.0.0.1 > 224.0.0.5: OSPFv3, Hello, length 48
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0) ospf [version 3]
+   53  1970-01-01 00:17:32.000052 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 68)
+    10.0.0.1 > 224.0.0.5: OSPFv1, Hello, length 48
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0) ospf [version 1]
+   54  1970-01-01 00:17:33.000053 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 68)
+    10.0.0.1 > 224.0.0.5: OSPFv2, Hello, length 48 [len 30]
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0)
+	Options [External]
+	  Hello Timer 10s, Dead Timer 40s, Mask 255.255.255.0, Priority 1
+	  Designated Router 10.0.0.1, Backup Designated Router 10.0.0.2
+   55  1970-01-01 00:17:34.000054 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 68)
+    10.0.0.1 > 224.0.0.5: OSPFv2, Hello, length 48 [len 200]
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0)
+	Options [External]
+	  Hello Timer 10s, Dead Timer 40s, Mask 255.255.255.0, Priority 1
+	  Designated Router 10.0.0.1, Backup Designated Router 10.0.0.2
+	  Neighbor List:
+	    10.0.0.3
+   56  1970-01-01 00:17:35.000055 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 44)
+    10.0.0.1 > 224.0.0.5: OSPFv2, Hello, length 24
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0) [|ospf2]
+   57  1970-01-01 00:17:36.000056 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 23)
+    10.0.0.1 > 10.0.0.2:  [|ospf2]
+   58  1970-01-01 00:17:37.000057 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 20)
+    10.0.0.1 > 10.0.0.2:  [|ospf2]
+   59  1970-01-01 00:17:38.000058 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1 [|ospf2]
+   60  1970-01-01 00:17:39.000059 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1 [|ospf2]
+   61  1970-01-01 00:17:40.000060 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1 [|ospf2]
+   62  1970-01-01 00:17:41.000061 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1 [|ospf2]
+   63  1970-01-01 00:17:42.000062 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0) [|ospf2]
+   64  1970-01-01 00:17:43.000063 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0) [|ospf2]
+   65  1970-01-01 00:17:44.000064 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0) [|ospf2]
+   66  1970-01-01 00:17:45.000065 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0) [|ospf2]
+   67  1970-01-01 00:17:46.000066 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1 [|ospf2]
+   68  1970-01-01 00:17:47.000067 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1 [|ospf2]
+   69  1970-01-01 00:17:48.000068 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1 [|ospf2]
+   70  1970-01-01 00:17:49.000069 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1 [|ospf2]
+   71  1970-01-01 00:17:50.000070 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1 [|ospf2]
+   72  1970-01-01 00:17:51.000071 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1 [|ospf2]
+   73  1970-01-01 00:17:52.000072 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1 [|ospf2]
+   74  1970-01-01 00:17:53.000073 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1 [|ospf2]
+   75  1970-01-01 00:17:54.000074 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1 [|ospf2]
+   76  1970-01-01 00:17:55.000075 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1 [|ospf2]
+   77  1970-01-01 00:17:56.000076 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1 [|ospf2]
+   78  1970-01-01 00:17:57.000077 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1 [|ospf2]
+   79  1970-01-01 00:17:58.000078 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1 [|ospf2]
+   80  1970-01-01 00:17:59.000079 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1 [|ospf2]
+   81  1970-01-01 00:18:00.000080 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1 [|ospf2]
+   82  1970-01-01 00:18:01.000081 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1 [|ospf2]
+   83  1970-01-01 00:18:02.000082 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1 [|ospf2]
+   84  1970-01-01 00:18:03.000083 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1 [|ospf2]
+   85  1970-01-01 00:18:04.000084 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1 [|ospf2]
+   86  1970-01-01 00:18:05.000085 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1 [|ospf2]
+   87  1970-01-01 00:18:06.000086 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External] [|ospf2]
+   88  1970-01-01 00:18:07.000087 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual] [|ospf2]
+   89  1970-01-01 00:18:08.000088 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual] [|ospf2]
+   90  1970-01-01 00:18:09.000089 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual] [|ospf2]
+   91  1970-01-01 00:18:10.000090 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual] [|ospf2]
+   92  1970-01-01 00:18:11.000091 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual] [|ospf2]
+   93  1970-01-01 00:18:12.000092 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual] [|ospf2]
+   94  1970-01-01 00:18:13.000093 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual] [|ospf2]
+   95  1970-01-01 00:18:14.000094 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual] [|ospf2]
+   96  1970-01-01 00:18:15.000095 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual] [|ospf2]
+   97  1970-01-01 00:18:16.000096 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual] [|ospf2]
+   98  1970-01-01 00:18:17.000097 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual] [|ospf2]
+   99  1970-01-01 00:18:18.000098 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual] [|ospf2]
+  100  1970-01-01 00:18:19.000099 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual] [|ospf2]
+  101  1970-01-01 00:18:20.000100 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual] [|ospf2]
+  102  1970-01-01 00:18:21.000101 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual] [|ospf2]
+  103  1970-01-01 00:18:22.000102 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10 [|ospf2]
+  104  1970-01-01 00:18:23.000103 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10 [|ospf2]
+  105  1970-01-01 00:18:24.000104 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10 [|ospf2]
+  106  1970-01-01 00:18:25.000105 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10 [|ospf2]
+  107  1970-01-01 00:18:26.000106 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  108  1970-01-01 00:18:27.000107 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  109  1970-01-01 00:18:28.000108 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  110  1970-01-01 00:18:29.000109 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  111  1970-01-01 00:18:30.000110 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  112  1970-01-01 00:18:31.000111 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  113  1970-01-01 00:18:32.000112 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  114  1970-01-01 00:18:33.000113 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  115  1970-01-01 00:18:34.000114 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  116  1970-01-01 00:18:35.000115 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  117  1970-01-01 00:18:36.000116 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  118  1970-01-01 00:18:37.000117 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  119  1970-01-01 00:18:38.000118 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10 [|ospf2]
+  120  1970-01-01 00:18:39.000119 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10 [|ospf2]
+  121  1970-01-01 00:18:40.000120 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10 [|ospf2]
+  122  1970-01-01 00:18:41.000121 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10 [|ospf2]
+  123  1970-01-01 00:18:42.000122 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  124  1970-01-01 00:18:43.000123 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  125  1970-01-01 00:18:44.000124 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  126  1970-01-01 00:18:45.000125 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  127  1970-01-01 00:18:46.000126 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  128  1970-01-01 00:18:47.000127 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  129  1970-01-01 00:18:48.000128 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  130  1970-01-01 00:18:49.000129 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  131  1970-01-01 00:18:50.000130 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  132  1970-01-01 00:18:51.000131 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  133  1970-01-01 00:18:52.000132 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  134  1970-01-01 00:18:53.000133 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  135  1970-01-01 00:18:54.000134 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10 [|ospf2]
+  136  1970-01-01 00:18:55.000135 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10 [|ospf2]
+  137  1970-01-01 00:18:56.000136 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10 [|ospf2]
+  138  1970-01-01 00:18:57.000137 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10 [|ospf2]
+  139  1970-01-01 00:18:58.000138 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  140  1970-01-01 00:18:59.000139 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  141  1970-01-01 00:19:00.000140 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  142  1970-01-01 00:19:01.000141 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  143  1970-01-01 00:19:02.000142 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  144  1970-01-01 00:19:03.000143 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  145  1970-01-01 00:19:04.000144 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  146  1970-01-01 00:19:05.000145 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  147  1970-01-01 00:19:06.000146 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  148  1970-01-01 00:19:07.000147 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  149  1970-01-01 00:19:08.000148 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  150  1970-01-01 00:19:09.000149 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  151  1970-01-01 00:19:10.000150 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10 [|ospf2]
+  152  1970-01-01 00:19:11.000151 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10 [|ospf2]
+  153  1970-01-01 00:19:12.000152 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10 [|ospf2]
+  154  1970-01-01 00:19:13.000153 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10 [|ospf2]
+  155  1970-01-01 00:19:14.000154 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  156  1970-01-01 00:19:15.000155 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  157  1970-01-01 00:19:16.000156 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  158  1970-01-01 00:19:17.000157 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  159  1970-01-01 00:19:18.000158 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  160  1970-01-01 00:19:19.000159 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  161  1970-01-01 00:19:20.000160 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  162  1970-01-01 00:19:21.000161 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  163  1970-01-01 00:19:22.000162 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  164  1970-01-01 00:19:23.000163 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  165  1970-01-01 00:19:24.000164 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  166  1970-01-01 00:19:25.000165 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20 [|ospf2]
+  167  1970-01-01 00:19:26.000166 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2 [|ospf2]
+  168  1970-01-01 00:19:27.000167 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2 [|ospf2]
+  169  1970-01-01 00:19:28.000168 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2 [|ospf2]
+  170  1970-01-01 00:19:29.000169 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2 [|ospf2]
+  171  1970-01-01 00:19:30.000170 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2 [|ospf2]
+  172  1970-01-01 00:19:31.000171 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2 [|ospf2]
+  173  1970-01-01 00:19:32.000172 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2 [|ospf2]
+  174  1970-01-01 00:19:33.000173 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2 [|ospf2]
+  175  1970-01-01 00:19:34.000174 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2 [|ospf2]
+  176  1970-01-01 00:19:35.000175 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2 [|ospf2]
+  177  1970-01-01 00:19:36.000176 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2 [|ospf2]
+  178  1970-01-01 00:19:37.000177 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2 [|ospf2]
+  179  1970-01-01 00:19:38.000178 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2 [|ospf2]
+  180  1970-01-01 00:19:39.000179 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2 [|ospf2]
+  181  1970-01-01 00:19:40.000180 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2 [|ospf2]
+  182  1970-01-01 00:19:41.000181 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2 [|ospf2]
+  183  1970-01-01 00:19:42.000182 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2 [|ospf2]
+  184  1970-01-01 00:19:43.000183 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2 [|ospf2]
+  185  1970-01-01 00:19:44.000184 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2 [|ospf2]
+  186  1970-01-01 00:19:45.000185 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2 [|ospf2]
+  187  1970-01-01 00:19:46.000186 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2 [|ospf2]
+  188  1970-01-01 00:19:47.000187 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2 [|ospf2]
+  189  1970-01-01 00:19:48.000188 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2 [|ospf2]
+  190  1970-01-01 00:19:49.000189 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2 [|ospf2]
+  191  1970-01-01 00:19:50.000190 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 40
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+  192  1970-01-01 00:19:51.000191 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 40
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+  193  1970-01-01 00:19:52.000192 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 40
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+  194  1970-01-01 00:19:53.000193 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 40
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+  195  1970-01-01 00:19:54.000194 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 40
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Link TLV (2), length: 36 [|ospf2]
+  196  1970-01-01 00:19:55.000195 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 40
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Link TLV (2), length: 36 [|ospf2]
+  197  1970-01-01 00:19:56.000196 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 40
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Link TLV (2), length: 36 [|ospf2]
+  198  1970-01-01 00:19:57.000197 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 40
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Link TLV (2), length: 36 [|ospf2]
+  199  1970-01-01 00:19:58.000198 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 40
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Link TLV (2), length: 36
+	      Administrative Group subTLV (9), length: 4
+  200  1970-01-01 00:19:59.000199 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 40
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Link TLV (2), length: 36
+	      Administrative Group subTLV (9), length: 4
+  201  1970-01-01 00:20:00.000200 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 40
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Link TLV (2), length: 36
+	      Administrative Group subTLV (9), length: 4
+  202  1970-01-01 00:20:01.000201 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 40
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Link TLV (2), length: 36
+	      Administrative Group subTLV (9), length: 4
+  203  1970-01-01 00:20:02.000202 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 40
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Link TLV (2), length: 36
+	      Administrative Group subTLV (9), length: 4, 0x00000081 [|ospf2]
+  204  1970-01-01 00:20:03.000203 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 40
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Link TLV (2), length: 36
+	      Administrative Group subTLV (9), length: 4, 0x00000081 [|ospf2]
+  205  1970-01-01 00:20:04.000204 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 40
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Link TLV (2), length: 36
+	      Administrative Group subTLV (9), length: 4, 0x00000081 [|ospf2]
+  206  1970-01-01 00:20:05.000205 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 40
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Link TLV (2), length: 36
+	      Administrative Group subTLV (9), length: 4, 0x00000081 [|ospf2]
+  207  1970-01-01 00:20:06.000206 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 40
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Link TLV (2), length: 36
+	      Administrative Group subTLV (9), length: 4, 0x00000081
+	      Link Local/Remote Identifier subTLV (11), length: 8
+  208  1970-01-01 00:20:07.000207 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 40
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Link TLV (2), length: 36
+	      Administrative Group subTLV (9), length: 4, 0x00000081
+	      Link Local/Remote Identifier subTLV (11), length: 8
+  209  1970-01-01 00:20:08.000208 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 40
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Link TLV (2), length: 36
+	      Administrative Group subTLV (9), length: 4, 0x00000081
+	      Link Local/Remote Identifier subTLV (11), length: 8
+  210  1970-01-01 00:20:09.000209 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 40
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Link TLV (2), length: 36
+	      Administrative Group subTLV (9), length: 4, 0x00000081
+	      Link Local/Remote Identifier subTLV (11), length: 8
+  211  1970-01-01 00:20:10.000210 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 40
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Link TLV (2), length: 36
+	      Administrative Group subTLV (9), length: 4, 0x00000081
+	      Link Local/Remote Identifier subTLV (11), length: 8
+  212  1970-01-01 00:20:11.000211 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 40
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Link TLV (2), length: 36
+	      Administrative Group subTLV (9), length: 4, 0x00000081
+	      Link Local/Remote Identifier subTLV (11), length: 8
+  213  1970-01-01 00:20:12.000212 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 40
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Link TLV (2), length: 36
+	      Administrative Group subTLV (9), length: 4, 0x00000081
+	      Link Local/Remote Identifier subTLV (11), length: 8
+  214  1970-01-01 00:20:13.000213 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 40
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Link TLV (2), length: 36
+	      Administrative Group subTLV (9), length: 4, 0x00000081
+	      Link Local/Remote Identifier subTLV (11), length: 8
+  215  1970-01-01 00:20:14.000214 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 40
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Link TLV (2), length: 36
+	      Administrative Group subTLV (9), length: 4, 0x00000081
+	      Link Local/Remote Identifier subTLV (11), length: 8, 0.0.0.1 (0x00000001), 0.0.0.2 (0x00000002) [|ospf2]
+  216  1970-01-01 00:20:15.000215 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 40
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Link TLV (2), length: 36
+	      Administrative Group subTLV (9), length: 4, 0x00000081
+	      Link Local/Remote Identifier subTLV (11), length: 8, 0.0.0.1 (0x00000001), 0.0.0.2 (0x00000002) [|ospf2]
+  217  1970-01-01 00:20:16.000216 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 40
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Link TLV (2), length: 36
+	      Administrative Group subTLV (9), length: 4, 0x00000081
+	      Link Local/Remote Identifier subTLV (11), length: 8, 0.0.0.1 (0x00000001), 0.0.0.2 (0x00000002) [|ospf2]
+  218  1970-01-01 00:20:17.000217 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 40
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Link TLV (2), length: 36
+	      Administrative Group subTLV (9), length: 4, 0x00000081
+	      Link Local/Remote Identifier subTLV (11), length: 8, 0.0.0.1 (0x00000001), 0.0.0.2 (0x00000002) [|ospf2]
+  219  1970-01-01 00:20:18.000218 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 40
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Link TLV (2), length: 36
+	      Administrative Group subTLV (9), length: 4, 0x00000081
+	      Link Local/Remote Identifier subTLV (11), length: 8, 0.0.0.1 (0x00000001), 0.0.0.2 (0x00000002)
+	      Link Local/Remote Identifier subTLV (11), length: 4
+  220  1970-01-01 00:20:19.000219 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 40
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Link TLV (2), length: 36
+	      Administrative Group subTLV (9), length: 4, 0x00000081
+	      Link Local/Remote Identifier subTLV (11), length: 8, 0.0.0.1 (0x00000001), 0.0.0.2 (0x00000002)
+	      Link Local/Remote Identifier subTLV (11), length: 4
+  221  1970-01-01 00:20:20.000220 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 40
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Link TLV (2), length: 36
+	      Administrative Group subTLV (9), length: 4, 0x00000081
+	      Link Local/Remote Identifier subTLV (11), length: 8, 0.0.0.1 (0x00000001), 0.0.0.2 (0x00000002)
+	      Link Local/Remote Identifier subTLV (11), length: 4
+  222  1970-01-01 00:20:21.000221 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 40
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Link TLV (2), length: 36
+	      Administrative Group subTLV (9), length: 4, 0x00000081
+	      Link Local/Remote Identifier subTLV (11), length: 8, 0.0.0.1 (0x00000001), 0.0.0.2 (0x00000002)
+	      Link Local/Remote Identifier subTLV (11), length: 4
+  223  1970-01-01 00:20:22.000222 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 40
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Link TLV (2), length: 36
+	      Administrative Group subTLV (9), length: 4, 0x00000081
+	      Link Local/Remote Identifier subTLV (11), length: 8, 0.0.0.1 (0x00000001), 0.0.0.2 (0x00000002)
+	      Link Local/Remote Identifier subTLV (11), length: 4, 0.0.0.1 (0x00000001) [|ospf2]
+  224  1970-01-01 00:20:23.000223 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 40
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Link TLV (2), length: 36
+	      Administrative Group subTLV (9), length: 4, 0x00000081
+	      Link Local/Remote Identifier subTLV (11), length: 8, 0.0.0.1 (0x00000001), 0.0.0.2 (0x00000002)
+	      Link Local/Remote Identifier subTLV (11), length: 4, 0.0.0.1 (0x00000001) [|ospf2]
+  225  1970-01-01 00:20:24.000224 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 40
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Link TLV (2), length: 36
+	      Administrative Group subTLV (9), length: 4, 0x00000081
+	      Link Local/Remote Identifier subTLV (11), length: 8, 0.0.0.1 (0x00000001), 0.0.0.2 (0x00000002)
+	      Link Local/Remote Identifier subTLV (11), length: 4, 0.0.0.1 (0x00000001) [|ospf2]
+  226  1970-01-01 00:20:25.000225 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 40
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Link TLV (2), length: 36
+	      Administrative Group subTLV (9), length: 4, 0x00000081
+	      Link Local/Remote Identifier subTLV (11), length: 8, 0.0.0.1 (0x00000001), 0.0.0.2 (0x00000002)
+	      Link Local/Remote Identifier subTLV (11), length: 4, 0.0.0.1 (0x00000001) [|ospf2]
+  227  1970-01-01 00:20:26.000226 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 40
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Link TLV (2), length: 36
+	      Administrative Group subTLV (9), length: 4, 0x00000081
+	      Link Local/Remote Identifier subTLV (11), length: 8, 0.0.0.1 (0x00000001), 0.0.0.2 (0x00000002)
+	      Link Local/Remote Identifier subTLV (11), length: 4, 0.0.0.1 (0x00000001)
+	      Link Protection Type subTLV (14), length: 4
+  228  1970-01-01 00:20:27.000227 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 40
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Link TLV (2), length: 36
+	      Administrative Group subTLV (9), length: 4, 0x00000081
+	      Link Local/Remote Identifier subTLV (11), length: 8, 0.0.0.1 (0x00000001), 0.0.0.2 (0x00000002)
+	      Link Local/Remote Identifier subTLV (11), length: 4, 0.0.0.1 (0x00000001)
+	      Link Protection Type subTLV (14), length: 4
+  229  1970-01-01 00:20:28.000228 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 40
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Link TLV (2), length: 36
+	      Administrative Group subTLV (9), length: 4, 0x00000081
+	      Link Local/Remote Identifier subTLV (11), length: 8, 0.0.0.1 (0x00000001), 0.0.0.2 (0x00000002)
+	      Link Local/Remote Identifier subTLV (11), length: 4, 0.0.0.1 (0x00000001)
+	      Link Protection Type subTLV (14), length: 4
+  230  1970-01-01 00:20:29.000229 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto OSPF (89), length 212)
+    10.0.0.1 > 224.0.0.5: OSPFv2, LS-Update, length 192
+	Router-ID 10.0.0.1, Area 0.0.0.1, Authentication Type: none (0), 2 LSAs
+	  LSA #1
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 84
+	    Router LSA (1), LSA-ID: 10.0.0.9
+	    Options: [External]
+	    Router LSA Options: [ABR, ASBR, Virtual]
+	      Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Neighbor Network-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Stub Network: 10.0.0.2, Mask: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Virtual Link: Neighbor Router-ID: 10.0.0.2, Interface Address: 10.0.0.3
+		topology default (0), metric 10
+		topology multicast (1), metric 20
+	      Unknown Router Link Type (9)
+	  LSA #2
+	  Advertising Router 10.0.0.1, seq 0x80000001, age 10s, length 40
+	    Area Local Opaque LSA (10), Opaque-Type Traffic Engineering LSA (1), Opaque-ID 7
+	    Options: [External]
+	    Link TLV (2), length: 36
+	      Administrative Group subTLV (9), length: 4, 0x00000081
+	      Link Local/Remote Identifier subTLV (11), length: 8, 0.0.0.1 (0x00000001), 0.0.0.2 (0x00000002)
+	      Link Local/Remote Identifier subTLV (11), length: 4, 0.0.0.1 (0x00000001)
+	      Link Protection Type subTLV (14), length: 4
