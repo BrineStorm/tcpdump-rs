@@ -1261,10 +1261,57 @@ def dvmrp():
     return DLT_EN10MB, frames, ['', '-v', '-vv']
 
 
+def cfm():
+    """print-cfm.c, cfm_print on the Ethertype 0x8902."""
+    def tlv(type_, value):
+        return struct.pack('>BH', type_, len(value)) + value
+
+    def ccm(names, flags=0x04, offset=70, tlvs=b'\x00'):
+        return bytes([0x60, 1, flags, offset]) + struct.pack('>IH', 9, 0x123) + names.ljust(48, b'\x00') + bytes(16) + tlvs
+
+    def sender(chassis, dom=b'', addr=b'', tail=b''):
+        return tlv(1, chassis + bytes([len(dom)]) + dom + bytes([len(addr)]) + addr + tail)
+    mac = b'\x00\x11\x22\x33\x44\x55'
+    tlvs = (tlv(2, b'\x02') + tlv(2, b'\x07') + tlv(3, b'\x01') + tlv(3, b'\x09') + tlv(31, b'\x00\x00\x0c\x05xy')
+            + tlv(4, b'datadata') + tlv(5, b'\x01' + mac) + tlv(6, b'\x02' + mac) + tlv(9, b'\xaa\xbb')
+            + sender(b'\x06\x04' + mac) + sender(b'\x05\x05\x01\x0a\x00\x00\x01')
+            + sender(b'\x11\x05\x02' + bytes(15) + b'\x01') + sender(b'\x05\x05\x09\x01\x02\x03\x04')
+            + sender(b'\x04\x05\x01\x0a\x00\x00') + sender(b'\x06\x06eth0/1', b'\x06\x01\x02', b'\x0a\x00\x00\x01')
+            + sender(b'\x00', b'\x01', b'\x02\x03', b'\x04')
+            + sender(b'\x00', b'\x01\x02') + tlv(1, b'\x00\x03\x01') + tlv(1, b'\x00\x00\x05\x01')
+            + sender(b'\x03\x02abc') + sender(b'\x03\x07abc') + sender(b'\x03\x01abc') + sender(b'\x03\x03abc')
+            + sender(b'\x03\x09abc') + sender(b'\x00') + b'\x00')
+    names = [b'\x01\x03\x05abcde', b'\x04\x04dom1\x02\x03ma1', b'\x02\x07x.y.org\x01\x02\x00\x07',
+             b'\x03\x06' + mac + b'\x03\x04\x00\x00\x00\x01', b'\x03\x02ab\x04\x07\x00\x00\x01\x00\x00\x00\x02',
+             b'\x00\x02\x01\x02\x00\x02\x00\x05', b'\x09\x01z\x09\x02zz', b'\x04\x30' + b'a' * 46,
+             b'\x04\x2c' + b'a' * 44 + b'\x02\x10', b'\x01\x02\x03abc']
+    pdus = [ccm(n) for n in names]
+    pdus += [ccm(names[1], flags=f) for f in (0x80, 0x01, 0x02, 0x03, 0x05, 0x06, 0x07, 0x00)]
+    pdus += [ccm(names[1], tlvs=tlvs), ccm(names[1], offset=60), ccm(names[1], offset=200),
+             ccm(names[1], offset=74, tlvs=b'\x01\x02\x03\x04\x00'), bytes([0x60, 1, 0, 70]) + b'\x00\x01',
+             bytes([0x41, 1, 0, 70]), bytes([0x60, 1]),
+             bytes([0x40, 3, 0, 4]) + struct.pack('>I', 77) + tlv(4, b'payload') + b'\x00',
+             bytes([0x40, 2, 0, 4]) + struct.pack('>I', 78) + b'\x00',
+             bytes([0x20, 5, 0x80, 17]) + struct.pack('>IB', 5, 64) + mac + mac[::-1] + tlv(7, mac + b'\x00\x05') + b'\x00',
+             bytes([0x20, 5, 0, 10]) + struct.pack('>IB', 5, 64), bytes([0x20, 5, 0, 17]) + struct.pack('>IB', 5, 64),
+             bytes([0x20, 4, 0xe0, 6]) + struct.pack('>IBB', 6, 63, 1) + tlv(5, b'\x01' + mac + b'\x02port') + b'\x00',
+             bytes([0x20, 4, 0x40, 6]) + struct.pack('>IBB', 6, 63, 9) + b'\x00',
+             bytes([0x20, 4, 0, 4]) + struct.pack('>I', 6), bytes([0x20, 4, 0, 6]) + struct.pack('>IB', 6, 1),
+             bytes([0x00, 0x30, 0, 2]) + b'\x01\x02' + tlv(2, b'\x01'), bytes([0x00, 0x30, 0, 0]),
+             bytes([0x40, 3, 0, 4]) + struct.pack('>I', 77) + tlv(2, b''), bytes([0x40, 3, 0, 4]) + struct.pack('>I', 77) + tlv(3, b''),
+             bytes([0x40, 3, 0, 4]) + struct.pack('>I', 77) + tlv(31, b'\x01'),
+             bytes([0x40, 3, 0, 4]) + struct.pack('>I', 77) + tlv(2, b'\x01\x02\x03'),
+             bytes([0x40, 3, 0, 4]) + struct.pack('>I', 77) + b'\x02\x00',
+             bytes([0x40, 3, 0, 4]) + struct.pack('>I', 77) + b'\x02\x00\x09\x01']
+    frames = [ether(0x8902, p) for p in pdus]
+    frames += cuts(frames[len(names) + 8], 14)
+    return DLT_EN10MB, frames, ['', '-v', '-vv']
+
+
 PRINTERS = [carp, mobile, egp, beep, msdp, ap1394, symantec, ipfc, enc, zep, mpcp,
             realtek, rpc, cnfp, lwapp, token, fddi, lane, ppi, bt, usb, usb_mmapped, pflog,
             wpan, wpan_ie, wpan_mp, ltalk, atalk, lwres, sll, sll2, aodv, lmp, rsvp, slow, l2tp, pgm,
-            dvmrp] + [
+            dvmrp, cfm] + [
             juniper_printer(name) for name in juniper_bodies()]
 
 
