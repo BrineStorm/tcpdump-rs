@@ -800,9 +800,64 @@ def lwres():
     return DLT_EN10MB, frames, ['', '-v', '-vv', '-vvv']
 
 
+DLT_LINUX_SLL = 113
+DLT_LINUX_SLL2 = 276
+
+
+def cooked_payloads():
+    """(protocol, hatype, payload) for print-sll.c, sll_if_print and sll2_if_print."""
+    ip = udp_ipv4()
+    radiotap = b'\x00\x00\x08\x00\x00\x00\x00\x00' + b'\x48\x01' + b'\x00' * 22
+    return [
+        (0x0800, 1, ip),
+        (0x86dd, 1, udp_ipv6()),
+        (0x0806, 1, bytes.fromhex('0001080006040001000a0b0c0d0e0a000001000000000000' + '0a000002')),
+        (0x0001, 1, bytes.fromhex('ffff001e0000000000010001020304050451000000000002000a0b0c0d0e0452')),
+        (0x0004, 1, b'\xaa\xaa\x03\x00\x00\x00\x08\x00' + ip),
+        (0x0004, 1, b'\xf0\xf0\x03' + b'data'),
+        (0x0004, 1, b'\xaa\xaa\x03\x00\x00\x0c\x12\x34' + b'data'),
+        (0x0003, 1, b'raw data'),
+        (0x8100, 1, b'\x20\x05\x08\x00' + ip),
+        (0x8100, 1, b'\x00\x07\x00\x20' + b'\xaa\xaa\x03\x00\x00\x00\x08\x00' + ip),
+        (0x8100, 1, b'\x00\x07\x81\x00\x00\x08\x08\x00' + ip),
+        (0x8100, 1, b'\x00\x07'),
+        (0x1234, 1, b'unknown ethertype'),
+        (0x0800, 803, radiotap),
+        (0x0800, 772, ip),
+    ]
+
+
+def sll_header(pkttype, hatype, halen, protocol):
+    return struct.pack('>HHH', pkttype, hatype, halen) + b'\x00\x0a\x0b\x0c\x0d\x0e\x00\x00' + \
+        struct.pack('>H', protocol)
+
+
+def sll2_header(pkttype, hatype, halen, protocol, ifindex=0x7fff0000):
+    return struct.pack('>HHIHBB', protocol, 0, ifindex, hatype, pkttype, halen) + \
+        b'\x00\x0a\x0b\x0c\x0d\x0e\x00\x00'
+
+
+def cooked_frames(header):
+    frames = [header(0, hatype, 6, proto) + p for proto, hatype, p in cooked_payloads()]
+    frames += [header(t, 1, 6, 0x0800) + udp_ipv4() for t in (1, 2, 3, 4, 7)]
+    frames += [header(0, 1, 4, 0x0800) + udp_ipv4(), header(0, 1, 0, 0x0004) + b'\xf0\xf0\x03x']
+    frames += cuts(frames[0], 0) + cuts(frames[9], 0)
+    return frames
+
+
+def sll():
+    """print-sll.c, sll_if_print."""
+    return DLT_LINUX_SLL, cooked_frames(sll_header), ['', '-e', '-q', '-eq']
+
+
+def sll2():
+    """print-sll.c, sll2_if_print, with an interface index that no system has."""
+    return DLT_LINUX_SLL2, cooked_frames(sll2_header), ['', '-e', '-q', '-eq']
+
+
 PRINTERS = [carp, mobile, egp, beep, msdp, ap1394, symantec, ipfc, enc, zep, mpcp,
             realtek, rpc, cnfp, lwapp, token, fddi, lane, ppi, bt, usb, usb_mmapped, pflog,
-            wpan, wpan_ie, wpan_mp, ltalk, atalk, lwres]
+            wpan, wpan_ie, wpan_mp, ltalk, atalk, lwres, sll, sll2]
 
 
 def case_name(printer, args):

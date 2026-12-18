@@ -78,3 +78,11 @@ lwres lwres.pcap lwres.out
 lwres-v lwres.pcap lwres-v.out -v
 lwres-vv lwres.pcap lwres-vv.out -vv
 lwres-vvv lwres.pcap lwres-vvv.out -vvv
+sll sll.pcap sll.out
+sll-e sll.pcap sll-e.out -e
+sll-q sll.pcap sll-q.out -q
+sll-eq sll.pcap sll-eq.out -eq
+sll2 sll2.pcap sll2.out
+sll2-e sll2.pcap sll2-e.out -e
+sll2-q sll2.pcap sll2-q.out -q
+sll2-eq sll2.pcap sll2-eq.out -eq
