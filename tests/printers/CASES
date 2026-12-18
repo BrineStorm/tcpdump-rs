@@ -86,3 +86,5 @@ sll2 sll2.pcap sll2.out
 sll2-e sll2.pcap sll2-e.out -e
 sll2-q sll2.pcap sll2-q.out -q
 sll2-eq sll2.pcap sll2-eq.out -eq
+aodv aodv.pcap aodv.out
+aodv-v aodv.pcap aodv-v.out -v

@@ -855,9 +855,46 @@ def sll2():
     return DLT_LINUX_SLL2, cooked_frames(sll2_header), ['', '-e', '-q', '-eq']
 
 
+def udp6_ports(sport, dport, data):
+    """An IPv6 datagram with UDP between the ports."""
+    payload = struct.pack('>HHHH', sport, dport, 8 + len(data), 0) + data
+    return (struct.pack('>IHBB', 0x60000000, len(payload), 17, 64)
+            + bytes(15) + b'\x01' + bytes(15) + b'\x02' + payload)
+
+
+def aodv():
+    """print-aodv.c, aodv_print on UDP port 654 over IPv4 and IPv6."""
+    a4, b4 = b'\x0a\x00\x00\x03', b'\x0a\x00\x00\x04'
+    a6, b6 = bytes(range(16)), bytes(range(16, 32))
+    hello = b'\x01\x04\x00\x00\x03\xe8'
+    exts = [b'', hello, b'\x01\x02\x00\x00\x00\x00', b'\x07\x03abc', b'\x01\x04\x00\x00', b'\x05']
+    rreq = struct.pack('>BBBBI', 1, 0xf8, 0, 3, 0x1234) + a4 + struct.pack('>I', 10) + b4 + struct.pack('>I', 20)
+    rrep = struct.pack('>BBBB', 2, 0xc0, 0x3f, 2) + a4 + struct.pack('>I', 11) + b4 + struct.pack('>I', 3000)
+    rreq6 = struct.pack('>BBBBI', 1, 0, 0, 3, 0x1234) + a6 + struct.pack('>I', 10) + b6 + struct.pack('>I', 20)
+    rrep6 = struct.pack('>BBBB', 2, 0, 5, 2) + a6 + struct.pack('>I', 11) + b6 + struct.pack('>I', 3000)
+    dreq = struct.pack('>BBBBIII', 16, 0, 0, 1, 7, 8, 9) + a6 + b6
+    drep = struct.pack('>BBBBI', 17, 0, 4, 1, 8) + a6 + b6 + struct.pack('>I', 500)
+
+    def rerr(type_, flags, count, entries):
+        return struct.pack('>BBBB', type_, flags, 0, count) + b''.join(entries)
+    e4 = [a4 + struct.pack('>I', 1), b4 + struct.pack('>I', 2)]
+    e6 = [a6 + struct.pack('>I', 1), b6 + struct.pack('>I', 2)]
+    both = [dreq + x for x in exts] + [drep + x for x in exts] + [
+        rerr(18, 0x80, 2, e6), rerr(18, 0, 3, e6), rerr(18, 0, 0, []), dreq[:40], drep[:40],
+        b'\x04\x00', b'\x13\x00', b'\x63abc', b'\x03\x00']
+    v4 = [rreq + x for x in exts] + [rrep + x for x in exts] + [
+        rerr(3, 0x80, 2, e4), rerr(3, 0, 3, e4), rerr(3, 0, 2, [e4[0][:6]]), rreq[:20], rrep[:16]] + both
+    v6 = [rreq6 + x for x in exts] + [rrep6 + x for x in exts] + [
+        rerr(3, 0x80, 2, e6), rerr(3, 0, 3, e6), rreq6[:40], rrep6[:40]] + both
+    frames = [ether(0x0800, udp_ports(654, 654, m)) for m in v4]
+    frames += [ether(0x86dd, udp6_ports(654, 654, m)) for m in v6]
+    frames += cuts(frames[1], IP_START + 8) + cuts(frames[len(v4) + 1], 14 + 40 + 8)
+    return DLT_EN10MB, frames, ['', '-v']
+
+
 PRINTERS = [carp, mobile, egp, beep, msdp, ap1394, symantec, ipfc, enc, zep, mpcp,
             realtek, rpc, cnfp, lwapp, token, fddi, lane, ppi, bt, usb, usb_mmapped, pflog,
-            wpan, wpan_ie, wpan_mp, ltalk, atalk, lwres, sll, sll2]
+            wpan, wpan_ie, wpan_mp, ltalk, atalk, lwres, sll, sll2, aodv]
 
 
 def case_name(printer, args):
