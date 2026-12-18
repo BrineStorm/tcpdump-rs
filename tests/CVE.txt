@@ -1,0 +1,125 @@
+CVE-2014-8767 cve-2014-8767-OLSR
+CVE-2014-8768 cve-2014-8768-Geonet
+CVE-2014-8769 cve-2014-8769-AODV
+CVE-2014-9140 -
+CVE-2015-0261 cve2015-0261_01
+CVE-2015-2153 -
+CVE-2017-11108 stp-v4-length-sigsegv
+CVE-2017-11541 hoobr_safeputs
+CVE-2017-11542 hoobr_pimv1
+CVE-2017-11543 slip-bad-direction
+CVE-2017-12893 nbns-valgrind nbns-valgrind-nosmb
+CVE-2017-12894 arp-oobr
+CVE-2017-12895 icmp-cksum-oobr-1 icmp-cksum-oobr-2 icmp-cksum-oobr-3 icmp-cksum-oobr-4
+CVE-2017-12896 isakmp-3948-oobr-2 isakmp-rfc3948-oobr
+CVE-2017-12897 isoclns-oobr
+CVE-2017-12898 nfs-attr-oobr
+CVE-2017-12899 decnet-oobr decnet-shorthdr-oobr
+CVE-2017-12900 tok2str-oobr-1 tok2str-oobr-2
+CVE-2017-12901 eigrp-tlv-oobr
+CVE-2017-12902 hoobr_zephyr_parse_field zephyr-oobr
+CVE-2017-12985 ipv6-next-header-oobr-1 ipv6-next-header-oobr-2
+CVE-2017-12986 ipv6-rthdr-oobr
+CVE-2017-12987 ieee802.11_parse_elements_oobr ieee802.11_tim_ie_oobr
+CVE-2017-12988 telnet-iac-check-oobr
+CVE-2017-12989 resp_4_infiniteloop
+CVE-2017-12990 isakmp-no-none-np
+CVE-2017-12991 bgp-as-path-oobr-nossl bgp-as-path-oobr-ssl
+CVE-2017-12992 hoobr_ripng_print
+CVE-2017-12993 hoobr_juniper hoobr_juniper2 hoobr_juniper3
+CVE-2017-12994 bgp-aigp-oobr-nossl bgp-aigp-oobr-ssl
+CVE-2017-12995 dns-zlip-1 dns-zlip-2 dns-zlip-3 dns_fwdptr
+CVE-2017-12996 pimv2-oobr-1 pimv2-oobr-2 pimv2-oobr-3 pimv2-oobr-4
+CVE-2017-12997 lldp-infinite-loop-1 lldp-infinite-loop-2
+CVE-2017-12998 isis-extd-ipreach-oobr
+CVE-2017-12999 isis-areaaddr-oobr-1 isis-areaaddr-oobr-2
+CVE-2017-13000 802_15_4-data 802_15_4-oobr-1 802_15_4-oobr-2 802_15_4_beacon
+CVE-2017-13001 hoobr_nfs_printfh
+CVE-2017-13002 hoobr_aodv_extension
+CVE-2017-13003 lmpv1_busyloop
+CVE-2017-13004 hoobr_juniper4 juniper_atm1_oobr juniper_es_oobr
+CVE-2017-13005 hoobr_nfs_xid_map_enter
+CVE-2017-13006 l2tp-avp-overflow
+CVE-2017-13007 pktap-heap-overflow
+CVE-2017-13008 ieee802.11_rates_oobr
+CVE-2017-13009 ipv6-mobility-header-oobr
+CVE-2017-13010 beep-oobr
+CVE-2017-13011 lldp_asan
+CVE-2017-13012 extract_read2_asan
+CVE-2017-13013 arp-oobr getname_2_read4_asan
+CVE-2017-13014 wb-oobr
+CVE-2017-13015 eap_extract_read2_asan
+CVE-2017-13016 esis_snpa_asan esis_snpa_asan-2 esis_snpa_asan-3 esis_snpa_asan-4 esis_snpa_asan-5
+CVE-2017-13017 dhcp6_reconf_asan
+CVE-2017-13018 pgm_opts_asan
+CVE-2017-13019 pgm_opts_asan_2
+CVE-2017-13020 vtp_asan vtp_asan-2
+CVE-2017-13021 icmp6_mobileprefix_asan
+CVE-2017-13022 ip_printroute_asan
+CVE-2017-13023 mobility_opt_asan
+CVE-2017-13024 mobility_opt_asan_2 mobility_opt_asan_4
+CVE-2017-13025 mobility_opt_asan_3
+CVE-2017-13026 isis-extd-ipreach-oobr isis-seg-fault-2-v isis_stlv_asan isis_stlv_asan-2 isis_stlv_asan-3 isis_stlv_asan-4 kday6
+CVE-2017-13027 lldp_mgmt_addr_tlv_asan
+CVE-2017-13028 bootp_asan bootp_asan-2
+CVE-2017-13029 ppp_ccp_config_deflate_option_asan
+CVE-2017-13030 heapoverflow-in_checksum pim_header_asan
+CVE-2017-13031 ip6_frag_asan ip6_frag_asan-v
+CVE-2017-13032 radius_attr_asan
+CVE-2017-13033 vtp_asan-2 vtp_asan-3
+CVE-2017-13034 pgm_group_addr_asan
+CVE-2017-13035 isis_sysid_asan
+CVE-2017-13036 ospf6_decode_v3_asan
+CVE-2017-13037 ip_ts_opts_asan
+CVE-2017-13038 mlppp-oobr
+CVE-2017-13039 isakmpv1-attr-oobr
+CVE-2017-13040 mptcp-dss-oobr
+CVE-2017-13041 icmp6_nodeinfo_oobr
+CVE-2017-13042 hncp_dhcpv6data-oobr
+CVE-2017-13043 bgp_mvpn_6_and_7_oobr
+CVE-2017-13044 hncp_dhcpv4data-oobr
+CVE-2017-13045 vqp-oobr
+CVE-2017-13046 bgp_pmsi_tunnel-oobr
+CVE-2017-13047 esis_opt_prot-oobr esis_snpa_asan-3 esis_snpa_asan-4 esis_snpa_asan-5
+CVE-2017-13048 rsvp_fast_reroute-oobr
+CVE-2017-13049 rx_ubik-oobr
+CVE-2017-13050 kday2 kday3 kday4 kday5 kday7 kday8 rpki-rtr-oobr rpki-rtr-oobr-vv
+CVE-2017-13051 rsvp_uni-oobr-1 rsvp_uni-oobr-2 rsvp_uni-oobr-3
+CVE-2017-13052 cfm_sender_id-oobr
+CVE-2017-13053 bgp_vpn_rt-oobr
+CVE-2017-13054 lldp_8023_mtu-oobr
+CVE-2017-13055 isis-extd-isreach-oobr isis-seg-fault-1-v
+CVE-2017-13687 hoobr_chdlc_print
+CVE-2017-13688 olsr-oobr-1 olsr-oobr-2
+CVE-2017-13689 ikev1_id_ipv6_addr_subnet-oobr
+CVE-2017-13690 isakmp-various-oobr
+CVE-2017-13725 hoobr_rt6_print
+CVE-2017-16808 aoe-oobr-1
+CVE-2018-10103 -
+CVE-2018-10105 -
+CVE-2018-14461 ldp-ldp_tlv_print-oobr
+CVE-2018-14462 icmp-icmp_print-oobr-1 icmp-icmp_print-oobr-2
+CVE-2018-14463 vrrp-vrrp_print-oobr
+CVE-2018-14464 lmp-lmp_print_data_link_subobjs-oobr
+CVE-2018-14465 rsvp-rsvp_obj_print-oobr
+CVE-2018-14466 rx_serviceid_oobr
+CVE-2018-14467 bgp-bgp_capabilities_print-oobr-2
+CVE-2018-14468 frf16_magic_ie-oobr
+CVE-2018-14469 isakmp-ikev1_n_print-oobr
+CVE-2018-14470 babel_update_oobr
+CVE-2018-14879 -
+CVE-2018-14880 ospf6_print_lshdr-oobr
+CVE-2018-14881 bgp-bgp_capabilities_print-oobr-1
+CVE-2018-14882 dio02 dio03 icmp6_mobileprefix_asan icmp6_nodeinfo_oobr rpl-dao-oobr
+CVE-2018-16227 ieee802.11_meshhdr-oobr
+CVE-2018-16228 hncp_prefix-oobr
+CVE-2018-16229 dccp_options-oobr
+CVE-2018-16230 bgp_mp_reach_nlri-oobr
+CVE-2018-16300 -
+CVE-2018-16301 -
+CVE-2018-16451 -
+CVE-2018-16452 -
+CVE-2019-15166 lmp-lmp_print_data_link_subobjs-oobr lmpv1_busyloop
+CVE-2019-15167 vrrp-vrrp_print-oobr-2
+CVE-2023-1801 -
+CVE-2024-2397 -

@@ -206,11 +206,17 @@ programs written by hand pass, 2 more are skipped.
   interfaces, and `-i` captures with `-p`, `-I`, `-B` and `--immediate-mode`. The filter runs
   in libpcap, Ctrl+C ends the capture and the statistics follow. Capture has no automatic
   tests, since they need libpcap, an interface and the right to capture.
+- CVEs. `maint/cve_corpus.py` links each CVE of the CHANGES file of the original to the tests
+  that came with its fix and writes `tests/CVE.txt`. 114 of the 125 CVEs have tests, and a test
+  checks that all of them pass.
 - Windows. Lines end with CR LF like in the text mode of the original, and a dump file turns the
   standard output binary. `-z` is an invalid option like in the Windows build of the original.
 
 ## Next
 
+- Captures for the 11 CVEs whose fixes came without a test, with outputs from the original.
+- The fuzzer also damages the captures of `tests/printers`, `tests/smb`, `tests/signed` and
+  `tests/regress`, and reports how many cases reach each printer.
 - A comparison of speed with the original.
 
 ## Deliberate differences

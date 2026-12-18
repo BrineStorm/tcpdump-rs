@@ -709,6 +709,79 @@ fn exit_line_follows_testrun_on_windows() {
     );
 }
 
+/// The CVE numbers in a text, such as `CVE-2017-12893`, in order and without
+/// repeats.
+fn cve_numbers(text: &str) -> BTreeSet<String> {
+    let mut found = BTreeSet::new();
+    for (at, _) in text.match_indices("CVE-") {
+        let rest = &text[at + 4..];
+        let year = rest.bytes().take_while(u8::is_ascii_digit).count();
+        let tail = rest.get(year + 1..).unwrap_or("");
+        let id = tail.bytes().take_while(u8::is_ascii_digit).count();
+        if year == 4 && rest.as_bytes().get(4) == Some(&b'-') && id >= 4 {
+            found.insert(format!("CVE-{}", &rest[..year + 1 + id]));
+        }
+    }
+    found
+}
+
+/// `tests/CVE.txt`, which `maint/cve_corpus.py` writes from the history of
+/// the original, names a line for every CVE of its CHANGES file with the
+/// tests that came with the fix. Each of those tests passes, in the build
+/// with SMB or without it, unless both builds skip it.
+#[test]
+fn tests_of_fixed_cves_pass() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let read =
+        |path: &str| fs::read_to_string(root.join(path)).unwrap_or_else(|e| panic!("{path}: {e}"));
+    let corpus = read("tests/CVE.txt");
+    let listed: BTreeSet<String> = corpus
+        .lines()
+        .filter_map(|line| line.split_whitespace().next())
+        .map(str::to_owned)
+        .collect();
+    assert_eq!(listed, cve_numbers(&read("upstream/CHANGES")));
+
+    let passing: BTreeSet<String> = [read("tests/PASSING.txt"), read("tests/PASSING_SMB.txt")]
+        .iter()
+        .flat_map(|record| record.lines().filter_map(|l| l.split_whitespace().next()))
+        .map(str::to_owned)
+        .collect();
+    let cases = load_cases(&root.join("upstream/tests"));
+    let builds: [&[&str]; 2] = [
+        &["HAVE_LIBCRYPTO", "HAVE_FPTYPE1", "HAVE_TIME_T_64"],
+        &[
+            "HAVE_LIBCRYPTO",
+            "HAVE_FPTYPE1",
+            "HAVE_TIME_T_64",
+            "ENABLE_SMB",
+        ],
+    ];
+    for line in corpus.lines() {
+        for test in line.split_whitespace().skip(1).filter(|&t| t != "-") {
+            let named: Vec<&TestCase> = cases.iter().filter(|c| c.name == test).collect();
+            assert!(!named.is_empty(), "{line}: no test {test}");
+            let skipped = named
+                .iter()
+                .all(|c| builds.iter().all(|config| c.is_skipped(config)));
+            assert!(
+                passing.contains(test) || skipped,
+                "{line}: {test} does not pass"
+            );
+        }
+    }
+}
+
+#[test]
+fn cve_numbers_are_found_in_text() {
+    let found = cve_numbers("CVE-2017-12893/SMB, (CVE-2018-14468) CVE-2016- CVE-201-1234");
+    let expected: BTreeSet<String> = ["CVE-2017-12893", "CVE-2018-14468"]
+        .iter()
+        .map(|s| (*s).to_owned())
+        .collect();
+    assert_eq!(found, expected);
+}
+
 #[test]
 fn record_of_passing_tests_only_grows() {
     let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join("record");

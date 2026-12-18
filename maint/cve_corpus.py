@@ -1,0 +1,106 @@
+"""Links the CVEs named in the CHANGES file of the original to its tests.
+
+Usage, from the root of the project:
+    git clone --bare --filter=blob:none https://github.com/the-tcpdump-group/tcpdump \\
+        target/upstream-full.git
+    python -I maint/cve_corpus.py > tests/CVE.txt
+
+A CVE is linked to a test when a commit names the CVE in its message and adds
+or renames the capture file or the expected output of that test, or changes
+it with the CVE named in the subject. Commits of every branch count, since the fixes of 4.9.3 went to its own
+branch first. The output has a line per CVE of CHANGES, the CVE first, then
+the tests of TESTLIST and of the *.tests files, or a dash when no commit
+touches a test for it.
+"""
+import collections
+import os
+import re
+import subprocess
+import sys
+
+sys.stdout.reconfigure(newline='\n')
+REPO = os.path.join('target', 'upstream-full.git')
+CVE = re.compile(r'CVE-\d{4}-\d{4,}')
+
+changes = open(os.path.join('upstream', 'CHANGES'), encoding='utf-8').read()
+cves = sorted(set(CVE.findall(changes)), key=lambda c: tuple(map(int, c[4:].split('-'))))
+
+# TESTLIST: name, input, output, options. A file can feed several tests.
+by_file = collections.defaultdict(set)
+for line in open(os.path.join('upstream', 'tests', 'TESTLIST'), encoding='utf-8'):
+    fields = line.split()
+    if len(fields) < 3 or line.startswith('#'):
+        continue
+    by_file[fields[1]].add(fields[0])
+    by_file[fields[2]].add(fields[0])
+
+# The *.tests files hold Perl hashes with a name, an input and an output.
+FIELD = re.compile(r"\b(name|input|output)\s*=>\s*'([^']*)'")
+for entry in sorted(os.listdir(os.path.join('upstream', 'tests'))):
+    if not entry.endswith('.tests'):
+        continue
+    text = open(os.path.join('upstream', 'tests', entry), encoding='utf-8').read()
+    for block in text.split('{')[1:]:
+        fields = dict(FIELD.findall(block.split('}')[0]))
+        if 'name' in fields:
+            for key in ('input', 'output'):
+                if key in fields:
+                    by_file[fields[key]].add(fields['name'])
+
+def git(*args):
+    return subprocess.run(['git', '-C', REPO, *args], capture_output=True, text=True,
+                          encoding='utf-8', errors='replace', check=True).stdout
+
+
+# Files renamed later, such as bgp_mvpn_6_and_7.pcap, keep their tests.
+renamed = {}
+for line in git('log', '--all', '--diff-filter=R', '--name-status', '--format=').splitlines():
+    fields = line.split('\t')
+    if len(fields) == 3 and fields[1].startswith('tests/'):
+        renamed[fields[1]] = fields[2]
+
+
+def tests_of(path):
+    seen = set()
+    while path in renamed and path not in seen:
+        seen.add(path)
+        path = renamed[path]
+    return by_file.get(path[len('tests/'):], set()) if path.startswith('tests/') else set()
+
+
+# Fixes whose message does not name the CVE, or whose test came in a later
+# commit. The commit of the fix and of the test follow each CVE.
+MANUAL = {
+    # 28f61002, test in 2391d537 "AoE: Add a test for the previous fix".
+    'CVE-2017-16808': {'aoe-oobr-1'},
+    # 0b661e0a "(for 4.9.3) LMP: Add some missing bounds checks".
+    'CVE-2019-15166': {'lmp-lmp_print_data_link_subobjs-oobr', 'lmpv1_busyloop'},
+    # a152aebf "(for 4.9.3) VRRP: Add a missing bounds check", test in f29e996d.
+    'CVE-2019-15167': {'vrrp-vrrp_print-oobr-2'},
+}
+
+linked = collections.defaultdict(set, {cve: set(t) for cve, t in MANUAL.items()})
+# A commit that names the CVE in its subject is the fix, and every test whose
+# files it adds or changes counts. A commit that names it only in its body,
+# such as one that changes many expected outputs, counts with the tests it
+# adds whose names contain the number of the CVE.
+log = git('log', '--all', '-i', '--grep=CVE-', '--diff-filter=AMR', '--name-status',
+          '--format=%x00%B%x01')
+for entry in log.split('\0')[1:]:
+    message, _, files = entry.partition('\x01')
+    subject = message.split('\n', 1)[0].upper()
+    tests = set()
+    for line in files.splitlines():
+        status, *paths = line.split('\t')
+        if status == 'M' and not CVE.search(subject):
+            continue
+        if paths:
+            tests |= tests_of(paths[-1])
+    fix = CVE.search(subject)
+    for cve in set(CVE.findall(message.upper())):
+        number = cve[len('CVE-'):]
+        linked[cve] |= {t for t in tests if fix or number in t.replace('cve', '')}
+
+for cve in cves:
+    tests = sorted(linked.get(cve, ()))
+    print(cve, ' '.join(tests) if tests else '-')
