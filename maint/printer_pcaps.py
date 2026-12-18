@@ -1179,9 +1179,69 @@ def l2tp():
     return DLT_EN10MB, frames, ['', '-v']
 
 
+def pgm():
+    """print-pgm.c, pgm_print over IPv4, IPv6 and UDP."""
+    def hdr(type_, options=0, length=0):
+        return struct.pack('>HHBBH6sH', 1000, 2000, type_, options, 0, b'\x01\x02\x03\x04\x05\x06', length)
+
+    def nla(afi):
+        return struct.pack('>HH', afi, 0) + {1: b'\x0a\x00\x00\x09', 2: bytes(15) + b'\x09'}.get(afi, b'')
+
+    def opt(type_, fields):
+        return bytes([type_, 4 + len(fields)]) + b'\x00\x00' + fields
+
+    def opts(items, total=None, first=b'\x00\x04'):
+        body = b''.join(items[:-1]) + bytes([items[-1][0] | 0x80]) + items[-1][1:] if items else b''
+        return first + struct.pack('>H', 4 + len(body) if total is None else total) + body
+    addr4, addr6 = b'\x0a\x00\x00\x07', bytes(15) + b'\x07'
+    valid = [opt(0, b''), opt(1, struct.pack('>III', 1, 2, 3)), opt(2, struct.pack('>III', 5, 6, 7)),
+             opt(3, struct.pack('>I', 9)), opt(4, struct.pack('>II', 1, 2)), opt(5, struct.pack('>II', 3, 4)),
+             opt(7, b'\x00\x01\x00\x00' + addr4), opt(7, b'\x00\x02\x00\x00' + addr6),
+             opt(8, struct.pack('>I', 4)), opt(9, struct.pack('>I', 5)), opt(10, struct.pack('>I', 6)),
+             opt(11, b''), opt(12, b'\x01\x02\x03\x04'), opt(13, b''), opt(14, b''), opt(15, b''),
+             opt(16, b'\x01\x02'), opt(17, b''),
+             opt(18, struct.pack('>IHH', 7, 1, 0) + addr4), opt(18, struct.pack('>IHH', 7, 2, 0) + addr6),
+             opt(19, struct.pack('>IHH', 8, 1, 0) + addr4), opt(19, struct.pack('>IHH', 8, 2, 0) + addr6),
+             opt(0x20, b'\xaa\xbb'), opt(0x40, b'')]
+    bad = ([opt(t, bytes(n)) for t in (0, 1, 3, 4, 5, 8, 9, 10, 11, 13, 14, 15, 17) for n in (2, 16)]
+           + [opt(2, bytes(6)), opt(7, b''), opt(7, b'\x00\x01\x00\x00' + addr6), opt(7, b'\x00\x02\x00\x00' + addr4),
+              opt(7, b'\x00\x03\x00\x00' + addr4), opt(18, b'\x00\x00'), opt(19, b'\x00\x00'),
+              opt(18, struct.pack('>IHH', 7, 1, 0) + addr6), opt(18, struct.pack('>IHH', 7, 2, 0) + addr4),
+              opt(18, struct.pack('>IHH', 7, 3, 0)), opt(19, struct.pack('>IHH', 8, 1, 0) + addr6),
+              opt(19, struct.pack('>IHH', 8, 2, 0) + addr4), opt(19, struct.pack('>IHH', 8, 3, 0)),
+              b'\x0d\x02\x00\x00', b'\x0d\x20\x00\x00'])
+    bodies = [hdr(0) + struct.pack('>III', 1, 2, 3) + nla(1), hdr(0) + struct.pack('>III', 1, 2, 3) + nla(2),
+              hdr(0) + struct.pack('>III', 1, 2, 3) + nla(3), hdr(0) + struct.pack('>III', 1, 2, 3),
+              hdr(1) + struct.pack('>IHH', 4, 5, 6) + nla(1) + struct.pack('>III', 7, 8, 9),
+              hdr(1) + struct.pack('>IHH', 4, 5, 6) + nla(2) + struct.pack('>III', 7, 8, 9),
+              hdr(1) + struct.pack('>IHH', 4, 5, 6) + nla(5), hdr(2) + struct.pack('>IHH', 10, 11, 0),
+              hdr(4) + struct.pack('>II', 12, 13) + b'data', hdr(5) + struct.pack('>II', 14, 15) + b'data',
+              hdr(11) + struct.pack('>II', 16, 0xff00ff00), hdr(12), hdr(3), hdr(13), hdr(0xff)]
+    for t in (8, 9, 10):
+        bodies += [hdr(t) + struct.pack('>I', 20) + nla(1) + nla(1), hdr(t) + struct.pack('>I', 20) + nla(2) + nla(2),
+                   hdr(t) + struct.pack('>I', 20) + nla(1) + nla(7), hdr(t) + struct.pack('>I', 20) + nla(7)]
+    data = hdr(4, 0x01) + struct.pack('>II', 12, 13) + opts(valid) + b'payload'
+    # SPMR and unknown types leave the options pointer at the PGM header, so the
+    # original reads its ports as options. One of each keeps that, the rest use ACK.
+    ack = hdr(11, 0x01) + struct.pack('>II', 16, 0)
+    bodies += [data, hdr(12, 0x01) + opts(valid[:3]), hdr(13, 0x01) + opts(valid[:3])]
+    bodies += [ack + opts([o]) for o in valid + bad]
+    bodies += [ack + opts([valid[1]], first=b'\x01\x04'), ack + opts([valid[1]], first=b'\x00\x05'),
+               ack + opts([], total=2), ack + opts([], total=6) + b'\x01\x02', ack + opts([valid[3]], total=10),
+               ack + b'\x00\x04', ack + opts(valid[1:4], total=12) + valid[2], ack]
+    ip6 = [struct.pack('>IHBB', 0x60000000, len(b), 113, 64) + bytes(15) + b'\x01' + bytes(15) + b'\x02' + b
+           for b in bodies[:12]]
+    zmtp = hdr(4) + struct.pack('>II', 12, 13) + b'\x00\x01\x05\x01hello'
+    udp = [udp_ports(1000, 3055, b) for b in (zmtp, hdr(5) + struct.pack('>II', 1, 2) + b'\x80\x05\x05\x00abcd', data)]
+    frames = ([ether(0x0800, ipv4(113, b)) for b in bodies] + [ether(0x86dd, p) for p in ip6]
+              + [ether(0x0800, u) for u in udp] + [ether(0x0800, ipv4(113, b'\x03'))])
+    frames += cuts(ether(0x0800, ipv4(113, data)), IP_START)
+    return DLT_EN10MB, frames, ['', '-v', '-vT pgm_zmtp1']
+
+
 PRINTERS = [carp, mobile, egp, beep, msdp, ap1394, symantec, ipfc, enc, zep, mpcp,
             realtek, rpc, cnfp, lwapp, token, fddi, lane, ppi, bt, usb, usb_mmapped, pflog,
-            wpan, wpan_ie, wpan_mp, ltalk, atalk, lwres, sll, sll2, aodv, lmp, rsvp, slow, l2tp] + [
+            wpan, wpan_ie, wpan_mp, ltalk, atalk, lwres, sll, sll2, aodv, lmp, rsvp, slow, l2tp, pgm] + [
             juniper_printer(name) for name in juniper_bodies()]
 
 

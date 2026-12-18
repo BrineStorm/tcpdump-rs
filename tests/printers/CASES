@@ -99,6 +99,9 @@ slow-v slow.pcap slow-v.out -v
 slow-vv slow.pcap slow-vv.out -vv
 l2tp l2tp.pcap l2tp.out
 l2tp-v l2tp.pcap l2tp-v.out -v
+pgm pgm.pcap pgm.out
+pgm-v pgm.pcap pgm-v.out -v
+pgm-vTpgm_zmtp1 pgm.pcap pgm-vTpgm_zmtp1.out -vT pgm_zmtp1
 juniper_ggsn juniper_ggsn.pcap juniper_ggsn.out
 juniper_ggsn-evv juniper_ggsn.pcap juniper_ggsn-evv.out -evv
 juniper_es juniper_es.pcap juniper_es.out
