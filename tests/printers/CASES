@@ -88,3 +88,6 @@ sll2-q sll2.pcap sll2-q.out -q
 sll2-eq sll2.pcap sll2-eq.out -eq
 aodv aodv.pcap aodv.out
 aodv-v aodv.pcap aodv-v.out -v
+lmp lmp.pcap lmp.out
+lmp-v lmp.pcap lmp-v.out -v
+lmp-vv lmp.pcap lmp-vv.out -vv

@@ -892,9 +892,68 @@ def aodv():
     return DLT_EN10MB, frames, ['', '-v']
 
 
+def lmp():
+    """print-lmp.c, lmp_print on UDP port 701."""
+    def obj(cls, ctype, body):
+        return struct.pack('>BBH', ctype, cls, 4 + len(body)) + body
+
+    def msg(mtype, objs, flags=0x03, length=None, version=0x1000):
+        body = b''.join(objs)
+        return struct.pack('>HBBH2x', version, flags, mtype, 8 + len(body) if length is None else length) + body
+    w = bytes(range(1, 5))
+    v6 = bytes(range(16))
+    status = struct.pack('>I', 0xc0000001)
+    bw = struct.pack('>f', 1.25e8)
+    subobjs = (struct.pack('>BBBB', 1, 12, 51, 8) + bw + bw + struct.pack('>BBHI', 2, 8, 0, 1550)
+               + struct.pack('>BBH', 9, 4, 0))
+    good = []
+    for cls in (1, 2):
+        good += [obj(cls, 0x81, w), obj(cls, 2, w), obj(cls, 2, w + w), obj(cls, 9, w)]
+    for cls in (3, 4):
+        good += [obj(cls, 1, w), obj(cls, 0x82, w), obj(cls, 3, v6), obj(cls, 4, v6), obj(cls, 5, w),
+                 obj(cls, 6, w), obj(cls, 1, v6), obj(cls, 3, w), obj(cls, 5, v6), obj(cls, 7, w)]
+    good += [obj(5, 1, w), obj(5, 2, w), obj(5, 1, w + w), obj(5, 3, w),
+             obj(6, 1, b'\x00\x05\x00\x0f'), obj(6, 1, w + w), obj(6, 2, w),
+             obj(7, 1, w + w), obj(7, 1, w), obj(7, 2, w),
+             obj(8, 1, struct.pack('>HHIIIHBB', 0x8000, 0, 100, 5, 2, 1550, 51, 0)),
+             obj(8, 1, w), obj(8, 2, w),
+             obj(9, 1, w), obj(9, 1, w + w), obj(10, 1, w), obj(10, 1, w + w),
+             obj(11, 1, b'\x07\x00\x00\x00' + w + w), obj(11, 2, b'\x01\x00\x00\x00' + v6 + v6),
+             obj(11, 3, b'\x00\x00\x00\x00' + w + w), obj(11, 1, w), obj(11, 2, w), obj(11, 3, w),
+             obj(11, 4, w),
+             obj(12, 1, b'\x03\x00\x00\x00' + w + w + subobjs), obj(12, 2, b'\x00\x00\x00\x00' + v6 + v6 + subobjs),
+             obj(12, 3, b'\x01\x00\x00\x00' + w + w + subobjs[:12]), obj(12, 1, w),
+             obj(12, 2, w), obj(12, 3, w), obj(12, 4, w),
+             obj(12, 1, b'\x00\x00\x00\x00' + w + w + b'\x01\x02\x00\x00'),
+             obj(12, 1, b'\x00\x00\x00\x00' + w + w + b'\x01\x06\x00\x00\x00\x00\x00\x00'),
+             obj(12, 1, b'\x00\x00\x00\x00' + w + w + b'\x01\x10\x00\x00\x00\x00\x00\x00'),
+             obj(13, 1, w + status + w + b'\x00\x00\x00\x02'), obj(13, 2, v6 + status),
+             obj(13, 3, w + b'\x40\x00\x00\x07'), obj(13, 4, w),
+             obj(14, 1, w + w), obj(14, 2, v6), obj(14, 3, w), obj(14, 5, w),
+             obj(20, 1, struct.pack('>I', 0x1f)), obj(20, 2, struct.pack('>I', 0x7f)), obj(20, 1, w + w),
+             obj(20, 3, w),
+             obj(51, 1, b'\x1f\x00\x00\x01'), obj(51, 1, w + w),
+             obj(51, 2, struct.pack('>BBBBIHHHH', 5, 8, 0, 0, 0x7f, 1, 2, 3, 4)),
+             obj(51, 2, struct.pack('>BBBBI', 6, 9, 0, 0, 3) + bytes(8)),
+             obj(51, 2, struct.pack('>BBBBI', 7, 1, 0, 0, 3) + bytes(8)), obj(51, 2, w),
+             obj(51, 3, struct.pack('>II', 0xffffffff, 0xff)), obj(51, 3, w),
+             obj(51, 4, b'\x00\x00\x00\x07'), obj(51, 4, w + w), obj(51, 5, w),
+             obj(99, 1, w + w)]
+    msgs = [msg(t, [good[i % len(good)], good[(i + 1) % len(good)]]) for i, t in
+            enumerate([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 50, 51, 52, 77])]
+    msgs += [msg(1, good[i:i + 6]) for i in range(0, len(good), 6)]
+    msgs += [msg(1, [b'\x01\x01\x00\x02']), msg(1, [b'\x01\x01\x00\x06\x00\x00\x00\x00']),
+             msg(1, [obj(1, 1, w)], length=4), msg(1, [obj(1, 1, w)], length=200),
+             msg(1, [obj(1, 1, w)], length=12), msg(1, [obj(1, 1, w)], version=0x2000),
+             msg(1, [obj(1, 1, w)], flags=0xfc), msg(1, [b'\x01\x01\x00\x40' + w])]
+    frames = [ether(0x0800, udp_ports(701, 701, m)) for m in msgs]
+    frames += cuts(frames[30], IP_START + 8)
+    return DLT_EN10MB, frames, ['', '-v', '-vv']
+
+
 PRINTERS = [carp, mobile, egp, beep, msdp, ap1394, symantec, ipfc, enc, zep, mpcp,
             realtek, rpc, cnfp, lwapp, token, fddi, lane, ppi, bt, usb, usb_mmapped, pflog,
-            wpan, wpan_ie, wpan_mp, ltalk, atalk, lwres, sll, sll2, aodv]
+            wpan, wpan_ie, wpan_mp, ltalk, atalk, lwres, sll, sll2, aodv, lmp]
 
 
 def case_name(printer, args):

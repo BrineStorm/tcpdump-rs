@@ -1,0 +1,1342 @@
+    1  1970-01-01 00:16:40.000000 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 52)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 24
+	  Control Channel ID Object (1), Class-Type: Local (1) Flags: [negotiable], length: 8
+	    Control Channel ID: 16909060 (0x01020304)
+	    0x0000:  0102 0304
+	  Control Channel ID Object (1), Class-Type: Remote (2) Flags: [non-negotiable], length: 8
+	    Control Channel ID: 16909060 (0x01020304)
+	    0x0000:  0102 0304
+    2  1970-01-01 00:16:41.000001 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 56)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config ACK, Flags: [Control Channel Down, LMP restart], length: 28
+	  Control Channel ID Object (1), Class-Type: Remote (2) Flags: [non-negotiable], length: 8
+	    Control Channel ID: 16909060 (0x01020304)
+	    0x0000:  0102 0304
+	  Control Channel ID Object (1), Class-Type: Remote (2) Flags: [non-negotiable], length: 12 (not correct for object)
+	    0x0000:  0102 0304 0102 0304
+    3  1970-01-01 00:16:42.000002 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 56)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config NACK, Flags: [Control Channel Down, LMP restart], length: 28
+	  Control Channel ID Object (1), Class-Type: Remote (2) Flags: [non-negotiable], length: 12 (not correct for object)
+	    0x0000:  0102 0304 0102 0304
+	  Control Channel ID Object (1), Class-Type: Unknown (9) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+    4  1970-01-01 00:16:43.000003 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 52)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Hello, Flags: [Control Channel Down, LMP restart], length: 24
+	  Control Channel ID Object (1), Class-Type: Unknown (9) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Node ID Object (2), Class-Type: Local (1) Flags: [negotiable], length: 8
+	    Node ID: 1.2.3.4 (0x01020304)
+	    0x0000:  0102 0304
+    5  1970-01-01 00:16:44.000004 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 52)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Begin Verify, Flags: [Control Channel Down, LMP restart], length: 24
+	  Node ID Object (2), Class-Type: Local (1) Flags: [negotiable], length: 8
+	    Node ID: 1.2.3.4 (0x01020304)
+	    0x0000:  0102 0304
+	  Node ID Object (2), Class-Type: Remote (2) Flags: [non-negotiable], length: 8
+	    Node ID: 1.2.3.4 (0x01020304)
+	    0x0000:  0102 0304
+    6  1970-01-01 00:16:45.000005 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 56)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Begin Verify ACK, Flags: [Control Channel Down, LMP restart], length: 28
+	  Node ID Object (2), Class-Type: Remote (2) Flags: [non-negotiable], length: 8
+	    Node ID: 1.2.3.4 (0x01020304)
+	    0x0000:  0102 0304
+	  Node ID Object (2), Class-Type: Remote (2) Flags: [non-negotiable], length: 12 (not correct for object)
+	    0x0000:  0102 0304 0102 0304
+    7  1970-01-01 00:16:46.000006 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 56)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Begin Verify NACK, Flags: [Control Channel Down, LMP restart], length: 28
+	  Node ID Object (2), Class-Type: Remote (2) Flags: [non-negotiable], length: 12 (not correct for object)
+	    0x0000:  0102 0304 0102 0304
+	  Node ID Object (2), Class-Type: Unknown (9) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+    8  1970-01-01 00:16:47.000007 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 52)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: End Verify, Flags: [Control Channel Down, LMP restart], length: 24
+	  Node ID Object (2), Class-Type: Unknown (9) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Link ID Object (3), Class-Type: IPv4 Local (1) Flags: [non-negotiable], length: 8
+	    IPv4 Link ID: 1.2.3.4 (0x01020304)
+	    0x0000:  0102 0304
+    9  1970-01-01 00:16:48.000008 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 52)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: End Verify ACK, Flags: [Control Channel Down, LMP restart], length: 24
+	  Link ID Object (3), Class-Type: IPv4 Local (1) Flags: [non-negotiable], length: 8
+	    IPv4 Link ID: 1.2.3.4 (0x01020304)
+	    0x0000:  0102 0304
+	  Link ID Object (3), Class-Type: IPv4 Remote (2) Flags: [negotiable], length: 8
+	    IPv4 Link ID: 1.2.3.4 (0x01020304)
+	    0x0000:  0102 0304
+   10  1970-01-01 00:16:49.000009 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Test, Flags: [Control Channel Down, LMP restart], length: 36
+	  Link ID Object (3), Class-Type: IPv4 Remote (2) Flags: [negotiable], length: 8
+	    IPv4 Link ID: 1.2.3.4 (0x01020304)
+	    0x0000:  0102 0304
+	  Link ID Object (3), Class-Type: IPv6 Local (3) Flags: [non-negotiable], length: 20
+	    IPv6 Link ID: 1:203:405:607:809:a0b:c0d:e0f (0x00010203)
+	    0x0000:  0001 0203 0405 0607 0809 0a0b 0c0d 0e0f
+   11  1970-01-01 00:16:50.000010 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 76)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Test Status Success, Flags: [Control Channel Down, LMP restart], length: 48
+	  Link ID Object (3), Class-Type: IPv6 Local (3) Flags: [non-negotiable], length: 20
+	    IPv6 Link ID: 1:203:405:607:809:a0b:c0d:e0f (0x00010203)
+	    0x0000:  0001 0203 0405 0607 0809 0a0b 0c0d 0e0f
+	  Link ID Object (3), Class-Type: IPv6 Remote (4) Flags: [non-negotiable], length: 20
+	    IPv6 Link ID: 1:203:405:607:809:a0b:c0d:e0f (0x00010203)
+	    0x0000:  0001 0203 0405 0607 0809 0a0b 0c0d 0e0f
+   12  1970-01-01 00:16:51.000011 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Test Status Failure, Flags: [Control Channel Down, LMP restart], length: 36
+	  Link ID Object (3), Class-Type: IPv6 Remote (4) Flags: [non-negotiable], length: 20
+	    IPv6 Link ID: 1:203:405:607:809:a0b:c0d:e0f (0x00010203)
+	    0x0000:  0001 0203 0405 0607 0809 0a0b 0c0d 0e0f
+	  Link ID Object (3), Class-Type: Unnumbered Local (5) Flags: [non-negotiable], length: 8
+	    Link ID: 16909060 (0x01020304)
+	    0x0000:  0102 0304
+   13  1970-01-01 00:16:52.000012 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 52)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Test Status ACK, Flags: [Control Channel Down, LMP restart], length: 24
+	  Link ID Object (3), Class-Type: Unnumbered Local (5) Flags: [non-negotiable], length: 8
+	    Link ID: 16909060 (0x01020304)
+	    0x0000:  0102 0304
+	  Link ID Object (3), Class-Type: Unnumbered Remote (6) Flags: [non-negotiable], length: 8
+	    Link ID: 16909060 (0x01020304)
+	    0x0000:  0102 0304
+   14  1970-01-01 00:16:53.000013 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Link Summary, Flags: [Control Channel Down, LMP restart], length: 36
+	  Link ID Object (3), Class-Type: Unnumbered Remote (6) Flags: [non-negotiable], length: 8
+	    Link ID: 16909060 (0x01020304)
+	    0x0000:  0102 0304
+	  Link ID Object (3), Class-Type: IPv4 Local (1) Flags: [non-negotiable], length: 20 (not correct for object)
+	    0x0000:  0001 0203 0405 0607 0809 0a0b 0c0d 0e0f
+   15  1970-01-01 00:16:54.000014 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Link Summary ACK, Flags: [Control Channel Down, LMP restart], length: 36
+	  Link ID Object (3), Class-Type: IPv4 Local (1) Flags: [non-negotiable], length: 20 (not correct for object)
+	    0x0000:  0001 0203 0405 0607 0809 0a0b 0c0d 0e0f
+	  Link ID Object (3), Class-Type: IPv6 Local (3) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+   16  1970-01-01 00:16:55.000015 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Link Summary NACK, Flags: [Control Channel Down, LMP restart], length: 36
+	  Link ID Object (3), Class-Type: IPv6 Local (3) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Link ID Object (3), Class-Type: Unnumbered Local (5) Flags: [non-negotiable], length: 20 (not correct for object)
+	    0x0000:  0001 0203 0405 0607 0809 0a0b 0c0d 0e0f
+   17  1970-01-01 00:16:56.000016 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Channel Status, Flags: [Control Channel Down, LMP restart], length: 36
+	  Link ID Object (3), Class-Type: Unnumbered Local (5) Flags: [non-negotiable], length: 20 (not correct for object)
+	    0x0000:  0001 0203 0405 0607 0809 0a0b 0c0d 0e0f
+	  Link ID Object (3), Class-Type: Unknown (7) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+   18  1970-01-01 00:16:57.000017 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 52)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Channel Status ACK, Flags: [Control Channel Down, LMP restart], length: 24
+	  Link ID Object (3), Class-Type: Unknown (7) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Interface ID Object (4), Class-Type: IPv4 Local (1) Flags: [non-negotiable], length: 8
+	    IPv4 Link ID: 1.2.3.4 (0x01020304)
+	    0x0000:  0102 0304
+   19  1970-01-01 00:16:58.000018 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 52)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Channel Status Request, Flags: [Control Channel Down, LMP restart], length: 24
+	  Interface ID Object (4), Class-Type: IPv4 Local (1) Flags: [non-negotiable], length: 8
+	    IPv4 Link ID: 1.2.3.4 (0x01020304)
+	    0x0000:  0102 0304
+	  Interface ID Object (4), Class-Type: IPv4 Remote (2) Flags: [negotiable], length: 8
+	    IPv4 Link ID: 1.2.3.4 (0x01020304)
+	    0x0000:  0102 0304
+   20  1970-01-01 00:16:59.000019 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Channel Status Response, Flags: [Control Channel Down, LMP restart], length: 36
+	  Interface ID Object (4), Class-Type: IPv4 Remote (2) Flags: [negotiable], length: 8
+	    IPv4 Link ID: 1.2.3.4 (0x01020304)
+	    0x0000:  0102 0304
+	  Interface ID Object (4), Class-Type: IPv6 Local (3) Flags: [non-negotiable], length: 20
+	    IPv6 Link ID: 1:203:405:607:809:a0b:c0d:e0f (0x00010203)
+	    0x0000:  0001 0203 0405 0607 0809 0a0b 0c0d 0e0f
+   21  1970-01-01 00:17:00.000020 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 76)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Service Config, Flags: [Control Channel Down, LMP restart], length: 48
+	  Interface ID Object (4), Class-Type: IPv6 Local (3) Flags: [non-negotiable], length: 20
+	    IPv6 Link ID: 1:203:405:607:809:a0b:c0d:e0f (0x00010203)
+	    0x0000:  0001 0203 0405 0607 0809 0a0b 0c0d 0e0f
+	  Interface ID Object (4), Class-Type: IPv6 Remote (4) Flags: [non-negotiable], length: 20
+	    IPv6 Link ID: 1:203:405:607:809:a0b:c0d:e0f (0x00010203)
+	    0x0000:  0001 0203 0405 0607 0809 0a0b 0c0d 0e0f
+   22  1970-01-01 00:17:01.000021 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Service Config ACK, Flags: [Control Channel Down, LMP restart], length: 36
+	  Interface ID Object (4), Class-Type: IPv6 Remote (4) Flags: [non-negotiable], length: 20
+	    IPv6 Link ID: 1:203:405:607:809:a0b:c0d:e0f (0x00010203)
+	    0x0000:  0001 0203 0405 0607 0809 0a0b 0c0d 0e0f
+	  Interface ID Object (4), Class-Type: Unnumbered Local (5) Flags: [non-negotiable], length: 8
+	    Link ID: 16909060 (0x01020304)
+	    0x0000:  0102 0304
+   23  1970-01-01 00:17:02.000022 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 52)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Service Config NACK, Flags: [Control Channel Down, LMP restart], length: 24
+	  Interface ID Object (4), Class-Type: Unnumbered Local (5) Flags: [non-negotiable], length: 8
+	    Link ID: 16909060 (0x01020304)
+	    0x0000:  0102 0304
+	  Interface ID Object (4), Class-Type: Unnumbered Remote (6) Flags: [non-negotiable], length: 8
+	    Link ID: 16909060 (0x01020304)
+	    0x0000:  0102 0304
+   24  1970-01-01 00:17:03.000023 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: unknown, type: 77, Flags: [Control Channel Down, LMP restart], length: 36
+	  Interface ID Object (4), Class-Type: Unnumbered Remote (6) Flags: [non-negotiable], length: 8
+	    Link ID: 16909060 (0x01020304)
+	    0x0000:  0102 0304
+	  Interface ID Object (4), Class-Type: IPv4 Local (1) Flags: [non-negotiable], length: 20 (not correct for object)
+	    0x0000:  0001 0203 0405 0607 0809 0a0b 0c0d 0e0f
+   25  1970-01-01 00:17:04.000024 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 88)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 60
+	  Control Channel ID Object (1), Class-Type: Local (1) Flags: [negotiable], length: 8
+	    Control Channel ID: 16909060 (0x01020304)
+	    0x0000:  0102 0304
+	  Control Channel ID Object (1), Class-Type: Remote (2) Flags: [non-negotiable], length: 8
+	    Control Channel ID: 16909060 (0x01020304)
+	    0x0000:  0102 0304
+	  Control Channel ID Object (1), Class-Type: Remote (2) Flags: [non-negotiable], length: 12 (not correct for object)
+	    0x0000:  0102 0304 0102 0304
+	  Control Channel ID Object (1), Class-Type: Unknown (9) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Node ID Object (2), Class-Type: Local (1) Flags: [negotiable], length: 8
+	    Node ID: 1.2.3.4 (0x01020304)
+	    0x0000:  0102 0304
+	  Node ID Object (2), Class-Type: Remote (2) Flags: [non-negotiable], length: 8
+	    Node ID: 1.2.3.4 (0x01020304)
+	    0x0000:  0102 0304
+   26  1970-01-01 00:17:05.000025 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 112)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 84
+	  Node ID Object (2), Class-Type: Remote (2) Flags: [non-negotiable], length: 12 (not correct for object)
+	    0x0000:  0102 0304 0102 0304
+	  Node ID Object (2), Class-Type: Unknown (9) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Link ID Object (3), Class-Type: IPv4 Local (1) Flags: [non-negotiable], length: 8
+	    IPv4 Link ID: 1.2.3.4 (0x01020304)
+	    0x0000:  0102 0304
+	  Link ID Object (3), Class-Type: IPv4 Remote (2) Flags: [negotiable], length: 8
+	    IPv4 Link ID: 1.2.3.4 (0x01020304)
+	    0x0000:  0102 0304
+	  Link ID Object (3), Class-Type: IPv6 Local (3) Flags: [non-negotiable], length: 20
+	    IPv6 Link ID: 1:203:405:607:809:a0b:c0d:e0f (0x00010203)
+	    0x0000:  0001 0203 0405 0607 0809 0a0b 0c0d 0e0f
+	  Link ID Object (3), Class-Type: IPv6 Remote (4) Flags: [non-negotiable], length: 20
+	    IPv6 Link ID: 1:203:405:607:809:a0b:c0d:e0f (0x00010203)
+	    0x0000:  0001 0203 0405 0607 0809 0a0b 0c0d 0e0f
+   27  1970-01-01 00:17:06.000026 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 108)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 80
+	  Link ID Object (3), Class-Type: Unnumbered Local (5) Flags: [non-negotiable], length: 8
+	    Link ID: 16909060 (0x01020304)
+	    0x0000:  0102 0304
+	  Link ID Object (3), Class-Type: Unnumbered Remote (6) Flags: [non-negotiable], length: 8
+	    Link ID: 16909060 (0x01020304)
+	    0x0000:  0102 0304
+	  Link ID Object (3), Class-Type: IPv4 Local (1) Flags: [non-negotiable], length: 20 (not correct for object)
+	    0x0000:  0001 0203 0405 0607 0809 0a0b 0c0d 0e0f
+	  Link ID Object (3), Class-Type: IPv6 Local (3) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Link ID Object (3), Class-Type: Unnumbered Local (5) Flags: [non-negotiable], length: 20 (not correct for object)
+	    0x0000:  0001 0203 0405 0607 0809 0a0b 0c0d 0e0f
+	  Link ID Object (3), Class-Type: Unknown (7) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+   28  1970-01-01 00:17:07.000027 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 108)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 80
+	  Interface ID Object (4), Class-Type: IPv4 Local (1) Flags: [non-negotiable], length: 8
+	    IPv4 Link ID: 1.2.3.4 (0x01020304)
+	    0x0000:  0102 0304
+	  Interface ID Object (4), Class-Type: IPv4 Remote (2) Flags: [negotiable], length: 8
+	    IPv4 Link ID: 1.2.3.4 (0x01020304)
+	    0x0000:  0102 0304
+	  Interface ID Object (4), Class-Type: IPv6 Local (3) Flags: [non-negotiable], length: 20
+	    IPv6 Link ID: 1:203:405:607:809:a0b:c0d:e0f (0x00010203)
+	    0x0000:  0001 0203 0405 0607 0809 0a0b 0c0d 0e0f
+	  Interface ID Object (4), Class-Type: IPv6 Remote (4) Flags: [non-negotiable], length: 20
+	    IPv6 Link ID: 1:203:405:607:809:a0b:c0d:e0f (0x00010203)
+	    0x0000:  0001 0203 0405 0607 0809 0a0b 0c0d 0e0f
+	  Interface ID Object (4), Class-Type: Unnumbered Local (5) Flags: [non-negotiable], length: 8
+	    Link ID: 16909060 (0x01020304)
+	    0x0000:  0102 0304
+	  Interface ID Object (4), Class-Type: Unnumbered Remote (6) Flags: [non-negotiable], length: 8
+	    Link ID: 16909060 (0x01020304)
+	    0x0000:  0102 0304
+   29  1970-01-01 00:17:08.000028 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 108)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 80
+	  Interface ID Object (4), Class-Type: IPv4 Local (1) Flags: [non-negotiable], length: 20 (not correct for object)
+	    0x0000:  0001 0203 0405 0607 0809 0a0b 0c0d 0e0f
+	  Interface ID Object (4), Class-Type: IPv6 Local (3) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Interface ID Object (4), Class-Type: Unnumbered Local (5) Flags: [non-negotiable], length: 20 (not correct for object)
+	    0x0000:  0001 0203 0405 0607 0809 0a0b 0c0d 0e0f
+	  Interface ID Object (4), Class-Type: Unknown (7) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Message ID Object (5), Class-Type: 1 (1) Flags: [non-negotiable], length: 8
+	    Message ID: 16909060 (0x01020304)
+	    0x0000:  0102 0304
+	  Message ID Object (5), Class-Type: 2 (2) Flags: [non-negotiable], length: 8
+	    Message ID Ack: 16909060 (0x01020304)
+	    0x0000:  0102 0304
+   30  1970-01-01 00:17:09.000029 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 96)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 68
+	  Message ID Object (5), Class-Type: 1 (1) Flags: [non-negotiable], length: 12 (not correct for object)
+	    0x0000:  0102 0304 0102 0304
+	  Message ID Object (5), Class-Type: Unknown (3) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Configuration Object (6), Class-Type: 1 (1) Flags: [non-negotiable], length: 8
+	    Hello Interval: 5
+	    Hello Dead Interval: 15
+	    0x0000:  0005 000f
+	  Configuration Object (6), Class-Type: 1 (1) Flags: [non-negotiable], length: 12 (not correct for object)
+	    0x0000:  0102 0304 0102 0304
+	  Configuration Object (6), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 12
+	    Tx Seq: 16909060, Rx Seq: 16909060
+	    0x0000:  0102 0304 0102 0304
+   31  1970-01-01 00:17:10.000030 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 24
+	    Flags: none
+	    Verify Interval: 0
+	    Data links: 100
+	    Encoding type: Unknown
+	    Verify Transport Mechanism: 5 (0x5)
+	    Transmission Rate: 0.000 Mbps
+	    Wavelength: 101593856
+	    0x0000:  8000 0000 0000 0064 0000 0005 0000 0002
+	    0x0010:  060e 3300
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin ACK Object (9), Class-Type: 1 (1) Flags: [non-negotiable], length: 8
+	    Verify Dead Interval: 258
+	    Verify Transport Response: 772
+	    0x0000:  0102 0304
+   32  1970-01-01 00:17:11.000031 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 140)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 112
+	  Verify Begin ACK Object (9), Class-Type: 1 (1) Flags: [non-negotiable], length: 12 (not correct for object)
+	    0x0000:  0102 0304 0102 0304
+	  Verify ID Object (10), Class-Type: 1 (1) Flags: [non-negotiable], length: 8
+	    Verify ID: 16909060
+	    0x0000:  0102 0304
+	  Verify ID Object (10), Class-Type: 1 (1) Flags: [non-negotiable], length: 12 (not correct for object)
+	    0x0000:  0102 0304 0102 0304
+	  TE Link Object (11), Class-Type: IPv4 (1) Flags: [non-negotiable], length: 16
+	    Flags: [Fault Management Supported, Link Verification Supported]
+	    Local Link-ID: 1.2.3.4 (0x01020304)
+	    Remote Link-ID: 1.2.3.4 (0x01020304)
+	    0x0000:  0700 0000 0102 0304 0102 0304
+	  TE Link Object (11), Class-Type: IPv6 (2) Flags: [non-negotiable], length: 40
+	    Flags: [Fault Management Supported]
+	    Local Link-ID: 1:203:405:607:809:a0b:c0d:e0f (0x00010203)
+	    Remote Link-ID: 1:203:405:607:809:a0b:c0d:e0f (0x00010203)
+	    0x0000:  0100 0000 0001 0203 0405 0607 0809 0a0b
+	    0x0010:  0c0d 0e0f 0001 0203 0405 0607 0809 0a0b
+	    0x0020:  0c0d 0e0f
+	  TE Link Object (11), Class-Type: Unnumbered (3) Flags: [non-negotiable], length: 16
+	    Flags: [none]
+	    Local Link-ID: 16909060 (0x01020304)
+	    Remote Link-ID: 16909060 (0x01020304)
+	    0x0000:  0000 0000 0102 0304 0102 0304
+   33  1970-01-01 00:17:12.000032 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 172)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 144
+	  TE Link Object (11), Class-Type: IPv4 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  TE Link Object (11), Class-Type: IPv6 (2) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  TE Link Object (11), Class-Type: Unnumbered (3) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  TE Link Object (11), Class-Type: Unknown (4) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Data Link Object (12), Class-Type: IPv4 (1) Flags: [non-negotiable], length: 40
+	    Flags: [Data Link Port, Allocated for user traffic]
+	    Local Interface ID: 1.2.3.4 (0x01020304)
+	    Remote Interface ID: 1.2.3.4 (0x01020304)
+	    Subobject, Type: Interface Switching Type (1), Length: 12
+	      Switching Type: Layer-2 Switch Capable (51)
+	      Encoding Type: Lambda (photonic) (8)
+	      Min Reservable Bandwidth: 1000.000 Mbps
+	      Max Reservable Bandwidth: 1000.000 Mbps
+	    Subobject, Type: Wavelength (2), Length: 8
+	      Wavelength: 1550
+	    Subobject, Type: Unknown (9), Length: 4
+	    0x0000:  0300 0000 0102 0304 0102 0304 010c 3308
+	    0x0010:  4cee 6b28 4cee 6b28 0208 0000 0000 060e
+	    0x0020:  0904 0000
+	  Data Link Object (12), Class-Type: IPv6 (2) Flags: [non-negotiable], length: 64
+	    Flags: [none]
+	    Local Interface ID: 1:203:405:607:809:a0b:c0d:e0f (0x00010203)
+	    Remote Interface ID: 1:203:405:607:809:a0b:c0d:e0f (0x00010203)
+	    Subobject, Type: Interface Switching Type (1), Length: 12
+	      Switching Type: Layer-2 Switch Capable (51)
+	      Encoding Type: Lambda (photonic) (8)
+	      Min Reservable Bandwidth: 1000.000 Mbps
+	      Max Reservable Bandwidth: 1000.000 Mbps
+	    Subobject, Type: Wavelength (2), Length: 8
+	      Wavelength: 1550
+	    Subobject, Type: Unknown (9), Length: 4
+	    0x0000:  0000 0000 0001 0203 0405 0607 0809 0a0b
+	    0x0010:  0c0d 0e0f 0001 0203 0405 0607 0809 0a0b
+	    0x0020:  0c0d 0e0f 010c 3308 4cee 6b28 4cee 6b28
+	    0x0030:  0208 0000 0000 060e 0904 0000
+   34  1970-01-01 00:17:13.000033 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 116)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 88
+	  Data Link Object (12), Class-Type: Unnumbered (3) Flags: [non-negotiable], length: 28
+	    Flags: [Data Link Port]
+	    Local Interface ID: 16909060 (0x01020304)
+	    Remote Interface ID: 16909060 (0x01020304)
+	    Subobject, Type: Interface Switching Type (1), Length: 12
+	      Switching Type: Layer-2 Switch Capable (51)
+	      Encoding Type: Lambda (photonic) (8)
+	      Min Reservable Bandwidth: 1000.000 Mbps
+	      Max Reservable Bandwidth: 1000.000 Mbps
+	    0x0000:  0100 0000 0102 0304 0102 0304 010c 3308
+	    0x0010:  4cee 6b28 4cee 6b28
+	  Data Link Object (12), Class-Type: IPv4 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Data Link Object (12), Class-Type: IPv6 (2) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Data Link Object (12), Class-Type: Unnumbered (3) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Data Link Object (12), Class-Type: Unknown (4) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Data Link Object (12), Class-Type: IPv4 (1) Flags: [non-negotiable], length: 20
+	    Flags: [none]
+	    Local Interface ID: 1.2.3.4 (0x01020304)
+	    Remote Interface ID: 1.2.3.4 (0x01020304)
+	    Subobject, Type: Interface Switching Type (1), Length: 2 (too short)
+	    0x0000:  0000 0000 0102 0304 0102 0304 0102 0000
+   35  1970-01-01 00:17:14.000034 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 148)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 120
+	  Data Link Object (12), Class-Type: IPv4 (1) Flags: [non-negotiable], length: 24
+	    Flags: [none]
+	    Local Interface ID: 1.2.3.4 (0x01020304)
+	    Remote Interface ID: 1.2.3.4 (0x01020304)
+	    Subobject, Type: Interface Switching Type (1), Length: 6 (not a multiple of 4)
+	    0x0000:  0000 0000 0102 0304 0102 0304 0106 0000
+	    0x0010:  0000 0000
+	  Data Link Object (12), Class-Type: IPv4 (1) Flags: [non-negotiable], length: 24
+	    Flags: [none]
+	    Local Interface ID: 1.2.3.4 (0x01020304)
+	    Remote Interface ID: 1.2.3.4 (0x01020304)
+	    Subobject, Type: Interface Switching Type (1), Length: 16 (goes past the end of the object)
+	    0x0000:  0000 0000 0102 0304 0102 0304 0110 0000
+	    0x0010:  0000 0000
+	  Channel Status Object (13), Class-Type: IPv4 (1) Flags: [non-negotiable], length: 20
+	    Interface ID: 1.2.3.4 (0x01020304)
+		    Active: Allocated (1)
+		    Direction: Transmit (1)
+		    Channel Status: Signal Okay (1)
+	    Interface ID: 1.2.3.4 (0x01020304)
+		    Active: Non-allocated (0)
+		    Direction: Receive (0)
+		    Channel Status: Signal Degraded (2)
+	    0x0000:  0102 0304 c000 0001 0102 0304 0000 0002
+	  Channel Status Object (13), Class-Type: IPv6 (2) Flags: [non-negotiable], length: 24
+	    Interface ID: 1:203:405:607:809:a0b:c0d:e0f (0x00010203)
+		    Active: Allocated (1)
+		    Direction: Transmit (1)
+		    Channel Status: Signal Okay (1)
+	    0x0000:  0001 0203 0405 0607 0809 0a0b 0c0d 0e0f
+	    0x0010:  c000 0001
+	  Channel Status Object (13), Class-Type: Unnumbered (3) Flags: [non-negotiable], length: 12
+	    Interface ID: 16909060 (0x01020304)
+		    Active: Non-allocated (0)
+		    Direction: Transmit (1)
+		    Channel Status: Unknown (7)
+	    0x0000:  0102 0304 4000 0007
+	  Channel Status Object (13), Class-Type: Unknown (4) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+   36  1970-01-01 00:17:15.000035 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Channel Status Request Object (14), Class-Type: IPv4 (1) Flags: [non-negotiable], length: 12
+	    Interface ID: 1.2.3.4 (0x01020304)
+	    Interface ID: 1.2.3.4 (0x01020304)
+	    0x0000:  0102 0304 0102 0304
+	  Channel Status Request Object (14), Class-Type: IPv6 (2) Flags: [non-negotiable], length: 20
+	    Interface ID: 1:203:405:607:809:a0b:c0d:e0f (0x00010203)
+	    0x0000:  0001 0203 0405 0607 0809 0a0b 0c0d 0e0f
+	  Channel Status Request Object (14), Class-Type: Unnumbered (3) Flags: [non-negotiable], length: 8
+	    Interface ID: 16909060 (0x01020304)
+	    0x0000:  0102 0304
+	  Channel Status Request Object (14), Class-Type: Unknown (5) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Error Code Object (20), Class-Type: 1 (1) Flags: [non-negotiable], length: 8
+	    Error Code: Link Verification Procedure Not supported, Unwilling to verify, Unsupported verification transport mechanism, Link-Id configuration error, Unknown object c-type
+	    0x0000:  0000 001f
+	  Error Code Object (20), Class-Type: 2 (2) Flags: [non-negotiable], length: 8
+	    Error Code: Unacceptable non-negotiable LINK-SUMMARY parameters, Renegotiate LINK-SUMMARY parameters, Invalid TE-LINK Object, Invalid DATA-LINK Object, Unknown TE-LINK Object c-type, Unknown DATA-LINK Object c-type
+	    0x0000:  0000 007f
+   37  1970-01-01 00:17:16.000036 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 116)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 88
+	  Error Code Object (20), Class-Type: 1 (1) Flags: [non-negotiable], length: 12 (not correct for object)
+	    0x0000:  0102 0304 0102 0304
+	  Error Code Object (20), Class-Type: Unknown (3) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Service Config Object (51), Class-Type: 1 (1) Flags: [non-negotiable], length: 8
+	 Flags: RSVP Supported, LDP Supported
+	  UNI Version: 0
+	    0x0000:  1f00 0001
+	  Service Config Object (51), Class-Type: 1 (1) Flags: [non-negotiable], length: 12 (not correct for object)
+	    0x0000:  0102 0304 0102 0304
+	  Service Config Object (51), Class-Type: 2 (2) Flags: [non-negotiable], length: 20
+	 Link Type: SDH ITU-T G.707 (5)
+	 Signal Type: STM-1 (8)
+	 Transparency: none
+	 Contiguous Concatenation Types: none
+	 Minimum NCC: 0
+	 Maximum NCC: 127
+	 Minimum NVC:1
+	 Maximum NVC:2
+	    Local Interface ID: 0.3.0.4 (0x00030004)
+	    0x0000:  0508 0000 0000 007f 0001 0002 0003 0004
+	  Service Config Object (51), Class-Type: 2 (2) Flags: [non-negotiable], length: 20
+	 Link Type: SONET ANSI T1.105 (6)
+	 Signal Type: STM-12 (9)
+	 Transparency: none
+	 Contiguous Concatenation Types: none
+	 Minimum NCC: 0
+	 Maximum NCC: 3
+	 Minimum NVC:0
+	 Maximum NVC:0
+	    Local Interface ID: 0.0.0.0 (0x00000000)
+	    0x0000:  0609 0000 0000 0003 0000 0000 0000 0000
+   38  1970-01-01 00:17:17.000037 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 104)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 76
+	  Service Config Object (51), Class-Type: 2 (2) Flags: [non-negotiable], length: 20
+	 Link Type: Unknown (7)
+	 Transparency: none
+	 Contiguous Concatenation Types: none
+	 Minimum NCC: 0
+	 Maximum NCC: 3
+	 Minimum NVC:0
+	 Maximum NVC:0
+	    Local Interface ID: 0.0.0.0 (0x00000000)
+	    0x0000:  0701 0000 0000 0003 0000 0000 0000 0000
+	  Service Config Object (51), Class-Type: 2 (2) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Service Config Object (51), Class-Type: 3 (3) Flags: [non-negotiable], length: 12
+	 Transparency Flags: Standard SOH/RSOH Transparency Supported, Standard LOH/MSOH Transparency Supported
+	 TCM Monitoring Flags: Transparent Tandem Connection Monitoring Supported
+	    0x0000:  ffff ffff 0000 00ff
+	  Service Config Object (51), Class-Type: 3 (3) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Service Config Object (51), Class-Type: 4 (4) Flags: [non-negotiable], length: 8
+	 Diversity: Flags: Node Diversity Supported, Link Diversity Supported, SRLG Diversity Supported
+	    0x0000:  0000 0007
+	  Service Config Object (51), Class-Type: 4 (4) Flags: [non-negotiable], length: 12 (not correct for object)
+	    0x0000:  0102 0304 0102 0304
+   39  1970-01-01 00:17:18.000038 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 56)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 28
+	  Service Config Object (51), Class-Type: Unknown (5) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Unknown Object (99), Class-Type: Unknown (1) Flags: [non-negotiable], length: 12
+	    0x0000:  0102 0304 0102 0304
+   40  1970-01-01 00:17:19.000039 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 40)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 12
+	  Control Channel ID Object (1), Class-Type: Local (1) Flags: [non-negotiable], length: 2 (too short)
+   41  1970-01-01 00:17:20.000040 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 44)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 16
+	  Control Channel ID Object (1), Class-Type: Local (1) Flags: [non-negotiable], length: 6 (not a multiple of 4)
+   42  1970-01-01 00:17:21.000041 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 44)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 4 (too short)
+   43  1970-01-01 00:17:22.000042 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 44)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 200 (too long)
+	  Control Channel ID Object (1), Class-Type: Local (1) Flags: [non-negotiable], length: 8
+	    Control Channel ID: 16909060 (0x01020304)
+	    0x0000:  0102 0304
+   44  1970-01-01 00:17:23.000043 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 44)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 12
+	  Control Channel ID Object (1), Class-Type: Local (1) Flags: [non-negotiable], length: 8
+	    Control Channel ID: 16909060 (0x01020304)
+	    0x0000:  0102 0304 [remaining objects length 4 < 8] (invalid)
+   45  1970-01-01 00:17:24.000044 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 44)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] LMP version 2 packet not supported
+   46  1970-01-01 00:17:25.000045 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 44)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [none], length: 16
+	  Control Channel ID Object (1), Class-Type: Local (1) Flags: [non-negotiable], length: 8
+	    Control Channel ID: 16909060 (0x01020304)
+	    0x0000:  0102 0304
+   47  1970-01-01 00:17:26.000046 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 44)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 16
+	  Control Channel ID Object (1), Class-Type: Local (1) Flags: [non-negotiable], length: 64 [|lmp]
+   48  1970-01-01 00:17:27.000047 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum]  [|lmp]
+   49  1970-01-01 00:17:28.000048 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum]  [|lmp]
+   50  1970-01-01 00:17:29.000049 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum]  [|lmp]
+   51  1970-01-01 00:17:30.000050 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum]  [|lmp]
+   52  1970-01-01 00:17:31.000051 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum]  [|lmp]
+   53  1970-01-01 00:17:32.000052 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum]  [|lmp]
+   54  1970-01-01 00:17:33.000053 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum]  [|lmp]
+   55  1970-01-01 00:17:34.000054 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum]  [|lmp]
+   56  1970-01-01 00:17:35.000055 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72 [|lmp]
+   57  1970-01-01 00:17:36.000056 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72 [|lmp]
+   58  1970-01-01 00:17:37.000057 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72 [|lmp]
+   59  1970-01-01 00:17:38.000058 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72 [|lmp]
+   60  1970-01-01 00:17:39.000059 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 [|lmp]
+   61  1970-01-01 00:17:40.000060 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 [|lmp]
+   62  1970-01-01 00:17:41.000061 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 [|lmp]
+   63  1970-01-01 00:17:42.000062 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 [|lmp]
+   64  1970-01-01 00:17:43.000063 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304 [|lmp]
+   65  1970-01-01 00:17:44.000064 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304 [|lmp]
+   66  1970-01-01 00:17:45.000065 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304 [|lmp]
+   67  1970-01-01 00:17:46.000066 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304 [|lmp]
+   68  1970-01-01 00:17:47.000067 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8 [|lmp]
+   69  1970-01-01 00:17:48.000068 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8 [|lmp]
+   70  1970-01-01 00:17:49.000069 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8 [|lmp]
+   71  1970-01-01 00:17:50.000070 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8 [|lmp]
+   72  1970-01-01 00:17:51.000071 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304 [|lmp]
+   73  1970-01-01 00:17:52.000072 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304 [|lmp]
+   74  1970-01-01 00:17:53.000073 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304 [|lmp]
+   75  1970-01-01 00:17:54.000074 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304 [|lmp]
+   76  1970-01-01 00:17:55.000075 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 24 [|lmp]
+   77  1970-01-01 00:17:56.000076 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 24 [|lmp]
+   78  1970-01-01 00:17:57.000077 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 24 [|lmp]
+   79  1970-01-01 00:17:58.000078 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 24 [|lmp]
+   80  1970-01-01 00:17:59.000079 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 24 [|lmp]
+   81  1970-01-01 00:18:00.000080 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 24 [|lmp]
+   82  1970-01-01 00:18:01.000081 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 24 [|lmp]
+   83  1970-01-01 00:18:02.000082 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 24 [|lmp]
+   84  1970-01-01 00:18:03.000083 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 24 [|lmp]
+   85  1970-01-01 00:18:04.000084 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 24 [|lmp]
+   86  1970-01-01 00:18:05.000085 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 24 [|lmp]
+   87  1970-01-01 00:18:06.000086 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 24 [|lmp]
+   88  1970-01-01 00:18:07.000087 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 24 [|lmp]
+   89  1970-01-01 00:18:08.000088 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 24 [|lmp]
+   90  1970-01-01 00:18:09.000089 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 24 [|lmp]
+   91  1970-01-01 00:18:10.000090 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 24 [|lmp]
+   92  1970-01-01 00:18:11.000091 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 24 [|lmp]
+   93  1970-01-01 00:18:12.000092 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 24 [|lmp]
+   94  1970-01-01 00:18:13.000093 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 24 [|lmp]
+   95  1970-01-01 00:18:14.000094 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 24 [|lmp]
+   96  1970-01-01 00:18:15.000095 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 24
+	    Flags: none
+	    Verify Interval: 0
+	    Data links: 100
+	    Encoding type: Unknown
+	    Verify Transport Mechanism: 5 (0x5)
+	    Transmission Rate: 0.000 Mbps
+	    Wavelength: 101593856
+	    0x0000:  8000 0000 0000 0064 0000 0005 0000 0002
+	    0x0010:  060e 3300 [|lmp]
+   97  1970-01-01 00:18:16.000096 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 24
+	    Flags: none
+	    Verify Interval: 0
+	    Data links: 100
+	    Encoding type: Unknown
+	    Verify Transport Mechanism: 5 (0x5)
+	    Transmission Rate: 0.000 Mbps
+	    Wavelength: 101593856
+	    0x0000:  8000 0000 0000 0064 0000 0005 0000 0002
+	    0x0010:  060e 3300 [|lmp]
+   98  1970-01-01 00:18:17.000097 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 24
+	    Flags: none
+	    Verify Interval: 0
+	    Data links: 100
+	    Encoding type: Unknown
+	    Verify Transport Mechanism: 5 (0x5)
+	    Transmission Rate: 0.000 Mbps
+	    Wavelength: 101593856
+	    0x0000:  8000 0000 0000 0064 0000 0005 0000 0002
+	    0x0010:  060e 3300 [|lmp]
+   99  1970-01-01 00:18:18.000098 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 24
+	    Flags: none
+	    Verify Interval: 0
+	    Data links: 100
+	    Encoding type: Unknown
+	    Verify Transport Mechanism: 5 (0x5)
+	    Transmission Rate: 0.000 Mbps
+	    Wavelength: 101593856
+	    0x0000:  8000 0000 0000 0064 0000 0005 0000 0002
+	    0x0010:  060e 3300 [|lmp]
+  100  1970-01-01 00:18:19.000099 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 24
+	    Flags: none
+	    Verify Interval: 0
+	    Data links: 100
+	    Encoding type: Unknown
+	    Verify Transport Mechanism: 5 (0x5)
+	    Transmission Rate: 0.000 Mbps
+	    Wavelength: 101593856
+	    0x0000:  8000 0000 0000 0064 0000 0005 0000 0002
+	    0x0010:  060e 3300
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 [|lmp]
+  101  1970-01-01 00:18:20.000100 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 24
+	    Flags: none
+	    Verify Interval: 0
+	    Data links: 100
+	    Encoding type: Unknown
+	    Verify Transport Mechanism: 5 (0x5)
+	    Transmission Rate: 0.000 Mbps
+	    Wavelength: 101593856
+	    0x0000:  8000 0000 0000 0064 0000 0005 0000 0002
+	    0x0010:  060e 3300
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 [|lmp]
+  102  1970-01-01 00:18:21.000101 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 24
+	    Flags: none
+	    Verify Interval: 0
+	    Data links: 100
+	    Encoding type: Unknown
+	    Verify Transport Mechanism: 5 (0x5)
+	    Transmission Rate: 0.000 Mbps
+	    Wavelength: 101593856
+	    0x0000:  8000 0000 0000 0064 0000 0005 0000 0002
+	    0x0010:  060e 3300
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 [|lmp]
+  103  1970-01-01 00:18:22.000102 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 24
+	    Flags: none
+	    Verify Interval: 0
+	    Data links: 100
+	    Encoding type: Unknown
+	    Verify Transport Mechanism: 5 (0x5)
+	    Transmission Rate: 0.000 Mbps
+	    Wavelength: 101593856
+	    0x0000:  8000 0000 0000 0064 0000 0005 0000 0002
+	    0x0010:  060e 3300
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 [|lmp]
+  104  1970-01-01 00:18:23.000103 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 24
+	    Flags: none
+	    Verify Interval: 0
+	    Data links: 100
+	    Encoding type: Unknown
+	    Verify Transport Mechanism: 5 (0x5)
+	    Transmission Rate: 0.000 Mbps
+	    Wavelength: 101593856
+	    0x0000:  8000 0000 0000 0064 0000 0005 0000 0002
+	    0x0010:  060e 3300
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304 [|lmp]
+  105  1970-01-01 00:18:24.000104 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 24
+	    Flags: none
+	    Verify Interval: 0
+	    Data links: 100
+	    Encoding type: Unknown
+	    Verify Transport Mechanism: 5 (0x5)
+	    Transmission Rate: 0.000 Mbps
+	    Wavelength: 101593856
+	    0x0000:  8000 0000 0000 0064 0000 0005 0000 0002
+	    0x0010:  060e 3300
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304 [|lmp]
+  106  1970-01-01 00:18:25.000105 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 24
+	    Flags: none
+	    Verify Interval: 0
+	    Data links: 100
+	    Encoding type: Unknown
+	    Verify Transport Mechanism: 5 (0x5)
+	    Transmission Rate: 0.000 Mbps
+	    Wavelength: 101593856
+	    0x0000:  8000 0000 0000 0064 0000 0005 0000 0002
+	    0x0010:  060e 3300
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304 [|lmp]
+  107  1970-01-01 00:18:26.000106 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 24
+	    Flags: none
+	    Verify Interval: 0
+	    Data links: 100
+	    Encoding type: Unknown
+	    Verify Transport Mechanism: 5 (0x5)
+	    Transmission Rate: 0.000 Mbps
+	    Wavelength: 101593856
+	    0x0000:  8000 0000 0000 0064 0000 0005 0000 0002
+	    0x0010:  060e 3300
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304 [|lmp]
+  108  1970-01-01 00:18:27.000107 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 24
+	    Flags: none
+	    Verify Interval: 0
+	    Data links: 100
+	    Encoding type: Unknown
+	    Verify Transport Mechanism: 5 (0x5)
+	    Transmission Rate: 0.000 Mbps
+	    Wavelength: 101593856
+	    0x0000:  8000 0000 0000 0064 0000 0005 0000 0002
+	    0x0010:  060e 3300
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8 [|lmp]
+  109  1970-01-01 00:18:28.000108 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 24
+	    Flags: none
+	    Verify Interval: 0
+	    Data links: 100
+	    Encoding type: Unknown
+	    Verify Transport Mechanism: 5 (0x5)
+	    Transmission Rate: 0.000 Mbps
+	    Wavelength: 101593856
+	    0x0000:  8000 0000 0000 0064 0000 0005 0000 0002
+	    0x0010:  060e 3300
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8 [|lmp]
+  110  1970-01-01 00:18:29.000109 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 24
+	    Flags: none
+	    Verify Interval: 0
+	    Data links: 100
+	    Encoding type: Unknown
+	    Verify Transport Mechanism: 5 (0x5)
+	    Transmission Rate: 0.000 Mbps
+	    Wavelength: 101593856
+	    0x0000:  8000 0000 0000 0064 0000 0005 0000 0002
+	    0x0010:  060e 3300
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8 [|lmp]
+  111  1970-01-01 00:18:30.000110 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 24
+	    Flags: none
+	    Verify Interval: 0
+	    Data links: 100
+	    Encoding type: Unknown
+	    Verify Transport Mechanism: 5 (0x5)
+	    Transmission Rate: 0.000 Mbps
+	    Wavelength: 101593856
+	    0x0000:  8000 0000 0000 0064 0000 0005 0000 0002
+	    0x0010:  060e 3300
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8 [|lmp]
+  112  1970-01-01 00:18:31.000111 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 24
+	    Flags: none
+	    Verify Interval: 0
+	    Data links: 100
+	    Encoding type: Unknown
+	    Verify Transport Mechanism: 5 (0x5)
+	    Transmission Rate: 0.000 Mbps
+	    Wavelength: 101593856
+	    0x0000:  8000 0000 0000 0064 0000 0005 0000 0002
+	    0x0010:  060e 3300
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304 [|lmp]
+  113  1970-01-01 00:18:32.000112 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 24
+	    Flags: none
+	    Verify Interval: 0
+	    Data links: 100
+	    Encoding type: Unknown
+	    Verify Transport Mechanism: 5 (0x5)
+	    Transmission Rate: 0.000 Mbps
+	    Wavelength: 101593856
+	    0x0000:  8000 0000 0000 0064 0000 0005 0000 0002
+	    0x0010:  060e 3300
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304 [|lmp]
+  114  1970-01-01 00:18:33.000113 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 24
+	    Flags: none
+	    Verify Interval: 0
+	    Data links: 100
+	    Encoding type: Unknown
+	    Verify Transport Mechanism: 5 (0x5)
+	    Transmission Rate: 0.000 Mbps
+	    Wavelength: 101593856
+	    0x0000:  8000 0000 0000 0064 0000 0005 0000 0002
+	    0x0010:  060e 3300
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304 [|lmp]
+  115  1970-01-01 00:18:34.000114 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 24
+	    Flags: none
+	    Verify Interval: 0
+	    Data links: 100
+	    Encoding type: Unknown
+	    Verify Transport Mechanism: 5 (0x5)
+	    Transmission Rate: 0.000 Mbps
+	    Wavelength: 101593856
+	    0x0000:  8000 0000 0000 0064 0000 0005 0000 0002
+	    0x0010:  060e 3300
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304 [|lmp]
+  116  1970-01-01 00:18:35.000115 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 24
+	    Flags: none
+	    Verify Interval: 0
+	    Data links: 100
+	    Encoding type: Unknown
+	    Verify Transport Mechanism: 5 (0x5)
+	    Transmission Rate: 0.000 Mbps
+	    Wavelength: 101593856
+	    0x0000:  8000 0000 0000 0064 0000 0005 0000 0002
+	    0x0010:  060e 3300
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin ACK Object (9), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 [|lmp]
+  117  1970-01-01 00:18:36.000116 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 24
+	    Flags: none
+	    Verify Interval: 0
+	    Data links: 100
+	    Encoding type: Unknown
+	    Verify Transport Mechanism: 5 (0x5)
+	    Transmission Rate: 0.000 Mbps
+	    Wavelength: 101593856
+	    0x0000:  8000 0000 0000 0064 0000 0005 0000 0002
+	    0x0010:  060e 3300
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin ACK Object (9), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 [|lmp]
+  118  1970-01-01 00:18:37.000117 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 24
+	    Flags: none
+	    Verify Interval: 0
+	    Data links: 100
+	    Encoding type: Unknown
+	    Verify Transport Mechanism: 5 (0x5)
+	    Transmission Rate: 0.000 Mbps
+	    Wavelength: 101593856
+	    0x0000:  8000 0000 0000 0064 0000 0005 0000 0002
+	    0x0010:  060e 3300
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin ACK Object (9), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 [|lmp]
+  119  1970-01-01 00:18:38.000118 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 100)
+    10.0.0.1.701 > 10.0.0.2.701: [no cksum] 
+	LMPv1, msg-type: Config, Flags: [Control Channel Down, LMP restart], length: 72
+	  Hello Object (7), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Hello Object (7), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 24
+	    Flags: none
+	    Verify Interval: 0
+	    Data links: 100
+	    Encoding type: Unknown
+	    Verify Transport Mechanism: 5 (0x5)
+	    Transmission Rate: 0.000 Mbps
+	    Wavelength: 101593856
+	    0x0000:  8000 0000 0000 0064 0000 0005 0000 0002
+	    0x0010:  060e 3300
+	  Verify Begin Object (8), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 (not correct for object)
+	    0x0000:  0102 0304
+	  Verify Begin Object (8), Class-Type: Unknown (2) Flags: [non-negotiable], length: 8
+	    0x0000:  0102 0304
+	  Verify Begin ACK Object (9), Class-Type: 1 (1) Flags: [non-negotiable], length: 8 [|lmp]
