@@ -1,0 +1,204 @@
+    1  1970-01-01 00:16:40.000000 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 40)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Probe genid 7
+    2  1970-01-01 00:16:41.000001 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 37)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Probe genid 7
+    3  1970-01-01 00:16:42.000002 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 30)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Probe [full length 2 < 4] (invalid)
+    4  1970-01-01 00:16:43.000003 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 60)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Report
+    5  1970-01-01 00:16:44.000004 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 33)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Report
+    6  1970-01-01 00:16:45.000005 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 30)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Report
+    7  1970-01-01 00:16:46.000006 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 33)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Report
+    8  1970-01-01 00:16:47.000007 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 28)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Ask-neighbors(old)
+    9  1970-01-01 00:16:48.000008 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 28)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Ask-neighbors2
+   10  1970-01-01 00:16:49.000009 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 31)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp [type 10]
+   11  1970-01-01 00:16:50.000010 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 54)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Neighbors(old) [10.0.0.1 -> 10.0.0.2, (2/16)] [10.0.0.1 -> 192.168.1.1, (2/16)] [10.0.0.1 -> 10.0.0.2, (1/1)]
+   12  1970-01-01 00:16:51.000011 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 39)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Neighbors(old) [10.0.0.1 -> 10.0.0.2, (2/16)] [length 0 < 4] (invalid)
+   13  1970-01-01 00:16:52.000012 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 34)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Neighbors(old) [length 6 < 7] (invalid)
+   14  1970-01-01 00:16:53.000013 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 56)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Neighbors2 (v 3.3): [10.0.0.1 -> 10.0.0.2 (2/16/tunnel/srcrt/querier/disabled/down)] [10.0.0.1 -> 192.168.1.1 (2/16/tunnel/srcrt/querier/disabled/down)] [10.0.0.1 -> 10.0.0.2 (1/1)]
+   15  1970-01-01 00:16:54.000014 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 40)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Neighbors2 (v 3.255): [10.0.0.1 -> 10.0.0.2 (2/16/tunnel)] [ncount 3] (invalid)
+   16  1970-01-01 00:16:55.000015 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 38)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Neighbors2 (v 3.255): [length 2 < 4] (invalid)
+   17  1970-01-01 00:16:56.000016 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 35)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Neighbors2 (v 3.255): [length 7 < 8] (invalid)
+   18  1970-01-01 00:16:57.000017 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 28)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Neighbors2 (v 0.0):
+   19  1970-01-01 00:16:58.000018 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 40)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Prune src 10.0.0.1 grp 10.0.0.2 timer 1h2m5s
+   20  1970-01-01 00:16:59.000019 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 38)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Prune src 10.0.0.1 grp 10.0.0.2 timer  [|dvmrp]
+   21  1970-01-01 00:17:00.000020 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 32)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Prune [|dvmrp]
+   22  1970-01-01 00:17:01.000021 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 36)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Graft src 10.0.0.1 grp 10.0.0.2
+   23  1970-01-01 00:17:02.000022 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 32)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Graft [|dvmrp]
+   24  1970-01-01 00:17:03.000023 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 36)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Graft-ACK src 10.0.0.1 grp 10.0.0.2
+   25  1970-01-01 00:17:04.000024 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 28)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Graft-ACK [|dvmrp]
+   26  1970-01-01 00:17:05.000025 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 25)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp [len 5] bad igmp cksum 0!
+   27  1970-01-01 00:17:06.000026 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 60)
+    10.0.0.1 > 10.0.0.2:  [|igmp]
+   28  1970-01-01 00:17:07.000027 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 60)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp [|dvmrp]
+   29  1970-01-01 00:17:08.000028 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 60)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Report
+   30  1970-01-01 00:17:09.000029 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 60)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Report
+   31  1970-01-01 00:17:10.000030 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 60)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Report
+   32  1970-01-01 00:17:11.000031 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 60)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Report
+   33  1970-01-01 00:17:12.000032 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 60)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Report
+   34  1970-01-01 00:17:13.000033 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 60)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Report
+   35  1970-01-01 00:17:14.000034 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 60)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Report
+   36  1970-01-01 00:17:15.000035 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 60)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Report
+   37  1970-01-01 00:17:16.000036 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 60)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Report
+   38  1970-01-01 00:17:17.000037 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 60)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Report
+   39  1970-01-01 00:17:18.000038 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 60)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Report
+   40  1970-01-01 00:17:19.000039 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 60)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Report
+   41  1970-01-01 00:17:20.000040 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 60)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Report
+   42  1970-01-01 00:17:21.000041 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 60)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Report
+   43  1970-01-01 00:17:22.000042 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 60)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Report
+   44  1970-01-01 00:17:23.000043 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 60)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Report
+   45  1970-01-01 00:17:24.000044 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 60)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Report
+   46  1970-01-01 00:17:25.000045 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 60)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Report
+   47  1970-01-01 00:17:26.000046 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 60)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Report
+   48  1970-01-01 00:17:27.000047 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 60)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Report
+   49  1970-01-01 00:17:28.000048 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 60)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Report
+   50  1970-01-01 00:17:29.000049 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 60)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Report
+   51  1970-01-01 00:17:30.000050 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 60)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Report
+   52  1970-01-01 00:17:31.000051 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 60)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Report
+   53  1970-01-01 00:17:32.000052 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 60)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Report
+   54  1970-01-01 00:17:33.000053 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 60)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Report
+   55  1970-01-01 00:17:34.000054 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 60)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Report
+   56  1970-01-01 00:17:35.000055 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 60)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Report
+   57  1970-01-01 00:17:36.000056 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 60)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Report
+   58  1970-01-01 00:17:37.000057 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 60)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Report
+   59  1970-01-01 00:17:38.000058 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 60)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Report
+   60  1970-01-01 00:17:39.000059 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 60)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Report
+   61  1970-01-01 00:17:40.000060 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 60)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Report
+   62  1970-01-01 00:17:41.000061 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 60)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Report
+   63  1970-01-01 00:17:42.000062 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 60)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Report
+   64  1970-01-01 00:17:43.000063 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 60)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Report
+   65  1970-01-01 00:17:44.000064 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 60)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Report
+   66  1970-01-01 00:17:45.000065 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 60)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Report
+   67  1970-01-01 00:17:46.000066 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 56)
+    10.0.0.1 > 10.0.0.2:  [|igmp]
+   68  1970-01-01 00:17:47.000067 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 56)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp [|dvmrp]
+   69  1970-01-01 00:17:48.000068 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 56)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Neighbors2 [|dvmrp]
+   70  1970-01-01 00:17:49.000069 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 56)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Neighbors2 [|dvmrp]
+   71  1970-01-01 00:17:50.000070 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 56)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Neighbors2 [|dvmrp]
+   72  1970-01-01 00:17:51.000071 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 56)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Neighbors2 [|dvmrp]
+   73  1970-01-01 00:17:52.000072 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 56)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Neighbors2 [|dvmrp]
+   74  1970-01-01 00:17:53.000073 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 56)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Neighbors2 [|dvmrp]
+   75  1970-01-01 00:17:54.000074 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 56)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Neighbors2 (v 3.3): [|dvmrp]
+   76  1970-01-01 00:17:55.000075 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 56)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Neighbors2 (v 3.3): [|dvmrp]
+   77  1970-01-01 00:17:56.000076 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 56)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Neighbors2 (v 3.3): [|dvmrp]
+   78  1970-01-01 00:17:57.000077 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 56)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Neighbors2 (v 3.3): [|dvmrp]
+   79  1970-01-01 00:17:58.000078 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 56)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Neighbors2 (v 3.3): [|dvmrp]
+   80  1970-01-01 00:17:59.000079 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 56)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Neighbors2 (v 3.3): [|dvmrp]
+   81  1970-01-01 00:18:00.000080 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 56)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Neighbors2 (v 3.3): [|dvmrp]
+   82  1970-01-01 00:18:01.000081 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 56)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Neighbors2 (v 3.3): [|dvmrp]
+   83  1970-01-01 00:18:02.000082 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 56)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Neighbors2 (v 3.3): [10.0.0.1 ->  [|dvmrp]
+   84  1970-01-01 00:18:03.000083 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 56)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Neighbors2 (v 3.3): [10.0.0.1 ->  [|dvmrp]
+   85  1970-01-01 00:18:04.000084 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 56)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Neighbors2 (v 3.3): [10.0.0.1 ->  [|dvmrp]
+   86  1970-01-01 00:18:05.000085 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 56)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Neighbors2 (v 3.3): [10.0.0.1 ->  [|dvmrp]
+   87  1970-01-01 00:18:06.000086 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 56)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Neighbors2 (v 3.3): [10.0.0.1 -> 10.0.0.2 (2/16/tunnel/srcrt/querier/disabled/down)] [10.0.0.1 ->  [|dvmrp]
+   88  1970-01-01 00:18:07.000087 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 56)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Neighbors2 (v 3.3): [10.0.0.1 -> 10.0.0.2 (2/16/tunnel/srcrt/querier/disabled/down)] [10.0.0.1 ->  [|dvmrp]
+   89  1970-01-01 00:18:08.000088 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 56)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Neighbors2 (v 3.3): [10.0.0.1 -> 10.0.0.2 (2/16/tunnel/srcrt/querier/disabled/down)] [10.0.0.1 ->  [|dvmrp]
+   90  1970-01-01 00:18:09.000089 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 56)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Neighbors2 (v 3.3): [10.0.0.1 -> 10.0.0.2 (2/16/tunnel/srcrt/querier/disabled/down)] [10.0.0.1 ->  [|dvmrp]
+   91  1970-01-01 00:18:10.000090 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 56)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Neighbors2 (v 3.3): [10.0.0.1 -> 10.0.0.2 (2/16/tunnel/srcrt/querier/disabled/down)] [10.0.0.1 -> 192.168.1.1 (2/16/tunnel/srcrt/querier/disabled/down)] [|dvmrp]
+   92  1970-01-01 00:18:11.000091 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 56)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Neighbors2 (v 3.3): [10.0.0.1 -> 10.0.0.2 (2/16/tunnel/srcrt/querier/disabled/down)] [10.0.0.1 -> 192.168.1.1 (2/16/tunnel/srcrt/querier/disabled/down)] [|dvmrp]
+   93  1970-01-01 00:18:12.000092 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 56)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Neighbors2 (v 3.3): [10.0.0.1 -> 10.0.0.2 (2/16/tunnel/srcrt/querier/disabled/down)] [10.0.0.1 -> 192.168.1.1 (2/16/tunnel/srcrt/querier/disabled/down)] [|dvmrp]
+   94  1970-01-01 00:18:13.000093 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 56)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Neighbors2 (v 3.3): [10.0.0.1 -> 10.0.0.2 (2/16/tunnel/srcrt/querier/disabled/down)] [10.0.0.1 -> 192.168.1.1 (2/16/tunnel/srcrt/querier/disabled/down)] [|dvmrp]
+   95  1970-01-01 00:18:14.000094 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 56)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Neighbors2 (v 3.3): [10.0.0.1 -> 10.0.0.2 (2/16/tunnel/srcrt/querier/disabled/down)] [10.0.0.1 -> 192.168.1.1 (2/16/tunnel/srcrt/querier/disabled/down)] [|dvmrp]
+   96  1970-01-01 00:18:15.000095 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 56)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Neighbors2 (v 3.3): [10.0.0.1 -> 10.0.0.2 (2/16/tunnel/srcrt/querier/disabled/down)] [10.0.0.1 -> 192.168.1.1 (2/16/tunnel/srcrt/querier/disabled/down)] [|dvmrp]
+   97  1970-01-01 00:18:16.000096 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 56)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Neighbors2 (v 3.3): [10.0.0.1 -> 10.0.0.2 (2/16/tunnel/srcrt/querier/disabled/down)] [10.0.0.1 -> 192.168.1.1 (2/16/tunnel/srcrt/querier/disabled/down)] [|dvmrp]
+   98  1970-01-01 00:18:17.000097 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 56)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Neighbors2 (v 3.3): [10.0.0.1 -> 10.0.0.2 (2/16/tunnel/srcrt/querier/disabled/down)] [10.0.0.1 -> 192.168.1.1 (2/16/tunnel/srcrt/querier/disabled/down)] [|dvmrp]
+   99  1970-01-01 00:18:18.000098 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 56)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Neighbors2 (v 3.3): [10.0.0.1 -> 10.0.0.2 (2/16/tunnel/srcrt/querier/disabled/down)] [10.0.0.1 -> 192.168.1.1 (2/16/tunnel/srcrt/querier/disabled/down)] [10.0.0.1 ->  [|dvmrp]
+  100  1970-01-01 00:18:19.000099 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 56)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Neighbors2 (v 3.3): [10.0.0.1 -> 10.0.0.2 (2/16/tunnel/srcrt/querier/disabled/down)] [10.0.0.1 -> 192.168.1.1 (2/16/tunnel/srcrt/querier/disabled/down)] [10.0.0.1 ->  [|dvmrp]
+  101  1970-01-01 00:18:20.000100 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 56)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Neighbors2 (v 3.3): [10.0.0.1 -> 10.0.0.2 (2/16/tunnel/srcrt/querier/disabled/down)] [10.0.0.1 -> 192.168.1.1 (2/16/tunnel/srcrt/querier/disabled/down)] [10.0.0.1 ->  [|dvmrp]
+  102  1970-01-01 00:18:21.000101 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IGMP (2), length 56)
+    10.0.0.1 > 10.0.0.2: igmp dvmrp Neighbors2 (v 3.3): [10.0.0.1 -> 10.0.0.2 (2/16/tunnel/srcrt/querier/disabled/down)] [10.0.0.1 -> 192.168.1.1 (2/16/tunnel/srcrt/querier/disabled/down)] [10.0.0.1 ->  [|dvmrp]

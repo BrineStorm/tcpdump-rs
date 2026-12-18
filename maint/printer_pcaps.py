@@ -1239,9 +1239,32 @@ def pgm():
     return DLT_EN10MB, frames, ['', '-v', '-vT pgm_zmtp1']
 
 
+def dvmrp():
+    """print-dvmrp.c, dvmrp_print inside IGMP type 0x13."""
+    def msg(code, body, minor=0xff, major=3):
+        return with_cksum(bytes([0x13, code, 0, 0, 0, 0, minor, major]) + body, 2)
+    a, b, c = b'\x0a\x00\x00\x01', b'\x0a\x00\x00\x02', b'\xc0\xa8\x01\x01'
+    report = (b'\x00\x00\x00' + b'\x0a\x01' + b'\x0b\x82' + b'\xff\x00\x00' + b'\x0a\x01\x05'
+              + b'\x0b\x02\x06\x81' + b'\xff\xff\x00' + b'\xc0\xa8\x01\x03' + b'\xff\xff\xff' + c + b'\x84')
+    bodies = [msg(1, struct.pack('>I', 7) + a + b), msg(1, struct.pack('>I', 7) + a + b'\x01'), msg(1, b'\x00\x01'),
+              msg(2, report), msg(2, b'\xff\x00\x00\x0a\x01'), msg(2, b'\xff\x00'), msg(2, b'\x00\x00\x00\x0a\x01'),
+              msg(3, b''), msg(5, b''), msg(10, b'abc'),
+              msg(4, a + b'\x02\x10\x02' + b + c + a + b'\x01\x01\x01' + b), msg(4, a + b'\x02\x10\x03' + b),
+              msg(4, a + b'\x02\x10'),
+              msg(6, a + b'\x02\x10\x73\x02' + b + c + a + b'\x01\x01\x00\x01' + b, minor=3, major=3),
+              msg(6, a + b'\x02\x10\x01\x05' + b, minor=0xff), msg(6, a + b'\x02\x10\x01\x01' + b'\x01\x02'),
+              msg(6, a + b'\x02\x10\x00'), msg(6, b'', minor=0, major=0),
+              msg(7, a + b + struct.pack('>I', 3725)), msg(7, a + b + b'\x00\x01'), msg(7, a),
+              msg(8, a + b), msg(8, a), msg(9, a + b), msg(9, b''), bytes([0x13, 1, 0, 0, 0])]
+    frames = [ether(0x0800, ipv4(2, m)) for m in bodies]
+    frames += cuts(frames[3], IP_START) + cuts(frames[13], IP_START)
+    return DLT_EN10MB, frames, ['', '-v', '-vv']
+
+
 PRINTERS = [carp, mobile, egp, beep, msdp, ap1394, symantec, ipfc, enc, zep, mpcp,
             realtek, rpc, cnfp, lwapp, token, fddi, lane, ppi, bt, usb, usb_mmapped, pflog,
-            wpan, wpan_ie, wpan_mp, ltalk, atalk, lwres, sll, sll2, aodv, lmp, rsvp, slow, l2tp, pgm] + [
+            wpan, wpan_ie, wpan_mp, ltalk, atalk, lwres, sll, sll2, aodv, lmp, rsvp, slow, l2tp, pgm,
+            dvmrp] + [
             juniper_printer(name) for name in juniper_bodies()]
 
 
