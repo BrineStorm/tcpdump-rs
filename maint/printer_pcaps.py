@@ -658,9 +658,93 @@ def wpan_mp():
     return 195, frames, ['', '-v', '-vvv -e']
 
 
+DLT_LTALK = 114
+
+
+def ddp(type_, payload, hops=0, snet=0x1234, snode=5, sskt=0x80, dnet=0x00ff, dnode=7, dskt=2):
+    """appletalk.h, struct atDDP, with the length of the datagram."""
+    length = (hops << 10) | (13 + len(payload))
+    return struct.pack('>HHHHBBBBB', length, 0, dnet, snet, dnode, snode, dskt, sskt, type_) + payload
+
+
+def nbp_tuple(net=0x1234, node=5, skt=0x80, enum=0, names=(b'obj', b'type', b'*')):
+    data = struct.pack('>HBBB', net, node, skt, enum)
+    for name in names:
+        data += bytes([len(name)]) + name
+    return data
+
+
+def atalk_payloads():
+    """DDP payloads for print-atalk.c, ddp_print, atp_print and nbp_print."""
+    atp = [
+        struct.pack('>BBHI', control, bitmap, 0x4242, 0xdeadbeef)
+        for control, bitmap in (
+            (0x40, 0xff), (0x50, 0x01), (0x48, 0x03), (0x58, 0x07), (0x60, 0x00), (0x41, 0x0f),
+            (0x80, 0x00), (0x83, 0x05), (0xa0, 0x02), (0x88, 0x00), (0xa8, 0x01), (0x81, 0x80),
+            (0xc0, 0x00), (0xd0, 0x00), (0xf8, 0x00), (0xc1, 0x00), (0x00, 0x00), (0x1f, 0x12),
+        )
+    ]
+    atp += [atp[0] + b'data', atp[6] + b'more data', atp[12] + b'x', atp[0][:5]]
+    nbp = [
+        b'\x21\x07' + nbp_tuple(),
+        b'\x11\x08' + nbp_tuple(),
+        b'\x23\x09' + nbp_tuple(net=0x4321, node=9, skt=3, enum=4),
+        b'\x31\x0a' + nbp_tuple(enum=1),
+        b'\x33\x0b' + nbp_tuple(enum=1) + nbp_tuple(skt=0x81, enum=2) + nbp_tuple(net=1, node=2, enum=1),
+        b'\x32\x0c' + nbp_tuple(enum=1),
+        b'\x21\x0d' + nbp_tuple(names=(b'x' * 40, b'y', b'z')),
+        b'\x21\x0e' + nbp_tuple(names=(b'a\x01\x80b', b'', b'')),
+        b'\x21\x0f' + nbp_tuple()[:9],
+        b'\x50\x10' + nbp_tuple(),
+        b'\x21',
+        b'\x21\x11\x00\x00\x00',
+        b'\x31\x12' + struct.pack('>HBBB', 0x1234, 5, 0x80, 1) + b'\x05ab',
+    ]
+    payloads = [(3, p) for p in atp] + [(2, p) for p in nbp]
+    payloads += [(t, b'\x01\x02\x03\x04') for t in (1, 4, 5, 6, 22, 23, 75, 200)]
+    payloads.append((88, bytes.fromhex('02050000000000000000000000ff')))
+    return payloads
+
+
+def llap(type_, payload, dst=7, src=5):
+    return bytes([dst, src, type_]) + payload
+
+
+def ltalk():
+    """print-atalk.c, llap_print on LocalTalk."""
+    frames = [llap(2, ddp(t, p)) for t, p in atalk_payloads()]
+    frames.append(llap(2, ddp(3, atalk_payloads()[0][1], hops=3, snet=0, dnet=0)))
+    frames += [llap(1, struct.pack('>HBBB', 5 + len(p), 0x81, 0x82, t) + p) for t, p in atalk_payloads()[:3]]
+    frames.append(llap(1, struct.pack('>HBBB', 9, 4, 4, 4) + b'\x01ech'))
+    frames += [llap(ord('K'), b'klap data'), llap(9, b'other'), llap(1, b'\x00\x05'), llap(2, b'\x00' * 12),
+               b'\x07\x05', b'\x07']
+    frames += cuts(frames[0], 1) + cuts(frames[len(atalk_payloads()) + 1], 1)
+    return DLT_LTALK, frames, ['', '-v']
+
+
+def atalk():
+    """print-atalk.c, atalk_print and aarp_print on Ethernet, and llap_print
+    through UDP on the ports of KIP."""
+    frames = [ether(0x809b, ddp(t, p)) for t, p in atalk_payloads()]
+    frames.append(ether(0x809b, ddp(3, atalk_payloads()[3][1], dnet=0, snet=0)))
+
+    def aarp(op, htype=1, ptype=0x809b, halen=6, palen=4):
+        return struct.pack('>HHBBH', htype, ptype, halen, palen, op) + \
+            b'\x00\x0a\x0b\x0c\x0d\x0e' + b'\x00\x12\x34\x05' + b'\x00' * 6 + b'\x00\x00\xff\x07'
+    aarps = [aarp(op) for op in (1, 2, 3, 4)] + [aarp(1, htype=6), aarp(1, ptype=0x800),
+                                                  aarp(1, halen=8), aarp(1, palen=3)]
+    frames += [ether(0x80f3, a) for a in aarps]
+    frames += [ether(0x80f3, aarps[0][:20]), ether(0x809b, b'\x00\x0d\x00')]
+    for sport, dport in ((200, 1000), (1000, 768), (16512, 16600), (200, 328)):
+        frames.append(ether(0x0800, udp_ports(sport, dport, llap(2, ddp(2, b'\x21\x07' + nbp_tuple())))))
+    frames.append(ether(0x0800, udp_ports(200, 201, llap(1, b'\x00\x05\x01\x02\x03'))))
+    frames += cuts(frames[0], 14) + cuts(frames[len(atalk_payloads()) + 1], 14) + cuts(frames[-3], IP_START)
+    return DLT_EN10MB, frames, ['', '-v']
+
+
 PRINTERS = [carp, mobile, egp, beep, msdp, ap1394, symantec, ipfc, enc, zep, mpcp,
             realtek, rpc, cnfp, lwapp, token, fddi, lane, ppi, bt, usb, usb_mmapped, pflog,
-            wpan, wpan_ie, wpan_mp]
+            wpan, wpan_ie, wpan_mp, ltalk, atalk]
 
 
 def case_name(printer, args):
