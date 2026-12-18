@@ -444,7 +444,7 @@ fn fdata1(
     unicodestr: bool,
 ) -> Result<usize, Goto> {
     const ATTRIB_FMT: &[u8] = b"READONLY|HIDDEN|SYSTEM|VOLUME|DIR|ARCHIVE|";
-    let tcheck = |pos: usize, len: usize| tcheck(data, pos, len);
+    let tcheck = |pos: usize, len: usize| crate::netdissect::tcheck(data, pos, len);
     let startbuf = ndo.smb.startbuf;
     let mut reverse = false;
     let mut f = 0;
