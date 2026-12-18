@@ -108,6 +108,9 @@ dvmrp-vv dvmrp.pcap dvmrp-vv.out -vv
 cfm cfm.pcap cfm.out
 cfm-v cfm.pcap cfm-v.out -v
 cfm-vv cfm.pcap cfm-vv.out -vv
+lspping lspping.pcap lspping.out
+lspping-v lspping.pcap lspping-v.out -v
+lspping-vv lspping.pcap lspping-vv.out -vv
 juniper_ggsn juniper_ggsn.pcap juniper_ggsn.out
 juniper_ggsn-evv juniper_ggsn.pcap juniper_ggsn-evv.out -evv
 juniper_es juniper_es.pcap juniper_es.out

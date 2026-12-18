@@ -1308,10 +1308,53 @@ def cfm():
     return DLT_EN10MB, frames, ['', '-v', '-vv']
 
 
+def lspping():
+    """print-lspping.c, lspping_print on UDP port 3503."""
+    def tlv(type_, value, length=None):
+        return struct.pack('>HH', type_, len(value) if length is None else length) + value
+
+    def msg(tlvs, mtype=1, code=0, sub=0, rcvd=0, version=1):
+        return struct.pack('>HHBBBBIIIIII', version, 1, mtype, 2, code, sub, 0x11, 0x22, 5, 0, rcvd, 0) + b''.join(tlvs)
+    a4, b4, a6 = b'\x0a\x00\x00\x01', b'\x0a\x00\x00\x02', bytes(15) + b'\x01'
+    rd = b'\x00\x00\x00\x64\x00\x00\x00\x01'
+    subs = [(1, a4 + b'\x18'), (2, a6 + b'\x40'), (12, a4 + b'\x10'), (13, a6 + b'\x30'),
+            (3, a4 + b'\x00\x00\x00\x07' + b4 + a4 + b'\x00\x00\x00\x09'),
+            (4, a6 + b'\x00\x00\x00\x07' + a6 + a6 + b'\x00\x00\x00\x09'),
+            (6, rd + a4 + b'\x18'), (7, rd + a6 + b'\x40'), (8, rd + struct.pack('>HHH', 1, 2, 4)),
+            (9, a4 + struct.pack('>IH', 5, 0x8005)), (10, a4 + b4 + struct.pack('>IH', 5, 5)),
+            (11, b'\x01\x02\x03'), (5, b''), (16, b'\x00\x00\x00\x03')]
+    # The original moves to the next subTLV without its header, so only the first
+    # one of a stack prints right. One stack keeps that, the rest have one each.
+    fec_ok = [tlv(1, b''.join(tlv(t, v) + bytes(-len(v) % 4) for t, v in subs))]
+    fec_ok += [tlv(1, tlv(t, v) + bytes(-len(v) % 4)) for t, v in subs]
+    fec_bad = [tlv(1, tlv(t, v + b'\x00') + bytes(-(len(v) + 1) % 4)) for t, v in subs[:11]]
+    fec_bad += [tlv(1, b'\x00\x01'), tlv(1, tlv(1, a4 + b'\x18', length=9) + bytes(3)),
+                tlv(1, tlv(1, a4 + b'\x18'))]
+    ds = [tlv(2, struct.pack('>HBB', 1500, 1, 0x03) + a4 + b4 + b'\x00\x00\x00\x00'),
+          tlv(2, struct.pack('>HBB', 1500, 2, 0x00) + a4 + b'\x00\x00\x00\x05' + b'\x08\x00\x00\x04abcd'),
+          tlv(2, struct.pack('>HBB', 1500, 3, 0x01) + a6 + a6 + b'\x00\x00\x00\x00'),
+          tlv(2, struct.pack('>HBB', 1500, 4, 0x02) + a6 + b'\x00\x00\x00\x05' + b'\x00\x00\x00\x00'),
+          tlv(2, struct.pack('>HBB', 1500, 9, 0x00) + b'\x00\x00\x00\x00'),
+          tlv(2, b'\x05\xdc'), tlv(2, struct.pack('>HBB', 1500, 1, 0) + a4),
+          tlv(2, struct.pack('>HBB', 1500, 2, 0) + a4), tlv(2, struct.pack('>HBB', 1500, 3, 0) + a6),
+          tlv(2, struct.pack('>HBB', 1500, 4, 0) + a6), tlv(2, struct.pack('>HBB', 1500, 1, 0) + a4 + b4)]
+    others = [tlv(15, b'\x00\x00\x00\x2a'), tlv(15, b'\x00\x2a'), tlv(5, b'\x00\x00\x00\x09rest'), tlv(5, b'\x00'),
+              tlv(3, b'\x01\x00\x00'), tlv(9, b'\x01\x02\x03\x04'), tlv(0xfc00, b'\x00\x00\x00\x09ab'),
+              tlv(7, b'\x00\x01'), tlv(10, b'\x80\x00\x00\x00'), tlv(99, b'xyz'), tlv(4, b'')]
+    msgs = [msg([t]) for t in fec_ok + fec_bad + ds + others]
+    msgs += [msg([tlv(15, b'\x00\x00\x00\x2a')], mtype=2, code=c, sub=s, rcvd=0x12345)
+             for c, s in ((3, 1), (4, 2), (8, 3), (10, 4), (11, 5), (12, 6), (1, 0), (5, 9), (99, 1))]
+    msgs += [msg([], mtype=7, version=2), msg([], mtype=9), msg([b'\x00\x01']), msg([tlv(1, b'', length=40)]),
+             msg([tlv(15, b'\x00\x00\x00')]), msg([])[:20], msg(others[:4])]
+    frames = [ether(0x0800, udp_ports(3503, 3503, m)) for m in msgs]
+    frames += cuts(frames[0], IP_START + 8)
+    return DLT_EN10MB, frames, ['', '-v', '-vv']
+
+
 PRINTERS = [carp, mobile, egp, beep, msdp, ap1394, symantec, ipfc, enc, zep, mpcp,
             realtek, rpc, cnfp, lwapp, token, fddi, lane, ppi, bt, usb, usb_mmapped, pflog,
             wpan, wpan_ie, wpan_mp, ltalk, atalk, lwres, sll, sll2, aodv, lmp, rsvp, slow, l2tp, pgm,
-            dvmrp, cfm] + [
+            dvmrp, cfm, lspping] + [
             juniper_printer(name) for name in juniper_bodies()]
 
 
