@@ -742,9 +742,67 @@ def atalk():
     return DLT_EN10MB, frames, ['', '-v']
 
 
+def lwres():
+    """print-lwres.c, lwres_print on UDP port 921."""
+    def packet(opcode, body, flags=0, version=0, length=None, extra=b''):
+        size = 28 + len(body) if length is None else length
+        return struct.pack('>IHHIIIIHH', size, version, flags, 0x11223344, opcode, 5, 1024, 0, 0) + body + extra
+
+    def name(text, nul=b'\x00'):
+        return struct.pack('>H', len(text)) + text + nul
+
+    def addr(family, data):
+        return struct.pack('>IH', family, len(data)) + data
+
+    v4 = addr(1, b'\x0a\x00\x00\x01')
+    v6 = addr(2, bytes(range(16)))
+    bodies = [
+        (0, 0, b'\x00\x04data'),
+        (0x00010001, 0, struct.pack('>II', 7, 1) + name(b'example.com')),
+        (0x00010001, 0, struct.pack('>II', 0, 2) + name(b'a')),
+        (0x00010001, 0, struct.pack('>II', 0, 3) + name(b'b.c')),
+        (0x00010001, 0, struct.pack('>II', 0, 12) + name(b'')),
+        (0x00010001, 2, struct.pack('>II', 0, 1) + name(b'no-nul', b'x')),
+        (0x00010002, 0, struct.pack('>I', 3) + v4),
+        (0x00010002, 0, struct.pack('>I', 0) + v6),
+        (0x00010002, 0, struct.pack('>I', 0) + addr(9, b'\x01\x02\x03')),
+        (0x00010002, 0, struct.pack('>I', 0) + addr(1, b'\x01\x02')),
+        (0x00010002, 0, struct.pack('>I', 0) + addr(2, b'\x01' * 8)),
+        (0x00010003, 0, struct.pack('>IHH', 1, 1, 1) + name(b'host')),
+        (0x00010003, 0, struct.pack('>IHH', 0, 3, 28) + name(b'host')),
+        (0x00010003, 0, struct.pack('>IHH', 0, 77, 999) + name(b'host')),
+        (0x00010009, 0, b'\x01\x02'),
+        (0, 1, b'\x00\x00'),
+        (0x00010001, 1, struct.pack('>IHHH', 7, 2, 2, 4) + b'real\x00' + name(b'al1') + name(b'alias2')
+         + v4 + v6),
+        (0x00010001, 1, struct.pack('>IHHH', 0, 0, 1, 1) + b'r\x00' + addr(1, b'\x01')),
+        (0x00010001, 1, struct.pack('>IHHH', 0, 0, 1, 1) + b'r\x00' + addr(7, b'\xaa\xbb')),
+        (0x00010002, 1, struct.pack('>IHH', 5, 1, 4) + b'real\x00' + name(b'alias')),
+        (0x00010002, 1, struct.pack('>IHH', 0, 0, 2) + b'rlx'),
+        (0x00010003, 1, struct.pack('>IHHIHH', 1, 1, 16, 3600, 2, 1) + name(b'real') +
+         struct.pack('>H', 3) + b'\x01\x02\x03' + struct.pack('>H', 0) + struct.pack('>H', 2) + b'\xff\xee'),
+        (0x00010003, 1, struct.pack('>IHHIHH', 0, 4, 6, 90061, 0, 0) + name(b'r')),
+        (0x00010009, 1, b''),
+        (0x00010001, 7, struct.pack('>II', 0, 1) + name(b'x')),
+    ]
+    payloads = [packet(op, body, flags) for op, flags, body in bodies]
+    payloads += [
+        packet(0x00010001, struct.pack('>II', 0, 1) + name(b'x'), length=100),
+        packet(0x00010001, struct.pack('>II', 0, 1) + name(b'x'), extra=b'\x00\x00\x00'),
+        packet(0x00010001, struct.pack('>II', 0, 1) + name(b'x'), length=48, extra=b'\x00\x00\x00'),
+        packet(0, b'abcd', version=1),
+        packet(0, b'abcd', version=2, length=200),
+        packet(0, b'')[:20],
+    ]
+    frames = [ether(0x0800, udp_ports(1000, 921, p)) for p in payloads]
+    frames.append(ether(0x0800, udp_ports(921, 1000, payloads[16])))
+    frames += cuts(frames[16], IP_START + 8) + cuts(frames[21], IP_START + 8)
+    return DLT_EN10MB, frames, ['', '-v', '-vv', '-vvv']
+
+
 PRINTERS = [carp, mobile, egp, beep, msdp, ap1394, symantec, ipfc, enc, zep, mpcp,
             realtek, rpc, cnfp, lwapp, token, fddi, lane, ppi, bt, usb, usb_mmapped, pflog,
-            wpan, wpan_ie, wpan_mp, ltalk, atalk]
+            wpan, wpan_ie, wpan_mp, ltalk, atalk, lwres]
 
 
 def case_name(printer, args):

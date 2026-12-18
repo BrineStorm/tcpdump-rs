@@ -1,0 +1,368 @@
+    1  1970-01-01 00:16:40.000000 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 62)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 noop?[extra]
+    2  1970-01-01 00:16:41.000001 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 78)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname? IPv4 example.com
+    3  1970-01-01 00:16:42.000002 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 68)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname? IPv6 a
+    4  1970-01-01 00:16:43.000003 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 70)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname? IPv4/6 b.c
+    5  1970-01-01 00:16:44.000004 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 67)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname?[0xc] 
+    6  1970-01-01 00:16:45.000005 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 73)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname?[0x2] IPv4 no-nul (not NUL-terminated!)
+    7  1970-01-01 00:16:46.000006 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 70)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getnamebyaddr? 10.0.0.1
+    8  1970-01-01 00:16:47.000007 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 82)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getnamebyaddr? 1:203:405:607:809:a0b:c0d:e0f
+    9  1970-01-01 00:16:48.000008 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 69)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getnamebyaddr? 9/010203
+   10  1970-01-01 00:16:49.000009 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 68)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getnamebyaddr? (invalid)
+   11  1970-01-01 00:16:50.000010 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 74)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getnamebyaddr? (invalid)
+   12  1970-01-01 00:16:51.000011 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 71)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getrdatabyname? A host
+   13  1970-01-01 00:16:52.000012 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 71)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getrdatabyname? AAAA CHAOS host
+   14  1970-01-01 00:16:53.000013 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 71)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getrdatabyname? Type999 Class77 host
+   15  1970-01-01 00:16:54.000014 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 58)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 #0x10009?
+   16  1970-01-01 00:16:55.000015 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 58)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 noop[extra]
+   17  1970-01-01 00:16:56.000016 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real al1 alias2 10.0.0.1 1:203:405:607:809:a0b:c0d:e0f
+   18  1970-01-01 00:16:57.000017 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 75)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 0/1 r (invalid)
+   19  1970-01-01 00:16:58.000018 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 76)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 0/1 r 7/aabb
+   20  1970-01-01 00:16:59.000019 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 77)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getnamebyaddr 1 real alias
+   21  1970-01-01 00:17:00.000020 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 67)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getnamebyaddr 0 rl (not NUL-terminated!)
+   22  1970-01-01 00:17:01.000021 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getrdatabyname TXT TTL 1h 2/1 real010203ffee
+   23  1970-01-01 00:17:02.000022 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 76)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getrdatabyname SOA HS TTL 1d1h1m1s 0/0 r
+   24  1970-01-01 00:17:03.000023 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 56)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 #0x10009
+   25  1970-01-01 00:17:04.000024 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 68)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname[0x7] 0/1 x [|lwres]
+   26  1970-01-01 00:17:05.000025 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 68)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname? IPv4 x [len: 100 != 40][extra]
+   27  1970-01-01 00:17:06.000026 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 71)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname? IPv4 x [len: 40 != 43]
+   28  1970-01-01 00:17:07.000027 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 71)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname? IPv4 x [len: 48 != 43][extra]
+   29  1970-01-01 00:17:08.000028 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 60)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v1
+   30  1970-01-01 00:17:09.000029 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 60)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v2 [|lwres]
+   31  1970-01-01 00:17:10.000030 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 48)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+   32  1970-01-01 00:17:11.000031 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.921 > 10.0.0.2.1000:  lwres v0 getaddrsbyname 2/2 real al1 alias2 10.0.0.1 1:203:405:607:809:a0b:c0d:e0f
+   33  1970-01-01 00:17:12.000032 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+   34  1970-01-01 00:17:13.000033 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+   35  1970-01-01 00:17:14.000034 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+   36  1970-01-01 00:17:15.000035 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+   37  1970-01-01 00:17:16.000036 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+   38  1970-01-01 00:17:17.000037 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+   39  1970-01-01 00:17:18.000038 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+   40  1970-01-01 00:17:19.000039 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+   41  1970-01-01 00:17:20.000040 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+   42  1970-01-01 00:17:21.000041 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+   43  1970-01-01 00:17:22.000042 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+   44  1970-01-01 00:17:23.000043 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+   45  1970-01-01 00:17:24.000044 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+   46  1970-01-01 00:17:25.000045 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+   47  1970-01-01 00:17:26.000046 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+   48  1970-01-01 00:17:27.000047 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+   49  1970-01-01 00:17:28.000048 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+   50  1970-01-01 00:17:29.000049 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+   51  1970-01-01 00:17:30.000050 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+   52  1970-01-01 00:17:31.000051 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+   53  1970-01-01 00:17:32.000052 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+   54  1970-01-01 00:17:33.000053 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+   55  1970-01-01 00:17:34.000054 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+   56  1970-01-01 00:17:35.000055 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+   57  1970-01-01 00:17:36.000056 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+   58  1970-01-01 00:17:37.000057 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+   59  1970-01-01 00:17:38.000058 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+   60  1970-01-01 00:17:39.000059 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+   61  1970-01-01 00:17:40.000060 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname [|lwres]
+   62  1970-01-01 00:17:41.000061 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname [|lwres]
+   63  1970-01-01 00:17:42.000062 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname [|lwres]
+   64  1970-01-01 00:17:43.000063 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname [|lwres]
+   65  1970-01-01 00:17:44.000064 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname [|lwres]
+   66  1970-01-01 00:17:45.000065 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname [|lwres]
+   67  1970-01-01 00:17:46.000066 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname [|lwres]
+   68  1970-01-01 00:17:47.000067 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname [|lwres]
+   69  1970-01-01 00:17:48.000068 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname [|lwres]
+   70  1970-01-01 00:17:49.000069 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname [|lwres]
+   71  1970-01-01 00:17:50.000070 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2  [|lwres]
+   72  1970-01-01 00:17:51.000071 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 r [|lwres]
+   73  1970-01-01 00:17:52.000072 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 re [|lwres]
+   74  1970-01-01 00:17:53.000073 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 rea [|lwres]
+   75  1970-01-01 00:17:54.000074 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real [|lwres]
+   76  1970-01-01 00:17:55.000075 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real [|lwres]
+   77  1970-01-01 00:17:56.000076 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real [|lwres]
+   78  1970-01-01 00:17:57.000077 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real  [|lwres]
+   79  1970-01-01 00:17:58.000078 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real a [|lwres]
+   80  1970-01-01 00:17:59.000079 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real al [|lwres]
+   81  1970-01-01 00:18:00.000080 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real al1 [|lwres]
+   82  1970-01-01 00:18:01.000081 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real al1 [|lwres]
+   83  1970-01-01 00:18:02.000082 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real al1 [|lwres]
+   84  1970-01-01 00:18:03.000083 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real al1  [|lwres]
+   85  1970-01-01 00:18:04.000084 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real al1 a [|lwres]
+   86  1970-01-01 00:18:05.000085 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real al1 al [|lwres]
+   87  1970-01-01 00:18:06.000086 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real al1 ali [|lwres]
+   88  1970-01-01 00:18:07.000087 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real al1 alia [|lwres]
+   89  1970-01-01 00:18:08.000088 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real al1 alias [|lwres]
+   90  1970-01-01 00:18:09.000089 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real al1 alias2 [|lwres]
+   91  1970-01-01 00:18:10.000090 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real al1 alias2 [|lwres]
+   92  1970-01-01 00:18:11.000091 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real al1 alias2 [|lwres]
+   93  1970-01-01 00:18:12.000092 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real al1 alias2 [|lwres]
+   94  1970-01-01 00:18:13.000093 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real al1 alias2 [|lwres]
+   95  1970-01-01 00:18:14.000094 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real al1 alias2 [|lwres]
+   96  1970-01-01 00:18:15.000095 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real al1 alias2 [|lwres]
+   97  1970-01-01 00:18:16.000096 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real al1 alias2 [|lwres]
+   98  1970-01-01 00:18:17.000097 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real al1 alias2 [|lwres]
+   99  1970-01-01 00:18:18.000098 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real al1 alias2 [|lwres]
+  100  1970-01-01 00:18:19.000099 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real al1 alias2 [|lwres]
+  101  1970-01-01 00:18:20.000100 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real al1 alias2 10.0.0.1 [|lwres]
+  102  1970-01-01 00:18:21.000101 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real al1 alias2 10.0.0.1 [|lwres]
+  103  1970-01-01 00:18:22.000102 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real al1 alias2 10.0.0.1 [|lwres]
+  104  1970-01-01 00:18:23.000103 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real al1 alias2 10.0.0.1 [|lwres]
+  105  1970-01-01 00:18:24.000104 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real al1 alias2 10.0.0.1 [|lwres]
+  106  1970-01-01 00:18:25.000105 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real al1 alias2 10.0.0.1 [|lwres]
+  107  1970-01-01 00:18:26.000106 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real al1 alias2 10.0.0.1 [|lwres]
+  108  1970-01-01 00:18:27.000107 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real al1 alias2 10.0.0.1 [|lwres]
+  109  1970-01-01 00:18:28.000108 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real al1 alias2 10.0.0.1 [|lwres]
+  110  1970-01-01 00:18:29.000109 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real al1 alias2 10.0.0.1 [|lwres]
+  111  1970-01-01 00:18:30.000110 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real al1 alias2 10.0.0.1 [|lwres]
+  112  1970-01-01 00:18:31.000111 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real al1 alias2 10.0.0.1 [|lwres]
+  113  1970-01-01 00:18:32.000112 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real al1 alias2 10.0.0.1 [|lwres]
+  114  1970-01-01 00:18:33.000113 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real al1 alias2 10.0.0.1 [|lwres]
+  115  1970-01-01 00:18:34.000114 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real al1 alias2 10.0.0.1 [|lwres]
+  116  1970-01-01 00:18:35.000115 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real al1 alias2 10.0.0.1 [|lwres]
+  117  1970-01-01 00:18:36.000116 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real al1 alias2 10.0.0.1 [|lwres]
+  118  1970-01-01 00:18:37.000117 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real al1 alias2 10.0.0.1 [|lwres]
+  119  1970-01-01 00:18:38.000118 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real al1 alias2 10.0.0.1 [|lwres]
+  120  1970-01-01 00:18:39.000119 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real al1 alias2 10.0.0.1 [|lwres]
+  121  1970-01-01 00:18:40.000120 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real al1 alias2 10.0.0.1 [|lwres]
+  122  1970-01-01 00:18:41.000121 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 118)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getaddrsbyname 2/2 real al1 alias2 10.0.0.1 [|lwres]
+  123  1970-01-01 00:18:42.000122 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+  124  1970-01-01 00:18:43.000123 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+  125  1970-01-01 00:18:44.000124 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+  126  1970-01-01 00:18:45.000125 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+  127  1970-01-01 00:18:46.000126 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+  128  1970-01-01 00:18:47.000127 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+  129  1970-01-01 00:18:48.000128 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+  130  1970-01-01 00:18:49.000129 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+  131  1970-01-01 00:18:50.000130 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+  132  1970-01-01 00:18:51.000131 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+  133  1970-01-01 00:18:52.000132 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+  134  1970-01-01 00:18:53.000133 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+  135  1970-01-01 00:18:54.000134 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+  136  1970-01-01 00:18:55.000135 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+  137  1970-01-01 00:18:56.000136 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+  138  1970-01-01 00:18:57.000137 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+  139  1970-01-01 00:18:58.000138 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+  140  1970-01-01 00:18:59.000139 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+  141  1970-01-01 00:19:00.000140 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+  142  1970-01-01 00:19:01.000141 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+  143  1970-01-01 00:19:02.000142 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+  144  1970-01-01 00:19:03.000143 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+  145  1970-01-01 00:19:04.000144 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+  146  1970-01-01 00:19:05.000145 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+  147  1970-01-01 00:19:06.000146 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+  148  1970-01-01 00:19:07.000147 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+  149  1970-01-01 00:19:08.000148 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+  150  1970-01-01 00:19:09.000149 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  [|lwres]
+  151  1970-01-01 00:19:10.000150 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getrdatabyname [|lwres]
+  152  1970-01-01 00:19:11.000151 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getrdatabyname [|lwres]
+  153  1970-01-01 00:19:12.000152 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getrdatabyname [|lwres]
+  154  1970-01-01 00:19:13.000153 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getrdatabyname [|lwres]
+  155  1970-01-01 00:19:14.000154 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getrdatabyname [|lwres]
+  156  1970-01-01 00:19:15.000155 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getrdatabyname [|lwres]
+  157  1970-01-01 00:19:16.000156 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getrdatabyname [|lwres]
+  158  1970-01-01 00:19:17.000157 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getrdatabyname [|lwres]
+  159  1970-01-01 00:19:18.000158 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getrdatabyname [|lwres]
+  160  1970-01-01 00:19:19.000159 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getrdatabyname [|lwres]
+  161  1970-01-01 00:19:20.000160 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getrdatabyname [|lwres]
+  162  1970-01-01 00:19:21.000161 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getrdatabyname [|lwres]
+  163  1970-01-01 00:19:22.000162 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getrdatabyname [|lwres]
+  164  1970-01-01 00:19:23.000163 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getrdatabyname [|lwres]
+  165  1970-01-01 00:19:24.000164 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getrdatabyname [|lwres]
+  166  1970-01-01 00:19:25.000165 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getrdatabyname [|lwres]
+  167  1970-01-01 00:19:26.000166 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getrdatabyname TXT TTL 1h 2/1 [|lwres]
+  168  1970-01-01 00:19:27.000167 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getrdatabyname TXT TTL 1h 2/1 [|lwres]
+  169  1970-01-01 00:19:28.000168 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getrdatabyname TXT TTL 1h 2/1  [|lwres]
+  170  1970-01-01 00:19:29.000169 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getrdatabyname TXT TTL 1h 2/1 r [|lwres]
+  171  1970-01-01 00:19:30.000170 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getrdatabyname TXT TTL 1h 2/1 re [|lwres]
+  172  1970-01-01 00:19:31.000171 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getrdatabyname TXT TTL 1h 2/1 rea [|lwres]
+  173  1970-01-01 00:19:32.000172 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getrdatabyname TXT TTL 1h 2/1 real [|lwres]
+  174  1970-01-01 00:19:33.000173 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getrdatabyname TXT TTL 1h 2/1 real [|lwres]
+  175  1970-01-01 00:19:34.000174 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getrdatabyname TXT TTL 1h 2/1 real [|lwres]
+  176  1970-01-01 00:19:35.000175 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getrdatabyname TXT TTL 1h 2/1 real [|lwres]
+  177  1970-01-01 00:19:36.000176 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getrdatabyname TXT TTL 1h 2/1 real01 [|lwres]
+  178  1970-01-01 00:19:37.000177 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getrdatabyname TXT TTL 1h 2/1 real0102 [|lwres]
+  179  1970-01-01 00:19:38.000178 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getrdatabyname TXT TTL 1h 2/1 real010203 [|lwres]
+  180  1970-01-01 00:19:39.000179 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getrdatabyname TXT TTL 1h 2/1 real010203 [|lwres]
+  181  1970-01-01 00:19:40.000180 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getrdatabyname TXT TTL 1h 2/1 real010203 [|lwres]
+  182  1970-01-01 00:19:41.000181 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getrdatabyname TXT TTL 1h 2/1 real010203 [|lwres]
+  183  1970-01-01 00:19:42.000182 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getrdatabyname TXT TTL 1h 2/1 real010203 [|lwres]
+  184  1970-01-01 00:19:43.000183 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 90)
+    10.0.0.1.1000 > 10.0.0.2.921:  lwres v0 getrdatabyname TXT TTL 1h 2/1 real010203ff [|lwres]

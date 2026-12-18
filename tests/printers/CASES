@@ -74,3 +74,7 @@ ltalk ltalk.pcap ltalk.out
 ltalk-v ltalk.pcap ltalk-v.out -v
 atalk atalk.pcap atalk.out
 atalk-v atalk.pcap atalk-v.out -v
+lwres lwres.pcap lwres.out
+lwres-v lwres.pcap lwres-v.out -v
+lwres-vv lwres.pcap lwres-vv.out -vv
+lwres-vvv lwres.pcap lwres-vvv.out -vvv
