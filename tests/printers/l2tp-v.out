@@ -1,0 +1,240 @@
+    1  1970-01-01 00:16:40.000000 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *MSGTYPE(AVP too short) *MSGTYPE(AVP too short) *MSGTYPE(SCCRQ) *MSGTYPE(MSGTYPE-#16718)
+    2  1970-01-01 00:16:41.000001 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *RESULT_CODE(AVP too short) *RESULT_CODE(AVP too short) *RESULT_CODE(1 AVP too short) *RESULT_CODE(16718/23400 u^B^O^\)6CP]jw^D^Q^^+8ER_ly^F^S -:)
+    3  1970-01-01 00:16:42.000002 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *PROTO_VER(AVP too short) *PROTO_VER(AVP too short) *PROTO_VER(0.1) *PROTO_VER(65.78)
+    4  1970-01-01 00:16:43.000003 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *FRAMING_CAP(AVP too short) *FRAMING_CAP(AVP too short) *FRAMING_CAP(AVP too short) *FRAMING_CAP()
+    5  1970-01-01 00:16:44.000004 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *BEARER_CAP(AVP too short) *BEARER_CAP(AVP too short) *BEARER_CAP(AVP too short) *BEARER_CAP()
+    6  1970-01-01 00:16:45.000005 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *TIE_BREAKER(AVP too short) *TIE_BREAKER(AVP too short) *TIE_BREAKER(AVP too short) *TIE_BREAKER(414e5b6875020f1c)
+    7  1970-01-01 00:16:46.000006 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *FIRM_VER(AVP too short) *FIRM_VER(AVP too short) *FIRM_VER(1) *FIRM_VER(16718)
+    8  1970-01-01 00:16:47.000007 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *HOST_NAME() *HOST_NAME(^@) *HOST_NAME(^@^A^B) *HOST_NAME(AN[hu^B^O^\)6CP]jw^D^Q^^+8ER_ly^F^S -:)
+    9  1970-01-01 00:16:48.000008 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *VENDOR_NAME() *VENDOR_NAME(^@) *VENDOR_NAME(^@^A^B) *VENDOR_NAME(AN[hu^B^O^\)6CP]jw^D^Q^^+8ER_ly^F^S -:)
+   10  1970-01-01 00:16:49.000009 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *ASSND_TUN_ID(AVP too short) *ASSND_TUN_ID(AVP too short) *ASSND_TUN_ID(1) *ASSND_TUN_ID(16718)
+   11  1970-01-01 00:16:50.000010 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *RECV_WIN_SIZE(AVP too short) *RECV_WIN_SIZE(AVP too short) *RECV_WIN_SIZE(1) *RECV_WIN_SIZE(16718)
+   12  1970-01-01 00:16:51.000011 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *CHALLENGE() *CHALLENGE(00) *CHALLENGE(000102) *CHALLENGE(414e5b6875020f1c293643505d6a7704111e2b3845525f6c790613202d3a)
+   13  1970-01-01 00:16:52.000012 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *Q931_CC(AVP too short) *Q931_CC(AVP too short) *Q931_CC(1, 02) *Q931_CC(16718, 5b hu^B^O^\)6CP]jw^D^Q^^+8ER_ly^F^S -:)
+   14  1970-01-01 00:16:53.000013 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *CHALLENGE_RESP(AVP too short) *CHALLENGE_RESP(AVP too short) *CHALLENGE_RESP(AVP too short) *CHALLENGE_RESP(414e5b6875020f1c293643505d6a7704)
+   15  1970-01-01 00:16:54.000014 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *ASSND_SESS_ID(AVP too short) *ASSND_SESS_ID(AVP too short) *ASSND_SESS_ID(1) *ASSND_SESS_ID(16718)
+   16  1970-01-01 00:16:55.000015 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *CALL_SER_NUM(AVP too short) *CALL_SER_NUM(AVP too short) *CALL_SER_NUM(AVP too short) *CALL_SER_NUM(1095654248)
+   17  1970-01-01 00:16:56.000016 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *MINIMUM_BPS(AVP too short) *MINIMUM_BPS(AVP too short) *MINIMUM_BPS(AVP too short) *MINIMUM_BPS(1095654248)
+   18  1970-01-01 00:16:57.000017 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *MAXIMUM_BPS(AVP too short) *MAXIMUM_BPS(AVP too short) *MAXIMUM_BPS(AVP too short) *MAXIMUM_BPS(1095654248)
+   19  1970-01-01 00:16:58.000018 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *BEARER_TYPE(AVP too short) *BEARER_TYPE(AVP too short) *BEARER_TYPE(AVP too short) *BEARER_TYPE()
+   20  1970-01-01 00:16:59.000019 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *FRAMING_TYPE(AVP too short) *FRAMING_TYPE(AVP too short) *FRAMING_TYPE(AVP too short) *FRAMING_TYPE()
+   21  1970-01-01 00:17:00.000020 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *PACKET_PROC_DELAY(obsolete) *PACKET_PROC_DELAY(obsolete) *PACKET_PROC_DELAY(obsolete) *PACKET_PROC_DELAY(obsolete)
+   22  1970-01-01 00:17:01.000021 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *CALLED_NUMBER() *CALLED_NUMBER(^@) *CALLED_NUMBER(^@^A^B) *CALLED_NUMBER(AN[hu^B^O^\)6CP]jw^D^Q^^+8ER_ly^F^S -:)
+   23  1970-01-01 00:17:02.000022 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *CALLING_NUMBER() *CALLING_NUMBER(^@) *CALLING_NUMBER(^@^A^B) *CALLING_NUMBER(AN[hu^B^O^\)6CP]jw^D^Q^^+8ER_ly^F^S -:)
+   24  1970-01-01 00:17:03.000023 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *SUB_ADDRESS() *SUB_ADDRESS(^@) *SUB_ADDRESS(^@^A^B) *SUB_ADDRESS(AN[hu^B^O^\)6CP]jw^D^Q^^+8ER_ly^F^S -:)
+   25  1970-01-01 00:17:04.000024 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *TX_CONN_SPEED(AVP too short) *TX_CONN_SPEED(AVP too short) *TX_CONN_SPEED(AVP too short) *TX_CONN_SPEED(1095654248)
+   26  1970-01-01 00:17:05.000025 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *PHY_CHANNEL_ID(AVP too short) *PHY_CHANNEL_ID(AVP too short) *PHY_CHANNEL_ID(AVP too short) *PHY_CHANNEL_ID(1095654248)
+   27  1970-01-01 00:17:06.000026 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *INI_RECV_LCP() *INI_RECV_LCP(00) *INI_RECV_LCP(000102) *INI_RECV_LCP(414e5b6875020f1c293643505d6a7704111e2b3845525f6c790613202d3a)
+   28  1970-01-01 00:17:07.000027 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *LAST_SENT_LCP() *LAST_SENT_LCP(00) *LAST_SENT_LCP(000102) *LAST_SENT_LCP(414e5b6875020f1c293643505d6a7704111e2b3845525f6c790613202d3a)
+   29  1970-01-01 00:17:08.000028 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *LAST_RECV_LCP() *LAST_RECV_LCP(00) *LAST_RECV_LCP(000102) *LAST_RECV_LCP(414e5b6875020f1c293643505d6a7704111e2b3845525f6c790613202d3a)
+   30  1970-01-01 00:17:09.000029 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *PROXY_AUTH_TYPE(AVP too short) *PROXY_AUTH_TYPE(AVP too short) *PROXY_AUTH_TYPE(Textual) *PROXY_AUTH_TYPE(AuthType-#16718)
+   31  1970-01-01 00:17:10.000030 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *PROXY_AUTH_NAME() *PROXY_AUTH_NAME(^@) *PROXY_AUTH_NAME(^@^A^B) *PROXY_AUTH_NAME(AN[hu^B^O^\)6CP]jw^D^Q^^+8ER_ly^F^S -:)
+   32  1970-01-01 00:17:11.000031 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *PROXY_AUTH_CHAL() *PROXY_AUTH_CHAL(00) *PROXY_AUTH_CHAL(000102) *PROXY_AUTH_CHAL(414e5b6875020f1c293643505d6a7704111e2b3845525f6c790613202d3a)
+   33  1970-01-01 00:17:12.000032 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *PROXY_AUTH_ID(AVP too short) *PROXY_AUTH_ID(AVP too short) *PROXY_AUTH_ID(1) *PROXY_AUTH_ID(78)
+   34  1970-01-01 00:17:13.000033 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *PROXY_AUTH_RESP() *PROXY_AUTH_RESP(00) *PROXY_AUTH_RESP(000102) *PROXY_AUTH_RESP(414e5b6875020f1c293643505d6a7704111e2b3845525f6c790613202d3a)
+   35  1970-01-01 00:17:14.000034 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *CALL_ERRORS(AVP too short) *CALL_ERRORS(AVP too short) *CALL_ERRORS(AVP too short) *CALL_ERRORS(CRCErr=1533572354 FrameErr=253503798 HardOver=1129340266 BufOver=1996755230 Timeout=725108050 AlignErr=1600944390 )
+   36  1970-01-01 00:17:15.000035 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *ACCM(AVP too short) *ACCM(AVP too short) *ACCM(AVP too short) *ACCM(send=5b687502 recv=0f1c2936 )
+   37  1970-01-01 00:17:16.000036 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *RANDOM_VECTOR() *RANDOM_VECTOR(00) *RANDOM_VECTOR(000102) *RANDOM_VECTOR(414e5b6875020f1c293643505d6a7704111e2b3845525f6c790613202d3a)
+   38  1970-01-01 00:17:17.000037 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *PRIVATE_GRP_ID() *PRIVATE_GRP_ID(^@) *PRIVATE_GRP_ID(^@^A^B) *PRIVATE_GRP_ID(AN[hu^B^O^\)6CP]jw^D^Q^^+8ER_ly^F^S -:)
+   39  1970-01-01 00:17:18.000038 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *RX_CONN_SPEED(AVP too short) *RX_CONN_SPEED(AVP too short) *RX_CONN_SPEED(AVP too short) *RX_CONN_SPEED(1095654248)
+   40  1970-01-01 00:17:19.000039 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *SEQ_REQUIRED() *SEQ_REQUIRED() *SEQ_REQUIRED() *SEQ_REQUIRED()
+   41  1970-01-01 00:17:20.000040 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *AVP-#40() *AVP-#40() *AVP-#40() *AVP-#40()
+   42  1970-01-01 00:17:21.000041 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *AVP-#41() *AVP-#41() *AVP-#41() *AVP-#41()
+   43  1970-01-01 00:17:22.000042 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *AVP-#42() *AVP-#42() *AVP-#42() *AVP-#42()
+   44  1970-01-01 00:17:23.000043 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *AVP-#43() *AVP-#43() *AVP-#43() *AVP-#43()
+   45  1970-01-01 00:17:24.000044 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *AVP-#44() *AVP-#44() *AVP-#44() *AVP-#44()
+   46  1970-01-01 00:17:25.000045 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *AVP-#45() *AVP-#45() *AVP-#45() *AVP-#45()
+   47  1970-01-01 00:17:26.000046 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *PPP_DISCON_CC(AVP too short) *PPP_DISCON_CC(AVP too short) *PPP_DISCON_CC(AVP too short) *PPP_DISCON_CC(414e, 5b68 Direction-#117 ^B^O^\)6CP]jw^D^Q^^+8ER_ly^F^S -:)
+   48  1970-01-01 00:17:27.000047 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 98)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *AVP-#47() *AVP-#47() *AVP-#47() *AVP-#47()
+   49  1970-01-01 00:17:28.000048 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *MSGTYPE(MSGTYPE-#0) *MSGTYPE(SCCRQ) *MSGTYPE(SCCRP)
+   50  1970-01-01 00:17:29.000049 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *MSGTYPE(SCCCN) *MSGTYPE(StopCCN) *MSGTYPE(MSGTYPE-#5)
+   51  1970-01-01 00:17:30.000050 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *MSGTYPE(HELLO) *MSGTYPE(OCRQ) *MSGTYPE(OCRP)
+   52  1970-01-01 00:17:31.000051 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *MSGTYPE(OCCN) *MSGTYPE(ICRQ) *MSGTYPE(ICRP)
+   53  1970-01-01 00:17:32.000052 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *MSGTYPE(ICCN) *MSGTYPE(MSGTYPE-#13) *MSGTYPE(CDN)
+   54  1970-01-01 00:17:33.000053 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *MSGTYPE(WEN) *MSGTYPE(SLI) *MSGTYPE(MSGTYPE-#17)
+   55  1970-01-01 00:17:34.000054 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *MSGTYPE(MSGTYPE-#18) *MSGTYPE(MSGTYPE-#19) *MSGTYPE(MSGTYPE-#20)
+   56  1970-01-01 00:17:35.000055 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 73)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *MSGTYPE(MSGTYPE-#21) *RESULT_CODE(2/6 hello) *RESULT_CODE(2/6)
+   57  1970-01-01 00:17:36.000056 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 65)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *RESULT_CODE(2) *RESULT_CODE(2 AVP too short) *PROTO_VER(1.0)
+   58  1970-01-01 00:17:37.000057 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 70)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *FRAMING_CAP(AS) *FRAMING_CAP() *BEARER_CAP(AD)
+   59  1970-01-01 00:17:38.000058 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 74)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *Q931_CC(16, 05) *Q931_CC(16, 05 advice) *BEARER_TYPE(AD)
+   60  1970-01-01 00:17:39.000059 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 66)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *FRAMING_TYPE(AS) *PROXY_AUTH_TYPE(MS-CHAPv1) *PROXY_AUTH_TYPE(CHAP)
+   61  1970-01-01 00:17:40.000060 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 92)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *PROXY_AUTH_ID(7) *CALL_ERRORS(CRCErr=1 FrameErr=2 HardOver=3 BufOver=4 Timeout=5 AlignErr=6 ) *CALL_ERRORS(CRCErr=1 AVP too short)
+   62  1970-01-01 00:17:41.000061 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 80)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *ACCM(send=ffffffff recv=00000000 ) *ACCM(AVP too short) *PPP_DISCON_CC(0001, c021 at peer bye)
+   63  1970-01-01 00:17:42.000062 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 71)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *PPP_DISCON_CC(0001, c021 at local) *PPP_DISCON_CC(AVP too short) *?HOST_NAME(???)
+   64  1970-01-01 00:17:43.000063 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 68)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 ASSND_TUN_ID(1) *VENDOR0009:ATTR0005(414e5b6875020f1c) *SEQ_REQUIRED()
+   65  1970-01-01 00:17:44.000064 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 48)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *AVP-#99()
+   66  1970-01-01 00:17:45.000065 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 44)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2  [|l2tp]
+   67  1970-01-01 00:17:46.000066 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 46)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2  [|l2tp]
+   68  1970-01-01 00:17:47.000067 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 40)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 ZLB
+   69  1970-01-01 00:17:48.000068 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 48)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 Length 200 larger than packet
+   70  1970-01-01 00:17:49.000069 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 48)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 Length 6 smaller than header length
+   71  1970-01-01 00:17:50.000070 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 48)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TS](20/3)Ns=4,Nr=1 No length
+   72  1970-01-01 00:17:51.000071 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 48)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLSOP](3/4)Ns=1,Nr=2 [|l2tp]
+   73  1970-01-01 00:17:52.000072 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 71)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[](5/6) {IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 33)
+    10.0.0.1.1 > 10.0.0.2.2: UDP, length 5}
+   74  1970-01-01 00:17:53.000073 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 75)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[S](5/6)Ns=1,Nr=2 {IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 33)
+    10.0.0.1.1 > 10.0.0.2.2: UDP, length 5}
+   75  1970-01-01 00:17:54.000074 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 75)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[O](5/6) {IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 33)
+    10.0.0.1.1 > 10.0.0.2.2: UDP, length 5}
+   76  1970-01-01 00:17:55.000075 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 71)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[P](5/6) {IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 33)
+    10.0.0.1.1 > 10.0.0.2.2: UDP, length 5}
+   77  1970-01-01 00:17:56.000076 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 75)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[LO](5/6) Length 64 larger than packet
+   78  1970-01-01 00:17:57.000077 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 73)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[L](5/6) Length 4 smaller than header length
+   79  1970-01-01 00:17:58.000078 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 36)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[O](5/6) [|l2tp]
+   80  1970-01-01 00:17:59.000079 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 32)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2f:
+   81  1970-01-01 00:18:00.000080 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 32)
+    10.0.0.1.1701 > 10.0.0.2.1701:  Unknown Version, neither L2F(1) nor L2TP(2)
+   82  1970-01-01 00:18:01.000081 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 30)
+    10.0.0.1.1701 > 10.0.0.2.1701:  Unknown Version, neither L2F(1) nor L2TP(2)
+   83  1970-01-01 00:18:02.000082 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.1701 > 10.0.0.2.1701:  [|l2tp]
+   84  1970-01-01 00:18:03.000083 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.1701 > 10.0.0.2.1701:  [|l2tp]
+   85  1970-01-01 00:18:04.000084 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS] [|l2tp]
+   86  1970-01-01 00:18:05.000085 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS] [|l2tp]
+   87  1970-01-01 00:18:06.000086 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS] [|l2tp]
+   88  1970-01-01 00:18:07.000087 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS] [|l2tp]
+   89  1970-01-01 00:18:08.000088 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/ [|l2tp]
+   90  1970-01-01 00:18:09.000089 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/ [|l2tp]
+   91  1970-01-01 00:18:10.000090 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4) [|l2tp]
+   92  1970-01-01 00:18:11.000091 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4) [|l2tp]
+   93  1970-01-01 00:18:12.000092 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1, [|l2tp]
+   94  1970-01-01 00:18:13.000093 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1, [|l2tp]
+   95  1970-01-01 00:18:14.000094 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2  [|l2tp]
+   96  1970-01-01 00:18:15.000095 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2  [|l2tp]
+   97  1970-01-01 00:18:16.000096 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2  [|l2tp]
+   98  1970-01-01 00:18:17.000097 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2  [|l2tp]
+   99  1970-01-01 00:18:18.000098 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2  [|l2tp]
+  100  1970-01-01 00:18:19.000099 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2  [|l2tp]
+  101  1970-01-01 00:18:20.000100 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2  [|l2tp]
+  102  1970-01-01 00:18:21.000101 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2  [|l2tp]
+  103  1970-01-01 00:18:22.000102 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *MSGTYPE(HELLO)  [|l2tp]
+  104  1970-01-01 00:18:23.000103 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *MSGTYPE(HELLO)  [|l2tp]
+  105  1970-01-01 00:18:24.000104 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *MSGTYPE(HELLO)  [|l2tp]
+  106  1970-01-01 00:18:25.000105 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *MSGTYPE(HELLO)  [|l2tp]
+  107  1970-01-01 00:18:26.000106 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *MSGTYPE(HELLO)  [|l2tp]
+  108  1970-01-01 00:18:27.000107 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *MSGTYPE(HELLO)  [|l2tp]
+  109  1970-01-01 00:18:28.000108 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *MSGTYPE(HELLO)  [|l2tp]
+  110  1970-01-01 00:18:29.000109 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *MSGTYPE(HELLO)  [|l2tp]
+  111  1970-01-01 00:18:30.000110 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *MSGTYPE(HELLO) *MSGTYPE(OCRQ)  [|l2tp]
+  112  1970-01-01 00:18:31.000111 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *MSGTYPE(HELLO) *MSGTYPE(OCRQ)  [|l2tp]
+  113  1970-01-01 00:18:32.000112 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *MSGTYPE(HELLO) *MSGTYPE(OCRQ)  [|l2tp]
+  114  1970-01-01 00:18:33.000113 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *MSGTYPE(HELLO) *MSGTYPE(OCRQ)  [|l2tp]
+  115  1970-01-01 00:18:34.000114 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *MSGTYPE(HELLO) *MSGTYPE(OCRQ)  [|l2tp]
+  116  1970-01-01 00:18:35.000115 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *MSGTYPE(HELLO) *MSGTYPE(OCRQ)  [|l2tp]
+  117  1970-01-01 00:18:36.000116 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *MSGTYPE(HELLO) *MSGTYPE(OCRQ)  [|l2tp]
+  118  1970-01-01 00:18:37.000117 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto UDP (17), length 64)
+    10.0.0.1.1701 > 10.0.0.2.1701:  l2tp:[TLS](3/4)Ns=1,Nr=2 *MSGTYPE(HELLO) *MSGTYPE(OCRQ)  [|l2tp]

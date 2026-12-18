@@ -97,6 +97,8 @@ rsvp-vv rsvp.pcap rsvp-vv.out -vv
 slow slow.pcap slow.out
 slow-v slow.pcap slow-v.out -v
 slow-vv slow.pcap slow-vv.out -vv
+l2tp l2tp.pcap l2tp.out
+l2tp-v l2tp.pcap l2tp-v.out -v
 juniper_ggsn juniper_ggsn.pcap juniper_ggsn.out
 juniper_ggsn-evv juniper_ggsn.pcap juniper_ggsn-evv.out -evv
 juniper_es juniper_es.pcap juniper_es.out

@@ -1144,9 +1144,44 @@ def slow():
     return DLT_EN10MB, frames, ['', '-v', '-vv']
 
 
+def l2tp():
+    """print-l2tp.c, l2tp_print on UDP port 1701."""
+    def avp(attr, value, flags=0x8000, vendor=0):
+        return struct.pack('>HHH', flags | (6 + len(value)), vendor, attr) + value
+
+    def control(avps, flags=0xc802, length=None):
+        body = struct.pack('>HHHH', 3, 4, 1, 2) + b''.join(avps)
+        return struct.pack('>HH', flags, 4 + len(body) if length is None else length) + body
+    pattern = bytes((i * 13 + 0x41) & 0x7f or 0x41 for i in range(30))
+    sweep = [avp(a, v) for a in range(48) for v in (b'', b'\x00', b'\x00\x01\x02', pattern)]
+    values = ([avp(0, struct.pack('>H', t)) for t in range(22)]
+              + [avp(1, b'\x00\x02\x00\x06hello'), avp(1, b'\x00\x02\x00\x06'), avp(1, b'\x00\x02'), avp(1, b'\x00\x02\x00'),
+                 avp(2, b'\x01\x00'), avp(3, b'\x00\x00\x00\x03'), avp(3, b'\x00\x00\x00\x00'), avp(4, b'\x00\x00\x00\x03'),
+                 avp(12, b'\x00\x10\x05'), avp(12, b'\x00\x10\x05advice'), avp(18, b'\x00\x00\x00\x03'),
+                 avp(19, b'\x00\x00\x00\x03'), avp(29, b'\x00\x05'), avp(29, b'\x00\x02'), avp(32, b'\x00\x07'),
+                 avp(34, b'\x00\x00' + struct.pack('>IIIIII', 1, 2, 3, 4, 5, 6)), avp(34, b'\x00\x00\x00\x00\x00\x01'),
+                 avp(35, b'\x00\x00\xff\xff\xff\xff\x00\x00\x00\x00'), avp(35, b'\x00\x00\xff\xff'),
+                 avp(46, b'\x00\x01\xc0\x21\x01bye'), avp(46, b'\x00\x01\xc0\x21\x02'), avp(46, b'\x00\x01\xc0\x21'),
+                 avp(7, b'host', flags=0xc000), avp(9, b'\x00\x01', flags=0x0000),
+                 avp(5, pattern[:8], vendor=9), avp(39, b''), avp(99, b'\x01\x02')])
+    msgs = [control(sweep[i:i + 4]) for i in range(0, len(sweep), 4)]
+    msgs += [control(values[i:i + 3]) for i in range(0, len(values), 3)]
+    msgs += [control([b'\x80\x04\x00\x00']), control([b'\x80\x40\x00\x00\x00\x00']), control([]),
+             control([avp(0, b'\x00\x01')], length=200), control([avp(0, b'\x00\x01')], length=6),
+             control([avp(0, b'\x00\x01')], flags=0x8802), control([avp(0, b'\x00\x01')], flags=0xcb02)]
+    ppp = b'\xff\x03\x00\x21' + ipv4(17, struct.pack('>HHHH', 1, 2, 13, 0) + b'hello')
+    msgs += [b'\x00\x02\x00\x05\x00\x06' + ppp, b'\x08\x02\x00\x05\x00\x06\x00\x01\x00\x02' + ppp,
+             b'\x02\x02\x00\x05\x00\x06\x00\x02\xaa\xbb' + ppp, b'\x01\x02\x00\x05\x00\x06' + ppp,
+             b'\x42\x02\x00\x40\x00\x05\x00\x06\x00\x00' + ppp, b'\x40\x02\x00\x04\x00\x05\x00\x06' + ppp,
+             b'\x02\x02\x00\x05\x00\x06\x00\x40', b'\x00\x01\x00\x05', b'\x00\x03\x00\x05', b'\x00\x0f']
+    frames = [ether(0x0800, udp_ports(1701, 1701, m)) for m in msgs]
+    frames += cuts(frames[len(sweep) // 4 + 2], IP_START + 8)
+    return DLT_EN10MB, frames, ['', '-v']
+
+
 PRINTERS = [carp, mobile, egp, beep, msdp, ap1394, symantec, ipfc, enc, zep, mpcp,
             realtek, rpc, cnfp, lwapp, token, fddi, lane, ppi, bt, usb, usb_mmapped, pflog,
-            wpan, wpan_ie, wpan_mp, ltalk, atalk, lwres, sll, sll2, aodv, lmp, rsvp, slow] + [
+            wpan, wpan_ie, wpan_mp, ltalk, atalk, lwres, sll, sll2, aodv, lmp, rsvp, slow, l2tp] + [
             juniper_printer(name) for name in juniper_bodies()]
 
 
