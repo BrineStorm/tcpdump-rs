@@ -3,7 +3,8 @@
 Upstream: tcpdump 4.99.7, tag `tcpdump-4.99.7`. Capture files are read the way libpcap 1.11.1
 reads them.
 
-Version 0.1.0 is published on crates.io as `tcpdump-rs`.
+Version 0.1.0 is published on crates.io as `tcpdump-rs`. Version 0.1.1 is ready and waits for
+a day of fuzzing without findings.
 
 Original test suite: 642 of 642 tests pass, 11 more are skipped by the build settings. The
 test run stands for a build with libcrypto. With the feature `smb` it stands for a build with
@@ -214,14 +215,15 @@ programs written by hand pass, 2 more are skipped.
 - Fuzzing. `maint/fuzz.py` damages the captures of the tests of the original and of this
   project, pcapng included, with the options `-T`, `-M` and `-E` of their tests. It compares
   the port with a build of the original, and a build with AddressSanitizer catches the crashes
-  of the original. `maint/fuzz_cov.py` reports how much of each printer the cases reach.
+  of the original. `maint/fuzz_cov.py` reports how much of each printer the cases reach, 78% of
+  the lines of all printers.
 - Windows. Lines end with CR LF like in the text mode of the original, and a dump file turns the
   standard output binary. `-z` is an invalid option like in the Windows build of the original.
 
 ## Next
 
 - Captures for the printers that the fuzzer reaches least, by `target/fuzz/coverage.txt`.
-  These are RX, OpenFlow 1.3, ForCES, Zephyr, PPTP, Sun RPC, RIPng, LWAPP and LWRES.
+  These are Zephyr, RIPng, WB, IPX, ARCNET, RPKI-RTR, VQP and ForCES.
 - A comparison of speed with the original.
 
 ## Deliberate differences
