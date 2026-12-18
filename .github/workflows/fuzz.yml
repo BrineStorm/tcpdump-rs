@@ -48,6 +48,8 @@ jobs:
           sudo apt-get install -y cmake flex bison libssl-dev
           sh maint/build-oracle.sh
       - run: cargo build --release -p tcpdump-rs
+      # The build with the SMB printer is not tested anywhere else.
+      - run: cargo check -p tcpdump-rs --features smb --all-targets
       - name: Fuzz
         run: python3 -I maint/fuzz.py --minutes "${{ inputs.minutes || '170' }}" --port target/release/tcpdump
       - name: Summary

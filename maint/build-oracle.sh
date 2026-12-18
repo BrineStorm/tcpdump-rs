@@ -6,7 +6,10 @@
 # statically, like the build that the expected outputs come from.
 # With SMB=1 the build has the SMB printer and goes to target/oracle-smb.
 # LIBPCAP names another folder of libpcap sources and OUT another output
-# folder, for a build with another version of libpcap.
+# folder, for a build with another version of libpcap. CFLAGS gives flags
+# of the C compiler, such as these for the fuzzer:
+#     CFLAGS="-fsanitize=address -fno-omit-frame-pointer -g" OUT=target/oracle-asan
+#     CFLAGS="--coverage -O0" OUT=target/oracle-cov
 #
 # Usage: sh maint/build-oracle.sh   (from the root of the project)
 set -eu
@@ -23,9 +26,11 @@ out="${OUT:-$out}"
 case "$out" in /*) ;; *) out="$root/$out" ;; esac
 libpcap="$root/${LIBPCAP:-upstream-libpcap}"
 jobs=$(nproc)
+cflags="${CFLAGS:-}"
 
 cmake -S "$libpcap" -B "$out/libpcap" \
     -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+    -DCMAKE_C_FLAGS="$cflags" \
     -DCMAKE_INSTALL_PREFIX="$out/root" \
     -DBUILD_SHARED_LIBS=OFF \
     -DDISABLE_DBUS=ON -DDISABLE_RDMA=ON -DDISABLE_BLUETOOTH=ON \
@@ -35,6 +40,7 @@ cmake --install "$out/libpcap"
 
 cmake -S "$root/upstream" -B "$out/tcpdump" \
     -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+    -DCMAKE_C_FLAGS="$cflags" \
     -DCMAKE_INSTALL_PREFIX="$out/root" \
     -DCMAKE_PREFIX_PATH="$out/root" \
     -DWITH_CRYPTO=ON \

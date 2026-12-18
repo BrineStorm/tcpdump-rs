@@ -211,13 +211,17 @@ programs written by hand pass, 2 more are skipped.
   `tests/cve` for fixes that came without a test. 120 of the 125 CVEs have tests, and a test
   checks that all of them pass. The other five are about `-V`, `-F` and SMB code that no
   packet reaches.
+- Fuzzing. `maint/fuzz.py` damages the captures of the tests of the original and of this
+  project, pcapng included, with the options `-T`, `-M` and `-E` of their tests. It compares
+  the port with a build of the original, and a build with AddressSanitizer catches the crashes
+  of the original. `maint/fuzz_cov.py` reports how much of each printer the cases reach.
 - Windows. Lines end with CR LF like in the text mode of the original, and a dump file turns the
   standard output binary. `-z` is an invalid option like in the Windows build of the original.
 
 ## Next
 
-- The fuzzer also damages the captures of `tests/printers`, `tests/smb`, `tests/signed` and
-  `tests/regress`, and reports how many cases reach each printer.
+- Captures for the printers that the fuzzer reaches least, by `target/fuzz/coverage.txt`.
+  These are RX, OpenFlow 1.3, ForCES, Zephyr, PPTP, Sun RPC, RIPng, LWAPP and LWRES.
 - A comparison of speed with the original.
 
 ## Deliberate differences
