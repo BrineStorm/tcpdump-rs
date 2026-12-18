@@ -1,0 +1,2720 @@
+    1  1970-01-01 00:16:40.000000 LACPv1, length 64
+	Actor Information TLV (0x01), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Partner Information TLV (0x02), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Collector Information TLV (0x03), length 16
+	  Max Delay 10
+	Unknown TLV (0x09), length 4
+	  0x0000:  0102
+	Terminator TLV (0x00), length 0
+    2  1970-01-01 00:16:41.000001 LACPv1, length 18
+	Actor Information TLV (0x01), length 16
+	    ERROR: illegal length - should be 20
+    3  1970-01-01 00:16:42.000002 LACPv1, length 16
+	Collector Information TLV (0x03), length 14
+	    ERROR: illegal length - should be 16
+    4  1970-01-01 00:16:43.000003 LACPv1, length 4
+	Actor Information TLV (0x01), length 1
+	    ERROR: illegal length - should be >= 2
+    5  1970-01-01 00:16:44.000004 LACPv1, length 22
+	Actor Information TLV (0x01), length 64
+		 packet is too short
+    6  1970-01-01 00:16:45.000005 LACP version 2 packet not supported
+    7  1970-01-01 00:16:46.000006 
+		 packet is too short
+    8  1970-01-01 00:16:47.000007 MARKERv1, length 24
+	Marker Information TLV (0x01), length 16
+	  Request System 00:11:22:33:44:55, Request Port 5, Request Transaction ID 0x00000009
+	Unknown TLV (0x02), length 4
+	  0x0000:  aabb
+	Terminator TLV (0x00), length 0
+    9  1970-01-01 00:16:48.000008 MARKERv1, length 14
+	Marker Information TLV (0x01), length 12
+	    ERROR: illegal length - should be 16
+   10  1970-01-01 00:16:49.000009 MARKER version 3 packet not supported
+   11  1970-01-01 00:16:50.000010 
+		 packet is too short
+   12  1970-01-01 00:16:51.000011 unknown (5), length 4
+	0x0000:  0501 0203
+   13  1970-01-01 00:16:52.000012 unknown (10), length 4
+	0x0000:  0a00 0000
+   14  1970-01-01 00:16:53.000013 
+		 packet is too short
+   15  1970-01-01 00:16:54.000014 OAM, length 1
+		 packet is too short
+   16  1970-01-01 00:16:55.000015 LACPv1, length 3
+		 packet is too short
+   17  1970-01-01 00:16:56.000016 OAM, length 48
+	Code Information OAM PDU, Flags [Local Stable, Remote Stable]
+	  Local Information Type (1), length 16
+	    OAM-Version 1, Revision 2
+	    State-Parser-Action looping back, State-MUX-Action discarding
+	    OAM-Config Flags [Active, Unidirectional, Remote-Loopback, Link-Events, Variable-Retrieval], OAM-PDU-Config max-PDU size 1518
+	    OUI Broadcom (0x001018), Vendor-Private 0x00000003
+	  Remote Information Type (2), length 16
+	    OAM-Version 1, Revision 2
+	    State-Parser-Action looping back, State-MUX-Action discarding
+	    OAM-Config Flags [Active, Unidirectional, Remote-Loopback, Link-Events, Variable-Retrieval], OAM-PDU-Config max-PDU size 1518
+	    OUI Broadcom (0x001018), Vendor-Private 0x00000003
+	  Organization specific Information Type (254), length 6
+	  0x0000:  fe06 0010 1800
+	  Reserved Information Type (7), length 4
+	  0x0000:  0704 0102
+	  End of TLV marker Information Type (0), length 0
+   18  1970-01-01 00:16:57.000017 OAM, length 16
+	Code Information OAM PDU, Flags [none]
+	  Local Information Type (1), length 12
+	    ERROR: illegal length - should be 16
+	  0x0000:  010c 0100 0205 1f05 ee00 1018
+   19  1970-01-01 00:16:58.000018 OAM, length 6
+	Code Information OAM PDU, Flags [none]
+	  Local Information Type (1), length 1
+	    ERROR: illegal length - should be >= 2
+   20  1970-01-01 00:16:59.000019 OAM, length 20
+	Code Information OAM PDU, Flags [none]
+	  Local Information Type (1), length 64
+		 packet is too short
+   21  1970-01-01 00:17:00.000020 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+   22  1970-01-01 00:17:01.000021 OAM, length 38
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 32
+	    ERROR: illegal length - should be 40
+	  0x0000:  0120 0102 0000 0000 0000 000a 0000 0000
+	  0x0010:  0000 0014 0000 0000 0000 001e 0000 0000
+   23  1970-01-01 00:17:02.000022 OAM, length 8
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 1
+	    ERROR: illegal length - should be >= 2
+   24  1970-01-01 00:17:03.000023 OAM, length 5
+	Code Event Notification OAM PDU, Flags [none]
+		 packet is too short
+   25  1970-01-01 00:17:04.000024 OAM, length 4
+	Code Event Notification OAM PDU, Flags [none]
+		 packet is too short
+   26  1970-01-01 00:17:05.000025 OAM, length 46
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 96
+		 packet is too short
+   27  1970-01-01 00:17:06.000026 OAM, length 9
+	Code Variable Request OAM PDU, Flags [none]
+	  0x0000:  0700 0102 03
+   28  1970-01-01 00:17:07.000027 OAM, length 9
+	Code Variable Response OAM PDU, Flags [none]
+	  0x0000:  0700 0102 03
+   29  1970-01-01 00:17:08.000028 OAM, length 5
+	Code Loopback Control OAM PDU, Flags [none]
+	  Command Enable OAM Remote Loopback (1)
+   30  1970-01-01 00:17:09.000029 OAM, length 5
+	Code Loopback Control OAM PDU, Flags [none]
+	  Command Disable OAM Remote Loopback (2)
+   31  1970-01-01 00:17:10.000030 OAM, length 5
+	Code Loopback Control OAM PDU, Flags [none]
+	  Command Unknown (7)
+   32  1970-01-01 00:17:11.000031 OAM, length 4
+	Code Loopback Control OAM PDU, Flags [none]
+		 packet is too short
+   33  1970-01-01 00:17:12.000032 OAM, length 8
+	Code Vendor Private OAM PDU, Flags [Link Fault, Dying Gasp, Critical Event, Local Evaluating, Local Stable, Remote Evaluating, Remote Stable]
+	  0x0000:  0010 1801
+   34  1970-01-01 00:17:13.000033 OAM, length 6
+	Code Unknown (9) OAM PDU, Flags [none]
+	  0x0000:  0102
+   35  1970-01-01 00:17:14.000034  [|slow]
+   36  1970-01-01 00:17:15.000035  [|slow]
+   37  1970-01-01 00:17:16.000036 LACPv1, length 64 [|slow]
+   38  1970-01-01 00:17:17.000037 LACPv1, length 64 [|slow]
+   39  1970-01-01 00:17:18.000038 LACPv1, length 64
+	Actor Information TLV (0x01), length 20 [|slow]
+   40  1970-01-01 00:17:19.000039 LACPv1, length 64
+	Actor Information TLV (0x01), length 20 [|slow]
+   41  1970-01-01 00:17:20.000040 LACPv1, length 64
+	Actor Information TLV (0x01), length 20 [|slow]
+   42  1970-01-01 00:17:21.000041 LACPv1, length 64
+	Actor Information TLV (0x01), length 20 [|slow]
+   43  1970-01-01 00:17:22.000042 LACPv1, length 64
+	Actor Information TLV (0x01), length 20 [|slow]
+   44  1970-01-01 00:17:23.000043 LACPv1, length 64
+	Actor Information TLV (0x01), length 20 [|slow]
+   45  1970-01-01 00:17:24.000044 LACPv1, length 64
+	Actor Information TLV (0x01), length 20 [|slow]
+   46  1970-01-01 00:17:25.000045 LACPv1, length 64
+	Actor Information TLV (0x01), length 20 [|slow]
+   47  1970-01-01 00:17:26.000046 LACPv1, length 64
+	Actor Information TLV (0x01), length 20 [|slow]
+   48  1970-01-01 00:17:27.000047 LACPv1, length 64
+	Actor Information TLV (0x01), length 20 [|slow]
+   49  1970-01-01 00:17:28.000048 LACPv1, length 64
+	Actor Information TLV (0x01), length 20 [|slow]
+   50  1970-01-01 00:17:29.000049 LACPv1, length 64
+	Actor Information TLV (0x01), length 20 [|slow]
+   51  1970-01-01 00:17:30.000050 LACPv1, length 64
+	Actor Information TLV (0x01), length 20 [|slow]
+   52  1970-01-01 00:17:31.000051 LACPv1, length 64
+	Actor Information TLV (0x01), length 20 [|slow]
+   53  1970-01-01 00:17:32.000052 LACPv1, length 64
+	Actor Information TLV (0x01), length 20 [|slow]
+   54  1970-01-01 00:17:33.000053 LACPv1, length 64
+	Actor Information TLV (0x01), length 20 [|slow]
+   55  1970-01-01 00:17:34.000054 LACPv1, length 64
+	Actor Information TLV (0x01), length 20 [|slow]
+   56  1970-01-01 00:17:35.000055 LACPv1, length 64
+	Actor Information TLV (0x01), length 20 [|slow]
+   57  1970-01-01 00:17:36.000056 LACPv1, length 64
+	Actor Information TLV (0x01), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing] [|slow]
+   58  1970-01-01 00:17:37.000057 LACPv1, length 64
+	Actor Information TLV (0x01), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing] [|slow]
+   59  1970-01-01 00:17:38.000058 LACPv1, length 64
+	Actor Information TLV (0x01), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Partner Information TLV (0x02), length 20 [|slow]
+   60  1970-01-01 00:17:39.000059 LACPv1, length 64
+	Actor Information TLV (0x01), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Partner Information TLV (0x02), length 20 [|slow]
+   61  1970-01-01 00:17:40.000060 LACPv1, length 64
+	Actor Information TLV (0x01), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Partner Information TLV (0x02), length 20 [|slow]
+   62  1970-01-01 00:17:41.000061 LACPv1, length 64
+	Actor Information TLV (0x01), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Partner Information TLV (0x02), length 20 [|slow]
+   63  1970-01-01 00:17:42.000062 LACPv1, length 64
+	Actor Information TLV (0x01), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Partner Information TLV (0x02), length 20 [|slow]
+   64  1970-01-01 00:17:43.000063 LACPv1, length 64
+	Actor Information TLV (0x01), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Partner Information TLV (0x02), length 20 [|slow]
+   65  1970-01-01 00:17:44.000064 LACPv1, length 64
+	Actor Information TLV (0x01), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Partner Information TLV (0x02), length 20 [|slow]
+   66  1970-01-01 00:17:45.000065 LACPv1, length 64
+	Actor Information TLV (0x01), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Partner Information TLV (0x02), length 20 [|slow]
+   67  1970-01-01 00:17:46.000066 LACPv1, length 64
+	Actor Information TLV (0x01), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Partner Information TLV (0x02), length 20 [|slow]
+   68  1970-01-01 00:17:47.000067 LACPv1, length 64
+	Actor Information TLV (0x01), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Partner Information TLV (0x02), length 20 [|slow]
+   69  1970-01-01 00:17:48.000068 LACPv1, length 64
+	Actor Information TLV (0x01), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Partner Information TLV (0x02), length 20 [|slow]
+   70  1970-01-01 00:17:49.000069 LACPv1, length 64
+	Actor Information TLV (0x01), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Partner Information TLV (0x02), length 20 [|slow]
+   71  1970-01-01 00:17:50.000070 LACPv1, length 64
+	Actor Information TLV (0x01), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Partner Information TLV (0x02), length 20 [|slow]
+   72  1970-01-01 00:17:51.000071 LACPv1, length 64
+	Actor Information TLV (0x01), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Partner Information TLV (0x02), length 20 [|slow]
+   73  1970-01-01 00:17:52.000072 LACPv1, length 64
+	Actor Information TLV (0x01), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Partner Information TLV (0x02), length 20 [|slow]
+   74  1970-01-01 00:17:53.000073 LACPv1, length 64
+	Actor Information TLV (0x01), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Partner Information TLV (0x02), length 20 [|slow]
+   75  1970-01-01 00:17:54.000074 LACPv1, length 64
+	Actor Information TLV (0x01), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Partner Information TLV (0x02), length 20 [|slow]
+   76  1970-01-01 00:17:55.000075 LACPv1, length 64
+	Actor Information TLV (0x01), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Partner Information TLV (0x02), length 20 [|slow]
+   77  1970-01-01 00:17:56.000076 LACPv1, length 64
+	Actor Information TLV (0x01), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Partner Information TLV (0x02), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing] [|slow]
+   78  1970-01-01 00:17:57.000077 LACPv1, length 64
+	Actor Information TLV (0x01), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Partner Information TLV (0x02), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing] [|slow]
+   79  1970-01-01 00:17:58.000078 LACPv1, length 64
+	Actor Information TLV (0x01), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Partner Information TLV (0x02), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Collector Information TLV (0x03), length 16 [|slow]
+   80  1970-01-01 00:17:59.000079 LACPv1, length 64
+	Actor Information TLV (0x01), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Partner Information TLV (0x02), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Collector Information TLV (0x03), length 16 [|slow]
+   81  1970-01-01 00:18:00.000080 LACPv1, length 64
+	Actor Information TLV (0x01), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Partner Information TLV (0x02), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Collector Information TLV (0x03), length 16 [|slow]
+   82  1970-01-01 00:18:01.000081 LACPv1, length 64
+	Actor Information TLV (0x01), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Partner Information TLV (0x02), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Collector Information TLV (0x03), length 16 [|slow]
+   83  1970-01-01 00:18:02.000082 LACPv1, length 64
+	Actor Information TLV (0x01), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Partner Information TLV (0x02), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Collector Information TLV (0x03), length 16 [|slow]
+   84  1970-01-01 00:18:03.000083 LACPv1, length 64
+	Actor Information TLV (0x01), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Partner Information TLV (0x02), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Collector Information TLV (0x03), length 16 [|slow]
+   85  1970-01-01 00:18:04.000084 LACPv1, length 64
+	Actor Information TLV (0x01), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Partner Information TLV (0x02), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Collector Information TLV (0x03), length 16 [|slow]
+   86  1970-01-01 00:18:05.000085 LACPv1, length 64
+	Actor Information TLV (0x01), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Partner Information TLV (0x02), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Collector Information TLV (0x03), length 16 [|slow]
+   87  1970-01-01 00:18:06.000086 LACPv1, length 64
+	Actor Information TLV (0x01), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Partner Information TLV (0x02), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Collector Information TLV (0x03), length 16 [|slow]
+   88  1970-01-01 00:18:07.000087 LACPv1, length 64
+	Actor Information TLV (0x01), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Partner Information TLV (0x02), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Collector Information TLV (0x03), length 16 [|slow]
+   89  1970-01-01 00:18:08.000088 LACPv1, length 64
+	Actor Information TLV (0x01), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Partner Information TLV (0x02), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Collector Information TLV (0x03), length 16 [|slow]
+   90  1970-01-01 00:18:09.000089 LACPv1, length 64
+	Actor Information TLV (0x01), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Partner Information TLV (0x02), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Collector Information TLV (0x03), length 16 [|slow]
+   91  1970-01-01 00:18:10.000090 LACPv1, length 64
+	Actor Information TLV (0x01), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Partner Information TLV (0x02), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Collector Information TLV (0x03), length 16 [|slow]
+   92  1970-01-01 00:18:11.000091 LACPv1, length 64
+	Actor Information TLV (0x01), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Partner Information TLV (0x02), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Collector Information TLV (0x03), length 16 [|slow]
+   93  1970-01-01 00:18:12.000092 LACPv1, length 64
+	Actor Information TLV (0x01), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Partner Information TLV (0x02), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Collector Information TLV (0x03), length 16
+	  Max Delay 10 [|slow]
+   94  1970-01-01 00:18:13.000093 LACPv1, length 64
+	Actor Information TLV (0x01), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Partner Information TLV (0x02), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Collector Information TLV (0x03), length 16
+	  Max Delay 10 [|slow]
+   95  1970-01-01 00:18:14.000094 LACPv1, length 64
+	Actor Information TLV (0x01), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Partner Information TLV (0x02), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Collector Information TLV (0x03), length 16
+	  Max Delay 10
+	Unknown TLV (0x09), length 4 [|slow]
+   96  1970-01-01 00:18:15.000095 LACPv1, length 64
+	Actor Information TLV (0x01), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Partner Information TLV (0x02), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Collector Information TLV (0x03), length 16
+	  Max Delay 10
+	Unknown TLV (0x09), length 4 [|slow]
+   97  1970-01-01 00:18:16.000096 LACPv1, length 64
+	Actor Information TLV (0x01), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Partner Information TLV (0x02), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Collector Information TLV (0x03), length 16
+	  Max Delay 10
+	Unknown TLV (0x09), length 4
+	  0x0000:  0102 [|slow]
+   98  1970-01-01 00:18:17.000097 LACPv1, length 64
+	Actor Information TLV (0x01), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Partner Information TLV (0x02), length 20
+	  System 00:11:22:33:44:55, System Priority 32768, Key 5, Port 7, Port Priority 128
+	  State Flags [Activity, Aggregation, Synchronization, Collecting, Distributing]
+	Collector Information TLV (0x03), length 16
+	  Max Delay 10
+	Unknown TLV (0x09), length 4
+	  0x0000:  0102 [|slow]
+   99  1970-01-01 00:18:18.000098  [|slow]
+  100  1970-01-01 00:18:19.000099 OAM, length 178 [|slow]
+  101  1970-01-01 00:18:20.000100 OAM, length 178 [|slow]
+  102  1970-01-01 00:18:21.000101 OAM, length 178 [|slow]
+  103  1970-01-01 00:18:22.000102 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none] [|slow]
+  104  1970-01-01 00:18:23.000103 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none] [|slow]
+  105  1970-01-01 00:18:24.000104 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7 [|slow]
+  106  1970-01-01 00:18:25.000105 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7 [|slow]
+  107  1970-01-01 00:18:26.000106 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40 [|slow]
+  108  1970-01-01 00:18:27.000107 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40 [|slow]
+  109  1970-01-01 00:18:28.000108 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40 [|slow]
+  110  1970-01-01 00:18:29.000109 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40 [|slow]
+  111  1970-01-01 00:18:30.000110 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40 [|slow]
+  112  1970-01-01 00:18:31.000111 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40 [|slow]
+  113  1970-01-01 00:18:32.000112 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40 [|slow]
+  114  1970-01-01 00:18:33.000113 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40 [|slow]
+  115  1970-01-01 00:18:34.000114 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40 [|slow]
+  116  1970-01-01 00:18:35.000115 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40 [|slow]
+  117  1970-01-01 00:18:36.000116 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40 [|slow]
+  118  1970-01-01 00:18:37.000117 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40 [|slow]
+  119  1970-01-01 00:18:38.000118 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40 [|slow]
+  120  1970-01-01 00:18:39.000119 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40 [|slow]
+  121  1970-01-01 00:18:40.000120 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40 [|slow]
+  122  1970-01-01 00:18:41.000121 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40 [|slow]
+  123  1970-01-01 00:18:42.000122 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40 [|slow]
+  124  1970-01-01 00:18:43.000123 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40 [|slow]
+  125  1970-01-01 00:18:44.000124 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40 [|slow]
+  126  1970-01-01 00:18:45.000125 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40 [|slow]
+  127  1970-01-01 00:18:46.000126 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40 [|slow]
+  128  1970-01-01 00:18:47.000127 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40 [|slow]
+  129  1970-01-01 00:18:48.000128 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40 [|slow]
+  130  1970-01-01 00:18:49.000129 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40 [|slow]
+  131  1970-01-01 00:18:50.000130 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40 [|slow]
+  132  1970-01-01 00:18:51.000131 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40 [|slow]
+  133  1970-01-01 00:18:52.000132 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40 [|slow]
+  134  1970-01-01 00:18:53.000133 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40 [|slow]
+  135  1970-01-01 00:18:54.000134 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40 [|slow]
+  136  1970-01-01 00:18:55.000135 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40 [|slow]
+  137  1970-01-01 00:18:56.000136 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40 [|slow]
+  138  1970-01-01 00:18:57.000137 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40 [|slow]
+  139  1970-01-01 00:18:58.000138 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40 [|slow]
+  140  1970-01-01 00:18:59.000139 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40 [|slow]
+  141  1970-01-01 00:19:00.000140 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40 [|slow]
+  142  1970-01-01 00:19:01.000141 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40 [|slow]
+  143  1970-01-01 00:19:02.000142 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40 [|slow]
+  144  1970-01-01 00:19:03.000143 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40 [|slow]
+  145  1970-01-01 00:19:04.000144 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5 [|slow]
+  146  1970-01-01 00:19:05.000145 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5 [|slow]
+  147  1970-01-01 00:19:06.000146 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102 [|slow]
+  148  1970-01-01 00:19:07.000147 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102 [|slow]
+  149  1970-01-01 00:19:08.000148 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102 [|slow]
+  150  1970-01-01 00:19:09.000149 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102 [|slow]
+  151  1970-01-01 00:19:10.000150 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  152  1970-01-01 00:19:11.000151 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  153  1970-01-01 00:19:12.000152 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  154  1970-01-01 00:19:13.000153 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  155  1970-01-01 00:19:14.000154 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  156  1970-01-01 00:19:15.000155 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  157  1970-01-01 00:19:16.000156 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  158  1970-01-01 00:19:17.000157 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  159  1970-01-01 00:19:18.000158 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  160  1970-01-01 00:19:19.000159 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  161  1970-01-01 00:19:20.000160 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  162  1970-01-01 00:19:21.000161 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  163  1970-01-01 00:19:22.000162 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  164  1970-01-01 00:19:23.000163 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  165  1970-01-01 00:19:24.000164 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  166  1970-01-01 00:19:25.000165 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  167  1970-01-01 00:19:26.000166 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  168  1970-01-01 00:19:27.000167 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  169  1970-01-01 00:19:28.000168 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  170  1970-01-01 00:19:29.000169 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  171  1970-01-01 00:19:30.000170 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  172  1970-01-01 00:19:31.000171 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  173  1970-01-01 00:19:32.000172 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  174  1970-01-01 00:19:33.000173 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  175  1970-01-01 00:19:34.000174 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  176  1970-01-01 00:19:35.000175 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  177  1970-01-01 00:19:36.000176 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  178  1970-01-01 00:19:37.000177 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  179  1970-01-01 00:19:38.000178 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  180  1970-01-01 00:19:39.000179 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  181  1970-01-01 00:19:40.000180 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  182  1970-01-01 00:19:41.000181 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  183  1970-01-01 00:19:42.000182 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  184  1970-01-01 00:19:43.000183 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  185  1970-01-01 00:19:44.000184 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  186  1970-01-01 00:19:45.000185 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  187  1970-01-01 00:19:46.000186 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  188  1970-01-01 00:19:47.000187 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  189  1970-01-01 00:19:48.000188 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  190  1970-01-01 00:19:49.000189 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  191  1970-01-01 00:19:50.000190 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  192  1970-01-01 00:19:51.000191 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  193  1970-01-01 00:19:52.000192 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  194  1970-01-01 00:19:53.000193 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  195  1970-01-01 00:19:54.000194 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  196  1970-01-01 00:19:55.000195 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  197  1970-01-01 00:19:56.000196 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  198  1970-01-01 00:19:57.000197 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  199  1970-01-01 00:19:58.000198 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  200  1970-01-01 00:19:59.000199 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  201  1970-01-01 00:20:00.000200 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  202  1970-01-01 00:20:01.000201 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  203  1970-01-01 00:20:02.000202 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  204  1970-01-01 00:20:03.000203 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  205  1970-01-01 00:20:04.000204 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  206  1970-01-01 00:20:05.000205 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  207  1970-01-01 00:20:06.000206 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  208  1970-01-01 00:20:07.000207 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  209  1970-01-01 00:20:08.000208 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  210  1970-01-01 00:20:09.000209 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  211  1970-01-01 00:20:10.000210 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  212  1970-01-01 00:20:11.000211 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  213  1970-01-01 00:20:12.000212 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  214  1970-01-01 00:20:13.000213 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  215  1970-01-01 00:20:14.000214 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  216  1970-01-01 00:20:15.000215 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  217  1970-01-01 00:20:16.000216 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  218  1970-01-01 00:20:17.000217 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  219  1970-01-01 00:20:18.000218 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  220  1970-01-01 00:20:19.000219 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  221  1970-01-01 00:20:20.000220 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  222  1970-01-01 00:20:21.000221 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  223  1970-01-01 00:20:22.000222 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  224  1970-01-01 00:20:23.000223 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  225  1970-01-01 00:20:24.000224 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  226  1970-01-01 00:20:25.000225 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  227  1970-01-01 00:20:26.000226 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  228  1970-01-01 00:20:27.000227 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  229  1970-01-01 00:20:28.000228 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  230  1970-01-01 00:20:29.000229 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  231  1970-01-01 00:20:30.000230 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  232  1970-01-01 00:20:31.000231 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  233  1970-01-01 00:20:32.000232 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  234  1970-01-01 00:20:33.000233 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  235  1970-01-01 00:20:34.000234 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  236  1970-01-01 00:20:35.000235 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  237  1970-01-01 00:20:36.000236 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  238  1970-01-01 00:20:37.000237 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  239  1970-01-01 00:20:38.000238 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  240  1970-01-01 00:20:39.000239 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  241  1970-01-01 00:20:40.000240 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  242  1970-01-01 00:20:41.000241 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  243  1970-01-01 00:20:42.000242 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  244  1970-01-01 00:20:43.000243 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  245  1970-01-01 00:20:44.000244 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  246  1970-01-01 00:20:45.000245 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  247  1970-01-01 00:20:46.000246 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  248  1970-01-01 00:20:47.000247 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  249  1970-01-01 00:20:48.000248 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  250  1970-01-01 00:20:49.000249 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  251  1970-01-01 00:20:50.000250 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  252  1970-01-01 00:20:51.000251 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  253  1970-01-01 00:20:52.000252 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  254  1970-01-01 00:20:53.000253 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  255  1970-01-01 00:20:54.000254 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  256  1970-01-01 00:20:55.000255 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  257  1970-01-01 00:20:56.000256 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  258  1970-01-01 00:20:57.000257 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  259  1970-01-01 00:20:58.000258 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  260  1970-01-01 00:20:59.000259 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  261  1970-01-01 00:21:00.000260 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  262  1970-01-01 00:21:01.000261 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  263  1970-01-01 00:21:02.000262 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  264  1970-01-01 00:21:03.000263 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  265  1970-01-01 00:21:04.000264 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  266  1970-01-01 00:21:05.000265 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  267  1970-01-01 00:21:06.000266 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  268  1970-01-01 00:21:07.000267 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  269  1970-01-01 00:21:08.000268 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  270  1970-01-01 00:21:09.000269 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  271  1970-01-01 00:21:10.000270 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  272  1970-01-01 00:21:11.000271 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  273  1970-01-01 00:21:12.000272 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  274  1970-01-01 00:21:13.000273 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  275  1970-01-01 00:21:14.000274 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0
+  276  1970-01-01 00:21:15.000275 OAM, length 178
+	Code Event Notification OAM PDU, Flags [none]
+	  Sequence Number 7
+	  Errored Symbol Period Event Link Event Type (1), length 40
+	    Timestamp 25800 ms, Errored Window 10
+	    Errored Threshold 20
+	    Errors 30
+	    Error Running Total 40
+	    Event Running Total 5
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  Errored Symbol Period Event Link Event Type (1), length 2
+	    ERROR: illegal length - should be 40
+	  0x0000:  0102
+	  End of TLV marker Link Event Type (0), length 0

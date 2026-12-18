@@ -1115,9 +1115,38 @@ def rsvp():
     return DLT_EN10MB, frames, ['', '-v', '-vv']
 
 
+def slow():
+    """print-slow.c, slow_print on the Ethertype 0x8809."""
+    mac = b'\x00\x11\x22\x33\x44\x55'
+    actor = struct.pack('>H', 0x8000) + mac + struct.pack('>HHHB3x', 5, 0x80, 7, 0x3d)
+    lacp_tlvs = (b'\x01\x14' + actor + b'\x02\x14' + actor + b'\x03\x10\x00\x0a' + bytes(12)
+                 + b'\x09\x04\x01\x02' + b'\x00\x00')
+    marker = b'\x01\x10\x00\x05' + mac + b'\x00\x00\x00\x09\x00\x00' + b'\x02\x04\xaa\xbb' + b'\x00\x00'
+    info = struct.pack('>BBBHBBH', 1, 16, 1, 2, 0x05, 0x1f, 1518) + b'\x00\x10\x18' + struct.pack('>I', 3)
+    event = struct.pack('>BBH', 1, 40, 0x0102) + struct.pack('>QQQQI', 10, 20, 30, 40, 5)
+    oams = [b'\x00\x50' + b'\x00' + info + b'\x02\x10' + info[2:] + b'\xfe\x06\x00\x10\x18\x00' + b'\x07\x04\x01\x02'
+            + b'\x00\x00',
+            b'\x00\x00\x00' + b'\x01\x0c' + info[2:12], b'\x00\x00\x00\x01\x01', b'\x00\x00\x00\x01\x40' + info[2:],
+            b'\x00\x00\x01\x00\x07' + event + event[:1] + b'\x02' + event[2:] + b'\x03' + event[1:]
+            + b'\x04' + event[1:] + b'\xfe\x06\x00\x10\x18\x00' + b'\x09\x04\x01\x02' + b'\x00\x00',
+            b'\x00\x00\x01\x00\x07' + b'\x01\x20' + event[2:32], b'\x00\x00\x01\x00\x07\x01\x01',
+            b'\x00\x00\x01\x00', b'\x00\x00\x01', b'\x00\x00\x01\x00\x07\x01\x60' + event[2:],
+            b'\x00\x00\x02\x07\x00\x01\x02\x03', b'\x00\x00\x03\x07\x00\x01\x02\x03',
+            b'\x00\x00\x04\x01', b'\x00\x00\x04\x02', b'\x00\x00\x04\x07', b'\x00\x00\x04',
+            b'\xff\xff\xfe\x00\x10\x18\x01', b'\x00\x00\x09\x01\x02']
+    pdus = ([b'\x01\x01' + lacp_tlvs, b'\x01\x01\x01\x10' + actor[:14], b'\x01\x01\x03\x0e' + bytes(12),
+             b'\x01\x01\x01\x01', b'\x01\x01\x01\x40' + actor, b'\x01\x02' + lacp_tlvs, b'\x01',
+             b'\x02\x01' + marker, b'\x02\x01\x01\x0c' + mac + b'\x00\x00\x00\x09', b'\x02\x03' + marker, b'\x02',
+             b'\x05\x01\x02\x03', b'\x0a\x00\x00\x00', b'', b'\x03', b'\x01\x01\x01']
+            + [b'\x03' + o for o in oams])
+    frames = [ether(0x8809, p) for p in pdus]
+    frames += cuts(frames[0], 14) + cuts(frames[len(pdus) - len(oams) + 4], 14)
+    return DLT_EN10MB, frames, ['', '-v', '-vv']
+
+
 PRINTERS = [carp, mobile, egp, beep, msdp, ap1394, symantec, ipfc, enc, zep, mpcp,
             realtek, rpc, cnfp, lwapp, token, fddi, lane, ppi, bt, usb, usb_mmapped, pflog,
-            wpan, wpan_ie, wpan_mp, ltalk, atalk, lwres, sll, sll2, aodv, lmp, rsvp] + [
+            wpan, wpan_ie, wpan_mp, ltalk, atalk, lwres, sll, sll2, aodv, lmp, rsvp, slow] + [
             juniper_printer(name) for name in juniper_bodies()]
 
 
