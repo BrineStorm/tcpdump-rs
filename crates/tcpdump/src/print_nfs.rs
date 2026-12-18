@@ -564,13 +564,7 @@ fn results_print(
         NFSPROC_FSINFO => parsefsinfo(ndo, rp, dp, nfserr),
         NFSPROC_PATHCONF => parsepathconf(ndo, rp, dp, nfserr),
         _ => {
-            // The original goes on after a cut here without a mark. With
-            // -vv it then reads the verifier at a null pointer, and the
-            // port marks the cut instead.
-            let dp = match parsewccres(ndo, rp, dp, vflag, nfserr) {
-                Err(Goto::Trunc) if vflag <= 1 => return Ok(()),
-                dp => dp?,
-            };
+            let dp = parsewccres(ndo, rp, dp, vflag, nfserr)?;
             if vflag > 1 {
                 nd_print!(ndo, " verf {:x}", get_be_u64(rp, dp)?)?;
             }
@@ -1884,8 +1878,8 @@ mod tests {
                 0,
                 " access ERROR: Permission denied [|nfs]",
             ),
-            // The original leaves a cut of COMMIT unmarked for -v.
-            (NFSPROC_COMMIT, &[0, 1], 1, " commit"),
+            (NFSPROC_COMMIT, &[0, 1], 0, " commit [|nfs]"),
+            (NFSPROC_COMMIT, &[0, 1], 1, " commit [|nfs]"),
             (NFSPROC_COMMIT, &[0, 1], 2, " commit PRE: [|nfs]"),
         ];
         for &(proc, results, vflag, want) in cases {

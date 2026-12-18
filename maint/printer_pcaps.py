@@ -1422,10 +1422,92 @@ def rx():
     return DLT_EN10MB, frames, ['', '-v', '-vvv']
 
 
+def nfs_exchanges(transport):
+    """NFS calls and their replies, matched by xid, over one transport.
+
+    transport(payload, reply) gives the frame of an RPC message from the
+    client, or from the server when reply is true."""
+    xids = [0x1000]
+    fh = bytes(range(32))
+
+    def call(vers, proc, body, prog=100003):
+        xids[0] += 1
+        head = struct.pack('>IIIIIIIIII', xids[0], 0, 2, prog, vers, proc, 0, 0, 0, 0)
+        return transport(head + (struct.pack('>I', 32) + fh if vers == 3 else fh) + body, False)
+
+    def reply(body, stat=0, accept=0):
+        head = struct.pack('>IIIII', xids[0], 1, stat, 0, 0)
+        return transport(head + (struct.pack('>I', accept) if stat == 0 else b'') + body, True)
+
+    ones = struct.pack('>I', 1) * 60
+    names = (struct.pack('>I', 4) + b'abcd') * 30
+    zeros = bytes(240)
+    many = struct.pack('>I', 0x3f) * 60
+    pairs = [(ones, b'\x00\x00\x00\x00' + ones), (names, b'\x00\x00\x00\x00' + names),
+             (zeros, b'\x00\x00\x00\x00' + zeros), (many, b'\x00\x00\x00\x00' + many),
+             (ones, struct.pack('>I', 70) + ones), (ones[:12], b'\x00\x00\x00\x00' + ones[:12])]
+    frames = []
+    for vers, procs in ((2, range(0, 19)), (3, range(0, 23)), (4, (1, 99))):
+        for proc in procs:
+            for req, rep in pairs:
+                frames += [call(vers, proc, req), reply(rep)]
+    return frames
+
+
+def nfs_rejects(transport):
+    """RPC replies to an NFS call that the server rejects or cannot run."""
+    frames = []
+    xid = 0x2000
+    for stat, body in [(1, struct.pack('>III', 0, 2, 3)), (7, b'')] + [
+            (1, struct.pack('>II', 1, why)) for why in (1, 2, 3, 4, 5, 6, 7, 99)] + [
+            (1, struct.pack('>I', 5))] + [(0, struct.pack('>III', 0, 0, a)) for a in (1, 2, 3, 4, 5, 9)] + [
+            (0, struct.pack('>II', 0, 500))]:
+        xid += 1
+        frames.append(transport(struct.pack('>IIIIIIIIII', xid, 0, 2, 100003, 3, 1, 0, 0, 0, 0)
+                                + struct.pack('>I', 32) + bytes(32), False))
+        frames.append(transport(struct.pack('>III', xid, 1, stat) + body, True))
+    return frames
+
+
+def nfs():
+    """print-nfs.c, NFS calls and replies over UDP, TCP and IPv6."""
+    a, b = b'\x0a\x00\x00\x01', b'\x0a\x00\x00\x02'
+    a6, b6 = bytes(15) + b'\x01', bytes(15) + b'\x02'
+
+    def udp4(data, rep):
+        ports = (2049, 800) if rep else (800, 2049)
+        src, dst = (b, a) if rep else (a, b)
+        return ether(0x0800, ipv4(17, struct.pack('>HHHH', *ports, 8 + len(data), 0) + data, src=src, dst=dst))
+
+    def udp6(data, rep):
+        ports = (2049, 800) if rep else (800, 2049)
+        src, dst = (b6, a6) if rep else (a6, b6)
+        payload = struct.pack('>HHHH', *ports, 8 + len(data), 0) + data
+        return ether(0x86dd, struct.pack('>IHBB', 0x60000000, len(payload), 17, 64) + src + dst + payload)
+
+    def tcp4(data, rep):
+        ports = (2049, 800) if rep else (800, 2049)
+        src, dst = (b, a) if rep else (a, b)
+        return ether(0x0800, ipv4(6, tcp(*ports, struct.pack('>I', 0x80000000 | len(data)) + data),
+                                  src=src, dst=dst))
+    frames = nfs_exchanges(udp4) + nfs_rejects(udp4)
+    small = nfs_exchanges(udp6)
+    frames += small[:20] + nfs_rejects(udp6)[:6] + nfs_exchanges(tcp4)[:20] + nfs_rejects(tcp4)[:6]
+    # The calls and replies of version 3 WRITE, number 7, after the 19 of version 2.
+    frames += cuts(frames[314], IP_START + 8) + [frames[314]] + cuts(frames[315], IP_START + 8)
+    return DLT_EN10MB, frames, ['', '-v', '-vv', '-u']
+
+
+def nfs_rpc():
+    """print-nfs.c, NFS replies after -T rpc, which also print the addresses."""
+    _, frames, _ = nfs()
+    return DLT_EN10MB, frames[:72] + frames[562:582], ['-T rpc', '-vT rpc']
+
+
 PRINTERS = [carp, mobile, egp, beep, msdp, ap1394, symantec, ipfc, enc, zep, mpcp,
             realtek, rpc, cnfp, lwapp, token, fddi, lane, ppi, bt, usb, usb_mmapped, pflog,
             wpan, wpan_ie, wpan_mp, ltalk, atalk, lwres, sll, sll2, aodv, lmp, rsvp, slow, l2tp, pgm,
-            dvmrp, cfm, lspping, rx] + [
+            dvmrp, cfm, lspping, rx, nfs, nfs_rpc] + [
             juniper_printer(name) for name in juniper_bodies()]
 
 
