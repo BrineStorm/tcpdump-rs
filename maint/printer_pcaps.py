@@ -951,9 +951,99 @@ def lmp():
     return DLT_EN10MB, frames, ['', '-v', '-vv']
 
 
+def juniper_header(flags=0x01, ext=None):
+    """The header of print-juniper.c, juniper_parse_header, with the magic number "MGC"."""
+    if ext is None:
+        return b'MGC' + bytes([flags])
+    return b'MGC' + bytes([flags | 0x80]) + struct.pack('>H', len(ext)) + ext
+
+
+def juniper_bodies():
+    """What follows the header for each link type of print-juniper.c, as (flags, bytes)."""
+    ip, ip6 = udp_ipv4(), udp_ipv6()
+    junk = b'\x01\x02\x03\x04\x05\x06\x07\x08'
+    oam = b'\x00\x00\x00\x0a' + b'\x18' + bytes(47)
+    mpls = struct.pack('>I', (100 << 12) | 0x100 | 64) + ip
+
+    def as_cookie(c4, c5):
+        return b'\x47\x00\x00\x00' + bytes([c4, c5]) + b'\x01\x28'
+
+    def lsq(*extra):
+        return ([as_cookie(0, 0x00) + ip, as_cookie(0x0c, 0x00) + b'\xff\x03\x00\x21' + ip,
+                 as_cookie(0, 0x10) + ip6, as_cookie(0, 0x20) + mpls,
+                 as_cookie(0, 0x30) + b'\x83\x1b\x01\x00\x10\x01\x00\x00', as_cookie(0, 0x40) + junk]
+                + list(extra))
+
+    def ggsn_cookie(proto):
+        return bytes([1, 0, proto, 0]) + b'\x00\x0a\x00\x00'
+
+    def ipsec(kind):
+        return struct.pack('>HBBI', 7, 64, kind, 0x1234) + b'\x0a\x00\x00\x01\x0a\x00\x00\x02'
+    service = b'\x01\x02\x00\x05\x00\x00\x00\x07'
+    bodies = {
+        'ggsn': (133, [ggsn_cookie(2) + ip, ggsn_cookie(6) + ip6, ggsn_cookie(1) + ip, ggsn_cookie(9) + junk,
+                       as_cookie(0, 0) + ip, b'\x54' + bytes(9) + ip]),
+        'es': (132, [ipsec(1) + ip, ipsec(2) + ip, ipsec(3) + ip, ipsec(4) + ip, ipsec(5) + ip, ipsec(6) + ip,
+                     b'\x54\x00' + ipsec(3) + ip, as_cookie(0, 0) + ipsec(3) + ip]),
+        'monitor': (164, [service + ip, service + ip6, service + junk, as_cookie(0, 0) + ip,
+                          b'\x54' + bytes(9) + ip]),
+        'services': (136, [service + ip, service + ip6, service + junk, as_cookie(0, 0) + ip6]),
+        'pppoe': (167, [ether(0x0800, ip), ether(0x86dd, ip6), b'\x54\x00' + ether(0x0800, ip)]),
+        'pppoe_atm': (168, [b'\x08\x00' + ip, b'\x86\xdd' + ip6, b'\x12\x34' + junk, b'\x88\x64\x11\x00\x00\x01\x00\x00']),
+        'ether': (178, [ether(0x0800, ip), ether(0x86dd, ip6), ether(0x1234, junk)]),
+        'ppp': (179, [b'\xff\x03\x00\x21' + ip, b'\xff\x03\x00\x57' + ip6, b'\xff\x03\xc0\x21\x09\x01\x00\x08\x00\x00\x00\x01']),
+        'frelay': (180, [b'\x18\x41\x03\xcc' + ip, b'\x18\x41\x03\x8e' + ip6, b'\x18\x41\x03\x80' + junk]),
+        'chdlc': (181, [b'\x0f\x00\x08\x00' + ip, b'\x8f\x00\x86\xdd' + ip6, b'\x0f\x00\x12\x34' + junk]),
+        'mlppp': (130, [b'\xff\x03\x00\x21' + ip, b'\x00\x23\x83\x1b\x01\x00\x10\x01\x00\x00',
+                        b'\x01\x02\xff\x03\x00\x21' + ip, b'\x54\x07\x00\x00' + ip,
+                        b'\x54\x07\x45\x00\xff\x03\x00\x21' + ip] + lsq()),
+        'mlfr': (131, [b'\x00\x00\x00\x03\x83\x1b\x01\x00\x10\x01\x00\x00', b'\x01\x02\x03\x00\xcc' + ip,
+                       b'\x00\x00\x00\x01\x03\x08\x00\x01\x02\x75\x95\x01\x01\x01',
+                       b'\x01\x02\x03\xcc' + ip, b'\x01\x02\x03\x8e' + ip6, b'\x01\x02\x12\x34' + junk,
+                       b'\x54\x01\x00\x00\x03\xcc' + ip] + lsq()),
+        'mfr': (134, [b'\x01\x00\x00\x01\x03\xcc' + ip, b'\x01\x02\x03\x04\xfe\xfe\x03\x83\x1b\x01',
+                      b'\x01\x02\x03\x04\x03\x8e' + ip6, b'\x01\x02\x03\x04\x12\x34' + junk,
+                      b'\xc0\x01\x00\x01\x00\x00\x00\x00', b'\xc2\x03\x00\x01\x00\x00\x00\x00',
+                      b'\x54\x01\x00\x00\x00\x00\x03\xcc' + ip] + lsq()),
+        'atm1': (137, [b'\x80\x00\x00\x00' + oam, b'\x00\x00\x00\x01\xaa\xaa\x03\x00\x00\x00\x08\x00' + ip,
+                       b'\x00\x00\x00\x01\xfe\xfe\x03\xcc' + ip, b'\x00\x00\x00\x01\x03\xcc' + ip,
+                       b'\x00\x00\x00\x01' + ip, b'\x00\x00\x00\x01' + ip6, b'\x00\x00\x00\x01' + junk,
+                       b'\x54\x00\x00\x00\x00\x01' + ip, as_cookie(0, 0) + ip]),
+        'atm2': (135, [bytes(7) + b'\x10' + b'\x08\x38\x00\x00' + oam, bytes(7) + b'\x20' + bytes(4) + oam,
+                       bytes(7) + b'\x30' + b'\x08\x00\x00\x00' + oam, bytes(7) + b'\x40' + b'\x01\x02\x03\x04' + oam,
+                       bytes(8) + b'\xaa\xaa\x03\x00\x00\x00\x08\x00' + ip, bytes(8) + b'\x03\xcc' + ip,
+                       bytes(8) + b'\x00\x21' + ip, bytes(8) + ip, bytes(8) + ip6, bytes(8) + junk,
+                       (0x00, b'\x00\x00\x00\x01' + bytes(4) + ether(0x0800, ip)),
+                       (0x00, bytes(8) + ip), b'\x54' + bytes(9) + ip, as_cookie(0, 0) + ip]),
+    }
+    return {name: (dlt, [b if isinstance(b, tuple) else (0x01, b) for b in body])
+            for name, (dlt, body) in bodies.items()}
+
+
+def juniper_printer(name):
+    """A printer of the captures for one link type of print-juniper.c."""
+    def make():
+        dlt, bodies = juniper_bodies()[name]
+        tlvs = (b'\x01\x04\xd2\x04\x00\x00' + b'\x02\x04ge-0' + b'\x03\x01\x01' + b'\x04\x02\x10\x00'
+                + b'\x05\x03\x01\x00\x00' + b'\x06\x02\x02\x00' + b'\x07\x01\x05' + b'\x08\x01\x99'
+                + b'\x81\x04\x00\x00\x01\x00' + b'\x09\x05abcde' + b'\x83\x02\x00\x01')
+        frames = [juniper_header(flags) + body for flags, body in bodies]
+        first = bodies[0][1]
+        frames += [juniper_header(0x01, tlvs) + first, juniper_header(0x41, b'\x01\x04\x01\x00\x00\x00\x00\x02') + first,
+                   juniper_header(0x01, b'\x01\x09\x01\x00') + first, juniper_header(0x01, b'\x01\x01') + first,
+                   juniper_header(0x03) + bytes(4) + udp_ipv4(), juniper_header(0x07) + bytes(4) + udp_ipv6(),
+                   juniper_header(0x02) + bytes(4) + b'\x01\x02', b'MGD\x01' + first,
+                   juniper_header(0x82, b'\x01\x04\x00\x00\x00\x00') + bytes(4) + udp_ipv4()]
+        frames += cuts(frames[0], 4) + cuts(frames[len(bodies)], 6)
+        return dlt, frames, ['', '-evv']
+    make.__name__ = 'juniper_' + name
+    return make
+
+
 PRINTERS = [carp, mobile, egp, beep, msdp, ap1394, symantec, ipfc, enc, zep, mpcp,
             realtek, rpc, cnfp, lwapp, token, fddi, lane, ppi, bt, usb, usb_mmapped, pflog,
-            wpan, wpan_ie, wpan_mp, ltalk, atalk, lwres, sll, sll2, aodv, lmp]
+            wpan, wpan_ie, wpan_mp, ltalk, atalk, lwres, sll, sll2, aodv, lmp] + [
+            juniper_printer(name) for name in juniper_bodies()]
 
 
 def case_name(printer, args):

@@ -91,3 +91,33 @@ aodv-v aodv.pcap aodv-v.out -v
 lmp lmp.pcap lmp.out
 lmp-v lmp.pcap lmp-v.out -v
 lmp-vv lmp.pcap lmp-vv.out -vv
+juniper_ggsn juniper_ggsn.pcap juniper_ggsn.out
+juniper_ggsn-evv juniper_ggsn.pcap juniper_ggsn-evv.out -evv
+juniper_es juniper_es.pcap juniper_es.out
+juniper_es-evv juniper_es.pcap juniper_es-evv.out -evv
+juniper_monitor juniper_monitor.pcap juniper_monitor.out
+juniper_monitor-evv juniper_monitor.pcap juniper_monitor-evv.out -evv
+juniper_services juniper_services.pcap juniper_services.out
+juniper_services-evv juniper_services.pcap juniper_services-evv.out -evv
+juniper_pppoe juniper_pppoe.pcap juniper_pppoe.out
+juniper_pppoe-evv juniper_pppoe.pcap juniper_pppoe-evv.out -evv
+juniper_pppoe_atm juniper_pppoe_atm.pcap juniper_pppoe_atm.out
+juniper_pppoe_atm-evv juniper_pppoe_atm.pcap juniper_pppoe_atm-evv.out -evv
+juniper_ether juniper_ether.pcap juniper_ether.out
+juniper_ether-evv juniper_ether.pcap juniper_ether-evv.out -evv
+juniper_ppp juniper_ppp.pcap juniper_ppp.out
+juniper_ppp-evv juniper_ppp.pcap juniper_ppp-evv.out -evv
+juniper_frelay juniper_frelay.pcap juniper_frelay.out
+juniper_frelay-evv juniper_frelay.pcap juniper_frelay-evv.out -evv
+juniper_chdlc juniper_chdlc.pcap juniper_chdlc.out
+juniper_chdlc-evv juniper_chdlc.pcap juniper_chdlc-evv.out -evv
+juniper_mlppp juniper_mlppp.pcap juniper_mlppp.out
+juniper_mlppp-evv juniper_mlppp.pcap juniper_mlppp-evv.out -evv
+juniper_mlfr juniper_mlfr.pcap juniper_mlfr.out
+juniper_mlfr-evv juniper_mlfr.pcap juniper_mlfr-evv.out -evv
+juniper_mfr juniper_mfr.pcap juniper_mfr.out
+juniper_mfr-evv juniper_mfr.pcap juniper_mfr-evv.out -evv
+juniper_atm1 juniper_atm1.pcap juniper_atm1.out
+juniper_atm1-evv juniper_atm1.pcap juniper_atm1-evv.out -evv
+juniper_atm2 juniper_atm2.pcap juniper_atm2.out
+juniper_atm2-evv juniper_atm2.pcap juniper_atm2-evv.out -evv
