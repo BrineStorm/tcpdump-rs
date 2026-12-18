@@ -1326,6 +1326,8 @@ fn vldb_reply_print(ndo: &mut Netdissect, bp: &[u8], length: u32, opcode: u32) -
             }
             // Get entry by ID and by name.
             503 | 504 => vldb_entry(ndo, &mut a, 8, true)?,
+            // Get new volume ID.
+            505 => a.uint(ndo, " newvol")?,
             // List entry N and list entry U, then the entry like get
             // entry by ID N or by name N.
             521 | 529 => {

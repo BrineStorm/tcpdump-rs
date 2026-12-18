@@ -111,6 +111,9 @@ cfm-vv cfm.pcap cfm-vv.out -vv
 lspping lspping.pcap lspping.out
 lspping-v lspping.pcap lspping-v.out -v
 lspping-vv lspping.pcap lspping-vv.out -vv
+rx rx.pcap rx.out
+rx-v rx.pcap rx-v.out -v
+rx-vvv rx.pcap rx-vvv.out -vvv
 juniper_ggsn juniper_ggsn.pcap juniper_ggsn.out
 juniper_ggsn-evv juniper_ggsn.pcap juniper_ggsn-evv.out -evv
 juniper_es juniper_es.pcap juniper_es.out

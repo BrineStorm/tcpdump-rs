@@ -10,6 +10,7 @@ well-formed packets, odd ones and copies cut at every length from the start
 of the printed protocol, since cut packets are where printers differ most.
 """
 import os
+import re
 import shlex
 import struct
 import subprocess
@@ -1351,10 +1352,80 @@ def lspping():
     return DLT_EN10MB, frames, ['', '-v', '-vv']
 
 
+def rx_opcodes():
+    """The opcodes of every AFS service table in print-rx.c, by table name."""
+    text = open('upstream/print-rx.c', encoding='utf-8').read()
+    tables = {}
+    for name, body in re.findall(r'static const struct tok (\w+_req)\[\] = \{(.*?)\n\};', text, re.S):
+        tables[name] = [int(n) for n in re.findall(r'\{\s*(\d+),', body)]
+    return tables
+
+
+def rx():
+    """print-rx.c, AFS calls and replies over Rx on UDP ports 7000 to 7009."""
+    a, b = b'\x0a\x00\x00\x01', b'\x0a\x00\x00\x02'
+    calls = [0]
+
+    def udp(sport, dport, data, src=a, dst=b):
+        return ether(0x0800, ipv4(17, struct.pack('>HHHH', sport, dport, 8 + len(data), 0) + data, src=src, dst=dst))
+
+    def hdr(type_, flags, call, seq=1, service=1):
+        return struct.pack('>IIIIIBBBBHH', 0x5000, 0x77, call, seq, 3, type_, flags, 0, 2, 0, service)
+
+    def exchange(port, op, req, rep, rep_type=1):
+        calls[0] += 1
+        c = calls[0]
+        return [udp(40000, port, hdr(1, 1, c) + struct.pack('>I', op) + req),
+                udp(port, 40000, hdr(rep_type, 0, c) + rep, src=b, dst=a)]
+
+    ones = struct.pack('>I', 1) * 80
+    fives = struct.pack('>I', 0x1f) * 80
+    names = (struct.pack('>I', 4) + b'abcd') * 40
+    ubik = list(range(10000, 10008)) + list(range(20000, 20014))
+    services = [(7000, 'fs_req', []), (7001, 'cb_req', []), (7002, 'pt_req', ubik),
+                (7003, 'vldb_req', ubik), (7004, 'kauth_req', ubik), (7005, 'vol_req', []),
+                (7007, 'bos_req', [])]
+    tables = rx_opcodes()
+    frames = []
+    for port, table, extra in services:
+        for op in tables[table] + extra + [99999]:
+            for body in (ones, fives, names):
+                frames += exchange(port, op, body, body)
+        for err in (101, 112, 0xffffff9c, 5):
+            frames += exchange(port, tables[table][0], ones, struct.pack('>I', err), rep_type=4)
+    fid = struct.pack('>III', 1, 2, 3)
+    for acl in (b'2 1\nalice 127\nbob 3\neve 4\n', b'x', b'1 0\n', b'0 1\nbad\n', b'1 1\nuser 1\n',
+                b'1 0\nlong 64\n' + bytes(4)):
+        blob = struct.pack('>I', len(acl)) + acl + bytes(-len(acl) % 4)
+        frames += exchange(7000, 134, fid + blob, ones)
+        frames += exchange(7000, 131, fid, blob)
+    frames += exchange(7000, 155, bytes(4), ones)
+    frames += exchange(7000, 65536, bytes(4), ones)
+    acks = [(bytes([1, 1, 1, 0, 0, 1, 0, 1, 1]), 1), (bytes([0, 0, 0, 1]), 2), (bytes([1, 0, 1, 0]), 3),
+            (b'', 6), (bytes([2, 1, 1]), 10), (bytes([0, 1, 1, 0, 0]), 99)]
+    for i, (ack, reason) in enumerate(acks):
+        body = struct.pack('>HHIIIBB', 32, 4, 100, 99, 7, reason, len(ack)) + ack + bytes(3)
+        extra = struct.pack('>IIII', 1444, 1500, 32, 16)
+        frames.append(udp(7000, 40000, hdr(2, 0x22, 900 + i) + body + extra[:4 * (i % 5)]))
+    frames.append(udp(7000, 40000, hdr(2, 0, 950) + struct.pack('>HHIIIBB', 32, 4, 100, 99, 7, 1, 20)))
+    frames.append(udp(7000, 40000, hdr(2, 0, 951) + bytes(10)))
+    for type_ in list(range(1, 14)) + [99]:
+        frames.append(udp(40000, 7000, hdr(type_, 0xff, 960, seq=2) + bytes(8)))
+    frames.append(udp(40000, 7009, hdr(1, 1, 970) + bytes(8)))
+    frames.append(udp(40000, 7000, hdr(1, 1, 971)))
+    frames.append(udp(7000, 40000, hdr(1, 0, 4242) + bytes(8), src=b, dst=a))
+    frames.append(udp(40000, 7000, b'\x00' * 10))
+    store = exchange(7000, 133, names, names)
+    frames += cuts(store[0], IP_START + 8)
+    ubik_pair = exchange(7002, 10000, ones, ones)
+    frames += [ubik_pair[0]] + cuts(ubik_pair[1], IP_START + 8)
+    return DLT_EN10MB, frames, ['', '-v', '-vvv']
+
+
 PRINTERS = [carp, mobile, egp, beep, msdp, ap1394, symantec, ipfc, enc, zep, mpcp,
             realtek, rpc, cnfp, lwapp, token, fddi, lane, ppi, bt, usb, usb_mmapped, pflog,
             wpan, wpan_ie, wpan_mp, ltalk, atalk, lwres, sll, sll2, aodv, lmp, rsvp, slow, l2tp, pgm,
-            dvmrp, cfm, lspping] + [
+            dvmrp, cfm, lspping, rx] + [
             juniper_printer(name) for name in juniper_bodies()]
 
 
