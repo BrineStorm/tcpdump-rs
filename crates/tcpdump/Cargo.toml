@@ -27,5 +27,5 @@ workspace = true
 smb = []
 
 [dependencies]
-tcpdump-capture = { path = "../capture", version = "0.1.0" }
-tcpdump-sys = { path = "../sys", version = "0.1.0" }
+tcpdump-capture = { path = "../capture", version = "0.1.1" }
+tcpdump-sys = { path = "../sys", version = "0.1.1" }
