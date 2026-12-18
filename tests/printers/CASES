@@ -123,6 +123,9 @@ nfs_rpc-vTrpc nfs_rpc.pcap nfs_rpc-vTrpc.out -vT rpc
 isoclns isoclns.pcap isoclns.out
 isoclns-v isoclns.pcap isoclns-v.out -v
 isoclns-vv isoclns.pcap isoclns-vv.out -vv
+bgp bgp.pcap bgp.out
+bgp-v bgp.pcap bgp-v.out -v
+bgp-vv bgp.pcap bgp-vv.out -vv
 juniper_ggsn juniper_ggsn.pcap juniper_ggsn.out
 juniper_ggsn-evv juniper_ggsn.pcap juniper_ggsn-evv.out -evv
 juniper_es juniper_es.pcap juniper_es.out

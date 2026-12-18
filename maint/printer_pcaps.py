@@ -1551,6 +1551,166 @@ def isoclns():
     return DLT_EN10MB, frames, ['', '-v', '-vv']
 
 
+def bgp():
+    """print-bgp.c, messages over TCP port 179."""
+    src = 'upstream/print-bgp.c'
+    ones = bytes(range(1, 65))
+
+    def msg(type_, body, length=None):
+        return b'\xff' * 16 + struct.pack('>HB', 19 + len(body) if length is None else length, type_) + body
+
+    def frame(*msgs):
+        return ether(0x0800, ipv4(6, tcp(179, 1179, b''.join(msgs))))
+
+    def attr(type_, value, flags=0x40):
+        if flags & 0x10:
+            return struct.pack('>BBH', flags, type_, len(value)) + value
+        return struct.pack('>BBB', flags, type_, len(value)) + value
+
+    def update(attrs=b'', nlri=b'', withdrawn=b''):
+        return msg(2, struct.pack('>H', len(withdrawn)) + withdrawn + struct.pack('>H', len(attrs)) + attrs + nlri)
+
+    rd0 = b'\x00\x00\x00\x64\x00\x00\x00\x07'
+    rds = [rd0, b'\x00\x01\x0a\x00\x00\x01\x00\x07', b'\x00\x02\x00\x01\x00\x02\x00\x07', b'\x00\x09' + bytes(6)]
+    label = b'\x00\x01\x41'
+    nsap = b'\x47\x00\x06\x01' + ones[:16]
+    v6 = b'\x20\x01\x0d\xb8' + bytes(11) + b'\x01'
+    mvpn = []
+    for rt in range(0, 9):
+        for body in (rd0 + b'\x0a\x00\x00\x01', rd0 + b'\x00\x00\xfd\xe8' + b'\x20\x0a\x00\x00\x01\x20\xe0\x00\x00\x01',
+                     rd0 + b'\x20\x0a\x00\x00\x01\x20\xe0\x00\x00\x01\x0a\x00\x00\x02',
+                     rd0 + b'\x80' + v6 + b'\x80' + v6, rd0 + v6, rd0, rd0[:3]):
+            mvpn.append(bytes([rt, len(body)]) + body)
+    l2 = [struct.pack('>H', 12) + rd0 + b'\x0a\x00\x00\x01',
+          struct.pack('>H', 21) + rd0 + b'\x00\x01\x00\x02\x00\x10\x01' + b'\x01\x00\x10\xaa\xbb' + b'\x01',
+          struct.pack('>H', 24) + rd0 + b'\x00\x01\x00\x02\x00\x10\x01' + b'\x07\x00\x20\x01\x02\x03\x04' + b'\x01\x00',
+          struct.pack('>H', 19) + rd0 + b'\x00\x01\x00\x02\x00\x10\x01' + b'\x01\x00\x40\xaa',
+          struct.pack('>H', 20) + rd0 + b'\x00\x01\x00\x02\x00\x10\x01' + b'\x07\x00\x40\xaa\xbb',
+          struct.pack('>H', 14) + rd0 + b'\x0a\x00\x00\x01\x00\x00']
+    families = {
+        (1, 1): [b'\x18\x0a\x01\x02', b'\x00', b'\x28' + ones[:5], b'\x20\x0a\x00\x00\x01'],
+        (1, 4): [b'\x30' + label + b'\x0a\x01\x02', b'\x30\x80\x00\x00\x0a\x01\x02', b'\x10' + label[:2],
+                 b'\x48' + label + ones[:6]],
+        (1, 128): [bytes([24 + 64 + 24]) + label + rd + b'\x0a\x01\x02' for rd in rds] + [b'\x40' + ones[:8],
+                   bytes([24 + 64 + 40]) + label + rd0 + ones[:5]],
+        (1, 132): [b'\x00', b'\x60\x00\x00\xfd\xe8\x00\x02\xfd\xe8\x00\x00\x00\x07',
+                   b'\x60\x00\x00\xfd\xe8\x01\x02\x0a\x00\x00\x01\x00\x07',
+                   b'\x60\x00\x00\xfd\xe8\x02\x02\x00\x01\x00\x02\x00\x07',
+                   b'\x48\x00\x00\xfd\xe8\x00\x02\xfd\xe8\x00', b'\x30\x00\x00\xfd\xe8\x09\x02',
+                   b'\x28\x00\x00\xfd\xe8\x07', b'\x10', b'\x78' + ones[:15]],
+        (1, 5): mvpn,
+        (1, 66): [b'\x80' + rd0 + b'\x0a\x00\x00\x01\xe0\x00\x00\x01', b'\x40' + rd0],
+        (2, 1): [b'\x40' + v6[:8], b'\x00', b'\x88' + ones[:17], b'\x80' + v6],
+        (2, 4): [b'\x58' + label + v6[:8], b'\x18' + label, b'\xa0' + label + ones[:17]],
+        (2, 128): [bytes([24 + 64 + 64]) + label + rd + v6[:8] for rd in rds] + [b'\x40' + ones[:8],
+                   bytes([24 + 64 + 136]) + label + rd0 + ones[:17]],
+        (2, 5): mvpn[:14],
+        (25, 65): l2, (196, 128): l2, (196, 129): l2[:2],
+        (3, 1): [b'\x98' + nsap[:19], b'\x00', b'\xa8' + nsap + b'\x00'],
+        (3, 128): [bytes([24 + 64 + 152]) + label + rd0 + nsap[:19], b'\x40' + ones[:8]],
+        (1, 70): [b'\x18\x0a\x01\x02'], (99, 1): [b'\x18\x0a\x01\x02'],
+    }
+    nexthops = {1: [b'\x0a\x00\x00\x01', b'\x0a\x00\x00\x01\x0a\x00\x00\x02', b'\x0a\x00'],
+                2: [v6, v6 + v6[:4] + bytes(12), b'\x20\x01'],
+                3: [nsap, b'\x35\x00\x00' + ones[:9], b'\x99' + ones[:10]],
+                25: [b'\x0a\x00\x00\x01', b'\x0a\x00'], 196: [b'\x0a\x00\x00\x01', b'\x0a']}
+    vpn_nh = {1: [rd0 + b'\x0a\x00\x00\x01', rd0[:4]], 2: [rd0 + v6, rd0 + v6[:4]],
+              3: [rd0 + b'\x47\x00\x06\x01' + ones[:16], rd0 + b'\x35\x00\x00' + ones[:9], rd0 + b'\x99', rd0]}
+    frames = []
+    for (afi, safi), nlris in families.items():
+        hops = (vpn_nh.get(afi, []) if safi in (128, 129, 130) and afi != 196 else nexthops.get(afi, [b'\x01\x02']))
+        for i, hop in enumerate(hops + [b'']):
+            reach = struct.pack('>HBB', afi, safi, len(hop)) + hop + (b'\x00' if i else b'\x02\x01\xaa\x02\xbb\xcc')
+            frames.append(frame(update(attr(14, reach + b''.join(nlris), 0x90))))
+        for n in nlris:
+            frames.append(frame(update(attr(14, struct.pack('>HBB', afi, safi, len(hops[0]) if hops else 0)
+                                            + (hops[0] if hops else b'') + b'\x00' + n, 0x90))))
+            frames.append(frame(update(attr(15, struct.pack('>HB', afi, safi) + n, 0x90))))
+        frames.append(frame(update(attr(15, struct.pack('>HB', afi, safi) + b''.join(nlris), 0x90))))
+    frames += [frame(update(attr(14, b'\x00\x01'))), frame(update(attr(14, b'\x00\x01\x01'))),
+               frame(update(attr(14, b'\x00\x01\x01\x08\x0a'))), frame(update(attr(14, b'\x00\x01\x01\x00\x03\x01'))),
+               frame(update(attr(14, b'\x00\x01\x01\x00'))), frame(update(attr(15, b'\x00\x01'))),
+               frame(update(attr(15, b'\x00\x01\x01')))]
+    for type_ in tok_codes(src, 'bgp_attr_values') + [99, 200]:
+        for n in (0, 1, 2, 3, 4, 6, 8, 10, 12, 16, 24):
+            frames.append(frame(update(attr(type_, ones[:n]))))
+    as_path = [b'\x02\x02\x00\x01\x00\x02', b'\x01\x02\x00\x01\x00\x02\x03\x01\x00\x03\x04\x01\x00\x04',
+               b'\x02\x01\x00\x00\x00\x01\x02\x01\x00\x00\xfd\xe8', b'\x09\x01\x00\x01', b'\x02\x05\x00\x01',
+               b'\x02\x01\x00\x01\x00\x00']
+    for value in as_path:
+        frames += [frame(update(attr(2, value))), frame(update(attr(17, value, 0xc0)))]
+    comms = [0xffffff01, 0xffffff02, 0xffffff03, 0xffffff04, 0xffff0000, 0xffff029a, 0x00010002, 0xffff0007]
+    frames.append(frame(update(attr(8, b''.join(struct.pack('>I', c) for c in comms), 0xc0))))
+    ext = []
+    for t in tok_codes(src, 'bgp_extd_comm_subtype_values') + [0x0099, 0x4099]:
+        for value in (ones[:6], b'\x0a\x00\x00\x01\x00\x07', b'\x00\x00\xfd\xe8\x00\x07', b'\x00\x01\x00\x00\x00\x00'):
+            ext.append(struct.pack('>H', t) + value)
+    for i in range(0, len(ext), 24):
+        frames.append(frame(update(attr(16, b''.join(ext[i:i + 24]), 0xd0))))
+    frames.append(frame(update(attr(16, ext[0][:2] + b'\x01', 0xc0))))
+    for tunnel in range(0, 8):
+        for value in (b'\x0a\x00\x00\x01\x0a\x00\x00\x02\xe0\x00\x00\x01', b'\x0a\x00\x00\x01\x00\x00\x00\x07', b''):
+            for flags in (0, 1):
+                frames.append(frame(update(attr(22, bytes([flags, tunnel]) + b'\x00\x01\x41' + value, 0xc0))))
+    frames += [frame(update(attr(22, b'\x00\x01\x00', 0xc0)))]
+    for value in (b'\x01\x00\x0b' + bytes(8), b'\x01\x00\x03', b'\x02\x00\x05\xaa\xbb', b'\x01\x00\x0b\x00',
+                  b'\x01\x00\x02', b'\x01\x00\x0b' + bytes(8) + b'\x05\x00\x04\x01'):
+        frames.append(frame(update(attr(26, value, 0x80))))
+    inner = attr(1, b'\x00') + attr(2, as_path[0]) + attr(3, b'\x0a\x00\x00\x01') + attr(8, b'\x00\x01\x00\x02', 0xd0)
+    for value in (b'\x00\x00\xfd\xe8' + inner, b'\x00\x00\xfd\xe8' + b'\x40', b'\x00\x00\xfd\xe8' + b'\x50\x01\x00',
+                  b'\x00\x00\xfd\xe8' + b'\x40\x01\x09\x00', b'\x00\x01', b'\x00\x00\xfd\xe8' + attr(128, b'\x00\x00\x00\x01' + inner, 0xc0)):
+        frames.append(frame(update(attr(128, value, 0xc0))))
+    frames.append(frame(update(attr(32, ones[:12] + ones[:12], 0xc0))))
+    for flags in (0x00, 0x20, 0x60, 0xe0, 0x50):
+        frames.append(frame(update(attr(5, b'\x00\x00\x00\x64', flags))))
+    plain = attr(1, b'\x00') + attr(3, b'\x0a\x00\x00\x01')
+    frames += [frame(update(plain, b'\x18\x0a\x01\x02\x10\x0a\x02', b'\x18\x0a\x03\x04')),
+               frame(update(plain, b'\x00\x00\x00\x01\x18\x0a\x01\x02\x00\x00\x00\x02\x10\x0a\x02',
+                            b'\x00\x00\x00\x01\x18\x0a\x03\x04')),
+               frame(update(plain, b'\x28' + ones[:5], b'\x28' + ones[:5])),
+               frame(update(plain, b'\x00\x00\x00\x01\x28' + ones[:5])),
+               frame(msg(2, b'\x00\x05\x18\x0a')), frame(msg(2, b'\x00')), frame(msg(2, b'\x00\x00\x00\x09\x40')),
+               frame(msg(2, b'\x00\x00\x00\x03\x40\x01')), frame(msg(2, b'\x00\x00\x00\x04\x50\x01\x00'))]
+    caps = tok_codes(src, 'bgp_capcode_values') + [99]
+    bodies = [b'', b'\x00\x01', b'\x00\x01\x00\x01', b'\x80\x78\x00\x01\x01\x80\x00\x02\x80\x00',
+              b'\x00\x01\x01\x03\x00\x02\x80\x01', b'\x00\x01\x00\x01\x00\x02', b'\x00\x00\xfd\xe8',
+              b'\x00\x01\x00\x01\x01\x02\x40\x01\x80\x02\x03\x01', ones[:9], ones[:14],
+              b'\x00\x01\x80\x00\x00\x0a\x00\x02\x80\x00\x00\x0b' + bytes(2)]
+    for cap in caps:
+        opts = b''.join(b'\x02' + bytes([len(b) + 2, cap, len(b)]) + b for b in bodies)
+        frames.append(frame(msg(1, struct.pack('>BHH', 4, 65000, 90) + b'\x0a\x00\x00\x01' + bytes([len(opts)]) + opts)))
+    opts = [b'\x01\x02\xaa\xbb', b'\x07\x01\x00', b'\x02\x09\x01\x04\x00\x01\x00\x01', b'\x02\x03\x01\x09\x00',
+            b'\x02\x04\x01\x04\x00', b'\x02\x00']
+    for opt in opts:
+        for extra in (b'', b'\x02\x02\x02\x00'):
+            body = opt + extra
+            frames.append(frame(msg(1, struct.pack('>BHH', 4, 23456, 90) + b'\x0a\x00\x00\x01' + bytes([len(body)]) + body)))
+    frames += [frame(msg(1, struct.pack('>BHH', 4, 1, 90) + b'\x0a\x00\x00\x01\x09\x02\x02\x02\x00')),
+               frame(msg(1, struct.pack('>BHH', 4, 1, 90) + b'\x0a\x00\x00\x01\x02\x02\x08' + b'\x01\x00')),
+               frame(msg(1, b'\x04\x00\x01'))]
+    for major in range(0, 8):
+        for minor in range(0, 13):
+            frames.append(frame(msg(3, bytes([major, minor]))))
+    for minor in (1, 2, 4, 9):
+        for data in (b'\x00\x01\x01\x00\x00\x00\x64', b'\x00\x01\x01\x00\x00\x00\x64\xaa', b'\x05hello',
+                     b'\x05hello\xaa\xbb', b'\x00', b'\x00\xcc', b'\x40ab', b'\x05hel'):
+            frames.append(frame(msg(3, bytes([6, minor]) + data)))
+    frames += [frame(msg(3, b'\x02\x02\x00\x01\x02')), frame(msg(3, b'\x01'))]
+    for afi, safi in ((1, 1), (2, 128), (99, 99), (1, 5)):
+        for sub in (0, 1, 2, 9):
+            frames.append(frame(msg(5, struct.pack('>HBB', afi, sub, safi))))
+            frames.append(frame(msg(5, struct.pack('>HBB', afi, sub, safi) + ones[:6])))
+    frames += [frame(msg(5, b'\x00')), frame(msg(4, b'')), frame(msg(4, b'', 18)), frame(msg(9, ones[:5])),
+               frame(msg(4, b'') + msg(4, b'') + msg(3, b'\x06\x02')), frame(b'\xfe' + msg(4, b'')[1:]),
+               frame(msg(4, b'', 4097)), frame(msg(4, b'')[:10] + msg(4, b'')),
+               frame(msg(4, b'') + b'\xff' * 16 + b'\x00')]
+    frames += cuts(frame(update(attr(14, struct.pack('>HBB', 1, 128, 12) + rd0 + b'\x0a\x00\x00\x01\x00'
+                                     + families[(1, 128)][0], 0x90) + plain, b'\x18\x0a\x01\x02')), TCP_START + 20)
+    frames += cuts(frame(msg(1, struct.pack('>BHH', 4, 65000, 90) + b'\x0a\x00\x00\x01\x08\x02\x06\x01\x04\x00\x01\x00\x01')),
+                   TCP_START + 20)
+    return DLT_EN10MB, frames, ['', '-v', '-vv']
+
+
 def nfs_exchanges(transport):
     """NFS calls and their replies, matched by xid, over one transport.
 
@@ -1636,7 +1796,7 @@ def nfs_rpc():
 PRINTERS = [carp, mobile, egp, beep, msdp, ap1394, symantec, ipfc, enc, zep, mpcp,
             realtek, rpc, cnfp, lwapp, token, fddi, lane, ppi, bt, usb, usb_mmapped, pflog,
             wpan, wpan_ie, wpan_mp, ltalk, atalk, lwres, sll, sll2, aodv, lmp, rsvp, slow, l2tp, pgm,
-            dvmrp, cfm, lspping, rx, nfs, nfs_rpc, isoclns] + [
+            dvmrp, cfm, lspping, rx, nfs, nfs_rpc, isoclns, bgp] + [
             juniper_printer(name) for name in juniper_bodies()]
 
 
