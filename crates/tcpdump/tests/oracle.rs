@@ -718,24 +718,37 @@ fn exit_line_follows_testrun_on_windows() {
 }
 
 /// The CVE numbers in a text, such as `CVE-2017-12893`, in order and without
-/// repeats.
+/// repeats. CHANGES also names further CVEs of the same year by number alone,
+/// as in `CVE-2015-2153, 2154, 2155`.
 fn cve_numbers(text: &str) -> BTreeSet<String> {
+    let digits = |s: &str| s.bytes().take_while(u8::is_ascii_digit).count();
     let mut found = BTreeSet::new();
     for (at, _) in text.match_indices("CVE-") {
         let rest = &text[at + 4..];
-        let year = rest.bytes().take_while(u8::is_ascii_digit).count();
-        let tail = rest.get(year + 1..).unwrap_or("");
-        let id = tail.bytes().take_while(u8::is_ascii_digit).count();
-        if year == 4 && rest.as_bytes().get(4) == Some(&b'-') && id >= 4 {
-            found.insert(format!("CVE-{}", &rest[..year + 1 + id]));
+        let year = digits(rest);
+        let mut tail = rest.get(year + 1..).unwrap_or("");
+        let id = digits(tail);
+        if year != 4 || rest.as_bytes().get(4) != Some(&b'-') || id < 4 {
+            continue;
+        }
+        found.insert(format!("CVE-{}", &rest[..year + 1 + id]));
+        tail = &tail[id..];
+        while let Some(next) = tail.strip_prefix(',') {
+            let next = next.trim_start();
+            let id = digits(next);
+            if id < 4 {
+                break;
+            }
+            found.insert(format!("CVE-{}-{}", &rest[..year], &next[..id]));
+            tail = &next[id..];
         }
     }
     found
 }
 
 /// `tests/CVE.txt`, which `maint/cve_corpus.py` writes from the history of
-/// the original, names a line for every CVE of its CHANGES file with the
-/// tests that came with the fix. Each of those tests passes, in the build
+/// the original, names a line for every CVE of its CHANGES file and of its
+/// commit messages with the tests that came with the fix. Each of those tests passes, in the build
 /// with SMB or without it, unless both builds skip it.
 #[test]
 fn tests_of_fixed_cves_pass() {
@@ -748,7 +761,11 @@ fn tests_of_fixed_cves_pass() {
         .filter_map(|line| line.split_whitespace().next())
         .map(str::to_owned)
         .collect();
-    assert_eq!(listed, cve_numbers(&read("upstream/CHANGES")));
+    let missing: Vec<String> = cve_numbers(&read("upstream/CHANGES"))
+        .difference(&listed)
+        .cloned()
+        .collect();
+    assert!(missing.is_empty(), "not in tests/CVE.txt: {missing:?}");
 
     let passing: BTreeSet<String> = [read("tests/PASSING.txt"), read("tests/PASSING_SMB.txt")]
         .iter()
@@ -791,11 +808,19 @@ fn tests_of_fixed_cves_pass() {
 
 #[test]
 fn cve_numbers_are_found_in_text() {
-    let found = cve_numbers("CVE-2017-12893/SMB, (CVE-2018-14468) CVE-2016- CVE-201-1234");
-    let expected: BTreeSet<String> = ["CVE-2017-12893", "CVE-2018-14468"]
-        .iter()
-        .map(|s| (*s).to_owned())
-        .collect();
+    let found = cve_numbers(
+        "CVE-2017-12893/SMB, (CVE-2018-14468) CVE-2016- CVE-201-1234 CVE-2015-2153, 2154, 2155: kday, 12",
+    );
+    let expected: BTreeSet<String> = [
+        "CVE-2017-12893",
+        "CVE-2018-14468",
+        "CVE-2015-2153",
+        "CVE-2015-2154",
+        "CVE-2015-2155",
+    ]
+    .iter()
+    .map(|s| (*s).to_owned())
+    .collect();
     assert_eq!(found, expected);
 }
 

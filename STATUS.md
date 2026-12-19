@@ -207,11 +207,13 @@ programs written by hand pass, 2 more are skipped.
   interfaces, and `-i` captures with `-p`, `-I`, `-B` and `--immediate-mode`. The filter runs
   in libpcap, Ctrl+C ends the capture and the statistics follow. Capture has no automatic
   tests, since they need libpcap, an interface and the right to capture.
-- CVEs. `maint/cve_corpus.py` links each CVE of the CHANGES file of the original to the tests
-  that came with its fix and writes `tests/CVE.txt`. `maint/cve_pcaps.py` writes captures in
-  `tests/cve` for fixes that came without a test. 120 of the 125 CVEs have tests, and a test
-  checks that all of them pass. The other five are about `-V`, `-F` and SMB code that no
-  packet reaches.
+- CVEs. `maint/cve_corpus.py` links each CVE of the CHANGES file and the commits of the
+  original to the tests that came with its fix and writes `tests/CVE.txt`. `maint/cve_pcaps.py`
+  writes captures in `tests/cve` for fixes that came without a test. 155 of the 167 CVEs have
+  tests, and a test checks that all of them pass. Five others are about `-V`, `-F` and SMB code
+  that no packet reaches, and two about OTV, which the original no longer decodes. The fixes
+  of CVE-2016-7922, CVE-2016-7938, CVE-2016-7993, CVE-2017-5202 and CVE-2017-5203 came
+  without a test, and captures for them are still to be written.
 - Fuzzing. `maint/fuzz.py` damages the captures of the tests of the original and of this
   project, pcapng included, with the options `-T`, `-M` and `-E` of their tests. It compares
   the port with a build of the original, and a build with AddressSanitizer catches the crashes

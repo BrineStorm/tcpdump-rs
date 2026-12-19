@@ -4,6 +4,48 @@ CVE-2014-8769 cve-2014-8769-AODV
 CVE-2014-9140 cve/ppp-hdlc cve/ppp-hdlc-v
 CVE-2015-0261 cve2015-0261_01
 CVE-2015-2153 kday2 kday3 kday4 kday5 kday7 kday8
+CVE-2015-2154 kday6
+CVE-2015-2155 kday1
+CVE-2016-7922 -
+CVE-2016-7923 arp-too-long-tha
+CVE-2016-7924 atm-oam-heapoverflow
+CVE-2016-7925 heapoverflow-sl_if_print
+CVE-2016-7926 isoclns-heapoverflow
+CVE-2016-7927 radiotap-heapoverflow
+CVE-2016-7928 ipcomp-heapoverflow
+CVE-2016-7929 juniper_header-heapoverflow
+CVE-2016-7930 llc-xid-heapoverflow
+CVE-2016-7931 mpls-label-heapoverflow
+CVE-2016-7932 heapoverflow-in_checksum
+CVE-2016-7933 heapoverflow-ppp_hdlc_if_print
+CVE-2016-7934 rtp-seg-fault-1 rtp-seg-fault-2 udp-length-heapoverflow
+CVE-2016-7935 rtp-seg-fault-1 rtp-seg-fault-2 udp-length-heapoverflow
+CVE-2016-7936 udp-length-heapoverflow
+CVE-2016-7937 rtp-seg-fault-1 rtp-seg-fault-2 udp-length-heapoverflow
+CVE-2016-7938 -
+CVE-2016-7939 gre-heapoverflow-1 gre-heapoverflow-2
+CVE-2016-7940 stp-heapoverflow-1 stp-heapoverflow-2 stp-heapoverflow-3 stp-heapoverflow-4
+CVE-2016-7973 aarp-heapoverflow-1 aarp-heapoverflow-2 heapoverflow-atalk_print
+CVE-2016-7974 bad-ipv4-version-pgm-heapoverflow gre-heapoverflow-1 heap-overflow-1 heap-overflow-2 heapoverflow-ip_demux_print kday1 kday3
+CVE-2016-7975 heapoverflow-tcp_print tcp-auth-heapoverflow tcp_header_heapoverflow
+CVE-2016-7983 tftp-heapoverflow
+CVE-2016-7984 tftp-heapoverflow
+CVE-2016-7985 calm-fast-mac-lookup-heapoverflow geonet-mac-lookup-heapoverflow
+CVE-2016-7986 calm-fast-mac-lookup-heapoverflow geonet-mac-lookup-heapoverflow
+CVE-2016-7992 heap-overflow-2
+CVE-2016-7993 -
+CVE-2016-8575 q933-heapoverflow-2
+CVE-2017-5202 -
+CVE-2017-5203 -
+CVE-2017-5204 ipv6hdr-heapoverflow ipv6hdr-heapoverflow-v
+CVE-2017-5205 ikev2pI2-segfault ikev2pI2-segfault-v
+CVE-2017-5341 -
+CVE-2017-5342 -
+CVE-2017-5482 q933-heapoverflow-2
+CVE-2017-5483 snmp-heapoverflow-1 snmp-heapoverflow-2
+CVE-2017-5484 atm-heapoverflow
+CVE-2017-5485 hoobr_lookup_nsap isoclns-heapoverflow-3
+CVE-2017-5486 isoclns-heapoverflow-2
 CVE-2017-11108 stp-v4-length-sigsegv
 CVE-2017-11541 hoobr_safeputs
 CVE-2017-11542 hoobr_pimv1
@@ -96,7 +138,7 @@ CVE-2017-13690 isakmp-various-oobr
 CVE-2017-13725 hoobr_rt6_print
 CVE-2017-16808 aoe-oobr-1
 CVE-2018-10103 -
-CVE-2018-10105 sflow_print-segv
+CVE-2018-10105 sflow_print-segv smb_data_print-oobr smb_data_print-segv
 CVE-2018-14461 ldp-ldp_tlv_print-oobr
 CVE-2018-14462 icmp-icmp_print-oobr-1 icmp-icmp_print-oobr-2
 CVE-2018-14463 vrrp-vrrp_print-oobr

@@ -1,4 +1,5 @@
-"""Links the CVEs named in the CHANGES file of the original to its tests.
+"""Links the CVEs named in the CHANGES file or the commits of the original
+to its tests.
 
 Usage, from the root of the project:
     git clone --bare --filter=blob:none https://github.com/the-tcpdump-group/tcpdump \\
@@ -11,8 +12,8 @@ it with the CVE named in the subject, or when a comment of TESTLIST names
 the CVE just before the test. Commits of every branch count, since the
 fixes of 4.9.3 went to their own branch first. Captures of this project
 for CVEs whose fixes came without a test are named with their folder, such
-as cve/ppp-hdlc. The output has a line per CVE of CHANGES, the CVE first,
-then its tests, or a dash when it has none.
+as cve/ppp-hdlc. The output has a line per CVE of CHANGES or of a commit
+message, the CVE first, then its tests, or a dash when it has none.
 """
 import collections
 import os
@@ -24,8 +25,20 @@ sys.stdout.reconfigure(newline='\n')
 REPO = os.path.join('target', 'upstream-full.git')
 CVE = re.compile(r'CVE-\d{4}-\d{4,}')
 
+# CHANGES also names CVEs by number alone after the first of a year, as in
+# "CVE-2015-2153, 2154, 2155".
+LISTED = re.compile(r'CVE-(\d{4})-(\d{4,})((?:,\s*\d{4,})*)')
+
+
+def cves_in(text):
+    found = set()
+    for year, first, more in LISTED.findall(text.upper()):
+        found |= {'CVE-%s-%s' % (year, n) for n in [first] + re.findall(r'\d+', more)}
+    return found
+
+
 changes = open(os.path.join('upstream', 'CHANGES'), encoding='utf-8').read()
-cves = sorted(set(CVE.findall(changes)), key=lambda c: tuple(map(int, c[4:].split('-'))))
+cves = cves_in(changes)
 
 # TESTLIST: name, input, output, options. A file can feed several tests.
 # A comment that names a CVE, such as "# cve-2015-2153 -- fuzz testing on TCP
@@ -96,6 +109,9 @@ MANUAL = {
     'CVE-2024-2397': {'cve/ppp-hdlc', 'cve/ppp-hdlc-v'},
     # 756d0a13 "BGP: prevent stack exhaustion". A capture of maint/cve_pcaps.py.
     'CVE-2018-16300': {'cve/bgp-attr-set-v'},
+    # CHANGES names it for SMB. 9183b5cd adds the captures of the same
+    # reporter, which the fix of 4.9.3 handles, and smb.tests lists them.
+    'CVE-2018-10105': {'smb_data_print-oobr', 'smb_data_print-segv'},
     # 5caf4211 "smbutil.c: Fix the strftime buffer size". The random times of
     # maint/smb_pcaps.py include years of five digits.
     'CVE-2023-1801': {'smb/tcp445-vvv'},
@@ -121,10 +137,12 @@ for entry in log.split('\0')[1:]:
         if paths:
             tests |= tests_of(paths[-1])
     fix = CVE.search(subject)
-    for cve in set(CVE.findall(message.upper())):
+    named = cves_in(message)
+    cves |= named
+    for cve in named:
         number = cve[len('CVE-'):]
         linked[cve] |= {t for t in tests if fix or number in t.replace('cve', '')}
 
-for cve in cves:
+for cve in sorted(cves, key=lambda c: tuple(map(int, c[4:].split('-')))):
     tests = sorted(linked.get(cve, ()))
     print(cve, ' '.join(tests) if tests else '-')
