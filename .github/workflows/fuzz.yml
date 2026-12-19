@@ -17,6 +17,9 @@ on:
         options: ["1", "1,2", "1,2,3,4", "1,2,3,4,5,6,7,8"]
         default: "1"
 
+permissions:
+  contents: read
+
 concurrency:
   group: fuzz-${{ github.ref }}
   cancel-in-progress: false
@@ -35,11 +38,13 @@ jobs:
       matrix:
         shard: ${{ fromJSON(format('[{0}]', inputs.shards || '1')) }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      # Actions are pinned to a commit, since the job later sees FUZZ_KEY.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          targets: i686-unknown-linux-musl
-      - uses: Swatinem/rust-cache@v2
+          persist-credentials: false
+      - run: |
+          rustup toolchain install stable --profile minimal --target i686-unknown-linux-musl
+          rustup default stable
       # The fuzzer takes its packets from the captures of the tests of the
       # original.
       - name: Sources of the original
@@ -48,7 +53,7 @@ jobs:
           git clone --depth 1 --branch "$LIBPCAP_TAG" -c core.autocrlf=false -c core.eol=lf https://github.com/the-tcpdump-group/libpcap upstream-libpcap
       - name: Cache of the original
         id: original
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: target/oracle/root
           key: oracle-${{ env.TCPDUMP_TAG }}-${{ env.LIBPCAP_TAG }}-${{ hashFiles('maint/build-oracle.sh') }}
@@ -64,7 +69,9 @@ jobs:
       # The 32-bit build calls other functions of the C library for time.
       - run: cargo check --workspace --all-targets --target i686-unknown-linux-musl
       - name: Fuzz
-        run: python3 -I maint/fuzz.py --quiet --minutes "${{ inputs.minutes || '170' }}" --port target/release/tcpdump
+        env:
+          MINUTES: ${{ inputs.minutes || '170' }}
+        run: python3 -I maint/fuzz.py --quiet --minutes "$MINUTES" --port target/release/tcpdump
       # The artifact of a public repository can be downloaded by anyone, so the
       # findings and the crashes of the original go into it encrypted.
       - name: Encrypt the results
@@ -72,11 +79,12 @@ jobs:
         env:
           FUZZ_KEY: ${{ secrets.FUZZ_KEY }}
         run: |
-          test -n "$FUZZ_KEY" || exit 0
+          # Without the key the findings could not be read, so the run fails.
+          if [ -z "$FUZZ_KEY" ]; then echo "::error::FUZZ_KEY is not set"; exit 1; fi
           cd target/fuzz
           tar czf - --ignore-failed-read findings.txt log.txt orig-crashes.txt cases orig-crashes |
             openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:FUZZ_KEY -out ../../fuzz.tar.gz.enc
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
           name: fuzz-${{ github.run_id }}-${{ matrix.shard }}
