@@ -515,13 +515,21 @@ fn run_extra_cases(dir: &str) -> usize {
     for line in cases.lines() {
         let mut parts = line.splitn(4, ' ');
         let mut next = || parts.next().unwrap_or_default().to_owned();
-        let case = TestCase {
+        let mut case = TestCase {
             name: next(),
             input: next(),
             output: next(),
             args: next(),
             ..TestCase::default()
         };
+        // The SMB build of the original prints some packets in full, and
+        // maint/smb_outputs.py writes its output where it differs.
+        if cfg!(feature = "smb") {
+            let smb = case.output.replace(".out", ".smb.out");
+            if tests_dir.join(&smb).exists() {
+                case.output = smb;
+            }
+        }
         let outcome = run_case(bin, &tests_dir, &new_dir, &case);
         assert_eq!(outcome, Outcome::Passed, "{line}");
         count += 1;
