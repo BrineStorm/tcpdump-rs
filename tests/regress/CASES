@@ -4,3 +4,5 @@ slip-one-byte-change-1 slip-one-byte-change-1.pcap slip-one-byte-change-1.out -e
 slip-one-byte-change-2 slip-one-byte-change-2.pcap slip-one-byte-change-2.out -X -e
 l2tp-cut-offset-1 l2tp-cut-offset-1.pcap l2tp-cut-offset-1.out -x -vvv
 l2tp-cut-offset-2 l2tp-cut-offset-2.pcap l2tp-cut-offset-2.out -A
+rtcp-repeated-report-1 rtcp-repeated-report.pcap rtcp-repeated-report-1.out -T rtcp
+rtcp-repeated-report-2 rtcp-repeated-report.pcap rtcp-repeated-report-2.out -v -T rtcp

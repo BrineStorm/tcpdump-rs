@@ -301,7 +301,8 @@ fn rtcp_print(ndo: &mut Netdissect, hdr: &[u8]) -> Result<Option<usize>, Stop> {
             printf_fixed(ts, 2),
             printf_fixed(dts, 2)
         )?;
-        rr += RTCP_RR_SIZE;
+        // The loop of print-udp.c, rtcp_print never moves rr, so the first
+        // report block is printed cnt times.
         cnt -= 1;
     }
     Ok(Some(len as usize))
@@ -1073,13 +1074,32 @@ mod tests {
             forced(&more, PacketType::Rtcp, 1),
             " rr [12] 3 sdes 8 4 bye 8 5 type-0x7 8 [|rtcp]"
         );
-        // Two receiver reports where the second one is cut.
+        // Two receiver reports. rtcp_print prints the first block twice,
+        // so a cut second block is never read.
+        let mut two = vec![0x82, 201, 0, 13, 0, 0, 0, 3];
+        for (n, lsr, dlsr) in [
+            (1u8, [0, 0, 32, 0], [0, 1, 128, 0]),
+            (2, [0, 0, 64, 0], [0, 3, 0, 0]),
+        ] {
+            two.extend_from_slice(&[0, 0, 0, 9, 0, 0, 0, n + 1, 0, 0, 0, n + 2, 0, 0, 0, n + 3]);
+            two.extend_from_slice(&lsr);
+            two.extend_from_slice(&dlsr);
+        }
+        assert_eq!(
+            forced(&two, PacketType::Rtcp, 0),
+            " rr c2 2l 3s 4j @0.12+1.50 2l 3s 4j @0.12+1.50"
+        );
         let mut cut = vec![0x82, 201, 0, 12, 0, 0, 0, 3];
         cut.extend_from_slice(&[0; 24]);
         cut.extend_from_slice(&[0; 4]);
         assert_eq!(
             forced(&cut, PacketType::Rtcp, 0),
-            " rr [52] c2 0l 0s 0j @0.00+0.00 [|rtcp]"
+            " rr [52] c2 0l 0s 0j @0.00+0.00 0l 0s 0j @0.00+0.00"
+        );
+        // Without a full first block the loop stops at once.
+        assert_eq!(
+            forced(&cut[..20], PacketType::Rtcp, 0),
+            " rr [52] c2 [|rtcp]"
         );
     }
 
