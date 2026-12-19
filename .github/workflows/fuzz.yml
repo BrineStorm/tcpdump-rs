@@ -43,7 +43,7 @@ jobs:
         with:
           persist-credentials: false
       - run: |
-          rustup toolchain install stable --profile minimal --target i686-unknown-linux-musl
+          rustup toolchain install stable --profile minimal
           rustup default stable
       # The fuzzer takes its packets from the captures of the tests of the
       # original.
@@ -64,10 +64,6 @@ jobs:
           sudo apt-get install -y cmake flex bison libssl-dev
           sh maint/build-oracle.sh
       - run: cargo build --release -p tcpdump-rs
-      # The build with the SMB printer is not tested anywhere else.
-      - run: cargo check -p tcpdump-rs --features smb --all-targets
-      # The 32-bit build calls other functions of the C library for time.
-      - run: cargo check --workspace --all-targets --target i686-unknown-linux-musl
       - name: Fuzz
         env:
           MINUTES: ${{ inputs.minutes || '170' }}
