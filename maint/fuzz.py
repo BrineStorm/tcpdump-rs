@@ -13,7 +13,9 @@ the link type of the source and prints it with both programs and a random
 set of options. The options -T, -M and -E that a test of the source uses
 come first, so the printers behind them see damaged packets too. One case
 in ten decodes with a -T type of tcpdump.c picked at random instead, so the
-printers that no test reaches through -T are fuzzed as well. A case
+printers that no test reaches through -T are fuzzed as well. One case in
+twenty gets a damaged file header and one record in twenty a damaged length,
+so the readers of the savefile see them too. A case
 counts as a finding when the exit codes or the standard outputs differ, or
 when only the port runs out of time. A case on which the original crashes is left
 out, since its output is undefined. Its capture goes to
@@ -64,6 +66,10 @@ FLAGSETS = [
     '-K -v', '-u -vv', '-H -v', '-b -v', '-g -v', '-v -x', '-vvv -e -x', '-v -X', '-ttt -vv',
 ]
 EDGES = [0x00, 0x01, 0x7f, 0x80, 0xfe, 0xff]
+# The share of cases with a damaged file header, and of records with a damaged
+# length, and the sizes that the lengths take then.
+HEADER_DAMAGE = 0.05
+SIZES = [0, 1, 14, 64, 65535, 262144, 262145, 0x7fffffff, 0xffffffff]
 SAVED_MAX = 200
 TIMEOUT = 20
 
@@ -225,18 +231,49 @@ def damage(rng, body):
     return bytes(body)
 
 
+def damage_header(rng, out, end):
+    """Changes one field of the file header `out` in place: the magic number
+    of nanosecond times, the version, the snapshot length or the link type
+    with the bits of its FCS length."""
+    kind = rng.randrange(4)
+    if kind == 0:
+        magic = 0xa1b23c4d if struct.unpack(end + 'I', out[:4])[0] == 0xa1b2c3d4 else 0xa1b2c3d4
+        out[:4] = struct.pack(end + 'I', magic)
+    elif kind == 1:
+        out[4:8] = struct.pack(end + 'HH', *rng.choice([(2, 3), (2, 2), (1, 0), (3, 0), (2, 5)]))
+    elif kind == 2:
+        out[16:20] = struct.pack(end + 'I', rng.choice(SIZES))
+    else:
+        linktype = rng.randrange(300) if rng.random() < 0.7 else struct.unpack(end + 'I', out[20:24])[0]
+        # pcap/pcap.h, LT_FCS_LENGTH_PRESENT and LT_RESERVED1.
+        if rng.random() < 0.3:
+            linktype |= 0x04000000 | rng.randrange(16) << 28
+        elif rng.random() < 0.1:
+            linktype |= 1 << rng.randrange(16, 26)
+        out[20:24] = struct.pack(end + 'I', linktype & 0xffffffff)
+
+
 def make_case(sources, seed, number):
     """The capture file and the options of one case, the same for a seed and a number."""
     rng = random.Random('%d-%d' % (seed, number))
     name, end, header, packets, decoding = rng.choice(sources)
     out = bytearray(header[:16] + struct.pack(end + 'I', 262144) + header[20:24])
+    if rng.random() < HEADER_DAMAGE:
+        damage_header(rng, out, end)
     for _ in range(rng.randint(1, 8)):
         sec, frac, length, body = rng.choice(packets)
         body = damage(rng, body)
         # A captured length below the length on the wire makes the printers
         # stop with the marker of a cut packet.
         wire = max(length, len(body)) if rng.random() < 0.5 else len(body)
-        out += struct.pack(end + 'IIII', sec, frac, len(body), wire) + body
+        caplen = len(body)
+        if rng.random() < HEADER_DAMAGE:
+            # The reader of the savefile checks these against the snapshot
+            # length and the size of the record, sf-pcap.c, pcap_next_packet.
+            field = rng.choice(['caplen', 'wire'])
+            value = rng.choice(SIZES + [caplen + 1, max(caplen - 1, 0)])
+            caplen, wire = (value, wire) if field == 'caplen' else (caplen, value)
+        out += struct.pack(end + 'IIII', sec, frac, caplen, wire) + body
     chosen = list(rng.choice(decoding))
     if rng.random() < RANDOM_T:
         chosen = ['-T', rng.choice(TYPES)]
