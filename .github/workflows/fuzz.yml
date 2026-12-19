@@ -38,7 +38,7 @@ jobs:
       matrix:
         shard: ${{ fromJSON(format('[{0}]', inputs.shards || '1')) }}
     steps:
-      # Actions are pinned to a commit, since the job later sees FUZZ_KEY.
+      # Actions are pinned to a commit, so a changed tag cannot change the job.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
@@ -69,22 +69,27 @@ jobs:
           MINUTES: ${{ inputs.minutes || '170' }}
         run: python3 -I maint/fuzz.py --quiet --minutes "$MINUTES" --port target/release/tcpdump
       # The artifact of a public repository can be downloaded by anyone, so the
-      # findings and the crashes of the original go into it encrypted.
+      # findings and the crashes of the original go into it encrypted. A random
+      # key encrypts them, and the public key in maint/fuzz-public.pem encrypts
+      # that key. The private key stays with the author, so the job has no
+      # secret that could open the results. maint/fuzz-open.sh opens them.
       - name: Encrypt the results
         if: always()
-        env:
-          FUZZ_KEY: ${{ secrets.FUZZ_KEY }}
         run: |
-          # Without the key the findings could not be read, so the run fails.
-          if [ -z "$FUZZ_KEY" ]; then echo "::error::FUZZ_KEY is not set"; exit 1; fi
+          pub=$PWD/maint/fuzz-public.pem
+          mkdir -p results target/fuzz
           cd target/fuzz
+          RUN_KEY=$(openssl rand -hex 32)
+          export RUN_KEY
           tar czf - --ignore-failed-read findings.txt log.txt orig-crashes.txt cases orig-crashes |
-            openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:FUZZ_KEY -out ../../fuzz.tar.gz.enc
+            openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:RUN_KEY -out ../../results/fuzz.tar.gz.enc
+          printf '%s' "$RUN_KEY" |
+            openssl pkeyutl -encrypt -pubin -inkey "$pub" -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -out ../../results/key.enc
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
           name: fuzz-${{ github.run_id }}-${{ matrix.shard }}
-          path: fuzz.tar.gz.enc
+          path: results
           if-no-files-found: ignore
       # A finding fails the run, so that GitHub sends a mail about it.
       - name: No findings
