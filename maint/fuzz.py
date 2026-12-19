@@ -11,7 +11,9 @@ tests/cve and tests/signed, damages them (flipped bits, edge values, bytes
 added or taken away, captures cut short), writes them to a pcap file with
 the link type of the source and prints it with both programs and a random
 set of options. The options -T, -M and -E that a test of the source uses
-come first, so the printers behind them see damaged packets too. A case
+come first, so the printers behind them see damaged packets too. One case
+in ten decodes with a -T type of tcpdump.c picked at random instead, so the
+printers that no test reaches through -T are fuzzed as well. A case
 counts as a finding when the exit codes or the standard outputs differ, or
 when only the port runs out of time. A case on which the original crashes is left
 out, since its output is undefined. Its capture goes to
@@ -90,12 +92,48 @@ def decoding_options(dirs):
     options = {}
     for d, (name, *rest) in lists:
         args = shlex.split(rest[0].replace('@TESTDIR@', tests)) if rest else []
-        kept = []
-        for flag, value in zip(args, args[1:]):
-            if flag in DECODING:
-                kept += [flag, value]
-        options.setdefault(os.path.join(d, name), set()).add(tuple(kept))
+        options.setdefault(os.path.join(d, name), set()).add(tuple(decoding_of(args)))
     return options
+
+
+# Short options of tcpdump.c, SHORTOPTS, that take a value.
+VALUED = set('BCEFGMQTVWZcijmrswyz')
+
+
+def decoding_of(args):
+    """The decoding options of a command line, read like getopt, so that a
+    cluster such as -vT pgm_zmtp1 is found too."""
+    kept = []
+    i = 0
+    while i < len(args):
+        arg = args[i]
+        i += 1
+        if not arg.startswith('-') or arg.startswith('--') or arg == '-':
+            continue
+        for j, letter in enumerate(arg[1:], 2):
+            if letter in VALUED:
+                value = arg[j:]
+                if not value and i < len(args):
+                    value = args[i]
+                    i += 1
+                if '-' + letter in DECODING:
+                    kept += ['-' + letter, value]
+                break
+    return kept
+
+
+def packet_types():
+    """The names that -T accepts, from tcpdump.c, main."""
+    src = open(os.path.join(proj, 'upstream', 'tcpdump.c'), encoding='utf-8').read()
+    start = src.index("case 'T':")
+    block = src[start:src.index("case '", start + 1)]
+    return re.findall(r'ascii_strcasecmp\(optarg, "([a-z0-9_]+)"\)', block)
+
+
+# The share of cases that decode with a -T type picked at random, so that
+# the printers that only -T reaches are fuzzed too.
+RANDOM_T = 0.1
+TYPES = packet_types()
 
 
 def pcapng_packets(data):
@@ -195,7 +233,10 @@ def make_case(sources, seed, number):
         # stop with the marker of a cut packet.
         wire = max(length, len(body)) if rng.random() < 0.5 else len(body)
         out += struct.pack(end + 'IIII', sec, frac, len(body), wire) + body
-    return name, bytes(out), list(rng.choice(decoding)) + rng.choice(FLAGSETS).split()
+    chosen = list(rng.choice(decoding))
+    if rng.random() < RANDOM_T:
+        chosen = ['-T', rng.choice(TYPES)]
+    return name, bytes(out), chosen + rng.choice(FLAGSETS).split()
 
 
 def run(exe, args, path, stderr=subprocess.DEVNULL):
@@ -316,4 +357,5 @@ def main():
             print(line, flush=True)
 
 
-main()
+if __name__ == '__main__':
+    main()
