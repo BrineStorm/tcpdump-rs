@@ -1,0 +1,144 @@
+name: Release
+
+# Builds the program for Linux, macOS and Windows and attaches the archives to
+# a published release, built from the commit of its tag. A manual run only
+# builds them, as artifacts of the run.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    name: build (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Linux builds link glibc 2.17, so they run on old distributions
+          # too. Capture loads the shared libpcap, which a static build with
+          # musl could not do.
+          - name: x86_64-linux
+            target: x86_64-unknown-linux-gnu
+            glibc: "2.17"
+            os: ubuntu-latest
+            runs: true
+          - name: aarch64-linux
+            target: aarch64-unknown-linux-gnu
+            glibc: "2.17"
+            os: ubuntu-latest
+          - name: x86_64-macos
+            target: x86_64-apple-darwin
+            os: macos-latest
+          - name: aarch64-macos
+            target: aarch64-apple-darwin
+            os: macos-latest
+            runs: true
+          - name: x86_64-windows
+            target: x86_64-pc-windows-gnu
+            os: windows-latest
+            runs: true
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Rust
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          # The Windows build uses the toolchain with its own MinGW linker.
+          toolchain=stable
+          if [ "$RUNNER_OS" = Windows ]; then toolchain=stable-$TARGET; fi
+          rustup toolchain install "$toolchain" --profile minimal --target "$TARGET"
+          rustup default "$toolchain"
+      # cargo-zigbuild links with zig, which can name the oldest glibc to link.
+      - name: Zig
+        if: matrix.glibc
+        run: |
+          cat > "$RUNNER_TEMP/zig.txt" <<'EOF'
+          ziglang==0.17.1 --hash=sha256:ea6cc5d87b033cf0aedfbc8f9549a908cae6c50ac31f1698188fa48a74524b54
+          cargo-zigbuild==0.25.1 --hash=sha256:629980ec64a07528b21e0493efe88780fe7faec40a473e25fcbfcff65261b76d
+          EOF
+          python3 -m venv "$RUNNER_TEMP/zig"
+          "$RUNNER_TEMP/zig/bin/pip" install --only-binary :all: --require-hashes -r "$RUNNER_TEMP/zig.txt"
+          echo "$RUNNER_TEMP/zig/bin" >> "$GITHUB_PATH"
+      - name: Build
+        env:
+          TARGET: ${{ matrix.target }}
+          GLIBC: ${{ matrix.glibc }}
+          MACOSX_DEPLOYMENT_TARGET: "11.0"
+        run: |
+          # The paths of the runner stay out of the program.
+          export RUSTFLAGS="--remap-path-prefix=$GITHUB_WORKSPACE=. --remap-path-prefix=$HOME=~"
+          if [ -n "$GLIBC" ]; then
+            cargo zigbuild --release --locked -p tcpdump-rs --target "$TARGET.$GLIBC"
+          else
+            cargo build --release --locked -p tcpdump-rs --target "$TARGET"
+          fi
+      - name: Check
+        if: matrix.runs
+        env:
+          TARGET: ${{ matrix.target }}
+          TZ: GMT0
+        run: |
+          exe=target/$TARGET/release/tcpdump
+          "$exe" --version
+          cd tests/regress
+          "../../$exe" -# -n -r icmp-short-ip-len-1.pcap -vv > out.txt
+          cmp out.txt icmp-short-ip-len-1.out
+      - name: Archive
+        env:
+          TARGET: ${{ matrix.target }}
+          NAME: ${{ matrix.name }}
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
+          dir="tcpdump-rs-$version-$NAME"
+          mkdir -p "dist/$dir"
+          cp LICENSE CREDITS "dist/$dir/"
+          cd dist
+          if [ "$RUNNER_OS" = Windows ]; then
+            cp "../target/$TARGET/release/tcpdump.exe" "$dir/"
+            7z a -tzip "$dir.zip" "./$dir/*" > /dev/null
+          else
+            cp "../target/$TARGET/release/tcpdump" "$dir/"
+            tar czf "$dir.tar.gz" "$dir"
+          fi
+          rm -r "$dir"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ${{ matrix.name }}
+          path: dist/*
+          if-no-files-found: error
+
+  attach:
+    needs: build
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          cd dist
+          sha256sum -- * > ../SHA256SUMS
+          mv ../SHA256SUMS .
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber *
