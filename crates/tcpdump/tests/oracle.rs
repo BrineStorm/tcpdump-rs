@@ -550,7 +550,7 @@ fn printers_without_original_tests_match_the_original() {
 /// maint/regress_outputs.py.
 #[test]
 fn regressions_match_the_original() {
-    assert_eq!(run_extra_cases("regress"), 8);
+    assert_eq!(run_extra_cases("regress"), 9);
 }
 
 /// Some CVEs of the original were fixed without a test. maint/cve_pcaps.py

@@ -1258,7 +1258,7 @@ def dvmrp():
               msg(7, a + b + struct.pack('>I', 3725)), msg(7, a + b + b'\x00\x01'), msg(7, a),
               msg(8, a + b), msg(8, a), msg(9, a + b), msg(9, b''), bytes([0x13, 1, 0, 0, 0])]
     frames = [ether(0x0800, ipv4(2, m)) for m in bodies]
-    frames += cuts(frames[3], IP_START) + cuts(frames[13], IP_START)
+    frames += cuts(frames[0], IP_START) + cuts(frames[3], IP_START) + cuts(frames[13], IP_START)
     return DLT_EN10MB, frames, ['', '-v', '-vv']
 
 
@@ -1419,6 +1419,10 @@ def rx():
     frames += cuts(store[0], IP_START + 8)
     ubik_pair = exchange(7002, 10000, ones, ones)
     frames += [ubik_pair[0]] + cuts(ubik_pair[1], IP_START + 8)
+    # print-rx.c, vldb_reply_print prints the label of the server count
+    # before it reads the count.
+    entry = exchange(7003, 503, ones, ones)
+    frames += [entry[0]] + cuts(entry[1], IP_START + 8)
     return DLT_EN10MB, frames, ['', '-v', '-vvv']
 
 
