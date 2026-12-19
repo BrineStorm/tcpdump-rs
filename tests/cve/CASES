@@ -1,3 +1,12 @@
 ppp-hdlc ppp-hdlc.pcap ppp-hdlc.out
 ppp-hdlc-v ppp-hdlc.pcap ppp-hdlc-v.out -v
 bgp-attr-set-v bgp-attr-set.pcap bgp-attr-set-v.out -v
+ah ah.pcap ah.out
+ah-v ah.pcap ah-v.out -v
+zmtp1-Tzmtp1 zmtp1.pcap zmtp1-Tzmtp1.out -T zmtp1
+zmtp1-v-Tzmtp1 zmtp1.pcap zmtp1-v-Tzmtp1.out -v -T zmtp1
+dns-ttl-vvv dns-ttl.pcap dns-ttl-vvv.out -vvv
+clnp clnp.pcap clnp.out
+clnp-v clnp.pcap clnp-v.out -v
+bootp bootp.pcap bootp.out
+bootp-v bootp.pcap bootp-v.out -v

@@ -126,7 +126,62 @@ def bgp_attr_set():
     return DLT_EN10MB, frames + cuts(frames[-1], 14 + 20 + 20), ['-v']
 
 
-CAPTURES = [ppp_hdlc, bgp_attr_set]
+def ah():
+    """CVE-2016-7922, print-ah.c, ah_print. The sequence number after the
+    SPI needs a bounds check of its own."""
+    header = struct.pack('>BBHII', 17, 4, 0, 0x12345678, 7) + bytes(range(12))
+    frame = ether(0x0800, ipv4(51, header + udp(1024, 2048, b'abcd')))
+    return DLT_EN10MB, [frame] + cuts(frame, 14 + 20)[:len(header) + 2], ['', '-v']
+
+
+def zmtp1():
+    """CVE-2016-7938, print-zeromq.c, zmtp1_print_frame. A declared body
+    length near 2^64 made the next frame wrap around to the same one."""
+    good = b'\x06\x00hello'
+    wrap = b'\xff' + struct.pack('>Q', 0xfffffffffffffff7) + b'\x00'
+    frames = [
+        ether(0x0800, ipv4(6, tcp(1024, 5555, good + good))),
+        ether(0x0800, ipv4(6, tcp(1024, 5555, good + wrap + good))),
+        ether(0x0800, ipv4(6, tcp(1024, 5555, wrap))),
+        ether(0x0800, ipv4(6, tcp(1024, 5555, b'\x00' + good))),
+    ]
+    return DLT_EN10MB, frames + cuts(frames[1], 14 + 20 + 20), ['-T zmtp1', '-v -T zmtp1']
+
+
+def dns_ttl():
+    """CVE-2016-7993, util-print.c, unsigned_relts_print. Relative times at
+    and above 2^31 overflowed a table of units."""
+    question = b'\x01a\x00' + struct.pack('>HH', 1, 1)
+    ttls = (0, 59, 86400, 0x7fffffff, 0x80000000, 0x80000001, 0xffffffff)
+    answers = b''.join(b'\xc0\x0c' + struct.pack('>HHIH', 1, 1, t, 4) + b'\x0a\x00\x00\x03'
+                       for t in ttls)
+    dns = struct.pack('>HHHHHH', 1, 0x8180, 1, len(ttls), 0, 0) + question + answers
+    return DLT_EN10MB, [ether(0x0800, ipv4(17, udp(53, 1024, dns)))], ['-vvv']
+
+
+def clnp():
+    """CVE-2017-5202, print-isoclns.c, clnp_print. The lengths of the
+    destination and the source address need bounds checks."""
+    addresses = b'\x04\x49\x00\x01\x02' + b'\x04\x49\x00\x01\x03'
+    li = 9 + len(addresses)
+    data = b'payload'
+    pdu = struct.pack('>BBBBBHH', 0x81, li, 1, 30, 0x1c, li + len(data), 0) + addresses + data
+    llc = b'\xfe\xfe\x03' + pdu
+    frame = b'\x00\x01\x02\x03\x04\x05\x00\x0a\x0b\x0c\x0d\x0e' + struct.pack('>H', len(llc)) + llc
+    return DLT_EN10MB, [frame] + cuts(frame, 14 + 3), ['', '-v']
+
+
+def bootp():
+    """CVE-2017-5203, print-bootp.c, bootp_print. The hardware address
+    length needs a bounds check."""
+    msg = struct.pack('>BBBBIHH', 1, 1, 6, 0, 0x01020304, 0, 0) + bytes(16)
+    msg += b'\x00\x0a\x0b\x0c\x0d\x0e' + bytes(10) + bytes(64 + 128)
+    msg += b'\x63\x82\x53\x63' + b'\x35\x01\x01\xff'
+    frame = ether(0x0800, ipv4(17, udp(68, 67, msg)))
+    return DLT_EN10MB, [frame] + cuts(frame, 14 + 20 + 8)[:16], ['', '-v']
+
+
+CAPTURES = [ppp_hdlc, bgp_attr_set, ah, zmtp1, dns_ttl, clnp, bootp]
 
 
 def case_name(name, args):

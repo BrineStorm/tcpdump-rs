@@ -115,6 +115,17 @@ MANUAL = {
     # 5caf4211 "smbutil.c: Fix the strftime buffer size". The random times of
     # maint/smb_pcaps.py include years of five digits.
     'CVE-2023-1801': {'smb/tcp445-vvv'},
+    # 3cb7e038 "AH: Add a bounds check". A capture of maint/cve_pcaps.py.
+    'CVE-2016-7922': {'cve/ah', 'cve/ah-v'},
+    # 5a8f78fe "ZeroMQ: fix an infinite loop". A capture of maint/cve_pcaps.py.
+    'CVE-2016-7938': {'cve/zmtp1-Tzmtp1', 'cve/zmtp1-v-Tzmtp1'},
+    # d07e352f "Clean up relative time stamp printing". A capture of
+    # maint/cve_pcaps.py.
+    'CVE-2016-7993': {'cve/dns-ttl-vvv'},
+    # 909fb307 "ISOCLNS: Add two bounds checks". A capture of maint/cve_pcaps.py.
+    'CVE-2017-5202': {'cve/clnp', 'cve/clnp-v'},
+    # 496be873 "BOOTP: Add a bounds check". A capture of maint/cve_pcaps.py.
+    'CVE-2017-5203': {'cve/bootp', 'cve/bootp-v'},
 }
 
 linked = collections.defaultdict(set, {cve: set(t) for cve, t in MANUAL.items()})

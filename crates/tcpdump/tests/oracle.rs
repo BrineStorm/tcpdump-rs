@@ -566,7 +566,7 @@ fn regressions_match_the_original() {
 /// of the original.
 #[test]
 fn cves_without_original_tests_match_the_original() {
-    assert_eq!(run_extra_cases("cve"), 3);
+    assert_eq!(run_extra_cases("cve"), 12);
 }
 
 /// The tests of the original reach little of the SMB printer.

@@ -1,0 +1,134 @@
+    1  1970-01-01 00:16:40.000000 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 54)
+    10.0.0.1.1024 > 10.0.0.2.5555: Flags [P.], cksum 0x0000 (incorrect -> 0x6202), seq 1:15, ack 2, win 1000, length 14: ZMTP/1.0
+	 frame flags+body  (8-bit) length 6, flags 0x00 (none), first 5 byte(s) of body:
+	 0x0000:  6865 6c6c 6f                             hello
+	 frame flags+body  (8-bit) length 6, flags 0x00 (none), first 5 byte(s) of body:
+	 0x0000:  6865 6c6c 6f                             hello
+    2  1970-01-01 00:16:41.000001 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 64)
+    10.0.0.1.1024 > 10.0.0.2.5555: Flags [P.], cksum 0x0000 (incorrect -> 0x6101), seq 0:24, ack 1, win 1000, length 24: ZMTP/1.0
+	 frame flags+body  (8-bit) length 6, flags 0x00 (none), first 5 byte(s) of body:
+	 0x0000:  6865 6c6c 6f                             hello
+	 frame flags+body (64-bit) length 18446744073709551607 (8 captured), flags 0x00 (none), first 7 byte(s) of body:
+	 0x0000:  0600 6865 6c6c 6f                        ..hello [|zmtp1]
+    3  1970-01-01 00:16:42.000002 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 50)
+    10.0.0.1.1024 > 10.0.0.2.5555: Flags [P.], cksum 0x0000 (incorrect -> 0x8721), seq 0:10, ack 1, win 1000, length 10: ZMTP/1.0
+	 frame flags+body (64-bit) length 18446744073709551607 (1 captured), flags 0x00 (none) [|zmtp1]
+    4  1970-01-01 00:16:43.000003 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 48)
+    10.0.0.1.1024 > 10.0.0.2.5555: Flags [P.], cksum 0x0000 (incorrect -> 0xabda), seq 0:8, ack 1, win 1000, length 8: ZMTP/1.0
+	 frame flags+body  (8-bit) length 0
+	 frame flags+body  (8-bit) length 6, flags 0x00 (none), first 5 byte(s) of body:
+	 0x0000:  6865 6c6c 6f                             hello
+    5  1970-01-01 00:16:44.000004 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 64)
+    10.0.0.1.1024 > 10.0.0.2.5555: Flags [P.], seq 0:24, ack 1, win 1000, length 24: ZMTP/1.0
+    6  1970-01-01 00:16:45.000005 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 64)
+    10.0.0.1.1024 > 10.0.0.2.5555: Flags [P.], seq 0:24, ack 1, win 1000, length 24: ZMTP/1.0
+	 frame flags+body  (8-bit) length 6 [|zmtp1]
+    7  1970-01-01 00:16:46.000006 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 64)
+    10.0.0.1.1024 > 10.0.0.2.5555: Flags [P.], seq 0:24, ack 1, win 1000, length 24: ZMTP/1.0
+	 frame flags+body  (8-bit) length 6 (1 captured), flags 0x00 (none) [|zmtp1]
+    8  1970-01-01 00:16:47.000007 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 64)
+    10.0.0.1.1024 > 10.0.0.2.5555: Flags [P.], seq 0:24, ack 1, win 1000, length 24: ZMTP/1.0
+	 frame flags+body  (8-bit) length 6 (2 captured), flags 0x00 (none), first 1 byte(s) of body:
+	 0x0000:  68                                       h [|zmtp1]
+    9  1970-01-01 00:16:48.000008 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 64)
+    10.0.0.1.1024 > 10.0.0.2.5555: Flags [P.], seq 0:24, ack 1, win 1000, length 24: ZMTP/1.0
+	 frame flags+body  (8-bit) length 6 (3 captured), flags 0x00 (none), first 2 byte(s) of body:
+	 0x0000:  6865                                     he [|zmtp1]
+   10  1970-01-01 00:16:49.000009 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 64)
+    10.0.0.1.1024 > 10.0.0.2.5555: Flags [P.], seq 0:24, ack 1, win 1000, length 24: ZMTP/1.0
+	 frame flags+body  (8-bit) length 6 (4 captured), flags 0x00 (none), first 3 byte(s) of body:
+	 0x0000:  6865 6c                                  hel [|zmtp1]
+   11  1970-01-01 00:16:50.000010 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 64)
+    10.0.0.1.1024 > 10.0.0.2.5555: Flags [P.], seq 0:24, ack 1, win 1000, length 24: ZMTP/1.0
+	 frame flags+body  (8-bit) length 6 (5 captured), flags 0x00 (none), first 4 byte(s) of body:
+	 0x0000:  6865 6c6c                                hell [|zmtp1]
+   12  1970-01-01 00:16:51.000011 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 64)
+    10.0.0.1.1024 > 10.0.0.2.5555: Flags [P.], seq 0:24, ack 1, win 1000, length 24: ZMTP/1.0
+	 frame flags+body  (8-bit) length 6, flags 0x00 (none), first 5 byte(s) of body:
+	 0x0000:  6865 6c6c 6f                             hello
+   13  1970-01-01 00:16:52.000012 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 64)
+    10.0.0.1.1024 > 10.0.0.2.5555: Flags [P.], seq 0:24, ack 1, win 1000, length 24: ZMTP/1.0
+	 frame flags+body  (8-bit) length 6, flags 0x00 (none), first 5 byte(s) of body:
+	 0x0000:  6865 6c6c 6f                             hello
+	 frame flags+body (64-bit) length [|zmtp1]
+   14  1970-01-01 00:16:53.000013 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 64)
+    10.0.0.1.1024 > 10.0.0.2.5555: Flags [P.], seq 0:24, ack 1, win 1000, length 24: ZMTP/1.0
+	 frame flags+body  (8-bit) length 6, flags 0x00 (none), first 5 byte(s) of body:
+	 0x0000:  6865 6c6c 6f                             hello
+	 frame flags+body (64-bit) length [|zmtp1]
+   15  1970-01-01 00:16:54.000014 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 64)
+    10.0.0.1.1024 > 10.0.0.2.5555: Flags [P.], seq 0:24, ack 1, win 1000, length 24: ZMTP/1.0
+	 frame flags+body  (8-bit) length 6, flags 0x00 (none), first 5 byte(s) of body:
+	 0x0000:  6865 6c6c 6f                             hello
+	 frame flags+body (64-bit) length [|zmtp1]
+   16  1970-01-01 00:16:55.000015 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 64)
+    10.0.0.1.1024 > 10.0.0.2.5555: Flags [P.], seq 0:24, ack 1, win 1000, length 24: ZMTP/1.0
+	 frame flags+body  (8-bit) length 6, flags 0x00 (none), first 5 byte(s) of body:
+	 0x0000:  6865 6c6c 6f                             hello
+	 frame flags+body (64-bit) length [|zmtp1]
+   17  1970-01-01 00:16:56.000016 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 64)
+    10.0.0.1.1024 > 10.0.0.2.5555: Flags [P.], seq 0:24, ack 1, win 1000, length 24: ZMTP/1.0
+	 frame flags+body  (8-bit) length 6, flags 0x00 (none), first 5 byte(s) of body:
+	 0x0000:  6865 6c6c 6f                             hello
+	 frame flags+body (64-bit) length [|zmtp1]
+   18  1970-01-01 00:16:57.000017 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 64)
+    10.0.0.1.1024 > 10.0.0.2.5555: Flags [P.], seq 0:24, ack 1, win 1000, length 24: ZMTP/1.0
+	 frame flags+body  (8-bit) length 6, flags 0x00 (none), first 5 byte(s) of body:
+	 0x0000:  6865 6c6c 6f                             hello
+	 frame flags+body (64-bit) length [|zmtp1]
+   19  1970-01-01 00:16:58.000018 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 64)
+    10.0.0.1.1024 > 10.0.0.2.5555: Flags [P.], seq 0:24, ack 1, win 1000, length 24: ZMTP/1.0
+	 frame flags+body  (8-bit) length 6, flags 0x00 (none), first 5 byte(s) of body:
+	 0x0000:  6865 6c6c 6f                             hello
+	 frame flags+body (64-bit) length [|zmtp1]
+   20  1970-01-01 00:16:59.000019 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 64)
+    10.0.0.1.1024 > 10.0.0.2.5555: Flags [P.], seq 0:24, ack 1, win 1000, length 24: ZMTP/1.0
+	 frame flags+body  (8-bit) length 6, flags 0x00 (none), first 5 byte(s) of body:
+	 0x0000:  6865 6c6c 6f                             hello
+	 frame flags+body (64-bit) length [|zmtp1]
+   21  1970-01-01 00:17:00.000020 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 64)
+    10.0.0.1.1024 > 10.0.0.2.5555: Flags [P.], seq 0:24, ack 1, win 1000, length 24: ZMTP/1.0
+	 frame flags+body  (8-bit) length 6, flags 0x00 (none), first 5 byte(s) of body:
+	 0x0000:  6865 6c6c 6f                             hello
+	 frame flags+body (64-bit) length 18446744073709551607 [|zmtp1]
+   22  1970-01-01 00:17:01.000021 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 64)
+    10.0.0.1.1024 > 10.0.0.2.5555: Flags [P.], seq 0:24, ack 1, win 1000, length 24: ZMTP/1.0
+	 frame flags+body  (8-bit) length 6, flags 0x00 (none), first 5 byte(s) of body:
+	 0x0000:  6865 6c6c 6f                             hello
+	 frame flags+body (64-bit) length 18446744073709551607 (1 captured), flags 0x00 (none) [|zmtp1]
+   23  1970-01-01 00:17:02.000022 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 64)
+    10.0.0.1.1024 > 10.0.0.2.5555: Flags [P.], seq 0:24, ack 1, win 1000, length 24: ZMTP/1.0
+	 frame flags+body  (8-bit) length 6, flags 0x00 (none), first 5 byte(s) of body:
+	 0x0000:  6865 6c6c 6f                             hello
+	 frame flags+body (64-bit) length 18446744073709551607 (2 captured), flags 0x00 (none), first 1 byte(s) of body:
+	 0x0000:  06                                       . [|zmtp1]
+   24  1970-01-01 00:17:03.000023 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 64)
+    10.0.0.1.1024 > 10.0.0.2.5555: Flags [P.], seq 0:24, ack 1, win 1000, length 24: ZMTP/1.0
+	 frame flags+body  (8-bit) length 6, flags 0x00 (none), first 5 byte(s) of body:
+	 0x0000:  6865 6c6c 6f                             hello
+	 frame flags+body (64-bit) length 18446744073709551607 (3 captured), flags 0x00 (none), first 2 byte(s) of body:
+	 0x0000:  0600                                     .. [|zmtp1]
+   25  1970-01-01 00:17:04.000024 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 64)
+    10.0.0.1.1024 > 10.0.0.2.5555: Flags [P.], seq 0:24, ack 1, win 1000, length 24: ZMTP/1.0
+	 frame flags+body  (8-bit) length 6, flags 0x00 (none), first 5 byte(s) of body:
+	 0x0000:  6865 6c6c 6f                             hello
+	 frame flags+body (64-bit) length 18446744073709551607 (4 captured), flags 0x00 (none), first 3 byte(s) of body:
+	 0x0000:  0600 68                                  ..h [|zmtp1]
+   26  1970-01-01 00:17:05.000025 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 64)
+    10.0.0.1.1024 > 10.0.0.2.5555: Flags [P.], seq 0:24, ack 1, win 1000, length 24: ZMTP/1.0
+	 frame flags+body  (8-bit) length 6, flags 0x00 (none), first 5 byte(s) of body:
+	 0x0000:  6865 6c6c 6f                             hello
+	 frame flags+body (64-bit) length 18446744073709551607 (5 captured), flags 0x00 (none), first 4 byte(s) of body:
+	 0x0000:  0600 6865                                ..he [|zmtp1]
+   27  1970-01-01 00:17:06.000026 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 64)
+    10.0.0.1.1024 > 10.0.0.2.5555: Flags [P.], seq 0:24, ack 1, win 1000, length 24: ZMTP/1.0
+	 frame flags+body  (8-bit) length 6, flags 0x00 (none), first 5 byte(s) of body:
+	 0x0000:  6865 6c6c 6f                             hello
+	 frame flags+body (64-bit) length 18446744073709551607 (6 captured), flags 0x00 (none), first 5 byte(s) of body:
+	 0x0000:  0600 6865 6c                             ..hel [|zmtp1]
+   28  1970-01-01 00:17:07.000027 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 64)
+    10.0.0.1.1024 > 10.0.0.2.5555: Flags [P.], seq 0:24, ack 1, win 1000, length 24: ZMTP/1.0
+	 frame flags+body  (8-bit) length 6, flags 0x00 (none), first 5 byte(s) of body:
+	 0x0000:  6865 6c6c 6f                             hello
+	 frame flags+body (64-bit) length 18446744073709551607 (7 captured), flags 0x00 (none), first 6 byte(s) of body:
+	 0x0000:  0600 6865 6c6c                           ..hell [|zmtp1]

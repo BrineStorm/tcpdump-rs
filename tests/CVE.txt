@@ -6,7 +6,7 @@ CVE-2015-0261 cve2015-0261_01
 CVE-2015-2153 kday2 kday3 kday4 kday5 kday7 kday8
 CVE-2015-2154 kday6
 CVE-2015-2155 kday1
-CVE-2016-7922 -
+CVE-2016-7922 cve/ah cve/ah-v
 CVE-2016-7923 arp-too-long-tha
 CVE-2016-7924 atm-oam-heapoverflow
 CVE-2016-7925 heapoverflow-sl_if_print
@@ -22,7 +22,7 @@ CVE-2016-7934 rtp-seg-fault-1 rtp-seg-fault-2 udp-length-heapoverflow
 CVE-2016-7935 rtp-seg-fault-1 rtp-seg-fault-2 udp-length-heapoverflow
 CVE-2016-7936 udp-length-heapoverflow
 CVE-2016-7937 rtp-seg-fault-1 rtp-seg-fault-2 udp-length-heapoverflow
-CVE-2016-7938 -
+CVE-2016-7938 cve/zmtp1-Tzmtp1 cve/zmtp1-v-Tzmtp1
 CVE-2016-7939 gre-heapoverflow-1 gre-heapoverflow-2
 CVE-2016-7940 stp-heapoverflow-1 stp-heapoverflow-2 stp-heapoverflow-3 stp-heapoverflow-4
 CVE-2016-7973 aarp-heapoverflow-1 aarp-heapoverflow-2 heapoverflow-atalk_print
@@ -33,10 +33,10 @@ CVE-2016-7984 tftp-heapoverflow
 CVE-2016-7985 calm-fast-mac-lookup-heapoverflow geonet-mac-lookup-heapoverflow
 CVE-2016-7986 calm-fast-mac-lookup-heapoverflow geonet-mac-lookup-heapoverflow
 CVE-2016-7992 heap-overflow-2
-CVE-2016-7993 -
+CVE-2016-7993 cve/dns-ttl-vvv
 CVE-2016-8575 q933-heapoverflow-2
-CVE-2017-5202 -
-CVE-2017-5203 -
+CVE-2017-5202 cve/clnp cve/clnp-v
+CVE-2017-5203 cve/bootp cve/bootp-v
 CVE-2017-5204 ipv6hdr-heapoverflow ipv6hdr-heapoverflow-v
 CVE-2017-5205 ikev2pI2-segfault ikev2pI2-segfault-v
 CVE-2017-5341 -
