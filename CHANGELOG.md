@@ -1,0 +1,14 @@
+# Changelog
+
+## 0.1.1
+
+- Runs on 32-bit Linux for reading and writing files
+- Fixed output differences from the original in NFS, AFS, BGP, DVMRP and ForCES packets
+- The build with the `smb` feature works again
+- Updated tests, now with the CVEs fixed in the original and fuzzing against the original
+
+## 0.1.0
+
+- First release, a port of tcpdump 4.99.7 to Rust that prints the same output byte for byte
+- Passes all 642 tests of tcpdump and the filter tests of libpcap 1.11.1
+- Reads pcap and pcapng files, compiles filters, writes `-w` files and captures from interfaces through libpcap
