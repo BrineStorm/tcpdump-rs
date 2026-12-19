@@ -21,30 +21,14 @@ import subprocess
 import sys
 
 sys.stdout.reconfigure(newline='\n')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from pcaplib import Cut, pcap, cksum, DLT_EN10MB  # noqa: E402
 
 OUT = os.path.join('tests', 'smb')
 ORACLE = os.path.join('target', 'oracle-smb', 'root', 'bin', 'tcpdump')
 
-DLT_EN10MB = 1
 # Ethernet, IPv4 and TCP before the NetBIOS session header.
 TCP_HEADERS = 14 + 20 + 20
-
-
-class Cut(bytes):
-    """A packet captured up to `caplen` bytes of its length."""
-
-    def __new__(cls, data, caplen):
-        packet = super().__new__(cls, data)
-        packet.caplen = caplen
-        return packet
-
-
-def pcap(linktype, packets):
-    data = struct.pack('<IHHiIII', 0xa1b2c3d4, 2, 4, 0, 0, 262144, linktype)
-    for i, p in enumerate(packets):
-        caplen = p.caplen if isinstance(p, Cut) else len(p)
-        data += struct.pack('<IIII', 1000 + i, i, caplen, len(p)) + p[:caplen]
-    return data
 
 
 class Rng:
@@ -59,16 +43,6 @@ class Rng:
 
     def bytes(self, n):
         return bytes(self.next() & 0xff for _ in range(n))
-
-
-def cksum(data):
-    """The Internet checksum of RFC 1071."""
-    if len(data) % 2:
-        data += b'\x00'
-    total = sum(struct.unpack('>%dH' % (len(data) // 2), data))
-    while total >> 16:
-        total = (total & 0xffff) + (total >> 16)
-    return ~total & 0xffff
 
 
 MACS = bytes.fromhex('000000000002000000000001')

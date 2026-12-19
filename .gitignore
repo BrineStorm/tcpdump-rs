@@ -4,3 +4,4 @@ internal/
 CLAUDE.md
 .claude/
 upstream-libpcap/
+__pycache__/
