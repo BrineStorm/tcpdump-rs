@@ -19,10 +19,14 @@ when only the port runs out of time. A case on which the original crashes is lef
 out, since its output is undefined. Its capture goes to
 target/fuzz/orig-crashes/ and a line to target/fuzz/orig-crashes.txt, with
 the report of AddressSanitizer when the original is built with it (see
-maint/build-oracle.sh). The output of that build can differ on packets that
--E decrypts, since the original checks reads of the outer IP header against
-the end of the decryption buffer, and the result depends on where the two
-buffers are in memory.
+maint/build-oracle.sh).
+
+On packets that -E decrypts the original checks reads of the outer IP header
+against the end of the decryption buffer, so its output depends on where the
+allocator puts the two buffers, and it differs between builds and versions of
+glibc. The port prints as if the packet buffer comes first. A case where the
+original instead stops a line early with the marker of a cut packet counts as
+the same.
 
 With --smb the original is the SMB build in target/oracle-smb, the port
 must be built with the feature smb, and the captures of tests/smb count too.
@@ -261,6 +265,27 @@ def crash_summary(stderr):
     return (summary + ' ' + frame).strip()
 
 
+MARKER = re.compile(rb' ?\[\|[\w.-]+\]\Z')
+
+
+def layout_only(args, a, b):
+    """Whether the outputs `a` of the original and `b` of the port differ
+    only where the original stops reading the outer IP header of a decrypted
+    packet, see the top of this file."""
+    if '-E' not in decoding_of(args) or a[0] != b[0]:
+        return False
+    la, lb = a[1].split(b'\n'), b[1].split(b'\n')
+    if len(la) != len(lb):
+        return False
+    for x, y in zip(la, lb):
+        if x == y:
+            continue
+        m = MARKER.search(x)
+        if m is None or not y.startswith(x[:m.start()].rstrip(b' ')):
+            return False
+    return True
+
+
 def check(job):
     orig, port, sources, seed, number = job
     name, data, args = make_case(sources, seed, number)
@@ -273,7 +298,7 @@ def check(job):
             return 'orig-crash', (number, name, args, a[0], crash_summary(a[2]), data)
         a = a[:2]
         b = run(port, args, path)[:2]
-        if a == b:
+        if a == b or layout_only(args, a, b):
             return 'same', None
         la, lb = a[1].split(b'\n'), b[1].split(b'\n')
         first = next((i for i, (x, y) in enumerate(zip(la, lb)) if x != y),
