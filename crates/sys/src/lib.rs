@@ -9,17 +9,32 @@ compile_error!("the program calls the C library of Windows or of a Unix");
 
 // The bindings take `time_t` as `long` on 64-bit Unix systems. On 32-bit
 // Linux they call the functions with a 64-bit `time_t` of glibc 2.34 and
-// musl 1.2, so times after 2038 print like in the expected outputs. Other
+// musl 1.2, so times after 2038 print like in the expected outputs. Those
+// functions exist only on the architectures whose first `time_t` had 32
+// bits. x32 and riscv32 have a 64-bit `time_t` under the usual names, other
 // 32-bit systems may have a `time_t` of either size, and NetBSD renames
 // `localtime_r`.
 #[cfg(all(
     unix,
     any(
         all(not(target_pointer_width = "64"), not(target_os = "linux")),
+        all(
+            not(target_pointer_width = "64"),
+            not(any(
+                target_arch = "x86",
+                target_arch = "arm",
+                target_arch = "mips",
+                target_arch = "powerpc",
+                target_arch = "sparc",
+                target_arch = "m68k"
+            ))
+        ),
         target_os = "netbsd"
     )
 ))]
-compile_error!("the C bindings are checked only on 64-bit Unix systems and Linux, not NetBSD");
+compile_error!(
+    "the C bindings are checked only on 64-bit Unix systems and 32-bit Linux with the 64-bit time functions, not NetBSD"
+);
 
 use std::ffi::c_int;
 use std::sync::{Once, OnceLock};
