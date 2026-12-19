@@ -1,8 +1,11 @@
 name: CI
 
 # Runs the tests on Linux in the usual build, the 32-bit build and the build
-# with the SMB printer. The 32-bit build links other functions of the C
-# library for time, and the SMB build has its own expected outputs.
+# with the SMB printer, and on macOS, FreeBSD, NetBSD and OpenBSD. The 32-bit
+# build links other functions of the C library for time, and the SMB build
+# has its own expected outputs. Each 64-bit system also captures from its
+# loopback interface, since the layout of the packet header of libpcap
+# differs between the systems.
 on:
   push:
     branches: [main]
@@ -28,6 +31,7 @@ jobs:
         include:
           - build: linux
             args: ""
+            capture: true
           - build: i686
             target: i686-unknown-linux-musl
             args: --target i686-unknown-linux-musl
@@ -52,3 +56,71 @@ jobs:
         env:
           ARGS: ${{ matrix.args }}
         run: cargo test --workspace $ARGS
+      - name: Capture
+        if: matrix.capture
+        run: sh maint/capture_check.sh lo target/debug/tcpdump
+
+  macos:
+    name: test (macos)
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+      - name: Sources of the original
+        run: |
+          git clone --depth 1 --branch "$TCPDUMP_TAG" -c core.autocrlf=false -c core.eol=lf https://github.com/the-tcpdump-group/tcpdump upstream
+          git clone --depth 1 --branch "$LIBPCAP_TAG" -c core.autocrlf=false -c core.eol=lf https://github.com/the-tcpdump-group/libpcap upstream-libpcap
+      - name: Tests
+        run: cargo test --workspace
+      - name: Capture
+        run: sh maint/capture_check.sh lo0 target/debug/tcpdump
+
+  bsd:
+    name: test (${{ matrix.os }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: freebsd
+            version: "15.1"
+          - os: netbsd
+            version: "11.0"
+          - os: openbsd
+            version: "8.0"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Sources of the original
+        run: |
+          git clone --depth 1 --branch "$TCPDUMP_TAG" -c core.autocrlf=false -c core.eol=lf https://github.com/the-tcpdump-group/tcpdump upstream
+          git clone --depth 1 --branch "$LIBPCAP_TAG" -c core.autocrlf=false -c core.eol=lf https://github.com/the-tcpdump-group/libpcap upstream-libpcap
+      - name: Start the virtual machine
+        uses: cross-platform-actions/action@30cde56b87a128507bebea9531205087890ee360 # v1.8.0
+        with:
+          operating_system: ${{ matrix.os }}
+          version: ${{ matrix.version }}
+          memory: 8G
+          cpu_count: 4
+      # One step, since syncing the files again could take the build away.
+      # rustup has no build for OpenBSD, whose packages have Rust.
+      - name: Tests and capture
+        shell: cpa.sh {0} --sync-files runner-to-vm
+        run: |
+          set -e
+          if [ "$(uname)" = OpenBSD ]; then
+            sudo pkg_add rust
+          else
+            curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+            . "$HOME/.cargo/env"
+          fi
+          cargo test --workspace
+          sh maint/capture_check.sh lo0 target/debug/tcpdump

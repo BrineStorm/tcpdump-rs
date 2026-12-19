@@ -11,9 +11,8 @@ compile_error!("the program calls the C library of Windows or of a Unix");
 // Linux they call the functions with a 64-bit `time_t` of glibc 2.34 and
 // musl 1.2, so times after 2038 print like in the expected outputs. Those
 // functions exist only on the architectures whose first `time_t` had 32
-// bits. x32 and riscv32 have a 64-bit `time_t` under the usual names, other
-// 32-bit systems may have a `time_t` of either size, and NetBSD renames
-// `localtime_r`.
+// bits. x32 and riscv32 have a 64-bit `time_t` under the usual names, and
+// other 32-bit systems may have a `time_t` of either size.
 #[cfg(all(
     unix,
     any(
@@ -28,12 +27,11 @@ compile_error!("the program calls the C library of Windows or of a Unix");
                 target_arch = "sparc",
                 target_arch = "m68k"
             ))
-        ),
-        target_os = "netbsd"
+        )
     )
 ))]
 compile_error!(
-    "the C bindings are checked only on 64-bit Unix systems and 32-bit Linux with the 64-bit time functions, not NetBSD"
+    "the C bindings are checked only on 64-bit Unix systems and 32-bit Linux with the 64-bit time functions"
 );
 
 use std::ffi::c_int;
@@ -189,11 +187,18 @@ fn from_ansi(text: &[u8]) -> String {
 unsafe extern "C" {
     safe fn tzset();
     // `time_t` has 64 bits here, as `long` of a 64-bit system or as the
-    // `time_t` of the functions for 32-bit Linux.
+    // `time_t` of the functions for 32-bit Linux. NetBSD keeps the functions
+    // of its old 32-bit `time_t` under the usual names, and its time.h
+    // renames them to the functions with the 64-bit one.
     #[cfg_attr(not(target_pointer_width = "64"), link_name = "__localtime64_r")]
+    #[cfg_attr(target_os = "netbsd", link_name = "__localtime_r50")]
     fn localtime_r(time: *const i64, tm: *mut CTm) -> *mut CTm;
-    #[cfg_attr(target_pointer_width = "64", link_name = "mktime")]
+    #[cfg_attr(
+        all(target_pointer_width = "64", not(target_os = "netbsd")),
+        link_name = "mktime"
+    )]
     #[cfg_attr(not(target_pointer_width = "64"), link_name = "__mktime64")]
+    #[cfg_attr(target_os = "netbsd", link_name = "__mktime50")]
     fn c_mktime(tm: *mut CTm) -> i64;
 }
 

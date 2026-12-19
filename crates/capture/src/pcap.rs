@@ -30,17 +30,23 @@ struct PcapIf {
     flags: u32,
 }
 
-/// The `struct timeval` of the system. Both fields are a `long`, except
-/// on macOS, where the microseconds are an `int`. The crate refuses to
-/// build for the Unix systems where this layout is unchecked, and does not
-/// load libpcap on 32-bit Linux.
+/// The time of the packet header. It is the `struct timeval` of the system,
+/// whose fields are a `long`, except on macOS and NetBSD, where the
+/// microseconds are an `int`. OpenBSD has its own `struct bpf_timeval` of
+/// two 32-bit fields there. The crate refuses to build for the Unix systems
+/// where this layout is unchecked, and does not load libpcap on 32-bit Linux.
 #[repr(C)]
 struct Timeval {
+    #[cfg(not(target_os = "openbsd"))]
     tv_sec: c_long,
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(target_os = "openbsd")]
+    tv_sec: u32,
+    #[cfg(not(any(target_os = "macos", target_os = "netbsd", target_os = "openbsd")))]
     tv_usec: c_long,
-    #[cfg(target_os = "macos")]
+    #[cfg(any(target_os = "macos", target_os = "netbsd"))]
     tv_usec: c_int,
+    #[cfg(target_os = "openbsd")]
+    tv_usec: u32,
 }
 
 /// pcap/pcap.h, struct pcap_pkthdr.
@@ -714,11 +720,14 @@ mod sys {
 
     /// The names of the shared libpcap by its ABI, which the runtime
     /// package of libpcap installs without the development files. Debian
-    /// and Ubuntu keep the old name libpcap.so.0.8.
+    /// and Ubuntu keep the old name libpcap.so.0.8. The BSDs have libpcap in
+    /// the base system with the name without a version.
     #[cfg(target_os = "macos")]
     const NAMES: &[&str] = &["libpcap.A.dylib"];
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(any(target_os = "linux", target_os = "android"))]
     const NAMES: &[&str] = &["libpcap.so.1", "libpcap.so.0.8"];
+    #[cfg(not(any(target_os = "macos", target_os = "linux", target_os = "android")))]
+    const NAMES: &[&str] = &["libpcap.so", "libpcap.so.1"];
 
     /// dlfcn.h, RTLD_NOW, the same on Linux, macOS and the BSDs.
     const RTLD_NOW: c_int = 2;

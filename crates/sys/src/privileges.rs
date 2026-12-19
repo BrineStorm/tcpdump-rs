@@ -20,6 +20,8 @@ unsafe extern "C" {
     safe fn getgid() -> u32;
     safe fn setuid(uid: u32) -> c_int;
     safe fn setgid(gid: u32) -> c_int;
+    /// pwd.h of NetBSD renames it to the function of its 64-bit `time_t`.
+    #[cfg_attr(target_os = "netbsd", link_name = "__getpwnam50")]
     fn getpwnam(name: *const c_char) -> *const Passwd;
     /// The group is `int` on macOS and `gid_t` elsewhere, 32 bits either way.
     fn initgroups(user: *const c_char, group: u32) -> c_int;
