@@ -125,7 +125,8 @@ impl Savefile {
             Box::new(io::stdin())
         } else {
             match File::open(name) {
-                Ok(file) => Box::new(BufReader::new(file)),
+                // A large buffer saves most of the read calls on a big file.
+                Ok(file) => Box::new(BufReader::with_capacity(256 * 1024, file)),
                 Err(e) => return Err(format!("{}: {}", name.to_string_lossy(), errno_text(&e))),
             }
         };
@@ -238,6 +239,27 @@ fn read_pieces(input: &mut dyn Read, len: u64, mut sink: impl FnMut(&[u8])) -> i
         let part = piece.get_mut(..want).unwrap_or_default();
         let n = read_full(input, part)?;
         sink(part.get(..n).unwrap_or_default());
+        total += n as u64;
+        if n < want {
+            break;
+        }
+    }
+    Ok(total)
+}
+
+/// [`read_pieces`] that appends the bytes to `buffer`. It reads straight into
+/// the tail of the buffer, which grows by at most 64 KiB a step, so a packet
+/// costs no copy and no zeroed scratch buffer.
+fn read_append(input: &mut dyn Read, buffer: &mut Vec<u8>, len: u64) -> io::Result<u64> {
+    const PIECE: usize = 64 * 1024;
+    let mut total = 0;
+    while total < len {
+        let want = usize::try_from(len - total).map_or(PIECE, |left| left.min(PIECE));
+        let start = buffer.len();
+        buffer.resize(start + want, 0);
+        let read = read_full(input, buffer.get_mut(start..).unwrap_or_default());
+        buffer.truncate(start + *read.as_ref().unwrap_or(&0));
+        let n = read?;
         total += n as u64;
         if n < want {
             break;
@@ -399,6 +421,20 @@ mod tests {
         assert_eq!(got.as_slice(), data.get(..150_000).unwrap_or_default());
         got.clear();
         let n = read_pieces(&mut data.as_slice(), 300_000, |p| got.extend_from_slice(p));
+        assert_eq!(n.ok(), Some(200_000));
+        assert_eq!(got, data);
+    }
+
+    #[test]
+    fn read_append_keeps_what_the_buffer_has_and_stops_at_the_end() {
+        let data: Vec<u8> = (0..=255).cycle().take(200_000).collect();
+        let mut got = vec![7];
+        let n = read_append(&mut data.as_slice(), &mut got, 150_000);
+        assert_eq!(n.ok(), Some(150_000));
+        assert_eq!(got.first(), Some(&7));
+        assert_eq!(got.get(1..), data.get(..150_000));
+        got.clear();
+        let n = read_append(&mut data.as_slice(), &mut got, 300_000);
         assert_eq!(n.ok(), Some(200_000));
         assert_eq!(got, data);
     }

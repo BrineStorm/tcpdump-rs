@@ -46,13 +46,29 @@
 pub fn in_cksum(pieces: &[&[u8]]) -> u16 {
     let mut sum: u64 = 0;
     let mut odd = false;
-    for &byte in pieces.iter().flat_map(|piece| piece.iter()) {
-        sum += if odd {
-            u64::from(byte)
-        } else {
-            u64::from(byte) << 8
-        };
-        odd = !odd;
+    for &piece in pieces {
+        let mut piece = piece;
+        // A piece after an odd one starts in the low byte of a word.
+        if odd && let Some((&first, rest)) = piece.split_first() {
+            sum += u64::from(first);
+            odd = false;
+            piece = rest;
+        }
+        // Eight bytes at a time as two 32-bit halves. Their sum folds to
+        // the same 16-bit sum, and a u64 cannot overflow below 16 GiB.
+        let (words, tail) = piece.as_chunks::<8>();
+        for word in words {
+            let word = u64::from_be_bytes(*word);
+            sum += (word >> 32) + (word & 0xffff_ffff);
+        }
+        for &byte in tail {
+            sum += if odd {
+                u64::from(byte)
+            } else {
+                u64::from(byte) << 8
+            };
+            odd = !odd;
+        }
     }
     while sum > 0xffff {
         sum = (sum & 0xffff) + (sum >> 16);
@@ -103,6 +119,38 @@ mod tests {
     fn an_odd_byte_is_the_high_half_of_a_word() {
         assert_eq!(in_cksum(&[&[0x12]]), !0x1200);
         assert_eq!(in_cksum(&[&[0x12], &[0x34]]), !0x1234);
+    }
+
+    /// The sum of in_cksum.c, a word at a time in host order, here taken
+    /// in network order.
+    fn by_words(pieces: &[&[u8]]) -> u16 {
+        let data: Vec<u8> = pieces.concat();
+        let mut sum: u32 = 0;
+        for word in data.chunks(2) {
+            let high = u32::from(word.first().copied().unwrap_or(0)) << 8;
+            sum += high | u32::from(word.get(1).copied().unwrap_or(0));
+            sum = (sum & 0xffff) + (sum >> 16);
+        }
+        !(sum as u16)
+    }
+
+    #[test]
+    fn long_pieces_split_anywhere_sum_like_words() {
+        let data: Vec<u8> = (0..300u32).map(|i| (i * 167 + 13) as u8).collect();
+        for len in [0, 1, 7, 8, 9, 15, 16, 17, 63, 64, 65, 300] {
+            let data = data.get(..len).unwrap_or_default();
+            assert_eq!(in_cksum(&[data]), by_words(&[data]), "{len}");
+            for cut in 0..=len.min(20) {
+                let (a, b) = data.split_at(cut);
+                let (b, c) = b.split_at(b.len() / 2);
+                assert_eq!(in_cksum(&[a, b, c]), by_words(&[a, b, c]), "{len} {cut}");
+            }
+        }
+        let ones = [0xff; 4096];
+        assert_eq!(
+            in_cksum(&[&ones, &ones[..3]]),
+            by_words(&[&ones, &ones[..3]])
+        );
     }
 }
 

@@ -182,19 +182,37 @@ fn ts_frac_print(ndo: &mut Netdissect, tv: Timeval) -> PrintResult {
     let frac = tv.usec as u32;
     match ndo.tstamp_precision {
         TstampPrecision::Micro => {
-            nd_print!(ndo, ".{frac:06}")?;
+            write_fraction::<6>(ndo, frac)?;
             if i64::from(frac) > ND_MICRO_PER_SEC - 1 {
                 nd_print!(ndo, " (invalid us)")?;
             }
         }
         TstampPrecision::Nano => {
-            nd_print!(ndo, ".{frac:09}")?;
+            write_fraction::<9>(ndo, frac)?;
             if i64::from(frac) > ND_NANO_PER_SEC - 1 {
                 nd_print!(ndo, " (invalid ns)")?;
             }
         }
     }
     Ok(())
+}
+
+/// `".%0Nu"` with N digits, which a printer writes for every packet. A value
+/// wider than N digits prints in full, like `printf`.
+fn write_fraction<const N: usize>(ndo: &mut Netdissect, frac: u32) -> PrintResult {
+    if frac >= 10u32.pow(N as u32) {
+        return nd_print!(ndo, ".{frac:0N$}");
+    }
+    let mut text = [b'0'; 10];
+    let mut n = frac;
+    for slot in text.iter_mut().take(N + 1).skip(1).rev() {
+        *slot = b'0' + (n % 10) as u8;
+        n /= 10;
+    }
+    if let Some(dot) = text.first_mut() {
+        *dot = b'.';
+    }
+    ndo.write_raw(text.get(..=N).unwrap_or_default())
 }
 
 /// Prints the time of day, after the date if `with_date` is set, in local
@@ -210,18 +228,31 @@ fn ts_date_hmsfrac_print(
     if tv.sec < 0 {
         return nd_print!(ndo, "[timestamp overflow]");
     }
-    let format = if with_date {
-        "%Y-%m-%d %H:%M:%S"
-    } else {
-        "%H:%M:%S"
+    let key = (tv.sec, with_date, local);
+    let last = match ndo.last_second.take() {
+        Some(last) if (last.0, last.1, last.2) == key => last,
+        _ => {
+            let format = if with_date {
+                "%Y-%m-%d %H:%M:%S"
+            } else {
+                "%H:%M:%S"
+            };
+            let tm = if local {
+                localtime(tv.sec)
+            } else {
+                gmtime(tv.sec)
+            };
+            (
+                tv.sec,
+                with_date,
+                local,
+                nd_format_time(format, tm.as_ref()),
+            )
+        }
     };
-    let tm = if local {
-        localtime(tv.sec)
-    } else {
-        gmtime(tv.sec)
-    };
-    let text = nd_format_time(format, tm.as_ref());
-    nd_print!(ndo, "{text}")?;
+    let result = ndo.write_raw(last.3.as_bytes());
+    ndo.last_second = Some(last);
+    result?;
     ts_frac_print(ndo, tv)
 }
 
@@ -1026,8 +1057,10 @@ fn print_txt_line(
         idx += 1;
     };
     let line = get_bytes(pptr, start as usize, linelen as usize)?;
-    let line: String = line.iter().map(|&c| char::from(c)).collect();
-    nd_print!(ndo, "{prefix}{line}")?;
+    // The line has only printable ASCII and tabs, so its bytes print as
+    // they are.
+    ndo.write_raw(prefix.as_bytes())?;
+    ndo.write_raw(line)?;
     Ok(next)
 }
 
@@ -1089,6 +1122,33 @@ pub fn txtproto_print(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn time_stamps_reuse_the_second_and_pad_the_fraction() {
+        let mut out = Vec::new();
+        let mut ndo = Netdissect::new(&mut out);
+        let at = |sec, usec| Timeval { sec, usec };
+        // 1 Jan 2000 is second 946684800, the printf results of C.
+        let stamps = [
+            (at(946_684_800 + 3723, 5), false),
+            (at(946_684_800 + 3723, 999_999), false),
+            (at(946_684_800 + 3724, 0), false),
+            (at(946_684_800 + 3724, 1_000_000), false),
+            (at(946_684_800 + 3724, 7), true),
+        ];
+        for (tv, with_date) in stamps {
+            ts_date_hmsfrac_print(&mut ndo, tv, with_date, false).expect("written");
+            ndo.write_raw(b"|").expect("written");
+        }
+        ndo.tstamp_precision = TstampPrecision::Nano;
+        ts_date_hmsfrac_print(&mut ndo, at(946_684_800, 42), false, false).expect("written");
+        drop(ndo);
+        assert_eq!(
+            String::from_utf8(out).expect("text"),
+            "01:02:03.000005|01:02:03.999999|01:02:04.000000|\
+             01:02:04.1000000 (invalid us)|2000-01-01 01:02:04.000007|00:00:00.000000042"
+        );
+    }
 
     #[test]
     fn fixed_point_numbers_are_formatted_like_glibc() {

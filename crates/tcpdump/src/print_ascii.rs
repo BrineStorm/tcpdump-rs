@@ -39,7 +39,9 @@
 
 #![deny(clippy::indexing_slicing)]
 
-use crate::netdissect::{Netdissect, PrintResult, Stop, available, nd_print};
+use std::io::Write as _;
+
+use crate::netdissect::{Netdissect, PrintResult, Stop, available};
 
 const HEXDUMP_BYTES_PER_LINE: u32 = 16;
 const HEXDUMP_SHORTS_PER_LINE: u32 = HEXDUMP_BYTES_PER_LINE / 2;
@@ -57,7 +59,8 @@ fn is_graph(b: u8) -> bool {
 pub fn ascii_print(ndo: &mut Netdissect, data: &[u8], length: u32) -> PrintResult {
     ndo.protocol = "ascii";
     let (bytes, truncated) = available(data, length);
-    nd_print!(ndo, "\n")?;
+    let mut text = Vec::with_capacity(bytes.len() + 1);
+    text.push(b'\n');
     let mut rest = bytes.iter();
     while let Some(&s) = rest.next() {
         if s == b'\r' {
@@ -66,22 +69,47 @@ pub fn ascii_print(ndo: &mut Netdissect, data: &[u8], length: u32) -> PrintResul
             // only when at least two bytes remain.
             let rest_slice = rest.as_slice();
             if rest_slice.len() > 1 && rest_slice.first() != Some(&b'\n') {
-                nd_print!(ndo, ".")?;
+                text.push(b'.');
             }
         } else if !is_graph(s) && s != b'\t' && s != b' ' && s != b'\n' {
-            nd_print!(ndo, ".")?;
+            text.push(b'.');
         } else {
-            nd_print!(ndo, "{}", char::from(s))?;
+            text.push(s);
         }
     }
+    ndo.write_raw(&text)?;
     if truncated {
         return Err(Stop::Truncated);
     }
     Ok(())
 }
 
+/// Appends the start of a dump line, the indent and the offset.
+fn line_start(text: &mut Vec<u8>, indent: &str, oset: u32) {
+    text.extend_from_slice(indent.as_bytes());
+    // Writing to a vector cannot fail.
+    let _ = write!(text, "0x{oset:04x}: ");
+}
+
+/// Appends up to 16 bytes as shorts in hexadecimal, each after a space, an
+/// odd last byte as two digits. Returns the count of characters appended.
+fn push_hex(text: &mut Vec<u8>, row: &[u8]) -> usize {
+    const DIGITS: &[u8; 16] = b"0123456789abcdef";
+    let digit = |n: u8| DIGITS.get(usize::from(n & 0xf)).copied().unwrap_or(b'0');
+    let start = text.len();
+    for short in row.chunks(2) {
+        text.push(b' ');
+        for &b in short {
+            text.push(digit(b >> 4));
+            text.push(digit(b));
+        }
+    }
+    text.len() - start
+}
+
 /// Prints `length` bytes as lines of 16 in hexadecimal and as text, with the
-/// offset of each line counted from `oset`.
+/// offset of each line counted from `oset`. The lines are put together in
+/// one buffer, since a formatted write per byte made `-X` slow.
 /// print-ascii.c, hex_and_ascii_print_with_offset.
 pub fn hex_and_ascii_print_with_offset(
     ndo: &mut Netdissect,
@@ -91,34 +119,19 @@ pub fn hex_and_ascii_print_with_offset(
     mut oset: u32,
 ) -> PrintResult {
     let (bytes, truncated) = available(data, length);
-    let mut hexstuff = String::new();
-    let mut asciistuff = String::new();
-    let shown = |b: u8| if is_graph(b) { char::from(b) } else { '.' };
-    let (shorts, odd) = bytes.as_chunks::<2>();
-    for &[s1, s2] in shorts {
-        hexstuff.push_str(&format!(" {s1:02x}{s2:02x}"));
-        asciistuff.push(shown(s1));
-        asciistuff.push(shown(s2));
-        if hexstuff.len() == HEXDUMP_HEXSTUFF_PER_LINE {
-            nd_print!(
-                ndo,
-                "{indent}0x{oset:04x}: {hexstuff:<HEXDUMP_HEXSTUFF_PER_LINE$}  {asciistuff}"
-            )?;
-            hexstuff.clear();
-            asciistuff.clear();
-            oset = oset.wrapping_add(HEXDUMP_BYTES_PER_LINE);
-        }
+    let mut text = Vec::new();
+    for row in bytes.chunks(HEXDUMP_BYTES_PER_LINE as usize) {
+        line_start(&mut text, indent, oset);
+        // "%-*s  %s", the hex part padded to its full width.
+        let width = push_hex(&mut text, row);
+        text.resize(
+            text.len() + HEXDUMP_HEXSTUFF_PER_LINE.saturating_sub(width) + 2,
+            b' ',
+        );
+        text.extend(row.iter().map(|&b| if is_graph(b) { b } else { b'.' }));
+        oset = oset.wrapping_add(HEXDUMP_BYTES_PER_LINE);
     }
-    if let [s1] = *odd {
-        hexstuff.push_str(&format!(" {s1:02x}"));
-        asciistuff.push(shown(s1));
-    }
-    if !hexstuff.is_empty() {
-        nd_print!(
-            ndo,
-            "{indent}0x{oset:04x}: {hexstuff:<HEXDUMP_HEXSTUFF_PER_LINE$}  {asciistuff}"
-        )?;
-    }
+    ndo.write_raw(&text)?;
     if truncated {
         return Err(Stop::Truncated);
     }
@@ -145,22 +158,13 @@ pub fn hex_print_with_offset(
     mut oset: u32,
 ) -> PrintResult {
     let (bytes, truncated) = available(data, length);
-    let mut i: u32 = 0;
-    let (shorts, odd) = bytes.as_chunks::<2>();
-    for &[s1, s2] in shorts {
-        if i.is_multiple_of(HEXDUMP_SHORTS_PER_LINE) {
-            nd_print!(ndo, "{indent}0x{oset:04x}: ")?;
-            oset = oset.wrapping_add(HEXDUMP_BYTES_PER_LINE);
-        }
-        i = i.wrapping_add(1);
-        nd_print!(ndo, " {s1:02x}{s2:02x}")?;
+    let mut text = Vec::new();
+    for row in bytes.chunks(HEXDUMP_BYTES_PER_LINE as usize) {
+        line_start(&mut text, indent, oset);
+        push_hex(&mut text, row);
+        oset = oset.wrapping_add(HEXDUMP_BYTES_PER_LINE);
     }
-    if let [s1] = *odd {
-        if i.is_multiple_of(HEXDUMP_SHORTS_PER_LINE) {
-            nd_print!(ndo, "{indent}0x{oset:04x}: ")?;
-        }
-        nd_print!(ndo, " {s1:02x}")?;
-    }
+    ndo.write_raw(&text)?;
     if truncated {
         return Err(Stop::Truncated);
     }

@@ -35,7 +35,7 @@ use std::io::{self, BufWriter, Read, Write};
 use super::dlt::{DLT_EN10MB, dlt_to_linktype, linktype_to_dlt, max_snaplen_for_dlt};
 use super::{
     FileHeader, Format, INT_MAX, PacketHeader, Savefile, Timeval, TstampPrecision, errno_text,
-    read_error, read_full, read_pieces,
+    read_append, read_error, read_full, read_pieces,
 };
 
 /// Standard libpcap format.
@@ -299,11 +299,9 @@ pub(super) fn next_packet(
 /// cannot ask for memory that the file does not fill.
 fn read_growing(input: &mut dyn Read, buffer: &mut Vec<u8>, len: u32) -> Result<usize, String> {
     buffer.clear();
-    read_pieces(input, u64::from(len), |piece| {
-        buffer.extend_from_slice(piece)
-    })
-    .map(|n| n as usize)
-    .map_err(read_error)
+    read_append(input, buffer, u64::from(len))
+        .map(|n| n as usize)
+        .map_err(read_error)
 }
 
 /// Where a dump file goes.

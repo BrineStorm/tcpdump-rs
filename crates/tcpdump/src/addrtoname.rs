@@ -199,8 +199,21 @@ fn host_text(ndo: &Netdissect, name: &[u8]) -> String {
 /// An IPv4 address in dotted notation. addrtostr.c, addrtostr, and
 /// addrtoname.c, intoa.
 pub fn addrtostr(addr: [u8; 4]) -> String {
-    let [a, b, c, d] = addr;
-    format!("{a}.{b}.{c}.{d}")
+    // By hand, since every IPv4 packet prints two addresses.
+    let mut text = String::with_capacity(15);
+    for (i, b) in addr.into_iter().enumerate() {
+        if i > 0 {
+            text.push('.');
+        }
+        if b >= 100 {
+            text.push(char::from(b'0' + b / 100));
+        }
+        if b >= 10 {
+            text.push(char::from(b'0' + b / 10 % 10));
+        }
+        text.push(char::from(b'0' + b % 10));
+    }
+    text
 }
 
 /// The IPv6 address of 16 bytes at `offset` as a name or as text,
@@ -607,6 +620,12 @@ mod tests {
     use super::*;
     use crate::upstream_test::{c_table_values, read, values};
     use std::collections::BTreeMap;
+
+    #[test]
+    fn ipv4_addresses_are_dotted_decimals() {
+        assert_eq!(addrtostr([0, 9, 10, 99]), "0.9.10.99");
+        assert_eq!(addrtostr([100, 199, 200, 255]), "100.199.200.255");
+    }
 
     #[test]
     fn ipx_services_match_the_original() {

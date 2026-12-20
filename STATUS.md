@@ -224,10 +224,13 @@ programs written by hand pass, 2 more are skipped.
   the lines of all printers.
 - Windows. Lines end with CR LF like in the text mode of the original, and a dump file turns the
   standard output binary. `-z` is an invalid option like in the Windows build of the original.
+- Speed. `maint/bench.sh` times the port against a release build of the original on a million
+  packets of the captures of the tests. The port takes less CPU time in every mode it
+  measures, `-X` about a fifth of it.
 
 ## Next
 
-- A comparison of speed with the original.
+- One output buffer for all printers of a packet, the largest cost of printing left.
 
 ## Deliberate differences
 
