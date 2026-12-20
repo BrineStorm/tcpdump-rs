@@ -2,8 +2,10 @@
 
 ## Unreleased
 
-- Captures on 64-bit Linux without libpcap
+- Captures on 64-bit Linux without libpcap from an interface named with `-i`
 - `cargo binstall tcpdump-rs` downloads the ready program of the release
+- Filters with `inbound`, `outbound`, `ifindex` and VLAN tests run in the Linux kernel like the original
+- Checksums of IPv6 jumbograms match the original
 
 ## 0.1.1
 

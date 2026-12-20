@@ -24,8 +24,9 @@ mod pcap_linux;
 pub use capture::{Capture, break_loop};
 
 /// A filter that the program runs on the data and the length of a packet,
-/// for a capture whose kernel can't run the compiled program.
-pub type Userland = Box<dyn Fn(&[u8], u32) -> bool>;
+/// for a capture whose kernel can't run the compiled program. The third
+/// argument is the VLAN of a tag that the kernel took out of the packet.
+pub type Userland = Box<dyn Fn(&[u8], u32, Option<u16>) -> bool>;
 
 /// A network interface that libpcap can capture from. The name and the
 /// description are in the code page of the system, since tcpdump does not

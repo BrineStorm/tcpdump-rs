@@ -437,7 +437,17 @@ pub struct Handle {
     /// The value that DLT_NULL, DLT_LOOP and DLT_ENC have for IPv6 in a
     /// live capture. Npcap takes 24 on Windows, where AF_INET6 is 23.
     pub loopback_af_inet6: Option<u32>,
+    /// `bpf_codegen_flags`, the Linux extensions of BPF that a live capture
+    /// on Linux has, [`BPF_SPECIAL_VLAN_HANDLING`] and
+    /// [`BPF_SPECIAL_BASIC_HANDLING`].
+    pub bpf_codegen_flags: u32,
 }
+
+/// pcap-int.h. The kernel gives the VLAN tag that it took out of a packet.
+pub const BPF_SPECIAL_VLAN_HANDLING: u32 = 0x1;
+/// pcap-int.h. The kernel gives the type, the interface and the protocol
+/// of a packet.
+pub const BPF_SPECIAL_BASIC_HANDLING: u32 = 0x2;
 
 impl Handle {
     /// A live capture or a dead handle on this system.
@@ -450,6 +460,7 @@ impl Handle {
         } else {
             HOST_AF_INET6
         },
+        bpf_codegen_flags: 0,
     };
 
     /// A live capture or a dead handle on Linux, where the expected programs
@@ -459,6 +470,7 @@ impl Handle {
         swapped: false,
         af_inet6: Some(10),
         loopback_af_inet6: Some(10),
+        bpf_codegen_flags: 0,
     };
 
     /// A savefile on this system.
@@ -2608,7 +2620,13 @@ impl<'a> Compiler<'a> {
         if self.linktype == DLT_LINUX_SLL2 {
             return self.gen_cmp(OffRel::LinkHdr, 4, BPF_W, ifindex as u32);
         }
-        self.require_basic_bpf_extensions("ifindex")
+        self.require_basic_bpf_extensions("ifindex")?;
+        self.gen_cmp(
+            OffRel::LinkHdr,
+            SKF_AD_OFF + SKF_AD_IFINDEX,
+            BPF_W,
+            ifindex as u32,
+        )
     }
 
     /// Packets sent by the host when `outbound` is set, received ones
@@ -2617,6 +2635,8 @@ impl<'a> Compiler<'a> {
         const IPNET_OUTBOUND: u32 = 1;
         const IPNET_INBOUND: u32 = 2;
         const LINUX_SLL_OUTGOING: u32 = 4;
+        // linux/if_packet.h.
+        const PACKET_OUTGOING: u32 = 4;
         const PF_IN: u32 = 1;
         const PF_OUT: u32 = 2;
         const PPP_PPPD_IN: u32 = 0x00;
@@ -2698,7 +2718,19 @@ impl<'a> Compiler<'a> {
                 let (v, mask) = if outbound { (0x40, 0xc0) } else { (0x00, 0x40) };
                 self.gen_mcmp(OffRel::LinkHdr, 6 + 6, BPF_B, v, mask)
             }
-            _ => self.require_basic_bpf_extensions(if outbound { "outbound" } else { "inbound" }),
+            _ => {
+                self.require_basic_bpf_extensions(if outbound { "outbound" } else { "inbound" })?;
+                let b0 = self.gen_cmp(
+                    OffRel::LinkHdr,
+                    SKF_AD_OFF + SKF_AD_PKTTYPE,
+                    BPF_H,
+                    PACKET_OUTGOING,
+                )?;
+                if !outbound {
+                    self.not(b0);
+                }
+                Ok(b0)
+            }
         }
     }
 
@@ -3230,7 +3262,7 @@ impl<'a> Compiler<'a> {
     ///
     /// The tags that the Linux kernel takes out of a packet are checked
     /// only on a live capture with BPF_SPECIAL_VLAN_HANDLING, which
-    /// savefiles do not have. gencode.c, gen_vlan_no_bpf_extensions.
+    /// savefiles do not have.
     fn gen_vlan_internal(&mut self, vlan: Option<u32>) -> R<usize> {
         if self.label_stack_depth > 0 {
             return Err(self.bpf_error("no VLAN match after MPLS"));
@@ -3247,24 +3279,146 @@ impl<'a> Compiler<'a> {
             | DLT_IEEE802_11_RADIO => {}
             _ => return self.fail_kw_on_dlt("vlan"),
         }
-        // gen_vlan_tpid_test.
+        // Only the outermost tag of Ethernet can be one that the kernel
+        // took out.
+        let b0 = if self.linktype == DLT_EN10MB
+            && self.vlan_stack_depth == 0
+            && !self.off_linkhdr.is_variable
+            && self.off_linkhdr.constant_part == self.off_outermostlinkhdr.constant_part
+            && self.handle.bpf_codegen_flags & BPF_SPECIAL_VLAN_HANDLING != 0
+        {
+            self.gen_vlan_bpf_extensions(vlan)?
+        } else {
+            self.gen_vlan_no_bpf_extensions(vlan)?
+        };
+        self.vlan_stack_depth += 1;
+        Ok(b0)
+    }
+
+    /// A tag of 802.1Q, 802.1ad or QinQ. gencode.c, gen_vlan_tpid_test.
+    fn gen_vlan_tpid_test(&mut self) -> R<usize> {
         let b0 = self.gen_linktype(ETHERTYPE_8021Q)?;
         let b1 = self.gen_linktype(ETHERTYPE_8021AD)?;
         let b1 = self.or(b0, b1);
         let b2 = self.gen_linktype(ETHERTYPE_8021QINQ)?;
-        let b2 = self.or(b1, b2);
-        let mut b0 = b2;
+        Ok(self.or(b1, b2))
+    }
+
+    /// The VLAN of the tag. gencode.c, gen_vlan_vid_test.
+    fn gen_vlan_vid_test(&mut self, vlan: u32) -> R<usize> {
+        self.assert_maxval("VLAN tag", vlan, 0x0fff)?;
+        self.gen_mcmp(OffRel::LinkPl, 0, BPF_H, vlan, 0x0fff)
+    }
+
+    /// A tag in the packet. gencode.c, gen_vlan_no_bpf_extensions.
+    fn gen_vlan_no_bpf_extensions(&mut self, vlan: Option<u32>) -> R<usize> {
+        let mut b0 = self.gen_vlan_tpid_test()?;
         if let Some(vlan) = vlan {
-            // gen_vlan_vid_test.
-            self.assert_maxval("VLAN tag", vlan, 0x0fff)?;
-            let b1 = self.gen_mcmp(OffRel::LinkPl, 0, BPF_H, vlan, 0x0fff)?;
-            let b1 = self.and(b0, b1);
-            b0 = b1;
+            let b1 = self.gen_vlan_vid_test(vlan)?;
+            b0 = self.and(b0, b1);
         }
         self.off_linkpl.constant_part += 4;
         self.off_linktype.constant_part += 4;
-        self.vlan_stack_depth += 1;
         Ok(b0)
+    }
+
+    /// A tag that the kernel took out of the packet, or one left in it.
+    /// The rest of the filter moves past the tag only when it is in the
+    /// packet. gencode.c, gen_vlan_bpf_extensions.
+    fn gen_vlan_bpf_extensions(&mut self, vlan: Option<u32>) -> R<usize> {
+        let s = self.new_stmt_k(
+            op(BPF_LD | BPF_B | BPF_ABS),
+            SKF_AD_OFF + SKF_AD_VLAN_TAG_PRESENT,
+        );
+        let b0 = self.new_block(jmp(BPF_JEQ));
+        self.ic.blocks[b0].stmts = Some(s);
+        self.ic.blocks[b0].k = 1;
+        let b_tpid = self.gen_vlan_tpid_test()?;
+        let b_vid = match vlan {
+            Some(vlan) => Some(self.gen_vlan_vid_test(vlan)?),
+            None => None,
+        };
+        self.gen_vlan_patch_tpid_test(b_tpid)?;
+        let mut b0 = self.or(b0, b_tpid);
+        if let Some(b_vid) = b_vid {
+            self.gen_vlan_patch_vid_test(b_vid);
+            b0 = self.and(b0, b_vid);
+        }
+        Ok(b0)
+    }
+
+    /// Adds 4 to the variable part of the offset of the link-layer payload
+    /// or of the type. gencode.c, gen_vlan_vloffset_add.
+    fn gen_vlan_vloffset_add(&mut self, linktype: bool, list: &mut Option<usize>) -> R<()> {
+        let mut off = if linktype {
+            self.off_linktype
+        } else {
+            self.off_linkpl
+        };
+        off.is_variable = true;
+        let reg = match off.reg {
+            Some(reg) => reg,
+            None => self.alloc_reg()?,
+        };
+        off.reg = Some(reg);
+        if linktype {
+            self.off_linktype = off;
+        } else {
+            self.off_linkpl = off;
+        }
+        for (code, k) in [
+            (op(BPF_LD | BPF_MEM), reg as u32),
+            (op(BPF_ALU | BPF_ADD | BPF_K), 4),
+            (op(BPF_ST), reg as u32),
+        ] {
+            let s = self.new_stmt_k(code, k);
+            match *list {
+                Some(head) => self.sappend(head, s),
+                None => *list = Some(s),
+            }
+        }
+        Ok(())
+    }
+
+    /// Moves the offsets past a tag in the packet before the test of its
+    /// type. `b_tpid` is a chain of blocks joined by `or`, and the first of
+    /// them gets the statements. gencode.c, gen_vlan_patch_tpid_test.
+    fn gen_vlan_patch_tpid_test(&mut self, b_tpid: usize) -> R<()> {
+        let mut list = None;
+        self.is_vlan_vloffset = true;
+        self.gen_vlan_vloffset_add(false, &mut list)?;
+        self.gen_vlan_vloffset_add(true, &mut list)?;
+        let head = self.ic.blocks[b_tpid].head;
+        self.sprepend_to_block(list, head);
+        Ok(())
+    }
+
+    /// Tests the VLAN of a tag that the kernel took out, and goes to the
+    /// test in the packet otherwise. gencode.c, gen_vlan_patch_vid_test.
+    fn gen_vlan_patch_vid_test(&mut self, b_vid: usize) {
+        let s = self.new_stmt_k(
+            op(BPF_LD | BPF_B | BPF_ABS),
+            SKF_AD_OFF + SKF_AD_VLAN_TAG_PRESENT,
+        );
+        let sjeq = self.append_stmt(s, jmp(BPF_JEQ), 1);
+        self.ic.stmts[sjeq].jf = self.ic.blocks[b_vid].stmts;
+        let s2 = self.append_stmt(
+            s,
+            op(BPF_LD | BPF_H | BPF_ABS),
+            SKF_AD_OFF + SKF_AD_VLAN_TAG,
+        );
+        self.ic.stmts[sjeq].jt = Some(s2);
+        // The jump lands one statement before the end of the block's
+        // statements, on the mask that the test of the tag in the packet
+        // has too.
+        let mut cnt: u32 = 0;
+        let mut p = self.ic.blocks[b_vid].stmts;
+        while let Some(i) = p {
+            cnt += 1;
+            p = self.ic.stmts[i].next;
+        }
+        self.append_stmt(s, jmp(BPF_JA), cnt.wrapping_sub(1));
+        self.sprepend_to_block(Some(s), b_vid);
     }
 
     /// An MPLS packet, with the label `label` when given. Each `mpls`
@@ -3966,10 +4120,13 @@ impl<'a> Compiler<'a> {
         Err(self.bpf_error(format!("'{kw}' not supported on {dlt}")))
     }
 
-    /// The error of a keyword that needs the Linux extensions of BPF. Only
-    /// a live capture has them, and the port reads savefiles only.
-    /// gencode.c, require_basic_bpf_extensions.
-    fn require_basic_bpf_extensions<T>(&mut self, kw: &str) -> R<T> {
+    /// The error of a keyword that needs the Linux extensions of BPF, which
+    /// only a live capture on Linux has. gencode.c,
+    /// require_basic_bpf_extensions.
+    fn require_basic_bpf_extensions(&mut self, kw: &str) -> R<()> {
+        if self.handle.bpf_codegen_flags & BPF_SPECIAL_BASIC_HANDLING != 0 {
+            return Ok(());
+        }
         let dlt = pcapint_datalink_val_to_string(self.linktype);
         Err(self.bpf_error(format!("not a live capture, '{kw}' not supported on {dlt}")))
     }

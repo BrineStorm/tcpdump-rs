@@ -54,9 +54,10 @@ cargo build --release
 The program is `target/release/tcpdump`. It is tested on Windows, 64-bit Linux, 32-bit Linux
 with musl, macOS, FreeBSD, NetBSD and OpenBSD. On 32-bit Linux it reads and writes files and
 does not capture. The build stops on other 32-bit Unix systems and on x32 and riscv32 Linux.
-On 64-bit Linux the port captures from interfaces with code of its own. On other systems,
-and for `-D` and `-I` on Linux, it loads libpcap of the system at run time, which is Npcap
-on Windows. Reading and writing files needs no libpcap.
+On 64-bit Linux the port captures from an interface named with `-i` with code of its own. On
+other systems, and on Linux for `-D`, `-I`, an interface given by number or picked without
+`-i`, it loads libpcap of the system at run time, which is Npcap on Windows. Reading and
+writing files needs no libpcap.
 
 `cargo run` runs the program in the GMT zone, since `.cargo/config.toml` sets `TZ` for the
 tests.
@@ -99,7 +100,8 @@ first differences.
 A fuzzer on GitHub Actions compares the port with a build of the original on damaged packets.
 The [Kani](https://github.com/model-checking/kani) model checker proves that the reads of packet
 bytes, the checksum, the search for the IPv4 and IPv6 destinations and the skipping of DNS names
-never panic and stay inside the packet.
+never panic and stay inside the packet. Each proof covers every input up to a small fixed size,
+from 8 to 72 bytes.
 
 ## Licence
 

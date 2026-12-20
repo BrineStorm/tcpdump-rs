@@ -53,7 +53,7 @@ use crate::getopt::{LongOption, Parsed, getopt_long};
 use crate::netdissect::{Netdissect, PacketType, Stop as PrintStop};
 use crate::pcap::bpf::BpfInsn;
 use crate::pcap::bpf_dump::bpf_dump;
-use crate::pcap::bpf_filter::{bpf_filter, validate_filter};
+use crate::pcap::bpf_filter::{AuxData, bpf_filter, bpf_filter_with_aux_data, validate_filter};
 use crate::pcap::dlt::{
     DLT_EN10MB, DLT_LINUX_SLL2, pcap_datalink_name_to_val, pcap_datalink_val_to_description,
     pcap_datalink_val_to_description_or_dlt, pcap_datalink_val_to_name,
@@ -1218,8 +1218,9 @@ enum Read<'a> {
 }
 
 impl Source {
-    /// The next packet. The filter of a capture runs in libpcap, and the one
-    /// of a file here, as pcap_offline_read of savefile.c runs it.
+    /// The next packet. The filter of a capture runs in the kernel or in the
+    /// capture, and the one of a file here, as pcap_offline_read of
+    /// savefile.c runs it.
     fn read(&mut self, fcode: &[BpfInsn]) -> Read<'_> {
         match self {
             // pcap_offline_read of savefile.c checks the flag before each
@@ -1805,7 +1806,11 @@ fn run(
     };
     let handle = match &source {
         Some(Source::File(file)) => Handle::savefile(file.is_swapped()),
-        _ => Handle::LIVE,
+        Some(Source::Live(pd)) => Handle {
+            bpf_codegen_flags: pd.bpf_codegen_flags(),
+            ..Handle::LIVE
+        },
+        None => Handle::LIVE,
     };
     let mut fcode = compile(&cmdbuf, handle, dlt, snaplen, request.optimize, netmask)
         .map_err(|message| error(err, program, &message))?;
@@ -1838,7 +1843,14 @@ fn run(
         let userland = fcode.clone();
         pd.setfilter(
             &program_code,
-            Box::new(move |data, wirelen| bpf_filter(&userland, data, wirelen) != 0),
+            Box::new(move |data, wirelen, vlan| {
+                // pcap-linux.c, pcap_handle_packet_mmap.
+                let aux = AuxData {
+                    vlan_tag_present: u32::from(vlan.is_some()),
+                    vlan_tag: u32::from(vlan.unwrap_or_default()),
+                };
+                bpf_filter_with_aux_data(&userland, data, wirelen, Some(&aux)) != 0
+            }),
         )
         .map_err(|message| error(err, program, &message))?;
     }

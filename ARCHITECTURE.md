@@ -127,5 +127,5 @@ passing tests. The filter tests of libpcap run the same way, and their lists are
 build of the original. Every six hours **maint/fuzz.py** damages packets of these captures for
 three hours on GitHub and compares the output of the port with a build of the original. Kani
 proves on each push that the reads of packet bytes, the checksum, the destinations of IPv4 and
-IPv6 and the names of DNS never panic. See the README for the platforms and
+IPv6 and the skipping of DNS names never panic on any input up to a small fixed size. See the README for the platforms and
 [PERFORMANCE.md](PERFORMANCE.md) for the speed.

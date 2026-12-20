@@ -137,6 +137,8 @@ pub const BPF_MEMWORDS: u32 = 16;
 /// linux/filter.h. The expected output of the tests comes from a build on
 /// Linux, where libpcap knows them.
 pub const SKF_AD_OFF: u32 = 0xffff_f000;
+pub const SKF_AD_PKTTYPE: u32 = 4;
+pub const SKF_AD_IFINDEX: u32 = 8;
 pub const SKF_AD_VLAN_TAG: u32 = 44;
 pub const SKF_AD_VLAN_TAG_PRESENT: u32 = 48;
 pub const SKF_AD_MAX: u32 = 64;

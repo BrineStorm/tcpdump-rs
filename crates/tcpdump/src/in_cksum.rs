@@ -44,6 +44,11 @@
 /// Only the comparisons with 0 and in_cksum_shouldbe use it in the
 /// original. in_cksum.c, in_cksum.
 pub fn in_cksum(pieces: &[&[u8]]) -> u16 {
+    // Below 64 KiB the 32-bit sum of the original can't wrap, and any
+    // order of the additions gives its value.
+    if pieces.iter().map(|p| p.len()).sum::<usize>() >= 0x1_0000 {
+        return in_cksum_wrapping(pieces);
+    }
     let mut sum: u64 = 0;
     let mut odd = false;
     for &piece in pieces {
@@ -76,6 +81,78 @@ pub fn in_cksum(pieces: &[&[u8]]) -> u16 {
     !(sum as u16)
 }
 
+/// in_cksum.c, in_cksum, step by step, for a run long enough that its sum
+/// wraps. The original adds the 16-bit words of host order in an int and
+/// folds the sum only at some ends of the pieces, so a run of more than
+/// 128 KiB loses carries. The pieces are taken to start at even addresses,
+/// as the headers and the packet buffer of tcpdump do.
+fn in_cksum_wrapping(pieces: &[&[u8]]) -> u16 {
+    fn reduce(sum: &mut u32) {
+        *sum = (*sum & 0xffff) + (*sum >> 16);
+        if *sum > 0xffff {
+            *sum -= 0xffff;
+        }
+    }
+    let word = |pair: [u8; 2]| u32::from(u16::from_le_bytes(pair));
+    let mut sum: u32 = 0;
+    // The byte of an odd end that waits for the next piece, in s_util.
+    let mut pending: Option<u8> = None;
+    for &piece in pieces {
+        if piece.is_empty() {
+            continue;
+        }
+        let mut rest = piece;
+        let mut swapped = None;
+        if let Some(low) = pending.take()
+            && let Some((&high, tail)) = rest.split_first()
+        {
+            sum = sum.wrapping_add(word([low, high]));
+            rest = tail;
+            // The words now start at an odd address.
+            if let Some((&first, tail)) = rest.split_first() {
+                reduce(&mut sum);
+                sum <<= 8;
+                swapped = Some(first);
+                rest = tail;
+            }
+        }
+        let (words, tail) = rest.as_chunks::<2>();
+        // Groups of four words, then a fold before the rest of the words.
+        let (grouped, last) = words.split_at(words.len() / 4 * 4);
+        for &pair in grouped {
+            sum = sum.wrapping_add(word(pair));
+        }
+        if rest.len() % 8 == 0 && swapped.is_none() {
+            continue;
+        }
+        reduce(&mut sum);
+        for &pair in last {
+            sum = sum.wrapping_add(word(pair));
+        }
+        let odd = tail.first().copied();
+        match (swapped, odd) {
+            (Some(first), Some(last)) => {
+                reduce(&mut sum);
+                sum <<= 8;
+                sum = sum.wrapping_add(word([first, last]));
+            }
+            (Some(first), None) => {
+                reduce(&mut sum);
+                sum <<= 8;
+                pending = Some(first);
+            }
+            (None, odd) => pending = odd,
+        }
+    }
+    if let Some(low) = pending {
+        sum = sum.wrapping_add(word([low, 0]));
+    }
+    reduce(&mut sum);
+    // The value of the original is in host order, little-endian on the
+    // machines of the reference outputs.
+    (!sum as u16).swap_bytes()
+}
+
 /// The value the checksum field should have had, given the field as read
 /// from the packet and the checksum `in_cksum` computed over the data with
 /// that field. in_cksum.c, in_cksum_shouldbe.
@@ -96,6 +173,37 @@ mod tests {
         0x45, 0x00, 0x00, 0x73, 0x00, 0x00, 0x40, 0x00, 0x40, 0x11, 0xb8, 0x61, 0xc0, 0xa8, 0x00,
         0x01, 0xc0, 0xa8, 0x00, 0xc7,
     ];
+
+    #[test]
+    fn a_long_run_loses_the_carries_of_the_original() {
+        // 65540 words of 0xffff sum to 0 in one's complement. The int of
+        // in_cksum.c is not folded inside a piece whose length is a
+        // multiple of 8, so it wraps to 196604, the final fold gives 65534,
+        // and the original returns 1.
+        let run = vec![0xff; 2 * 65540];
+        assert_eq!(in_cksum(&[&run]), 1u16.swap_bytes());
+        // Split at odd places, the steps of the original give the same sum
+        // as the fast path wherever no carry is lost.
+        let data: Vec<u8> = (0..70_001u32).map(|i| (i * 7 + i / 255) as u8).collect();
+        let fast = |pieces: &[&[u8]]| {
+            let mut sum = 0u64;
+            let mut odd = false;
+            for byte in pieces.iter().flat_map(|p| p.iter()) {
+                sum += u64::from(*byte) << if odd { 0 } else { 8 };
+                odd = !odd;
+            }
+            while sum > 0xffff {
+                sum = (sum & 0xffff) + (sum >> 16);
+            }
+            !(sum as u16)
+        };
+        for cut in [(1, 2), (3, 3), (7, 30_001), (8, 16), (13, 70_000)] {
+            let (a, rest) = data.split_at(cut.0);
+            let (b, c) = rest.split_at(cut.1 - cut.0);
+            let pieces = [a, b, &[][..], c];
+            assert_eq!(in_cksum_wrapping(&pieces), fast(&pieces), "{cut:?}");
+        }
+    }
 
     #[test]
     fn a_correct_header_sums_to_zero() {
@@ -174,13 +282,16 @@ mod proofs {
         assert_eq!(in_cksum(&[&data]), 0);
     }
 
-    /// Splitting the data into pieces keeps the checksum.
+    /// Splitting the data into three pieces keeps the checksum. Twelve
+    /// bytes let a piece after an odd one still have a group of eight.
     #[kani::proof]
-    #[kani::unwind(9)]
+    #[kani::unwind(13)]
     fn pieces_sum_like_the_whole() {
-        let data: [u8; 8] = kani::any();
-        let cut = kani::any_where(|&cut: &usize| cut <= 8);
-        let (head, tail) = data.split_at(cut);
-        assert_eq!(in_cksum(&[head, tail]), in_cksum(&[&data]));
+        let data: [u8; 12] = kani::any();
+        let first = kani::any_where(|&cut: &usize| cut <= 12);
+        let second = kani::any_where(|&cut: &usize| first <= cut && cut <= 12);
+        let (head, rest) = data.split_at(first);
+        let (middle, tail) = rest.split_at(second - first);
+        assert_eq!(in_cksum(&[head, middle, tail]), in_cksum(&[&data]));
     }
 }

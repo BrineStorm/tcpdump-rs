@@ -59,16 +59,14 @@ impl Capture {
     }
 
     /// Moves a capture that is not activated to libpcap with the settings
-    /// made so far, for a setting that only libpcap has. Gives false when
-    /// libpcap can't be loaded.
+    /// made so far, for a setting that only libpcap has. The error is that
+    /// of loading libpcap or of pcap_create.
     #[cfg(own_capture)]
-    fn switch_to_libpcap(&mut self) -> bool {
+    fn switch_to_libpcap(&mut self) -> Result<(), String> {
         let Backend::Linux(own) = &self.backend else {
-            return true;
+            return Ok(());
         };
-        let Ok(handle) = Handle::create(&own.device) else {
-            return false;
-        };
+        let handle = Handle::create(&own.device)?;
         let s = &own.settings;
         // The settings were accepted once, so their statuses are those of
         // the first calls.
@@ -88,7 +86,7 @@ impl Capture {
             let _ = handle.set_buffer_size(size);
         }
         self.backend = Backend::Pcap(handle);
-        true
+        Ok(())
     }
 
     /// pcap_set_tstamp_precision, or the error when libpcap lacks it.
@@ -142,7 +140,7 @@ impl Capture {
     /// pcap_set_rfmon. libpcap puts a wireless interface into monitor mode.
     pub fn set_rfmon(&mut self, on: bool) -> i32 {
         #[cfg(own_capture)]
-        if on && !self.switch_to_libpcap() {
+        if on && self.switch_to_libpcap().is_err() {
             if let Backend::Linux(own) = &mut self.backend {
                 own.settings.rfmon = true;
             }
@@ -227,7 +225,7 @@ impl Capture {
     /// asks the driver for the types, so the capture moves to libpcap.
     pub fn set_tstamp_type(&mut self, tstamp_type: i32) -> Result<i32, String> {
         #[cfg(own_capture)]
-        if !self.switch_to_libpcap() {
+        if self.switch_to_libpcap().is_err() {
             // pcap_set_tstamp_type without a list of types takes only the
             // time of the host.
             return Ok(if tstamp_type == 0 {
@@ -247,8 +245,10 @@ impl Capture {
     /// the error when libpcap lacks the function.
     pub fn list_tstamp_types(&mut self) -> Result<Vec<i32>, String> {
         #[cfg(own_capture)]
-        if !self.switch_to_libpcap() {
-            return Ok(Vec::new());
+        if self.switch_to_libpcap().is_err() {
+            // pcap.c, pcap_list_tstamp_types gives the time of the host
+            // when the list is empty.
+            return Ok(vec![0]);
         }
         match &mut self.backend {
             Backend::Pcap(h) => h.list_tstamp_types(),
@@ -270,8 +270,7 @@ impl Capture {
             match own.activate() {
                 Activated::Status(status) => return status,
                 Activated::Libpcap => {
-                    if !self.switch_to_libpcap() {
-                        let error = crate::pcap::Pcap::get().err().unwrap_or_default();
+                    if let Err(error) = self.switch_to_libpcap() {
                         if let Backend::Linux(own) = &mut self.backend {
                             own.errbuf = error;
                         }
@@ -311,6 +310,27 @@ impl Capture {
             Backend::Pcap(h) => h.datalink(),
             #[cfg(own_capture)]
             Backend::Linux(own) => own.datalink(),
+        }
+    }
+
+    /// The Linux extensions of BPF that the compiler may use for this
+    /// capture, `bpf_codegen_flags` of pcap-int.h. None on other systems.
+    pub fn bpf_codegen_flags(&self) -> u32 {
+        match &self.backend {
+            Backend::Pcap(h) => {
+                let fd = h.fileno();
+                #[cfg(own_capture)]
+                let flags = crate::pcap_linux::bpf_codegen_flags(fd);
+                // Only a packet socket of Linux has the extensions.
+                #[cfg(not(own_capture))]
+                let flags = {
+                    let _ = fd;
+                    0
+                };
+                flags
+            }
+            #[cfg(own_capture)]
+            Backend::Linux(own) => own.bpf_codegen_flags(),
         }
     }
 

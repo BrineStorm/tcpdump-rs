@@ -149,6 +149,7 @@ functions! {
         pcap_statustostr: fn(c_int) -> *const c_char;
         pcap_close: fn(*mut PcapT);
         pcap_datalink: fn(*mut PcapT) -> c_int;
+        pcap_fileno: fn(*mut PcapT) -> c_int;
         pcap_set_datalink: fn(*mut PcapT, c_int) -> c_int;
         pcap_snapshot: fn(*mut PcapT) -> c_int;
         pcap_datalink_val_to_name: fn(c_int) -> *const c_char;
@@ -398,6 +399,12 @@ impl Handle {
     pub fn datalink(&self) -> i32 {
         // SAFETY: the handle is open.
         unsafe { (self.api.pcap_datalink)(self.handle.as_ptr()) }
+    }
+
+    /// pcap_fileno, the descriptor of the capture or -1.
+    pub fn fileno(&self) -> i32 {
+        // SAFETY: the handle is open.
+        unsafe { (self.api.pcap_fileno)(self.handle.as_ptr()) }
     }
 
     /// pcap_snapshot.

@@ -56,6 +56,8 @@ const SO_ATTACH_FILTER: c_int = 26;
 const SO_DETACH_FILTER: c_int = 27;
 const SO_RCVBUFFORCE: c_int = 33;
 const SO_TIMESTAMPNS: c_int = 35;
+const SO_DOMAIN: c_int = 39;
+const SO_BPF_EXTENSIONS: c_int = 48;
 const PACKET_ADD_MEMBERSHIP: c_int = 1;
 const PACKET_MR_PROMISC: u16 = 1;
 const PACKET_STATISTICS: c_int = 6;
@@ -105,6 +107,7 @@ const SKF_AD_OFF: u32 = 0xffff_f000;
 const SKF_AD_PROTOCOL: u32 = 0;
 const SKF_AD_PKTTYPE: u32 = 4;
 const SKF_AD_IFINDEX: u32 = 8;
+const SKF_AD_VLAN_TAG_PRESENT: u32 = 48;
 
 // linux/if_arp.h, the hardware types that this module captures from.
 const ARPHRD_ETHER: u16 = 1;
@@ -143,6 +146,7 @@ const ARPHRD_OF_LIBPCAP: &[u16] = &[
     784,  // FCPP
     785,  // FCAL
     786,  // FCPL
+    18,   // IP over FC of RFC 4338, without a name in Linux
     787,  // FCFABRIC
     800,  // IEEE802_TR
     801,  // IEEE80211
@@ -303,6 +307,31 @@ fn get_option<T>(fd: RawFd, level: c_int, name: c_int, value: &mut T) -> Result<
     // at most that many bytes.
     let status = unsafe { getsockopt(fd, level, name, ptr::from_mut(value).cast(), &mut len) };
     if status < 0 { Err(errno()) } else { Ok(()) }
+}
+
+/// The Linux extensions of BPF that a socket has, as the flags of
+/// pcap-int.h that pcap-linux.c, activate_pf_packet, sets: the basic ones
+/// for any packet socket and the VLAN ones when the kernel has
+/// SKF_AD_VLAN_TAG_PRESENT.
+pub(crate) fn bpf_codegen_flags(fd: RawFd) -> u32 {
+    const BPF_SPECIAL_VLAN_HANDLING: u32 = 0x1;
+    const BPF_SPECIAL_BASIC_HANDLING: u32 = 0x2;
+    let mut domain: c_int = 0;
+    if fd < 0 || get_option(fd, SOL_SOCKET, SO_DOMAIN, &mut domain).is_err() || domain != AF_PACKET
+    {
+        return 0;
+    }
+    let mut extensions: c_int = 0;
+    let vlan = get_option(fd, SOL_SOCKET, SO_BPF_EXTENSIONS, &mut extensions).is_ok()
+        && u32::try_from(extensions).is_ok_and(|n| n >= SKF_AD_VLAN_TAG_PRESENT);
+    BPF_SPECIAL_BASIC_HANDLING | if vlan { BPF_SPECIAL_VLAN_HANDLING } else { 0 }
+}
+
+/// A warning of libpcap on the standard error. libpcap writes it with
+/// fprintf and goes on when the write fails.
+fn warn(text: &str) {
+    use std::io::Write;
+    let _ = writeln!(io::stderr(), "{text}");
 }
 
 /// An ioctl of the interface named in the request.
@@ -631,15 +660,10 @@ impl Linux {
         if sock.cooked && snapshot < i32::try_from(SLL2_HDR_LEN).unwrap_or_default() + 1 {
             snapshot = i32::try_from(SLL2_HDR_LEN).unwrap_or_default() + 1;
         }
-        // libpcap sets nanosecond time stamps only for that precision,
-        // since its ring has the time of its own. Here the socket gives the
-        // time of each packet.
-        if set_option(fd, SOL_SOCKET, SO_TIMESTAMPNS, &1_i32).is_err() {
-            return Err((
-                PCAP_ERROR,
-                "setsockopt: unable to set SO_TIMESTAMPNS".to_owned(),
-            ));
-        }
+        // The ring of libpcap has the time of each packet, and here the
+        // socket gives it. A kernel without the option leaves the time of
+        // the system, which packet_time takes.
+        let _ = set_option(fd, SOL_SOCKET, SO_TIMESTAMPNS, &1_i32);
         // SAFETY: eventfd takes any arguments.
         let event = unsafe { eventfd(0, EFD_NONBLOCK | EFD_CLOEXEC) };
         if event < 0 {
@@ -691,7 +715,7 @@ impl Linux {
             e => (PCAP_ERROR, errmsg(e, "socket")),
         })?;
         let lo_ifindex = iface_get_id(fd.as_raw_fd(), b"lo").unwrap_or(-1);
-        let mut sock = if any {
+        let sock = if any {
             Socket {
                 fd,
                 linktype: DLT_LINUX_SLL,
@@ -758,7 +782,6 @@ impl Linux {
             Ok(()) | Err(ENOPROTOOPT) => {}
             Err(e) => return Err((PCAP_ERROR, errmsg(e, "setsockopt (PACKET_AUXDATA)"))),
         }
-        sock.lo_ifindex = lo_ifindex;
         Ok(Some(sock))
     }
 
@@ -770,6 +793,12 @@ impl Linux {
     pub(crate) fn datalink(&self) -> i32 {
         self.active()
             .map_or(PCAP_ERROR_NOT_ACTIVATED, |a| a.linktype)
+    }
+
+    /// The flags of [`bpf_codegen_flags`] for the socket of the capture.
+    pub(crate) fn bpf_codegen_flags(&self) -> u32 {
+        self.active()
+            .map_or(0, |a| bpf_codegen_flags(a.fd.as_raw_fd()))
     }
 
     pub(crate) fn snapshot(&self) -> i32 {
@@ -825,9 +854,7 @@ impl Linux {
         let fd = a.fd.as_raw_fd();
         let mut in_userland = true;
         let kernel = if program.len() > usize::from(u16::MAX) {
-            eprintln!("Warning: Filter too complex for kernel");
-            None
-        } else if tests_vlan_type(program) {
+            warn("Warning: Filter too complex for kernel");
             None
         } else {
             fix_program(program, a.cooked.then_some(a.linktype))
@@ -836,12 +863,12 @@ impl Linux {
             match set_kernel_filter(fd, &code) {
                 Ok(()) => in_userland = false,
                 Err(KernelFilter::Fatal(text)) => return Err(text),
-                Err(KernelFilter::Failed(ENOMEM)) => eprintln!(
-                    "Warning: Couldn't allocate kernel memory for filter: try increasing net.core.optmem_max with sysctl"
+                Err(KernelFilter::Failed(ENOMEM)) => warn(
+                    "Warning: Couldn't allocate kernel memory for filter: try increasing net.core.optmem_max with sysctl",
                 ),
                 Err(KernelFilter::Failed(ENOPROTOOPT | EOPNOTSUPP)) => {}
                 Err(KernelFilter::Failed(e)) => {
-                    eprintln!("Warning: Kernel filter failed: {}", strerror(e));
+                    warn(&format!("Warning: Kernel filter failed: {}", strerror(e)));
                 }
             }
         }
@@ -968,13 +995,11 @@ impl Active {
                     }
                     if sock.revents & POLLERR != 0 {
                         let mut err: c_int = 0;
+                        // A failed call gives its own error, as in the original.
                         if let Err(e) =
                             get_option(self.fd.as_raw_fd(), SOL_SOCKET, SO_ERROR, &mut err)
                         {
-                            return Err(Next::Error(errmsg(
-                                e,
-                                "can't get SO_ERROR on packet socket",
-                            )));
+                            err = e;
                         }
                         if err == ENETDOWN {
                             self.netdown = true;
@@ -997,10 +1022,11 @@ impl Active {
                     let mut value = [0u8; 8];
                     // SAFETY: the buffer has 8 bytes.
                     let n = unsafe { read(self.event.as_raw_fd(), value.as_mut_ptr().cast(), 8) };
-                    if n < 0 && errno() != EAGAIN {
+                    if n < 0 {
                         return Err(Next::Error(errmsg(errno(), "Error reading from event FD")));
                     }
-                    if n >= 0 && n != 8 {
+                    // An end of file is no error, a short read is.
+                    if n != 0 && n < 8 {
                         return Err(Next::Error(format!(
                             "Short read from event FD: expected 8, got {n}"
                         )));
@@ -1069,24 +1095,27 @@ impl Active {
         // packet keeps the length that recvmsg gives.
         let tp_len = aux.map_or(received, |a| a.len as usize);
         let packet = Packet { aux, tp_snaplen };
-        if !check_direction(&sll, self.lo_ifindex, direction) {
-            return Ok(None);
-        }
         build_cooked(&mut self.buf, self.cooked.then_some(self.linktype), &sll);
-        let (start, caplen, len) = self.finish(&packet, tp_len);
         if let Some(filter) = &self.userland {
-            // pcap_handle_packet_mmap runs the program before it puts the
-            // VLAN tag back, and the program of libpcap reads the tag from
-            // the auxiliary data. The port's compiler reads the tag in the
-            // packet, as for a file, so the program sees the whole packet.
+            // pcap_handle_packet_mmap runs the program on the packet with
+            // its cooked header and without the VLAN tag, and gives the tag
+            // in the auxiliary data. The length leaves the header out.
+            let hdr = self.cooked_len();
             let data = self
                 .buf
-                .get(start..start + caplen as usize)
+                .get(HEADROOM - hdr..HEADROOM + tp_snaplen)
                 .unwrap_or_default();
-            if !filter(data, len) {
+            let vlan = aux
+                .filter(|a| a.vlan_tci != 0 || a.status & TP_STATUS_VLAN_VALID != 0)
+                .map(|a| a.vlan_tci & 0x0fff);
+            if !filter(data, u32::try_from(tp_len).unwrap_or(u32::MAX), vlan) {
                 return Ok(None);
             }
         }
+        if !check_direction(&sll, self.lo_ifindex, direction) {
+            return Ok(None);
+        }
+        let (start, caplen, len) = self.finish(&packet, tp_len);
         let (sec, nsec) = packet_time(&control.0, msg.controllen);
         let header = Header {
             sec,
@@ -1260,21 +1289,6 @@ fn check_direction(sll: &SockaddrLl, lo_ifindex: i32, direction: i32) -> bool {
     } else {
         direction != PCAP_D_OUT
     }
-}
-
-/// Whether the program compares a value with a type of VLAN tag. The kernel
-/// keeps the tag of a received packet outside the packet, and the reader
-/// puts it back, so only the reader can run such a program. libpcap
-/// compiles `vlan` for a capture with the ancillary loads of the tag
-/// instead, gencode.c, gen_vlan_bpf_extensions, which the port's compiler
-/// does not do.
-fn tests_vlan_type(program: &[(u16, u8, u8, u32)]) -> bool {
-    // pcap/bpf.h, BPF_JMP. ethertype.h, ETHERTYPE_8021Q, ETHERTYPE_8021AD
-    // and ETHERTYPE_8021QINQ.
-    const BPF_JMP: u16 = 0x05;
-    program
-        .iter()
-        .any(|&(code, _, _, k)| code & 0x07 == BPF_JMP && matches!(k, 0x8100 | 0x88a8 | 0x9100))
 }
 
 /// pcap-linux.c, fix_program with fix_offset: the program for the kernel,
@@ -1538,24 +1552,6 @@ mod tests {
     }
 
     #[test]
-    fn vlan_types_keep_the_program_out_of_the_kernel() {
-        // `vlan` on Ethernet: ldh [12], jeq #0x8100, jeq #0x88a8, jeq #0x9100.
-        let vlan = [
-            (0x28, 0, 0, 12),
-            (0x15, 2, 0, 0x8100),
-            (0x15, 1, 0, 0x88a8),
-            (0x15, 0, 1, 0x9100),
-            (0x06, 0, 0, 262_144),
-            (0x06, 0, 0, 0),
-        ];
-        assert!(tests_vlan_type(&vlan));
-        assert!(tests_vlan_type(&vlan[3..]));
-        // `ip` compares with 0x800, and a load of 0x8100 compares nothing.
-        assert!(!tests_vlan_type(&[(0x28, 0, 0, 12), (0x15, 0, 1, 0x800)]));
-        assert!(!tests_vlan_type(&[(0x00, 0, 0, 0x8100)]));
-    }
-
-    #[test]
     fn hardware_types_map_as_in_libpcap() {
         assert_eq!(
             map_arphrd_to_dlt(ARPHRD_LOOPBACK, b"lo"),
@@ -1591,7 +1587,7 @@ mod tests {
         let start = source.find("map_arphrd_to_dlt(pcap_t *handle").unwrap();
         let body = &source[start..];
         let body = &body[..body.find("\n}\n").unwrap()];
-        let labels = body.matches("case ARPHRD_").count();
+        let labels = body.matches("case ARPHRD_").count() + body.matches("case 18:").count();
         // ETHER, METRICOM, LOOPBACK, PPP and the ten raw types are here.
         assert_eq!(labels, ARPHRD_OF_LIBPCAP.len() + 14);
     }

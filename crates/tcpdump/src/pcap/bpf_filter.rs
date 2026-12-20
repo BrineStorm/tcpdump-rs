@@ -75,8 +75,30 @@ fn is_alu_op(code: u16) -> bool {
 /// `p` has the captured part. Returns the number of bytes to keep, 0 to
 /// drop the packet. An unknown instruction, a load past the end of the
 /// packet, a division by zero or a jump outside the program drops it.
-/// bpf_filter.c, pcapint_filter_with_aux_data.
+/// bpf_filter.c, pcap_filter.
 pub fn bpf_filter(prog: &[BpfInsn], p: &[u8], wirelen: u32) -> u32 {
+    bpf_filter_with_aux_data(prog, p, wirelen, None)
+}
+
+/// The VLAN tag that the Linux kernel took out of a received packet.
+/// pcap-int.h, pcap_bpf_aux_data.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct AuxData {
+    /// 1 when the kernel took a tag out.
+    pub vlan_tag_present: u32,
+    /// The VLAN of the tag.
+    pub vlan_tag: u32,
+}
+
+/// [`bpf_filter`] with the data of the special byte loads of the VLAN tag.
+/// libpcap knows them only as loads of a byte, and a halfword load of the
+/// tag drops the packet. bpf_filter.c, pcapint_filter_with_aux_data.
+pub fn bpf_filter_with_aux_data(
+    prog: &[BpfInsn],
+    p: &[u8],
+    wirelen: u32,
+    aux: Option<&AuxData>,
+) -> u32 {
     if prog.is_empty() || prog.len() > BPF_MAXINSNS {
         return 0;
     }
@@ -93,13 +115,23 @@ pub fn bpf_filter(prog: &[BpfInsn], p: &[u8], wirelen: u32) -> u32 {
         pc += 1;
         let k = insn.k;
         let branch = |taken: bool| usize::from(if taken { insn.jt } else { insn.jf });
+        if insn.code == BPF_LD | BPF_B | BPF_ABS
+            && (k == SKF_AD_OFF + SKF_AD_VLAN_TAG || k == SKF_AD_OFF + SKF_AD_VLAN_TAG_PRESENT)
+        {
+            let Some(aux) = aux else {
+                return 0;
+            };
+            a = if k == SKF_AD_OFF + SKF_AD_VLAN_TAG {
+                aux.vlan_tag
+            } else {
+                aux.vlan_tag_present
+            };
+            continue;
+        }
         // A load from the packet, `None` past its end.
         let load = match insn.code {
             c if c == BPF_LD | BPF_W | BPF_ABS => Some(bytes(p, 0, k, 4)),
             c if c == BPF_LD | BPF_H | BPF_ABS => Some(bytes(p, 0, k, 2)),
-            // The special loads of the VLAN tag need data that only the
-            // kernel has. Their offsets are past any packet, so they drop
-            // it like the original does without that data.
             c if c == BPF_LD | BPF_B | BPF_ABS => Some(bytes(p, 0, k, 1)),
             c if c == BPF_LD | BPF_W | BPF_IND => Some(bytes(p, x, k, 4)),
             c if c == BPF_LD | BPF_H | BPF_IND => Some(bytes(p, x, k, 2)),
@@ -290,6 +322,24 @@ mod tests {
         let mut prog = prog.to_vec();
         prog.push(RET_A);
         bpf_filter(&prog, p, 1000)
+    }
+
+    #[test]
+    fn the_vlan_loads_read_the_aux_data_as_bytes_only() {
+        let aux = AuxData {
+            vlan_tag_present: 1,
+            vlan_tag: 0x123,
+        };
+        let present = SKF_AD_OFF + SKF_AD_VLAN_TAG_PRESENT;
+        let tag = SKF_AD_OFF + SKF_AD_VLAN_TAG;
+        let with = |code, k| {
+            let prog = [stmt(code, k), RET_A];
+            bpf_filter_with_aux_data(&prog, &[0; 4], 4, Some(&aux))
+        };
+        assert_eq!(with(BPF_LD | BPF_B | BPF_ABS, present), 1);
+        assert_eq!(with(BPF_LD | BPF_B | BPF_ABS, tag), 0x123);
+        // bpf_filter.c knows the tag only in a load of a byte.
+        assert_eq!(with(BPF_LD | BPF_H | BPF_ABS, tag), 0);
     }
 
     #[test]

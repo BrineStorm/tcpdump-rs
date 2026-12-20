@@ -16,7 +16,9 @@ use tcpdump_rs::pcap::bpf::BpfInsn;
 use tcpdump_rs::pcap::bpf_dump::bpf_dump;
 use tcpdump_rs::pcap::bpf_filter::{bpf_filter, validate_filter};
 use tcpdump_rs::pcap::dlt::pcap_datalink_name_to_val;
-use tcpdump_rs::pcap::gencode::{Handle, compile_with_names};
+use tcpdump_rs::pcap::gencode::{
+    BPF_SPECIAL_BASIC_HANDLING, BPF_SPECIAL_VLAN_HANDLING, Handle, compile_with_names,
+};
 use tcpdump_rs::pcap::nametoaddr::{Names, find_ether, find_network};
 use tcpdump_rs::pcap::{Savefile, TstampPrecision};
 
@@ -258,8 +260,10 @@ fn skip_function(name: &str, arg: Option<&str>) -> String {
         "skip_os" => String::new(),
         "skip_os_not" if arg != OS => format!("is not {arg}"),
         "skip_os_not" => String::new(),
-        // The port has neither the Linux extensions nor NO_PROTOCHAIN.
+        // The port has the Linux extensions of BPF, and NO_PROTOCHAIN is
+        // not set.
         "skip_config_def1" => String::new(),
+        "skip_config_not_def1" if arg == "HAVE_DECL_SKF_AD_VLAN_TAG_PRESENT" => String::new(),
         "skip_config_not_def1" => format!("{arg}!=1"),
         "skip_big_endian" => String::new(),
         "skip_little_endian" => "little-endian".to_string(),
@@ -354,6 +358,8 @@ struct AcceptTest {
     /// For a savefile, whether it has the other byte order. filtertest.c,
     /// `-S`.
     savefile: Option<bool>,
+    /// filtertest.c, `-l`, the Linux extensions of BPF.
+    linuxext: bool,
     expected: String,
 }
 
@@ -384,10 +390,8 @@ fn accept_tests(root: &Path) -> (Vec<AcceptTest>, usize) {
             Some(Value::Str(both)) => (Some(both.clone()), Some(both.clone())),
             _ => (str_of("unopt"), str_of("opt")),
         };
-        let mut skip = str_of("skip").unwrap_or_default();
-        if matches!(get("linuxext"), Some(Value::Num(1))) {
-            skip = "Linux extensions".to_string();
-        }
+        let skip = str_of("skip").unwrap_or_default();
+        let linuxext = matches!(get("linuxext"), Some(Value::Num(1)));
         let savefile = match str_of("generate_offline_filter").as_deref() {
             None | Some("") => None,
             Some("unswapped") => Some(false),
@@ -417,6 +421,7 @@ fn accept_tests(root: &Path) -> (Vec<AcceptTest>, usize) {
                     netmask,
                     optimize: kind == "opt",
                     savefile,
+                    linuxext,
                     expected: normalise(&expected),
                 });
             }
@@ -434,7 +439,7 @@ fn run_accept(test: &AcceptTest, names: &TestNames) -> Result<String, String> {
             .parse()
             .map_err(|_| format!("invalid data link type {}", test.dlt))?,
     };
-    let handle = match test.savefile {
+    let mut handle = match test.savefile {
         Some(swapped) => Handle {
             savefile: true,
             swapped,
@@ -442,6 +447,9 @@ fn run_accept(test: &AcceptTest, names: &TestNames) -> Result<String, String> {
         },
         None => Handle::LINUX,
     };
+    if test.linuxext {
+        handle.bpf_codegen_flags = BPF_SPECIAL_VLAN_HANDLING | BPF_SPECIAL_BASIC_HANDLING;
+    }
     let prog = compile_with_names(
         test.expr.as_bytes(),
         handle,

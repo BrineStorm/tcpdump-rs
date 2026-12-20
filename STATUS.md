@@ -268,6 +268,11 @@ programs written by hand pass, 2 more are skipped.
 - The own Linux capture reads each packet when it arrives, like `--immediate-mode`. libpcap
   hands them over in blocks of its ring buffer, so its statistics at the end may count more
   packets. A ring buffer of TPACKET_V3 would match it.
-- The filter compiler does not use the VLAN tag that the Linux kernel keeps outside the
-  packet, so filters that test a VLAN type run in the program on Linux. Then the
-  statistics count every packet as received by the filter.
+- On Linux the list of interfaces comes from libpcap, so `-D`, an interface given by number
+  and a capture without `-i` need it.
+- A name that is not an interface of the kernel goes to libpcap of the system, which may be
+  older than 1.11.1 and print other error texts.
+- The own Linux capture reports monitor mode from sysfs. libpcap 1.11.1 built without libnl
+  reports that it can't set it.
+- Checksums of data over 64 KiB follow the 32-bit sum of the original on little-endian
+  machines, where the reference outputs come from.
