@@ -2,6 +2,8 @@
 
 ## 0.1.1
 
+- Releases have ready programs for Linux, macOS and Windows
+- Captures from interfaces on macOS, FreeBSD, NetBSD and OpenBSD
 - Runs on 32-bit Linux for reading and writing files
 - Fixed output differences from the original in NFS, AFS, BGP, DVMRP, ForCES, RTCP and RPKI-RTR packets and in IPv6 inside PPP
 - The build with the `smb` feature works again
