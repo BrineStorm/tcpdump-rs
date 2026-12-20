@@ -1,0 +1,2 @@
+    1  2037-11-24 07:59:58.999999 unknown PPP protocol (0x7e08): IP [total length 49441 > length 350] (invalid) (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto IPv6 (41), length 49441, bad cksum 1145 (->81f9)!)
+    238.69.168.178 > 248.192.168.0: IP6 (class 0xf0, flowlabel 0x03504, hlim 51, next-header ESP (50), payload length 0) ea00::ff:ff00:29 > 6973:6500:4:2:6465:0:e:6:  [|esp]

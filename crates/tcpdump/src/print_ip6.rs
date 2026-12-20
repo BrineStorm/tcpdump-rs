@@ -408,15 +408,20 @@ fn change_snaplen<'a>(
         .len()
         .checked_sub(2)
         .and_then(|under| ndo.snapends.get(under).copied());
+    let closer = || current.get(..newlen).unwrap_or(current);
     match previous {
-        None => current.get(..newlen).unwrap_or(current),
-        Some(end) => end
-            .zip(ndo.packet_offset(current))
-            .and_then(|(end, start)| {
-                let remaining = end.checked_sub(start)?;
-                (newlen <= remaining).then(|| packet.get(start..start + newlen))?
-            })
-            .unwrap_or(current),
+        None => closer(),
+        Some(end) => match end.zip(ndo.packet_offset(current)) {
+            Some((end, start)) => end
+                .checked_sub(start)
+                .filter(|&remaining| newlen <= remaining)
+                .and_then(|_| packet.get(start..start + newlen))
+                .unwrap_or(current),
+            // A buffer of its own, such as the unescaped frame of ppp_hdlc.
+            // The end before the cut is at or past the end of `current`, so
+            // the end may still come closer.
+            None => closer(),
+        },
     }
 }
 
