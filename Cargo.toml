@@ -10,6 +10,8 @@ repository = "https://github.com/BrineStorm/tcpdump-rs"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
+# The proofs for the Kani model checker.
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(kani)"] }
 
 [profile.dev]
 debug = "line-tables-only"

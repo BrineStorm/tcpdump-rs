@@ -860,3 +860,28 @@ mod tests {
         assert_eq!(values(IP_FRAG_VALUES), table("ip_frag_values"));
     }
 }
+
+/// Proofs for the Kani model checker.
+#[cfg(kani)]
+mod proofs {
+    use super::*;
+
+    const MAX: usize = 48;
+
+    /// The search for the final destination in the options never panics.
+    /// It finds the destination when the data has the whole header and the
+    /// byte after it, where the length of a last option is read, as the
+    /// original reads it.
+    #[kani::proof]
+    #[kani::unwind(30)]
+    fn ip_finddst_never_panics() {
+        let buf: [u8; MAX] = kani::any();
+        let len = kani::any_where(|&len: &usize| len <= MAX);
+        let ip = buf.get(..len).unwrap_or_default();
+        let result = ip_finddst(ip);
+        let hlen = ip.first().map_or(0, |&vhl| usize::from(vhl & 0x0f) * 4);
+        if len >= IP_HDRLEN as usize && len > hlen {
+            assert!(result.is_ok());
+        }
+    }
+}

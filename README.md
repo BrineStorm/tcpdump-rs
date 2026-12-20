@@ -93,6 +93,11 @@ Git for Windows changes line ends without the two `-c` options, and the tests th
 `cargo test original_test_suite -- --nocapture` prints the count of passing tests and the
 first differences.
 
+A fuzzer on GitHub Actions compares the port with a build of the original on damaged packets.
+The [Kani](https://github.com/model-checking/kani) model checker proves that the reads of packet
+bytes, the checksum, the search for the IPv4 and IPv6 destinations and the skipping of DNS names
+never panic and stay inside the packet.
+
 ## Licence
 
 BSD-3-Clause, the licence of the original. `LICENSE` and `CREDITS` are the files of the
