@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Captures on 64-bit Linux without libpcap
 - `cargo binstall tcpdump-rs` downloads the ready program of the release
 
 ## 0.1.1

@@ -55,8 +55,8 @@ use crate::pcap::bpf::BpfInsn;
 use crate::pcap::bpf_dump::bpf_dump;
 use crate::pcap::bpf_filter::{bpf_filter, validate_filter};
 use crate::pcap::dlt::{
-    DLT_EN10MB, DLT_LINUX_SLL2, pcap_datalink_name_to_val, pcap_datalink_val_to_description_or_dlt,
-    pcap_datalink_val_to_name,
+    DLT_EN10MB, DLT_LINUX_SLL2, pcap_datalink_name_to_val, pcap_datalink_val_to_description,
+    pcap_datalink_val_to_description_or_dlt, pcap_datalink_val_to_name,
 };
 use crate::pcap::gencode::{Handle, compile};
 use crate::pcap::tstamp::{
@@ -1285,7 +1285,7 @@ fn tstamp_types_text(device: &[u8], tstamp_types: &[i32]) -> Vec<u8> {
 
 /// tcpdump.c, show_tstamp_types_and_exit.
 fn show_tstamp_types_and_exit(
-    pc: &Capture,
+    pc: &mut Capture,
     device: &[u8],
     out: &mut dyn Write,
     err: &mut dyn Write,
@@ -1305,6 +1305,23 @@ fn show_tstamp_types_and_exit(
     // printf of the original ignores errors.
     let _ = out.write_all(&tstamp_types_text(device, &tstamp_types));
     Exit(S_SUCCESS)
+}
+
+/// The name and the description of a link-layer type. tcpdump.c asks
+/// libpcap, and so does the port when the capture goes through libpcap.
+/// The port's own capture has the names of the libpcap that it follows.
+fn dlt_names(pd: &Capture, dlt: i32) -> Option<(String, Option<String>)> {
+    if pd.uses_libpcap() {
+        return pd
+            .datalink_val_to_name(dlt)
+            .map(|name| (name, pd.datalink_val_to_description(dlt)));
+    }
+    let dlt = u32::try_from(dlt).ok()?;
+    let name = pcap_datalink_val_to_name(dlt)?;
+    Some((
+        name.to_owned(),
+        pcap_datalink_val_to_description(dlt).map(str::to_owned),
+    ))
 }
 
 /// The line of `-L` for a link-layer type, with its name and description
@@ -1350,10 +1367,7 @@ fn show_dlts_and_exit(
     }
     text.extend_from_slice(b" (use option -y to set):\n");
     for dlt in dlts {
-        let names = pc
-            .datalink_val_to_name(dlt)
-            .map(|name| (name, pc.datalink_val_to_description(dlt)));
-        text.extend_from_slice(dlt_line(dlt, names).as_bytes());
+        text.extend_from_slice(dlt_line(dlt, dlt_names(pc, dlt)).as_bytes());
     }
     // printf of the original ignores errors.
     let _ = out.write_all(&text);
@@ -1481,17 +1495,17 @@ fn open_interface(
     program: &str,
 ) -> Result<Result<(Capture, bool), String>, Exit> {
     let name = String::from_utf8_lossy(device);
-    let pc = match Capture::create(device) {
+    let mut pc = match Capture::create(device) {
         Ok(pc) => pc,
         Err(ebuf) if ebuf.contains("No such device") => return Ok(Err(ebuf)),
         Err(ebuf) => return Err(error(err, program, &ebuf)),
     };
     if request.list_tstamp_types {
         return Err(show_tstamp_types_and_exit(
-            &pc, device, ndo.out, err, program,
+            &mut pc, device, ndo.out, err, program,
         ));
     }
-    let fail = |err: &mut dyn Write, what: &str, status: i32| {
+    let fail = |pc: &Capture, err: &mut dyn Write, what: &str, status: i32| {
         let message = format!("{name}: {what}: {}", pc.statustostr(status));
         error(err, program, &message)
     };
@@ -1505,6 +1519,7 @@ fn open_interface(
     if status != 0 {
         let what = if nano { "nano" } else { "micro" };
         return Err(fail(
+            &pc,
             err,
             &format!("Can't set {what}second time stamp precision"),
             status,
@@ -1513,7 +1528,7 @@ fn open_interface(
     if request.immediate_mode {
         let status = pc.set_immediate_mode(true);
         if status != 0 {
-            return Err(fail(err, "Can't set immediate mode", status));
+            return Err(fail(&pc, err, "Can't set immediate mode", status));
         }
     }
     let supports_monitor_mode = pc.can_set_rfmon() == 1;
@@ -1521,27 +1536,27 @@ fn open_interface(
         // The snapshot length is at most MAXIMUM_SNAPLEN, so it fits.
         let status = pc.set_snaplen(i32::try_from(request.snaplen).unwrap_or(i32::MAX));
         if status != 0 {
-            return Err(fail(err, "Can't set snapshot length", status));
+            return Err(fail(&pc, err, "Can't set snapshot length", status));
         }
     }
     let status = pc.set_promisc(!request.pflag);
     if status != 0 {
-        return Err(fail(err, "Can't set promiscuous mode", status));
+        return Err(fail(&pc, err, "Can't set promiscuous mode", status));
     }
     if request.monitor_mode {
         let status = pc.set_rfmon(true);
         if status != 0 {
-            return Err(fail(err, "Can't set monitor mode", status));
+            return Err(fail(&pc, err, "Can't set monitor mode", status));
         }
     }
     let status = pc.set_timeout(request.timeout);
     if status != 0 {
-        return Err(fail(err, "pcap_set_timeout failed", status));
+        return Err(fail(&pc, err, "pcap_set_timeout failed", status));
     }
     if request.buffer_size != 0 {
         let status = pc.set_buffer_size(request.buffer_size);
         if status != 0 {
-            return Err(fail(err, "Can't set buffer size", status));
+            return Err(fail(&pc, err, "Can't set buffer size", status));
         }
     }
     if let Some(tstamp_type) = request.jflag {
@@ -1550,7 +1565,7 @@ fn open_interface(
             Err(message) => return Err(error(err, program, &message)),
         };
         if status < 0 {
-            return Err(fail(err, "Can't set time stamp type", status));
+            return Err(fail(&pc, err, "Can't set time stamp type", status));
         } else if status > 0 {
             // The name is known, since -j takes only names of the table.
             let type_name = pcap_tstamp_type_val_to_name(tstamp_type).unwrap_or_default();
@@ -1616,7 +1631,8 @@ fn open_live(
             }
         }
     };
-    let (pd, supports_monitor_mode) = match open_interface(&device, request, ndo, err, program)? {
+    let (mut pd, supports_monitor_mode) = match open_interface(&device, request, ndo, err, program)?
+    {
         Ok(pd) => pd,
         Err(ebuf) => {
             let devnum = parse_interface_number(&String::from_utf8_lossy(&device))
@@ -1650,10 +1666,11 @@ fn open_live(
     }
     if let Some(dlt) = request.yflag_dlt {
         let dlt = i32::try_from(dlt).unwrap_or(-1);
-        if pd.set_datalink(dlt) < 0 {
+        let own_name = u32::try_from(dlt).ok().and_then(pcap_datalink_val_to_name);
+        if pd.set_datalink(dlt, own_name) < 0 {
             return Err(error(err, program, &pd.geterr()));
         }
-        let dlt_name = pd.datalink_val_to_name(dlt);
+        let dlt_name = dlt_names(&pd, dlt).map(|names| names.0);
         let _ = writeln!(
             err,
             "{program}: data link type {}",
@@ -1661,7 +1678,7 @@ fn open_live(
         );
     } else if name == "any" {
         // The result is ignored, as in the original.
-        let _ = pd.set_datalink(DLT_LINUX_SLL2 as i32);
+        let _ = pd.set_datalink(DLT_LINUX_SLL2 as i32, None);
     }
     let snapshot = u32::try_from(pd.snapshot()).unwrap_or(0);
     let mut snaplen = request.snaplen;
@@ -1810,19 +1827,20 @@ fn run(
     {
         droproot(username, err, program)?;
     }
-    match &source {
-        Source::File(_) => {
-            // pcap_setfilter, pcapint_install_bpf_program of optimize.c.
-            if !validate_filter(&fcode) {
-                return Err(error(err, program, "BPF program is not valid"));
-            }
-        }
-        Source::Live(pd) => {
-            pd.break_on_interrupt();
-            let program_code: Vec<_> = fcode.iter().map(|i| (i.code, i.jt, i.jf, i.k)).collect();
-            pd.setfilter(&program_code)
-                .map_err(|message| error(err, program, &message))?;
-        }
+    // pcap_setfilter, pcapint_install_bpf_program of optimize.c, which
+    // libpcap also calls for a capture.
+    if !validate_filter(&fcode) {
+        return Err(error(err, program, "BPF program is not valid"));
+    }
+    if let Source::Live(pd) = &mut source {
+        pd.break_on_interrupt();
+        let program_code: Vec<_> = fcode.iter().map(|i| (i.code, i.jt, i.jf, i.k)).collect();
+        let userland = fcode.clone();
+        pd.setfilter(
+            &program_code,
+            Box::new(move |data, wirelen| bpf_filter(&userland, data, wirelen) != 0),
+        )
+        .map_err(|message| error(err, program, &message))?;
     }
 
     let mut dumper = match &request.wfile {
@@ -1853,10 +1871,10 @@ fn run(
         let mut line = b"listening on ".to_vec();
         line.extend_from_slice(device);
         let dlt = i32::try_from(dlt).unwrap_or(-1);
-        match pd.datalink_val_to_name(dlt) {
+        match dlt_names(pd, dlt) {
             None => line.extend_from_slice(format!(", link-type {dlt}").as_bytes()),
-            Some(name) => {
-                let description = pd.datalink_val_to_description(dlt).unwrap_or_default();
+            Some((name, description)) => {
+                let description = description.unwrap_or_default();
                 line.extend_from_slice(format!(", link-type {name} ({description})").as_bytes());
             }
         }

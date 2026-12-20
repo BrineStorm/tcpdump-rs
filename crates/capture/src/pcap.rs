@@ -239,14 +239,14 @@ impl Pcap {
 }
 
 /// A capture handle of libpcap, `pcap_t`, closed when it is dropped.
-pub struct Capture {
+pub(crate) struct Handle {
     api: &'static Pcap,
     handle: NonNull<PcapT>,
 }
 
-impl Capture {
+impl Handle {
     /// pcap_create. The error is the text of libpcap.
-    pub fn create(device: &[u8]) -> Result<Capture, String> {
+    pub fn create(device: &[u8]) -> Result<Handle, String> {
         let api = Pcap::get()?;
         let device = c_string(device);
         let mut errbuf = [0 as c_char; PCAP_ERRBUF_SIZE];
@@ -254,7 +254,7 @@ impl Capture {
         // size that libpcap expects.
         let handle = unsafe { (api.pcap_create)(device.as_ptr(), errbuf.as_mut_ptr()) };
         match NonNull::new(handle) {
-            Some(handle) => Ok(Capture { api, handle }),
+            Some(handle) => Ok(Handle { api, handle }),
             None => Err(error_text(&errbuf)),
         }
     }
@@ -516,7 +516,7 @@ impl Capture {
     }
 }
 
-impl Drop for Capture {
+impl Drop for Handle {
     fn drop(&mut self) {
         interrupt::clear(self.handle);
         // SAFETY: the handle came from pcap_create, is closed once, and Ctrl+C
@@ -525,10 +525,10 @@ impl Drop for Capture {
     }
 }
 
-/// pcap_breakloop for the capture of [`Capture::break_on_interrupt`], if it
+/// pcap_breakloop for the capture of [`Handle::break_on_interrupt`], if it
 /// is open. It may be called from another thread, such as the one that
 /// Windows starts for Ctrl+C, or from a signal handler on other systems.
-pub fn break_loop() {
+pub(crate) fn break_loop() {
     interrupt::break_loop();
 }
 
@@ -627,7 +627,7 @@ mod interrupt {
 }
 
 /// The name as a C string. A NUL ends it, as it ends a string of C.
-fn c_string(name: &[u8]) -> CString {
+pub(crate) fn c_string(name: &[u8]) -> CString {
     let end = name.iter().position(|&b| b == 0).unwrap_or(name.len());
     CString::new(name.get(..end).unwrap_or_default()).unwrap_or_default()
 }

@@ -549,6 +549,12 @@ pub fn pcap_datalink_val_to_name(dlt: u32) -> Option<&'static str> {
     DLT_NAMES.iter().find(|row| row.0 == dlt).map(|row| row.1)
 }
 
+/// The description of a link type. pcap.c,
+/// pcap_datalink_val_to_description.
+pub fn pcap_datalink_val_to_description(dlt: u32) -> Option<&'static str> {
+    DLT_NAMES.iter().find(|row| row.0 == dlt).map(|row| row.2)
+}
+
 /// The description of a link type, or `DLT` and the number for a value
 /// that libpcap does not know. pcap.c,
 /// pcap_datalink_val_to_description_or_dlt.

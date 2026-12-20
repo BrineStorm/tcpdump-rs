@@ -206,8 +206,12 @@ programs written by hand pass, 2 more are skipped.
   program first needs it. That is the wpcap.dll of Npcap on Windows and the shared libpcap of
   the system elsewhere, `libpcap.so.1` or `libpcap.so.0.8` of Debian and Ubuntu. `-D` lists the
   interfaces, and `-i` captures with `-p`, `-I`, `-B` and `--immediate-mode`. The filter runs
-  in libpcap, Ctrl+C ends the capture and the statistics follow. Capture has no automatic
-  tests, since they need libpcap, an interface and the right to capture.
+  in libpcap, Ctrl+C ends the capture and the statistics follow. `ci.yml` captures on the
+  loopback interface of each 64-bit system.
+- Own capture on 64-bit Linux. `pcap_linux.rs` follows `pcap-linux.c` of libpcap 1.11.1 with
+  a packet socket, the kernel filter and the cooked headers of `any`. The program's filter
+  runs on the packets when the kernel can't run it. Monitor mode, `-j` and `-J` switch to
+  libpcap, and `-D` and interface numbers still need it.
 - CVEs. `maint/cve_corpus.py` links each CVE of the CHANGES file and the commits of the
   original to the tests that came with its fix and writes `tests/CVE.txt`. `maint/cve_pcaps.py`
   writes captures in `tests/cve` for fixes that came without a test. 160 of the 167 CVEs have
@@ -242,7 +246,7 @@ programs written by hand pass, 2 more are skipped.
 
 ## Differences of the system
 
-- The libpcap line of `--version` names the libpcap that the capture loads. Without one it
+- The libpcap line of `--version` names the libpcap of the system when there is one. Without one it
   names libpcap 1.11.1, whose reading of capture files the port follows.
 - RPC program names print as numbers with `#`, like the build of the original on Ubuntu, which
   has no `rpc/rpc.h`. A build with that header prints the names from `/etc/rpc`.
@@ -259,4 +263,9 @@ programs written by hand pass, 2 more are skipped.
 
 ## Known gaps
 
-None.
+- The own Linux capture reads each packet when it arrives, like `--immediate-mode`. libpcap
+  hands them over in blocks of its ring buffer, so its statistics at the end may count more
+  packets. A ring buffer of TPACKET_V3 would match it.
+- The filter compiler does not use the VLAN tag that the Linux kernel keeps outside the
+  packet, so filters that test a VLAN type run in the program on Linux. Then the
+  statistics count every packet as received by the filter.

@@ -58,7 +58,9 @@ jobs:
         run: cargo test --workspace $ARGS
       - name: Capture
         if: matrix.capture
-        run: sh maint/capture_check.sh lo target/debug/tcpdump
+        run: |
+          sh maint/capture_check.sh lo target/debug/tcpdump
+          sh maint/capture_check.sh any target/debug/tcpdump
 
   macos:
     name: test (macos)

@@ -1,7 +1,9 @@
-//! Capture from network interfaces through libpcap, the wpcap.dll of Npcap
-//! on Windows and the shared libpcap of the system elsewhere. This crate and
-//! the sys crate are the only crates of the project with unsafe code, and
-//! they give the program safe calls.
+//! Capture from network interfaces. On Linux the crate reads a packet socket
+//! of the kernel itself, as libpcap does. Elsewhere, and for the interfaces
+//! of Linux that only libpcap handles, it goes through libpcap, the
+//! wpcap.dll of Npcap on Windows and the shared libpcap of the system. This
+//! crate and the sys crate are the only crates of the project with unsafe
+//! code, and they give the program safe calls.
 //!
 //! tcpdump for Windows links wpcap.dll as a delay-loaded DLL, so it starts
 //! without Npcap and needs it only to capture. This crate loads libpcap at
@@ -14,9 +16,16 @@
 #[cfg(all(unix, not(target_pointer_width = "64"), not(target_os = "linux")))]
 compile_error!("the layout of struct timeval is checked only on 64-bit Unix systems and Linux");
 
+mod capture;
 mod pcap;
+#[cfg(own_capture)]
+mod pcap_linux;
 
-pub use pcap::{Capture, break_loop};
+pub use capture::{Capture, break_loop};
+
+/// A filter that the program runs on the data and the length of a packet,
+/// for a capture whose kernel can't run the compiled program.
+pub type Userland = Box<dyn Fn(&[u8], u32) -> bool>;
 
 /// A network interface that libpcap can capture from. The name and the
 /// description are in the code page of the system, since tcpdump does not
