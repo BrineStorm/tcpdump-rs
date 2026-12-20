@@ -33,6 +33,17 @@ The program is installed as `tcpdump` in the `bin` folder of Cargo. When that fo
 before the system folders in `PATH`, the shell runs the port in place of the tcpdump of the
 system.
 
+Each release on GitHub also has ready programs for Linux, macOS and Windows. Homebrew and
+Scoop install them from this repository.
+
+```
+brew tap BrineStorm/tcpdump-rs https://github.com/BrineStorm/tcpdump-rs
+brew install tcpdump-rs
+
+scoop bucket add tcpdump-rs https://github.com/BrineStorm/tcpdump-rs
+scoop install tcpdump-rs
+```
+
 ## Build
 
 ```
