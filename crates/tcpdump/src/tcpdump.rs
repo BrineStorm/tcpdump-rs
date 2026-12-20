@@ -1496,7 +1496,12 @@ fn open_interface(
         error(err, program, &message)
     };
     let nano = ndo.tstamp_precision == TstampPrecision::Nano;
-    let status = pc.set_tstamp_precision(nano);
+    // A libpcap without the function gives microseconds.
+    let status = match pc.set_tstamp_precision(nano) {
+        Ok(status) => status,
+        Err(_) if !nano => 0,
+        Err(message) => return Err(error(err, program, &message)),
+    };
     if status != 0 {
         let what = if nano { "nano" } else { "micro" };
         return Err(fail(
@@ -1540,7 +1545,10 @@ fn open_interface(
         }
     }
     if let Some(tstamp_type) = request.jflag {
-        let status = pc.set_tstamp_type(tstamp_type);
+        let status = match pc.set_tstamp_type(tstamp_type) {
+            Ok(status) => status,
+            Err(message) => return Err(error(err, program, &message)),
+        };
         if status < 0 {
             return Err(fail(err, "Can't set time stamp type", status));
         } else if status > 0 {

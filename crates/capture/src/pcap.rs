@@ -90,12 +90,16 @@ struct BpfProgram {
 /// Declares the functions of libpcap that the crate calls, with the
 /// signatures of pcap/pcap.h, and loads them by their names.
 macro_rules! functions {
-    ($($name:ident: fn($($arg:ty),*) $(-> $ret:ty)?;)*) => {
+    (
+        required { $($name:ident: fn($($arg:ty),*) $(-> $ret:ty)?;)* }
+        optional { $($opt:ident: fn($($opt_arg:ty),*) $(-> $opt_ret:ty)?;)* }
+    ) => {
         /// The functions of libpcap. The library stays loaded until the
         /// program ends.
         #[allow(clippy::struct_field_names)]
         pub(crate) struct Pcap {
             $($name: unsafe extern "C" fn($($arg),*) $(-> $ret)?,)*
+            $($opt: Option<unsafe extern "C" fn($($opt_arg),*) $(-> $opt_ret)?>,)*
         }
 
         impl Pcap {
@@ -114,6 +118,15 @@ macro_rules! functions {
                             >(address)
                         }
                     },)*
+                    $($opt: symbol(module, stringify!($opt)).ok().map(|address| {
+                        // SAFETY: as above.
+                        unsafe {
+                            std::mem::transmute::<
+                                *mut c_void,
+                                unsafe extern "C" fn($($opt_arg),*) $(-> $opt_ret)?,
+                            >(address)
+                        }
+                    }),)*
                 })
             }
         }
@@ -121,38 +134,44 @@ macro_rules! functions {
 }
 
 functions! {
-    pcap_findalldevs: fn(*mut *mut PcapIf, *mut c_char) -> c_int;
-    pcap_freealldevs: fn(*mut PcapIf);
-    pcap_create: fn(*const c_char, *mut c_char) -> *mut PcapT;
-    pcap_set_tstamp_precision: fn(*mut PcapT, c_int) -> c_int;
-    pcap_set_immediate_mode: fn(*mut PcapT, c_int) -> c_int;
-    pcap_set_snaplen: fn(*mut PcapT, c_int) -> c_int;
-    pcap_set_promisc: fn(*mut PcapT, c_int) -> c_int;
-    pcap_set_rfmon: fn(*mut PcapT, c_int) -> c_int;
-    pcap_set_timeout: fn(*mut PcapT, c_int) -> c_int;
-    pcap_set_buffer_size: fn(*mut PcapT, c_int) -> c_int;
-    pcap_activate: fn(*mut PcapT) -> c_int;
-    pcap_geterr: fn(*mut PcapT) -> *const c_char;
-    pcap_statustostr: fn(c_int) -> *const c_char;
-    pcap_close: fn(*mut PcapT);
-    pcap_datalink: fn(*mut PcapT) -> c_int;
-    pcap_set_datalink: fn(*mut PcapT, c_int) -> c_int;
-    pcap_snapshot: fn(*mut PcapT) -> c_int;
-    pcap_datalink_val_to_name: fn(c_int) -> *const c_char;
-    pcap_datalink_val_to_description: fn(c_int) -> *const c_char;
-    pcap_lookupnet: fn(*const c_char, *mut u32, *mut u32, *mut c_char) -> c_int;
-    pcap_setfilter: fn(*mut PcapT, *mut BpfProgram) -> c_int;
-    pcap_next_ex: fn(*mut PcapT, *mut *mut PcapPkthdr, *mut *const u8) -> c_int;
-    pcap_stats: fn(*mut PcapT, *mut PcapStat) -> c_int;
-    pcap_breakloop: fn(*mut PcapT);
-    pcap_can_set_rfmon: fn(*mut PcapT) -> c_int;
-    pcap_list_datalinks: fn(*mut PcapT, *mut *mut c_int) -> c_int;
-    pcap_free_datalinks: fn(*mut c_int);
-    pcap_set_tstamp_type: fn(*mut PcapT, c_int) -> c_int;
-    pcap_list_tstamp_types: fn(*mut PcapT, *mut *mut c_int) -> c_int;
-    pcap_free_tstamp_types: fn(*mut c_int);
-    pcap_setdirection: fn(*mut PcapT, c_int) -> c_int;
-    pcap_lib_version: fn() -> *const c_char;
+    required {
+        pcap_findalldevs: fn(*mut *mut PcapIf, *mut c_char) -> c_int;
+        pcap_freealldevs: fn(*mut PcapIf);
+        pcap_create: fn(*const c_char, *mut c_char) -> *mut PcapT;
+        pcap_set_immediate_mode: fn(*mut PcapT, c_int) -> c_int;
+        pcap_set_snaplen: fn(*mut PcapT, c_int) -> c_int;
+        pcap_set_promisc: fn(*mut PcapT, c_int) -> c_int;
+        pcap_set_rfmon: fn(*mut PcapT, c_int) -> c_int;
+        pcap_set_timeout: fn(*mut PcapT, c_int) -> c_int;
+        pcap_set_buffer_size: fn(*mut PcapT, c_int) -> c_int;
+        pcap_activate: fn(*mut PcapT) -> c_int;
+        pcap_geterr: fn(*mut PcapT) -> *const c_char;
+        pcap_statustostr: fn(c_int) -> *const c_char;
+        pcap_close: fn(*mut PcapT);
+        pcap_datalink: fn(*mut PcapT) -> c_int;
+        pcap_set_datalink: fn(*mut PcapT, c_int) -> c_int;
+        pcap_snapshot: fn(*mut PcapT) -> c_int;
+        pcap_datalink_val_to_name: fn(c_int) -> *const c_char;
+        pcap_datalink_val_to_description: fn(c_int) -> *const c_char;
+        pcap_lookupnet: fn(*const c_char, *mut u32, *mut u32, *mut c_char) -> c_int;
+        pcap_setfilter: fn(*mut PcapT, *mut BpfProgram) -> c_int;
+        pcap_next_ex: fn(*mut PcapT, *mut *mut PcapPkthdr, *mut *const u8) -> c_int;
+        pcap_stats: fn(*mut PcapT, *mut PcapStat) -> c_int;
+        pcap_breakloop: fn(*mut PcapT);
+        pcap_can_set_rfmon: fn(*mut PcapT) -> c_int;
+        pcap_list_datalinks: fn(*mut PcapT, *mut *mut c_int) -> c_int;
+        pcap_free_datalinks: fn(*mut c_int);
+        pcap_setdirection: fn(*mut PcapT, c_int) -> c_int;
+        pcap_lib_version: fn() -> *const c_char;
+    }
+    // The libpcap of OpenBSD has none of these. tcpdump.c leaves out the
+    // options that need them when it is built with such a libpcap.
+    optional {
+        pcap_set_tstamp_precision: fn(*mut PcapT, c_int) -> c_int;
+        pcap_set_tstamp_type: fn(*mut PcapT, c_int) -> c_int;
+        pcap_list_tstamp_types: fn(*mut PcapT, *mut *mut c_int) -> c_int;
+        pcap_free_tstamp_types: fn(*mut c_int);
+    }
 }
 
 /// libpcap, loaded at the first call.
@@ -246,9 +265,13 @@ impl Capture {
         unsafe { f(self.handle.as_ptr(), value) }
     }
 
-    /// pcap_set_tstamp_precision.
-    pub fn set_tstamp_precision(&self, nano: bool) -> i32 {
-        self.set(self.api.pcap_set_tstamp_precision, c_int::from(nano))
+    /// pcap_set_tstamp_precision, or the error when libpcap lacks it.
+    pub fn set_tstamp_precision(&self, nano: bool) -> Result<i32, String> {
+        let f = self.api.pcap_set_tstamp_precision;
+        Ok(self.set(
+            f.ok_or_else(|| missing("pcap_set_tstamp_precision"))?,
+            c_int::from(nano),
+        ))
     }
 
     /// pcap_set_immediate_mode.
@@ -302,16 +325,23 @@ impl Capture {
         self.set(self.api.pcap_setdirection, direction)
     }
 
-    /// pcap_set_tstamp_type.
-    pub fn set_tstamp_type(&self, tstamp_type: i32) -> i32 {
-        self.set(self.api.pcap_set_tstamp_type, tstamp_type)
+    /// pcap_set_tstamp_type, or the error when libpcap lacks it.
+    pub fn set_tstamp_type(&self, tstamp_type: i32) -> Result<i32, String> {
+        let f = self.api.pcap_set_tstamp_type;
+        Ok(self.set(
+            f.ok_or_else(|| missing("pcap_set_tstamp_type"))?,
+            tstamp_type,
+        ))
     }
 
-    /// pcap_list_tstamp_types. The error is the text of pcap_geterr.
+    /// pcap_list_tstamp_types. The error is the text of pcap_geterr, or
+    /// the error when libpcap lacks the function.
     pub fn list_tstamp_types(&self) -> Result<Vec<i32>, String> {
+        let list_fn = self.api.pcap_list_tstamp_types;
+        let free_fn = self.api.pcap_free_tstamp_types;
         self.list(
-            self.api.pcap_list_tstamp_types,
-            self.api.pcap_free_tstamp_types,
+            list_fn.ok_or_else(|| missing("pcap_list_tstamp_types"))?,
+            free_fn.ok_or_else(|| missing("pcap_free_tstamp_types"))?,
         )
     }
 
@@ -607,10 +637,15 @@ fn symbol(module: *mut c_void, name: &str) -> Result<*mut c_void, String> {
     let c_name = c_string(name.as_bytes());
     let address = sys::symbol(module, &c_name);
     if address.is_null() {
-        Err(format!("{} has no {name}", sys::LIBRARY))
+        Err(missing(name))
     } else {
         Ok(address)
     }
+}
+
+/// The error for a function that the library lacks.
+fn missing(name: &str) -> String {
+    format!("{} has no {name}", sys::LIBRARY)
 }
 
 /// The bytes of a C string, None for a null pointer.
