@@ -1,0 +1,111 @@
+"""Writes the Homebrew formula and the Scoop manifest of a release.
+
+Usage, from the root of the project, after the release workflow attached the
+archives to the release of the version in Cargo.toml:
+    gh release download v<version> --pattern SHA256SUMS --dir target
+    python -I maint/package_manifests.py target/SHA256SUMS
+
+Writes Formula/tcpdump-rs.rb, for `brew tap` with the URL of this repository,
+and bucket/tcpdump-rs.json, for `scoop bucket add` with the same URL. Both
+point at the archives of the release and check them by their SHA-256.
+"""
+import json
+import os
+import re
+import sys
+
+REPO = 'https://github.com/BrineStorm/tcpdump-rs'
+HOMEPAGE = REPO
+DESCRIPTION = 'Port of tcpdump to Rust with the same output'
+
+
+def version():
+    with open('Cargo.toml', encoding='utf-8') as f:
+        return re.search(r'^version = "([^"]+)"', f.read(), re.M).group(1)
+
+
+def sums(path):
+    """The SHA-256 of each archive, by its file name."""
+    result = {}
+    with open(path, encoding='utf-8') as f:
+        for line in f:
+            digest, name = line.split()
+            result[name.lstrip('*')] = digest
+    return result
+
+
+def formula(ver, digests):
+    def asset(name):
+        file = f'tcpdump-rs-{ver}-{name}.tar.gz'
+        return (f'      url "{REPO}/releases/download/v{ver}/{file}"\n'
+                f'      sha256 "{digests[file]}"\n')
+    return (
+        'class TcpdumpRs < Formula\n'
+        f'  desc "{DESCRIPTION}"\n'
+        f'  homepage "{HOMEPAGE}"\n'
+        f'  version "{ver}"\n'
+        '  license "BSD-3-Clause"\n'
+        '\n'
+        '  on_macos do\n'
+        '    on_arm do\n' + asset('aarch64-macos') + '    end\n'
+        '    on_intel do\n' + asset('x86_64-macos') + '    end\n'
+        '  end\n'
+        '\n'
+        '  on_linux do\n'
+        '    on_arm do\n' + asset('aarch64-linux') + '    end\n'
+        '    on_intel do\n' + asset('x86_64-linux') + '    end\n'
+        '  end\n'
+        '\n'
+        '  conflicts_with "tcpdump", because: "both install a `tcpdump` program"\n'
+        '\n'
+        '  def install\n'
+        '    bin.install "tcpdump"\n'
+        '  end\n'
+        '\n'
+        '  test do\n'
+        '    assert_match "tcpdump version", shell_output("#{bin}/tcpdump --version")\n'
+        '  end\n'
+        'end\n'
+    )
+
+
+def scoop(ver, digests):
+    file = f'tcpdump-rs-{ver}-x86_64-windows.zip'
+    manifest = {
+        'version': ver,
+        'description': DESCRIPTION,
+        'homepage': HOMEPAGE,
+        'license': 'BSD-3-Clause',
+        'architecture': {
+            '64bit': {
+                'url': f'{REPO}/releases/download/v{ver}/{file}',
+                'hash': digests[file],
+            },
+        },
+        'bin': 'tcpdump.exe',
+        'checkver': 'github',
+        'autoupdate': {
+            'architecture': {
+                '64bit': {
+                    'url': f'{REPO}/releases/download/v$version/tcpdump-rs-$version-x86_64-windows.zip',
+                    'hash': {'url': '$baseurl/SHA256SUMS'},
+                },
+            },
+        },
+    }
+    return json.dumps(manifest, indent=4) + '\n'
+
+
+def main():
+    if len(sys.argv) != 2:
+        sys.exit(__doc__)
+    ver, digests = version(), sums(sys.argv[1])
+    for path, text in (('Formula/tcpdump-rs.rb', formula(ver, digests)),
+                       ('bucket/tcpdump-rs.json', scoop(ver, digests))):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, 'w', encoding='utf-8', newline='\n') as f:
+            f.write(text)
+        print(path)
+
+
+main()
