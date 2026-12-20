@@ -81,6 +81,11 @@ jobs:
         run: |
           # The paths of the runner stay out of the program.
           export RUSTFLAGS="--remap-path-prefix=$GITHUB_WORKSPACE=. --remap-path-prefix=$HOME=~"
+          # The MinGW of the runner links with the UCRT, which has no
+          # `_tzname` as data. The MinGW of the toolchain links with msvcrt.
+          if [ "$RUNNER_OS" = Windows ]; then
+            RUSTFLAGS="$RUSTFLAGS -Clink-self-contained=yes"
+          fi
           if [ -n "$GLIBC" ]; then
             cargo zigbuild --release --locked -p tcpdump-rs --target "$TARGET.$GLIBC"
           else
@@ -95,7 +100,7 @@ jobs:
           exe=target/$TARGET/release/tcpdump
           "$exe" --version
           cd tests/regress
-          "../../$exe" -# -n -r icmp-short-ip-len-1.pcap -vv > out.txt
+          "../../$exe" -# -n -r icmp-short-ip-len-1.pcap -tttt -vv > out.txt
           cmp out.txt icmp-short-ip-len-1.out
       - name: Archive
         env:
