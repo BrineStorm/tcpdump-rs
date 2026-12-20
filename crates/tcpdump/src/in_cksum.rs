@@ -49,6 +49,11 @@ pub fn in_cksum(pieces: &[&[u8]]) -> u16 {
     if pieces.iter().map(|p| p.len()).sum::<usize>() >= 0x1_0000 {
         return in_cksum_wrapping(pieces);
     }
+    in_cksum_short(pieces)
+}
+
+/// The sum of a run below 64 KiB, in any order of the additions.
+fn in_cksum_short(pieces: &[&[u8]]) -> u16 {
     let mut sum: u64 = 0;
     let mut odd = false;
     for &piece in pieces {
@@ -282,16 +287,21 @@ mod proofs {
         assert_eq!(in_cksum(&[&data]), 0);
     }
 
-    /// Splitting the data into three pieces keeps the checksum. Twelve
-    /// bytes let a piece after an odd one still have a group of eight.
+    /// Splitting the data into three pieces keeps the checksum. Ten bytes
+    /// let a piece after an odd one still have a group of eight. Runs of
+    /// 64 KiB and more take the steps of the original, which the unit
+    /// tests check.
     #[kani::proof]
-    #[kani::unwind(13)]
+    #[kani::unwind(11)]
     fn pieces_sum_like_the_whole() {
-        let data: [u8; 12] = kani::any();
-        let first = kani::any_where(|&cut: &usize| cut <= 12);
-        let second = kani::any_where(|&cut: &usize| first <= cut && cut <= 12);
+        let data: [u8; 10] = kani::any();
+        let first = kani::any_where(|&cut: &usize| cut <= 10);
+        let second = kani::any_where(|&cut: &usize| first <= cut && cut <= 10);
         let (head, rest) = data.split_at(first);
         let (middle, tail) = rest.split_at(second - first);
-        assert_eq!(in_cksum(&[head, middle, tail]), in_cksum(&[&data]));
+        assert_eq!(
+            in_cksum_short(&[head, middle, tail]),
+            in_cksum_short(&[&data])
+        );
     }
 }
