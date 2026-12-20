@@ -185,6 +185,9 @@ fn from_ansi(text: &[u8]) -> String {
 
 #[cfg(unix)]
 unsafe extern "C" {
+    // NetBSD renamed tzset with the change to a 64-bit time_t, like the
+    // functions below.
+    #[cfg_attr(target_os = "netbsd", link_name = "__tzset50")]
     safe fn tzset();
     // `time_t` has 64 bits here, as `long` of a 64-bit system or as the
     // `time_t` of the functions for 32-bit Linux. NetBSD keeps the functions

@@ -1,7 +1,7 @@
 //! The calls into libpcap, wpcap.dll of Npcap on Windows and the shared
 //! libpcap of the system elsewhere.
 
-use std::ffi::{CStr, CString, c_char, c_int, c_long, c_uint, c_void};
+use std::ffi::{CStr, CString, c_char, c_int, c_uint, c_void};
 use std::ptr::{self, NonNull};
 use std::sync::OnceLock;
 
@@ -38,11 +38,11 @@ struct PcapIf {
 #[repr(C)]
 struct Timeval {
     #[cfg(not(target_os = "openbsd"))]
-    tv_sec: c_long,
+    tv_sec: std::ffi::c_long,
     #[cfg(target_os = "openbsd")]
     tv_sec: u32,
     #[cfg(not(any(target_os = "macos", target_os = "netbsd", target_os = "openbsd")))]
-    tv_usec: c_long,
+    tv_usec: std::ffi::c_long,
     #[cfg(any(target_os = "macos", target_os = "netbsd"))]
     tv_usec: c_int,
     #[cfg(target_os = "openbsd")]
@@ -803,12 +803,14 @@ mod tests {
         assert_eq!(size_of::<PcapIf>(), 40);
     }
 
-    /// The same on a 64-bit Unix, where a long has 64 bits.
+    /// The same on a 64-bit Unix, where a long has 64 bits. The time of
+    /// OpenBSD has two 32-bit fields.
     #[cfg(all(unix, target_pointer_width = "64"))]
     #[test]
     fn the_structures_have_the_layout_of_libpcap() {
-        assert_eq!(size_of::<PcapPkthdr>(), 24);
-        assert_eq!(std::mem::offset_of!(PcapPkthdr, caplen), 16);
+        let time = if cfg!(target_os = "openbsd") { 8 } else { 16 };
+        assert_eq!(size_of::<PcapPkthdr>(), time + 8);
+        assert_eq!(std::mem::offset_of!(PcapPkthdr, caplen), time);
         assert_eq!(size_of::<BpfInsn>(), 8);
         assert_eq!(size_of::<BpfProgram>(), 16);
         assert_eq!(size_of::<PcapIf>(), 40);
