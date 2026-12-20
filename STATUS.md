@@ -251,9 +251,11 @@ programs written by hand pass, 2 more are skipped.
   each packet. With `-l` it ends with `Bad file descriptor` and the status 14.
 - On 32-bit Linux the port prints times after 2038 like the 64-bit builds and does not capture,
   since libpcap of such a system may have a `struct timeval` of either size. The build stops on
-  other 32-bit Unix systems, on x32 and riscv32 Linux and on NetBSD, where the C bindings of the
-  port are unchecked. `ci.yml` runs the tests on 64-bit Linux, 32-bit Linux with musl and with
-  the SMB printer.
+  other 32-bit Unix systems and on x32 and riscv32 Linux, where the C bindings of the port are
+  unchecked. `ci.yml` runs the tests on 64-bit Linux, 32-bit Linux with musl, with the SMB
+  printer, on macOS, FreeBSD, NetBSD and OpenBSD, and captures on the loopback interface of
+  macOS and the BSDs. The libpcap of OpenBSD has no settings of the time stamps, so there the
+  port captures with microseconds and refuses `--nano`, `-j` and `-J`.
 
 ## Known gaps
 
