@@ -4,6 +4,7 @@
 #     cargo build --release -p tcpdump-rs
 #     python3 -I maint/bench_pcaps.py target/bench
 # PORT and ORIG override the two programs, DIR the folder of the captures.
+# Keep the captures on a Linux file system, as reads from /mnt/c under WSL are slow.
 # Prints the user and system time of the faster of three runs.
 set -u
 PORT="${PORT:-target/release/tcpdump}"
