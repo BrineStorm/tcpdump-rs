@@ -2395,7 +2395,10 @@ mod tests {
             Ok(version) => assert_eq!(line, version),
             Err(_) => assert_eq!(line, "libpcap version 1.11.1"),
         }
-        assert!(line.starts_with("libpcap version ") || line.starts_with("Npcap version "));
+        // The libpcap of OpenBSD is a fork with a text of its own.
+        if !cfg!(target_os = "openbsd") {
+            assert!(line.starts_with("libpcap version ") || line.starts_with("Npcap version "));
+        }
     }
 
     #[test]
