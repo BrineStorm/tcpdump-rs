@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `cargo binstall tcpdump-rs` downloads the ready program of the release
+
 ## 0.1.1
 
 - Releases have ready programs for Linux, macOS and Windows

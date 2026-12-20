@@ -22,6 +22,24 @@ path = "tests/main.rs"
 [lints]
 workspace = true
 
+# cargo-binstall takes the archives that release.yml attaches to each release.
+# Other targets build from source. Builds by third parties are refused.
+[package.metadata.binstall]
+pkg-url = "{ repo }/releases/download/v{ version }/{ name }-{ version }-{ target-arch }-{ os-name }.tar.gz"
+pkg-fmt = "tgz"
+bin-dir = "{ name }-{ version }-{ target-arch }-{ os-name }/{ bin }"
+disabled-strategies = ["quick-install"]
+
+[package.metadata.binstall.overrides.'cfg(target_os = "windows")']
+pkg-url = "{ repo }/releases/download/v{ version }/{ name }-{ version }-{ target-arch }-{ os-name }.zip"
+pkg-fmt = "zip"
+bin-dir = "{ bin }{ binary-ext }"
+
+# The Linux archives link glibc. Releases have no archive under this name, so a
+# musl system builds from source.
+[package.metadata.binstall.overrides.'cfg(target_env = "musl")']
+pkg-url = "{ repo }/releases/download/v{ version }/{ name }-{ version }-{ target }.tar.gz"
+
 [features]
 # The SMB printer, which the original builds with ENABLE_SMB.
 smb = []

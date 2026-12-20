@@ -1,4 +1,4 @@
-"""Writes the Homebrew formula and the Scoop manifest of a release.
+"""Writes the Homebrew formula and the Scoop and winget manifests of a release.
 
 Usage, from the root of the project, after the release workflow attached the
 archives to the release of the version in Cargo.toml:
@@ -8,6 +8,9 @@ archives to the release of the version in Cargo.toml:
 Writes Formula/tcpdump-rs.rb, for `brew tap` with the URL of this repository,
 and bucket/tcpdump-rs.json, for `scoop bucket add` with the same URL. Both
 point at the archives of the release and check them by their SHA-256.
+
+Writes the winget manifests to winget/<version>, ready to be copied to
+manifests/b/BrineStorm/tcpdump-rs/<version> of microsoft/winget-pkgs.
 """
 import json
 import os
@@ -96,12 +99,65 @@ def scoop(ver, digests):
     return json.dumps(manifest, indent=4) + '\n'
 
 
+WINGET_ID = 'BrineStorm.tcpdump-rs'
+WINGET_SCHEMA = '1.10.0'
+
+
+def winget(ver, digests):
+    """The version, installer and locale manifests, by file name."""
+    file = f'tcpdump-rs-{ver}-x86_64-windows.zip'
+    head = (f'PackageIdentifier: {WINGET_ID}\n'
+            f'PackageVersion: {ver}\n')
+
+    def tail(kind):
+        return (f'ManifestType: {kind}\n'
+                f'ManifestVersion: {WINGET_SCHEMA}\n')
+    version = head + 'DefaultLocale: en-US\n' + tail('version')
+    installer = (
+        head
+        + 'InstallerType: zip\n'
+        'NestedInstallerType: portable\n'
+        'NestedInstallerFiles:\n'
+        '- RelativeFilePath: tcpdump.exe\n'
+        '  PortableCommandAlias: tcpdump\n'
+        'Installers:\n'
+        '- Architecture: x64\n'
+        f'  InstallerUrl: {REPO}/releases/download/v{ver}/{file}\n'
+        f'  InstallerSha256: {digests[file].upper()}\n'
+        + tail('installer'))
+    locale = (
+        head
+        + 'PackageLocale: en-US\n'
+        'Publisher: BrineStorm\n'
+        f'PublisherUrl: https://github.com/BrineStorm\n'
+        'PackageName: tcpdump-rs\n'
+        f'PackageUrl: {REPO}\n'
+        'License: BSD-3-Clause\n'
+        f'LicenseUrl: {REPO}/blob/v{ver}/LICENSE\n'
+        f'ShortDescription: {DESCRIPTION}\n'
+        'Description: A port of the tcpdump packet analyzer to Rust that prints the same output'
+        ' byte for byte. Capture from an interface needs Npcap.\n'
+        'Moniker: tcpdump\n'
+        'Tags:\n- network\n- packet\n- pcap\n- pcapng\n- tcpdump\n'
+        f'ReleaseNotesUrl: {REPO}/releases/tag/v{ver}\n'
+        + tail('defaultLocale'))
+    def schema(kind):
+        return ('# yaml-language-server: $schema=https://aka.ms/'
+                f'winget-manifest.{kind}.{WINGET_SCHEMA}.schema.json\n\n')
+    return {f'{WINGET_ID}.yaml': schema('version') + version,
+            f'{WINGET_ID}.installer.yaml': schema('installer') + installer,
+            f'{WINGET_ID}.locale.en-US.yaml': schema('defaultLocale') + locale}
+
+
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     ver, digests = version(), sums(sys.argv[1])
-    for path, text in (('Formula/tcpdump-rs.rb', formula(ver, digests)),
-                       ('bucket/tcpdump-rs.json', scoop(ver, digests))):
+    files = [('Formula/tcpdump-rs.rb', formula(ver, digests)),
+             ('bucket/tcpdump-rs.json', scoop(ver, digests))]
+    files += [(f'winget/{ver}/{name}', text)
+              for name, text in winget(ver, digests).items()]
+    for path, text in files:
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, 'w', encoding='utf-8', newline='\n') as f:
             f.write(text)
