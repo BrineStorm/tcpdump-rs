@@ -100,7 +100,7 @@ def scoop(ver, digests):
 
 
 WINGET_ID = 'BrineStorm.tcpdump-rs'
-WINGET_SCHEMA = '1.10.0'
+WINGET_SCHEMA = '1.28.0'
 
 
 def winget(ver, digests):
