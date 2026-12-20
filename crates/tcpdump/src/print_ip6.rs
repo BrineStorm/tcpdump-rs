@@ -791,3 +791,32 @@ mod tests {
         assert!(cut.ends_with("1000 > 2000: UDP, length 65520"), "{cut}");
     }
 }
+
+/// Proofs for the Kani model checker.
+#[cfg(kani)]
+mod proofs {
+    use super::*;
+
+    const MAX: usize = 72;
+
+    /// The destination in a routing header is always inside the data.
+    #[kani::proof]
+    #[kani::unwind(6)]
+    fn routing_dst_stays_inside() {
+        let buf: [u8; MAX] = kani::any();
+        let len = kani::any_where(|&len: &usize| len <= MAX);
+        let ip6 = buf.get(..len).unwrap_or_default();
+        if let Some(p) = routing_dst(ip6, kani::any()) {
+            assert!(p + IP6_ADDR_LEN <= len);
+        }
+    }
+
+    /// The walk over the extension headers never panics.
+    #[kani::proof]
+    #[kani::unwind(12)]
+    fn ip6_finddst_never_panics() {
+        let buf: [u8; MAX] = kani::any();
+        let len = kani::any_where(|&len: &usize| len <= MAX);
+        let _ = ip6_finddst(buf.get(..len).unwrap_or_default());
+    }
+}

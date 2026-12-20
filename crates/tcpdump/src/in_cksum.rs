@@ -105,3 +105,34 @@ mod tests {
         assert_eq!(in_cksum(&[&[0x12], &[0x34]]), !0x1234);
     }
 }
+
+/// Proofs for the Kani model checker.
+#[cfg(kani)]
+mod proofs {
+    use super::*;
+
+    /// Data with its checksum in the checksum field sums to zero, the test
+    /// that the printers make.
+    #[kani::proof]
+    #[kani::unwind(11)]
+    fn data_with_its_checksum_sums_to_zero() {
+        let mut data: [u8; 10] = kani::any();
+        let field = 2 * kani::any_where(|&i: &usize| i < 5);
+        data[field] = 0;
+        data[field + 1] = 0;
+        let [high, low] = in_cksum(&[&data]).to_be_bytes();
+        data[field] = high;
+        data[field + 1] = low;
+        assert_eq!(in_cksum(&[&data]), 0);
+    }
+
+    /// Splitting the data into pieces keeps the checksum.
+    #[kani::proof]
+    #[kani::unwind(9)]
+    fn pieces_sum_like_the_whole() {
+        let data: [u8; 8] = kani::any();
+        let cut = kani::any_where(|&cut: &usize| cut <= 8);
+        let (head, tail) = data.split_at(cut);
+        assert_eq!(in_cksum(&[head, tail]), in_cksum(&[&data]));
+    }
+}

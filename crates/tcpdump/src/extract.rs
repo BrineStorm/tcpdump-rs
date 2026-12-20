@@ -230,3 +230,93 @@ mod tests {
         assert_eq!(wrong, Vec::<String>::new());
     }
 }
+
+/// Proofs for the Kani model checker. Every read succeeds exactly when its
+/// bytes are inside the data, for any offset, and never panics.
+#[cfg(kani)]
+mod proofs {
+    use super::*;
+
+    const MAX: usize = 16;
+
+    /// The first bytes of `buf`, as many as Kani picks.
+    fn any_prefix(buf: &[u8; MAX]) -> &[u8] {
+        let len: usize = kani::any_where(|&len| len <= MAX);
+        buf.get(..len).unwrap_or_default()
+    }
+
+    fn inside(data: &[u8], offset: usize, len: usize) -> bool {
+        offset.checked_add(len).is_some_and(|end| end <= data.len())
+    }
+
+    #[kani::proof]
+    fn get_bytes_reads_only_inside() {
+        let buf = kani::any();
+        let data = any_prefix(&buf);
+        let (offset, len) = (kani::any(), kani::any());
+        let result = get_bytes(data, offset, len);
+        assert_eq!(result.is_ok(), inside(data, offset, len));
+        if let Ok(bytes) = result {
+            assert_eq!(bytes.len(), len);
+        }
+        assert_eq!(ttest_len(data, offset, len), inside(data, offset, len));
+        assert_eq!(after(data, offset).len(), data.len().saturating_sub(offset));
+    }
+
+    #[kani::proof]
+    #[kani::unwind(9)]
+    fn fixed_reads_succeed_inside() {
+        let buf = kani::any();
+        let data = any_prefix(&buf);
+        let offset = kani::any();
+        assert_eq!(get_u8(data, offset).is_ok(), inside(data, offset, 1));
+        assert_eq!(get_be_u16(data, offset).is_ok(), inside(data, offset, 2));
+        assert_eq!(get_le_u16(data, offset).is_ok(), inside(data, offset, 2));
+        assert_eq!(get_be_u24(data, offset).is_ok(), inside(data, offset, 3));
+        assert_eq!(get_be_u32(data, offset).is_ok(), inside(data, offset, 4));
+        assert_eq!(get_le_u32(data, offset).is_ok(), inside(data, offset, 4));
+        assert_eq!(get_he_u32(data, offset).is_ok(), inside(data, offset, 4));
+        assert_eq!(get_be_u48(data, offset).is_ok(), inside(data, offset, 6));
+        assert_eq!(get_be_u64(data, offset).is_ok(), inside(data, offset, 8));
+        assert_eq!(get_le_u64(data, offset).is_ok(), inside(data, offset, 8));
+        assert_eq!(
+            get_array::<4>(data, offset).is_ok(),
+            inside(data, offset, 4)
+        );
+    }
+
+    #[kani::proof]
+    #[kani::unwind(17)]
+    fn get_le_uint_reads_only_inside() {
+        let buf = kani::any();
+        let data = any_prefix(&buf);
+        let (offset, len) = (kani::any(), kani::any_where(|&len| len <= MAX));
+        assert_eq!(
+            get_le_uint(data, offset, len).is_ok(),
+            inside(data, offset, len)
+        );
+    }
+
+    #[kani::proof]
+    #[kani::unwind(9)]
+    fn values_follow_the_byte_order() {
+        let b: [u8; 8] = kani::any();
+        assert_eq!(get_be_u16(&b, 0), Ok(u16::from_be_bytes([b[0], b[1]])));
+        assert_eq!(get_le_u16(&b, 0), Ok(u16::from_le_bytes([b[0], b[1]])));
+        assert_eq!(
+            get_be_u24(&b, 0),
+            Ok(u32::from_be_bytes([0, b[0], b[1], b[2]]))
+        );
+        assert_eq!(
+            get_be_u32(&b, 0),
+            Ok(u32::from_be_bytes([b[0], b[1], b[2], b[3]]))
+        );
+        assert_eq!(
+            get_le_u32(&b, 0),
+            Ok(u32::from_le_bytes([b[0], b[1], b[2], b[3]]))
+        );
+        assert_eq!(get_be_u64(&b, 0), Ok(u64::from_be_bytes(b)));
+        assert_eq!(get_le_u64(&b, 0), Ok(u64::from_le_bytes(b)));
+        assert_eq!(get_le_uint(&b, 0, 8), Ok(u64::from_le_bytes(b)));
+    }
+}

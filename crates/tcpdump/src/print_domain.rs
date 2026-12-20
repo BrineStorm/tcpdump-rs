@@ -1352,3 +1352,25 @@ mod tests {
         assert_eq!(dns(&bp[..20], 29, 0, false, false), "13784+ [|domain]");
     }
 }
+
+/// Proofs for the Kani model checker.
+#[cfg(kani)]
+mod proofs {
+    use super::*;
+
+    const MAX: usize = 12;
+
+    /// Skipping a name never panics, moves forward and ends at most one
+    /// byte past the data, after a compression pointer.
+    #[kani::proof]
+    #[kani::unwind(14)]
+    fn ns_nskip_stays_inside() {
+        let buf: [u8; MAX] = kani::any();
+        let len = kani::any_where(|&len: &usize| len <= MAX);
+        let msg = buf.get(..len).unwrap_or_default();
+        let cp = kani::any();
+        if let Some(end) = ns_nskip(msg, cp) {
+            assert!(cp < end && end <= len + 1);
+        }
+    }
+}
