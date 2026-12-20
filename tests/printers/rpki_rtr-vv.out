@@ -1,0 +1,1334 @@
+    1  1970-01-01 00:16:40.000000 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], cksum 0x0000 (incorrect -> 0xa2ff), seq 1:104, ack 2, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32
+	  IPv6 Prefix 2001:db8::/32-48, origin-as 65551, flags 0x00
+	  0x0000:  0006 1234 0000 0020 0020 3000 2001 0db8
+	  0x0010:  0000 0000 0000 0000 0000 0000 0001 000f
+	RPKI-RTRv0, Error Report PDU (10), length: 31
+	  Error code: Invalid Request (3), Encapsulated PDU length: 12
+	    -----encapsulated PDU-----
+	RPKI-RTRv0, Serial Query PDU (1), length: 12
+	    Session ID: 0x1234, Serial: 1
+	  0x0000:  0001 1234 0000 000c 0000 0001
+	  Error text: bad
+	  0x0000:  000a 0003 0000 001f 0000 000c 0001 1234
+	  0x0010:  0000 000c 0000 0001 0000 0003 6261 64
+    2  1970-01-01 00:16:41.000001 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 64)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], cksum 0x0000 (incorrect -> 0x10f6), seq 0:24, ack 1, win 1000, length 24
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0(4 bytes is too few to decode) (invalid)
+    3  1970-01-01 00:16:42.000002 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 52)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], cksum 0x0000 (incorrect -> 0xe808), seq 0:12, ack 1, win 1000, length 12
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+    4  1970-01-01 00:16:43.000003 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 52)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], cksum 0x0000 (incorrect -> 0xe806), seq 0:12, ack 1, win 1000, length 12
+	RPKI-RTRv0, Serial Query PDU (1), length: 12
+	  Session ID: 0x1234, Serial: 8
+	  0x0000:  0001 1234 0000 000c 0000 0008
+    5  1970-01-01 00:16:44.000004 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 52)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], cksum 0x0000 (incorrect -> 0xe7ff), seq 0:12, ack 1, win 1000, length 12
+	RPKI-RTRv0, End of Data PDU (7), length: 12
+	  Session ID: 0x1234, Serial: 9
+	  0x0000:  0007 1234 0000 000c 0000 0009
+    6  1970-01-01 00:16:45.000005 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 48)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], cksum 0x0000 (incorrect -> 0xe815), seq 0:8, ack 1, win 1000, length 8
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+    7  1970-01-01 00:16:46.000006 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 48)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], cksum 0x0000 (incorrect -> 0xe80f), seq 0:8, ack 1, win 1000, length 8
+	RPKI-RTRv0, Cache Reset PDU (8), length: 8
+	  0x0000:  0008 1234 0000 0008
+    8  1970-01-01 00:16:47.000007 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 48)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], cksum 0x0000 (incorrect -> 0xe814), seq 0:8, ack 1, win 1000, length 8
+	RPKI-RTRv0, Cache Response PDU (3), length: 8
+	  Session ID: 0x1234
+	  0x0000:  0003 1234 0000 0008
+    9  1970-01-01 00:16:48.000008 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 60)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], cksum 0x0000 (incorrect -> 0x10fa), seq 0:20, ack 1, win 1000, length 20
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+   10  1970-01-01 00:16:49.000009 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 72)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], cksum 0x0000 (incorrect -> 0x89f8), seq 0:32, ack 1, win 1000, length 32
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32
+	  IPv6 Prefix 2001:db8::/32-48, origin-as 65551, flags 0x00
+	  0x0000:  0006 1234 0000 0020 0020 3000 2001 0db8
+	  0x0010:  0000 0000 0000 0000 0000 0000 0001 000f
+   11  1970-01-01 00:16:50.000010 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 63)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], cksum 0x0000 (incorrect -> 0xa8d2), seq 0:23, ack 1, win 1000, length 23
+	RPKI-RTRv0, Error Report PDU (10), length: 23
+	  Error code: No Data Available (2), Encapsulated PDU length: 0
+	  Error text: no data
+	  0x0000:  000a 0002 0000 0017 0000 0000 0000 0007
+	  0x0010:  6e6f 2064 6174 61
+   12  1970-01-01 00:16:51.000011 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 71)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], cksum 0x0000 (incorrect -> 0x215e), seq 0:31, ack 1, win 1000, length 31
+	RPKI-RTRv0, Error Report PDU (10), length: 31
+	  Error code: Invalid Request (3), Encapsulated PDU length: 12
+	    -----encapsulated PDU-----
+	RPKI-RTRv0, Serial Query PDU (1), length: 12
+	    Session ID: 0x1234, Serial: 1
+	  0x0000:  0001 1234 0000 000c 0000 0001
+	  Error text: bad
+	  0x0000:  000a 0003 0000 001f 0000 000c 0001 1234
+	  0x0010:  0000 000c 0000 0001 0000 0003 6261 64
+   13  1970-01-01 00:16:52.000012 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 77)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], cksum 0x0000 (incorrect -> 0xaf96), seq 0:37, ack 1, win 1000, length 37
+	RPKI-RTRv0, Error Report PDU (10), length: 37
+	  Error code: Unknown (99), Encapsulated PDU length: 21
+	    -----encapsulated PDU-----
+	RPKI-RTRv0, Error Report PDU (10), length: 21
+	    Error code: Internal Error (1), Encapsulated PDU length: 0
+	    Error text: inner
+	  0x0000:  000a 0001 0000 0015 0000 0000 0000 0005
+	  0x0010:  696e 6e65 72
+	  0x0000:  000a 0063 0000 0025 0000 0015 000a 0001
+	  0x0010:  0000 0015 0000 0000 0000 0005 696e 6e65
+	  0x0020:  7200 0000 00
+   14  1970-01-01 00:16:53.000013 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 85)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], cksum 0x0000 (incorrect -> 0x95a9), seq 0:45, ack 1, win 1000, length 45
+	RPKI-RTRv0, Error Report PDU (10), length: 45
+	  Error code: Corrupt Data (0), Encapsulated PDU length: 25
+	    -----encapsulated PDU-----
+	RPKI-RTRv0, Error Report PDU (10), length: 25
+	    Error code: Internal Error (1), Encapsulated PDU length: 8
+	    Error text: x
+	  0x0000:  000a 0001 0000 0019 0000 0008 0002 1234
+	  0x0010:  0000 0008 0000 0001 78
+	  Error text: deep
+	  0x0000:  000a 0000 0000 002d 0000 0019 000a 0001
+	  0x0010:  0000 0019 0000 0008 0002 1234 0000 0008
+	  0x0020:  0000 0001 7800 0000 0464 6565 70
+   15  1970-01-01 00:16:54.000014 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 68)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], cksum 0x0000 (incorrect -> 0x0be8), seq 0:28, ack 1, win 1000, length 28
+	RPKI-RTRv0, Error Report PDU (10), length: 28
+	  Error code: Unsupported PDU Type (5), Encapsulated PDU length: 6
+	    -----encapsulated PDU-----(6 bytes is too few to decode) (invalid)
+	  Error text: ^AtextM-^?
+	  0x0000:  000a 0005 0000 001c 0000 0006 0001 1234
+	  0x0010:  0000 0000 0006 0174 6578 74ff
+   16  1970-01-01 00:16:55.000015 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 56)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], cksum 0x0000 (incorrect -> 0xfa2d), seq 0:16, ack 1, win 1000, length 16
+	RPKI-RTRv0, Error Report PDU (10), length: 16
+	  Error code: Unsupported Protocol Version (4), Encapsulated PDU length: 0
+	  0x0000:  000a 0004 0000 0010 0000 0000 0000 0000
+   17  1970-01-01 00:16:56.000016 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 60)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], cksum 0x0000 (incorrect -> 0x50bf), seq 0:20, ack 1, win 1000, length 20
+	RPKI-RTRv0, Unknown PDU (9), length: 20
+	  0x0000:  0009 1234 0000 0014 756e 6b6e 6f77 6e20
+	  0x0010:  6461 7461
+   18  1970-01-01 00:16:57.000017 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 48)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], cksum 0x0000 (incorrect -> 0xe80e), seq 0:8, ack 1, win 1000, length 8
+	RPKI-RTRv0, Unknown PDU (9), length: 8
+	  0x0000:  0009 1234 0000 0008
+   19  1970-01-01 00:16:58.000018 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 60)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], cksum 0x0000 (incorrect -> 0xd4c2), seq 0:20, ack 1, win 1000, length 20
+	RPKI-RTRv1 (unknown)
+   20  1970-01-01 00:16:59.000019 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 56)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], cksum 0x0000 (incorrect -> 0xe7f8), seq 0:16, ack 1, win 1000, length 16
+	RPKI-RTRv0, Serial Notify PDU (0), length: 16 (invalid)
+   21  1970-01-01 00:17:00.000020 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 50)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], cksum 0x0000 (incorrect -> 0x6f99), seq 0:10, ack 1, win 1000, length 10
+	RPKI-RTRv0, Reset Query PDU (2), length: 10 (invalid)
+   22  1970-01-01 00:17:01.000021 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 50)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], cksum 0x0000 (incorrect -> 0x6f98), seq 0:10, ack 1, win 1000, length 10
+	RPKI-RTRv0, Cache Response PDU (3), length: 10 (invalid)
+   23  1970-01-01 00:17:02.000022 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 52)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], cksum 0x0000 (incorrect -> 0xe80b), seq 0:12, ack 1, win 1000, length 12
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 12 (invalid)
+   24  1970-01-01 00:17:03.000023 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 52)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], cksum 0x0000 (incorrect -> 0xe809), seq 0:12, ack 1, win 1000, length 12
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 12 (invalid)
+   25  1970-01-01 00:17:04.000024 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 48)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], cksum 0x0000 (incorrect -> 0xe819), seq 0:8, ack 1, win 1000, length 8
+	RPKI-RTRv0, Reset Query PDU (2), length: 4 (invalid)
+   26  1970-01-01 00:17:05.000025 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 48)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], cksum 0x0000 (incorrect -> 0xe7b9), seq 0:8, ack 1, win 1000, length 8
+	RPKI-RTRv0, Reset Query PDU (2), length: 100 (invalid)
+   27  1970-01-01 00:17:06.000026 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 50)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], cksum 0x0000 (incorrect -> 0xe809), seq 0:10, ack 1, win 1000, length 10
+	RPKI-RTRv0, Error Report PDU (10), length: 10 (invalid)
+   28  1970-01-01 00:17:07.000027 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 60)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], cksum 0x0000 (incorrect -> 0xe7c3), seq 0:20, ack 1, win 1000, length 20
+	RPKI-RTRv0, Error Report PDU (10), length: 20
+	  Error code: Unknown (4660), Encapsulated PDU length: 50 (invalid)
+   29  1970-01-01 00:17:08.000028 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 61)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], cksum 0x0000 (incorrect -> 0x90e6), seq 0:21, ack 1, win 1000, length 21
+	RPKI-RTRv0, Error Report PDU (10), length: 21
+	  Error code: Unknown (4660), Encapsulated PDU length: 0 (invalid)
+   30  1970-01-01 00:17:09.000029 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 54)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], cksum 0x0000 (incorrect -> 0xe801), seq 0:14, ack 1, win 1000, length 14
+	RPKI-RTRv0, Error Report PDU (10), length: 14
+	  Error code: Unknown (4660), Encapsulated PDU length: 0 (invalid)
+   31  1970-01-01 00:17:10.000030 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 43)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], cksum 0x0000 (incorrect -> 0xfa56), seq 0:3, ack 1, win 1000, length 3(3 bytes is too few to decode) (invalid)
+   32  1970-01-01 00:17:11.000031 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 60)
+    10.0.0.1.323 > 10.0.0.2.40000: Flags [P.], cksum 0x0000 (incorrect -> 0x10fa), seq 1:21, ack 2, win 1000, length 20
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+   33  1970-01-01 00:17:12.000032 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103 [|rpki_rtr]
+   34  1970-01-01 00:17:13.000033 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103 [|rpki_rtr]
+   35  1970-01-01 00:17:14.000034 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103 [|rpki_rtr]
+   36  1970-01-01 00:17:15.000035 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103 [|rpki_rtr]
+   37  1970-01-01 00:17:16.000036 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103 [|rpki_rtr]
+   38  1970-01-01 00:17:17.000037 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103 [|rpki_rtr]
+   39  1970-01-01 00:17:18.000038 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103 [|rpki_rtr]
+   40  1970-01-01 00:17:19.000039 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103 [|rpki_rtr]
+   41  1970-01-01 00:17:20.000040 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12 [|rpki_rtr]
+   42  1970-01-01 00:17:21.000041 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12 [|rpki_rtr]
+   43  1970-01-01 00:17:22.000042 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12 [|rpki_rtr]
+   44  1970-01-01 00:17:23.000043 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12 [|rpki_rtr]
+   45  1970-01-01 00:17:24.000044 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007 [|rpki_rtr]
+   46  1970-01-01 00:17:25.000045 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007 [|rpki_rtr]
+   47  1970-01-01 00:17:26.000046 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007 [|rpki_rtr]
+   48  1970-01-01 00:17:27.000047 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007 [|rpki_rtr]
+   49  1970-01-01 00:17:28.000048 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007 [|rpki_rtr]
+   50  1970-01-01 00:17:29.000049 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007 [|rpki_rtr]
+   51  1970-01-01 00:17:30.000050 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007 [|rpki_rtr]
+   52  1970-01-01 00:17:31.000051 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007 [|rpki_rtr]
+   53  1970-01-01 00:17:32.000052 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008 [|rpki_rtr]
+   54  1970-01-01 00:17:33.000053 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008 [|rpki_rtr]
+   55  1970-01-01 00:17:34.000054 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008 [|rpki_rtr]
+   56  1970-01-01 00:17:35.000055 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008 [|rpki_rtr]
+   57  1970-01-01 00:17:36.000056 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008 [|rpki_rtr]
+   58  1970-01-01 00:17:37.000057 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008 [|rpki_rtr]
+   59  1970-01-01 00:17:38.000058 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008 [|rpki_rtr]
+   60  1970-01-01 00:17:39.000059 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008 [|rpki_rtr]
+   61  1970-01-01 00:17:40.000060 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20 [|rpki_rtr]
+   62  1970-01-01 00:17:41.000061 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20 [|rpki_rtr]
+   63  1970-01-01 00:17:42.000062 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20 [|rpki_rtr]
+   64  1970-01-01 00:17:43.000063 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20 [|rpki_rtr]
+   65  1970-01-01 00:17:44.000064 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20 [|rpki_rtr]
+   66  1970-01-01 00:17:45.000065 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20 [|rpki_rtr]
+   67  1970-01-01 00:17:46.000066 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20 [|rpki_rtr]
+   68  1970-01-01 00:17:47.000067 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20 [|rpki_rtr]
+   69  1970-01-01 00:17:48.000068 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20 [|rpki_rtr]
+   70  1970-01-01 00:17:49.000069 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20 [|rpki_rtr]
+   71  1970-01-01 00:17:50.000070 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20 [|rpki_rtr]
+   72  1970-01-01 00:17:51.000071 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20 [|rpki_rtr]
+   73  1970-01-01 00:17:52.000072 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0 [|rpki_rtr]
+   74  1970-01-01 00:17:53.000073 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0 [|rpki_rtr]
+   75  1970-01-01 00:17:54.000074 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0 [|rpki_rtr]
+   76  1970-01-01 00:17:55.000075 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0 [|rpki_rtr]
+   77  1970-01-01 00:17:56.000076 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0 [|rpki_rtr]
+   78  1970-01-01 00:17:57.000077 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0 [|rpki_rtr]
+   79  1970-01-01 00:17:58.000078 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0 [|rpki_rtr]
+   80  1970-01-01 00:17:59.000079 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0 [|rpki_rtr]
+   81  1970-01-01 00:18:00.000080 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32 [|rpki_rtr]
+   82  1970-01-01 00:18:01.000081 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32 [|rpki_rtr]
+   83  1970-01-01 00:18:02.000082 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32 [|rpki_rtr]
+   84  1970-01-01 00:18:03.000083 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32 [|rpki_rtr]
+   85  1970-01-01 00:18:04.000084 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32 [|rpki_rtr]
+   86  1970-01-01 00:18:05.000085 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32 [|rpki_rtr]
+   87  1970-01-01 00:18:06.000086 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32 [|rpki_rtr]
+   88  1970-01-01 00:18:07.000087 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32 [|rpki_rtr]
+   89  1970-01-01 00:18:08.000088 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32 [|rpki_rtr]
+   90  1970-01-01 00:18:09.000089 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32 [|rpki_rtr]
+   91  1970-01-01 00:18:10.000090 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32 [|rpki_rtr]
+   92  1970-01-01 00:18:11.000091 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32 [|rpki_rtr]
+   93  1970-01-01 00:18:12.000092 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32 [|rpki_rtr]
+   94  1970-01-01 00:18:13.000093 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32 [|rpki_rtr]
+   95  1970-01-01 00:18:14.000094 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32 [|rpki_rtr]
+   96  1970-01-01 00:18:15.000095 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32 [|rpki_rtr]
+   97  1970-01-01 00:18:16.000096 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32 [|rpki_rtr]
+   98  1970-01-01 00:18:17.000097 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32 [|rpki_rtr]
+   99  1970-01-01 00:18:18.000098 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32 [|rpki_rtr]
+  100  1970-01-01 00:18:19.000099 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32 [|rpki_rtr]
+  101  1970-01-01 00:18:20.000100 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32 [|rpki_rtr]
+  102  1970-01-01 00:18:21.000101 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32 [|rpki_rtr]
+  103  1970-01-01 00:18:22.000102 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32 [|rpki_rtr]
+  104  1970-01-01 00:18:23.000103 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32 [|rpki_rtr]
+  105  1970-01-01 00:18:24.000104 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32
+	  IPv6 Prefix 2001:db8::/32-48, origin-as 65551, flags 0x00
+	  0x0000:  0006 1234 0000 0020 0020 3000 2001 0db8
+	  0x0010:  0000 0000 0000 0000 0000 0000 0001 000f [|rpki_rtr]
+  106  1970-01-01 00:18:25.000105 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32
+	  IPv6 Prefix 2001:db8::/32-48, origin-as 65551, flags 0x00
+	  0x0000:  0006 1234 0000 0020 0020 3000 2001 0db8
+	  0x0010:  0000 0000 0000 0000 0000 0000 0001 000f [|rpki_rtr]
+  107  1970-01-01 00:18:26.000106 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32
+	  IPv6 Prefix 2001:db8::/32-48, origin-as 65551, flags 0x00
+	  0x0000:  0006 1234 0000 0020 0020 3000 2001 0db8
+	  0x0010:  0000 0000 0000 0000 0000 0000 0001 000f [|rpki_rtr]
+  108  1970-01-01 00:18:27.000107 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32
+	  IPv6 Prefix 2001:db8::/32-48, origin-as 65551, flags 0x00
+	  0x0000:  0006 1234 0000 0020 0020 3000 2001 0db8
+	  0x0010:  0000 0000 0000 0000 0000 0000 0001 000f [|rpki_rtr]
+  109  1970-01-01 00:18:28.000108 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32
+	  IPv6 Prefix 2001:db8::/32-48, origin-as 65551, flags 0x00
+	  0x0000:  0006 1234 0000 0020 0020 3000 2001 0db8
+	  0x0010:  0000 0000 0000 0000 0000 0000 0001 000f [|rpki_rtr]
+  110  1970-01-01 00:18:29.000109 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32
+	  IPv6 Prefix 2001:db8::/32-48, origin-as 65551, flags 0x00
+	  0x0000:  0006 1234 0000 0020 0020 3000 2001 0db8
+	  0x0010:  0000 0000 0000 0000 0000 0000 0001 000f [|rpki_rtr]
+  111  1970-01-01 00:18:30.000110 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32
+	  IPv6 Prefix 2001:db8::/32-48, origin-as 65551, flags 0x00
+	  0x0000:  0006 1234 0000 0020 0020 3000 2001 0db8
+	  0x0010:  0000 0000 0000 0000 0000 0000 0001 000f [|rpki_rtr]
+  112  1970-01-01 00:18:31.000111 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32
+	  IPv6 Prefix 2001:db8::/32-48, origin-as 65551, flags 0x00
+	  0x0000:  0006 1234 0000 0020 0020 3000 2001 0db8
+	  0x0010:  0000 0000 0000 0000 0000 0000 0001 000f [|rpki_rtr]
+  113  1970-01-01 00:18:32.000112 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32
+	  IPv6 Prefix 2001:db8::/32-48, origin-as 65551, flags 0x00
+	  0x0000:  0006 1234 0000 0020 0020 3000 2001 0db8
+	  0x0010:  0000 0000 0000 0000 0000 0000 0001 000f
+	RPKI-RTRv0, Error Report PDU (10), length: 31 [|rpki_rtr]
+  114  1970-01-01 00:18:33.000113 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32
+	  IPv6 Prefix 2001:db8::/32-48, origin-as 65551, flags 0x00
+	  0x0000:  0006 1234 0000 0020 0020 3000 2001 0db8
+	  0x0010:  0000 0000 0000 0000 0000 0000 0001 000f
+	RPKI-RTRv0, Error Report PDU (10), length: 31 [|rpki_rtr]
+  115  1970-01-01 00:18:34.000114 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32
+	  IPv6 Prefix 2001:db8::/32-48, origin-as 65551, flags 0x00
+	  0x0000:  0006 1234 0000 0020 0020 3000 2001 0db8
+	  0x0010:  0000 0000 0000 0000 0000 0000 0001 000f
+	RPKI-RTRv0, Error Report PDU (10), length: 31 [|rpki_rtr]
+  116  1970-01-01 00:18:35.000115 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32
+	  IPv6 Prefix 2001:db8::/32-48, origin-as 65551, flags 0x00
+	  0x0000:  0006 1234 0000 0020 0020 3000 2001 0db8
+	  0x0010:  0000 0000 0000 0000 0000 0000 0001 000f
+	RPKI-RTRv0, Error Report PDU (10), length: 31 [|rpki_rtr]
+  117  1970-01-01 00:18:36.000116 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32
+	  IPv6 Prefix 2001:db8::/32-48, origin-as 65551, flags 0x00
+	  0x0000:  0006 1234 0000 0020 0020 3000 2001 0db8
+	  0x0010:  0000 0000 0000 0000 0000 0000 0001 000f
+	RPKI-RTRv0, Error Report PDU (10), length: 31
+	  Error code: Invalid Request (3), Encapsulated PDU length: 12
+	    -----encapsulated PDU----- [|rpki_rtr]
+  118  1970-01-01 00:18:37.000117 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32
+	  IPv6 Prefix 2001:db8::/32-48, origin-as 65551, flags 0x00
+	  0x0000:  0006 1234 0000 0020 0020 3000 2001 0db8
+	  0x0010:  0000 0000 0000 0000 0000 0000 0001 000f
+	RPKI-RTRv0, Error Report PDU (10), length: 31
+	  Error code: Invalid Request (3), Encapsulated PDU length: 12
+	    -----encapsulated PDU----- [|rpki_rtr]
+  119  1970-01-01 00:18:38.000118 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32
+	  IPv6 Prefix 2001:db8::/32-48, origin-as 65551, flags 0x00
+	  0x0000:  0006 1234 0000 0020 0020 3000 2001 0db8
+	  0x0010:  0000 0000 0000 0000 0000 0000 0001 000f
+	RPKI-RTRv0, Error Report PDU (10), length: 31
+	  Error code: Invalid Request (3), Encapsulated PDU length: 12
+	    -----encapsulated PDU----- [|rpki_rtr]
+  120  1970-01-01 00:18:39.000119 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32
+	  IPv6 Prefix 2001:db8::/32-48, origin-as 65551, flags 0x00
+	  0x0000:  0006 1234 0000 0020 0020 3000 2001 0db8
+	  0x0010:  0000 0000 0000 0000 0000 0000 0001 000f
+	RPKI-RTRv0, Error Report PDU (10), length: 31
+	  Error code: Invalid Request (3), Encapsulated PDU length: 12
+	    -----encapsulated PDU----- [|rpki_rtr]
+  121  1970-01-01 00:18:40.000120 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32
+	  IPv6 Prefix 2001:db8::/32-48, origin-as 65551, flags 0x00
+	  0x0000:  0006 1234 0000 0020 0020 3000 2001 0db8
+	  0x0010:  0000 0000 0000 0000 0000 0000 0001 000f
+	RPKI-RTRv0, Error Report PDU (10), length: 31
+	  Error code: Invalid Request (3), Encapsulated PDU length: 12
+	    -----encapsulated PDU----- [|rpki_rtr]
+  122  1970-01-01 00:18:41.000121 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32
+	  IPv6 Prefix 2001:db8::/32-48, origin-as 65551, flags 0x00
+	  0x0000:  0006 1234 0000 0020 0020 3000 2001 0db8
+	  0x0010:  0000 0000 0000 0000 0000 0000 0001 000f
+	RPKI-RTRv0, Error Report PDU (10), length: 31
+	  Error code: Invalid Request (3), Encapsulated PDU length: 12
+	    -----encapsulated PDU----- [|rpki_rtr]
+  123  1970-01-01 00:18:42.000122 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32
+	  IPv6 Prefix 2001:db8::/32-48, origin-as 65551, flags 0x00
+	  0x0000:  0006 1234 0000 0020 0020 3000 2001 0db8
+	  0x0010:  0000 0000 0000 0000 0000 0000 0001 000f
+	RPKI-RTRv0, Error Report PDU (10), length: 31
+	  Error code: Invalid Request (3), Encapsulated PDU length: 12
+	    -----encapsulated PDU----- [|rpki_rtr]
+  124  1970-01-01 00:18:43.000123 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32
+	  IPv6 Prefix 2001:db8::/32-48, origin-as 65551, flags 0x00
+	  0x0000:  0006 1234 0000 0020 0020 3000 2001 0db8
+	  0x0010:  0000 0000 0000 0000 0000 0000 0001 000f
+	RPKI-RTRv0, Error Report PDU (10), length: 31
+	  Error code: Invalid Request (3), Encapsulated PDU length: 12
+	    -----encapsulated PDU----- [|rpki_rtr]
+  125  1970-01-01 00:18:44.000124 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32
+	  IPv6 Prefix 2001:db8::/32-48, origin-as 65551, flags 0x00
+	  0x0000:  0006 1234 0000 0020 0020 3000 2001 0db8
+	  0x0010:  0000 0000 0000 0000 0000 0000 0001 000f
+	RPKI-RTRv0, Error Report PDU (10), length: 31
+	  Error code: Invalid Request (3), Encapsulated PDU length: 12
+	    -----encapsulated PDU-----
+	RPKI-RTRv0, Serial Query PDU (1), length: 12 [|rpki_rtr]
+  126  1970-01-01 00:18:45.000125 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32
+	  IPv6 Prefix 2001:db8::/32-48, origin-as 65551, flags 0x00
+	  0x0000:  0006 1234 0000 0020 0020 3000 2001 0db8
+	  0x0010:  0000 0000 0000 0000 0000 0000 0001 000f
+	RPKI-RTRv0, Error Report PDU (10), length: 31
+	  Error code: Invalid Request (3), Encapsulated PDU length: 12
+	    -----encapsulated PDU-----
+	RPKI-RTRv0, Serial Query PDU (1), length: 12 [|rpki_rtr]
+  127  1970-01-01 00:18:46.000126 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32
+	  IPv6 Prefix 2001:db8::/32-48, origin-as 65551, flags 0x00
+	  0x0000:  0006 1234 0000 0020 0020 3000 2001 0db8
+	  0x0010:  0000 0000 0000 0000 0000 0000 0001 000f
+	RPKI-RTRv0, Error Report PDU (10), length: 31
+	  Error code: Invalid Request (3), Encapsulated PDU length: 12
+	    -----encapsulated PDU-----
+	RPKI-RTRv0, Serial Query PDU (1), length: 12 [|rpki_rtr]
+  128  1970-01-01 00:18:47.000127 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32
+	  IPv6 Prefix 2001:db8::/32-48, origin-as 65551, flags 0x00
+	  0x0000:  0006 1234 0000 0020 0020 3000 2001 0db8
+	  0x0010:  0000 0000 0000 0000 0000 0000 0001 000f
+	RPKI-RTRv0, Error Report PDU (10), length: 31
+	  Error code: Invalid Request (3), Encapsulated PDU length: 12
+	    -----encapsulated PDU-----
+	RPKI-RTRv0, Serial Query PDU (1), length: 12 [|rpki_rtr]
+  129  1970-01-01 00:18:48.000128 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32
+	  IPv6 Prefix 2001:db8::/32-48, origin-as 65551, flags 0x00
+	  0x0000:  0006 1234 0000 0020 0020 3000 2001 0db8
+	  0x0010:  0000 0000 0000 0000 0000 0000 0001 000f
+	RPKI-RTRv0, Error Report PDU (10), length: 31
+	  Error code: Invalid Request (3), Encapsulated PDU length: 12
+	    -----encapsulated PDU-----
+	RPKI-RTRv0, Serial Query PDU (1), length: 12
+	    Session ID: 0x1234, Serial: 1
+	  0x0000:  0001 1234 0000 000c 0000 0001 [|rpki_rtr]
+  130  1970-01-01 00:18:49.000129 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32
+	  IPv6 Prefix 2001:db8::/32-48, origin-as 65551, flags 0x00
+	  0x0000:  0006 1234 0000 0020 0020 3000 2001 0db8
+	  0x0010:  0000 0000 0000 0000 0000 0000 0001 000f
+	RPKI-RTRv0, Error Report PDU (10), length: 31
+	  Error code: Invalid Request (3), Encapsulated PDU length: 12
+	    -----encapsulated PDU-----
+	RPKI-RTRv0, Serial Query PDU (1), length: 12
+	    Session ID: 0x1234, Serial: 1
+	  0x0000:  0001 1234 0000 000c 0000 0001 [|rpki_rtr]
+  131  1970-01-01 00:18:50.000130 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32
+	  IPv6 Prefix 2001:db8::/32-48, origin-as 65551, flags 0x00
+	  0x0000:  0006 1234 0000 0020 0020 3000 2001 0db8
+	  0x0010:  0000 0000 0000 0000 0000 0000 0001 000f
+	RPKI-RTRv0, Error Report PDU (10), length: 31
+	  Error code: Invalid Request (3), Encapsulated PDU length: 12
+	    -----encapsulated PDU-----
+	RPKI-RTRv0, Serial Query PDU (1), length: 12
+	    Session ID: 0x1234, Serial: 1
+	  0x0000:  0001 1234 0000 000c 0000 0001 [|rpki_rtr]
+  132  1970-01-01 00:18:51.000131 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32
+	  IPv6 Prefix 2001:db8::/32-48, origin-as 65551, flags 0x00
+	  0x0000:  0006 1234 0000 0020 0020 3000 2001 0db8
+	  0x0010:  0000 0000 0000 0000 0000 0000 0001 000f
+	RPKI-RTRv0, Error Report PDU (10), length: 31
+	  Error code: Invalid Request (3), Encapsulated PDU length: 12
+	    -----encapsulated PDU-----
+	RPKI-RTRv0, Serial Query PDU (1), length: 12
+	    Session ID: 0x1234, Serial: 1
+	  0x0000:  0001 1234 0000 000c 0000 0001 [|rpki_rtr]
+  133  1970-01-01 00:18:52.000132 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32
+	  IPv6 Prefix 2001:db8::/32-48, origin-as 65551, flags 0x00
+	  0x0000:  0006 1234 0000 0020 0020 3000 2001 0db8
+	  0x0010:  0000 0000 0000 0000 0000 0000 0001 000f
+	RPKI-RTRv0, Error Report PDU (10), length: 31
+	  Error code: Invalid Request (3), Encapsulated PDU length: 12
+	    -----encapsulated PDU-----
+	RPKI-RTRv0, Serial Query PDU (1), length: 12
+	    Session ID: 0x1234, Serial: 1
+	  0x0000:  0001 1234 0000 000c 0000 0001
+	  Error text:  [|rpki_rtr]
+  134  1970-01-01 00:18:53.000133 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32
+	  IPv6 Prefix 2001:db8::/32-48, origin-as 65551, flags 0x00
+	  0x0000:  0006 1234 0000 0020 0020 3000 2001 0db8
+	  0x0010:  0000 0000 0000 0000 0000 0000 0001 000f
+	RPKI-RTRv0, Error Report PDU (10), length: 31
+	  Error code: Invalid Request (3), Encapsulated PDU length: 12
+	    -----encapsulated PDU-----
+	RPKI-RTRv0, Serial Query PDU (1), length: 12
+	    Session ID: 0x1234, Serial: 1
+	  0x0000:  0001 1234 0000 000c 0000 0001
+	  Error text: b [|rpki_rtr]
+  135  1970-01-01 00:18:54.000134 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 143)
+    10.0.0.1.40000 > 10.0.0.2.323: Flags [P.], seq 0:103, ack 1, win 1000, length 103
+	RPKI-RTRv0, Serial Notify PDU (0), length: 12
+	  Session ID: 0x1234, Serial: 7
+	  0x0000:  0000 1234 0000 000c 0000 0007
+	RPKI-RTRv0, Reset Query PDU (2), length: 8
+	  0x0000:  0002 1234 0000 0008
+	RPKI-RTRv0, IPV4 Prefix PDU (4), length: 20
+	  IPv4 Prefix 192.0.2.0/16-24, origin-as 64496, flags 0x01
+	  0x0000:  0004 1234 0000 0014 0110 1800 c000 0200
+	  0x0010:  0000 fbf0
+	RPKI-RTRv0, IPV6 Prefix PDU (6), length: 32
+	  IPv6 Prefix 2001:db8::/32-48, origin-as 65551, flags 0x00
+	  0x0000:  0006 1234 0000 0020 0020 3000 2001 0db8
+	  0x0010:  0000 0000 0000 0000 0000 0000 0001 000f
+	RPKI-RTRv0, Error Report PDU (10), length: 31
+	  Error code: Invalid Request (3), Encapsulated PDU length: 12
+	    -----encapsulated PDU-----
+	RPKI-RTRv0, Serial Query PDU (1), length: 12
+	    Session ID: 0x1234, Serial: 1
+	  0x0000:  0001 1234 0000 000c 0000 0001
+	  Error text: ba [|rpki_rtr]

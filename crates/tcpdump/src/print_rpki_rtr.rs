@@ -21,7 +21,7 @@
 use crate::addrtoname::{get_ip6addr_string, get_ipaddr_string};
 use crate::extract::{after, get_be_u16, get_be_u32, get_u8, tcheck_len_longjmp};
 use crate::netdissect::{Invalid, Netdissect, PrintResult, Stop, nd_print};
-use crate::util_print::{nd_print_invalid, nd_printn, print_unknown_data, tok2str};
+use crate::util_print::{nd_print_invalid, nd_printn_get, print_unknown_data, tok2str};
 
 const RPKI_RTR_SERIAL_NOTIFY_PDU: u8 = 0;
 const RPKI_RTR_SERIAL_QUERY_PDU: u8 = 1;
@@ -263,7 +263,8 @@ fn error_report_print(
             return Err(Invalid::Jump);
         }
         nd_print!(ndo, "{}Error text: ", indent_string(indent + 2))?;
-        nd_printn(ndo, tptr, tlen as usize, text_length)?;
+        // print-rpki-rtr.c passes no end, so a cut text stops the printer.
+        nd_printn_get(ndo, tptr, tlen as usize, text_length)?;
     }
     Ok(())
 }

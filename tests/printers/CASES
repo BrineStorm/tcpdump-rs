@@ -154,6 +154,29 @@ icmp6-vvv icmp6.pcap icmp6-vvv.out -vvv
 ospf ospf.pcap ospf.out
 ospf-v ospf.pcap ospf-v.out -v
 ospf-vv ospf.pcap ospf-vv.out -vv
+zephyr zephyr.pcap zephyr.out
+zephyr-v zephyr.pcap zephyr-v.out -v
+ripng ripng.pcap ripng.out
+ripng-v ripng.pcap ripng-v.out -v
+ripng-vv ripng.pcap ripng-vv.out -vv
+wb wb.pcap wb.out
+wb-v wb.pcap wb-v.out -v
+ipx ipx.pcap ipx.out
+ipx-e ipx.pcap ipx-e.out -e
+ipx-v ipx.pcap ipx-v.out -v
+arcnet arcnet.pcap arcnet.out
+arcnet-e arcnet.pcap arcnet-e.out -e
+arcnet-eq arcnet.pcap arcnet-eq.out -eq
+arcnet-v arcnet.pcap arcnet-v.out -v
+arcnet_linux arcnet_linux.pcap arcnet_linux.out
+arcnet_linux-e arcnet_linux.pcap arcnet_linux-e.out -e
+arcnet_linux-eq arcnet_linux.pcap arcnet_linux-eq.out -eq
+rpki_rtr rpki_rtr.pcap rpki_rtr.out
+rpki_rtr-v rpki_rtr.pcap rpki_rtr-v.out -v
+rpki_rtr-vv rpki_rtr.pcap rpki_rtr-vv.out -vv
+vqp vqp.pcap vqp.out
+vqp-v vqp.pcap vqp-v.out -v
+vqp-vv vqp.pcap vqp-vv.out -vv
 juniper_ggsn juniper_ggsn.pcap juniper_ggsn.out
 juniper_ggsn-evv juniper_ggsn.pcap juniper_ggsn-evv.out -evv
 juniper_es juniper_es.pcap juniper_es.out

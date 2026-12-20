@@ -3,7 +3,7 @@
 ## 0.1.1
 
 - Runs on 32-bit Linux for reading and writing files
-- Fixed output differences from the original in NFS, AFS, BGP, DVMRP, ForCES and RTCP packets
+- Fixed output differences from the original in NFS, AFS, BGP, DVMRP, ForCES, RTCP and RPKI-RTR packets
 - The build with the `smb` feature works again
 - Updated tests, now with the CVEs fixed in the original and fuzzing against the original
 

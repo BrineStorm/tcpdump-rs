@@ -550,7 +550,7 @@ fn signatures_check_with_the_secret_of_m() {
 /// outputs come from a build of the original.
 #[test]
 fn printers_without_original_tests_match_the_original() {
-    assert_eq!(run_extra_cases("printers"), 186);
+    assert_eq!(run_extra_cases("printers"), 209);
 }
 
 /// Captures where the port once printed something else than the original.

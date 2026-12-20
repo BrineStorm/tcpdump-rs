@@ -177,7 +177,8 @@ programs written by hand pass, 2 more are skipped.
   the Symantec firewall, the IPsec interface of OpenBSD, ZEP, MPCP, the Realtek protocols,
   calls of the portmapper, NetFlow, LWAPP, token ring, FDDI, the LAN Emulation of ATM, PPI,
   Bluetooth, USB, pflog and the security header, commands, information elements and
-  multipurpose frames of 802.15.4 into `tests/printers`, and their expected outputs come
+  multipurpose frames of 802.15.4 into `tests/printers`. It also covers the printers the fuzzer
+  reaches least, Zephyr, RIPng, WB, IPX, ARCNET, RPKI-RTR and VQP. Their expected outputs come
   from a build of the original.
 - Decryption. `-E` reads secrets from the command line and from files, decrypts ESP with every
   cipher that libcrypto names and decrypts the encrypted payloads of IKEv2. The ciphers are the
@@ -222,8 +223,6 @@ programs written by hand pass, 2 more are skipped.
 
 ## Next
 
-- Captures for the printers that the fuzzer reaches least, by `target/fuzz/coverage.txt`.
-  These are Zephyr, RIPng, WB, IPX, ARCNET, RPKI-RTR, VQP and ForCES.
 - A comparison of speed with the original.
 
 ## Deliberate differences

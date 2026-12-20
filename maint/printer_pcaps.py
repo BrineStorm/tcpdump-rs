@@ -2580,10 +2580,288 @@ def nfs_rpc():
     return DLT_EN10MB, frames[:72] + frames[562:582], ['-T rpc', '-vT rpc']
 
 
+def zephyr_packet(kind=b'2', cls=b'MESSAGE', inst=b'personal', opcode=b'', sender=b'alice@EX.ORG',
+                  recipient=b'bob@EX.ORG', extra=(), version=b'ZEPH0.2'):
+    """A Zephyr notice, its fields separated by NUL as print-zephyr.c parses them."""
+    fields = [version, b'11', kind, b'uid', b'801', b'0', b'0', b'', cls, inst, opcode,
+              sender, recipient, b'', b'0', b'0', b'muid'] + list(extra)
+    return b'\x00'.join(fields) + b'\x00'
+
+
+def zephyr():
+    """print-zephyr.c, after the UDP ports 2103 and 2104."""
+    z = zephyr_packet
+    triple = (b'cls', b'inst', b'')
+    payloads = [
+        z(), z(opcode=b'PING'), z(recipient=b''), z(sender=b''),
+        z(kind=b'5', extra=[b'SENT']), z(kind=b'5', extra=[b'LOST']), z(kind=b'5'),
+        z(cls=b'USER_LOCATE', opcode=b'USER_HIDE'), z(cls=b'USER_LOCATE', opcode=b'USER_UNHIDE'),
+        z(cls=b'USER_LOCATE', inst=b'bob', opcode=b'USER_LOCATE'),
+        z(cls=b'ZEPHYR_ADMIN', opcode=b'BRAIN_DUMP'),
+        z(cls=b'ZEPHYR_CTL', inst=b'CLIENT', opcode=b'SUBSCRIBE', extra=triple + (b'c2', b'i2', b'r2')),
+        z(cls=b'ZEPHYR_CTL', inst=b'CLIENT', opcode=b'SUBSCRIBE_NODEFS', extra=triple),
+        z(cls=b'ZEPHYR_CTL', inst=b'CLIENT', opcode=b'UNSUBSCRIBE', extra=triple),
+        z(cls=b'ZEPHYR_CTL', inst=b'CLIENT', opcode=b'SUBSCRIBE', extra=(b'only',)),
+        z(kind=b'5', cls=b'ZEPHYR_CTL', inst=b'CLIENT', opcode=b'SUBSCRIBE', extra=(b'SENT',) + triple),
+        z(cls=b'ZEPHYR_CTL', inst=b'CLIENT', opcode=b'GIMME'),
+        z(cls=b'ZEPHYR_CTL', inst=b'CLIENT', opcode=b'GIMMEDEFS'),
+        z(cls=b'ZEPHYR_CTL', inst=b'CLIENT', opcode=b'CLEARSUB'),
+        z(cls=b'ZEPHYR_CTL', inst=b'CLIENT', opcode=b'FLUSH'),
+        z(cls=b'ZEPHYR_CTL', inst=b'HM', opcode=b'BOOT'),
+        z(cls=b'ZEPHYR_CTL', inst=b'REALM', opcode=b'ADD_SUBSCRIBE'),
+        z(cls=b'ZEPHYR_CTL', inst=b'REALM', opcode=b'REQ_SUBSCRIBE'),
+        z(cls=b'ZEPHYR_CTL', inst=b'REALM', opcode=b'RLM_SUBSCRIBE'),
+        z(cls=b'ZEPHYR_CTL', inst=b'REALM', opcode=b'RLM_UNSUBSCRIBE'),
+        z(cls=b'ZEPHYR_CTL', inst=b'REALM', opcode=b'OTHER'),
+        z(cls=b'ZEPHYR_CTL', inst=b'OTHER', opcode=b'X'),
+        z(cls=b'HM_CTL', opcode=b'SERVER_SHUTDOWN'),
+        z(cls=b'HM_STAT', inst=b'HMST_CLIENT', opcode=b'GIMMESTATS'),
+        z(cls=b'HM_STAT', inst=b'HMST_CLIENT', opcode=b'OTHER'),
+        z(cls=b'WG_CTL', opcode=b'WG_REREAD'),
+        z(cls=b'LOGIN', opcode=b'USER_FLUSH'),
+    ] + [z(cls=b'LOGIN', opcode=e) for e in (b'NONE', b'OPSTAFF', b'REALM-VISIBLE', b'REALM-ANNOUNCED',
+                                              b'NET-VISIBLE', b'NET-ANNOUNCED', b'OTHER')] + [
+        z(kind=k) for k in (b'0', b'1', b'3', b'4', b'6', b'7', b'8', b'9', b'0x8', b'-1', b'+5', b' 3',
+                            b'ffffffffff', b'fffffffffffffffffffff', b'zz', b'')] + [
+        z(version=b'ZEPH0.3'), z(version=b'ZEPH'), z(version=b'ZEPHYR'), z(version=b'ZEP'),
+        z(version=b'XEPH0.2'), z()[:40], b'ZEPH0.2', b'', b'\x00',
+        z(sender=b'al\x01ce\x7f\xe9'), z(cls=b'C' * 300, inst=b'I' * 10),
+        z(cls=b'ZEPHYR_CTL', inst=b'CLIENT', opcode=b'SUBSCRIBE', extra=(b'c' * 200, b'i' * 100, b'r')),
+        z(kind=b'5', extra=[b'A' * 300]), z() + b'trailing',
+    ]
+    frames = [ether(0x0800, udp_ports(2104, 2103, p)) for p in payloads]
+    frames += [ether(0x0800, udp_ports(2103, 40000, payloads[0])),
+               ether(0x86dd, udp6_ports(40000, 2104, payloads[1]))]
+    frames += cuts(frames[11], IP_START + 8)
+    return DLT_EN10MB, frames, ['', '-v']
+
+
+def ripng_entry(prefix=b'\x20\x01\x0d\xb8' + bytes(12), tag=0, plen=32, metric=1):
+    return prefix + struct.pack('>HBB', tag, plen, metric)
+
+
+def ripng():
+    """print-ripng.c, after the UDP port 521."""
+    dump = ripng_entry(bytes(16), 0, 0, 16)
+    entries = (ripng_entry() + ripng_entry(b'\xfe\x80' + bytes(14), 0x1234, 64, 3)
+               + ripng_entry(bytes(16), 0, 0, 16))
+    payloads = [
+        b'\x01\x01\x00\x00' + dump, b'\x01\x01\x00\x00' + dump + dump,
+        b'\x01\x01\x00\x00' + entries, b'\x01\x01\x00\x00',
+        b'\x02\x01\x00\x00' + entries, b'\x02\x01\x00\x00', b'\x02\x01\x00\x00' + entries + b'\x01\x02',
+        b'\x01\x01\x00\x00' + dump[:10], b'\x02\x02\x00\x00' + entries, b'\x01\x00\x00\x00' + dump,
+        b'\x03\x01\x00\x00' + entries, b'\x00\x01\x00\x00', b'\x02\x01', b'\x02',
+        b'\x02\x01\x00\x00' + ripng_entry(metric=0) + ripng_entry(metric=255, plen=200),
+    ]
+    frames = [ether(0x86dd, udp6_ports(521, 521, p)) for p in payloads]
+    frames += [ether(0x0800, udp_ports(521, 40000, payloads[4])),
+               ether(0x0800, udp_ports(40000, 521, payloads[0]))]
+    frames += cuts(frames[4], 14 + 40 + 8)
+    return DLT_EN10MB, frames, ['', '-v', '-vv']
+
+
+def wb_header(type_, flags=0):
+    return struct.pack('>IIHBB', 0x0a000001, 1000, 1, type_, flags)
+
+
+def wb_dop(type_, body=b'', ts=0):
+    """A drawing operation, padded to four bytes as DOP_NEXT steps."""
+    data = struct.pack('>IHBB', ts, len(body), 0, type_) + body
+    return data + bytes(-len(data) % 4)
+
+
+def wb():
+    """print-wb.c, after the UDP port 4567."""
+    page = struct.pack('>4sI', b'\x0a\x00\x00\x07', 3)
+    ident = (struct.pack('>I', 9) + page + struct.pack('>I', 4) + page
+             + struct.pack('>HH', 2, 0) + struct.pack('>4sI', b'\x0a\x00\x00\x08', 100)
+             + struct.pack('>4sI', b'\x0a\x00\x00\x09', 200) + b'site\x01name')
+    dops = (wb_dop(2, b'abcd') + wb_dop(3) + wb_dop(14, ts=3) + wb_dop(9, b'hello')
+            + wb_dop(99) + wb_dop(15, ts=1))
+    rrep = struct.pack('>I', 0x0a000005) + page + struct.pack('>II', 1, 4) + dops
+    prep_state = struct.pack('>I', 1) + page + b'\x02\x00\x00\x00'
+    prep_io = struct.pack('>4sI', b'\x0a\x00\x00\x08', 1) * 2
+    payloads = [
+        wb_header(4), wb_header(4, 1), wb_header(1) + ident, wb_header(1) + ident[:28],
+        wb_header(1) + ident[:27], wb_header(1, 2) + ident[:40],
+        wb_header(2) + struct.pack('>I', 0x0a000005) + page + struct.pack('>II', 5, 9),
+        wb_header(2) + bytes(19),
+        wb_header(3) + rrep, wb_header(3) + rrep[:20], wb_header(3) + rrep[:19],
+        wb_header(3) + struct.pack('>I', 0x0a000005) + page + struct.pack('>II', 1, 6) + dops,
+        wb_header(3) + struct.pack('>I', 0x0a000005) + page + struct.pack('>II', 1, 9) + dops,
+        wb_header(3) + struct.pack('>I', 0x0a000005) + page + struct.pack('>II', 5, 4) + dops,
+        wb_header(3) + struct.pack('>I', 0x0a000005) + page + struct.pack('>II', 4, 5) + wb_dop(14, ts=2),
+        wb_header(0) + rrep[4:], wb_header(0) + rrep[4:20], wb_header(0) + rrep[4:19],
+        wb_header(0) + page + struct.pack('>II', 1, 0xffffffff) + dops,
+        wb_header(5) + page + struct.pack('>II', 7, 8), wb_header(5) + page + bytes(7),
+        wb_header(7) + struct.pack('>I', 2) + prep_state + prep_io + prep_state + prep_io,
+        wb_header(7) + struct.pack('>I', 0), wb_header(7) + b'\x00\x00\x00',
+        wb_header(7) + struct.pack('>I', 3) + prep_state + prep_io,
+        wb_header(6) + b'data', wb_header(255), wb_header(1)[:11], b'',
+    ]
+    frames = [ether(0x0800, udp_ports(40000, 4567, p)) for p in payloads]
+    frames += [ether(0x0800, udp_ports(4567, 40000, payloads[0]))]
+    frames += cuts(frames[2], IP_START + 8) + cuts(frames[8], IP_START + 8)
+    return DLT_EN10MB, frames, ['', '-v']
+
+
+def ipx_packet(dskt, data, length=None, sskt=0x4000):
+    """An IPX header, print-ipx.c, struct ipxHdr, and the data after it."""
+    length = 30 + len(data) if length is None else length
+    return (struct.pack('>HHBBI6sHI6sH', 0xffff, length, 0, 4, 0x11223344, b'\x00\x01\x02\x03\x04\x05',
+                        dskt, 0xaabbccdd, b'\x0a\x0b\x0c\x0d\x0e\x0f', sskt) + data)
+
+
+def ipx():
+    """print-ipx.c, after the Ethernet type 0x8137 and in Ethernet_802.3 frames."""
+    sap_entry = struct.pack('>H', 4) + b'SERVER'.ljust(48, b'\x00') + bytes(10) + struct.pack('>HH', 0x451, 1)
+    rip_entry = struct.pack('>IHH', 0x11223344, 1, 2)
+    packets = [
+        ipx_packet(0x0451, b'ncp'), ipx_packet(0x0455, b'netbios'), ipx_packet(0x0456, b'diag'),
+        ipx_packet(0x0553, b'nwlink'), ipx_packet(0x1234, b'other'), ipx_packet(0x0451, b''),
+        ipx_packet(0x0452, struct.pack('>HH', 1, 4)), ipx_packet(0x0452, struct.pack('>HH', 3, 0x278)),
+        ipx_packet(0x0452, struct.pack('>HH', 1, 0x9999)),
+        ipx_packet(0x0452, struct.pack('>H', 2) + sap_entry * 2),
+        ipx_packet(0x0452, struct.pack('>H', 4) + sap_entry * 9),
+        ipx_packet(0x0452, struct.pack('>H', 2) + sap_entry[:40]),
+        ipx_packet(0x0452, struct.pack('>H', 2) + sap_entry[:55]),
+        ipx_packet(0x0452, struct.pack('>H', 2) + sap_entry[:62]),
+        ipx_packet(0x0452, struct.pack('>H', 2) + sap_entry[:1]),
+        ipx_packet(0x0452, struct.pack('>H', 7)), ipx_packet(0x0452, b'\x00'),
+        ipx_packet(0x0453, struct.pack('>H', 1)), ipx_packet(0x0453, struct.pack('>H', 1) + rip_entry),
+        ipx_packet(0x0453, struct.pack('>H', 1) + rip_entry[:5]),
+        ipx_packet(0x0453, struct.pack('>H', 2) + rip_entry * 3),
+        ipx_packet(0x0453, struct.pack('>H', 2) + rip_entry * 51),
+        ipx_packet(0x0453, struct.pack('>H', 2) + rip_entry + b'\x01'),
+        ipx_packet(0x0453, struct.pack('>H', 9)),
+        ipx_packet(0x85be, b'\x02\x05\x00\x00' + bytes(16)),
+        ipx_packet(0x0451, b'ncp', length=20), ipx_packet(0x0451, b'ncp', length=200),
+        ipx_packet(0x0453, struct.pack('>H', 2) + rip_entry, length=34),
+    ]
+    frames = [ether(0x8137, p) for p in packets]
+    raw = packets[20]
+    frames.append(b'\x00\x01\x02\x03\x04\x05\x00\x0a\x0b\x0c\x0d\x0e' + struct.pack('>H', len(raw)) + raw)
+    frames += cuts(frames[9], 14) + head_cuts(frames[20], 13)
+    return DLT_EN10MB, frames, ['', '-e', '-v']
+
+
+DLT_ARCNET = 7
+DLT_ARCNET_LINUX = 129
+
+
+def arcnet_payloads():
+    """The protocols print-arcnet.c, arcnet_encap_print, hands on to."""
+    arp = struct.pack('>HHBBH', 7, 0x0800, 1, 4, 1) + b'\x05\x0a\x00\x00\x01\x00\x0a\x00\x00\x02'
+    return {
+        'ip': udp_ipv4(), 'ip6': udp_ipv6(), 'arp': arp, 'ipx': ipx_packet(0x0451, b'ncp'),
+        'atalk': ddp(2, b'\x01\x02', snode=5), 'other': b'unknown',
+    }
+
+
+def arcnet():
+    """print-arcnet.c, arcnet_if_print, the BSD header."""
+    p = arcnet_payloads()
+    frames = [
+        b'\x01\x02\xf0' + p['ip'], b'\x01\x02\xf1' + p['arp'], b'\x01\x02\x80' + p['other'],
+        b'\x01\x02\xd4\x00\x12\x34' + p['ip'], b'\x01\x02\xd5\x00\x12\x34' + p['arp'],
+        b'\x01\x02\xd6\x00\x12\x34' + p['arp'], b'\x01\x02\xdd\x00\x12\x34' + p['atalk'],
+        b'\x01\x02\xfa\x00\x12\x34' + p['ipx'], b'\x01\x02\xc4\x00\x12\x34' + p['ip6'],
+        b'\x01\x02\xf7\x00\x12\x34' + p['other'], b'\x01\x02\x42\x00\x12\x34' + p['other'],
+        b'\x01\x02\xd4\x01\x12\x34' + p['ip'], b'\x01\x02\xd4\x05\x12\x34' + p['ip'],
+        b'\x01\x02\xd4\x02\x12\x34' + p['ip'], b'\x01\x02\xd4\x04\x12\x34' + p['ip'],
+        b'\x01\x02\xd4\xff\xff\xff\xd4\x00\x56\x78' + p['ip'],
+        b'\x01\x02\xd4\xff\xff\xff\xd4\x03\x56\x78' + p['ip'],
+        b'\x01\x02\xd4\xff\xff\xff\xd4\x06\x56\x78' + p['ip'],
+    ]
+    frames += head_cuts(frames[3], 7) + head_cuts(frames[15], 11) + head_cuts(frames[0], 4)
+    return DLT_ARCNET, frames, ['', '-e', '-eq', '-v']
+
+
+def arcnet_linux():
+    """print-arcnet.c, arcnet_linux_if_print, the Linux header with the offset."""
+    p = arcnet_payloads()
+    frames = [
+        b'\x01\x02\x00\x00\xf0' + p['ip'], b'\x01\x02\x00\x00\xf1' + p['arp'],
+        b'\x01\x02\x00\x00\x80' + p['other'],
+        b'\x01\x02\x00\x00\xd4\x00\x12\x34' + p['ip'], b'\x01\x02\x00\x00\xd5\x00\x12\x34' + p['arp'],
+        b'\x01\x02\x00\x00\xd6\x00\x12\x34' + p['arp'], b'\x01\x02\x00\x00\xdd\x00\x12\x34' + p['atalk'],
+        b'\x01\x02\x00\x00\xfa\x00\x12\x34' + p['ipx'], b'\x01\x02\x00\x00\xc4\x00\x12\x34' + p['ip6'],
+        b'\x01\x02\x00\x00\x42\x01\x12\x34' + p['other'],
+    ]
+    frames += head_cuts(frames[3], 9) + head_cuts(frames[0], 6)
+    return DLT_ARCNET_LINUX, frames, ['', '-e', '-eq']
+
+
+def rpki_pdu(type_, body=b'', session=0x1234, version=0, length=None):
+    length = 8 + len(body) if length is None else length
+    return struct.pack('>BBHI', version, type_, session, length) + body
+
+
+def rpki_error(code, encap=b'', text=b''):
+    body = struct.pack('>I', len(encap)) + encap + struct.pack('>I', len(text)) + text
+    return rpki_pdu(10, body, session=code)
+
+
+def rpki_rtr():
+    """print-rpki-rtr.c, after the TCP port 323."""
+    v4 = rpki_pdu(4, struct.pack('>BBBB4sI', 1, 16, 24, 0, b'\xc0\x00\x02\x00', 64496))
+    v6 = rpki_pdu(6, struct.pack('>BBBB16sI', 0, 32, 48, 0, b'\x20\x01\x0d\xb8' + bytes(12), 65551))
+    pdus = [
+        rpki_pdu(0, struct.pack('>I', 7)), rpki_pdu(1, struct.pack('>I', 8)), rpki_pdu(7, struct.pack('>I', 9)),
+        rpki_pdu(2), rpki_pdu(8), rpki_pdu(3), v4, v6,
+        rpki_error(2, text=b'no data'), rpki_error(3, encap=rpki_pdu(1, struct.pack('>I', 1)), text=b'bad'),
+        rpki_error(99, encap=rpki_error(1, text=b'inner'), text=b''),
+        rpki_error(0, encap=rpki_error(1, encap=rpki_pdu(2), text=b'x'), text=b'deep'),
+        rpki_error(5, encap=rpki_pdu(1, struct.pack('>I', 1))[:6], text=b'\x01text\xff'),
+        rpki_error(4), rpki_pdu(9, b'unknown data'), rpki_pdu(9),
+        rpki_pdu(0, struct.pack('>I', 7), version=1) + rpki_pdu(2),
+        rpki_pdu(0, struct.pack('>II', 7, 8)), rpki_pdu(2, b'xx'), rpki_pdu(3, b'xx'),
+        rpki_pdu(4, bytes(4)), rpki_pdu(6, bytes(4)), rpki_pdu(2, length=4), rpki_pdu(2, length=100),
+        rpki_pdu(10, b'\x00\x00'), rpki_pdu(10, struct.pack('>I', 50) + bytes(8)),
+        rpki_pdu(10, struct.pack('>I', 0) + struct.pack('>I', 50) + b'short'),
+        rpki_pdu(10, struct.pack('>I', 0) + b'\x00\x00'), b'\x00\x02\x00',
+    ]
+    segments = [pdus[0] + pdus[3] + v4 + v6 + pdus[9], pdus[6] + b'\x00\x00\x00\x00'] + pdus
+    frames = [ether(0x0800, ipv4(6, tcp(40000, 323, s))) for s in segments]
+    frames.append(ether(0x0800, ipv4(6, tcp(323, 40000, v4))))
+    frames += cuts(frames[0], TCP_START)
+    return DLT_EN10MB, frames, ['', '-v', '-vv']
+
+
+def vqp_tlv(type_, value, length=None):
+    return struct.pack('>IH', type_, len(value) if length is None else length) + value
+
+
+def vqp():
+    """print-vqp.c, after the UDP port 1589."""
+    mac = b'\x00\x11\x22\x33\x44\x55'
+    items = [vqp_tlv(0x0c01, b'\x0a\x00\x00\x09'), vqp_tlv(0x0c02, b'Fa0/1'), vqp_tlv(0x0c03, b'vlan10'),
+             vqp_tlv(0x0c04, b'domain'), vqp_tlv(0x0c05, b'\x01\x02frame'), vqp_tlv(0x0c06, mac),
+             vqp_tlv(0x0c08, mac), vqp_tlv(0x0c07, b'unknown value')]
+
+    def msg(type_, error, objs, nitems=None, version=1):
+        nitems = len(objs) if nitems is None else nitems
+        return struct.pack('>BBBBI', version, type_, error, nitems, 0x01020304) + b''.join(objs)
+    payloads = [
+        msg(1, 0, items), msg(2, 0, items[2:4]), msg(3, 3, items[:2]), msg(4, 4, []), msg(9, 5, items[6:]),
+        msg(2, 7, items[:1]), msg(1, 0, items, nitems=3), msg(1, 0, items[:2], nitems=5),
+        msg(1, 0, [vqp_tlv(0x0c01, b'\x0a\x00\x00\x09\x00')]), msg(1, 0, [vqp_tlv(0x0c08, mac[:5])]),
+        msg(1, 0, [vqp_tlv(0x0c06, mac + b'\x00')]), msg(1, 0, [vqp_tlv(0, b'x')] + items[:1]),
+        msg(1, 0, [vqp_tlv(0x0c02, b'', 0)] + items[:1]), msg(1, 0, [vqp_tlv(0x0c02, b'Fa0', 40)]),
+        msg(1, 0, [b'\x00\x00\x0c']), msg(1, 0, items, version=2), msg(1, 0, [])[:7], b'',
+        msg(1, 0, [vqp_tlv(0x0c02, b'port\x00\x01name\x80')]),
+    ]
+    frames = [ether(0x0800, udp_ports(40000, 1589, p)) for p in payloads]
+    frames += [ether(0x0800, udp_ports(1589, 40000, payloads[1]))]
+    frames += cuts(frames[0], IP_START + 8)
+    return DLT_EN10MB, frames, ['', '-v', '-vv']
+
+
 PRINTERS = [carp, mobile, egp, beep, msdp, ap1394, symantec, ipfc, enc, zep, mpcp,
             realtek, rpc, cnfp, lwapp, token, fddi, lane, ppi, bt, usb, usb_mmapped, pflog,
             wpan, wpan_ie, wpan_mp, ltalk, atalk, lwres, sll, sll2, aodv, lmp, rsvp, slow, l2tp, pgm,
-            dvmrp, cfm, lspping, rx, nfs, nfs_rpc, isoclns, bgp, isakmp, wlan, radiotap, prism, avs, snmp, ppp, ppp_serial, ppp_pppd, icmp6, ospf] + [
+            dvmrp, cfm, lspping, rx, nfs, nfs_rpc, isoclns, bgp, isakmp, wlan, radiotap, prism, avs, snmp, ppp, ppp_serial, ppp_pppd, icmp6, ospf,
+            zephyr, ripng, wb, ipx, arcnet, arcnet_linux, rpki_rtr, vqp] + [
             juniper_printer(name) for name in juniper_bodies()]
 
 
