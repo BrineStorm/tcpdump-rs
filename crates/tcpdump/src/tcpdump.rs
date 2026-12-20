@@ -1706,7 +1706,7 @@ fn open_live(
 /// Runs the program, main of tcpdump.c.
 pub fn main(args: &[OsString], out: &mut dyn Write, err: &mut dyn Write) -> u8 {
     let program = program_name(args);
-    let mut ndo = Netdissect::new(out);
+    let mut ndo = Netdissect::buffered(out);
     match run(args, &mut ndo, err, &program) {
         Ok(status) | Err(Exit(status)) => status,
     }

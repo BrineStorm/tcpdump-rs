@@ -229,7 +229,7 @@ programs written by hand pass, 2 more are skipped.
 
 ## Next
 
-- One output buffer for all printers of a packet, the largest cost of printing left.
+- A ring buffer of TPACKET_V3 for the capture on Linux, for the statistics of the original.
 
 ## Deliberate differences
 

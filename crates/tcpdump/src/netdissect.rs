@@ -336,6 +336,10 @@ pub struct Netdissect<'a> {
     /// last, as an offset into `packet`. `None` stands for a buffer of its
     /// own. ndo_packet_info_stack of the original.
     pub(crate) snapends: Vec<Option<usize>>,
+    /// The text of the packet being printed, when [`Netdissect::buffered`]
+    /// made this context. It goes to `out` at the end of the packet in one
+    /// write, which spares a call through `out` for every piece of text.
+    pending: Option<Vec<u8>>,
 }
 
 impl<'a> Netdissect<'a> {
@@ -367,6 +371,7 @@ impl<'a> Netdissect<'a> {
             espsecret: None,
             sa_list: SaList::default(),
             warnings: Vec::new(),
+            pending: None,
             protocol: "",
             ll_hdr_len: 0,
             tv_ref: Timeval { sec: 0, usec: 0 },
@@ -425,10 +430,32 @@ impl<'a> Netdissect<'a> {
         self.warnings.push(message.into());
     }
 
+    /// A context that keeps the text of each packet until
+    /// [`Netdissect::write_pending`]. The program prints this way, and the
+    /// tests of the printers read `out` straight after a call.
+    pub fn buffered(out: &'a mut dyn Write) -> Self {
+        let mut ndo = Netdissect::new(out);
+        ndo.pending = Some(Vec::with_capacity(4096));
+        ndo
+    }
+
+    /// Writes the kept text of the packet to `out`.
+    pub fn write_pending(&mut self) -> PrintResult {
+        if let Some(pending) = self.pending.as_mut().filter(|p| !p.is_empty()) {
+            let result = self.out.write_all(pending);
+            pending.clear();
+            result?;
+        }
+        Ok(())
+    }
+
     /// Writes bytes that a printer has put together as they are, for the
     /// dumps that would cost one formatted write per byte otherwise.
     pub fn write_raw(&mut self, bytes: &[u8]) -> PrintResult {
-        self.out.write_all(bytes)?;
+        match self.pending.as_mut() {
+            Some(pending) => pending.extend_from_slice(bytes),
+            None => self.out.write_all(bytes)?,
+        }
         Ok(())
     }
 
@@ -441,16 +468,17 @@ impl<'a> Netdissect<'a> {
         {
             return self.write_raw(text.as_bytes());
         }
-        let mut out = RawBytes {
-            out: &mut *self.out,
-            error: None,
+        let formatted = match self.pending.as_mut() {
+            Some(pending) => fmt::write(&mut RawBytes(pending), args),
+            None => {
+                let mut text = Vec::new();
+                let formatted = fmt::write(&mut RawBytes(&mut text), args);
+                self.out.write_all(&text)?;
+                formatted
+            }
         };
-        if fmt::write(&mut out, args).is_err() {
-            let error = out
-                .error
-                .unwrap_or_else(|| io::Error::other("formatter error"));
-            return Err(error.into());
-        }
+        // Only a Display of the port itself can fail, and none does.
+        formatted.map_err(|_| io::Error::other("formatter error"))?;
         Ok(())
     }
 }
@@ -475,31 +503,25 @@ pub fn name_text(name: &[u8]) -> String {
         .collect()
 }
 
-/// The output of [`Netdissect::print`].
-struct RawBytes<'b> {
-    out: &'b mut dyn Write,
-    error: Option<io::Error>,
-}
+/// The text of [`Netdissect::print`].
+struct RawBytes<'b>(&'b mut Vec<u8>);
 
 impl fmt::Write for RawBytes<'_> {
     fn write_str(&mut self, s: &str) -> fmt::Result {
         // UTF-8 starts the characters of the last plane with 0xF4.
-        let result = if s.as_bytes().contains(&0xf4) {
-            let mut bytes = Vec::with_capacity(s.len());
+        if s.as_bytes().contains(&0xf4) {
             for c in s.chars() {
                 match u32::from(c).checked_sub(RAW_BYTE_BASE) {
-                    Some(b @ 0x80..=0xff) => bytes.push(b as u8),
-                    _ => bytes.extend_from_slice(c.encode_utf8(&mut [0; 4]).as_bytes()),
+                    Some(b @ 0x80..=0xff) => self.0.push(b as u8),
+                    _ => self
+                        .0
+                        .extend_from_slice(c.encode_utf8(&mut [0; 4]).as_bytes()),
                 }
             }
-            self.out.write_all(&bytes)
         } else {
-            self.out.write_all(s.as_bytes())
-        };
-        result.map_err(|e| {
-            self.error = Some(e);
-            fmt::Error
-        })
+            self.0.extend_from_slice(s.as_bytes());
+        }
+        Ok(())
     }
 }
 
@@ -510,5 +532,32 @@ pub fn available(data: &[u8], length: u32) -> (&[u8], bool) {
     match usize::try_from(length) {
         Ok(length) if length <= data.len() => (data.split_at(length).0, false),
         _ => (data, true),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn buffered_text_waits_for_the_end_of_the_packet() {
+        let mut out = Vec::new();
+        let mut ndo = Netdissect::buffered(&mut out);
+        nd_print!(ndo, "IP {} > ", name_text(b"h\xe9")).unwrap();
+        ndo.write_raw(b"x\n").unwrap();
+        ndo.write_pending().unwrap();
+        nd_print!(ndo, "kept").unwrap();
+        drop(ndo);
+        // A name prints as its bytes, as %s does in the original.
+        assert_eq!(out, b"IP h\xe9 > x\n");
+    }
+
+    #[test]
+    fn unbuffered_text_goes_out_at_once() {
+        let mut out = Vec::new();
+        let mut ndo = Netdissect::new(&mut out);
+        nd_print!(ndo, "{}", name_text(b"\xff")).unwrap();
+        drop(ndo);
+        assert_eq!(out, b"\xff");
     }
 }

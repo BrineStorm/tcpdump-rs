@@ -61,7 +61,7 @@ are too short for a precise ratio.
 - **Reading.** The port reads the file in pieces of 256 KB and copies each packet straight into
   its buffer.
 - **Printers.** The printers do the same work as in the original and write through formatted
-  output too. One output buffer for all printers of a packet is the next step.
+  output too. The text of a packet goes to the standard output in one write at its end.
 
 ## Memory
 

@@ -337,6 +337,19 @@ pub fn pretty_print_packet(
     sp: &[u8],
     packets_captured: u32,
 ) -> PrintResult {
+    let printed = print_packet(ndo, printer, h, sp, packets_captured);
+    // The part printed before a stop goes out as well.
+    let written = ndo.write_pending();
+    printed.and(written)
+}
+
+fn print_packet(
+    ndo: &mut Netdissect,
+    printer: IfPrinter,
+    h: &PacketHeader,
+    sp: &[u8],
+    packets_captured: u32,
+) -> PrintResult {
     if ndo.packet_number {
         written(nd_print!(ndo, "{packets_captured:5}  "))?;
     }
