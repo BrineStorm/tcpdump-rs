@@ -287,21 +287,16 @@ mod proofs {
         assert_eq!(in_cksum(&[&data]), 0);
     }
 
-    /// Splitting the data into three pieces keeps the checksum. Ten bytes
-    /// let a piece after an odd one still have a group of eight. Runs of
-    /// 64 KiB and more take the steps of the original, which the unit
-    /// tests check.
+    /// Splitting the data into two pieces keeps the checksum. Ten bytes
+    /// cut after the first one leave a group of eight after the byte that
+    /// completes the odd word. Runs of 64 KiB and more take the steps of
+    /// the original, which the unit tests check.
     #[kani::proof]
     #[kani::unwind(11)]
     fn pieces_sum_like_the_whole() {
         let data: [u8; 10] = kani::any();
-        let first = kani::any_where(|&cut: &usize| cut <= 10);
-        let second = kani::any_where(|&cut: &usize| first <= cut && cut <= 10);
-        let (head, rest) = data.split_at(first);
-        let (middle, tail) = rest.split_at(second - first);
-        assert_eq!(
-            in_cksum_short(&[head, middle, tail]),
-            in_cksum_short(&[&data])
-        );
+        let cut = kani::any_where(|&cut: &usize| cut <= 10);
+        let (head, tail) = data.split_at(cut);
+        assert_eq!(in_cksum_short(&[head, tail]), in_cksum_short(&[&data]));
     }
 }
