@@ -208,9 +208,12 @@ programs written by hand pass, 2 more are skipped.
   in libpcap, Ctrl+C ends the capture and the statistics follow. `ci.yml` captures on the
   loopback interface of each 64-bit system.
 - Own capture on 64-bit Linux. `pcap_linux.rs` follows `pcap-linux.c` of libpcap 1.11.1 with
-  a packet socket, the kernel filter and the cooked headers of `any`. The program's filter
-  runs on the packets when the kernel can't run it. Monitor mode, `-j` and `-J` switch to
-  libpcap, and `-D` and interface numbers still need it.
+  a packet socket, the kernel filter and the cooked headers of `any`. The packets come through
+  the same ring as in libpcap, TPACKET_V3 or TPACKET_V2 with `--immediate-mode`, so the counters
+  at the end agree. The program's filter runs on the packets when the kernel can't run it.
+  Monitor mode, `-j` and `-J` switch to libpcap, and `-D` and interface numbers still need it.
+  `maint/capture_compare.py` captures the same traffic with the port and the original and
+  compares the outputs of 47 command lines, and `ci.yml` runs it.
 - CVEs. `maint/cve_corpus.py` links each CVE of the CHANGES file and the commits of the
   original to the tests that came with its fix and writes `tests/CVE.txt`. `maint/cve_pcaps.py`
   writes captures in `tests/cve` for fixes that came without a test. 160 of the 167 CVEs have
@@ -228,7 +231,8 @@ programs written by hand pass, 2 more are skipped.
 
 ## Next
 
-- A ring buffer of TPACKET_V3 for the capture on Linux, for the statistics of the original.
+- A list of interfaces on Linux without libpcap, for `-D`, interface numbers and a capture
+  without `-i`.
 
 ## Deliberate differences
 
@@ -264,9 +268,9 @@ programs written by hand pass, 2 more are skipped.
 
 ## Known gaps
 
-- The own Linux capture reads each packet when it arrives, like `--immediate-mode`. libpcap
-  hands them over in blocks of its ring buffer, so its statistics at the end may count more
-  packets. A ring buffer of TPACKET_V3 would match it.
+- The own Linux capture misses the same packets as libpcap 1.11.1 at its start with `inbound`,
+  `outbound`, `ifindex` or `vlan` with a number. The program filters the first blocks of the ring
+  itself, and there those tests don't see what the kernel knows.
 - On Linux the list of interfaces comes from libpcap, so `-D`, an interface given by number
   and a capture without `-i` need it.
 - A name that is not an interface of the kernel goes to libpcap of the system, which may be

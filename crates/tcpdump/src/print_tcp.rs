@@ -1481,4 +1481,38 @@ mod tests {
         assert_eq!(options.len(), 19);
         assert_eq!(values(TCP_OPTION_VALUES), options);
     }
+
+    /// The keys of tcp_print, struct tha for IPv4 and struct tha6 for IPv6,
+    /// whose conversations are in two tables.
+    #[test]
+    fn a_conversation_has_one_key_for_both_ways() {
+        let mut out = Vec::new();
+        let mut ndo = Netdissect::new(&mut out);
+        let mut see = |src: &[u8], dst: &[u8], ports, seq, ack| {
+            let (mut seq, mut ack) = (seq, ack);
+            relative_seq(&mut ndo, src, dst, ports, false, &mut seq, &mut ack);
+            (seq, ack, ndo.tcp_seq_hash.len())
+        };
+        // The first packet records its numbers, and the acknowledgement
+        // less 1. The other way uses the same entry.
+        assert_eq!(see(&A, &B, (80, 1000), 500, 900), (500, 900, 1));
+        assert_eq!(see(&A, &B, (80, 1000), 510, 905), (10, 6, 1));
+        assert_eq!(see(&B, &A, (1000, 80), 905, 510), (6, 10, 1));
+        // The addresses order two equal ports.
+        assert_eq!(see(&B, &A, (80, 80), 500, 900), (500, 900, 2));
+        assert_eq!(see(&A, &B, (80, 80), 905, 510), (6, 10, 2));
+        // The same addresses with the ports exchanged, another port and
+        // another address are other conversations.
+        assert_eq!(see(&B, &A, (80, 1000), 1, 1), (1, 1, 3));
+        assert_eq!(see(&A, &B, (80, 1001), 1, 1), (1, 1, 4));
+        assert_eq!(see(&A, &[10, 0, 0, 3], (80, 1000), 1, 1), (1, 1, 5));
+        // IPv6 addresses that start with the IPv4 ones and end with zeros.
+        let (a6, b6) = (tha_addr(&A), tha_addr(&B));
+        assert_eq!(see(&a6, &b6, (80, 1000), 1, 1), (1, 1, 6));
+        assert_eq!(see(&b6, &a6, (1000, 80), 1, 2), (1, 1, 6));
+        // The last byte of an IPv6 address counts.
+        let mut c6 = b6;
+        c6[15] = 1;
+        assert_eq!(see(&a6, &c6, (80, 1000), 1, 1), (1, 1, 7));
+    }
 }

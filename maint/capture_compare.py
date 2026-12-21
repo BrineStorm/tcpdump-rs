@@ -1,0 +1,242 @@
+#!/usr/bin/env python3
+"""Compares the live capture of the port with that of the original on Linux.
+
+Both programs capture the same traffic at the same time, once for each
+command line of CASES, and have to give the same output, the same messages
+with the counters, and the same exit status. The traffic goes over
+a loopback interface and a veth pair of a network namespace of its own, so
+nothing else is in it.
+
+    unshare -rn python3 -I maint/capture_compare.py PROGRAM [ORIGINAL]
+
+ORIGINAL is target/oracle/root/bin/tcpdump unless it is given, which
+maint/build-oracle.sh builds. A system without namespaces for users needs
+`sudo unshare -n` in place of `unshare -rn`.
+"""
+
+import signal
+import socket
+import struct
+import subprocess
+import sys
+import tempfile
+import time
+
+# A filter with more instructions than the kernel takes, so the programs run
+# it themselves.
+LONG = "vlan 7 and not (" + " or ".join(
+    f"ether host 2:0:0:0:{i >> 8:x}:{i & 255:x}" for i in range(600)) + ")"
+
+# The command lines, without -n and -t.
+CASES = [
+    ["-i", "v0"],
+    ["-i", "v0", "-e", "-xx"],
+    ["-i", "v0", "-e", "-v", "--immediate-mode"],
+    ["-i", "v0", "-e", "--immediate-mode", "-s", "40"],
+    ["-i", "v0", "-e", "-s", "40", "-xx"],
+    ["-i", "v0", "-s", "1", "-B", "1"],
+    ["-i", "v0", "-B", "4096", "-p"],
+    ["-i", "v0", "--time-stamp-precision=nano", "-e"],
+    ["-i", "v0", "-y", "EN10MB", "-q"],
+    ["-i", "v0", "-j", "adapter"],
+    ["-i", "v0", "-Q", "in"],
+    ["-i", "v0", "-Q", "out", "-e"],
+    ["-i", "v0", "-c", "1"],
+    ["-i", "v0", "-c", "4"],
+    ["-i", "v0", "-c", "4", "--immediate-mode"],
+    ["-i", "v0", "ip"],
+    ["-i", "v0", "-e", "vlan"],
+    ["-i", "v0", "-e", "vlan 7"],
+    ["-i", "v0", "-e", "vlan 7", "--immediate-mode"],
+    ["-i", "v0", "-e", "inbound"],
+    ["-i", "v0", "-e", "outbound"],
+    ["-i", "v0", "udp port 9"],
+    ["-i", "v0", "-e", LONG],
+    ["-i", "v0", "-e", "--immediate-mode", LONG],
+    ["-i", "lo"],
+    ["-i", "lo", "-e", "-v", "-s", "0", "greater 9000"],
+    ["-i", "lo", "-e", "--immediate-mode", "icmp or udp"],
+    ["-i", "lo", "-Q", "in", "-c", "2"],
+    ["-i", "any"],
+    ["-i", "any", "-e", "-xx", "-s", "60"],
+    # Its frames are of 256 KiB, so the usual ring has room for a few.
+    ["-i", "any", "-e", "--immediate-mode", "-B", "32768"],
+    ["-i", "any", "-e", "-y", "LINUX_SLL"],
+    ["-i", "any", "-e", "ip and udp"],
+    ["-i", "any", "-e", "inbound"],
+    ["-i", "any", "-e", "ifindex 1"],
+    ["-e"],
+    # These two go down and away during the capture.
+    ["-i", "off0"],
+    ["-i", "gone0"],
+]
+
+# The command lines that end without traffic.
+ERRORS = [
+    ["-i", "nosuch0"],
+    ["-i", "v0", "-L"],
+    ["-i", "lo", "-L"],
+    ["-i", "any", "-L"],
+    ["-i", "v0", "-I"],
+    ["-i", "v0", "-y", "LINUX_SLL"],
+    ["-i", "v0", "-J"],
+    ["-i", "v0", "nonsense"],
+    ["-i", "down0", "-c", "1"],
+]
+
+
+def udp(sport, dport, data, tags=b""):
+    """An Ethernet frame with a UDP packet."""
+    head = struct.pack(">HHHH", sport, dport, 8 + len(data), 0)
+    ip = struct.pack(">BBHHHBBH4s4s", 0x45, 0, 28 + len(data), 0, 0, 64, 17, 0,
+                     bytes([10, 0, 0, 1]), bytes([10, 0, 0, 2]))
+    total = sum(struct.unpack(">10H", ip))
+    total = (total >> 16) + (total & 0xffff)
+    ip = ip[:10] + struct.pack(">H", ~(total + (total >> 16)) & 0xffff) + ip[12:]
+    return (bytes.fromhex("020000000002020000000001") + tags + b"\x08\x00"
+            + ip + head + data)
+
+
+def send(burst):
+    """One series of packets, all within a few milliseconds."""
+    peer, own = PACKET_SOCKETS
+    data = bytes([burst]) * 20
+    for i in range(3):
+        peer.send(udp(1000 + i, 9 + i, data))
+        peer.send(udp(2000 + i, 9, data, struct.pack(">HH", 0x8100, 0x2007)))
+        own.send(udp(3000 + i, 9, data))
+    peer.send(udp(4000, 9, data, struct.pack(">HH", 0x88a8, 5)))
+    peer.send(udp(4001, 9, data, struct.pack(">HHHH", 0x88a8, 5, 0x8100, 6)))
+    own.send(udp(4002, 9, data, struct.pack(">HH", 0x8100, 7)))
+    peer.send(udp(5000, 9, bytes(1400)))
+    peer.send(bytes.fromhex("ffffffffffff0200000000010806") + bytes.fromhex(
+        "00010800060400010200000000010a0000010000000000000a000002") + bytes(18))
+    # On loopback the kernel makes the headers. No program listens, so an
+    # ICMP error comes back for each datagram.
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+        for size in [10, 1000, 30000]:
+            sock.sendto(bytes(size), ("127.0.0.1", 9))
+
+
+class Run:
+    """A program that captures into files."""
+
+    def __init__(self, exe, args):
+        self.out = tempfile.TemporaryFile()
+        self.err = tempfile.TemporaryFile()
+        self.process = subprocess.Popen([exe, "-n", "-t", *args], stdout=self.out,
+                                        stderr=self.err, stdin=subprocess.DEVNULL)
+
+    def read(self, file):
+        file.seek(0)
+        return file.read()
+
+    def wait_ready(self):
+        """Waits until the program captures or has ended."""
+        end = time.monotonic() + 30
+        while b"listening on" not in self.read_err() and self.process.poll() is None:
+            if time.monotonic() > end:
+                sys.exit(f"no capture: {self.process.args[:6]}")
+            time.sleep(0.02)
+
+    def read_err(self):
+        # The program writes through the same offset, so it stays as it is.
+        with open(f"/proc/self/fd/{self.err.fileno()}", "rb") as file:
+            return file.read()
+
+    def result(self):
+        try:
+            code = self.process.wait(20)
+        except subprocess.TimeoutExpired:
+            self.process.kill()
+            code = "timeout"
+        return code, self.read(self.out), self.read(self.err)
+
+
+def show(name, result):
+    code, out, err = result
+    lines = out.decode("latin-1").splitlines()
+    print(f"  {name}: status {code}, {len(lines)} lines")
+    for line in err.decode("latin-1").splitlines():
+        print(f"    {line[:200]}")
+
+
+def compare(args, ours, theirs):
+    if ours == theirs:
+        return True
+    print("DIFFERENT", " ".join(args)[:100])
+    show("port", ours)
+    show("original", theirs)
+    a, b = (r[1].decode("latin-1").splitlines() for r in (ours, theirs))
+    for i in range(max(len(a), len(b))):
+        x, y = (r[i] if i < len(r) else "(nothing)" for r in (a, b))
+        if x != y:
+            print(f"  line {i + 1}\n    {x[:200]}\n    {y[:200]}")
+            break
+    return False
+
+
+def captures(exes, cases):
+    """Runs all cases on the same traffic. Gives those that differ."""
+    subprocess.run("ip link add off0 type dummy; ip link add gone0 type dummy;"
+                   "ip link set off0 up; ip link set gone0 up", shell=True, check=True)
+    runs = [[Run(exe, args) for exe in exes] for args in cases]
+    for pair in runs:
+        for run in pair:
+            run.wait_ready()
+    # The blocks of the ring end one second after their first packets, so
+    # each series is in blocks of its own.
+    for burst in range(3):
+        send(burst)
+        if burst == 1:
+            subprocess.run("ip link set off0 down; ip link del gone0", shell=True, check=True)
+        time.sleep(1.5)
+    subprocess.run("ip link del off0", shell=True, check=True)
+    for pair in runs:
+        for run in pair:
+            if run.process.poll() is None:
+                run.process.send_signal(signal.SIGINT)
+    return [args for args, pair in zip(cases, runs)
+            if not compare(args, *(run.result() for run in pair))]
+
+
+def main():
+    if len(sys.argv) not in (2, 3):
+        sys.exit(__doc__)
+    exes = [sys.argv[1], (sys.argv[2:] or ["target/oracle/root/bin/tcpdump"])[0]]
+    if len(socket.if_nameindex()) != 1:
+        sys.exit("run this in a network namespace of its own, see the start of the file")
+    for command in [
+        # Without IPv6 the interfaces send nothing themselves.
+        "sysctl -qw net.ipv6.conf.default.disable_ipv6=1",
+        "ip link set lo up",
+        "ip link add v0 type veth peer name v1",
+        "ip link add down0 type veth peer name down1",
+        "ip link set v0 up",
+        "ip link set v1 up",
+    ]:
+        subprocess.run(command.split(), check=True)
+    for name in ("v1", "v0"):
+        sock = socket.socket(socket.AF_PACKET, socket.SOCK_RAW, 0)
+        sock.bind((name, 0))
+        PACKET_SOCKETS.append(sock)
+
+    bad = [args for args in ERRORS
+           if not compare(args, *(Run(exe, args).result() for exe in exes))]
+    # A series can fall on the end of a block, and then the counters of -c
+    # depend on the moment. Such a case agrees when it runs again.
+    failed = captures(exes, CASES)
+    for _ in range(2):
+        if failed:
+            print(f"{len(failed)} cases again")
+            failed = captures(exes, failed)
+    bad += failed
+    total = len(ERRORS) + len(CASES)
+    print(f"{total - len(bad)} of {total} the same as the original")
+    sys.exit(bool(bad))
+
+
+PACKET_SOCKETS = []
+
+if __name__ == "__main__":
+    main()

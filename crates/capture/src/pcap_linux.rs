@@ -1,9 +1,8 @@
 //! Capture on Linux through a packet socket of the kernel, without libpcap.
 //! It follows pcap-linux.c of libpcap 1.11.1, which tcpdump links on Linux,
 //! so the link-layer types, the cooked headers, the errors and the counters
-//! are those of libpcap. libpcap reads the packets from a ring that it maps,
-//! TPACKET_V3. This module reads them one at a time with recvmsg, which gives
-//! the same packets and headers with less code.
+//! are those of libpcap. The packets come through the ring of [`crate::ring`],
+//! which has the blocks and the timeouts of the ring of libpcap.
 //!
 //! The interfaces that libpcap handles in a way of its own, such as wireless
 //! ones in monitor mode, CAN or DSA, go through libpcap, see [`Activated`].
@@ -13,8 +12,8 @@ use std::ffi::{c_char, c_int, c_uint, c_ulong, c_void};
 use std::io;
 use std::os::fd::{AsRawFd, FromRawFd, OwnedFd, RawFd};
 use std::ptr;
-use std::time::{SystemTime, UNIX_EPOCH};
 
+use crate::ring::{Frame, Request, Ring};
 use crate::{
     Header, Next, PCAP_ERROR, PCAP_ERROR_CAPTURE_NOTSUP, PCAP_ERROR_NO_SUCH_DEVICE,
     PCAP_ERROR_PERM_DENIED, PCAP_WARNING, PCAP_WARNING_PROMISC_NOTSUP, Stats,
@@ -25,7 +24,7 @@ const PCAP_ERROR_NOT_ACTIVATED: i32 = -3;
 const PCAP_ERROR_IFACE_NOT_UP: i32 = -9;
 
 // pcap/dlt.h, the link-layer types of Linux.
-const DLT_EN10MB: i32 = 1;
+pub(crate) const DLT_EN10MB: i32 = 1;
 const DLT_RAW: i32 = 12;
 const DLT_LINUX_SLL: i32 = 113;
 const DLT_DOCSIS: i32 = 143;
@@ -33,28 +32,26 @@ const DLT_LINUX_SLL2: i32 = 276;
 
 /// pcap/sll.h, the lengths of the cooked headers.
 const SLL_HDR_LEN: usize = 16;
-const SLL2_HDR_LEN: usize = 20;
+pub(crate) const SLL2_HDR_LEN: usize = 20;
 /// pcap-linux.c, the length of a VLAN tag put back into a packet.
-const VLAN_TAG_LEN: usize = 4;
+pub(crate) const VLAN_TAG_LEN: usize = 4;
 /// The room before the packet for the cooked header and a VLAN tag.
-const HEADROOM: usize = SLL2_HDR_LEN + VLAN_TAG_LEN;
+pub(crate) const HEADROOM: usize = SLL2_HDR_LEN + VLAN_TAG_LEN;
 /// pcap-int.h, MAXIMUM_SNAPLEN.
-const MAXIMUM_SNAPLEN: i32 = 262_144;
+pub(crate) const MAXIMUM_SNAPLEN: i32 = 262_144;
 
 // linux/socket.h, linux/if_packet.h, linux/if_ether.h and asm-generic,
 // the same on x86_64 and aarch64.
 const AF_INET: c_int = 2;
 const AF_PACKET: c_int = 17;
-const SOCK_DGRAM: c_int = 2;
+pub(crate) const SOCK_DGRAM: c_int = 2;
 const SOCK_RAW: c_int = 3;
 const SOCK_CLOEXEC: c_int = 0o2_000_000;
-const SOL_SOCKET: c_int = 1;
-const SOL_PACKET: c_int = 263;
+pub(crate) const SOL_SOCKET: c_int = 1;
+pub(crate) const SOL_PACKET: c_int = 263;
 const SO_ERROR: c_int = 4;
-const SO_RCVBUF: c_int = 8;
 const SO_ATTACH_FILTER: c_int = 26;
 const SO_DETACH_FILTER: c_int = 27;
-const SO_RCVBUFFORCE: c_int = 33;
 const SO_TIMESTAMPNS: c_int = 35;
 const SO_DOMAIN: c_int = 39;
 const SO_BPF_EXTENSIONS: c_int = 48;
@@ -63,10 +60,7 @@ const PACKET_MR_PROMISC: u16 = 1;
 const PACKET_STATISTICS: c_int = 6;
 const PACKET_AUXDATA: c_int = 8;
 const PACKET_OUTGOING: u8 = 4;
-const TP_STATUS_VLAN_VALID: u32 = 0x10;
-const TP_STATUS_VLAN_TPID_VALID: u32 = 0x40;
 const ETH_P_ALL: u16 = 0x0003;
-const ETH_P_8021Q: u16 = 0x8100;
 const MSG_TRUNC: c_int = 0x20;
 const MSG_DONTWAIT: c_int = 0x40;
 const EFD_CLOEXEC: c_int = 0o2_000_000;
@@ -77,7 +71,7 @@ const POLLHUP: i16 = 0x10;
 const POLLNVAL: i16 = 0x20;
 const POLLRDHUP: i16 = 0x2000;
 const IFF_UP: u16 = 0x1;
-const IFNAMSIZ: usize = 16;
+pub(crate) const IFNAMSIZ: usize = 16;
 
 // linux/sockios.h.
 const SIOCGIFFLAGS: c_ulong = 0x8913;
@@ -87,17 +81,18 @@ const SIOCGIFHWADDR: c_ulong = 0x8927;
 const SIOCGIFINDEX: c_ulong = 0x8933;
 
 // asm-generic/errno.h.
-const EPERM: i32 = 1;
+pub(crate) const EPERM: i32 = 1;
 const ENOENT: i32 = 2;
 const EINTR: i32 = 4;
 const ENXIO: i32 = 6;
 const EAGAIN: i32 = 11;
-const ENOMEM: i32 = 12;
+pub(crate) const ENOMEM: i32 = 12;
 const EACCES: i32 = 13;
 const ENODEV: i32 = 19;
+pub(crate) const EINVAL: i32 = 22;
 const ENONET: i32 = 64;
-const ENOPROTOOPT: i32 = 92;
-const EOPNOTSUPP: i32 = 95;
+pub(crate) const ENOPROTOOPT: i32 = 92;
+pub(crate) const EOPNOTSUPP: i32 = 95;
 const EAFNOSUPPORT: i32 = 97;
 const EADDRNOTAVAIL: i32 = 99;
 const ENETDOWN: i32 = 100;
@@ -160,22 +155,51 @@ const ARPHRD_OF_LIBPCAP: &[u16] = &[
 
 /// linux/if_packet.h, struct sockaddr_ll.
 #[repr(C)]
-#[derive(Clone, Copy, Default)]
-struct SockaddrLl {
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) struct SockaddrLl {
     family: u16,
     /// In network byte order.
-    protocol: u16,
-    ifindex: i32,
-    hatype: u16,
-    pkttype: u8,
-    halen: u8,
-    addr: [u8; 8],
+    pub(crate) protocol: u16,
+    pub(crate) ifindex: i32,
+    pub(crate) hatype: u16,
+    pub(crate) pkttype: u8,
+    pub(crate) halen: u8,
+    pub(crate) addr: [u8; 8],
+}
+
+impl SockaddrLl {
+    pub(crate) fn from_bytes(bytes: [u8; 20]) -> SockaddrLl {
+        let [
+            f0,
+            f1,
+            p0,
+            p1,
+            i0,
+            i1,
+            i2,
+            i3,
+            h0,
+            h1,
+            pkttype,
+            halen,
+            addr @ ..,
+        ] = bytes;
+        SockaddrLl {
+            family: u16::from_ne_bytes([f0, f1]),
+            protocol: u16::from_ne_bytes([p0, p1]),
+            ifindex: i32::from_ne_bytes([i0, i1, i2, i3]),
+            hatype: u16::from_ne_bytes([h0, h1]),
+            pkttype,
+            halen,
+            addr,
+        }
+    }
 }
 
 /// net/if.h, struct ifreq, with the union as bytes.
 #[repr(C)]
 #[derive(Default)]
-struct Ifreq {
+pub(crate) struct Ifreq {
     name: [u8; IFNAMSIZ],
     data: [u8; 24],
 }
@@ -214,25 +238,6 @@ struct SockFprog {
     filter: *const SockFilter,
 }
 
-/// sys/uio.h, struct iovec.
-#[repr(C)]
-struct Iovec {
-    base: *mut c_void,
-    len: usize,
-}
-
-/// sys/socket.h, struct msghdr of glibc.
-#[repr(C)]
-struct Msghdr {
-    name: *mut c_void,
-    namelen: u32,
-    iov: *mut Iovec,
-    iovlen: usize,
-    control: *mut c_void,
-    controllen: usize,
-    flags: c_int,
-}
-
 /// poll.h, struct pollfd.
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -242,10 +247,6 @@ struct Pollfd {
     revents: i16,
 }
 
-/// The control messages of recvmsg, aligned as struct cmsghdr needs.
-#[repr(C, align(8))]
-struct Control([u8; 128]);
-
 unsafe extern "C" {
     fn socket(domain: c_int, kind: c_int, protocol: c_int) -> c_int;
     fn bind(fd: c_int, addr: *const SockaddrLl, len: u32) -> c_int;
@@ -253,7 +254,6 @@ unsafe extern "C" {
     fn getsockopt(fd: c_int, level: c_int, name: c_int, value: *mut c_void, len: *mut u32)
     -> c_int;
     fn ioctl(fd: c_int, request: c_ulong, ...) -> c_int;
-    fn recvmsg(fd: c_int, msg: *mut Msghdr, flags: c_int) -> isize;
     fn recv(fd: c_int, buf: *mut c_void, len: usize, flags: c_int) -> isize;
     fn poll(fds: *mut Pollfd, n: c_ulong, timeout: c_int) -> c_int;
     fn eventfd(initval: c_uint, flags: c_int) -> c_int;
@@ -263,7 +263,7 @@ unsafe extern "C" {
 }
 
 /// The errno of the last call.
-fn errno() -> i32 {
+pub(crate) fn errno() -> i32 {
     io::Error::last_os_error().raw_os_error().unwrap_or(0)
 }
 
@@ -277,7 +277,7 @@ fn strerror(errno: i32) -> String {
 }
 
 /// pcapint_fmt_errmsg_for_errno, the message and the text of the error.
-fn errmsg(errno: i32, what: &str) -> String {
+pub(crate) fn errmsg(errno: i32, what: &str) -> String {
     format!("{what}: {}", strerror(errno))
 }
 
@@ -293,7 +293,7 @@ fn new_socket(domain: c_int, kind: c_int) -> Result<OwnedFd, i32> {
 }
 
 /// setsockopt with a value of any type.
-fn set_option<T>(fd: RawFd, level: c_int, name: c_int, value: &T) -> Result<(), i32> {
+pub(crate) fn set_option<T>(fd: RawFd, level: c_int, name: c_int, value: &T) -> Result<(), i32> {
     let len = u32::try_from(size_of::<T>()).unwrap_or(u32::MAX);
     // SAFETY: the value has the size that is passed.
     let status = unsafe { setsockopt(fd, level, name, ptr::from_ref(value).cast(), len) };
@@ -301,7 +301,12 @@ fn set_option<T>(fd: RawFd, level: c_int, name: c_int, value: &T) -> Result<(), 
 }
 
 /// getsockopt into a value of any type.
-fn get_option<T>(fd: RawFd, level: c_int, name: c_int, value: &mut T) -> Result<(), i32> {
+pub(crate) fn get_option<T>(
+    fd: RawFd,
+    level: c_int,
+    name: c_int,
+    value: &mut T,
+) -> Result<(), i32> {
     let mut len = u32::try_from(size_of::<T>()).unwrap_or(u32::MAX);
     // SAFETY: the value has the size that is passed, and the kernel writes
     // at most that many bytes.
@@ -334,13 +339,27 @@ fn warn(text: &str) {
     let _ = writeln!(io::stderr(), "{text}");
 }
 
-/// An ioctl of the interface named in the request.
-fn ifreq_ioctl(fd: RawFd, request: c_ulong, device: &[u8], family: u16) -> Result<Ifreq, i32> {
-    let mut ifr = Ifreq::default();
-    // pcapint_strlcpy keeps room for the NUL.
-    for (to, from) in ifr.name.iter_mut().zip(device).take(IFNAMSIZ - 1) {
+/// The name of an interface in a request. pcapint_strlcpy keeps room for the
+/// NUL.
+pub(crate) fn copy_name(device: &[u8]) -> [u8; IFNAMSIZ] {
+    let mut name = [0; IFNAMSIZ];
+    for (to, from) in name.iter_mut().zip(device).take(IFNAMSIZ - 1) {
         *to = *from;
     }
+    name
+}
+
+/// An ioctl of the interface named in the request.
+pub(crate) fn ifreq_ioctl(
+    fd: RawFd,
+    request: c_ulong,
+    device: &[u8],
+    family: u16,
+) -> Result<Ifreq, i32> {
+    let mut ifr = Ifreq {
+        name: copy_name(device),
+        ..Ifreq::default()
+    };
     if let Some(slot) = ifr.data.get_mut(..2) {
         slot.copy_from_slice(&family.to_ne_bytes());
     }
@@ -353,7 +372,7 @@ fn ifreq_ioctl(fd: RawFd, request: c_ulong, device: &[u8], family: u16) -> Resul
 }
 
 /// The bytes of the union of a struct ifreq from an offset.
-fn ifr_field<const N: usize>(ifr: &Ifreq, at: usize) -> [u8; N] {
+pub(crate) fn ifr_field<const N: usize>(ifr: &Ifreq, at: usize) -> [u8; N] {
     let mut field = [0; N];
     if let Some(bytes) = ifr.data.get(at..at + N) {
         field.copy_from_slice(bytes);
@@ -518,8 +537,13 @@ struct Active {
     sysfs_dropped: Cell<i64>,
     stats: Cell<Stats>,
     netdown: bool,
-    /// The filter when the kernel does not run it.
+    /// The filter, which the program runs while `filter_in_userland` is set.
     userland: Option<crate::Userland>,
+    filter_in_userland: bool,
+    /// The frames of the ring after which the kernel has filtered all
+    /// packets, or 0.
+    blocks_to_filter_in_userland: usize,
+    ring: Ring,
     /// The packet, after room for a cooked header and a VLAN tag.
     buf: Vec<u8>,
 }
@@ -660,10 +684,6 @@ impl Linux {
         if sock.cooked && snapshot < i32::try_from(SLL2_HDR_LEN).unwrap_or_default() + 1 {
             snapshot = i32::try_from(SLL2_HDR_LEN).unwrap_or_default() + 1;
         }
-        // The ring of libpcap has the time of each packet, and here the
-        // socket gives it. A kernel without the option leaves the time of
-        // the system, which packet_time takes.
-        let _ = set_option(fd, SOL_SOCKET, SO_TIMESTAMPNS, &1_i32);
         // SAFETY: eventfd takes any arguments.
         let event = unsafe { eventfd(0, EFD_NONBLOCK | EFD_CLOEXEC) };
         if event < 0 {
@@ -671,15 +691,21 @@ impl Linux {
         }
         // SAFETY: the descriptor is new and nothing else owns it.
         let event = unsafe { OwnedFd::from_raw_fd(event) };
-        // The ring of libpcap has the size of the buffer, 2 MiB unless -B
-        // sets it. The socket queue takes its place. Without the right to
-        // force the size, the kernel limits it to net.core.rmem_max.
-        let buffer_size = self.settings.buffer_size.unwrap_or(2 * 1024 * 1024);
-        if set_option(fd, SOL_SOCKET, SO_RCVBUFFORCE, &buffer_size).is_err() {
-            let _ = set_option(fd, SOL_SOCKET, SO_RCVBUF, &buffer_size);
-        }
+        // pcap_set_buffer_size ignores what is not above 0.
+        let buffer_size = self.settings.buffer_size.filter(|&size| size > 0);
+        let request = Request {
+            device: &self.device,
+            linktype: sock.linktype,
+            cooked: sock.cooked,
+            snapshot,
+            immediate: self.settings.immediate,
+            timeout: self.settings.timeout.unwrap_or_default(),
+            buffer_size: buffer_size.unwrap_or(2 * 1024 * 1024),
+        };
+        let ring = Ring::new(fd, &request).map_err(|text| (PCAP_ERROR, text))?;
+        // The socket gets packets from here on, so all of them are in the
+        // ring.
         iface_bind(fd, sock.ifindex, ETH_P_ALL)?;
-        let size = usize::try_from(snapshot).unwrap_or_default();
         self.active = Some(Active {
             fd: sock.fd,
             event,
@@ -695,7 +721,10 @@ impl Linux {
             stats: Cell::default(),
             netdown: false,
             userland: None,
-            buf: vec![0; HEADROOM + size],
+            filter_in_userland: false,
+            blocks_to_filter_in_userland: 0,
+            ring,
+            buf: Vec::new(),
         });
         Ok(Some(status))
     }
@@ -782,6 +811,12 @@ impl Linux {
             Ok(()) | Err(ENOPROTOOPT) => {}
             Err(e) => return Err((PCAP_ERROR, errmsg(e, "setsockopt (PACKET_AUXDATA)"))),
         }
+        if self.settings.nano && set_option(raw, SOL_SOCKET, SO_TIMESTAMPNS, &1_i32).is_err() {
+            return Err((
+                PCAP_ERROR,
+                "setsockopt: unable to set SO_TIMESTAMPNS".to_owned(),
+            ));
+        }
         Ok(Some(sock))
     }
 
@@ -842,7 +877,8 @@ impl Linux {
     }
 
     /// pcap-linux.c, pcap_setfilter_linux. The kernel runs the program
-    /// when it can, and `userland` runs it otherwise.
+    /// when it can. `userland` runs it otherwise, and for the packets that
+    /// can be in the ring from before the filter.
     pub(crate) fn setfilter(
         &mut self,
         program: &[(u16, u8, u8, u32)],
@@ -852,7 +888,8 @@ impl Linux {
             return Err(statustostr(PCAP_ERROR_NOT_ACTIVATED));
         };
         let fd = a.fd.as_raw_fd();
-        let mut in_userland = true;
+        a.userland = Some(userland);
+        a.filter_in_userland = true;
         let kernel = if program.len() > usize::from(u16::MAX) {
             warn("Warning: Filter too complex for kernel");
             None
@@ -861,7 +898,7 @@ impl Linux {
         };
         if let Some(code) = kernel {
             match set_kernel_filter(fd, &code) {
-                Ok(()) => in_userland = false,
+                Ok(()) => a.filter_in_userland = false,
                 Err(KernelFilter::Fatal(text)) => return Err(text),
                 Err(KernelFilter::Failed(ENOMEM)) => warn(
                     "Warning: Couldn't allocate kernel memory for filter: try increasing net.core.optmem_max with sysctl",
@@ -872,12 +909,11 @@ impl Linux {
                 }
             }
         }
-        if in_userland {
-            reset_kernel_filter(fd).map_err(|e| errmsg(e, "can't remove kernel filter"))?;
-            a.userland = Some(userland);
-        } else {
-            a.userland = None;
+        if a.filter_in_userland {
+            return reset_kernel_filter(fd).map_err(|e| errmsg(e, "can't remove kernel filter"));
         }
+        a.blocks_to_filter_in_userland = a.ring.frames_before_filter();
+        a.filter_in_userland = true;
         Ok(())
     }
 
@@ -914,8 +950,8 @@ impl Linux {
     }
 
     /// The next packet that the filter accepts. pcap-linux.c,
-    /// pcap_read_linux_mmap_v3 with pcap_wait_for_frames_mmap and
-    /// pcap_handle_packet_mmap.
+    /// pcap_read_linux_mmap_v3 and pcap_read_linux_mmap_v2. The packet is a
+    /// copy, so its frame goes back to the kernel before the caller has it.
     pub(crate) fn next_packet(&mut self) -> Next<'_> {
         let Some(a) = self.active.as_mut() else {
             return Next::Error(statustostr(PCAP_ERROR_NOT_ACTIVATED));
@@ -924,19 +960,20 @@ impl Linux {
             if interrupt::take(a.event.as_raw_fd()) {
                 return Next::Break;
             }
-            if let Err(stop) = a.wait(&self.device) {
-                return stop;
-            }
-            match a.receive(self.direction) {
-                Ok(Some(header)) => {
-                    let start = header.1;
-                    let header = header.0;
-                    let end = start + header.caplen as usize;
-                    let data = a.buf.get(start..end).unwrap_or_default();
-                    return Next::Packet(header, data);
+            if !a.ring.ready() {
+                if let Err(stop) = a.wait(&self.device) {
+                    return stop;
                 }
-                Ok(None) => {}
+                continue;
+            }
+            let packet = match a.ring.read(a.cooked_len(), &mut a.buf) {
+                Ok(frame) => frame.and_then(|frame| a.handle_packet(&frame, self.direction)),
                 Err(text) => return Next::Error(text),
+            };
+            a.advance();
+            if let Some((header, start)) = packet {
+                let end = start + header.caplen as usize;
+                return Next::Packet(header, a.buf.get(start..end).unwrap_or_default());
             }
         }
     }
@@ -951,8 +988,9 @@ impl Drop for Linux {
 }
 
 impl Active {
-    /// pcap-linux.c, pcap_wait_for_frames_mmap: waits until the socket has
-    /// a packet. The error is what the reading gives.
+    /// pcap-linux.c, pcap_wait_for_frames_mmap: waits until the ring has
+    /// a packet, or for the time of the ring when that is 0. The error is
+    /// what the reading gives.
     fn wait(&mut self, device: &[u8]) -> Result<(), Next<'static>> {
         loop {
             let mut fds = [
@@ -969,7 +1007,12 @@ impl Active {
             ];
             // While the interface is down, libpcap looks at it every
             // millisecond.
-            let timeout = if self.netdown { 1 } else { -1 };
+            let poll_timeout = self.ring.poll_timeout();
+            let timeout = if self.netdown && poll_timeout != 0 {
+                1
+            } else {
+                poll_timeout
+            };
             // SAFETY: the array has two entries.
             let ret = unsafe { poll(fds.as_mut_ptr(), 2, timeout) };
             if ret < 0 {
@@ -984,6 +1027,9 @@ impl Active {
             }
             if ret > 0 {
                 let [sock, event] = fds;
+                if sock.revents == POLLIN {
+                    return Ok(());
+                }
                 if sock.revents != 0 {
                     if sock.revents & POLLNVAL != 0 {
                         return Err(Next::Error(
@@ -1013,9 +1059,6 @@ impl Active {
                                 "Error condition on packet socket",
                             )));
                         }
-                    }
-                    if sock.revents & POLLIN != 0 {
-                        return Ok(());
                     }
                 }
                 if event.revents & POLLIN != 0 {
@@ -1052,78 +1095,56 @@ impl Active {
                     }
                 }
             }
+            if poll_timeout == 0 {
+                return Ok(());
+            }
         }
     }
 
-    /// Reads one packet and builds it as pcap_handle_packet_mmap does.
-    /// Gives its header and where it starts in the buffer, or None for a
-    /// packet that is dropped or for an empty socket.
-    fn receive(&mut self, direction: i32) -> Result<Option<(Header, usize)>, String> {
-        let mut sll = SockaddrLl::default();
-        let mut control = Control([0; 128]);
-        let payload = self.buf.get_mut(HEADROOM..).unwrap_or_default();
-        let mut iov = Iovec {
-            base: payload.as_mut_ptr().cast(),
-            len: payload.len(),
-        };
-        let mut msg = Msghdr {
-            name: ptr::from_mut(&mut sll).cast(),
-            namelen: u32::try_from(size_of::<SockaddrLl>()).unwrap_or_default(),
-            iov: &mut iov,
-            iovlen: 1,
-            control: control.0.as_mut_ptr().cast(),
-            controllen: control.0.len(),
-            flags: 0,
-        };
-        // SAFETY: the message points to the address, the buffer and the
-        // control buffer with their sizes, which outlive the call.
-        let n = unsafe { recvmsg(self.fd.as_raw_fd(), &mut msg, MSG_TRUNC | MSG_DONTWAIT) };
-        if n < 0 {
-            return match errno() {
-                EAGAIN | EINTR => Ok(None),
-                ENETDOWN => {
-                    self.netdown = true;
-                    Ok(None)
-                }
-                e => Err(errmsg(e, "recvfrom")),
-            };
-        }
-        let received = usize::try_from(n).unwrap_or_default();
-        let tp_snaplen = received.min(self.buf.len() - HEADROOM);
-        let aux = parse_control(control.0.get(..msg.controllen).unwrap_or_default());
-        // Without the auxiliary data, which the kernel always gives, the
-        // packet keeps the length that recvmsg gives.
-        let tp_len = aux.map_or(received, |a| a.len as usize);
-        let packet = Packet { aux, tp_snaplen };
-        build_cooked(&mut self.buf, self.cooked.then_some(self.linktype), &sll);
-        if let Some(filter) = &self.userland {
-            // pcap_handle_packet_mmap runs the program on the packet with
-            // its cooked header and without the VLAN tag, and gives the tag
-            // in the auxiliary data. The length leaves the header out.
-            let hdr = self.cooked_len();
-            let data = self
-                .buf
-                .get(HEADROOM - hdr..HEADROOM + tp_snaplen)
-                .unwrap_or_default();
-            let vlan = aux
-                .filter(|a| a.vlan_tci != 0 || a.status & TP_STATUS_VLAN_VALID != 0)
-                .map(|a| a.vlan_tci & 0x0fff);
-            if !filter(data, u32::try_from(tp_len).unwrap_or(u32::MAX), vlan) {
-                return Ok(None);
+    /// Goes to the next packet of the ring. The program stops filtering
+    /// after the frames that can have packets from before the filter.
+    fn advance(&mut self) {
+        if self.ring.advance() && self.blocks_to_filter_in_userland != 0 {
+            self.blocks_to_filter_in_userland -= 1;
+            if self.blocks_to_filter_in_userland == 0 {
+                self.filter_in_userland = false;
             }
         }
-        if !check_direction(&sll, self.lo_ifindex, direction) {
-            return Ok(None);
+    }
+
+    /// Builds the packet in the buffer as pcap_handle_packet_mmap does.
+    /// Gives its header and where it starts, or None for a packet that is
+    /// dropped.
+    fn handle_packet(&mut self, frame: &Frame, direction: i32) -> Option<(Header, usize)> {
+        build_cooked(
+            &mut self.buf,
+            self.cooked.then_some(self.linktype),
+            &frame.sll,
+        );
+        if self.filter_in_userland
+            && let Some(filter) = &self.userland
+        {
+            // The program runs on the packet with its cooked header and
+            // without the VLAN tag, which it gets in the auxiliary data. The
+            // length leaves the header out.
+            let from = HEADROOM - self.cooked_len();
+            let data = self.buf.get(from..HEADROOM + frame.snaplen)?;
+            if !filter(data, frame.len, frame.vlan.map(|(tci, _)| tci & 0x0fff)) {
+                return None;
+            }
         }
-        let (start, caplen, len) = self.finish(&packet, tp_len);
-        let (sec, nsec) = packet_time(&control.0, msg.controllen);
+        if !check_direction(&frame.sll, self.lo_ifindex, direction) {
+            return None;
+        }
+        let (start, caplen, len) = self.finish(frame);
+        let nsec = i64::from(frame.nsec);
         let header = Header {
-            sec,
+            sec: i64::from(frame.sec),
             frac: if self.nano { nsec } else { nsec / 1000 },
             caplen,
             len,
         };
-        Ok(Some((header, start)))
+        Some((header, start))
     }
 
     /// The length of the cooked header of the capture.
@@ -1137,25 +1158,19 @@ impl Active {
 
     /// Puts a VLAN tag back and limits the length to the snapshot. Gives
     /// where the packet starts, its captured length and its length.
-    fn finish(&mut self, packet: &Packet, tp_len: usize) -> (usize, u32, u32) {
+    fn finish(&mut self, frame: &Frame) -> (usize, u32, u32) {
         let hdr = self.cooked_len();
         let mut start = HEADROOM - hdr;
-        let mut caplen = packet.tp_snaplen + hdr;
-        let mut len = tp_len + hdr;
-        if let (Some(aux), Some(offset)) = (packet.aux, self.vlan_offset)
-            && (aux.vlan_tci != 0 || aux.status & TP_STATUS_VLAN_VALID != 0)
-            && packet.tp_snaplen >= offset
+        let mut caplen = frame.snaplen + hdr;
+        let mut len = frame.len as usize + hdr;
+        if let (Some((tci, tpid)), Some(offset)) = (frame.vlan, self.vlan_offset)
+            && frame.snaplen >= offset
         {
             start -= VLAN_TAG_LEN;
             self.buf
                 .copy_within(start + VLAN_TAG_LEN..start + VLAN_TAG_LEN + offset, start);
-            let tpid = if aux.vlan_tpid != 0 || aux.status & TP_STATUS_VLAN_TPID_VALID != 0 {
-                aux.vlan_tpid
-            } else {
-                ETH_P_8021Q
-            };
             let [t0, t1] = tpid.to_be_bytes();
-            let [c0, c1] = aux.vlan_tci.to_be_bytes();
+            let [c0, c1] = tci.to_be_bytes();
             if let Some(tag) = self
                 .buf
                 .get_mut(start + offset..start + offset + VLAN_TAG_LEN)
@@ -1173,77 +1188,6 @@ impl Active {
             u32::try_from(len).unwrap_or(u32::MAX),
         )
     }
-}
-
-/// A received packet before its header is built.
-struct Packet {
-    aux: Option<Auxdata>,
-    tp_snaplen: usize,
-}
-
-/// linux/if_packet.h, struct tpacket_auxdata.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-struct Auxdata {
-    status: u32,
-    len: u32,
-    vlan_tci: u16,
-    vlan_tpid: u16,
-}
-
-/// The control messages of a packet: the auxiliary data of PACKET_AUXDATA
-/// and the time of SO_TIMESTAMPNS. struct cmsghdr has a 64-bit length and
-/// two ints, and each message starts at a multiple of 8.
-fn control_messages(control: &[u8]) -> impl Iterator<Item = (i32, i32, &[u8])> {
-    let mut at = 0;
-    std::iter::from_fn(move || {
-        let head = control.get(at..at + 16)?;
-        let len = usize::try_from(u64::from_ne_bytes(head.get(..8)?.try_into().ok()?)).ok()?;
-        let level = i32::from_ne_bytes(head.get(8..12)?.try_into().ok()?);
-        let kind = i32::from_ne_bytes(head.get(12..16)?.try_into().ok()?);
-        let data = control.get(at + 16..at + len.max(16))?;
-        at += len.checked_add(7)? & !7;
-        if len < 16 {
-            return None;
-        }
-        Some((level, kind, data))
-    })
-}
-
-/// The auxiliary data of a packet.
-fn parse_control(control: &[u8]) -> Option<Auxdata> {
-    control_messages(control)
-        .find(|&(level, kind, _)| level == SOL_PACKET && kind == PACKET_AUXDATA)
-        .and_then(|(_, _, data)| {
-            let u32_at = |i: usize| Some(u32::from_ne_bytes(data.get(i..i + 4)?.try_into().ok()?));
-            let u16_at = |i: usize| Some(u16::from_ne_bytes(data.get(i..i + 2)?.try_into().ok()?));
-            Some(Auxdata {
-                status: u32_at(0)?,
-                len: u32_at(4)?,
-                vlan_tci: u16_at(16)?,
-                vlan_tpid: u16_at(18)?,
-            })
-        })
-}
-
-/// The time of a packet in seconds and nanoseconds, from SO_TIMESTAMPNS,
-/// or the time of the system if the kernel gave none.
-fn packet_time(control: &[u8], len: usize) -> (i64, i64) {
-    let found = control_messages(control.get(..len).unwrap_or_default())
-        .find(|&(level, kind, _)| level == SOL_SOCKET && kind == SO_TIMESTAMPNS)
-        .and_then(|(_, _, data)| {
-            let sec = i64::from_ne_bytes(data.get(..8)?.try_into().ok()?);
-            let nsec = i64::from_ne_bytes(data.get(8..16)?.try_into().ok()?);
-            Some((sec, nsec))
-        });
-    found.unwrap_or_else(|| {
-        let now = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .unwrap_or_default();
-        (
-            i64::try_from(now.as_secs()).unwrap_or(i64::MAX),
-            i64::from(now.subsec_nanos()),
-        )
-    })
 }
 
 /// Writes the cooked header of SLL or SLL2 just before the packet, as
@@ -1351,8 +1295,8 @@ enum KernelFilter {
 
 /// pcap-linux.c, set_kernel_filter. A filter that rejects everything goes
 /// in first, the packets queued before it are read away, and then the
-/// program goes in, so no packet that the program rejects comes through.
-/// libpcap keeps the packets of its ring and filters them itself.
+/// program goes in. The packets that are in the ring stay there, and the
+/// program filters them itself.
 fn set_kernel_filter(fd: RawFd, code: &[SockFilter]) -> Result<(), KernelFilter> {
     let total = [SockFilter {
         code: 0x06, // BPF_RET | BPF_K
@@ -1458,30 +1402,157 @@ mod interrupt {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
+    use std::io::Write as _;
+    use std::path::Path;
+    use std::process::{Command, Stdio};
 
-    #[test]
-    fn the_structures_have_the_layout_of_linux() {
-        assert_eq!(size_of::<SockaddrLl>(), 20);
-        assert_eq!(size_of::<Ifreq>(), 40);
-        assert_eq!(size_of::<PacketMreq>(), 16);
-        assert_eq!(size_of::<SockFilter>(), 8);
-        assert_eq!(size_of::<SockFprog>(), 16);
-        assert_eq!(size_of::<Msghdr>(), 56);
-        assert_eq!(size_of::<Pollfd>(), 8);
+    use super::*;
+    use crate::ring::tests::Sent;
+
+    fn read(name: &str) -> String {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let path = root.join(name);
+        std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
     }
 
-    /// The texts of pcap_statustostr, read from pcap.c.
+    /// The names that only this crate has.
+    const OWN: &[&str] = &[
+        "OWN",
+        "HEADROOM",
+        "ARPHRD_OF_LIBPCAP",
+        "FIELDS_V2",
+        "FIELDS_V3",
+        "SOCKADDR_LL_LEN",
+    ];
+
+    /// The constants of a source file with their values in C. Fails on
+    /// a constant whose value is not a number, unless it is in [`OWN`].
+    fn constants(source: &str) -> Vec<(String, String)> {
+        let code = source.split("#[cfg(test)]").next().unwrap();
+        let mut found = Vec::new();
+        for line in code.lines() {
+            let line = line
+                .trim_start_matches("pub(crate) ")
+                .trim_start_matches("pub ");
+            let Some((name, rest)) = line
+                .strip_prefix("const ")
+                .and_then(|rest| rest.split_once(": "))
+            else {
+                continue;
+            };
+            if name.starts_with("fn ") || OWN.contains(&name) {
+                continue;
+            }
+            let value = rest.split_once(" = ").expect(line).1;
+            let value = value.split(';').next().unwrap().replace('_', "");
+            let value = value.replace("0o", "0");
+            let digits = value.trim_start_matches('-').trim_start_matches("0x");
+            assert!(digits.bytes().all(|b| b.is_ascii_hexdigit()), "{line}");
+            found.push((name.to_owned(), value));
+        }
+        found
+    }
+
+    /// The C compiler compares the constants and the structures of this
+    /// crate with the headers of Linux and of libpcap.
+    #[test]
+    fn the_constants_and_the_layouts_are_those_of_the_headers() {
+        let mut c = String::from("#define _GNU_SOURCE\n#include <stddef.h>\n");
+        for header in [
+            "errno.h",
+            "poll.h",
+            "sys/eventfd.h",
+            "sys/ioctl.h",
+            "sys/mman.h",
+            "sys/socket.h",
+            "sys/utsname.h",
+            "linux/ethtool.h",
+            "linux/filter.h",
+            "linux/if.h",
+            "linux/if_arp.h",
+            "linux/if_ether.h",
+            "linux/if_packet.h",
+            "linux/sockios.h",
+            "pcap/pcap.h",
+            "pcap/sll.h",
+            "pcap/vlan.h",
+        ] {
+            c += &format!("#include <{header}>\n");
+        }
+        // The two constants of the C files of libpcap.
+        for (name, file) in [
+            ("MAXIMUM_SNAPLEN", "upstream-libpcap/pcap-int.h"),
+            ("MAX_LINKHEADER_SIZE", "upstream-libpcap/pcap-linux.c"),
+        ] {
+            let define = format!("#define {name}");
+            let source = read(file);
+            c += source.lines().find(|l| l.starts_with(&define)).expect(name);
+            c.push('\n');
+        }
+        let mut count = 0;
+        for source in [
+            include_str!("lib.rs"),
+            include_str!("pcap_linux.rs"),
+            include_str!("ring.rs"),
+        ] {
+            for (name, value) in constants(source) {
+                c += &format!("_Static_assert({name} == {value}, \"{name}\");\n");
+                count += 1;
+            }
+        }
+        assert!(count > 100, "{count} constants");
+        for (record, size) in [
+            ("struct sockaddr_ll", size_of::<SockaddrLl>()),
+            ("struct ifreq", size_of::<Ifreq>()),
+            ("struct packet_mreq", size_of::<PacketMreq>()),
+            ("struct tpacket_stats", size_of::<TpacketStats>()),
+            ("struct sock_filter", size_of::<SockFilter>()),
+            ("struct sock_fprog", size_of::<SockFprog>()),
+            ("struct pollfd", size_of::<Pollfd>()),
+        ] {
+            c += &format!("_Static_assert(sizeof({record}) == {size}, \"{record}\");\n");
+        }
+        c += &crate::ring::tests::layout_asserts();
+
+        let include = concat!(env!("CARGO_MANIFEST_DIR"), "/../../upstream-libpcap");
+        let mut cc = Command::new("cc")
+            .args(["-fsyntax-only", "-x", "c", "-I", include, "-"])
+            .stdin(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .expect("the C compiler");
+        cc.stdin.take().unwrap().write_all(c.as_bytes()).unwrap();
+        let output = cc.wait_with_output().unwrap();
+        let errors = String::from_utf8_lossy(&output.stderr);
+        assert!(output.status.success(), "{errors}");
+    }
+
+    /// Each `case` of pcap_statustostr with its text, and the numbers of
+    /// the names from pcap.h.
     #[test]
     fn statuses_have_the_texts_of_libpcap() {
-        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../upstream-libpcap/pcap.c");
-        let Ok(source) = std::fs::read_to_string(path) else {
-            return;
+        let header = read("upstream-libpcap/pcap/pcap.h");
+        let number = |name: &str| -> i32 {
+            let mut lines = header.lines().map(str::split_whitespace);
+            let mut line = lines
+                .find(|line| line.clone().take(2).eq(["#define", name]))
+                .expect(name);
+            line.nth(2).unwrap().parse().expect(name)
         };
-        for status in -13..=3 {
-            let text = statustostr(status);
-            assert!(source.contains(&format!("\"{text}\"")), "{status}: {text}");
+        let source = read("upstream-libpcap/pcap.c");
+        let start = source.find("\npcap_statustostr(int").expect("the function");
+        let body = &source[start..];
+        let body = &body[..body.find("\n}\n").unwrap()];
+        let mut statuses = Vec::new();
+        for case in body.split("case ").skip(1) {
+            let (name, rest) = case.split_once(':').unwrap();
+            let text = rest.split('"').nth(1).unwrap();
+            let status = if name == "0" { 0 } else { number(name) };
+            assert_eq!(statustostr(status), text, "{name}");
+            statuses.push(status);
         }
+        statuses.sort_unstable();
+        assert_eq!(statuses, (-13..=3).collect::<Vec<_>>());
         assert_eq!(statustostr(-99), "Unknown error: -99");
         assert_eq!(statustostr(7), "Unknown warning: 7");
     }
@@ -1577,13 +1648,7 @@ mod tests {
     /// two lists of this module.
     #[test]
     fn the_hardware_types_are_those_of_libpcap() {
-        let path = concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../upstream-libpcap/pcap-linux.c"
-        );
-        let Ok(source) = std::fs::read_to_string(path) else {
-            return;
-        };
+        let source = read("upstream-libpcap/pcap-linux.c");
         let start = source.find("map_arphrd_to_dlt(pcap_t *handle").unwrap();
         let body = &source[start..];
         let body = &body[..body.find("\n}\n").unwrap()];
@@ -1592,92 +1657,107 @@ mod tests {
         assert_eq!(labels, ARPHRD_OF_LIBPCAP.len() + 14);
     }
 
-    #[test]
-    fn a_vlan_tag_goes_back_into_the_packet() {
-        let (fd, event) = (
-            new_socket(AF_INET, SOCK_DGRAM),
-            new_socket(AF_INET, SOCK_DGRAM),
-        );
-        let (Ok(fd), Ok(event)) = (fd, event) else {
-            return;
-        };
-        let mut a = Active {
-            fd,
-            event,
-            linktype: DLT_EN10MB,
+    /// A capture that reads a ring of the test.
+    fn capture(ring: Ring, linktype: i32, cooked: bool) -> Linux {
+        let socket = || new_socket(AF_INET, SOCK_DGRAM).unwrap();
+        let active = Active {
+            fd: socket(),
+            event: socket(),
+            linktype,
             dlt_list: Vec::new(),
-            cooked: false,
+            cooked,
             snapshot: 100,
             nano: false,
-            vlan_offset: Some(12),
+            vlan_offset: vlan_offset(linktype),
             lo_ifindex: 1,
             promisc: false,
             sysfs_dropped: Cell::new(0),
             stats: Cell::default(),
             netdown: false,
             userland: None,
-            buf: vec![0; HEADROOM + 100],
+            filter_in_userland: false,
+            blocks_to_filter_in_userland: 0,
+            ring,
+            buf: Vec::new(),
         };
-        let frame: Vec<u8> = (1..=16).collect();
-        a.buf[HEADROOM..HEADROOM + 16].copy_from_slice(&frame);
-        let aux = Auxdata {
-            status: TP_STATUS_VLAN_VALID,
-            len: 16,
-            vlan_tci: 0x0123,
-            vlan_tpid: 0,
-        };
-        let packet = Packet {
-            aux: Some(aux),
-            tp_snaplen: 16,
-        };
-        let (start, caplen, len) = a.finish(&packet, 16);
-        assert_eq!((caplen, len), (20, 20));
+        Linux {
+            device: b"test0".to_vec(),
+            settings: Settings::default(),
+            errbuf: String::new(),
+            direction: 0,
+            active: Some(active),
+        }
+    }
+
+    fn next(capture: &mut Linux) -> (Header, Vec<u8>) {
+        match capture.next_packet() {
+            Next::Packet(header, data) => (header, data.to_vec()),
+            Next::Break => panic!("break"),
+            Next::Error(text) => panic!("{text}"),
+        }
+    }
+
+    #[test]
+    fn a_vlan_tag_goes_back_into_the_packet() {
+        for v3 in [false, true] {
+            let mut ring = Ring::fake(v3, 2);
+            let data: Vec<u8> = (1..=16).collect();
+            let mut sent = Sent::new(&data);
+            (sent.tci, sent.len) = (0x0123, 1000);
+            ring.fill(0, &[sent]);
+            // The tag makes the packet longer than the snapshot.
+            let mut sent = Sent::new(&[9; 100]);
+            sent.tci = 1;
+            ring.fill(1, &[sent]);
+            let mut capture = capture(ring, DLT_EN10MB, false);
+            let (header, packet) = next(&mut capture);
+            assert_eq!((header.sec, header.frac), (1_700_000_000, 123_456));
+            assert_eq!((header.caplen, header.len), (20, 1004));
+            assert_eq!(
+                packet,
+                [
+                    1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 0x81, 0, 0x01, 0x23, 13, 14, 15, 16
+                ]
+            );
+            let (header, _) = next(&mut capture);
+            assert_eq!((header.caplen, header.len), (100, 104));
+        }
+    }
+
+    #[test]
+    fn a_cooked_packet_has_its_header() {
+        let mut ring = Ring::fake(true, 1);
+        let mut sent = Sent::new(&[0x45; 30]);
+        sent.sll = [17, 0, 8, 0, 7, 0, 0, 0, 1, 0, 4, 6, 1, 2, 3, 4, 5, 6, 0, 0];
+        ring.fill(0, &[sent]);
+        let mut capture = capture(ring, DLT_LINUX_SLL2, true);
+        let (header, packet) = next(&mut capture);
+        assert_eq!((header.caplen, header.len), (50, 50));
         assert_eq!(
-            a.buf[start..start + 20],
+            packet[..21],
             [
-                1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 0x81, 0, 0x01, 0x23, 13, 14, 15, 16
+                8, 0, 0, 0, 0, 0, 0, 7, 0, 1, 4, 6, 1, 2, 3, 4, 5, 6, 0, 0, 0x45
             ]
         );
     }
 
+    /// The program filters the blocks from before the filter, and the kernel
+    /// the later ones, so what is in them comes through as it is.
     #[test]
-    fn control_messages_give_the_auxiliary_data_and_the_time() {
-        let mut control = Vec::new();
-        let mut push = |level: i32, kind: i32, data: &[u8]| {
-            control.extend_from_slice(&(16 + data.len() as u64).to_ne_bytes());
-            control.extend_from_slice(&level.to_ne_bytes());
-            control.extend_from_slice(&kind.to_ne_bytes());
-            control.extend_from_slice(data);
-            while control.len() % 8 != 0 {
-                control.push(0);
-            }
-        };
-        let mut aux = Vec::new();
-        for v in [0x10_u32, 60, 60] {
-            aux.extend_from_slice(&v.to_ne_bytes());
-        }
-        for v in [14_u16, 14, 5, 0x88a8] {
-            aux.extend_from_slice(&v.to_ne_bytes());
-        }
-        push(SOL_PACKET, PACKET_AUXDATA, &aux);
-        let mut time = 1_700_000_000_i64.to_ne_bytes().to_vec();
-        time.extend_from_slice(&123_456_789_i64.to_ne_bytes());
-        push(SOL_SOCKET, SO_TIMESTAMPNS, &time);
-        let parsed = parse_control(&control).unwrap();
-        assert_eq!(
-            parsed,
-            Auxdata {
-                status: 0x10,
-                len: 60,
-                vlan_tci: 5,
-                vlan_tpid: 0x88a8
-            }
-        );
-        assert_eq!(
-            packet_time(&control, control.len()),
-            (1_700_000_000, 123_456_789)
-        );
-        // A length below the header ends the walk.
-        assert!(parse_control(&[1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 8, 0, 0, 0]).is_none());
+    fn the_program_filters_the_first_blocks() {
+        let mut ring = Ring::fake(true, 3);
+        let mut tagged = Sent::new(&[1; 40]);
+        (tagged.tci, tagged.len) = (0x2007, 60);
+        ring.fill(0, &[Sent::new(&[2; 40]), tagged, Sent::new(&[1; 40])]);
+        ring.fill(1, &[Sent::new(&[2; 41])]);
+        let mut capture = capture(ring, DLT_EN10MB, false);
+        let a = capture.active.as_mut().unwrap();
+        a.userland = Some(Box::new(|data, len, vlan| {
+            data == [1; 40] && len == 60 && vlan == Some(7)
+        }));
+        a.filter_in_userland = true;
+        a.blocks_to_filter_in_userland = 1;
+        assert_eq!(next(&mut capture).0.len, 64);
+        assert_eq!(next(&mut capture).1, [2; 41]);
     }
 }

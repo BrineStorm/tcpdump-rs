@@ -106,7 +106,7 @@ everything that reads a packet or a file are in `tcpdump-rs`, which forbids unsa
 | pcap/dlt.h, pcap-common.c | dlt.rs |
 | pcap/bpf.h | bpf.rs |
 | pcap.c, the types of time stamps | tstamp.rs |
-| pcap-linux.c | pcap_linux.rs of the crate tcpdump-capture |
+| pcap-linux.c | pcap_linux.rs and ring.rs of the crate tcpdump-capture |
 | the live capture on other systems and on CAN, DSA or wireless interfaces of Linux, `-D`, `-I` and the types of time stamps | libpcap, loaded by the crate tcpdump-capture |
 
 ## Tables
@@ -125,7 +125,8 @@ passing tests. The filter tests of libpcap run the same way, and their lists are
 **tests/FILTER_\*** files. The captures in **tests/printers**, **tests/smb**, **tests/signed** and
 **tests/regress** add cases that the original lacks, and their expected outputs come from a
 build of the original. Every six hours **maint/fuzz.py** damages packets of these captures for
-three hours on GitHub and compares the output of the port with a build of the original. Kani
+three hours on GitHub and compares the output of the port with a build of the original. On each
+push **maint/capture_compare.py** captures the same traffic with both on Linux. Kani
 proves on each push that the reads of packet bytes, the checksum, the destinations of IPv4 and
-IPv6 and the skipping of DNS names never panic on any input up to a small fixed size. See the README for the platforms and
-[PERFORMANCE.md](PERFORMANCE.md) for the speed.
+IPv6 and the skipping of DNS names never panic on any input up to a small fixed size. See the
+README for the platforms and [PERFORMANCE.md](PERFORMANCE.md) for the speed.

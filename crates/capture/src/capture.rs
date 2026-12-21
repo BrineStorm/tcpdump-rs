@@ -24,7 +24,7 @@ pub struct Capture {
 enum Backend {
     Pcap(Handle),
     #[cfg(own_capture)]
-    Linux(Linux),
+    Linux(Box<Linux>),
 }
 
 impl Capture {
@@ -37,14 +37,14 @@ impl Capture {
             // the numbers of -D, which the program turns into names.
             if device == b"any" || pcap_linux::interface_exists(device) {
                 return Ok(Capture {
-                    backend: Backend::Linux(Linux::new(device)),
+                    backend: Backend::Linux(Box::new(Linux::new(device))),
                 });
             }
             if crate::pcap::Pcap::get().is_err() {
                 // Without libpcap the activation tells there is no such
                 // device, as libpcap would.
                 return Ok(Capture {
-                    backend: Backend::Linux(Linux::new(device)),
+                    backend: Backend::Linux(Box::new(Linux::new(device))),
                 });
             }
         }

@@ -20,11 +20,14 @@ mod capture;
 mod pcap;
 #[cfg(own_capture)]
 mod pcap_linux;
+#[cfg(own_capture)]
+mod ring;
 
 pub use capture::{Capture, break_loop};
 
-/// A filter that the program runs on the data and the length of a packet,
-/// for a capture whose kernel can't run the compiled program. The third
+/// A filter that the program runs on the data and the length of a packet.
+/// The own capture of Linux uses it when the kernel can't run the compiled
+/// program, and for the packets that came in before the filter. The third
 /// argument is the VLAN of a tag that the kernel took out of the packet.
 pub type Userland = Box<dyn Fn(&[u8], u32, Option<u16>) -> bool>;
 
