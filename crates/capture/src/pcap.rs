@@ -194,6 +194,7 @@ impl Pcap {
     }
 
     /// pcap_findalldevs, with the list copied before it is freed.
+    #[cfg_attr(own_capture, allow(dead_code))]
     pub(crate) fn find_all_devices(&self) -> Result<Vec<Device>, String> {
         let mut list: *mut PcapIf = ptr::null_mut();
         let mut errbuf = [0 as c_char; PCAP_ERRBUF_SIZE];

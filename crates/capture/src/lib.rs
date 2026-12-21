@@ -17,6 +17,8 @@
 compile_error!("the layout of struct timeval is checked only on 64-bit Unix systems and Linux");
 
 mod capture;
+#[cfg(own_capture)]
+mod findalldevs;
 mod pcap;
 #[cfg(own_capture)]
 mod pcap_linux;
@@ -47,6 +49,7 @@ pub const PCAP_IF_LOOPBACK: u32 = 0x0000_0001;
 pub const PCAP_IF_UP: u32 = 0x0000_0002;
 pub const PCAP_IF_RUNNING: u32 = 0x0000_0004;
 pub const PCAP_IF_WIRELESS: u32 = 0x0000_0008;
+pub const PCAP_IF_NO_INJECT: u32 = 0x0000_0080;
 pub const PCAP_IF_CONNECTION_STATUS: u32 = 0x0000_0030;
 pub const PCAP_IF_CONNECTION_STATUS_UNKNOWN: u32 = 0x0000_0000;
 pub const PCAP_IF_CONNECTION_STATUS_CONNECTED: u32 = 0x0000_0010;
@@ -62,9 +65,17 @@ pub const PCAP_WARNING: i32 = 1;
 pub const PCAP_WARNING_PROMISC_NOTSUP: i32 = 2;
 
 /// The interfaces that libpcap can capture from, pcap_findalldevs. The error
-/// is the text of libpcap or the reason that libpcap can't be loaded.
+/// is the text of libpcap or the reason that libpcap can't be loaded. On
+/// Linux the list is that of libpcap 1.11.1 and needs no libpcap.
 pub fn find_all_devices() -> Result<Vec<Device>, String> {
-    pcap::Pcap::get()?.find_all_devices()
+    #[cfg(own_capture)]
+    {
+        findalldevs::find_all_devices()
+    }
+    #[cfg(not(own_capture))]
+    {
+        pcap::Pcap::get()?.find_all_devices()
+    }
 }
 
 /// The name and version of the libpcap that the capture loads,

@@ -590,6 +590,20 @@ fn ethtool_value(
     name: &str,
     eperm_ok: bool,
 ) -> Result<u32, String> {
+    ethtool(fd, device, cmd).or_else(|e| match e {
+        EOPNOTSUPP | EINVAL => Ok(0),
+        EPERM if eperm_ok => Ok(0),
+        e => {
+            let device = String::from_utf8_lossy(device);
+            let what = format!("{device}: SIOCETHTOOL({name}) ioctl failed");
+            Err(errmsg(e, &what))
+        }
+    })
+}
+
+/// The SIOCETHTOOL request of a command with a struct ethtool_value. Gives
+/// the value or the errno.
+pub(crate) fn ethtool(fd: RawFd, device: &[u8], cmd: u32) -> Result<u32, i32> {
     let mut value = EthtoolValue { cmd, data: 0 };
     let mut ifr = IfreqData {
         name: copy_name(device),
@@ -599,15 +613,7 @@ fn ethtool_value(
     // SAFETY: the request takes a struct ifreq whose data points to a struct
     // ethtool_value, and both outlive the call.
     if unsafe { ioctl(fd, SIOCETHTOOL, ptr::from_mut(&mut ifr)) } == -1 {
-        return match errno() {
-            EOPNOTSUPP | EINVAL => Ok(0),
-            EPERM if eperm_ok => Ok(0),
-            e => {
-                let device = String::from_utf8_lossy(device);
-                let what = format!("{device}: SIOCETHTOOL({name}) ioctl failed");
-                Err(errmsg(e, &what))
-            }
-        };
+        return Err(errno());
     }
     Ok(value.data)
 }

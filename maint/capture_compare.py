@@ -66,6 +66,7 @@ CASES = [
     ["-i", "any", "-e", "inbound"],
     ["-i", "any", "-e", "ifindex 1"],
     ["-e"],
+    ["-i", "1", "-e"],
     # These two go down and away during the capture.
     ["-i", "off0"],
     ["-i", "gone0"],
@@ -82,6 +83,9 @@ ERRORS = [
     ["-i", "v0", "-J"],
     ["-i", "v0", "nonsense"],
     ["-i", "down0", "-c", "1"],
+    ["-D"],
+    ["-i", "0"],
+    ["-i", "99"],
 ]
 
 
@@ -214,6 +218,8 @@ def main():
         "ip link add down0 type veth peer name down1",
         "ip link set v0 up",
         "ip link set v1 up",
+        # An alias, which the list of interfaces shows as v0.
+        "ip addr add 10.9.9.1/24 dev v0 label v0:5",
     ]:
         subprocess.run(command.split(), check=True)
     for name in ("v1", "v0"):

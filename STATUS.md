@@ -211,9 +211,10 @@ programs written by hand pass, 2 more are skipped.
   a packet socket, the kernel filter and the cooked headers of `any`. The packets come through
   the same ring as in libpcap, TPACKET_V3 or TPACKET_V2 with `--immediate-mode`, so the counters
   at the end agree. The program's filter runs on the packets when the kernel can't run it.
-  Monitor mode, `-j` and `-J` switch to libpcap, and `-D` and interface numbers still need it.
-  `maint/capture_compare.py` captures the same traffic with the port and the original and
-  compares the outputs of 47 command lines, and `ci.yml` runs it.
+  `findalldevs.rs` lists the interfaces for `-D`, interface numbers and a capture without `-i`
+  in the order of libpcap 1.11.1, with USB buses and netfilter queues. Monitor mode, `-j` and
+  `-J` switch to libpcap. `maint/capture_compare.py` captures the same traffic with the port
+  and the original and compares the outputs of 51 command lines, and `ci.yml` runs it.
 - CVEs. `maint/cve_corpus.py` links each CVE of the CHANGES file and the commits of the
   original to the tests that came with its fix and writes `tests/CVE.txt`. `maint/cve_pcaps.py`
   writes captures in `tests/cve` for fixes that came without a test. 160 of the 167 CVEs have
@@ -231,8 +232,7 @@ programs written by hand pass, 2 more are skipped.
 
 ## Next
 
-- A list of interfaces on Linux without libpcap, for `-D`, interface numbers and a capture
-  without `-i`.
+- Types of time stamps on Linux without libpcap, for `-j` and `-J`.
 
 ## Deliberate differences
 
@@ -271,8 +271,8 @@ programs written by hand pass, 2 more are skipped.
 - The own Linux capture misses the same packets as libpcap 1.11.1 at its start with `inbound`,
   `outbound`, `ifindex` or `vlan` with a number. The program filters the first blocks of the ring
   itself, and there those tests don't see what the kernel knows.
-- On Linux the list of interfaces comes from libpcap, so `-D`, an interface given by number
-  and a capture without `-i` need it.
+- The list of interfaces on Linux has what libpcap 1.11.1 built like the original lists. It
+  leaves out D-Bus, Bluetooth and RDMA devices, which libpcap of the system still captures from.
 - A name that is not an interface of the kernel goes to libpcap of the system, which may be
   older than 1.11.1 and print other error texts.
 - The own Linux capture reports monitor mode from sysfs. libpcap 1.11.1 built without libnl

@@ -42,10 +42,10 @@ pub(crate) const MAXIMUM_SNAPLEN: i32 = 262_144;
 
 // linux/socket.h, linux/if_packet.h, linux/if_ether.h and asm-generic,
 // the same on x86_64 and aarch64.
-const AF_INET: c_int = 2;
+pub(crate) const AF_INET: c_int = 2;
 const AF_PACKET: c_int = 17;
 pub(crate) const SOCK_DGRAM: c_int = 2;
-const SOCK_RAW: c_int = 3;
+pub(crate) const SOCK_RAW: c_int = 3;
 const SOCK_CLOEXEC: c_int = 0o2_000_000;
 pub(crate) const SOL_SOCKET: c_int = 1;
 pub(crate) const SOL_PACKET: c_int = 263;
@@ -88,12 +88,12 @@ const ENXIO: i32 = 6;
 const EAGAIN: i32 = 11;
 pub(crate) const ENOMEM: i32 = 12;
 const EACCES: i32 = 13;
-const ENODEV: i32 = 19;
+pub(crate) const ENODEV: i32 = 19;
 pub(crate) const EINVAL: i32 = 22;
 const ENONET: i32 = 64;
 pub(crate) const ENOPROTOOPT: i32 = 92;
 pub(crate) const EOPNOTSUPP: i32 = 95;
-const EAFNOSUPPORT: i32 = 97;
+pub(crate) const EAFNOSUPPORT: i32 = 97;
 const EADDRNOTAVAIL: i32 = 99;
 const ENETDOWN: i32 = 100;
 
@@ -117,7 +117,7 @@ const ARPHRD_CAN: u16 = 280;
 const ARPHRD_PPP: u16 = 512;
 const ARPHRD_RAWHDLC: u16 = 518;
 const ARPHRD_TUNNEL: u16 = 768;
-const ARPHRD_LOOPBACK: u16 = 772;
+pub(crate) const ARPHRD_LOOPBACK: u16 = 772;
 const ARPHRD_SIT: u16 = 776;
 const ARPHRD_NONE: u16 = 0xfffe;
 
@@ -283,8 +283,13 @@ pub(crate) fn errmsg(errno: i32, what: &str) -> String {
 
 /// A socket of the kernel, closed when it is dropped.
 fn new_socket(domain: c_int, kind: c_int) -> Result<OwnedFd, i32> {
+    socket_of(domain, kind, 0)
+}
+
+/// A socket of the kernel with a protocol, closed when it is dropped.
+pub(crate) fn socket_of(domain: c_int, kind: c_int, protocol: c_int) -> Result<OwnedFd, i32> {
     // SAFETY: socket takes any arguments.
-    let fd = unsafe { socket(domain, kind | SOCK_CLOEXEC, 0) };
+    let fd = unsafe { socket(domain, kind | SOCK_CLOEXEC, protocol) };
     if fd < 0 {
         return Err(errno());
     }
@@ -396,7 +401,7 @@ pub(crate) fn interface_exists(device: &[u8]) -> bool {
 }
 
 /// A file of the interface in /sys/class/net.
-fn sysfs(device: &[u8], file: &str) -> std::path::PathBuf {
+pub(crate) fn sysfs(device: &[u8], file: &str) -> std::path::PathBuf {
     use std::os::unix::ffi::OsStrExt;
     let mut path = std::path::PathBuf::from("/sys/class/net");
     path.push(std::ffi::OsStr::from_bytes(device));
@@ -1472,6 +1477,7 @@ mod tests {
             "linux/if_arp.h",
             "linux/if_ether.h",
             "linux/if_packet.h",
+            "linux/netlink.h",
             "linux/sockios.h",
             "pcap/pcap.h",
             "pcap/sll.h",
@@ -1494,6 +1500,7 @@ mod tests {
             include_str!("lib.rs"),
             include_str!("pcap_linux.rs"),
             include_str!("ring.rs"),
+            include_str!("findalldevs.rs"),
         ] {
             for (name, value) in constants(source) {
                 c += &format!("_Static_assert({name} == {value}, \"{name}\");\n");
@@ -1513,6 +1520,7 @@ mod tests {
             c += &format!("_Static_assert(sizeof({record}) == {size}, \"{record}\");\n");
         }
         c += &crate::ring::tests::layout_asserts();
+        c += &crate::findalldevs::tests::layout_asserts();
 
         let include = concat!(env!("CARGO_MANIFEST_DIR"), "/../../upstream-libpcap");
         let mut cc = Command::new("cc")
