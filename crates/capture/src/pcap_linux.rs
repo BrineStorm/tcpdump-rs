@@ -13,7 +13,12 @@ use std::io;
 use std::os::fd::{AsRawFd, FromRawFd, OwnedFd, RawFd};
 use std::ptr;
 
-use crate::ring::{Frame, Request, Ring};
+use crate::ring::{
+    Frame, HWTSTAMP_FILTER_ALL, PCAP_TSTAMP_ADAPTER, PCAP_TSTAMP_ADAPTER_UNSYNCED,
+    PCAP_TSTAMP_HOST, PCAP_WARNING_TSTAMP_TYPE_NOTSUP, Request, Ring, SIOCETHTOOL,
+    SOF_TIMESTAMPING_RAW_HARDWARE, SOF_TIMESTAMPING_SOFTWARE, SOF_TIMESTAMPING_SYS_HARDWARE,
+    ifreq_data,
+};
 use crate::{
     Header, Next, PCAP_ERROR, PCAP_ERROR_CAPTURE_NOTSUP, PCAP_ERROR_NO_SUCH_DEVICE,
     PCAP_ERROR_PERM_DENIED, PCAP_WARNING, PCAP_WARNING_PROMISC_NOTSUP, Stats,
@@ -400,6 +405,86 @@ pub(crate) fn interface_exists(device: &[u8]) -> bool {
     unsafe { if_nametoindex(name.as_ptr()) != 0 }
 }
 
+/// linux/ethtool.h, struct ethtool_ts_info.
+#[repr(C)]
+#[derive(Default)]
+struct EthtoolTsInfo {
+    cmd: u32,
+    so_timestamping: u32,
+    phc_index: i32,
+    tx_types: u32,
+    tx_reserved: [u32; 3],
+    rx_filters: u32,
+    rx_reserved: [u32; 3],
+}
+
+// linux/socket.h, linux/netlink.h, linux/sockios.h and linux/ethtool.h.
+const AF_UNIX: c_int = 1;
+const AF_INET6: c_int = 10;
+pub(crate) const AF_NETLINK: c_int = 16;
+const NETLINK_GENERIC: c_int = 16;
+const SIOCGIFNAME: c_ulong = 0x8910;
+const ETHTOOL_GET_TS_INFO: u32 = 0x41;
+
+/// pcap-linux.c, sof_ts_type_map.
+const SOF_TS_TYPE_MAP: [(u32, i32); 3] = [
+    (SOF_TIMESTAMPING_SOFTWARE, PCAP_TSTAMP_HOST),
+    (SOF_TIMESTAMPING_SYS_HARDWARE, PCAP_TSTAMP_ADAPTER),
+    (SOF_TIMESTAMPING_RAW_HARDWARE, PCAP_TSTAMP_ADAPTER_UNSYNCED),
+];
+
+/// pcap-linux.c, get_if_ioctl_socket. A socket for the requests about
+/// interfaces, which works without the rights to capture.
+pub(crate) fn get_if_ioctl_socket() -> Result<OwnedFd, i32> {
+    if let Ok(fd) = socket_of(AF_NETLINK, SOCK_RAW, NETLINK_GENERIC) {
+        // A netlink socket of a kernel before 4.6 has no requests about
+        // interfaces.
+        match ifreq_ioctl(fd.as_raw_fd(), SIOCGIFNAME, b"", 0) {
+            Err(EOPNOTSUPP) => {}
+            _ => return Ok(fd),
+        }
+    }
+    socket_of(AF_UNIX, SOCK_RAW, 0)
+        .or_else(|_| socket_of(AF_INET6, SOCK_DGRAM, 0))
+        .or_else(|_| socket_of(AF_INET, SOCK_DGRAM, 0))
+}
+
+/// pcap-linux.c, iface_get_ts_types, the types of time stamps that the
+/// driver has for all packets. Empty for the time of the host only.
+fn iface_get_ts_types(device: &[u8]) -> Result<Vec<i32>, String> {
+    // Time stamps of the adapter can't be turned on for all interfaces.
+    if device == b"any" {
+        return Ok(Vec::new());
+    }
+    let fd = get_if_ioctl_socket()
+        .map_err(|e| errmsg(e, "socket for SIOCETHTOOL(ETHTOOL_GET_TS_INFO)"))?;
+    let mut info = EthtoolTsInfo {
+        cmd: ETHTOOL_GET_TS_INFO,
+        ..EthtoolTsInfo::default()
+    };
+    // SAFETY: the request writes a struct ethtool_ts_info.
+    match unsafe { ifreq_data(fd.as_raw_fd(), SIOCETHTOOL, device, &mut info) } {
+        Ok(()) => {}
+        // The kernel or the driver can't tell, so all types are possible.
+        Err(EOPNOTSUPP | EINVAL) => return Ok(SOF_TS_TYPE_MAP.map(|(_, t)| t).to_vec()),
+        // The activation tells that there is no such device.
+        Err(ENODEV) => return Ok(Vec::new()),
+        Err(e) => {
+            let device = String::from_utf8_lossy(device);
+            let what = format!("{device}: SIOCETHTOOL(ETHTOOL_GET_TS_INFO) ioctl failed");
+            return Err(errmsg(e, &what));
+        }
+    }
+    if info.rx_filters & (1 << HWTSTAMP_FILTER_ALL) == 0 {
+        return Ok(Vec::new());
+    }
+    Ok(SOF_TS_TYPE_MAP
+        .iter()
+        .filter(|(sof, _)| info.so_timestamping & sof != 0)
+        .map(|&(_, tstamp_type)| tstamp_type)
+        .collect())
+}
+
 /// A file of the interface in /sys/class/net.
 pub(crate) fn sysfs(device: &[u8], file: &str) -> std::path::PathBuf {
     use std::os::unix::ffi::OsStrExt;
@@ -512,6 +597,7 @@ pub(crate) struct Settings {
     pub(crate) rfmon: bool,
     pub(crate) timeout: Option<i32>,
     pub(crate) buffer_size: Option<i32>,
+    pub(crate) tstamp_type: Option<i32>,
 }
 
 /// A capture before and after its activation, the `pcap_t` of pcap-linux.c.
@@ -522,6 +608,9 @@ pub(crate) struct Linux {
     pub(crate) errbuf: String,
     /// pcap_setdirection, a `pcap_direction_t`.
     pub(crate) direction: i32,
+    /// The types of time stamps of iface_get_ts_types. Empty for the time
+    /// of the host only.
+    tstamp_types: Vec<i32>,
     active: Option<Active>,
 }
 
@@ -630,13 +719,40 @@ struct Socket {
 }
 
 impl Linux {
-    pub(crate) fn new(device: &[u8]) -> Linux {
-        Linux {
+    /// pcap-linux.c, pcapint_create_interface. The error is that of
+    /// iface_get_ts_types.
+    pub(crate) fn new(device: &[u8]) -> Result<Linux, String> {
+        Ok(Linux {
             device: device.to_vec(),
             settings: Settings::default(),
             errbuf: String::new(),
             direction: 0,
+            tstamp_types: iface_get_ts_types(device)?,
             active: None,
+        })
+    }
+
+    /// pcap.c, pcap_set_tstamp_type.
+    pub(crate) fn set_tstamp_type(&mut self, tstamp_type: i32) -> i32 {
+        let known = if self.tstamp_types.is_empty() {
+            tstamp_type == PCAP_TSTAMP_HOST
+        } else {
+            self.tstamp_types.contains(&tstamp_type)
+        };
+        if !known {
+            return PCAP_WARNING_TSTAMP_TYPE_NOTSUP;
+        }
+        self.settings.tstamp_type = Some(tstamp_type);
+        0
+    }
+
+    /// pcap.c, pcap_list_tstamp_types, which gives the time of the host
+    /// for an empty list.
+    pub(crate) fn list_tstamp_types(&self) -> Vec<i32> {
+        if self.tstamp_types.is_empty() {
+            vec![PCAP_TSTAMP_HOST]
+        } else {
+            self.tstamp_types.clone()
         }
     }
 
@@ -706,8 +822,13 @@ impl Linux {
             immediate: self.settings.immediate,
             timeout: self.settings.timeout.unwrap_or_default(),
             buffer_size: buffer_size.unwrap_or(2 * 1024 * 1024),
+            tstamp_type: self.settings.tstamp_type,
         };
-        let ring = Ring::new(fd, &request).map_err(|text| (PCAP_ERROR, text))?;
+        let (ring, ring_status) = Ring::new(fd, &request)?;
+        // A warning of setup_mmapped takes the place of the status so far.
+        if ring_status > 0 {
+            status = ring_status;
+        }
         // The socket gets packets from here on, so all of them are in the
         // ring.
         iface_bind(fd, sock.ifindex, ETH_P_ALL)?;
@@ -1428,6 +1549,7 @@ mod tests {
         "FIELDS_V2",
         "FIELDS_V3",
         "SOCKADDR_LL_LEN",
+        "SOF_TS_TYPE_MAP",
     ];
 
     /// The constants of a source file with their values in C. Fails on
@@ -1477,6 +1599,7 @@ mod tests {
             "linux/if_arp.h",
             "linux/if_ether.h",
             "linux/if_packet.h",
+            "linux/net_tstamp.h",
             "linux/netlink.h",
             "linux/sockios.h",
             "pcap/pcap.h",
@@ -1516,6 +1639,7 @@ mod tests {
             ("struct sock_filter", size_of::<SockFilter>()),
             ("struct sock_fprog", size_of::<SockFprog>()),
             ("struct pollfd", size_of::<Pollfd>()),
+            ("struct ethtool_ts_info", size_of::<EthtoolTsInfo>()),
         ] {
             c += &format!("_Static_assert(sizeof({record}) == {size}, \"{record}\");\n");
         }
@@ -1693,6 +1817,7 @@ mod tests {
             settings: Settings::default(),
             errbuf: String::new(),
             direction: 0,
+            tstamp_types: Vec::new(),
             active: Some(active),
         }
     }

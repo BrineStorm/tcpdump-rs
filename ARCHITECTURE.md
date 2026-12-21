@@ -108,7 +108,7 @@ everything that reads a packet or a file are in `tcpdump-rs`, which forbids unsa
 | pcap.c, the types of time stamps | tstamp.rs |
 | pcap-linux.c | pcap_linux.rs and ring.rs of the crate tcpdump-capture |
 | pcap.c, fad-getad.c and the lists of devices of pcap-linux.c, pcap-usb-linux.c and pcap-netfilter-linux.c | findalldevs.rs of the crate tcpdump-capture |
-| the live capture on other systems and on CAN, DSA or wireless interfaces of Linux, `-D` outside 64-bit Linux, `-I` and the types of time stamps | libpcap, loaded by the crate tcpdump-capture |
+| the live capture on other systems and on CAN, DSA or wireless interfaces of Linux, `-I`, and `-D`, `-j` and `-J` outside 64-bit Linux | libpcap, loaded by the crate tcpdump-capture |
 
 ## Tables
 

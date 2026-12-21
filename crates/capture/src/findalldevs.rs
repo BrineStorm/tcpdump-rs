@@ -4,13 +4,13 @@
 //! USB buses of pcap-usb-linux.c and the netfilter queues of
 //! pcap-netfilter-linux.c, and lacks D-Bus, Bluetooth and RDMA.
 
-use std::ffi::{CStr, c_char, c_int, c_uint, c_ulong, c_void};
-use std::os::fd::{AsRawFd, OwnedFd};
+use std::ffi::{CStr, c_char, c_int, c_uint, c_void};
+use std::os::fd::AsRawFd;
 use std::ptr;
 
 use crate::pcap_linux::{
-    AF_INET, ARPHRD_LOOPBACK, EAFNOSUPPORT, EINVAL, ENODEV, EOPNOTSUPP, EPERM, SOCK_DGRAM,
-    SOCK_RAW, errmsg, errno, ifreq_ioctl, socket_of, sysfs,
+    AF_NETLINK, ARPHRD_LOOPBACK, EAFNOSUPPORT, EINVAL, ENODEV, EOPNOTSUPP, EPERM, SOCK_RAW, errmsg,
+    errno, get_if_ioctl_socket, socket_of, sysfs,
 };
 use crate::{
     Device, PCAP_IF_CONNECTION_STATUS, PCAP_IF_CONNECTION_STATUS_CONNECTED,
@@ -18,20 +18,15 @@ use crate::{
     PCAP_IF_LOOPBACK, PCAP_IF_NO_INJECT, PCAP_IF_RUNNING, PCAP_IF_UP, PCAP_IF_WIRELESS,
 };
 
-// linux/socket.h and linux/netlink.h.
-const AF_UNIX: c_int = 1;
-const AF_INET6: c_int = 10;
-const AF_NETLINK: c_int = 16;
+// linux/netlink.h.
 const NETLINK_NETFILTER: c_int = 12;
-const NETLINK_GENERIC: c_int = 16;
 
 // linux/if.h, the flags of an interface.
 const IFF_UP: c_uint = 0x1;
 const IFF_LOOPBACK: c_uint = 0x8;
 const IFF_RUNNING: c_uint = 0x40;
 
-// linux/sockios.h and linux/ethtool.h.
-const SIOCGIFNAME: c_ulong = 0x8910;
+// linux/ethtool.h.
 const ETHTOOL_GLINK: u32 = 0xa;
 
 // asm-generic/errno.h.
@@ -177,22 +172,6 @@ fn add_dev(list: &mut Vec<Device>, name: &[u8], flags: u32, description: Option<
         .position(|next| merit < get_figure_of_merit(next))
         .unwrap_or(list.len());
     list.insert(at, dev);
-}
-
-/// pcap-linux.c, get_if_ioctl_socket. A socket for the requests about
-/// interfaces, which works without the rights to capture.
-fn get_if_ioctl_socket() -> Result<OwnedFd, i32> {
-    if let Ok(fd) = socket_of(AF_NETLINK, SOCK_RAW, NETLINK_GENERIC) {
-        // A netlink socket of a kernel before 4.6 has no requests about
-        // interfaces.
-        match ifreq_ioctl(fd.as_raw_fd(), SIOCGIFNAME, b"", 0) {
-            Err(EOPNOTSUPP) => {}
-            _ => return Ok(fd),
-        }
-    }
-    socket_of(AF_UNIX, SOCK_RAW, 0)
-        .or_else(|_| socket_of(AF_INET6, SOCK_DGRAM, 0))
-        .or_else(|_| socket_of(AF_INET, SOCK_DGRAM, 0))
 }
 
 /// pcap-linux.c, get_if_flags, whether the interface is wireless and whether

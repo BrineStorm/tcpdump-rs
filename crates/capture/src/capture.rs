@@ -11,9 +11,6 @@ use crate::pcap_linux::{self, Activated, Linux};
 /// pcap/pcap.h, PCAP_ERROR_RFMON_NOTSUP.
 #[cfg(own_capture)]
 const PCAP_ERROR_RFMON_NOTSUP: i32 = -6;
-/// pcap/pcap.h, PCAP_WARNING_TSTAMP_TYPE_NOTSUP.
-#[cfg(own_capture)]
-const PCAP_WARNING_TSTAMP_TYPE_NOTSUP: i32 = 3;
 
 /// A capture from an interface, `pcap_t`. The calls are those of libpcap
 /// with the same statuses and texts.
@@ -35,16 +32,14 @@ impl Capture {
             // An interface of the kernel, or any of them. The other names
             // of libpcap, such as usbmon or dbus, need libpcap, and so do
             // the numbers of -D, which the program turns into names.
-            if device == b"any" || pcap_linux::interface_exists(device) {
+            // Without libpcap the activation tells there is no such
+            // device, as libpcap would.
+            if device == b"any"
+                || pcap_linux::interface_exists(device)
+                || crate::pcap::Pcap::get().is_err()
+            {
                 return Ok(Capture {
-                    backend: Backend::Linux(Box::new(Linux::new(device))),
-                });
-            }
-            if crate::pcap::Pcap::get().is_err() {
-                // Without libpcap the activation tells there is no such
-                // device, as libpcap would.
-                return Ok(Capture {
-                    backend: Backend::Linux(Box::new(Linux::new(device))),
+                    backend: Backend::Linux(Box::new(Linux::new(device)?)),
                 });
             }
         }
@@ -84,6 +79,9 @@ impl Capture {
         }
         if let Some(size) = s.buffer_size {
             let _ = handle.set_buffer_size(size);
+        }
+        if let Some(tstamp_type) = s.tstamp_type {
+            let _ = handle.set_tstamp_type(tstamp_type);
         }
         self.backend = Backend::Pcap(handle);
         Ok(())
@@ -221,39 +219,22 @@ impl Capture {
         }
     }
 
-    /// pcap_set_tstamp_type, or the error when libpcap lacks it. libpcap
-    /// asks the driver for the types, so the capture moves to libpcap.
+    /// pcap_set_tstamp_type, or the error when libpcap lacks it.
     pub fn set_tstamp_type(&mut self, tstamp_type: i32) -> Result<i32, String> {
-        #[cfg(own_capture)]
-        if self.switch_to_libpcap().is_err() {
-            // pcap_set_tstamp_type without a list of types takes only the
-            // time of the host.
-            return Ok(if tstamp_type == 0 {
-                0
-            } else {
-                PCAP_WARNING_TSTAMP_TYPE_NOTSUP
-            });
-        }
         match &mut self.backend {
             Backend::Pcap(h) => h.set_tstamp_type(tstamp_type),
             #[cfg(own_capture)]
-            Backend::Linux(_) => Ok(0),
+            Backend::Linux(own) => Ok(own.set_tstamp_type(tstamp_type)),
         }
     }
 
     /// pcap_list_tstamp_types. The error is the text of pcap_geterr, or
     /// the error when libpcap lacks the function.
     pub fn list_tstamp_types(&mut self) -> Result<Vec<i32>, String> {
-        #[cfg(own_capture)]
-        if self.switch_to_libpcap().is_err() {
-            // pcap.c, pcap_list_tstamp_types gives the time of the host
-            // when the list is empty.
-            return Ok(vec![0]);
-        }
         match &mut self.backend {
             Backend::Pcap(h) => h.list_tstamp_types(),
             #[cfg(own_capture)]
-            Backend::Linux(_) => Ok(Vec::new()),
+            Backend::Linux(own) => Ok(own.list_tstamp_types()),
         }
     }
 

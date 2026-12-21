@@ -17,6 +17,7 @@ use crate::pcap_linux::{
     MAXIMUM_SNAPLEN, SLL2_HDR_LEN, SOCK_DGRAM, SOL_PACKET, SOL_SOCKET, SockaddrLl, VLAN_TAG_LEN,
     copy_name, errmsg, errno, get_option, ifr_field, ifreq_ioctl, set_option,
 };
+use crate::{PCAP_ERROR, PCAP_ERROR_PERM_DENIED};
 
 // linux/if_packet.h.
 const PACKET_RX_RING: c_int = 5;
@@ -39,7 +40,7 @@ const MAP_SHARED: c_int = 0x01;
 
 // linux/sockios.h and linux/ethtool.h.
 const SIOCGIFMTU: c_ulong = 0x8921;
-const SIOCETHTOOL: c_ulong = 0x8946;
+pub(crate) const SIOCETHTOOL: c_ulong = 0x8946;
 const ETHTOOL_GTSO: u32 = 0x1e;
 const ETHTOOL_GUFO: u32 = 0x21;
 const ETHTOOL_GGSO: u32 = 0x23;
@@ -118,9 +119,32 @@ struct EthtoolValue {
 #[repr(C)]
 struct IfreqData {
     name: [u8; IFNAMSIZ],
-    data: *mut EthtoolValue,
+    data: *mut c_void,
     rest: [u8; 16],
 }
+
+/// linux/net_tstamp.h, struct hwtstamp_config.
+#[repr(C)]
+struct HwtstampConfig {
+    flags: c_int,
+    tx_type: c_int,
+    rx_filter: c_int,
+}
+
+// linux/sockios.h, linux/if_packet.h, linux/net_tstamp.h and pcap/pcap.h,
+// for the time stamps of the adapter.
+const SIOCSHWTSTAMP: c_ulong = 0x89b0;
+const PACKET_TIMESTAMP: c_int = 17;
+const HWTSTAMP_TX_ON: c_int = 1;
+pub(crate) const HWTSTAMP_FILTER_ALL: c_int = 1;
+pub(crate) const SOF_TIMESTAMPING_SOFTWARE: u32 = 0x10;
+pub(crate) const SOF_TIMESTAMPING_SYS_HARDWARE: u32 = 0x20;
+pub(crate) const SOF_TIMESTAMPING_RAW_HARDWARE: u32 = 0x40;
+pub(crate) const PCAP_TSTAMP_HOST: i32 = 0;
+pub(crate) const PCAP_TSTAMP_ADAPTER: i32 = 3;
+pub(crate) const PCAP_TSTAMP_ADAPTER_UNSYNCED: i32 = 4;
+pub(crate) const PCAP_WARNING_TSTAMP_TYPE_NOTSUP: i32 = 3;
+const ERANGE: i32 = 34;
 
 /// sys/utsname.h, struct utsname of Linux.
 #[repr(C)]
@@ -246,6 +270,8 @@ pub(crate) struct Request<'a> {
     pub(crate) timeout: i32,
     /// The size of the ring in bytes, above 0.
     pub(crate) buffer_size: i32,
+    /// pcap_set_tstamp_type, when it was called.
+    pub(crate) tstamp_type: Option<i32>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -296,25 +322,32 @@ const SOCKADDR_LL_LEN: u32 = 20;
 
 impl Ring {
     /// pcap-linux.c, setup_mmapped with prepare_tpacket_socket and
-    /// create_ring.
-    pub(crate) fn new(fd: RawFd, request: &Request) -> Result<Ring, String> {
-        let (version, hdrlen) = prepare(fd, request.immediate)?;
+    /// create_ring. Gives the ring with the status of create_ring, 0 or a
+    /// warning.
+    pub(crate) fn new(fd: RawFd, request: &Request) -> Result<(Ring, i32), (i32, String)> {
+        let error = |text| (PCAP_ERROR, text);
+        let (version, hdrlen) = prepare(fd, request.immediate).map_err(error)?;
         let mut reserve = VLAN_TAG_LEN;
         if request.cooked {
             reserve += SLL2_HDR_LEN - 16;
         }
         let reserve = u32::try_from(reserve).unwrap_or_default();
         set_option(fd, SOL_PACKET, PACKET_RESERVE, &reserve)
-            .map_err(|e| errmsg(e, "setsockopt (PACKET_RESERVE)"))?;
+            .map_err(|e| error(errmsg(e, "setsockopt (PACKET_RESERVE)")))?;
         let frame_size = match version {
             Version::V3 => u32::try_from(MAXIMUM_SNAPLEN).unwrap_or_default(),
             Version::V2 => {
-                let data = frame_data(fd, request)?;
+                let data = frame_data(fd, request).map_err(error)?;
                 let mut kind: c_int = 0;
                 get_option(fd, SOL_SOCKET, SO_TYPE, &mut kind)
-                    .map_err(|e| errmsg(e, "getsockopt (SO_TYPE)"))?;
+                    .map_err(|e| error(errmsg(e, "getsockopt (SO_TYPE)")))?;
                 frame_size_v2(hdrlen, reserve, kind == SOCK_DGRAM, data)
             }
+        };
+        let status = match request.tstamp_type {
+            Some(PCAP_TSTAMP_ADAPTER) => adapter_time_stamps(fd, request.device, true)?,
+            Some(PCAP_TSTAMP_ADAPTER_UNSYNCED) => adapter_time_stamps(fd, request.device, false)?,
+            _ => 0,
         };
         // SAFETY: getpagesize takes no arguments.
         let page = u32::try_from(unsafe { getpagesize() }).unwrap_or(4096);
@@ -334,15 +367,16 @@ impl Ring {
                         req.frame_nr / 20
                     };
                 }
-                Err(e) => return Err(errmsg(e, "can't create rx ring on packet socket")),
+                Err(e) => return Err(error(errmsg(e, "can't create rx ring on packet socket"))),
             }
         }
         // The kernel frees the ring with the socket, so an error needs no
         // destroy_ring.
         let len = req.block_nr as usize * req.block_size as usize;
-        let map = Map::new(fd, MAP_SHARED, len).map_err(|e| errmsg(e, "can't mmap rx ring"))?;
+        let map =
+            Map::new(fd, MAP_SHARED, len).map_err(|e| error(errmsg(e, "can't mmap rx ring")))?;
         let broken = kernel_names().is_none_or(|[release, ..]| broken_tpacket_v3(&release));
-        Ok(Ring {
+        let ring = Ring {
             map,
             version,
             hdrlen: hdrlen as usize,
@@ -353,7 +387,8 @@ impl Ring {
             offset: 0,
             current: None,
             poll_timeout: poll_timeout(version, request.timeout, broken),
-        })
+        };
+        Ok((ring, status))
     }
 
     pub(crate) fn poll_timeout(&self) -> c_int {
@@ -605,17 +640,65 @@ fn ethtool_value(
 /// the value or the errno.
 pub(crate) fn ethtool(fd: RawFd, device: &[u8], cmd: u32) -> Result<u32, i32> {
     let mut value = EthtoolValue { cmd, data: 0 };
+    // SAFETY: SIOCETHTOOL reads the command from a struct ethtool_value and
+    // writes no more than that struct.
+    unsafe { ifreq_data(fd, SIOCETHTOOL, device, &mut value) }?;
+    Ok(value.data)
+}
+
+/// An ioctl with a struct ifreq whose ifr_data points to `data`. Gives the
+/// errno.
+///
+/// # Safety
+///
+/// The request reads and writes no more than the size of `T` at `data`.
+pub(crate) unsafe fn ifreq_data<T>(
+    fd: RawFd,
+    request: c_ulong,
+    device: &[u8],
+    data: &mut T,
+) -> Result<(), i32> {
     let mut ifr = IfreqData {
         name: copy_name(device),
-        data: &mut value,
+        data: ptr::from_mut(data).cast(),
         rest: [0; 16],
     };
-    // SAFETY: the request takes a struct ifreq whose data points to a struct
-    // ethtool_value, and both outlive the call.
-    if unsafe { ioctl(fd, SIOCETHTOOL, ptr::from_mut(&mut ifr)) } == -1 {
+    // SAFETY: the request takes a struct ifreq, whose data is valid for the
+    // request by the contract of the function, and both outlive the call.
+    if unsafe { ioctl(fd, request, ptr::from_mut(&mut ifr)) } == -1 {
         return Err(errno());
     }
-    Ok(value.data)
+    Ok(())
+}
+
+/// create_ring, the time stamps of the adapter for all packets with the
+/// system clock or without it. Gives 0, or the warning when the adapter has
+/// no such time stamps and the packets get those of the host.
+fn adapter_time_stamps(fd: RawFd, device: &[u8], synced: bool) -> Result<i32, (i32, String)> {
+    let mut config = HwtstampConfig {
+        flags: 0,
+        tx_type: HWTSTAMP_TX_ON,
+        rx_filter: HWTSTAMP_FILTER_ALL,
+    };
+    // SAFETY: SIOCSHWTSTAMP reads and writes a struct hwtstamp_config.
+    match unsafe { ifreq_data(fd, SIOCSHWTSTAMP, device, &mut config) } {
+        Ok(()) => {}
+        Err(EPERM) => {
+            let text = "Attempt to set hardware timestamp failed - CAP_NET_ADMIN may be required";
+            return Err((PCAP_ERROR_PERM_DENIED, text.to_owned()));
+        }
+        Err(EOPNOTSUPP | ERANGE) => return Ok(PCAP_WARNING_TSTAMP_TYPE_NOTSUP),
+        Err(e) => return Err((PCAP_ERROR, errmsg(e, "SIOCSHWTSTAMP failed"))),
+    }
+    let source = if synced {
+        SOF_TIMESTAMPING_SYS_HARDWARE
+    } else {
+        SOF_TIMESTAMPING_RAW_HARDWARE
+    };
+    let source = c_int::try_from(source).unwrap_or_default();
+    set_option(fd, SOL_PACKET, PACKET_TIMESTAMP, &source)
+        .map_err(|e| (PCAP_ERROR, errmsg(e, "can't set PACKET_TIMESTAMP")))?;
+    Ok(0)
 }
 
 /// The size of a frame of TPACKET_V2 in create_ring, which follows
@@ -683,6 +766,7 @@ fn corrupted(mac: usize, snaplen: usize, frame_size: usize) -> String {
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
+    use std::os::fd::AsRawFd;
 
     const MAP_ANONYMOUS: c_int = 0x20;
 
@@ -988,11 +1072,28 @@ pub(crate) mod tests {
             ("struct tpacket_req3", size_of::<TpacketReq3>()),
             ("struct ethtool_value", size_of::<EthtoolValue>()),
             ("struct ifreq", size_of::<IfreqData>()),
+            ("struct hwtstamp_config", size_of::<HwtstampConfig>()),
             ("struct utsname", size_of::<Utsname>()),
             ("struct sockaddr_ll", SOCKADDR_LL_LEN as usize),
         ] {
             asserts += &format!("_Static_assert(sizeof({record}) == {size}, \"{record}\");\n");
         }
         asserts
+    }
+
+    /// The loopback interface has no time stamps of its own. Without
+    /// CAP_NET_ADMIN the kernel refuses the request first.
+    #[test]
+    fn the_loopback_interface_has_no_adapter_time_stamps() {
+        let fd = crate::pcap_linux::get_if_ioctl_socket().unwrap();
+        for synced in [true, false] {
+            match adapter_time_stamps(fd.as_raw_fd(), b"lo", synced) {
+                Ok(status) => assert_eq!(status, PCAP_WARNING_TSTAMP_TYPE_NOTSUP),
+                Err((status, text)) => {
+                    assert_eq!(status, PCAP_ERROR_PERM_DENIED, "{text}");
+                    assert!(text.starts_with("Attempt to set hardware timestamp"));
+                }
+            }
+        }
     }
 }
