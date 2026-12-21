@@ -119,7 +119,7 @@ def winget(ver, digests):
         'NestedInstallerType: portable\n'
         'NestedInstallerFiles:\n'
         '- RelativeFilePath: tcpdump.exe\n'
-        '  PortableCommandAlias: tcpdump\n'
+        '  PortableCommandAlias: tcpdump-rs\n'
         'Installers:\n'
         '- Architecture: x64\n'
         f'  InstallerUrl: {REPO}/releases/download/v{ver}/{file}\n'
@@ -137,7 +137,7 @@ def winget(ver, digests):
         f'ShortDescription: {DESCRIPTION}\n'
         'Description: A port of the tcpdump packet analyzer to Rust that prints the same output'
         ' byte for byte. Capture from an interface needs Npcap.\n'
-        'Moniker: tcpdump\n'
+        'Moniker: tcpdump-rs\n'
         'Tags:\n- network\n- packet\n- pcap\n- pcapng\n- tcpdump\n'
         f'ReleaseNotesUrl: {REPO}/releases/tag/v{ver}\n'
         + tail('defaultLocale'))
