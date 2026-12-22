@@ -41,8 +41,8 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use crate::capture::Own;
 use crate::pcap_linux::{
     AF_INET, AF_NETLINK, EINTR, EPERM, MAXIMUM_SNAPLEN, PCAP_ERROR_NOT_ACTIVATED, SOCK_RAW,
-    SOL_SOCKET, Settings, errmsg, errno, interrupt, new_event, recv_into, set_option, socket_of,
-    statustostr, wait_readable,
+    SOL_SOCKET, Settings, Wait, errmsg, errno, interrupt, new_event, recv_into, set_option,
+    socket_of, statustostr, wait_readable,
 };
 use crate::{Header, Next, PCAP_ERROR, PCAP_ERROR_PERM_DENIED, Stats, Userland};
 
@@ -828,6 +828,9 @@ impl Own for Netfilter {
             if interrupt::take(event) {
                 return Next::Break;
             }
+            if crate::take_wake() {
+                return Next::Wake;
+            }
             if a.at >= a.cc {
                 match a.refill() {
                     Ok(true) => {}
@@ -888,14 +891,16 @@ impl Own for Netfilter {
 
 impl Active {
     /// The recv of netfilter_read_linux. False when the reading is to
-    /// stop, which drops what it read, as in the original.
+    /// stop, which drops what it read, as in the original. True also when
+    /// `wake` ends the wait, with nothing read.
     fn refill(&mut self) -> Result<bool, String> {
         let fd = self.fd.as_raw_fd();
         let event = self.event.as_raw_fd();
         loop {
             match wait_readable(fd, event) {
-                Ok(false) => {}
-                Ok(true) => return Ok(false),
+                Ok(Wait::Ready) => {}
+                Ok(Wait::Break) => return Ok(false),
+                Ok(Wait::Wake) => return Ok(true),
                 Err(e) => return Err(errmsg(e, "Can't receive packet")),
             }
             match recv_into(fd, &mut self.buf) {

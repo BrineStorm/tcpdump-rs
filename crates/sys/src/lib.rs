@@ -207,6 +207,40 @@ unsafe extern "C" {
 
 #[cfg(unix)]
 unsafe extern "C" {
+    // `which` is an enum of int size in glibc, `who` is `id_t` or `int`.
+    safe fn setpriority(which: c_int, who: std::ffi::c_uint, prio: c_int) -> c_int;
+}
+
+/// sys/resource.h, PRIO_PROCESS, the same on every Unix.
+#[cfg(unix)]
+const PRIO_PROCESS: c_int = 0;
+
+/// `NZERO - 1` of sys/param.h, the lowest priority. FreeBSD and DragonFly
+/// define NZERO as 0, so their value raises the priority, which fails
+/// without root, as in the original.
+#[cfg(all(unix, any(target_os = "freebsd", target_os = "dragonfly")))]
+const LOWEST_PRIORITY: c_int = -1;
+#[cfg(all(unix, not(any(target_os = "freebsd", target_os = "dragonfly"))))]
+const LOWEST_PRIORITY: c_int = 19;
+
+/// Makes the command start at the lowest priority, so that it does not
+/// disturb the capture. tcpdump.c, compress_savefile, which ignores a
+/// failure of setpriority.
+#[cfg(unix)]
+pub fn lowest_priority(command: &mut std::process::Command) {
+    use std::os::unix::process::CommandExt;
+    // SAFETY: the closure runs in the child between fork and exec, and it
+    // makes one system call that touches no memory and takes no lock.
+    unsafe {
+        command.pre_exec(|| {
+            setpriority(PRIO_PROCESS, 0, LOWEST_PRIORITY);
+            Ok(())
+        });
+    }
+}
+
+#[cfg(unix)]
+unsafe extern "C" {
     fn if_indextoname(
         index: std::ffi::c_uint,
         name: *mut std::ffi::c_char,
@@ -402,6 +436,17 @@ pub fn catch_interrupt(on_interrupt: fn()) {
     }
 }
 
+/// Runs `on_info` on the signal of tcpdump.c, SIGNAL_REQ_INFO, which is
+/// SIGINFO where the system has it and SIGUSR1 elsewhere, and `on_flush` on
+/// SIGNAL_FLUSH_PCAP, SIGUSR2. Without `on_info` that signal keeps its
+/// default action, as for a file in the original. The functions may run in
+/// a signal handler, so they only set flags. The signals interrupt a read,
+/// as setsignal of the original makes them.
+#[cfg(unix)]
+pub fn catch_requests(on_info: Option<fn()>, on_flush: fn()) {
+    interrupt::install_requests(on_info, on_flush);
+}
+
 #[cfg(windows)]
 mod interrupt {
     use std::sync::atomic::{AtomicBool, Ordering};
@@ -454,6 +499,78 @@ mod interrupt {
     const SIGTERM: c_int = 15;
     /// signal.h, SIG_DFL.
     const SIG_DFL: usize = 0;
+
+    /// signal.h, SIGINFO of macOS and the BSDs, and SIGUSR1 elsewhere, then
+    /// SIGUSR2. The numbers differ between the systems.
+    #[cfg(any(
+        target_os = "macos",
+        target_os = "ios",
+        target_os = "freebsd",
+        target_os = "dragonfly",
+        target_os = "netbsd",
+        target_os = "openbsd"
+    ))]
+    const SIGNALS: (c_int, c_int) = (29, 31);
+    #[cfg(any(
+        target_os = "illumos",
+        target_os = "solaris",
+        all(
+            any(target_os = "linux", target_os = "android"),
+            any(target_arch = "mips", target_arch = "mips64")
+        )
+    ))]
+    const SIGNALS: (c_int, c_int) = (16, 17);
+    #[cfg(all(
+        any(target_os = "linux", target_os = "android"),
+        any(target_arch = "sparc", target_arch = "sparc64")
+    ))]
+    const SIGNALS: (c_int, c_int) = (30, 31);
+    #[cfg(not(any(
+        target_os = "macos",
+        target_os = "ios",
+        target_os = "freebsd",
+        target_os = "dragonfly",
+        target_os = "netbsd",
+        target_os = "openbsd",
+        target_os = "illumos",
+        target_os = "solaris",
+        target_arch = "mips",
+        target_arch = "mips64",
+        target_arch = "sparc",
+        target_arch = "sparc64"
+    )))]
+    const SIGNALS: (c_int, c_int) = (10, 12);
+
+    /// The functions of [`super::catch_requests`].
+    static ON_INFO: OnceLock<fn()> = OnceLock::new();
+    static ON_FLUSH: OnceLock<fn()> = OnceLock::new();
+
+    extern "C" fn request_handler(signum: c_int) {
+        let on_signal = if signum == SIGNALS.0 {
+            ON_INFO.get()
+        } else {
+            ON_FLUSH.get()
+        };
+        if let Some(on_signal) = on_signal {
+            on_signal();
+        }
+    }
+
+    pub(super) fn install_requests(on_info: Option<fn()>, on_flush: fn()) {
+        let handler = request_handler as extern "C" fn(c_int) as usize;
+        let info = on_info.is_some_and(|on_info| ON_INFO.set(on_info).is_ok());
+        let flush = ON_FLUSH.set(on_flush).is_ok();
+        for (signum, install) in [(SIGNALS.0, info), (SIGNALS.1, flush)] {
+            if install {
+                // SAFETY: the handler is a function that lives as long as
+                // the program, and it only reads values that are set before.
+                unsafe {
+                    signal(signum, handler);
+                    siginterrupt(signum, 1);
+                }
+            }
+        }
+    }
 
     /// pthread.h, pthread_t.
     #[cfg(any(target_os = "illumos", target_os = "solaris"))]
@@ -516,6 +633,20 @@ mod interrupt {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The nice value is field 19 of /proc/self/stat, the 17th after the
+    /// name in parentheses.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn the_command_of_z_runs_at_the_lowest_priority() {
+        let mut command = std::process::Command::new("cat");
+        command.arg("/proc/self/stat");
+        lowest_priority(&mut command);
+        let out = command.output().expect("cat runs");
+        let text = String::from_utf8_lossy(&out.stdout);
+        let fields = text.rsplit_once(") ").expect("the name of the process").1;
+        assert_eq!(fields.split(' ').nth(16), Some("19"));
+    }
 
     /// The test runs get `TZ=GMT0` from the cargo configuration, like the
     /// test script of the original.

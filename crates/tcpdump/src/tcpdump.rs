@@ -649,7 +649,11 @@ impl DumpFiles {
         // child_cleanup. The port collects them at the next rotation.
         self.children
             .retain_mut(|child| matches!(child.try_wait(), Ok(None)));
-        match Command::new(zflag).arg(&self.current).spawn() {
+        let mut command = Command::new(zflag);
+        command.arg(&self.current);
+        #[cfg(unix)]
+        tcpdump_sys::lowest_priority(&mut command);
+        match command.spawn() {
             Ok(child) => self.children.push(child),
             Err(e) => {
                 let _ = io::stderr().write_all(&compress_error(zflag, &self.current, &e));
@@ -741,7 +745,7 @@ fn stopped(
         Stop::Error(message) => error(err, program, &message),
         Stop::FileLimit => {
             let _ = writeln!(err, "Maximum file limit reached: {}", request.wflag);
-            source.info(err, packets_captured);
+            source.info(err, None, packets_captured);
             Exit(S_SUCCESS)
         }
     }
@@ -750,8 +754,38 @@ fn stopped(
 /// Writes a message after the name of the program and ends the run with
 /// status 1. tcpdump.c, error.
 fn error(err: &mut dyn Write, program: &str, message: &str) -> Exit {
-    let _ = writeln!(err, "{program}: {message}");
+    let _ = err.write_all(&raw_message(&format!("{program}: {message}\n")));
     Exit(S_ERR_HOST_PROGRAM)
+}
+
+/// The name of `-i` as the bytes of the command line, and as the text that
+/// the messages about it contain, when the name is not UTF-8.
+static RAW_DEVICE: std::sync::OnceLock<(String, Vec<u8>)> = std::sync::OnceLock::new();
+
+/// Keeps the bytes of the name of `-i` for the messages about it.
+fn keep_raw_device(device: &[u8]) {
+    if std::str::from_utf8(device).is_err() {
+        let _ = RAW_DEVICE.set((
+            String::from_utf8_lossy(device).into_owned(),
+            device.to_vec(),
+        ));
+    }
+}
+
+/// A message with the name of `-i` as the original prints it, which is the
+/// bytes of the command line. The messages are text, so they contain the
+/// name with its bytes that are not UTF-8 replaced.
+fn raw_message(message: &str) -> Vec<u8> {
+    let Some((text, raw)) = RAW_DEVICE.get() else {
+        return message.as_bytes().to_vec();
+    };
+    let mut parts = message.split(text.as_str());
+    let mut out = parts.next().unwrap_or_default().as_bytes().to_vec();
+    for part in parts {
+        out.extend_from_slice(raw);
+        out.extend_from_slice(part.as_bytes());
+    }
+    out
 }
 
 /// Makes the process the user of `-Z`. A build without libcap-ng and
@@ -788,7 +822,7 @@ fn error_bytes(err: &mut dyn Write, program: &str, message: &[u8]) -> Exit {
 
 /// Writes a warning after the name of the program. tcpdump.c, warning.
 fn warning(err: &mut dyn Write, program: &str, message: &str) {
-    let _ = writeln!(err, "{program}: WARNING: {message}");
+    let _ = err.write_all(&raw_message(&format!("{program}: WARNING: {message}\n")));
 }
 
 /// Writes a message of a printer after the name of the program. print.c,
@@ -1200,6 +1234,49 @@ fn cleanup() {
     tcpdump_capture::break_loop();
 }
 
+/// Set by the signal of tcpdump.c, SIGNAL_REQ_INFO, until the statistics
+/// are printed.
+static INFO_REQUESTED: AtomicBool = AtomicBool::new(false);
+
+/// Set by SIGUSR2, SIGNAL_FLUSH_PCAP, until the dump file is flushed.
+static FLUSH_REQUESTED: AtomicBool = AtomicBool::new(false);
+
+/// tcpdump.c, requestinfo.
+#[cfg(unix)]
+fn request_info() {
+    INFO_REQUESTED.store(true, Ordering::SeqCst);
+    tcpdump_capture::wake();
+}
+
+/// tcpdump.c, flushpcap.
+#[cfg(unix)]
+fn request_flush() {
+    FLUSH_REQUESTED.store(true, Ordering::SeqCst);
+    tcpdump_capture::wake();
+}
+
+/// Does what the signals asked for. The original flushes the dump file in
+/// the signal handler, and prints the statistics there or after the packet
+/// in hand. The port does both between packets, and a capture that waits
+/// returns for it.
+fn serve_requests(
+    source: &Source,
+    dumper: &mut Option<DumpFiles>,
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+    program: &str,
+    packets_captured: u32,
+) {
+    if FLUSH_REQUESTED.swap(false, Ordering::SeqCst)
+        && let Some(dumper) = dumper
+    {
+        dumper.flush(out);
+    }
+    if INFO_REQUESTED.swap(false, Ordering::SeqCst) {
+        source.info(err, Some(program), packets_captured);
+    }
+}
+
 /// Where the packets come from.
 enum Source {
     File(Savefile),
@@ -1214,6 +1291,8 @@ enum Read<'a> {
     End,
     /// Ctrl+C stopped the reading.
     Break,
+    /// A signal asked for something between packets.
+    Wake,
     Error(String),
 }
 
@@ -1245,20 +1324,21 @@ impl Source {
                     Read::Packet(h, data)
                 }
                 Next::Break => Read::Break,
+                Next::Wake => Read::Wake,
                 Next::Error(message) => Read::Error(message),
             },
         }
     }
 
-    /// The statistics at the end of a run. tcpdump.c, info, with the
-    /// verbose layout.
-    fn info(&self, err: &mut dyn Write, packets_captured: u32) {
+    /// The statistics. tcpdump.c, info, with the verbose layout at the end
+    /// of a run, and on one line after the name of the program on request.
+    fn info(&self, err: &mut dyn Write, program: Option<&str>, packets_captured: u32) {
         let stats = match self {
             Source::File(_) => Err("Statistics aren't available from savefiles".to_owned()),
             Source::Live(capture) => capture.stats(),
         };
         let _ = match stats {
-            Ok(stats) => err.write_all(&info_text(packets_captured, &stats)),
+            Ok(stats) => err.write_all(&info_text(program, packets_captured, &stats)),
             Err(message) => writeln!(err, "pcap_stats: {message}"),
         };
     }
@@ -1426,23 +1506,28 @@ impl Drop for StatsTimer {
 }
 
 /// tcpdump.c, info(1).
-fn info_text(packets_captured: u32, stats: &Stats) -> Vec<u8> {
+fn info_text(program: Option<&str>, packets_captured: u32, stats: &Stats) -> Vec<u8> {
     let plural = |n: u32| if n == 1 { "" } else { "s" };
-    let mut text = format!(
-        "{packets_captured} packet{} captured\n{} packet{} received by filter\n{} packet{} dropped by kernel\n",
+    let sep = if program.is_some() { ", " } else { "\n" };
+    let mut text = program
+        .map(|program| format!("{program}: "))
+        .unwrap_or_default();
+    text.push_str(&format!(
+        "{packets_captured} packet{} captured{sep}{} packet{} received by filter{sep}{} packet{} dropped by kernel",
         plural(packets_captured),
         stats.recv,
         plural(stats.recv),
         stats.drop,
         plural(stats.drop),
-    );
+    ));
     if stats.ifdrop != 0 {
         text.push_str(&format!(
-            "{} packet{} dropped by interface\n",
+            "{sep}{} packet{} dropped by interface",
             stats.ifdrop,
             plural(stats.ifdrop)
         ));
     }
+    text.push('\n');
     text.into_bytes()
 }
 
@@ -1623,7 +1708,12 @@ fn open_live(
     program: &str,
 ) -> Result<Live, Exit> {
     let mut device = match &request.device {
-        Some(device) => device.to_string_lossy().into_owned().into_bytes(),
+        // The name as the bytes of the command line, which need not be
+        // UTF-8 on a Unix.
+        Some(device) => {
+            keep_raw_device(device.as_encoded_bytes());
+            device.as_encoded_bytes().to_vec()
+        }
         None => {
             let devices = find_all_devices().map_err(|ebuf| error(err, program, &ebuf))?;
             match devices.into_iter().next() {
@@ -1826,6 +1916,13 @@ fn run(
     // tcpdump.c, main sets cleanup for SIGINT, and on Unix for SIGPIPE,
     // SIGTERM and SIGHUP, whatever the source.
     tcpdump_sys::catch_interrupt(cleanup);
+    // tcpdump.c, main asks for the statistics by a signal only during a
+    // capture, and flushes the dump file on SIGUSR2 for any source.
+    #[cfg(unix)]
+    tcpdump_sys::catch_requests(
+        matches!(source, Source::Live(_)).then_some(request_info as fn()),
+        request_flush,
+    );
     #[cfg(unix)]
     if let Some(username) = &request.username
         && tcpdump_sys::is_root()
@@ -1919,6 +2016,14 @@ fn run(
                     broke = true;
                     break;
                 }
+                Read::Wake => serve_requests(
+                    &source,
+                    &mut dumper,
+                    ndo.out,
+                    err,
+                    program,
+                    packets_captured,
+                ),
                 Read::Packet(h, data) => {
                     packets_captured = packets_captured.wrapping_add(1);
                     if let Some(timer) = &timer {
@@ -1975,6 +2080,14 @@ fn run(
                     if line_flush && let Err(e) = ndo.out.flush() {
                         return Err(write_failed(err, program, &e));
                     }
+                    serve_requests(
+                        &source,
+                        &mut dumper,
+                        ndo.out,
+                        err,
+                        program,
+                        packets_captured,
+                    );
                 }
                 Read::Error(message) => {
                     // The printed packets go out before the error.
@@ -1994,7 +2107,7 @@ fn run(
             let _ = ndo.out.flush();
         }
         if let Source::Live(_) = &source {
-            source.info(err, packets_captured);
+            source.info(err, None, packets_captured);
         }
         // Ctrl+C also ends the list of -V.
         let Some(list) = file_list.as_mut().filter(|_| !broke) else {
@@ -2670,7 +2783,7 @@ mod tests {
     fn a_capture_ends_with_its_statistics() {
         let text = |n, recv, drop, ifdrop| {
             let stats = Stats { recv, drop, ifdrop };
-            String::from_utf8(info_text(n, &stats)).expect("ASCII")
+            String::from_utf8(info_text(None, n, &stats)).expect("ASCII")
         };
         assert_eq!(
             text(1, 2, 0, 0),
@@ -2680,6 +2793,28 @@ mod tests {
             text(0, 1, 1, 1),
             "0 packets captured\n1 packet received by filter\n1 packet dropped by kernel\n\
              1 packet dropped by interface\n"
+        );
+    }
+
+    /// tcpdump.c, info(0) on SIGUSR1 puts the counters on one line.
+    #[test]
+    fn statistics_on_request_take_one_line() {
+        let text = |ifdrop| {
+            let stats = Stats {
+                recv: 2,
+                drop: 1,
+                ifdrop,
+            };
+            String::from_utf8(info_text(Some("tcpdump"), 1, &stats)).expect("ASCII")
+        };
+        assert_eq!(
+            text(0),
+            "tcpdump: 1 packet captured, 2 packets received by filter, 1 packet dropped by kernel\n"
+        );
+        assert_eq!(
+            text(3),
+            "tcpdump: 1 packet captured, 2 packets received by filter, 1 packet dropped by kernel, \
+             3 packets dropped by interface\n"
         );
     }
 

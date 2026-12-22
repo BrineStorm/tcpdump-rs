@@ -31,7 +31,7 @@ mod pcap_usb_linux;
 #[cfg(own_capture)]
 mod ring;
 
-pub use capture::{Capture, break_loop};
+pub use capture::{Capture, break_loop, wake};
 
 /// A filter that the program runs on the data and the length of a packet.
 /// The own capture of Linux uses it when the kernel can't run the compiled
@@ -100,12 +100,30 @@ pub struct Header {
     pub len: u32,
 }
 
+/// Whether [`wake`] asked the reading to return.
+static WAKE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Whether [`wake`] asked the reading to return, without clearing it, so
+/// that a wait inside a capture gives up for the reading loop to see it.
+#[cfg(own_capture)]
+fn wake_pending() -> bool {
+    WAKE.load(std::sync::atomic::Ordering::SeqCst)
+}
+
+/// Clears the request of [`wake`], true when there was one.
+fn take_wake() -> bool {
+    WAKE.swap(false, std::sync::atomic::Ordering::SeqCst)
+}
+
 /// What reading a capture gives.
 #[derive(Debug)]
 pub enum Next<'a> {
     Packet(Header, &'a [u8]),
     /// The reading stopped on Ctrl+C, PCAP_ERROR_BREAK.
     Break,
+    /// [`wake`] asked the reading to return, and the capture goes on.
+    /// tcpdump does what a signal asked for at this point.
+    Wake,
     /// The text of pcap_geterr.
     Error(String),
 }

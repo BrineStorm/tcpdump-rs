@@ -572,6 +572,37 @@ def captures(exes, cases):
             if not compare(args, *(run.result() for run in pair))]
 
 
+SIGNALS = ["-i", "v0", "-w", "FILE", "then SIGUSR2 and SIGUSR1"]
+
+
+def signals(exes):
+    """Captures into files and sends SIGUSR2, which flushes the file, then
+    SIGUSR1, which prints the counters. Gives the sizes of the file before
+    and after SIGUSR2 as the output."""
+    files = [tempfile.NamedTemporaryFile(suffix=".pcap") for _ in exes]
+    runs = [Run(exe, ["-i", "v0", "-w", file.name]) for exe, file in zip(exes, files)]
+    for run in runs:
+        run.wait_ready()
+    send(0)
+    time.sleep(1)
+    sizes = [[os.path.getsize(file.name)] for file in files]
+    for run in runs:
+        run.process.send_signal(signal.SIGUSR2)
+    time.sleep(0.5)
+    for size, file in zip(sizes, files):
+        size.append(os.path.getsize(file.name))
+    for run in runs:
+        run.process.send_signal(signal.SIGUSR1)
+    time.sleep(0.5)
+    for run in runs:
+        run.process.send_signal(signal.SIGINT)
+    results = [run.result() for run in runs]
+    for file in files:
+        file.close()
+    return [(code, f"sizes {size}\n".encode(), err)
+            for (code, _, err), size in zip(results, sizes)]
+
+
 def own_mounts():
     """Whether the mount namespace is another than that of the system."""
     try:
@@ -697,6 +728,11 @@ def main():
         sys.exit("no mac80211_hwsim")
     else:
         print("no wireless")
+    ours, theirs = signals(exes)
+    # Both programs end the same way also when the signals kill them.
+    if not compare(SIGNALS, ours, theirs) or b"packets captured, " not in theirs[2]:
+        bad.append(SIGNALS)
+    total += 1
     # A series can fall on the end of a block, and then the counters of -c
     # depend on the moment. Such a case agrees when it runs again.
     failed = captures(exes, cases)

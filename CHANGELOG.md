@@ -4,6 +4,8 @@
 
 - Captures on 64-bit Linux without libpcap from Ethernet, CAN, tunnels, netfilter, USB and other interfaces, with the packet counters of the original
 - `-D`, `-j` and `-J` work on 64-bit Linux without libpcap
+- `SIGUSR1` prints the packet counters during a capture (`SIGINFO` on macOS and BSD), and `SIGUSR2` flushes the `-w` file
+- The program of `-z` runs at the lowest priority, like in the original
 - `cargo binstall tcpdump-rs` downloads the ready program of the release
 - Filters with `inbound`, `outbound`, `ifindex` and VLAN tests run in the Linux kernel like the original
 - Checksums of IPv6 jumbograms match the original

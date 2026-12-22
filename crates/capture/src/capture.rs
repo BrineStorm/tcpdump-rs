@@ -409,3 +409,13 @@ pub fn break_loop() {
     #[cfg(own_capture)]
     pcap_linux::break_loop();
 }
+
+/// Makes the reading of the capture return [`Next::Wake`] soon, for what a
+/// signal asks for between packets. It may be called from a signal handler.
+/// The own capture of Linux returns at once. Through libpcap the reading
+/// returns at the end of the timeout of the capture.
+pub fn wake() {
+    crate::WAKE.store(true, std::sync::atomic::Ordering::SeqCst);
+    #[cfg(own_capture)]
+    pcap_linux::wake();
+}

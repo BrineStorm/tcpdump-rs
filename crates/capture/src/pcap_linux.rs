@@ -1,3 +1,105 @@
+/*
+ *  pcap-linux.c: Packet capture interface to the Linux kernel
+ *
+ *  Copyright (c) 2000 Torsten Landschoff <torsten@debian.org>
+ *		       Sebastian Krahmer  <krahmer@cs.uni-potsdam.de>
+ *
+ *  License: BSD
+ *
+ *  Redistribution and use in source and binary forms, with or without
+ *  modification, are permitted provided that the following conditions
+ *  are met:
+ *
+ *  1. Redistributions of source code must retain the above copyright
+ *     notice, this list of conditions and the following disclaimer.
+ *  2. Redistributions in binary form must reproduce the above copyright
+ *     notice, this list of conditions and the following disclaimer in
+ *     the documentation and/or other materials provided with the
+ *     distribution.
+ *  3. The names of the authors may not be used to endorse or promote
+ *     products derived from this software without specific prior
+ *     written permission.
+ *
+ *  THIS SOFTWARE IS PROVIDED ``AS IS'' AND WITHOUT ANY EXPRESS OR
+ *  IMPLIED WARRANTIES, INCLUDING, WITHOUT LIMITATION, THE IMPLIED
+ *  WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
+ *
+ *  Modifications:     Added PACKET_MMAP support
+ *                     Paolo Abeni <paolo.abeni@email.it>
+ *                     Added TPACKET_V3 support
+ *                     Gabor Tatarka <gabor.tatarka@ericsson.com>
+ *
+ *                     based on previous works of:
+ *                     Simon Patarin <patarin@cs.unibo.it>
+ *                     Phil Wood <cpw@lanl.gov>
+ *
+ * Monitor-mode support for mac80211 includes code taken from the iw
+ * command; the copyright notice for that code is
+ *
+ * Copyright (c) 2007, 2008	Johannes Berg
+ * Copyright (c) 2007		Andy Lutomirski
+ * Copyright (c) 2007		Mike Kershaw
+ * Copyright (c) 2008		Gábor Stefanik
+ *
+ * All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in the
+ *    documentation and/or other materials provided with the distribution.
+ * 3. The name of the author may not be used to endorse or promote products
+ *    derived from this software without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE AUTHOR ``AS IS'' AND ANY EXPRESS OR
+ * IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+ * OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
+ * IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT,
+ * INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING,
+ * BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+ * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED
+ * AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+ * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+ * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+ * SUCH DAMAGE.
+ */
+
+/*
+ * Copyright (c) 1993, 1994, 1995, 1996, 1997, 1998
+ *	The Regents of the University of California.  All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in the
+ *    documentation and/or other materials provided with the distribution.
+ * 3. All advertising materials mentioning features or use of this software
+ *    must display the following acknowledgement:
+ *	This product includes software developed by the Computer Systems
+ *	Engineering Group at Lawrence Berkeley Laboratory.
+ * 4. Neither the name of the University nor of the Laboratory may be used
+ *    to endorse or promote products derived from this software without
+ *    specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE REGENTS AND CONTRIBUTORS ``AS IS'' AND
+ * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ * ARE DISCLAIMED.  IN NO EVENT SHALL THE REGENTS OR CONTRIBUTORS BE LIABLE
+ * FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+ * DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
+ * OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+ * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+ * LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+ * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+ * SUCH DAMAGE.
+ */
+
 //! Capture on Linux through a packet socket of the kernel, without libpcap.
 //! It follows pcap-linux.c of libpcap 1.11.1, which tcpdump links on Linux,
 //! so the link-layer types, the cooked headers, the errors and the counters
@@ -723,10 +825,12 @@ fn del_mon_if(fd: RawFd, nl: &mut Nl80211, device: &[u8], mondevice: &[u8]) -> R
 fn delete_monitor(device: &[u8], mondevice: &[u8], fd: RawFd) -> Result<(), String> {
     let result = nl80211_init(device).and_then(|mut nl| del_mon_if(fd, &mut nl, device, mondevice));
     if let Err(text) = &result {
-        eprint!(
-            "Can't delete monitor interface {} ({text}).\nPlease delete manually.\n",
-            String::from_utf8_lossy(mondevice)
-        );
+        // fprintf, which goes on when the write fails, also at the exit.
+        use std::io::Write;
+        let mut line = b"Can't delete monitor interface ".to_vec();
+        line.extend_from_slice(mondevice);
+        line.extend_from_slice(format!(" ({text}).\nPlease delete manually.\n").as_bytes());
+        let _ = io::stderr().write_all(&line);
     }
     result
 }
@@ -1129,9 +1233,9 @@ impl Linux {
             status = ring_status;
         }
         // The socket gets packets from here on, so all of them are in the
-        // ring. libpcap binds within setup_socket, before the descriptor
-        // of the capture is set.
-        iface_bind(fd, sock.ifindex, ETH_P_ALL).map_err(|e| self.fail(e, -1))?;
+        // ring. pcap-linux.c, pcap_activate_linux binds again after
+        // setup_mmapped, when the descriptor of the capture is set.
+        iface_bind(fd, sock.ifindex, ETH_P_ALL).map_err(|e| self.fail(e, fd))?;
         if let Some(key) = self.must_delete {
             // pcapint_add_to_pcaps_to_close.
             to_close().push(ToClose {
@@ -1547,6 +1651,9 @@ impl Own for Linux {
             if interrupt::take(a.event.as_raw_fd()) {
                 return Next::Break;
             }
+            if crate::take_wake() {
+                return Next::Wake;
+            }
             if !a.ring.ready() {
                 if let Err(stop) = a.wait(&self.device) {
                     return stop;
@@ -1614,6 +1721,9 @@ impl Active {
                     if interrupt::take(self.event.as_raw_fd()) {
                         return Err(Next::Break);
                     }
+                    if crate::wake_pending() {
+                        return Ok(());
+                    }
                     continue;
                 }
                 return Err(Next::Error(errmsg(e, "can't poll on packet socket")));
@@ -1669,6 +1779,9 @@ impl Active {
                     }
                     if interrupt::take(self.event.as_raw_fd()) {
                         return Err(Next::Break);
+                    }
+                    if crate::wake_pending() {
+                        return Ok(());
                     }
                 }
             }
@@ -2043,9 +2156,19 @@ pub(crate) fn new_event() -> Result<OwnedFd, i32> {
     Ok(unsafe { OwnedFd::from_raw_fd(event) })
 }
 
-/// Waits with no time limit until `fd` has data. True when `break_loop`
-/// stops the wait. The error is an errno.
-pub(crate) fn wait_readable(fd: RawFd, event: RawFd) -> Result<bool, i32> {
+/// How [`wait_readable`] ends.
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) enum Wait {
+    /// The descriptor has data.
+    Ready,
+    /// `break_loop` stopped the wait.
+    Break,
+    /// `wake` asked the reading to return.
+    Wake,
+}
+
+/// Waits with no time limit until `fd` has data. The error is an errno.
+pub(crate) fn wait_readable(fd: RawFd, event: RawFd) -> Result<Wait, i32> {
     loop {
         let mut fds = [
             Pollfd {
@@ -2074,11 +2197,14 @@ pub(crate) fn wait_readable(fd: RawFd, event: RawFd) -> Result<bool, i32> {
                 let _ = unsafe { read(event, value.as_mut_ptr().cast(), 8) };
             }
             if sock.revents != 0 {
-                return Ok(false);
+                return Ok(Wait::Ready);
             }
         }
         if interrupt::take(event) {
-            return Ok(true);
+            return Ok(Wait::Break);
+        }
+        if crate::wake_pending() {
+            return Ok(Wait::Wake);
         }
     }
 }
@@ -2093,7 +2219,13 @@ pub(crate) fn recv_into(fd: RawFd, buf: &mut [u8]) -> Result<usize, i32> {
 /// pcap_breakloop_linux does. A signal handler may call it, so it takes no
 /// lock, as the module for libpcap does.
 pub(crate) fn break_loop() {
-    interrupt::break_loop();
+    interrupt::poke(true);
+}
+
+/// Wakes the wait of the capture without stopping it, for [`crate::wake`].
+/// A signal handler may call it.
+pub(crate) fn wake() {
+    interrupt::poke(false);
 }
 
 pub(crate) mod interrupt {
@@ -2122,11 +2254,14 @@ pub(crate) mod interrupt {
         TARGET.load(Ordering::SeqCst) == event && BREAK.swap(false, Ordering::SeqCst)
     }
 
-    pub(super) fn break_loop() {
+    /// Wakes the wait of the capture, and with `stop` makes it stop.
+    pub(super) fn poke(stop: bool) {
         BUSY.fetch_add(1, Ordering::SeqCst);
         let event = TARGET.load(Ordering::SeqCst);
         if event >= 0 {
-            BREAK.store(true, Ordering::SeqCst);
+            if stop {
+                BREAK.store(true, Ordering::SeqCst);
+            }
             let one = 1u64.to_ne_bytes();
             // SAFETY: the descriptor stays open while this handler is
             // counted as busy, the buffer has 8 bytes, and write may be
@@ -2600,6 +2735,7 @@ pub(crate) mod tests {
         match capture.next_packet() {
             Next::Packet(header, data) => (header, data.to_vec()),
             Next::Break => panic!("break"),
+            Next::Wake => panic!("wake"),
             Next::Error(text) => panic!("{text}"),
         }
     }

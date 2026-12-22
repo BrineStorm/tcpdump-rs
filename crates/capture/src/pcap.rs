@@ -475,6 +475,7 @@ impl Handle {
             let status =
                 unsafe { (self.api.pcap_next_ex)(self.handle.as_ptr(), &mut header, &mut data) };
             match status {
+                0 if crate::take_wake() => return Next::Wake,
                 0 => {}
                 1 if !header.is_null() => {
                     // SAFETY: libpcap gives a valid header for a packet.
@@ -764,9 +765,11 @@ mod sys {
     /// The names of the shared libpcap by its ABI, which the runtime
     /// package of libpcap installs without the development files. Debian
     /// and Ubuntu keep the old name libpcap.so.0.8. The BSDs have libpcap in
-    /// the base system with the name without a version.
+    /// the base system with the name without a version. macOS has it in
+    /// /usr/lib, and the full path keeps dyld from taking a file of the
+    /// same name from another folder, such as the current one.
     #[cfg(target_os = "macos")]
-    const NAMES: &[&str] = &["libpcap.A.dylib"];
+    const NAMES: &[&str] = &["/usr/lib/libpcap.A.dylib"];
     #[cfg(any(target_os = "linux", target_os = "android"))]
     const NAMES: &[&str] = &["libpcap.so.1", "libpcap.so.0.8"];
     #[cfg(not(any(target_os = "macos", target_os = "linux", target_os = "android")))]

@@ -467,13 +467,19 @@ fn run_accept(test: &AcceptTest, names: &TestNames) -> Result<String, String> {
     String::from_utf8(out).map_err(|e| e.to_string())
 }
 
+/// Fails without libpcap, like the tests of the printers without the
+/// original, so that a missing clone never passes as a green run.
+fn require_libpcap(root: &Path) {
+    assert!(
+        root.join(TESTRUN).exists(),
+        "libpcap is missing, clone its release tag into upstream-libpcap/"
+    );
+}
+
 #[test]
 fn filter_accept_tests() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    if !root.join(TESTRUN).exists() {
-        eprintln!("{TESTRUN} is missing, the filter tests skip");
-        return;
-    }
+    require_libpcap(&root);
     let (tests, skipped) = accept_tests(&root);
     let names =
         TestNames::new(&fs::read_to_string(root.join(TESTRUN)).expect("TESTrun of libpcap"));
@@ -658,10 +664,7 @@ fn run_apply(
 #[test]
 fn filter_apply_tests() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    if !root.join(TESTRUN).exists() {
-        eprintln!("{TESTRUN} is missing, the filter tests skip");
-        return;
-    }
+    require_libpcap(&root);
     let names =
         TestNames::new(&fs::read_to_string(root.join(TESTRUN)).expect("TESTrun of libpcap"));
     let blocks: Vec<ApplyBlock> = escaped_rows(&root.join("tests/FILTER_APPLIES.txt"))
@@ -742,10 +745,7 @@ fn decode_program(hex: &str) -> Vec<BpfInsn> {
 #[test]
 fn filter_fcode_tests() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    if !root.join(TESTRUN).exists() {
-        eprintln!("{TESTRUN} is missing, the filter tests skip");
-        return;
-    }
+    require_libpcap(&root);
     let mut passed = BTreeSet::new();
     let (mut failed, mut skipped) = (0, 0);
     let mut report = String::new();
@@ -867,10 +867,7 @@ fn run_reject(root: &Path, test: &RejectTest, names: &TestNames) -> Option<Strin
 #[test]
 fn filter_reject_tests() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    if !root.join(TESTRUN).exists() {
-        eprintln!("{TESTRUN} is missing, the filter tests skip");
-        return;
-    }
+    require_libpcap(&root);
     let names =
         TestNames::new(&fs::read_to_string(root.join(TESTRUN)).expect("TESTrun of libpcap"));
     let tests = reject_tests(&root);

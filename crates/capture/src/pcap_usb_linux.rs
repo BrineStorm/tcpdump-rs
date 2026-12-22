@@ -45,8 +45,8 @@ use std::os::fd::{AsRawFd, OwnedFd, RawFd};
 
 use crate::capture::Own;
 use crate::pcap_linux::{
-    EAGAIN, EINTR, MAXIMUM_SNAPLEN, PCAP_ERROR_NOT_ACTIVATED, Settings, errmsg, errno, interrupt,
-    new_event, statustostr, wait_readable,
+    EAGAIN, EINTR, MAXIMUM_SNAPLEN, PCAP_ERROR_NOT_ACTIVATED, Settings, Wait, errmsg, errno,
+    interrupt, new_event, statustostr, wait_readable,
 };
 use crate::ring::{MAP_SHARED, Map, PROT_READ, page_size};
 use crate::{
@@ -627,6 +627,9 @@ impl Own for Usb {
             return Next::Error(statustostr(PCAP_ERROR_NOT_ACTIVATED));
         };
         loop {
+            if crate::take_wake() {
+                return Next::Wake;
+            }
             let got = match a.reader {
                 Reader::Mmap { .. } => a.next_mmapped(),
                 Reader::Bin => a.next_bin(),
@@ -642,12 +645,14 @@ impl Own for Usb {
 }
 
 impl Active {
-    /// Waits for events. False when the reading is to stop.
-    fn wait(&self, what: &str) -> Result<(), Option<String>> {
+    /// Waits for events, false when `wake` ends the wait. The error None
+    /// stops the reading.
+    fn wait(&self, what: &str) -> Result<bool, Option<String>> {
         let fd = self.file.as_raw_fd();
         match wait_readable(fd, self.event.as_raw_fd()) {
-            Ok(false) => Ok(()),
-            Ok(true) => Err(None),
+            Ok(Wait::Ready) => Ok(true),
+            Ok(Wait::Wake) => Ok(false),
+            Ok(Wait::Break) => Err(None),
             Err(e) => Err(Some(errmsg(e, &format!("{what} {fd}")))),
         }
     }
@@ -690,8 +695,9 @@ impl Active {
             // them all.
             flush(fd, *next, flushed).map_err(Some)?;
             match wait_readable(fd, self.event.as_raw_fd()) {
-                Ok(false) => {}
-                Ok(true) => return Err(None),
+                Ok(Wait::Ready) => {}
+                Ok(Wait::Wake) => return Ok(None),
+                Ok(Wait::Break) => return Err(None),
                 Err(e) => return Err(Some(errmsg(e, &format!("Can't mfetch fd {fd}")))),
             }
             let mut fetch = MonBinMfetch {
@@ -745,7 +751,9 @@ impl Active {
     /// One event of MON_IOCX_GET.
     fn next_bin(&mut self) -> Result<Option<Header>, Option<String>> {
         let clen = (self.snapshot as usize - usb::HEADER) as u32;
-        self.wait("Can't read from fd")?;
+        if !self.wait("Can't read from fd")? {
+            return Ok(None);
+        }
         self.packet.resize(usb::HEADER + clen as usize, 0);
         let (hdr, data) = self.packet.split_at_mut(usb::HEADER);
         let mut info = MonBinGet {

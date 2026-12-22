@@ -548,3 +548,20 @@ fn v_reads_the_files_of_a_list_like_in_the_original() {
         "{err}"
     );
 }
+
+/// The name of `-i` goes to the system as the bytes of the command line,
+/// and the error about it shows them unchanged. tcpdump.c, main.
+#[cfg(target_os = "linux")]
+#[test]
+fn an_interface_name_that_is_not_utf8_stays_as_it_is() {
+    use std::os::unix::ffi::OsStrExt;
+    let name = std::ffi::OsStr::from_bytes(b"no\xffsuch");
+    let output = tcpdump(&["-i".as_ref(), name]);
+    assert_eq!(output.status.code(), Some(1));
+    let needle = b"tcpdump: no\xffsuch: ";
+    assert!(
+        output.stderr.windows(needle.len()).any(|w| w == needle),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
