@@ -78,8 +78,13 @@ impl Capture {
             // An interface of the kernel, or any of them. The other names
             // of libpcap, such as dbus, need libpcap. Without
             // libpcap the activation tells there is no such device, as
-            // libpcap would.
+            // libpcap would. So do the names of USB and netfilter that
+            // libpcap 1.11.1 refuses, which an older libpcap of the
+            // system might take.
             if device == b"any"
+                || [&b"usbmon"[..], b"nflog", b"nfqueue"]
+                    .iter()
+                    .any(|prefix| device.starts_with(prefix))
                 || pcap_linux::interface_exists(device)
                 || crate::pcap::Pcap::get().is_err()
             {

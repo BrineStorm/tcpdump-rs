@@ -1038,6 +1038,16 @@ pub(crate) mod tests {
         assert_eq!(bin_lengths(&mut h, 100), (48, 47));
     }
 
+    /// Names that libpcap 1.11.1 does not take for buses go to the
+    /// interfaces, and never to an older libpcap of the system.
+    #[test]
+    fn other_names_of_usbmon_stay_out_of_libpcap() {
+        for name in [&b"usbmon4294967296"[..], b"usbmon", b"usbmon+1", b"nflogx"] {
+            let capture = crate::Capture::create(name).unwrap();
+            assert!(!capture.uses_libpcap(), "{}", String::from_utf8_lossy(name));
+        }
+    }
+
     /// The activation has the statuses and texts of usb_activate. A bus
     /// that the system does not have has no device.
     #[test]
