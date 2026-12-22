@@ -73,14 +73,14 @@ jobs:
         if: matrix.capture && steps.original.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake flex bison libssl-dev
+          sudo apt-get install -y cmake flex bison libssl-dev libnl-genl-3-dev
           sh maint/build-oracle.sh
       - name: Capture like the original
         if: matrix.capture
         run: |
           sudo apt-get install -y -q nftables
           for module in vcan ip_gre ipip sit vsockmon nfnetlink_log nfnetlink_queue usbmon; do sudo modprobe $module || true; done
-          sudo unshare -n python3 -I maint/capture_compare.py target/debug/tcpdump
+          sudo unshare -nm python3 -I maint/capture_compare.py target/debug/tcpdump
 
   macos:
     name: test (macos)

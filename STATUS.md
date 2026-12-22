@@ -238,8 +238,8 @@ programs written by hand pass, 2 more are skipped.
 
 ## Next
 
-- Monitor mode on Linux without libpcap. The build of the original has no libnl, so only the
-  steps without it can be compared.
+- Monitor mode on Linux without libpcap. The build of the original has libnl, and CI compares
+  both on the simulated radios of mac80211_hwsim.
 
 ## Deliberate differences
 

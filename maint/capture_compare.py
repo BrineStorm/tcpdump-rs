@@ -5,15 +5,17 @@ Both programs capture the same traffic at the same time, once for each
 command line of CASES, and have to give the same output, the same messages
 with the counters, and the same exit status. The traffic goes over
 a loopback interface and a veth pair of a network namespace of its own, so
-nothing else is in it.
+nothing else is in it. A mount namespace of its own lets it mount the sysfs
+of that network namespace, where libpcap looks for wireless interfaces.
 
-    unshare -rn python3 -I maint/capture_compare.py PROGRAM [ORIGINAL]
+    unshare -rnm python3 -I maint/capture_compare.py PROGRAM [ORIGINAL]
 
 ORIGINAL is target/oracle/root/bin/tcpdump unless it is given, which
 maint/build-oracle.sh builds. A system without namespaces for users needs
-`sudo unshare -n` in place of `unshare -rn`.
+`sudo unshare -nm` in place of `unshare -rnm`.
 """
 
+import os
 import signal
 import socket
 import struct
@@ -416,6 +418,16 @@ def captures(exes, cases):
             if not compare(args, *(run.result() for run in pair))]
 
 
+def own_mounts():
+    """Whether the mount namespace is another than that of the system."""
+    try:
+        return os.readlink("/proc/self/ns/mnt") != os.readlink("/proc/1/ns/mnt")
+    except PermissionError:
+        # Without the rights of root on the system the mount fails, and
+        # changes nothing.
+        return True
+
+
 def main():
     if len(sys.argv) not in (2, 3):
         sys.exit(__doc__)
@@ -425,6 +437,10 @@ def main():
                 "ip_vti0", "ip6_vti0"}
     if {name for _, name in socket.if_nameindex()} - fallback != {"lo"}:
         sys.exit("run this in a network namespace of its own, see the start of the file")
+    if not own_mounts():
+        sys.exit("run this in a mount namespace of its own, see the start of the file")
+    if subprocess.run(["mount", "-t", "sysfs", "sysfs", "/sys"]).returncode:
+        sys.exit("the sysfs of the namespace cannot be mounted")
     for command in [
         # Without IPv6 the interfaces send nothing themselves.
         "sysctl -qw net.ipv6.conf.default.disable_ipv6=1",
