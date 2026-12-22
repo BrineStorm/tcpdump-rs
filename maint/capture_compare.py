@@ -343,6 +343,13 @@ def send_wireless(burst):
         inj.send(bytes.fromhex("0000080000000000") + frame)
 
 
+def delete_monitor(name):
+    """Deletes a wireless interface, which rtnetlink cannot do."""
+    with socket.socket(socket.AF_NETLINK, socket.SOCK_RAW, 16) as sock:
+        genl(sock, genl_family(sock, "nl80211"), 8,
+             [(3, struct.pack("=I", socket.if_nametoindex(name)))])
+
+
 def monitors():
     return [name for _, name in socket.if_nameindex() if name.startswith("mon")]
 
@@ -361,7 +368,7 @@ def alone(exe, args):
     result = run.result()
     left = sorted(set(monitors()) - before)
     for name in left:
-        subprocess.run(["ip", "link", "del", name], check=True)
+        delete_monitor(name)
     return result, len(left)
 
 
@@ -684,7 +691,7 @@ def main():
             print("LEFT BEHIND", " ".join(monitors()))
             bad.append(["monitor interfaces left behind"])
             for name in monitors():
-                subprocess.run(["ip", "link", "del", name], check=True)
+                delete_monitor(name)
             # Each case alone shows which program leaves them.
             for args in WIRELESS_CASES:
                 left = [alone(exe, args)[1] for exe in exes]
