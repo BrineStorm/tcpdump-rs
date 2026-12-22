@@ -1,0 +1,61 @@
+name: Trial of monitor mode
+on:
+  push:
+    branches: [trial-monitor]
+permissions:
+  contents: read
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Sources of the original
+        run: |
+          git clone --depth 1 --branch tcpdump-4.99.7 -c core.autocrlf=false -c core.eol=lf https://github.com/the-tcpdump-group/tcpdump upstream
+          git clone --depth 1 --branch libpcap-1.11.1 -c core.autocrlf=false -c core.eol=lf https://github.com/the-tcpdump-group/libpcap upstream-libpcap
+      - name: Kernel modules
+        run: |
+          uname -r
+          modinfo mac80211_hwsim | head -3 || echo "no hwsim module"
+          sudo modprobe mac80211_hwsim radios=2 || echo "modprobe failed"
+          ls /sys/class/ieee80211 || true
+          ip -o link
+      - name: Build the original with libnl
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q cmake flex bison libssl-dev libnl-genl-3-dev iw
+          out=target/oracle
+          cmake -S upstream-libpcap -B $out/libpcap -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_INSTALL_PREFIX=$PWD/$out/root -DBUILD_SHARED_LIBS=OFF -DDISABLE_DBUS=ON -DDISABLE_RDMA=ON -DDISABLE_BLUETOOTH=ON -DDISABLE_NETMAP=ON -DDISABLE_DPDK=ON -DENABLE_REMOTE=OFF
+          grep -n "HAVE_LIBNL" $out/libpcap/config.h
+          cmake --build $out/libpcap -j 4 && cmake --install $out/libpcap
+          cmake -S upstream -B $out/tcpdump -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_INSTALL_PREFIX=$PWD/$out/root -DCMAKE_PREFIX_PATH=$PWD/$out/root -DWITH_CRYPTO=ON -DENABLE_SMB=OFF -DCMAKE_C_STANDARD_LIBRARIES="-lnl-genl-3 -lnl-3"
+          cmake --build $out/tcpdump -j 4 && cmake --install $out/tcpdump
+          $out/root/bin/tcpdump --version
+          ldd $out/root/bin/tcpdump | grep nl || true
+      - name: Monitor mode in the original
+        run: |
+          t=target/oracle/root/bin/tcpdump
+          iw dev || true
+          sudo $t -D
+          sudo $t -i wlan0 -I -L; echo "status $?"
+          sudo $t -i lo -I -L; echo "status $?"
+          sudo $t -i nosuch0 -I -L; echo "status $?"
+          sudo timeout -s INT 5 $t -i wlan0 -I -e -c 20; echo "status $?"
+          ip -o link | grep -E "wlan|mon" || true
+          iw dev wlan1 set type monitor && sudo ip link set wlan1 up && echo "wlan1 is a monitor" || true
+          sudo $t -i wlan1 -I -L; echo "status $?"
+          sudo $t -i wlan1 -L; echo "status $?"
+          ip -o link | grep -E "wlan|mon" || true
+      - name: Radio in a namespace
+        run: |
+          t=$PWD/target/oracle/root/bin/tcpdump
+          sudo ip netns add trial
+          sudo iw phy phy0 set netns name trial && echo moved || echo "move failed"
+          sudo ip netns exec trial ip -o link
+          sudo ip netns exec trial $t -D
+          sudo ip netns exec trial $t -i wlan0 -I -L; echo "status $?"
+          sudo ip netns exec trial ip -o link
+          sudo unshare -nm sh -c "mount -t sysfs sysfs /sys && ls /sys/class/net && $t -i wlan0 -I -L; echo status \$?"
