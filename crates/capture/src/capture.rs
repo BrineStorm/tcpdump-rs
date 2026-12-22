@@ -6,7 +6,7 @@ use crate::pcap::Handle;
 use crate::{Next, Stats, Userland};
 
 #[cfg(own_capture)]
-use crate::pcap_linux::{self, Activated, Linux};
+use crate::pcap_linux::{self, Linux};
 
 /// pcap/pcap.h, PCAP_ERROR_RFMON_NOTSUP.
 #[cfg(own_capture)]
@@ -248,17 +248,7 @@ impl Capture {
                 own.errbuf = crate::pcap_linux::statustostr(PCAP_ERROR_RFMON_NOTSUP);
                 return PCAP_ERROR_RFMON_NOTSUP;
             }
-            match own.activate() {
-                Activated::Status(status) => return status,
-                Activated::Libpcap => {
-                    if let Err(error) = self.switch_to_libpcap() {
-                        if let Backend::Linux(own) = &mut self.backend {
-                            own.errbuf = error;
-                        }
-                        return crate::PCAP_ERROR;
-                    }
-                }
-            }
+            return own.activate();
         }
         match &mut self.backend {
             Backend::Pcap(h) => h.activate(),

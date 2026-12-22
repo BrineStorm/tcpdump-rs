@@ -213,9 +213,11 @@ programs written by hand pass, 2 more are skipped.
   at the end agree. The program's filter runs on the packets when the kernel can't run it.
   `findalldevs.rs` lists the interfaces for `-D`, interface numbers and a capture without `-i`
   in the order of libpcap 1.11.1, with USB buses and netfilter queues. `-j` and `-J` ask the
-  driver for its time stamps through ethtool. Monitor mode switches to libpcap.
-  `maint/capture_compare.py` captures the same traffic with the port and the original and
-  compares the outputs of 57 command lines, and `ci.yml` runs it.
+  driver for its time stamps through ethtool. Every hardware type gets the link-layer type of
+  libpcap, the tags of DSA switches too, and CAN frames get the header of `CAN_SOCKETCAN`.
+  Monitor mode switches to libpcap. `maint/capture_compare.py` captures the same traffic with
+  the port and the original and compares the outputs of 71 command lines on Ethernet, CAN and
+  tunnels, and `ci.yml` runs it.
 - CVEs. `maint/cve_corpus.py` links each CVE of the CHANGES file and the commits of the
   original to the tests that came with its fix and writes `tests/CVE.txt`. `maint/cve_pcaps.py`
   writes captures in `tests/cve` for fixes that came without a test. 160 of the 167 CVEs have
@@ -233,8 +235,7 @@ programs written by hand pass, 2 more are skipped.
 
 ## Next
 
-- Capture on Linux without libpcap from CAN, DSA and wireless interfaces, USB buses and
-  netfilter queues.
+- Capture on Linux without libpcap from USB buses and netfilter queues.
 
 ## Deliberate differences
 

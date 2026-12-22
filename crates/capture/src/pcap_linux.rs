@@ -4,8 +4,8 @@
 //! are those of libpcap. The packets come through the ring of [`crate::ring`],
 //! which has the blocks and the timeouts of the ring of libpcap.
 //!
-//! The interfaces that libpcap handles in a way of its own, such as wireless
-//! ones in monitor mode, CAN or DSA, go through libpcap, see [`Activated`].
+//! Monitor mode of wireless interfaces goes through libpcap, see
+//! `Capture::set_rfmon`.
 
 use std::cell::Cell;
 use std::ffi::{c_char, c_int, c_uint, c_ulong, c_void};
@@ -30,10 +30,45 @@ const PCAP_ERROR_IFACE_NOT_UP: i32 = -9;
 
 // pcap/dlt.h, the link-layer types of Linux.
 pub(crate) const DLT_EN10MB: i32 = 1;
+const DLT_EN3MB: i32 = 2;
+const DLT_PRONET: i32 = 4;
+const DLT_CHAOS: i32 = 5;
+const DLT_IEEE802: i32 = 6;
+const DLT_FDDI: i32 = 10;
 const DLT_RAW: i32 = 12;
+const DLT_C_HDLC: i32 = 104;
+const DLT_IEEE802_11: i32 = 105;
+const DLT_FRELAY: i32 = 107;
 const DLT_LINUX_SLL: i32 = 113;
+const DLT_LTALK: i32 = 114;
+const DLT_PRISM_HEADER: i32 = 119;
+const DLT_IP_OVER_FC: i32 = 122;
+const DLT_IEEE802_11_RADIO: i32 = 127;
+const DLT_ARCNET_LINUX: i32 = 129;
 const DLT_DOCSIS: i32 = 143;
+const DLT_LINUX_IRDA: i32 = 144;
+const DLT_LINUX_LAPD: i32 = 177;
+const DLT_AX25_KISS: i32 = 202;
+const DLT_FC_2: i32 = 224;
+const DLT_FC_2_WITH_FRAME_DELIMS: i32 = 225;
+const DLT_CAN_SOCKETCAN: i32 = 227;
+const DLT_IEEE802_15_4_NOFCS: i32 = 230;
+const DLT_NETLINK: i32 = 253;
+const DLT_VSOCK: i32 = 271;
 const DLT_LINUX_SLL2: i32 = 276;
+const DLT_DSA_TAG_BRCM: i32 = 281;
+const DLT_DSA_TAG_BRCM_PREPEND: i32 = 282;
+const DLT_DSA_TAG_DSA: i32 = 284;
+const DLT_DSA_TAG_EDSA: i32 = 285;
+const DLT_DEBUG_ONLY: i32 = 303;
+
+// pcap/sll.h and pcap/can_socketcan.h, the kinds of CAN frames and their
+// flags.
+const LINUX_SLL_P_CAN: u16 = 0x000c;
+const LINUX_SLL_P_CANFD: u16 = 0x000d;
+const LINUX_SLL_P_CANXL: u16 = 0x000e;
+const CANFD_FDF: u8 = 0x04;
+const CANXL_XLF: u8 = 0x80;
 
 /// pcap/sll.h, the lengths of the cooked headers.
 const SLL_HDR_LEN: usize = 16;
@@ -109,9 +144,16 @@ const SKF_AD_PKTTYPE: u32 = 4;
 const SKF_AD_IFINDEX: u32 = 8;
 const SKF_AD_VLAN_TAG_PRESENT: u32 = 48;
 
-// linux/if_arp.h, the hardware types that this module captures from.
+// linux/if_arp.h, the hardware types of map_arphrd_to_dlt.
 const ARPHRD_ETHER: u16 = 1;
+const ARPHRD_EETHER: u16 = 2;
+const ARPHRD_AX25: u16 = 3;
+const ARPHRD_PRONET: u16 = 4;
+const ARPHRD_CHAOS: u16 = 5;
+const ARPHRD_IEEE802: u16 = 6;
+const ARPHRD_ARCNET: u16 = 7;
 const ARPHRD_DLCI: u16 = 15;
+const ARPHRD_ATM: u16 = 19;
 const ARPHRD_METRICOM: u16 = 23;
 const ARPHRD_SLIP: u16 = 256;
 const ARPHRD_CSLIP: u16 = 257;
@@ -120,42 +162,37 @@ const ARPHRD_CSLIP6: u16 = 259;
 const ARPHRD_ADAPT: u16 = 264;
 const ARPHRD_CAN: u16 = 280;
 const ARPHRD_PPP: u16 = 512;
+const ARPHRD_CISCO: u16 = 513;
 const ARPHRD_RAWHDLC: u16 = 518;
 const ARPHRD_TUNNEL: u16 = 768;
+const ARPHRD_FRAD: u16 = 770;
 pub(crate) const ARPHRD_LOOPBACK: u16 = 772;
+const ARPHRD_LOCALTLK: u16 = 773;
+const ARPHRD_FDDI: u16 = 774;
 const ARPHRD_SIT: u16 = 776;
+const ARPHRD_IRDA: u16 = 783;
+const ARPHRD_FCPP: u16 = 784;
+const ARPHRD_FCAL: u16 = 785;
+const ARPHRD_FCPL: u16 = 786;
+const ARPHRD_FCFABRIC: u16 = 787;
+const ARPHRD_IEEE802_TR: u16 = 800;
+const ARPHRD_IEEE80211: u16 = 801;
+const ARPHRD_IEEE80211_PRISM: u16 = 802;
+const ARPHRD_IEEE80211_RADIOTAP: u16 = 803;
+const ARPHRD_IEEE802154: u16 = 804;
+const ARPHRD_NETLINK: u16 = 824;
+const ARPHRD_VSOCKMON: u16 = 826;
 const ARPHRD_NONE: u16 = 0xfffe;
+/// pcap-linux.c defines it, the headers of Linux do not.
+const ARPHRD_LAPD: u16 = 8445;
 
-/// The other hardware types that map_arphrd_to_dlt of pcap-linux.c knows.
-/// They have link-layer types or headers of their own, so libpcap captures
-/// from them. A type outside both lists gets cooked headers, as in libpcap.
-const ARPHRD_OF_LIBPCAP: &[u16] = &[
-    19,   // ATM
-    3,    // AX25
-    5,    // CHAOS
-    513,  // CISCO
-    2,    // EETHER
-    770,  // FRAD
-    774,  // FDDI
-    6,    // IEEE802
-    7,    // ARCNET
-    4,    // PRONET
-    280,  // CAN
-    773,  // LOCALTLK
-    783,  // IRDA
-    784,  // FCPP
-    785,  // FCAL
-    786,  // FCPL
-    18,   // IP over FC of RFC 4338, without a name in Linux
-    787,  // FCFABRIC
-    800,  // IEEE802_TR
-    801,  // IEEE80211
-    802,  // IEEE80211_PRISM
-    803,  // IEEE80211_RADIOTAP
-    804,  // IEEE802154
-    824,  // NETLINK
-    826,  // VSOCKMON
-    8445, // LAPD
+/// pcap-linux.c, dsa_protos: the tags of DSA with a link-layer type of
+/// their own. The other tags get DLT_DEBUG_ONLY.
+const DSA_PROTOS: &[(&[u8], i32)] = &[
+    (b"brcm", DLT_DSA_TAG_BRCM),
+    (b"brcm-prepend", DLT_DSA_TAG_BRCM_PREPEND),
+    (b"dsa", DLT_DSA_TAG_DSA),
+    (b"edsa", DLT_DSA_TAG_EDSA),
 ];
 
 /// linux/if_packet.h, struct sockaddr_ll.
@@ -578,14 +615,6 @@ pub(crate) fn lookupnet(device: &[u8]) -> Result<(u32, u32), String> {
     Ok((net & mask, mask))
 }
 
-/// What [`Linux::activate`] gives.
-pub(crate) enum Activated {
-    /// The status of pcap_activate.
-    Status(i32),
-    /// The interface needs libpcap, which captures from it.
-    Libpcap,
-}
-
 /// The settings of pcap_set_* that the activation reads.
 #[derive(Clone, Debug, Default)]
 pub(crate) struct Settings {
@@ -642,31 +671,95 @@ struct Active {
     buf: Vec<u8>,
 }
 
-/// pcap-linux.c, map_arphrd_to_dlt: the link-layer type, the list of
-/// `-L`, or None for a hardware type that libpcap captures from.
-/// `Some((-1, ..))` is a type that libpcap does not know.
-fn map_arphrd_to_dlt(arptype: u16, device: &[u8]) -> Option<(i32, Vec<i32>)> {
-    match arptype {
+/// pcap-linux.c, map_arphrd_to_dlt: the link-layer type and the list of
+/// `-L`. -1 is a type that libpcap does not know, which gets cooked headers.
+fn map_arphrd_to_dlt(arptype: u16, device: &[u8]) -> Result<(i32, Vec<i32>), (i32, String)> {
+    let linktype = match arptype {
         ARPHRD_ETHER => {
             if device.starts_with(b"cdma_rmnet") {
-                return Some((DLT_RAW, Vec::new()));
+                return Ok((DLT_RAW, Vec::new()));
             }
             if sysfs(device, "wireless").exists() {
-                return Some((DLT_EN10MB, Vec::new()));
+                return Ok((DLT_EN10MB, Vec::new()));
             }
-            // iface_dsa_get_proto_info, a switch port with a tag of its own.
-            if sysfs(device, "dsa/tagging").exists() {
-                return None;
-            }
-            Some((DLT_EN10MB, vec![DLT_EN10MB, DLT_DOCSIS]))
+            return Ok(match dsa_linktype(device)? {
+                Some(linktype) => (linktype, Vec::new()),
+                None => (DLT_EN10MB, vec![DLT_EN10MB, DLT_DOCSIS]),
+            });
         }
-        ARPHRD_METRICOM | ARPHRD_LOOPBACK => Some((DLT_EN10MB, Vec::new())),
-        ARPHRD_PPP => Some((DLT_LINUX_SLL, Vec::new())),
+        ARPHRD_METRICOM | ARPHRD_LOOPBACK => DLT_EN10MB,
+        ARPHRD_EETHER => DLT_EN3MB,
+        ARPHRD_AX25 => DLT_AX25_KISS,
+        ARPHRD_PRONET => DLT_PRONET,
+        ARPHRD_CHAOS => DLT_CHAOS,
+        ARPHRD_CAN => DLT_CAN_SOCKETCAN,
+        ARPHRD_IEEE802_TR | ARPHRD_IEEE802 => DLT_IEEE802,
+        ARPHRD_ARCNET => DLT_ARCNET_LINUX,
+        ARPHRD_FDDI => DLT_FDDI,
+        // Linux always asks for cooked headers here.
+        ARPHRD_ATM | ARPHRD_PPP => DLT_LINUX_SLL,
+        ARPHRD_IEEE80211 => DLT_IEEE802_11,
+        ARPHRD_IEEE80211_PRISM => DLT_PRISM_HEADER,
+        ARPHRD_IEEE80211_RADIOTAP => DLT_IEEE802_11_RADIO,
+        ARPHRD_CISCO => DLT_C_HDLC,
         ARPHRD_TUNNEL | ARPHRD_SIT | ARPHRD_CSLIP | ARPHRD_SLIP6 | ARPHRD_CSLIP6 | ARPHRD_ADAPT
-        | ARPHRD_SLIP | ARPHRD_RAWHDLC | ARPHRD_DLCI | ARPHRD_NONE => Some((DLT_RAW, Vec::new())),
-        _ if ARPHRD_OF_LIBPCAP.contains(&arptype) => None,
-        _ => Some((-1, Vec::new())),
+        | ARPHRD_SLIP | ARPHRD_RAWHDLC | ARPHRD_DLCI | ARPHRD_NONE => DLT_RAW,
+        ARPHRD_FRAD => DLT_FRELAY,
+        ARPHRD_LOCALTLK => DLT_LTALK,
+        // IP over FC of RFC 4338, without a name in Linux.
+        18 => DLT_IP_OVER_FC,
+        ARPHRD_FCPP | ARPHRD_FCAL | ARPHRD_FCPL | ARPHRD_FCFABRIC => {
+            return Ok((
+                DLT_FC_2,
+                vec![DLT_FC_2, DLT_FC_2_WITH_FRAME_DELIMS, DLT_IP_OVER_FC],
+            ));
+        }
+        ARPHRD_IRDA => DLT_LINUX_IRDA,
+        ARPHRD_LAPD => DLT_LINUX_LAPD,
+        ARPHRD_IEEE802154 => DLT_IEEE802_15_4_NOFCS,
+        ARPHRD_NETLINK => DLT_NETLINK,
+        ARPHRD_VSOCKMON => DLT_VSOCK,
+        _ => -1,
+    };
+    Ok((linktype, Vec::new()))
+}
+
+/// pcap-linux.c, iface_dsa_get_proto_info: the link-layer type of a port of
+/// a switch with tags of DSA, or None for an interface without them.
+fn dsa_linktype(device: &[u8]) -> Result<Option<i32>, (i32, String)> {
+    use std::io::Read as _;
+    let error = |e: io::Error, what| {
+        (
+            PCAP_ERROR,
+            errmsg(e.raw_os_error().unwrap_or_default(), what),
+        )
+    };
+    let mut file = match std::fs::File::open(sysfs(device, "dsa/tagging")) {
+        Ok(file) => file,
+        Err(e) if e.raw_os_error() == Some(ENOENT) => return Ok(None),
+        Err(e) => return Err(error(e, "open")),
+    };
+    let mut buf = [0; 127];
+    let tag = match file.read(&mut buf) {
+        Ok(0) => return Err((PCAP_ERROR, errmsg(0, "read"))),
+        Ok(r) => buf.get(..r).unwrap_or_default(),
+        Err(e) => return Err(error(e, "read")),
+    };
+    let tag = tag.strip_suffix(b"\n").unwrap_or(tag);
+    // strcmp stops at the first null byte.
+    let tag = tag.split(|&b| b == 0).next().unwrap_or_default();
+    if tag == b"none" {
+        return Ok(None);
     }
+    Ok(Some(dsa_proto_linktype(tag)))
+}
+
+/// The link-layer type of a tag of DSA.
+fn dsa_proto_linktype(tag: &[u8]) -> i32 {
+    DSA_PROTOS
+        .iter()
+        .find(|&&(name, _)| name == tag)
+        .map_or(DLT_DEBUG_ONLY, |&(_, linktype)| linktype)
 }
 
 /// pcap-linux.c, set_vlan_offset, where a VLAN tag goes back into the
@@ -758,22 +851,21 @@ impl Linux {
 
     /// pcap-linux.c, pcap_activate_linux, with pcap_activate of pcap.c,
     /// which puts the text of the status into an empty error buffer.
-    pub(crate) fn activate(&mut self) -> Activated {
+    pub(crate) fn activate(&mut self) -> i32 {
         match self.try_activate() {
-            Ok(Some(status)) => Activated::Status(status),
-            Ok(None) => Activated::Libpcap,
+            Ok(status) => status,
             Err((status, text)) => {
                 self.errbuf = if text.is_empty() {
                     statustostr(status)
                 } else {
                     text
                 };
-                Activated::Status(status)
+                status
             }
         }
     }
 
-    fn try_activate(&mut self) -> Result<Option<i32>, (i32, String)> {
+    fn try_activate(&mut self) -> Result<i32, (i32, String)> {
         let any = self.device == b"any";
         if self.device.len() >= IFNAMSIZ {
             return Err((PCAP_ERROR_NO_SUCH_DEVICE, String::new()));
@@ -794,9 +886,7 @@ impl Linux {
         } else {
             0
         };
-        let Some(sock) = self.setup_socket(any, promisc)? else {
-            return Ok(None);
-        };
+        let sock = self.setup_socket(any, promisc)?;
         if sock.status > 0 {
             status = sock.status;
             self.errbuf = sock.warning;
@@ -852,11 +942,11 @@ impl Linux {
             ring,
             buf: Vec::new(),
         });
-        Ok(Some(status))
+        Ok(status)
     }
 
-    /// pcap-linux.c, setup_socket. None when the interface needs libpcap.
-    fn setup_socket(&self, any: bool, promisc: bool) -> Result<Option<Socket>, (i32, String)> {
+    /// pcap-linux.c, setup_socket.
+    fn setup_socket(&self, any: bool, promisc: bool) -> Result<Socket, (i32, String)> {
         let kind = if any { SOCK_DGRAM } else { SOCK_RAW };
         let mut fd = new_socket(AF_PACKET, kind).map_err(|e| match e {
             EPERM | EACCES => (
@@ -887,13 +977,14 @@ impl Linux {
                 Err(ENODEV) => return Err((PCAP_ERROR_NO_SUCH_DEVICE, String::new())),
                 Err(e) => return Err((PCAP_ERROR, errmsg(e, "SIOCGIFHWADDR"))),
             };
-            let Some((mut linktype, mut dlt_list)) = map_arphrd_to_dlt(arptype, &self.device)
-            else {
-                return Ok(None);
-            };
+            let (mut linktype, mut dlt_list) = map_arphrd_to_dlt(arptype, &self.device)?;
             let isdn = self.device.starts_with(b"isdn") || self.device.starts_with(b"isdY");
-            let cooked =
-                linktype == -1 || linktype == DLT_LINUX_SLL || (linktype == DLT_EN10MB && isdn);
+            // These types have the cooked header of SLL.
+            let own_cooked = matches!(linktype, DLT_LINUX_IRDA | DLT_LINUX_LAPD | DLT_NETLINK);
+            let cooked = linktype == -1
+                || linktype == DLT_LINUX_SLL
+                || own_cooked
+                || (linktype == DLT_EN10MB && isdn);
             let (mut status, mut warning) = (0, String::new());
             if cooked {
                 drop(fd);
@@ -906,7 +997,9 @@ impl Linux {
                     );
                     status = PCAP_WARNING;
                 }
-                linktype = DLT_LINUX_SLL;
+                if !own_cooked {
+                    linktype = DLT_LINUX_SLL;
+                }
             }
             let ifindex =
                 iface_get_id(fd.as_raw_fd(), &self.device).map_err(|text| (PCAP_ERROR, text))?;
@@ -943,7 +1036,7 @@ impl Linux {
                 "setsockopt: unable to set SO_TIMESTAMPNS".to_owned(),
             ));
         }
-        Ok(Some(sock))
+        Ok(sock)
     }
 
     /// The state of an activated capture.
@@ -1020,7 +1113,7 @@ impl Linux {
             warn("Warning: Filter too complex for kernel");
             None
         } else {
-            fix_program(program, a.cooked.then_some(a.linktype))
+            fix_program(program, a.linktype, a.cooked)
         };
         if let Some(code) = kernel {
             match set_kernel_filter(fd, &code) {
@@ -1247,6 +1340,16 @@ impl Active {
             self.cooked.then_some(self.linktype),
             &frame.sll,
         );
+        if !self.cooked && frame.sll.hatype == ARPHRD_CAN {
+            // libpcap fixes the whole header in the ring, also past the
+            // snapshot length, and the bytes within it are those of the
+            // fixed header.
+            let packet = self.buf.get_mut(HEADROOM..).unwrap_or_default();
+            let mut header = [0; 12];
+            header.iter_mut().zip(&*packet).for_each(|(h, p)| *h = *p);
+            fix_can_header(&mut header, u16::from_be(frame.sll.protocol));
+            packet.iter_mut().zip(header).for_each(|(p, h)| *p = h);
+        }
         if self.filter_in_userland
             && let Some(filter) = &self.userland
         {
@@ -1345,6 +1448,48 @@ fn build_cooked(buf: &mut [u8], cooked: Option<i32>, sll: &SockaddrLl) {
     }
 }
 
+/// pcap-linux.c, pcap_handle_packet_mmap: the header of a CAN frame as
+/// DLT_CAN_SOCKETCAN has it. The flags follow the protocol of the frame. The
+/// kernel gives the fields in host order, and the link-layer type has the
+/// identifier of CAN CC and FD and the priority of CAN XL in big-endian, the
+/// other fields of CAN XL in little-endian.
+fn fix_can_header(header: &mut [u8; 12], protocol: u16) {
+    let [
+        id0,
+        id1,
+        id2,
+        id3,
+        xl_flags,
+        fd_flags,
+        len0,
+        len1,
+        af0,
+        af1,
+        af2,
+        af3,
+    ] = header;
+    match protocol {
+        LINUX_SLL_P_CAN => {
+            *xl_flags &= !CANXL_XLF;
+            *fd_flags &= !CANFD_FDF;
+        }
+        LINUX_SLL_P_CANFD => {
+            *xl_flags &= !CANXL_XLF;
+            *fd_flags |= CANFD_FDF;
+        }
+        LINUX_SLL_P_CANXL => *xl_flags |= CANXL_XLF,
+        _ => {}
+    }
+    if *xl_flags & CANXL_XLF == 0 || cfg!(target_endian = "little") {
+        std::mem::swap(id0, id3);
+        std::mem::swap(id1, id2);
+    } else {
+        std::mem::swap(len0, len1);
+        std::mem::swap(af0, af3);
+        std::mem::swap(af1, af2);
+    }
+}
+
 /// pcap-linux.c, linux_check_direction: whether a packet goes to the
 /// reader. Outgoing packets of the loopback interface also come in, so only
 /// their incoming copy is kept.
@@ -1365,7 +1510,14 @@ fn check_direction(sll: &SockaddrLl, lo_ifindex: i32, direction: i32) -> bool {
 /// or None when only the reader can run it. The kernel runs it on the
 /// packet without the cooked header, so its loads move to the packet or to
 /// the ancillary data. `cooked` is the link-layer type of a cooked capture.
-fn fix_program(program: &[(u16, u8, u8, u32)], cooked: Option<i32>) -> Option<Vec<SockFilter>> {
+fn fix_program(
+    program: &[(u16, u8, u8, u32)],
+    linktype: i32,
+    cooked: bool,
+) -> Option<Vec<SockFilter>> {
+    if linktype == DLT_CAN_SOCKETCAN {
+        return fix_dlt_can_socketcan(program);
+    }
     // pcap/bpf.h, the classes and the modes of the loads.
     const BPF_LD: u16 = 0x00;
     const BPF_LDX: u16 = 0x01;
@@ -1376,7 +1528,7 @@ fn fix_program(program: &[(u16, u8, u8, u32)], cooked: Option<i32>) -> Option<Ve
     for &(op, jt, jf, mut k) in program {
         let class = op & 0x07;
         let mode = op & 0xe0;
-        if let Some(linktype) = cooked
+        if cooked
             && matches!(class, BPF_LD | BPF_LDX)
             && matches!(mode, BPF_ABS | BPF_IND | BPF_MSH)
             && k < SKF_AD_OFF
@@ -1399,6 +1551,32 @@ fn fix_program(program: &[(u16, u8, u8, u32)], cooked: Option<i32>) -> Option<Ve
                 k = SKF_AD_OFF + ad;
             } else if i32::try_from(k).is_ok_and(|k| k > 0) {
                 return None;
+            }
+        }
+        code.push(SockFilter {
+            code: op,
+            jt,
+            jf,
+            k,
+        });
+    }
+    Some(code)
+}
+
+/// pcap-linux.c, fix_dlt_can_socketcan: the program for the kernel, which
+/// has the first four bytes of a CAN frame in host order. A load of one of
+/// these bytes moves to its place there. A program with other loads of them
+/// runs in userland only.
+fn fix_dlt_can_socketcan(program: &[(u16, u8, u8, u32)]) -> Option<Vec<SockFilter>> {
+    let mut code = Vec::with_capacity(program.len());
+    for &(op, jt, jf, mut k) in program {
+        if cfg!(target_endian = "little") && k < 4 {
+            match op {
+                // ldb [k] and ldxb 4*([k]&0xf).
+                0x30 | 0xb1 => k = 3 - k,
+                // ldh [k], ld [k], ldb [x + k], ldh [x + k] and ld [x + k].
+                0x28 | 0x20 | 0x50 | 0x48 | 0x40 => return None,
+                _ => {}
             }
         }
         code.push(SockFilter {
@@ -1545,7 +1723,8 @@ mod tests {
     const OWN: &[&str] = &[
         "OWN",
         "HEADROOM",
-        "ARPHRD_OF_LIBPCAP",
+        "ARPHRD_LAPD",
+        "DSA_PROTOS",
         "FIELDS_V2",
         "FIELDS_V3",
         "SOCKADDR_LL_LEN",
@@ -1602,6 +1781,7 @@ mod tests {
             "linux/net_tstamp.h",
             "linux/netlink.h",
             "linux/sockios.h",
+            "pcap/can_socketcan.h",
             "pcap/pcap.h",
             "pcap/sll.h",
             "pcap/vlan.h",
@@ -1740,53 +1920,161 @@ mod tests {
             (0x30, 0, 0, 23),
             (0x06, 0, 0, 1),
         ];
-        let fixed = fix_program(&program, Some(DLT_LINUX_SLL)).unwrap();
+        let fixed = fix_program(&program, DLT_LINUX_SLL, true).unwrap();
         assert_eq!(fixed[0].k, SKF_AD_OFF + SKF_AD_PROTOCOL);
         assert_eq!(fixed[1].k, 0x800);
         assert_eq!(fixed[2].k, 7);
         assert_eq!(fixed[3].k, 1);
-        let fixed = fix_program(&[(0x28, 0, 0, 0), (0x20, 0, 0, 4)], Some(DLT_LINUX_SLL2)).unwrap();
+        let fixed = fix_program(&[(0x28, 0, 0, 0), (0x20, 0, 0, 4)], DLT_LINUX_SLL2, true).unwrap();
         assert_eq!(fixed[0].k, SKF_AD_OFF + SKF_AD_PROTOCOL);
         assert_eq!(fixed[1].k, SKF_AD_OFF + SKF_AD_IFINDEX);
         // The address in the cooked header has no ancillary load.
-        assert!(fix_program(&[(0x20, 0, 0, 6)], Some(DLT_LINUX_SLL)).is_none());
+        assert!(fix_program(&[(0x20, 0, 0, 6)], DLT_LINUX_SLL, true).is_none());
         // Without a cooked header nothing moves.
-        assert_eq!(fix_program(&program, None).unwrap()[0].k, 14);
+        assert_eq!(fix_program(&program, DLT_EN10MB, false).unwrap()[0].k, 14);
+    }
+
+    /// fix_dlt_can_socketcan, on a little-endian machine.
+    #[test]
+    fn programs_on_can_load_the_bytes_of_the_kernel() {
+        // ldb [0], ldxb 4*([2]&0xf), ldb [4], ld [4], ret
+        let program = [
+            (0x30, 0, 0, 0),
+            (0xb1, 0, 0, 2),
+            (0x30, 0, 0, 4),
+            (0x20, 0, 0, 4),
+            (0x06, 0, 0, 1),
+        ];
+        let fixed = fix_program(&program, DLT_CAN_SOCKETCAN, false).unwrap();
+        let ks: Vec<u32> = fixed.iter().map(|i| i.k).collect();
+        assert_eq!(ks, [3, 1, 4, 4, 1]);
+        for op in [0x28, 0x20, 0x50, 0x48, 0x40] {
+            assert!(fix_program(&[(op, 0, 0, 3)], DLT_CAN_SOCKETCAN, false).is_none());
+            assert!(fix_program(&[(op, 0, 0, 4)], DLT_CAN_SOCKETCAN, false).is_some());
+        }
+    }
+
+    /// pcap_handle_packet_mmap, on a little-endian machine.
+    #[test]
+    fn can_headers_are_those_of_dlt_can_socketcan() {
+        let frame = [0x23, 0x01, 0, 0x80, 0x88, 0x04, 0, 0, 1, 2, 3, 4];
+        let mut cc = frame;
+        fix_can_header(&mut cc, LINUX_SLL_P_CAN);
+        assert_eq!(cc, [0x80, 0, 0x01, 0x23, 0x08, 0, 0, 0, 1, 2, 3, 4]);
+        let mut fd = frame;
+        fix_can_header(&mut fd, LINUX_SLL_P_CANFD);
+        assert_eq!(fd[4..6], [0x08, 0x04]);
+        let mut xl = [0x23, 0x01, 0, 0x80, 0, 0, 0x40, 0, 1, 2, 3, 4];
+        fix_can_header(&mut xl, LINUX_SLL_P_CANXL);
+        assert_eq!(xl, [0x80, 0, 0x01, 0x23, 0x80, 0, 0x40, 0, 1, 2, 3, 4]);
+        // Another protocol keeps the flags.
+        let mut other = frame;
+        fix_can_header(&mut other, 0x0004);
+        assert_eq!(other[..4], [0x80, 0, 0x01, 0x23]);
+        assert_eq!(other[4..], frame[4..]);
     }
 
     #[test]
     fn hardware_types_map_as_in_libpcap() {
+        let map = |arptype, device: &[u8]| map_arphrd_to_dlt(arptype, device).unwrap();
+        assert_eq!(map(ARPHRD_LOOPBACK, b"lo"), (DLT_EN10MB, vec![]));
+        assert_eq!(map(ARPHRD_NONE, b"wg0"), (DLT_RAW, vec![]));
+        assert_eq!(map(ARPHRD_PPP, b"ppp0"), (DLT_LINUX_SLL, vec![]));
+        assert_eq!(map(ARPHRD_ETHER, b"cdma_rmnet0"), (DLT_RAW, vec![]));
         assert_eq!(
-            map_arphrd_to_dlt(ARPHRD_LOOPBACK, b"lo"),
-            Some((DLT_EN10MB, vec![]))
+            map(ARPHRD_ETHER, b"nosuch0"),
+            (DLT_EN10MB, vec![DLT_EN10MB, DLT_DOCSIS])
         );
-        assert_eq!(
-            map_arphrd_to_dlt(ARPHRD_NONE, b"wg0"),
-            Some((DLT_RAW, vec![]))
-        );
-        assert_eq!(
-            map_arphrd_to_dlt(ARPHRD_PPP, b"ppp0"),
-            Some((DLT_LINUX_SLL, vec![]))
-        );
-        assert_eq!(
-            map_arphrd_to_dlt(ARPHRD_ETHER, b"cdma_rmnet0"),
-            Some((DLT_RAW, vec![]))
-        );
-        assert_eq!(map_arphrd_to_dlt(803, b"mon0"), None);
-        assert_eq!(map_arphrd_to_dlt(519, b"rmnet0"), Some((-1, vec![])));
+        assert_eq!(map(ARPHRD_FCAL, b"fc0").1.len(), 3);
+        assert_eq!(map(519, b"rmnet0"), (-1, vec![]));
     }
 
-    /// The `case ARPHRD_*` labels of map_arphrd_to_dlt are those of the
-    /// two lists of this module.
+    /// The values of the `#define`s of a C source whose names start with
+    /// `prefix`.
+    fn defines(source: &str, prefix: &str) -> std::collections::HashMap<String, u32> {
+        let mut found = std::collections::HashMap::new();
+        for line in source.lines() {
+            let mut words = line.split_whitespace();
+            if words.next() != Some("#define") {
+                continue;
+            }
+            let (Some(name), Some(value)) = (words.next(), words.next()) else {
+                continue;
+            };
+            let value = match value.strip_prefix("0x").or(value.strip_prefix("0X")) {
+                Some(hex) => u32::from_str_radix(hex, 16),
+                None => value.parse(),
+            };
+            if let (true, Ok(value)) = (name.starts_with(prefix), value) {
+                found.insert(name.to_owned(), value);
+            }
+        }
+        found
+    }
+
+    /// Each `case` of map_arphrd_to_dlt gives the link-layer type that its
+    /// first assignment gives in libpcap.
     #[test]
     fn the_hardware_types_are_those_of_libpcap() {
         let source = read("upstream-libpcap/pcap-linux.c");
+        let dlt = defines(&read("upstream-libpcap/pcap/dlt.h"), "DLT_");
+        let if_arp = std::fs::read_to_string("/usr/include/linux/if_arp.h").unwrap();
+        let mut arphrd = defines(&if_arp, "ARPHRD_");
+        arphrd.extend(defines(&source, "ARPHRD_"));
         let start = source.find("map_arphrd_to_dlt(pcap_t *handle").unwrap();
         let body = &source[start..];
         let body = &body[..body.find("\n}\n").unwrap()];
-        let labels = body.matches("case ARPHRD_").count() + body.matches("case 18:").count();
-        // ETHER, METRICOM, LOOPBACK, PPP and the ten raw types are here.
-        assert_eq!(labels, ARPHRD_OF_LIBPCAP.len() + 14);
+        let mut labels = Vec::new();
+        let mut checked = 0;
+        for line in body.lines().map(str::trim) {
+            if let Some(label) = line.strip_prefix("case ").and_then(|l| l.strip_suffix(':')) {
+                labels.push(label);
+            } else if let Some(name) = line
+                .strip_prefix("handle->linktype = ")
+                .and_then(|l| l.strip_suffix(';'))
+            {
+                // The first case gives Ethernet to all but cdma_rmnet.
+                for label in labels.drain(..).filter(|&l| l != "ARPHRD_ETHER") {
+                    let value = label.parse().unwrap_or_else(|_| arphrd[label]);
+                    let expected = dlt[name] as i32;
+                    let device = b"nosuch0";
+                    let arptype = u16::try_from(value).unwrap();
+                    assert_eq!(
+                        map_arphrd_to_dlt(arptype, device).unwrap().0,
+                        expected,
+                        "{label}"
+                    );
+                    checked += 1;
+                }
+            }
+        }
+        assert_eq!(checked, 39);
+    }
+
+    /// The tags of dsa_protos have the link-layer types of libpcap.
+    #[test]
+    fn the_tags_of_dsa_are_those_of_libpcap() {
+        let source = read("upstream-libpcap/pcap-linux.c");
+        let dlt = defines(&read("upstream-libpcap/pcap/dlt.h"), "DLT_");
+        let table = &source[source.find("} dsa_protos[] = {").unwrap()..];
+        let table = &table[..table.find("\n};").unwrap()];
+        let mut count = 0;
+        for entry in table.split("{ \"").skip(1) {
+            let (name, rest) = entry.split_once('"').unwrap();
+            let linktype = rest
+                .trim_start_matches(", ")
+                .split_whitespace()
+                .next()
+                .unwrap();
+            assert_eq!(
+                dsa_proto_linktype(name.as_bytes()),
+                dlt[linktype] as i32,
+                "{name}"
+            );
+            count += 1;
+        }
+        assert_eq!(count, 27);
+        assert_eq!(dsa_proto_linktype(b"unknown"), DLT_DEBUG_ONLY);
     }
 
     /// A capture that reads a ring of the test.

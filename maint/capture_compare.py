@@ -94,6 +94,55 @@ ERRORS = [
     ["-i", "99"],
 ]
 
+# The command lines on virtual CAN, when the kernel has it. A load of one of
+# the first four bytes runs in the kernel, a longer one in the program.
+CAN_CASES = [
+    ["-i", "vcan0"],
+    ["-i", "vcan0", "-Q", "out", "-xx"],
+    ["-i", "vcan0", "-xx", "-s", "6"],
+    ["-i", "vcan0", "-xx", "link[0] == 0x80"],
+    ["-i", "vcan0", "-xx", "link[0:4] & 0x7ff == 0x123"],
+]
+CAN_ERRORS = [
+    ["-i", "vcan0", "-L"],
+    ["-i", "vcan0", "-y", "EN10MB"],
+]
+# The command lines on tunnels, when the kernel has them. A tunnel of GRE has
+# a hardware type that libpcap does not know, and it captures cooked.
+TUNNEL_CASES = [
+    ["-i", "gre1", "-xx"],
+    ["-i", "gre1", "-e", "udp"],
+    ["-i", "ipip1", "-xx"],
+]
+TUNNEL_ERRORS = [
+    ["-i", "gre1", "-L"],
+    ["-i", "ipip1", "-L"],
+    ["-i", "sit1", "-L"],
+    ["-i", "vsm0", "-L"],
+]
+TUNNELS = [
+    "ip link add gre1 type gre local 127.0.0.1 remote 127.0.0.2",
+    "ip addr add 10.7.1.1 peer 10.7.1.2 dev gre1",
+    "ip link set gre1 up",
+    "ip link add ipip1 type ipip local 127.0.0.1 remote 127.0.0.3",
+    "ip addr add 10.7.2.1 peer 10.7.2.2 dev ipip1",
+    "ip link set ipip1 up",
+    "ip link add sit1 type sit local 127.0.0.1 remote 127.0.0.4",
+    "ip link add vsm0 type vsockmon",
+]
+# linux/can/raw.h, the frames of CAN FD and CAN XL.
+CAN_RAW_FD_FRAMES = 5
+CAN_RAW_XL_FRAMES = 7
+
+
+def can_frames():
+    """CAN frames of the three kinds, with an extended identifier too."""
+    cc = struct.pack("=IB3x8s", 0x123, 3, b"abc")
+    extended = struct.pack("=IB3x8s", 0x80000000 | 0x1abcdef, 8, b"12345678")
+    fd = struct.pack("=IBBxx64s", 0x456, 12, 0x01, bytes(range(12)))
+    xl = struct.pack("=IBBHI", 0x89, 0x80, 0x03, 20, 0x01020304) + bytes(20)
+    return [cc, extended, fd, xl]
+
 
 def udp(sport, dport, data, tags=b""):
     """An Ethernet frame with a UDP packet."""
@@ -126,6 +175,13 @@ def send(burst):
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
         for size in [10, 1000, 30000]:
             sock.sendto(bytes(size), ("127.0.0.1", 9))
+    for sock in CAN_SOCKETS:
+        for frame in can_frames():
+            sock.send(frame)
+    if TUNNEL_PEERS:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+            for peer in TUNNEL_PEERS:
+                sock.sendto(bytes([burst]) * 12, (peer, 9))
 
 
 class Run:
@@ -214,7 +270,10 @@ def main():
     if len(sys.argv) not in (2, 3):
         sys.exit(__doc__)
     exes = [sys.argv[1], (sys.argv[2:] or ["target/oracle/root/bin/tcpdump"])[0]]
-    if len(socket.if_nameindex()) != 1:
+    # The modules of tunnels add their fallback devices to each namespace.
+    fallback = {"gre0", "gretap0", "erspan0", "sit0", "tunl0", "ip6tnl0", "ip6gre0",
+                "ip_vti0", "ip6_vti0"}
+    if {name for _, name in socket.if_nameindex()} - fallback != {"lo"}:
         sys.exit("run this in a network namespace of its own, see the start of the file")
     for command in [
         # Without IPv6 the interfaces send nothing themselves.
@@ -232,23 +291,43 @@ def main():
         sock = socket.socket(socket.AF_PACKET, socket.SOCK_RAW, 0)
         sock.bind((name, 0))
         PACKET_SOCKETS.append(sock)
+    cases, errors = CASES, ERRORS
+    # The kernel loads the module of virtual CAN itself when it has one.
+    if subprocess.run("ip link add vcan0 type vcan && ip link set vcan0 mtu 2060"
+                      " && ip link set vcan0 up", shell=True).returncode == 0:
+        sock = socket.socket(socket.AF_CAN, socket.SOCK_RAW, socket.CAN_RAW)
+        sock.setsockopt(socket.SOL_CAN_RAW, CAN_RAW_FD_FRAMES, 1)
+        sock.setsockopt(socket.SOL_CAN_RAW, CAN_RAW_XL_FRAMES, 1)
+        sock.bind(("vcan0",))
+        CAN_SOCKETS.append(sock)
+        cases, errors = CASES + CAN_CASES, ERRORS + CAN_ERRORS
+    else:
+        print("no virtual CAN")
+    # The kernel loads the modules of tunnels itself when it has them.
+    if subprocess.run(" && ".join(TUNNELS), shell=True).returncode == 0:
+        TUNNEL_PEERS.extend(["10.7.1.2", "10.7.2.2"])
+        cases, errors = cases + TUNNEL_CASES, errors + TUNNEL_ERRORS
+    else:
+        print("no tunnels")
 
-    bad = [args for args in ERRORS
+    bad = [args for args in errors
            if not compare(args, *(Run(exe, args).result() for exe in exes))]
     # A series can fall on the end of a block, and then the counters of -c
     # depend on the moment. Such a case agrees when it runs again.
-    failed = captures(exes, CASES)
+    failed = captures(exes, cases)
     for _ in range(2):
         if failed:
             print(f"{len(failed)} cases again")
             failed = captures(exes, failed)
     bad += failed
-    total = len(ERRORS) + len(CASES)
+    total = len(errors) + len(cases)
     print(f"{total - len(bad)} of {total} the same as the original")
     sys.exit(bool(bad))
 
 
 PACKET_SOCKETS = []
+CAN_SOCKETS = []
+TUNNEL_PEERS = []
 
 if __name__ == "__main__":
     main()

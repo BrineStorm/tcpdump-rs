@@ -77,7 +77,9 @@ jobs:
           sh maint/build-oracle.sh
       - name: Capture like the original
         if: matrix.capture
-        run: sudo unshare -n python3 -I maint/capture_compare.py target/debug/tcpdump
+        run: |
+          for module in vcan ip_gre ipip sit vsockmon; do sudo modprobe $module || true; done
+          sudo unshare -n python3 -I maint/capture_compare.py target/debug/tcpdump
 
   macos:
     name: test (macos)
