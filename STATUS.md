@@ -217,9 +217,10 @@ programs written by hand pass, 2 more are skipped.
   libpcap, the tags of DSA switches too, and CAN frames get the header of `CAN_SOCKETCAN`.
   `pcap_netfilter_linux.rs` follows `pcap-netfilter-linux.c` for the log groups and queues of
   netfilter, and `pcap_usb_linux.rs` follows `pcap-usb-linux.c` for USB buses. Ctrl+C ends a
-  capture of USB at once, where libpcap waits for the next event of the bus. Monitor mode
-  switches to libpcap. `maint/capture_compare.py` captures the same traffic with
-  the port and the original and compares the outputs of 100 command lines on Ethernet, CAN,
+  capture of USB at once, where libpcap waits for the next event of the bus. Monitor mode of
+  a wireless interface switches to libpcap, and other interfaces refuse it like libpcap 1.11.1
+  built with libnl. `maint/capture_compare.py` captures the same traffic with
+  the port and the original and compares the outputs of over 100 command lines on Ethernet, CAN,
   tunnels, netfilter and USB, and `ci.yml` runs it.
 - CVEs. `maint/cve_corpus.py` links each CVE of the CHANGES file and the commits of the
   original to the tests that came with its fix and writes `tests/CVE.txt`. `maint/cve_pcaps.py`
@@ -280,9 +281,7 @@ programs written by hand pass, 2 more are skipped.
   itself, and there those tests don't see what the kernel knows.
 - The list of interfaces on Linux has what libpcap 1.11.1 built like the original lists. It
   leaves out D-Bus, Bluetooth and RDMA devices, which libpcap of the system still captures from.
-- A name that is not an interface of the kernel goes to libpcap of the system, which may be
+- A name of D-Bus, Bluetooth, RDMA, netmap or DAG goes to libpcap of the system, which may be
   older than 1.11.1 and print other error texts.
-- The own Linux capture reports monitor mode from sysfs. libpcap 1.11.1 built without libnl
-  reports that it can't set it.
 - Checksums of data over 64 KiB follow the 32-bit sum of the original on little-endian
   machines, where the reference outputs come from.

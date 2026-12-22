@@ -533,10 +533,54 @@ pub(crate) fn sysfs(device: &[u8], file: &str) -> std::path::PathBuf {
     path
 }
 
-/// pcap-linux.c, pcap_can_set_rfmon_linux, with get_mac80211_phydev: 1 for
-/// an interface of mac80211, which libpcap puts into monitor mode.
+/// pcap-linux.c, get_mac80211_phydev: whether the interface belongs to
+/// mac80211, which libpcap puts into monitor mode.
+fn get_mac80211_phydev(device: &[u8]) -> Result<bool, (i32, String)> {
+    let name = String::from_utf8_lossy(device);
+    let path = sysfs(device, "phy80211");
+    let e = match std::fs::read_link(&path) {
+        Ok(_) => return Ok(true),
+        Err(e) => e.raw_os_error().unwrap_or_default(),
+    };
+    if e == ENOENT {
+        // Either the interface has no phy80211 or it doesn't exist.
+        let dir = sysfs(device, "");
+        let dir = dir.to_string_lossy();
+        let dir = dir.trim_end_matches('/');
+        return match std::fs::metadata(dir) {
+            Ok(_) => Ok(false),
+            Err(e) => match e.raw_os_error().unwrap_or_default() {
+                ENOENT => Err((
+                    PCAP_ERROR_NO_SUCH_DEVICE,
+                    format!("{name}: {dir} doesn't exist"),
+                )),
+                e => Err((
+                    PCAP_ERROR,
+                    format!("{name}: Can't stat {dir}: {}", strerror(e)),
+                )),
+            },
+        };
+    }
+    if e == EINVAL {
+        // phy80211 is not a link.
+        return Ok(false);
+    }
+    Err((
+        PCAP_ERROR,
+        errmsg(e, &format!("{name}: Can't readlink {}", path.display())),
+    ))
+}
+
+/// pcap-linux.c, pcap_can_set_rfmon_linux: 1 for an interface of mac80211,
+/// a status below 0 for an error.
 pub(crate) fn can_set_rfmon(device: &[u8]) -> i32 {
-    i32::from(device != b"any" && std::fs::read_link(sysfs(device, "phy80211")).is_ok())
+    if device == b"any" {
+        return 0;
+    }
+    match get_mac80211_phydev(device) {
+        Ok(found) => i32::from(found),
+        Err((status, _)) => status,
+    }
 }
 
 /// pcap-linux.c, linux_if_drops, the packets that the interface dropped.
@@ -923,6 +967,9 @@ impl Linux {
         })?;
         let lo_ifindex = iface_get_id(fd.as_raw_fd(), b"lo").unwrap_or(-1);
         let sock = if any {
+            if self.settings.rfmon {
+                return Err((PCAP_ERROR_RFMON_NOTSUP, String::new()));
+            }
             Socket {
                 fd,
                 linktype: DLT_LINUX_SLL,
@@ -934,6 +981,13 @@ impl Linux {
                 warning: String::new(),
             }
         } else {
+            // enter_rfmon_mode, before the link-layer type, which monitor
+            // mode changes. An interface of mac80211 gets here only when
+            // libpcap could not be loaded.
+            if self.settings.rfmon {
+                get_mac80211_phydev(&self.device)?;
+                return Err((PCAP_ERROR_RFMON_NOTSUP, String::new()));
+            }
             let arptype = match ifreq_ioctl(fd.as_raw_fd(), SIOCGIFHWADDR, &self.device, 0) {
                 Ok(ifr) => u16::from_ne_bytes(ifr_field(&ifr, 0)),
                 Err(ENODEV) => return Err((PCAP_ERROR_NO_SUCH_DEVICE, String::new())),
@@ -1020,9 +1074,9 @@ impl Own for Linux {
         self.errbuf.clone()
     }
 
-    /// Monitor mode of wireless interfaces goes through libpcap.
+    /// Monitor mode of mac80211 interfaces goes through libpcap.
     fn rfmon_needs_libpcap(&self) -> bool {
-        true
+        self.device != b"any" && get_mac80211_phydev(&self.device) == Ok(true)
     }
 
     fn set_tstamp_precision(&mut self, nano: bool) -> i32 {
@@ -1066,12 +1120,6 @@ impl Own for Linux {
     /// pcap-linux.c, pcap_activate_linux, with pcap_activate of pcap.c,
     /// which puts the text of the status into an empty error buffer.
     fn activate(&mut self) -> i32 {
-        if self.settings.rfmon {
-            // set_rfmon found no libpcap, which puts the interface into
-            // monitor mode.
-            self.errbuf = statustostr(PCAP_ERROR_RFMON_NOTSUP);
-            return PCAP_ERROR_RFMON_NOTSUP;
-        }
         match self.try_activate() {
             Ok(status) => status,
             Err((status, text)) => {
@@ -1984,6 +2032,26 @@ pub(crate) mod tests {
         assert_eq!(statuses, (-13..=3).collect::<Vec<_>>());
         assert_eq!(statustostr(-99), "Unknown error: -99");
         assert_eq!(statustostr(7), "Unknown warning: 7");
+    }
+
+    /// pcap-linux.c, get_mac80211_phydev: an interface that is missing is
+    /// an error, one without phy80211 has no monitor mode.
+    #[test]
+    fn monitor_mode_needs_an_interface_of_mac80211() {
+        let source = read("upstream-libpcap/pcap-linux.c");
+        assert!(source.contains("\"%s: %s doesn't exist\",\n\t\t\t\t\t    device, pathstr);"));
+        assert!(source.contains("\"/sys/class/net/%s/phy80211\", device)"));
+        assert_eq!(
+            get_mac80211_phydev(b"nosuch0"),
+            Err((
+                PCAP_ERROR_NO_SUCH_DEVICE,
+                "nosuch0: /sys/class/net/nosuch0 doesn't exist".to_owned()
+            ))
+        );
+        assert_eq!(can_set_rfmon(b"nosuch0"), PCAP_ERROR_NO_SUCH_DEVICE);
+        assert_eq!(get_mac80211_phydev(b"lo"), Ok(false));
+        assert_eq!(can_set_rfmon(b"lo"), 0);
+        assert_eq!(can_set_rfmon(b"any"), 0);
     }
 
     fn sll(pkttype: u8, ifindex: i32, hatype: u16) -> SockaddrLl {

@@ -58,6 +58,29 @@ enum Backend {
     Own(Box<dyn Own>),
 }
 
+/// pcap.c, capture_source_types: whether a module of libpcap other than
+/// pcap-linux.c takes the name, as the Bluetooth, D-Bus, RDMA, netmap and
+/// DAG modules do.
+#[cfg(own_capture)]
+fn other_source_of_libpcap(device: &[u8]) -> bool {
+    use std::os::unix::ffi::OsStrExt;
+    [
+        &b"bluetooth"[..],
+        b"dbus-system",
+        b"dbus-session",
+        b"dbus://",
+        b"netmap:",
+        b"vale",
+        b"dag",
+    ]
+    .iter()
+    .any(|prefix| device.starts_with(prefix))
+        || (!device.is_empty()
+            && std::path::Path::new("/sys/class/infiniband")
+                .join(std::ffi::OsStr::from_bytes(device))
+                .exists())
+}
+
 impl Capture {
     /// pcap_create. The error is the text of libpcap.
     pub fn create(device: &[u8]) -> Result<Capture, String> {
@@ -75,17 +98,15 @@ impl Capture {
                     backend: Backend::Own(Box::new(Netfilter::new(device))),
                 });
             }
-            // An interface of the kernel, or any of them. The other names
-            // of libpcap, such as dbus, need libpcap. Without
-            // libpcap the activation tells there is no such device, as
-            // libpcap would. So do the names of USB and netfilter that
-            // libpcap 1.11.1 refuses, which an older libpcap of the
-            // system might take.
+            // An interface of the kernel, or any of them. The names that
+            // other modules of libpcap take, such as dbus, need libpcap.
+            // For any other name the activation tells there is no such
+            // device, as libpcap 1.11.1 does, where an older libpcap of
+            // the system might take a name of USB or netfilter, or tell
+            // that a missing interface has no monitor mode.
             if device == b"any"
-                || [&b"usbmon"[..], b"nflog", b"nfqueue"]
-                    .iter()
-                    .any(|prefix| device.starts_with(prefix))
                 || pcap_linux::interface_exists(device)
+                || !other_source_of_libpcap(device)
                 || crate::pcap::Pcap::get().is_err()
             {
                 return Ok(Capture {
