@@ -550,8 +550,12 @@ fn v_reads_the_files_of_a_list_like_in_the_original() {
 }
 
 /// The name of `-i` goes to the system as the bytes of the command line,
-/// and the error about it shows them unchanged. tcpdump.c, main.
-#[cfg(target_os = "linux")]
+/// and the error about it shows them unchanged. tcpdump.c, main. The own
+/// capture of the port opens the interface where libpcap may be missing.
+#[cfg(all(
+    target_os = "linux",
+    any(target_arch = "x86_64", target_arch = "aarch64")
+))]
 #[test]
 fn an_interface_name_that_is_not_utf8_stays_as_it_is() {
     use std::os::unix::ffi::OsStrExt;
