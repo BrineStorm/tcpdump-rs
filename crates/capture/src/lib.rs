@@ -23,6 +23,8 @@ mod pcap;
 #[cfg(own_capture)]
 mod pcap_linux;
 #[cfg(own_capture)]
+mod pcap_netfilter_linux;
+#[cfg(own_capture)]
 mod ring;
 
 pub use capture::{Capture, break_loop};

@@ -78,7 +78,8 @@ jobs:
       - name: Capture like the original
         if: matrix.capture
         run: |
-          for module in vcan ip_gre ipip sit vsockmon; do sudo modprobe $module || true; done
+          sudo apt-get install -y -q nftables
+          for module in vcan ip_gre ipip sit vsockmon nfnetlink_log nfnetlink_queue; do sudo modprobe $module || true; done
           sudo unshare -n python3 -I maint/capture_compare.py target/debug/tcpdump
 
   macos:

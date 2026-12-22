@@ -13,6 +13,7 @@ use std::io;
 use std::os::fd::{AsRawFd, FromRawFd, OwnedFd, RawFd};
 use std::ptr;
 
+use crate::capture::Own;
 use crate::ring::{
     Frame, HWTSTAMP_FILTER_ALL, PCAP_TSTAMP_ADAPTER, PCAP_TSTAMP_ADAPTER_UNSYNCED,
     PCAP_TSTAMP_HOST, PCAP_WARNING_TSTAMP_TYPE_NOTSUP, Request, Ring, SIOCETHTOOL,
@@ -25,8 +26,9 @@ use crate::{
 };
 
 // pcap/pcap.h, the statuses that only this module gives.
-const PCAP_ERROR_NOT_ACTIVATED: i32 = -3;
+pub(crate) const PCAP_ERROR_NOT_ACTIVATED: i32 = -3;
 const PCAP_ERROR_IFACE_NOT_UP: i32 = -9;
+const PCAP_ERROR_RFMON_NOTSUP: i32 = -6;
 
 // pcap/dlt.h, the link-layer types of Linux.
 pub(crate) const DLT_EN10MB: i32 = 1;
@@ -123,9 +125,9 @@ const SIOCGIFINDEX: c_ulong = 0x8933;
 // asm-generic/errno.h.
 pub(crate) const EPERM: i32 = 1;
 const ENOENT: i32 = 2;
-const EINTR: i32 = 4;
+pub(crate) const EINTR: i32 = 4;
 const ENXIO: i32 = 6;
-const EAGAIN: i32 = 11;
+pub(crate) const EAGAIN: i32 = 11;
 pub(crate) const ENOMEM: i32 = 12;
 const EACCES: i32 = 13;
 pub(crate) const ENODEV: i32 = 19;
@@ -825,46 +827,6 @@ impl Linux {
         })
     }
 
-    /// pcap.c, pcap_set_tstamp_type.
-    pub(crate) fn set_tstamp_type(&mut self, tstamp_type: i32) -> i32 {
-        let known = if self.tstamp_types.is_empty() {
-            tstamp_type == PCAP_TSTAMP_HOST
-        } else {
-            self.tstamp_types.contains(&tstamp_type)
-        };
-        if !known {
-            return PCAP_WARNING_TSTAMP_TYPE_NOTSUP;
-        }
-        self.settings.tstamp_type = Some(tstamp_type);
-        0
-    }
-
-    /// pcap.c, pcap_list_tstamp_types, which gives the time of the host
-    /// for an empty list.
-    pub(crate) fn list_tstamp_types(&self) -> Vec<i32> {
-        if self.tstamp_types.is_empty() {
-            vec![PCAP_TSTAMP_HOST]
-        } else {
-            self.tstamp_types.clone()
-        }
-    }
-
-    /// pcap-linux.c, pcap_activate_linux, with pcap_activate of pcap.c,
-    /// which puts the text of the status into an empty error buffer.
-    pub(crate) fn activate(&mut self) -> i32 {
-        match self.try_activate() {
-            Ok(status) => status,
-            Err((status, text)) => {
-                self.errbuf = if text.is_empty() {
-                    statustostr(status)
-                } else {
-                    text
-                };
-                status
-            }
-        }
-    }
-
     fn try_activate(&mut self) -> Result<i32, (i32, String)> {
         let any = self.device == b"any";
         if self.device.len() >= IFNAMSIZ {
@@ -1043,25 +1005,104 @@ impl Linux {
     fn active(&self) -> Option<&Active> {
         self.active.as_ref()
     }
+}
 
-    pub(crate) fn datalink(&self) -> i32 {
+impl Own for Linux {
+    fn device(&self) -> &[u8] {
+        &self.device
+    }
+
+    fn settings(&mut self) -> &mut Settings {
+        &mut self.settings
+    }
+
+    fn geterr(&self) -> String {
+        self.errbuf.clone()
+    }
+
+    /// Monitor mode of wireless interfaces goes through libpcap.
+    fn rfmon_needs_libpcap(&self) -> bool {
+        true
+    }
+
+    fn set_tstamp_precision(&mut self, nano: bool) -> i32 {
+        self.settings.nano = nano;
+        0
+    }
+
+    fn can_set_rfmon(&self) -> i32 {
+        can_set_rfmon(&self.device)
+    }
+
+    fn setdirection(&mut self, direction: i32) -> i32 {
+        self.direction = direction;
+        0
+    }
+
+    /// pcap.c, pcap_set_tstamp_type.
+    fn set_tstamp_type(&mut self, tstamp_type: i32) -> i32 {
+        let known = if self.tstamp_types.is_empty() {
+            tstamp_type == PCAP_TSTAMP_HOST
+        } else {
+            self.tstamp_types.contains(&tstamp_type)
+        };
+        if !known {
+            return PCAP_WARNING_TSTAMP_TYPE_NOTSUP;
+        }
+        self.settings.tstamp_type = Some(tstamp_type);
+        0
+    }
+
+    /// pcap.c, pcap_list_tstamp_types, which gives the time of the host
+    /// for an empty list.
+    fn list_tstamp_types(&self) -> Vec<i32> {
+        if self.tstamp_types.is_empty() {
+            vec![PCAP_TSTAMP_HOST]
+        } else {
+            self.tstamp_types.clone()
+        }
+    }
+
+    /// pcap-linux.c, pcap_activate_linux, with pcap_activate of pcap.c,
+    /// which puts the text of the status into an empty error buffer.
+    fn activate(&mut self) -> i32 {
+        if self.settings.rfmon {
+            // set_rfmon found no libpcap, which puts the interface into
+            // monitor mode.
+            self.errbuf = statustostr(PCAP_ERROR_RFMON_NOTSUP);
+            return PCAP_ERROR_RFMON_NOTSUP;
+        }
+        match self.try_activate() {
+            Ok(status) => status,
+            Err((status, text)) => {
+                self.errbuf = if text.is_empty() {
+                    statustostr(status)
+                } else {
+                    text
+                };
+                status
+            }
+        }
+    }
+
+    fn datalink(&self) -> i32 {
         self.active()
             .map_or(PCAP_ERROR_NOT_ACTIVATED, |a| a.linktype)
     }
 
     /// The flags of [`bpf_codegen_flags`] for the socket of the capture.
-    pub(crate) fn bpf_codegen_flags(&self) -> u32 {
+    fn bpf_codegen_flags(&self) -> u32 {
         self.active()
             .map_or(0, |a| bpf_codegen_flags(a.fd.as_raw_fd()))
     }
 
-    pub(crate) fn snapshot(&self) -> i32 {
+    fn snapshot(&self) -> i32 {
         self.active()
             .map_or(PCAP_ERROR_NOT_ACTIVATED, |a| a.snapshot)
     }
 
     /// pcap.c, pcap_list_datalinks.
-    pub(crate) fn list_datalinks(&self) -> Result<Vec<i32>, String> {
+    fn list_datalinks(&self) -> Result<Vec<i32>, String> {
         match self.active() {
             None => Err(statustostr(PCAP_ERROR_NOT_ACTIVATED)),
             Some(a) if a.dlt_list.is_empty() => Ok(vec![a.linktype]),
@@ -1071,7 +1112,7 @@ impl Linux {
 
     /// pcap.c, pcap_set_datalink, with pcap_set_datalink_linux. `name` is
     /// the name of the type for the error.
-    pub(crate) fn set_datalink(&mut self, dlt: i32, name: Option<&str>) -> i32 {
+    fn set_datalink(&mut self, dlt: i32, name: Option<&str>) -> i32 {
         let Some(a) = self.active.as_mut() else {
             return PCAP_ERROR_NOT_ACTIVATED;
         };
@@ -1098,7 +1139,7 @@ impl Linux {
     /// pcap-linux.c, pcap_setfilter_linux. The kernel runs the program
     /// when it can. `userland` runs it otherwise, and for the packets that
     /// can be in the ring from before the filter.
-    pub(crate) fn setfilter(
+    fn setfilter(
         &mut self,
         program: &[(u16, u8, u8, u32)],
         userland: crate::Userland,
@@ -1137,7 +1178,7 @@ impl Linux {
     }
 
     /// pcap-linux.c, pcap_stats_linux.
-    pub(crate) fn stats(&self) -> Result<Stats, String> {
+    fn stats(&self) -> Result<Stats, String> {
         let Some(a) = self.active() else {
             return Err(statustostr(PCAP_ERROR_NOT_ACTIVATED));
         };
@@ -1162,7 +1203,7 @@ impl Linux {
     }
 
     /// Makes [`break_loop`] stop the reading of this capture.
-    pub(crate) fn break_on_interrupt(&self) {
+    fn break_on_interrupt(&self) {
         if let Some(a) = self.active() {
             interrupt::set(a.event.as_raw_fd());
         }
@@ -1171,7 +1212,7 @@ impl Linux {
     /// The next packet that the filter accepts. pcap-linux.c,
     /// pcap_read_linux_mmap_v3 and pcap_read_linux_mmap_v2. The packet is a
     /// copy, so its frame goes back to the kernel before the caller has it.
-    pub(crate) fn next_packet(&mut self) -> Next<'_> {
+    fn next_packet(&mut self) -> Next<'_> {
         let Some(a) = self.active.as_mut() else {
             return Next::Error(statustostr(PCAP_ERROR_NOT_ACTIVATED));
         };
@@ -1657,13 +1698,72 @@ fn reset_kernel_filter(fd: RawFd) -> Result<(), i32> {
 
 /// pcap_breakloop for the capture of [`Linux::break_on_interrupt`]: it sets
 /// a flag and wakes the poll through the event descriptor, as
+/// A new event descriptor, which `break_loop` writes to wake a wait. The
+/// error is an errno.
+pub(crate) fn new_event() -> Result<OwnedFd, i32> {
+    // SAFETY: eventfd takes any arguments.
+    let event = unsafe { eventfd(0, EFD_NONBLOCK | EFD_CLOEXEC) };
+    if event < 0 {
+        return Err(errno());
+    }
+    // SAFETY: the descriptor is new and nothing else owns it.
+    Ok(unsafe { OwnedFd::from_raw_fd(event) })
+}
+
+/// Waits with no time limit until `fd` has data. True when `break_loop`
+/// stops the wait. The error is an errno.
+pub(crate) fn wait_readable(fd: RawFd, event: RawFd) -> Result<bool, i32> {
+    loop {
+        let mut fds = [
+            Pollfd {
+                fd,
+                events: POLLIN,
+                revents: 0,
+            },
+            Pollfd {
+                fd: event,
+                events: POLLIN,
+                revents: 0,
+            },
+        ];
+        // SAFETY: the array has two entries.
+        let ret = unsafe { poll(fds.as_mut_ptr(), 2, -1) };
+        if ret < 0 {
+            let e = errno();
+            if e != EINTR {
+                return Err(e);
+            }
+        } else {
+            let [sock, wake] = fds;
+            if wake.revents & POLLIN != 0 {
+                let mut value = [0u8; 8];
+                // SAFETY: the buffer has 8 bytes.
+                let _ = unsafe { read(event, value.as_mut_ptr().cast(), 8) };
+            }
+            if sock.revents != 0 {
+                return Ok(false);
+            }
+        }
+        if interrupt::take(event) {
+            return Ok(true);
+        }
+    }
+}
+
+/// recv without waiting, the number of bytes. The error is an errno.
+pub(crate) fn recv_into(fd: RawFd, buf: &mut [u8]) -> Result<usize, i32> {
+    // SAFETY: the buffer has the length that is passed.
+    let n = unsafe { recv(fd, buf.as_mut_ptr().cast(), buf.len(), MSG_DONTWAIT) };
+    usize::try_from(n).map_err(|_| errno())
+}
+
 /// pcap_breakloop_linux does. A signal handler may call it, so it takes no
 /// lock, as the module for libpcap does.
 pub(crate) fn break_loop() {
     interrupt::break_loop();
 }
 
-mod interrupt {
+pub(crate) mod interrupt {
     use std::os::fd::RawFd;
     use std::sync::atomic::{AtomicBool, AtomicI32, AtomicUsize, Ordering};
 
@@ -1671,12 +1771,12 @@ mod interrupt {
     static BREAK: AtomicBool = AtomicBool::new(false);
     static BUSY: AtomicUsize = AtomicUsize::new(0);
 
-    pub(super) fn set(event: RawFd) {
+    pub(crate) fn set(event: RawFd) {
         BREAK.store(false, Ordering::SeqCst);
         TARGET.store(event, Ordering::SeqCst);
     }
 
-    pub(super) fn clear(event: RawFd) {
+    pub(crate) fn clear(event: RawFd) {
         let _ = TARGET.compare_exchange(event, -1, Ordering::SeqCst, Ordering::SeqCst);
         while BUSY.load(Ordering::SeqCst) != 0 {
             std::thread::yield_now();
@@ -1685,7 +1785,7 @@ mod interrupt {
 
     /// Whether the capture of this event descriptor is to stop. The flag
     /// is cleared, as the reading of libpcap clears break_loop.
-    pub(super) fn take(event: RawFd) -> bool {
+    pub(crate) fn take(event: RawFd) -> bool {
         TARGET.load(Ordering::SeqCst) == event && BREAK.swap(false, Ordering::SeqCst)
     }
 
@@ -1705,7 +1805,7 @@ mod interrupt {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use std::io::Write as _;
     use std::path::Path;
     use std::process::{Command, Stdio};
@@ -1713,7 +1813,7 @@ mod tests {
     use super::*;
     use crate::ring::tests::Sent;
 
-    fn read(name: &str) -> String {
+    pub(crate) fn read(name: &str) -> String {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         let path = root.join(name);
         std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
@@ -1729,6 +1829,8 @@ mod tests {
         "FIELDS_V3",
         "SOCKADDR_LL_LEN",
         "SOF_TS_TYPE_MAP",
+        "NLMSGERR_LEN",
+        "SOCKADDR_NL_LEN",
     ];
 
     /// The constants of a source file with their values in C. Fails on
@@ -1765,6 +1867,8 @@ mod tests {
     fn the_constants_and_the_layouts_are_those_of_the_headers() {
         let mut c = String::from("#define _GNU_SOURCE\n#include <stddef.h>\n");
         for header in [
+            // Before the kernel headers, which then give way to it.
+            "netinet/in.h",
             "errno.h",
             "poll.h",
             "sys/eventfd.h",
@@ -1785,13 +1889,19 @@ mod tests {
             "pcap/pcap.h",
             "pcap/sll.h",
             "pcap/vlan.h",
+            "linux/netfilter.h",
+            "linux/netfilter/nfnetlink.h",
+            "linux/netfilter/nfnetlink_log.h",
+            "linux/netfilter/nfnetlink_queue.h",
         ] {
             c += &format!("#include <{header}>\n");
         }
-        // The two constants of the C files of libpcap.
+        // The constants of the C files of libpcap.
         for (name, file) in [
             ("MAXIMUM_SNAPLEN", "upstream-libpcap/pcap-int.h"),
             ("MAX_LINKHEADER_SIZE", "upstream-libpcap/pcap-linux.c"),
+            ("HDR_LENGTH", "upstream-libpcap/pcap-netfilter-linux.c"),
+            ("MAX_GROUP", "upstream-libpcap/pcap-netfilter-linux.c"),
         ] {
             let define = format!("#define {name}");
             let source = read(file);
@@ -1804,6 +1914,7 @@ mod tests {
             include_str!("pcap_linux.rs"),
             include_str!("ring.rs"),
             include_str!("findalldevs.rs"),
+            include_str!("pcap_netfilter_linux.rs"),
         ] {
             for (name, value) in constants(source) {
                 c += &format!("_Static_assert({name} == {value}, \"{name}\");\n");
@@ -1825,6 +1936,7 @@ mod tests {
         }
         c += &crate::ring::tests::layout_asserts();
         c += &crate::findalldevs::tests::layout_asserts();
+        c += &crate::pcap_netfilter_linux::tests::layout_asserts();
 
         let include = concat!(env!("CARGO_MANIFEST_DIR"), "/../../upstream-libpcap");
         let mut cc = Command::new("cc")

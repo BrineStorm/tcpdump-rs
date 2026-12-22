@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Captures on 64-bit Linux without libpcap from Ethernet, CAN, tunnels and other interfaces, with the packet counters of the original
+- Captures on 64-bit Linux without libpcap from Ethernet, CAN, tunnels, netfilter and other interfaces, with the packet counters of the original
 - `-D`, `-j` and `-J` work on 64-bit Linux without libpcap
 - `cargo binstall tcpdump-rs` downloads the ready program of the release
 - Filters with `inbound`, `outbound`, `ifindex` and VLAN tests run in the Linux kernel like the original

@@ -1,16 +1,48 @@
 //! The capture handle of the program. On Linux it captures through a packet
-//! socket of its own and goes through libpcap only for the interfaces that
-//! libpcap handles in a way of its own. Elsewhere it goes through libpcap.
+//! socket or from netfilter with code of its own and goes through libpcap
+//! only for the devices that libpcap handles in a way of its own. Elsewhere
+//! it goes through libpcap.
 
 use crate::pcap::Handle;
 use crate::{Next, Stats, Userland};
 
 #[cfg(own_capture)]
-use crate::pcap_linux::{self, Linux};
-
-/// pcap/pcap.h, PCAP_ERROR_RFMON_NOTSUP.
+use crate::pcap_linux::{self, Linux, Settings};
 #[cfg(own_capture)]
-const PCAP_ERROR_RFMON_NOTSUP: i32 = -6;
+use crate::pcap_netfilter_linux::{self, Netfilter};
+
+/// A capture of the port's own, with the calls of libpcap that differ
+/// between the kinds of devices. The settings that only the activation
+/// reads go into [`Settings`].
+#[cfg(own_capture)]
+pub(crate) trait Own {
+    fn device(&self) -> &[u8];
+    fn settings(&mut self) -> &mut Settings;
+    fn geterr(&self) -> String;
+    /// Whether monitor mode goes through libpcap.
+    fn rfmon_needs_libpcap(&self) -> bool {
+        false
+    }
+    fn set_tstamp_precision(&mut self, nano: bool) -> i32;
+    fn set_tstamp_type(&mut self, tstamp_type: i32) -> i32;
+    fn list_tstamp_types(&self) -> Vec<i32>;
+    fn can_set_rfmon(&self) -> i32;
+    fn setdirection(&mut self, direction: i32) -> i32;
+    fn activate(&mut self) -> i32;
+    fn datalink(&self) -> i32;
+    fn bpf_codegen_flags(&self) -> u32;
+    fn snapshot(&self) -> i32;
+    fn list_datalinks(&self) -> Result<Vec<i32>, String>;
+    fn set_datalink(&mut self, dlt: i32, name: Option<&str>) -> i32;
+    fn setfilter(
+        &mut self,
+        program: &[(u16, u8, u8, u32)],
+        userland: Userland,
+    ) -> Result<(), String>;
+    fn stats(&self) -> Result<Stats, String>;
+    fn break_on_interrupt(&self);
+    fn next_packet(&mut self) -> Next<'_>;
+}
 
 /// A capture from an interface, `pcap_t`. The calls are those of libpcap
 /// with the same statuses and texts.
@@ -21,7 +53,7 @@ pub struct Capture {
 enum Backend {
     Pcap(Handle),
     #[cfg(own_capture)]
-    Linux(Box<Linux>),
+    Own(Box<dyn Own>),
 }
 
 impl Capture {
@@ -29,17 +61,23 @@ impl Capture {
     pub fn create(device: &[u8]) -> Result<Capture, String> {
         #[cfg(own_capture)]
         {
+            // The log groups and queues of netfilter, which libpcap tries
+            // before the interfaces.
+            if pcap_netfilter_linux::is_netfilter(device) {
+                return Ok(Capture {
+                    backend: Backend::Own(Box::new(Netfilter::new(device))),
+                });
+            }
             // An interface of the kernel, or any of them. The other names
-            // of libpcap, such as usbmon or dbus, need libpcap, and so do
-            // the numbers of -D, which the program turns into names.
-            // Without libpcap the activation tells there is no such
-            // device, as libpcap would.
+            // of libpcap, such as usbmon or dbus, need libpcap. Without
+            // libpcap the activation tells there is no such device, as
+            // libpcap would.
             if device == b"any"
                 || pcap_linux::interface_exists(device)
                 || crate::pcap::Pcap::get().is_err()
             {
                 return Ok(Capture {
-                    backend: Backend::Linux(Box::new(Linux::new(device)?)),
+                    backend: Backend::Own(Box::new(Linux::new(device)?)),
                 });
             }
         }
@@ -58,11 +96,11 @@ impl Capture {
     /// of loading libpcap or of pcap_create.
     #[cfg(own_capture)]
     fn switch_to_libpcap(&mut self) -> Result<(), String> {
-        let Backend::Linux(own) = &self.backend else {
+        let Backend::Own(own) = &mut self.backend else {
             return Ok(());
         };
-        let handle = Handle::create(&own.device)?;
-        let s = &own.settings;
+        let handle = Handle::create(own.device())?;
+        let s = own.settings();
         // The settings were accepted once, so their statuses are those of
         // the first calls.
         if s.nano {
@@ -92,10 +130,7 @@ impl Capture {
         match &mut self.backend {
             Backend::Pcap(h) => h.set_tstamp_precision(nano),
             #[cfg(own_capture)]
-            Backend::Linux(own) => {
-                own.settings.nano = nano;
-                Ok(0)
-            }
+            Backend::Own(own) => Ok(own.set_tstamp_precision(nano)),
         }
     }
 
@@ -104,8 +139,8 @@ impl Capture {
         match &mut self.backend {
             Backend::Pcap(h) => h.set_immediate_mode(on),
             #[cfg(own_capture)]
-            Backend::Linux(own) => {
-                own.settings.immediate = on;
+            Backend::Own(own) => {
+                own.settings().immediate = on;
                 0
             }
         }
@@ -116,8 +151,8 @@ impl Capture {
         match &mut self.backend {
             Backend::Pcap(h) => h.set_snaplen(snaplen),
             #[cfg(own_capture)]
-            Backend::Linux(own) => {
-                own.settings.snaplen = snaplen;
+            Backend::Own(own) => {
+                own.settings().snaplen = snaplen;
                 0
             }
         }
@@ -128,8 +163,8 @@ impl Capture {
         match &mut self.backend {
             Backend::Pcap(h) => h.set_promisc(on),
             #[cfg(own_capture)]
-            Backend::Linux(own) => {
-                own.settings.promisc = on;
+            Backend::Own(own) => {
+                own.settings().promisc = on;
                 0
             }
         }
@@ -138,17 +173,21 @@ impl Capture {
     /// pcap_set_rfmon. libpcap puts a wireless interface into monitor mode.
     pub fn set_rfmon(&mut self, on: bool) -> i32 {
         #[cfg(own_capture)]
-        if on && self.switch_to_libpcap().is_err() {
-            if let Backend::Linux(own) = &mut self.backend {
-                own.settings.rfmon = true;
+        if let Backend::Own(own) = &mut self.backend
+            && on
+            && own.rfmon_needs_libpcap()
+            && self.switch_to_libpcap().is_err()
+        {
+            if let Backend::Own(own) = &mut self.backend {
+                own.settings().rfmon = true;
             }
             return 0;
         }
         match &mut self.backend {
             Backend::Pcap(h) => h.set_rfmon(on),
             #[cfg(own_capture)]
-            Backend::Linux(own) => {
-                own.settings.rfmon = on;
+            Backend::Own(own) => {
+                own.settings().rfmon = on;
                 0
             }
         }
@@ -159,8 +198,8 @@ impl Capture {
         match &mut self.backend {
             Backend::Pcap(h) => h.set_timeout(ms),
             #[cfg(own_capture)]
-            Backend::Linux(own) => {
-                own.settings.timeout = Some(ms);
+            Backend::Own(own) => {
+                own.settings().timeout = Some(ms);
                 0
             }
         }
@@ -171,8 +210,8 @@ impl Capture {
         match &mut self.backend {
             Backend::Pcap(h) => h.set_buffer_size(size),
             #[cfg(own_capture)]
-            Backend::Linux(own) => {
-                own.settings.buffer_size = Some(size);
+            Backend::Own(own) => {
+                own.settings().buffer_size = Some(size);
                 0
             }
         }
@@ -185,7 +224,7 @@ impl Capture {
         match &mut self.backend {
             Backend::Pcap(h) => h.set_datalink(dlt),
             #[cfg(own_capture)]
-            Backend::Linux(own) => own.set_datalink(dlt, name),
+            Backend::Own(own) => own.set_datalink(dlt, name),
         }
     }
 
@@ -194,7 +233,7 @@ impl Capture {
         match &self.backend {
             Backend::Pcap(h) => h.can_set_rfmon(),
             #[cfg(own_capture)]
-            Backend::Linux(own) => pcap_linux::can_set_rfmon(&own.device),
+            Backend::Own(own) => own.can_set_rfmon(),
         }
     }
 
@@ -203,7 +242,7 @@ impl Capture {
         match &self.backend {
             Backend::Pcap(h) => h.list_datalinks(),
             #[cfg(own_capture)]
-            Backend::Linux(own) => own.list_datalinks(),
+            Backend::Own(own) => own.list_datalinks(),
         }
     }
 
@@ -212,10 +251,7 @@ impl Capture {
         match &mut self.backend {
             Backend::Pcap(h) => h.setdirection(direction),
             #[cfg(own_capture)]
-            Backend::Linux(own) => {
-                own.direction = direction;
-                0
-            }
+            Backend::Own(own) => own.setdirection(direction),
         }
     }
 
@@ -224,7 +260,7 @@ impl Capture {
         match &mut self.backend {
             Backend::Pcap(h) => h.set_tstamp_type(tstamp_type),
             #[cfg(own_capture)]
-            Backend::Linux(own) => Ok(own.set_tstamp_type(tstamp_type)),
+            Backend::Own(own) => Ok(own.set_tstamp_type(tstamp_type)),
         }
     }
 
@@ -234,26 +270,16 @@ impl Capture {
         match &mut self.backend {
             Backend::Pcap(h) => h.list_tstamp_types(),
             #[cfg(own_capture)]
-            Backend::Linux(own) => Ok(own.list_tstamp_types()),
+            Backend::Own(own) => Ok(own.list_tstamp_types()),
         }
     }
 
     /// pcap_activate.
     pub fn activate(&mut self) -> i32 {
-        #[cfg(own_capture)]
-        if let Backend::Linux(own) = &mut self.backend {
-            if own.settings.rfmon {
-                // set_rfmon found no libpcap, which puts the interface into
-                // monitor mode.
-                own.errbuf = crate::pcap_linux::statustostr(PCAP_ERROR_RFMON_NOTSUP);
-                return PCAP_ERROR_RFMON_NOTSUP;
-            }
-            return own.activate();
-        }
         match &mut self.backend {
             Backend::Pcap(h) => h.activate(),
             #[cfg(own_capture)]
-            Backend::Linux(_) => crate::PCAP_ERROR,
+            Backend::Own(own) => own.activate(),
         }
     }
 
@@ -262,7 +288,7 @@ impl Capture {
         match &self.backend {
             Backend::Pcap(h) => h.geterr(),
             #[cfg(own_capture)]
-            Backend::Linux(own) => own.errbuf.clone(),
+            Backend::Own(own) => own.geterr(),
         }
     }
 
@@ -271,7 +297,7 @@ impl Capture {
         match &self.backend {
             Backend::Pcap(h) => h.statustostr(status),
             #[cfg(own_capture)]
-            Backend::Linux(_) => pcap_linux::statustostr(status),
+            Backend::Own(_) => pcap_linux::statustostr(status),
         }
     }
 
@@ -280,7 +306,7 @@ impl Capture {
         match &self.backend {
             Backend::Pcap(h) => h.datalink(),
             #[cfg(own_capture)]
-            Backend::Linux(own) => own.datalink(),
+            Backend::Own(own) => own.datalink(),
         }
     }
 
@@ -301,7 +327,7 @@ impl Capture {
                 flags
             }
             #[cfg(own_capture)]
-            Backend::Linux(own) => own.bpf_codegen_flags(),
+            Backend::Own(own) => own.bpf_codegen_flags(),
         }
     }
 
@@ -310,7 +336,7 @@ impl Capture {
         match &self.backend {
             Backend::Pcap(h) => h.snapshot(),
             #[cfg(own_capture)]
-            Backend::Linux(own) => own.snapshot(),
+            Backend::Own(own) => own.snapshot(),
         }
     }
 
@@ -320,7 +346,7 @@ impl Capture {
         match &self.backend {
             Backend::Pcap(h) => h.datalink_val_to_name(dlt),
             #[cfg(own_capture)]
-            Backend::Linux(_) => None,
+            Backend::Own(_) => None,
         }
     }
 
@@ -330,7 +356,7 @@ impl Capture {
         match &self.backend {
             Backend::Pcap(h) => h.datalink_val_to_description(dlt),
             #[cfg(own_capture)]
-            Backend::Linux(_) => None,
+            Backend::Own(_) => None,
         }
     }
 
@@ -339,7 +365,7 @@ impl Capture {
         match &self.backend {
             Backend::Pcap(h) => h.lookupnet(device),
             #[cfg(own_capture)]
-            Backend::Linux(_) => pcap_linux::lookupnet(device),
+            Backend::Own(_) => pcap_linux::lookupnet(device),
         }
     }
 
@@ -358,7 +384,7 @@ impl Capture {
                 h.setfilter(program)
             }
             #[cfg(own_capture)]
-            Backend::Linux(own) => own.setfilter(program, userland),
+            Backend::Own(own) => own.setfilter(program, userland),
         }
     }
 
@@ -368,7 +394,7 @@ impl Capture {
         match &mut self.backend {
             Backend::Pcap(h) => h.next_packet(),
             #[cfg(own_capture)]
-            Backend::Linux(own) => own.next_packet(),
+            Backend::Own(own) => own.next_packet(),
         }
     }
 
@@ -377,7 +403,7 @@ impl Capture {
         match &self.backend {
             Backend::Pcap(h) => h.stats(),
             #[cfg(own_capture)]
-            Backend::Linux(own) => own.stats(),
+            Backend::Own(own) => own.stats(),
         }
     }
 
@@ -387,7 +413,7 @@ impl Capture {
         match &self.backend {
             Backend::Pcap(h) => h.break_on_interrupt(),
             #[cfg(own_capture)]
-            Backend::Linux(own) => own.break_on_interrupt(),
+            Backend::Own(own) => own.break_on_interrupt(),
         }
     }
 }

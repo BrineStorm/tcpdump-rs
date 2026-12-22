@@ -215,7 +215,8 @@ programs written by hand pass, 2 more are skipped.
   in the order of libpcap 1.11.1, with USB buses and netfilter queues. `-j` and `-J` ask the
   driver for its time stamps through ethtool. Every hardware type gets the link-layer type of
   libpcap, the tags of DSA switches too, and CAN frames get the header of `CAN_SOCKETCAN`.
-  Monitor mode switches to libpcap. `maint/capture_compare.py` captures the same traffic with
+  `pcap_netfilter_linux.rs` follows `pcap-netfilter-linux.c` for the log groups and queues of
+  netfilter. Monitor mode switches to libpcap. `maint/capture_compare.py` captures the same traffic with
   the port and the original and compares the outputs of 71 command lines on Ethernet, CAN and
   tunnels, and `ci.yml` runs it.
 - CVEs. `maint/cve_corpus.py` links each CVE of the CHANGES file and the commits of the
@@ -235,7 +236,7 @@ programs written by hand pass, 2 more are skipped.
 
 ## Next
 
-- Capture on Linux without libpcap from USB buses and netfilter queues.
+- Capture on Linux without libpcap from USB buses.
 
 ## Deliberate differences
 

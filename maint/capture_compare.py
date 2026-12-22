@@ -130,6 +130,46 @@ TUNNELS = [
     "ip link add sit1 type sit local 127.0.0.1 remote 127.0.0.4",
     "ip link add vsm0 type vsockmon",
 ]
+# The command lines on the log groups and queues of netfilter, when nft is
+# there. A group or a queue takes one program, so the port and the original
+# capture one after the other.
+# A small snapshot length on nflog is not here. The kernel sends a batch of
+# messages that recv cuts, and libpcap then reads past its buffer.
+NETFILTER_CASES = [
+    ["-i", "nflog:5"],
+    ["-i", "nflog:5", "-v", "-xx"],
+    ["-i", "nflog:5", "-y", "IPV4", "-xx"],
+    ["-i", "nflog:5,6", "-c", "4"],
+    ["-i", "nflog:0x6", "-B", "1024"],
+    ["-i", "nfqueue:7", "-xx"],
+    ["-i", "nfqueue:7", "-s", "30", "-xx"],
+    ["-i", "nfqueue:7", "-c", "2"],
+    ["-i", "nfqueue:7", "udp port 10"],
+    ["-i", "nflog:5", "-y", "IPV4", "udp port 10"],
+]
+NETFILTER_ERRORS = [
+    ["-i", "nflog:x"],
+    ["-i", "nflog:5x"],
+    ["-i", "nflog:70000"],
+    ["-i", "nflog:-1"],
+    ["-i", "nflog:" + ",".join(map(str, range(33)))],
+    ["-i", "nflog:5", "-L"],
+    ["-i", "nfqueue:7", "-L"],
+    ["-i", "nfqueue:7", "-y", "NFLOG"],
+    ["-i", "nflog:5", "-Q", "in"],
+    ["-i", "nflog:5", "--time-stamp-precision=nano"],
+    ["-i", "nflog:5", "-I"],
+    ["-i", "nflog:5", "-j", "adapter"],
+    ["-i", "nflog:5", "-J"],
+]
+NETFILTER_RULES = [
+    "add table inet t",
+    "add chain inet t out { type filter hook output priority 0; }",
+    "add rule inet t out udp dport { 9, 10 } log group 5",
+    "add rule inet t out udp dport 10 log group 6",
+    "add chain inet t q { type filter hook output priority 10; }",
+    "add rule inet t q udp dport { 9, 10 } queue num 7 bypass",
+]
 # linux/can/raw.h, the frames of CAN FD and CAN XL.
 CAN_RAW_FD_FRAMES = 5
 CAN_RAW_XL_FRAMES = 7
@@ -154,6 +194,49 @@ def udp(sport, dport, data, tags=b""):
     ip = ip[:10] + struct.pack(">H", ~(total + (total >> 16)) & 0xffff) + ip[12:]
     return (bytes.fromhex("020000000002020000000001") + tags + b"\x08\x00"
             + ip + head + data)
+
+
+def ipv4_udp(ident, dport, data):
+    """A datagram with fixed numbers, so each run sees the same bytes. The
+    kernel fills in the checksum of the IP header."""
+    header = struct.pack(">BBHHHBBH4s4s", 0x45, 0, 28 + len(data), ident, 0, 64, 17, 0,
+                         bytes([127, 0, 0, 1]), bytes([127, 0, 0, 1]))
+    return header + struct.pack(">HHHH", 4000 + ident, dport, 8 + len(data), 0) + data
+
+
+def send_netfilter():
+    with socket.socket(socket.AF_INET, socket.SOCK_RAW, socket.IPPROTO_RAW) as sock:
+        for ident, dport, size in [(1, 9, 4), (2, 10, 300), (3, 9, 1200), (4, 10, 2),
+                                   (5, 11, 8), (6, 9, 60)]:
+            sock.sendto(ipv4_udp(ident, dport, bytes([ident]) * size), ("127.0.0.1", 0))
+
+
+def netfilter_capture(exe, args):
+    """One capture of netfilter with its traffic."""
+    run = Run(exe, args)
+    run.wait_ready()
+    send_netfilter()
+    # The kernel sends the messages of a log group a second after the first
+    # one at most.
+    time.sleep(1.5)
+    if run.process.poll() is None:
+        run.process.send_signal(signal.SIGINT)
+    return run.result()
+
+
+def nft():
+    """The command of nft, or None."""
+    import os
+    import shutil
+    if os.environ.get("NFT"):
+        return os.environ["NFT"].split()
+    if shutil.which("nft"):
+        return ["nft"]
+    root = os.path.abspath("target/nft/root")
+    if os.path.exists(f"{root}/usr/sbin/nft"):
+        return ["env", f"LD_LIBRARY_PATH={root}/usr/lib/x86_64-linux-gnu",
+                f"{root}/usr/sbin/nft"]
+    return None
 
 
 def send(burst):
@@ -312,6 +395,24 @@ def main():
 
     bad = [args for args in errors
            if not compare(args, *(Run(exe, args).result() for exe in exes))]
+    total = len(errors) + len(cases)
+    command = nft()
+    if command and all(subprocess.run([*command, *rule.split()]).returncode == 0
+                       for rule in NETFILTER_RULES):
+        bad += [args for args in NETFILTER_ERRORS
+                if not compare(args, *(Run(exe, args).result() for exe in exes))]
+        for args in NETFILTER_CASES:
+            results = [netfilter_capture(exe, args) for exe in exes]
+            if not compare(args, *results):
+                bad.append(args)
+            elif not results[1][1].strip():
+                # A kernel without the logger of netfilter drops the
+                # messages without a word.
+                print("NO PACKETS", " ".join(args))
+                bad.append(args)
+        total += len(NETFILTER_ERRORS) + len(NETFILTER_CASES)
+    else:
+        print("no netfilter")
     # A series can fall on the end of a block, and then the counters of -c
     # depend on the moment. Such a case agrees when it runs again.
     failed = captures(exes, cases)
@@ -320,7 +421,6 @@ def main():
             print(f"{len(failed)} cases again")
             failed = captures(exes, failed)
     bad += failed
-    total = len(errors) + len(cases)
     print(f"{total - len(bad)} of {total} the same as the original")
     sys.exit(bool(bad))
 
