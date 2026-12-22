@@ -16,6 +16,7 @@ maint/build-oracle.sh builds. A system without namespaces for users needs
 """
 
 import os
+import re
 import signal
 import socket
 import struct
@@ -363,7 +364,10 @@ def alone(exe, args):
         time.sleep(1)
     if run.process.poll() is None:
         run.process.send_signal(signal.SIGINT)
-    result = run.result()
+    code, out, err = run.result()
+    # The programs run one after another and see other frames, so the
+    # times of the radio differ.
+    result = code, re.sub(rb"\d+us tsft", b"tsft", out), err
     left = sorted(set(monitors()) - before)
     for name in left:
         delete_monitor(name)
@@ -583,8 +587,9 @@ def signals(exes):
     runs = [Run(exe, ["-i", "v0", "-w", file.name]) for exe, file in zip(exes, files)]
     for run in runs:
         run.wait_ready()
+    # The block of the ring ends one second after its first packets.
     send(0)
-    time.sleep(1)
+    time.sleep(1.5)
     sizes = [[os.path.getsize(file.name)] for file in files]
     for run in runs:
         run.process.send_signal(signal.SIGUSR2)

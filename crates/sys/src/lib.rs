@@ -440,8 +440,9 @@ pub fn catch_interrupt(on_interrupt: fn()) {
 /// SIGINFO where the system has it and SIGUSR1 elsewhere, and `on_flush` on
 /// SIGNAL_FLUSH_PCAP, SIGUSR2. Without `on_info` that signal keeps its
 /// default action, as for a file in the original. The functions may run in
-/// a signal handler, so they only set flags. The signals interrupt a read,
-/// as setsignal of the original makes them.
+/// a signal handler, so they only set flags. A read goes on after these
+/// signals, as setsignal of the original sets SA_RESTART for them, and the
+/// functions wake a capture that waits by themselves.
 #[cfg(unix)]
 pub fn catch_requests(on_info: Option<fn()>, on_flush: fn()) {
     interrupt::install_requests(on_info, on_flush);
@@ -566,7 +567,7 @@ mod interrupt {
                 // the program, and it only reads values that are set before.
                 unsafe {
                     signal(signum, handler);
-                    siginterrupt(signum, 1);
+                    siginterrupt(signum, 0);
                 }
             }
         }

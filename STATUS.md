@@ -276,6 +276,8 @@ programs written by hand pass, 2 more are skipped.
 
 ## Known gaps
 
+- `SIGUSR2` flushes the `-w` file at the next packet. The original flushes it at once, which
+  shows when `-r -` reads from a slow pipe. The file is complete at the end in both.
 - The own Linux capture misses the same packets as libpcap 1.11.1 at its start with `inbound`,
   `outbound`, `ifindex` or `vlan` with a number. The program filters the first blocks of the ring
   itself, and there those tests don't see what the kernel knows.
