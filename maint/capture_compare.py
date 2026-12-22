@@ -692,11 +692,24 @@ def main():
             bad.append(["monitor interfaces left behind"])
             for name in monitors():
                 delete_monitor(name)
-            # Each case alone shows which program leaves them.
-            for args in WIRELESS_CASES:
-                left = [alone(exe, args)[1] for exe in exes]
-                if any(left):
-                    print(f"  {' '.join(args)}: {left[1]} the original, {left[0]} the port")
+            # Each program by itself shows which one leaves them.
+            for name, exe in zip(("port", "original"), exes):
+                runs = [Run(exe, args) for args in WIRELESS_CASES for _ in range(2)]
+                for run in runs:
+                    run.wait_ready()
+                send_wireless(0)
+                time.sleep(1)
+                for run in runs:
+                    if run.process.poll() is None:
+                        run.process.send_signal(signal.SIGINT)
+                notes = {line for run in runs
+                         for line in run.result()[2].decode("latin-1").splitlines()
+                         if "mon" in line}
+                print(f"  {name} alone leaves {' '.join(monitors()) or 'nothing'}")
+                for line in sorted(notes):
+                    print(f"    {line[:200]}")
+                for left in monitors():
+                    delete_monitor(left)
     elif os.environ.get("REQUIRE_WIRELESS"):
         sys.exit("no mac80211_hwsim")
     else:
