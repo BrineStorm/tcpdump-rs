@@ -354,7 +354,9 @@ def alone(exe, args):
     run = Run(exe, args)
     run.wait_ready()
     if run.process.poll() is None:
+        send_wireless(0)
         time.sleep(1)
+    if run.process.poll() is None:
         run.process.send_signal(signal.SIGINT)
     result = run.result()
     left = sorted(set(monitors()) - before)
@@ -681,6 +683,13 @@ def main():
         if monitors():
             print("LEFT BEHIND", " ".join(monitors()))
             bad.append(["monitor interfaces left behind"])
+            for name in monitors():
+                subprocess.run(["ip", "link", "del", name], check=True)
+            # Each case alone shows which program leaves them.
+            for args in WIRELESS_CASES:
+                left = [alone(exe, args)[1] for exe in exes]
+                if any(left):
+                    print(f"  {' '.join(args)}: {left[1]} the original, {left[0]} the port")
     elif os.environ.get("REQUIRE_WIRELESS"):
         sys.exit("no mac80211_hwsim")
     else:
