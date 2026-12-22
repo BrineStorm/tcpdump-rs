@@ -231,13 +231,17 @@ WIRELESS_CASES = [
     ["-i", "wlan0", "-I", "wlan addr2 2:0:0:0:0:1"],
     ["-i", "wlan0", "-I", "-Q", "in"],
     ["-i", "wlan0"],
-    ["-i", "wlan1", "-I"],
     ["-i", "watch0"],
     ["-i", "watch0", "-I", "-e"],
 ]
 
 # The capture of a radio whose name monN libpcap cannot take.
 MON0_BUSY = ["-i", "wlan0", "-I", "-c", "1"]
+
+# Monitor mode on an interface that is down, which may leave its
+# interface monN behind. Each program runs alone, so the leftovers are its
+# own, and they have to be the same.
+DOWN = ["-i", "wlan1", "-I"]
 
 USBDEVFS_CONTROL = 0xC0185500
 # linux/can/raw.h, the frames of CAN FD and CAN XL.
@@ -341,6 +345,22 @@ def send_wireless(burst):
 
 def monitors():
     return [name for _, name in socket.if_nameindex() if name.startswith("mon")]
+
+
+def alone(exe, args):
+    """One capture alone, with the monitor interfaces it left behind, which
+    are then deleted."""
+    before = set(monitors())
+    run = Run(exe, args)
+    run.wait_ready()
+    if run.process.poll() is None:
+        time.sleep(1)
+        run.process.send_signal(signal.SIGINT)
+    result = run.result()
+    left = sorted(set(monitors()) - before)
+    for name in left:
+        subprocess.run(["ip", "link", "del", name], check=True)
+    return result, len(left)
 
 
 def send_netfilter():
@@ -647,12 +667,17 @@ def main():
         if not compare(MON0_BUSY, *(Run(exe, MON0_BUSY).result() for exe in exes)):
             bad.append(MON0_BUSY)
         subprocess.run("ip link del mon0", shell=True, check=True)
+        (ours, our_left), (theirs, their_left) = (alone(exe, DOWN) for exe in exes)
+        print(f"{' '.join(DOWN)} leaves monitor interfaces,"
+              f" {their_left} the original and {our_left} the port")
+        if not compare(DOWN, ours, theirs) or our_left != their_left:
+            bad.append(DOWN)
         failed = wireless_captures(exes, WIRELESS_CASES)
         if failed:
             print(f"{len(failed)} cases again")
             failed = wireless_captures(exes, failed)
         bad += failed
-        total += len(WIRELESS_ERRORS) + 1 + len(WIRELESS_CASES)
+        total += len(WIRELESS_ERRORS) + 2 + len(WIRELESS_CASES)
         if monitors():
             print("LEFT BEHIND", " ".join(monitors()))
             bad.append(["monitor interfaces left behind"])
