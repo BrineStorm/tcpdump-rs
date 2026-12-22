@@ -40,6 +40,7 @@ jobs:
           ldd $out/root/bin/tcpdump | grep nl || true
       - name: Monitor mode in the original
         run: |
+          set +e
           t=target/oracle/root/bin/tcpdump
           iw dev || true
           sudo $t -D
@@ -54,6 +55,7 @@ jobs:
           ip -o link | grep -E "wlan|mon" || true
       - name: Radio in a namespace
         run: |
+          set +e
           t=$PWD/target/oracle/root/bin/tcpdump
           sudo ip netns add trial
           sudo iw phy phy0 set netns name trial && echo moved || echo "move failed"
