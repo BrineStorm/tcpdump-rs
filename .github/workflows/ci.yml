@@ -79,7 +79,9 @@ jobs:
         if: matrix.capture
         run: |
           sudo apt-get install -y -q nftables
-          for module in vcan ip_gre ipip sit vsockmon nfnetlink_log nfnetlink_queue; do sudo modprobe $module || true; done
+          sudo apt-get install -y -q linux-modules-extra-$(uname -r) || true
+          for module in vcan ip_gre ipip sit vsockmon nfnetlink_log nfnetlink_queue usbmon dummy_hcd g_zero; do sudo modprobe $module || true; done
+          ls /dev/usbmon* /dev/bus/usb || true
           sudo unshare -n python3 -I maint/capture_compare.py target/debug/tcpdump
 
   macos:

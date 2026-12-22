@@ -1893,6 +1893,8 @@ pub(crate) mod tests {
             "linux/netfilter/nfnetlink.h",
             "linux/netfilter/nfnetlink_log.h",
             "linux/netfilter/nfnetlink_queue.h",
+            "linux/usbdevice_fs.h",
+            "pcap/usb.h",
         ] {
             c += &format!("#include <{header}>\n");
         }
@@ -1908,6 +1910,7 @@ pub(crate) mod tests {
             c += source.lines().find(|l| l.starts_with(&define)).expect(name);
             c.push('\n');
         }
+        c += &crate::pcap_usb_linux::tests::definitions();
         let mut count = 0;
         for source in [
             include_str!("lib.rs"),
@@ -1915,6 +1918,7 @@ pub(crate) mod tests {
             include_str!("ring.rs"),
             include_str!("findalldevs.rs"),
             include_str!("pcap_netfilter_linux.rs"),
+            include_str!("pcap_usb_linux.rs"),
         ] {
             for (name, value) in constants(source) {
                 c += &format!("_Static_assert({name} == {value}, \"{name}\");\n");
@@ -1937,6 +1941,7 @@ pub(crate) mod tests {
         c += &crate::ring::tests::layout_asserts();
         c += &crate::findalldevs::tests::layout_asserts();
         c += &crate::pcap_netfilter_linux::tests::layout_asserts();
+        c += &crate::pcap_usb_linux::tests::layout_asserts();
 
         let include = concat!(env!("CARGO_MANIFEST_DIR"), "/../../upstream-libpcap");
         let mut cc = Command::new("cc")

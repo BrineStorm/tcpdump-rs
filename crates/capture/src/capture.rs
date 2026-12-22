@@ -10,6 +10,8 @@ use crate::{Next, Stats, Userland};
 use crate::pcap_linux::{self, Linux, Settings};
 #[cfg(own_capture)]
 use crate::pcap_netfilter_linux::{self, Netfilter};
+#[cfg(own_capture)]
+use crate::pcap_usb_linux::{self, Usb};
 
 /// A capture of the port's own, with the calls of libpcap that differ
 /// between the kinds of devices. The settings that only the activation
@@ -61,15 +63,20 @@ impl Capture {
     pub fn create(device: &[u8]) -> Result<Capture, String> {
         #[cfg(own_capture)]
         {
-            // The log groups and queues of netfilter, which libpcap tries
-            // before the interfaces.
+            // The USB buses, and the log groups and queues of netfilter,
+            // which libpcap tries before the interfaces.
+            if let Some(bus) = pcap_usb_linux::bus_of(device) {
+                return Ok(Capture {
+                    backend: Backend::Own(Box::new(Usb::new(device, bus))),
+                });
+            }
             if pcap_netfilter_linux::is_netfilter(device) {
                 return Ok(Capture {
                     backend: Backend::Own(Box::new(Netfilter::new(device))),
                 });
             }
             // An interface of the kernel, or any of them. The other names
-            // of libpcap, such as usbmon or dbus, need libpcap. Without
+            // of libpcap, such as dbus, need libpcap. Without
             // libpcap the activation tells there is no such device, as
             // libpcap would.
             if device == b"any"

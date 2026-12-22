@@ -170,6 +170,39 @@ NETFILTER_RULES = [
     "add chain inet t q { type filter hook output priority 10; }",
     "add rule inet t q udp dport { 9, 10 } queue num 7 bypass",
 ]
+# Names of USB buses that no system has, or that are no buses.
+USB_ERRORS = [
+    ["-i", "usbmon4294967295"],
+    ["-i", "usbmon4294967295", "-I"],
+    ["-i", "usbmon4294967295", "-L"],
+    ["-i", "usbmon"],
+    ["-i", "usbmon+1"],
+    ["-i", "usbmon4294967296"],
+]
+# The command lines on all USB buses, when the kernel has usbmon. Each
+# program asks the devices for their descriptors when it starts, so the
+# programs capture one after the other. Hex dumps would show the times.
+USB_CASES = [
+    ["-i", "usbmon0"],
+    ["-i", "usbmon0", "-s", "10"],
+    ["-i", "usbmon0", "-s", "100", "-v"],
+    ["-i", "usbmon0", "-e"],
+    ["-i", "usbmon0", "-c", "3"],
+    ["-i", "usbmon0", "len > 100"],
+    ["-i", "usbmon0", "ip"],
+    ["-i", "usbmon0", "-Q", "in"],
+    ["-i", "usbmon0", "-j", "adapter"],
+]
+# The command lines that end before they capture.
+USB_ONCE = [
+    ["-i", "usbmon0", "-L"],
+    ["-i", "usbmon0", "-I"],
+    ["-i", "usbmon0", "-y", "USB_LINUX"],
+    ["-i", "usbmon0", "--time-stamp-precision=nano"],
+    ["-i", "usbmon0", "-J"],
+]
+# linux/usbdevice_fs.h.
+USBDEVFS_CONTROL = 0xC0185500
 # linux/can/raw.h, the frames of CAN FD and CAN XL.
 CAN_RAW_FD_FRAMES = 5
 CAN_RAW_XL_FRAMES = 7
@@ -221,6 +254,40 @@ def netfilter_capture(exe, args):
     time.sleep(1.5)
     if run.process.poll() is None:
         run.process.send_signal(signal.SIGINT)
+    return run.result()
+
+
+def usb_devices():
+    import glob
+    return sorted(glob.glob("/dev/bus/usb/*/*"))
+
+
+def ask_usb_device(path):
+    """Asks a device for its descriptor, an event on its bus."""
+    import ctypes
+    import fcntl
+    import os
+    data = ctypes.create_string_buffer(18)
+    # struct usbdevfs_ctrltransfer, GET_DESCRIPTOR of the device.
+    ctrl = bytearray(struct.pack("=BBHHHIxxxxQ", 0x80, 6, 1 << 8, 0, 18, 5000,
+                                 ctypes.addressof(data)))
+    fd = os.open(path, os.O_RDWR)
+    try:
+        fcntl.ioctl(fd, USBDEVFS_CONTROL, ctrl)
+    finally:
+        os.close(fd)
+
+
+def usb_capture(exe, args):
+    """One capture of the USB buses, with the requests of its own start.
+    libpcap stops at the next event after the signal, so one follows it."""
+    run = Run(exe, args)
+    run.wait_ready()
+    time.sleep(1)
+    if run.process.poll() is None:
+        run.process.send_signal(signal.SIGINT)
+        time.sleep(0.2)
+        ask_usb_device(usb_devices()[0])
     return run.result()
 
 
@@ -413,6 +480,24 @@ def main():
         total += len(NETFILTER_ERRORS) + len(NETFILTER_CASES)
     else:
         print("no netfilter")
+    bad += [args for args in USB_ERRORS
+            if not compare(args, *(Run(exe, args).result() for exe in exes))]
+    total += len(USB_ERRORS)
+    try:
+        open("/dev/usbmon0", "rb").close()
+        usb = True
+    except OSError:
+        usb = False
+    if usb:
+        usb_cases = USB_ONCE + USB_CASES if usb_devices() else USB_ONCE
+        if not usb_devices():
+            print("no USB devices")
+        for args in usb_cases:
+            if not compare(args, *(usb_capture(exe, args) for exe in exes)):
+                bad.append(args)
+        total += len(usb_cases)
+    else:
+        print("no usbmon")
     # A series can fall on the end of a block, and then the counters of -c
     # depend on the moment. Such a case agrees when it runs again.
     failed = captures(exes, cases)

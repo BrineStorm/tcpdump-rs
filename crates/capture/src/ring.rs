@@ -34,9 +34,9 @@ const TP_STATUS_VLAN_TPID_VALID: u32 = 0x40;
 // linux/if_ether.h, asm-generic/socket.h and asm-generic/mman-common.h.
 const ETH_P_8021Q: u16 = 0x8100;
 const SO_TYPE: c_int = 3;
-const PROT_READ: c_int = 0x1;
+pub(crate) const PROT_READ: c_int = 0x1;
 const PROT_WRITE: c_int = 0x2;
-const MAP_SHARED: c_int = 0x01;
+pub(crate) const MAP_SHARED: c_int = 0x01;
 
 // linux/sockios.h and linux/ethtool.h.
 const SIOCGIFMTU: c_ulong = 0x8921;
@@ -198,17 +198,33 @@ fn broken_tpacket_v3(release: &[u8]) -> bool {
     parsed().is_none_or(|version| version < (3, 19))
 }
 
+/// The size of a page of memory.
+pub(crate) fn page_size() -> u32 {
+    // SAFETY: getpagesize takes no arguments.
+    u32::try_from(unsafe { getpagesize() }).unwrap_or(4096)
+}
+
 /// The memory that the kernel shares, unmapped when it is dropped.
-struct Map {
+pub(crate) struct Map {
     base: NonNull<u8>,
     len: usize,
 }
 
 impl Map {
+    /// A mapping that the program reads and writes.
     fn new(fd: RawFd, flags: c_int, len: usize) -> Result<Map, i32> {
+        Map::with_protection(fd, PROT_READ | PROT_WRITE, flags, len)
+    }
+
+    pub(crate) fn with_protection(
+        fd: RawFd,
+        prot: c_int,
+        flags: c_int,
+        len: usize,
+    ) -> Result<Map, i32> {
         // SAFETY: the system picks the address, so no memory of the program
         // is replaced.
-        let base = unsafe { mmap(ptr::null_mut(), len, PROT_READ | PROT_WRITE, flags, fd, 0) };
+        let base = unsafe { mmap(ptr::null_mut(), len, prot, flags, fd, 0) };
         match NonNull::new(base.cast::<u8>()) {
             // MAP_FAILED is -1.
             Some(base) if base.as_ptr().addr() != usize::MAX => Ok(Map { base, len }),
@@ -217,7 +233,7 @@ impl Map {
     }
 
     /// Copies bytes out of the memory. False when they are not all in it.
-    fn copy(&self, at: usize, to: &mut [u8]) -> bool {
+    pub(crate) fn copy(&self, at: usize, to: &mut [u8]) -> bool {
         if at.checked_add(to.len()).is_none_or(|end| end > self.len) {
             return false;
         }
@@ -349,8 +365,7 @@ impl Ring {
             Some(PCAP_TSTAMP_ADAPTER_UNSYNCED) => adapter_time_stamps(fd, request.device, false)?,
             _ => 0,
         };
-        // SAFETY: getpagesize takes no arguments.
-        let page = u32::try_from(unsafe { getpagesize() }).unwrap_or(4096);
+        let page = page_size();
         let buffer_size = u32::try_from(request.buffer_size).unwrap_or_default();
         let mut req = layout(page, frame_size, buffer_size, request.timeout);
         let frames_per_block = req.block_size / req.frame_size;
