@@ -18,13 +18,8 @@ use crate::pcap_usb_linux::{self, Usb};
 /// reads go into [`Settings`].
 #[cfg(own_capture)]
 pub(crate) trait Own {
-    fn device(&self) -> &[u8];
     fn settings(&mut self) -> &mut Settings;
     fn geterr(&self) -> String;
-    /// Whether monitor mode goes through libpcap.
-    fn rfmon_needs_libpcap(&self) -> bool {
-        false
-    }
     fn set_tstamp_precision(&mut self, nano: bool) -> i32;
     fn set_tstamp_type(&mut self, tstamp_type: i32) -> i32;
     fn list_tstamp_types(&self) -> Vec<i32>;
@@ -90,7 +85,7 @@ impl Capture {
             // which libpcap tries before the interfaces.
             if let Some(bus) = pcap_usb_linux::bus_of(device) {
                 return Ok(Capture {
-                    backend: Backend::Own(Box::new(Usb::new(device, bus))),
+                    backend: Backend::Own(Box::new(Usb::new(bus))),
                 });
             }
             if pcap_netfilter_linux::is_netfilter(device) {
@@ -122,40 +117,6 @@ impl Capture {
     /// Whether the capture goes through libpcap.
     pub fn uses_libpcap(&self) -> bool {
         matches!(self.backend, Backend::Pcap(_))
-    }
-
-    /// Moves a capture that is not activated to libpcap with the settings
-    /// made so far, for a setting that only libpcap has. The error is that
-    /// of loading libpcap or of pcap_create.
-    #[cfg(own_capture)]
-    fn switch_to_libpcap(&mut self) -> Result<(), String> {
-        let Backend::Own(own) = &mut self.backend else {
-            return Ok(());
-        };
-        let handle = Handle::create(own.device())?;
-        let s = own.settings();
-        // The settings were accepted once, so their statuses are those of
-        // the first calls.
-        if s.nano {
-            let _ = handle.set_tstamp_precision(true);
-        }
-        let _ = handle.set_immediate_mode(s.immediate);
-        if s.snaplen != 0 {
-            let _ = handle.set_snaplen(s.snaplen);
-        }
-        let _ = handle.set_promisc(s.promisc);
-        let _ = handle.set_rfmon(s.rfmon);
-        if let Some(ms) = s.timeout {
-            let _ = handle.set_timeout(ms);
-        }
-        if let Some(size) = s.buffer_size {
-            let _ = handle.set_buffer_size(size);
-        }
-        if let Some(tstamp_type) = s.tstamp_type {
-            let _ = handle.set_tstamp_type(tstamp_type);
-        }
-        self.backend = Backend::Pcap(handle);
-        Ok(())
     }
 
     /// pcap_set_tstamp_precision, or the error when libpcap lacks it.
@@ -203,19 +164,8 @@ impl Capture {
         }
     }
 
-    /// pcap_set_rfmon. libpcap puts a wireless interface into monitor mode.
+    /// pcap_set_rfmon.
     pub fn set_rfmon(&mut self, on: bool) -> i32 {
-        #[cfg(own_capture)]
-        if let Backend::Own(own) = &mut self.backend
-            && on
-            && own.rfmon_needs_libpcap()
-            && self.switch_to_libpcap().is_err()
-        {
-            if let Backend::Own(own) = &mut self.backend {
-                own.settings().rfmon = true;
-            }
-            return 0;
-        }
         match &mut self.backend {
             Backend::Pcap(h) => h.set_rfmon(on),
             #[cfg(own_capture)]

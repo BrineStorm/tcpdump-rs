@@ -20,6 +20,7 @@ env:
   CARGO_TERM_COLOR: always
   TCPDUMP_TAG: tcpdump-4.99.7
   LIBPCAP_TAG: libpcap-1.11.1
+  LIBNL_TAG: libnl3_7_0
 
 jobs:
   test:
@@ -53,6 +54,7 @@ jobs:
         run: |
           git clone --depth 1 --branch "$TCPDUMP_TAG" -c core.autocrlf=false -c core.eol=lf https://github.com/the-tcpdump-group/tcpdump upstream
           git clone --depth 1 --branch "$LIBPCAP_TAG" -c core.autocrlf=false -c core.eol=lf https://github.com/the-tcpdump-group/libpcap upstream-libpcap
+          git clone --depth 1 --branch "$LIBNL_TAG" -c core.autocrlf=false -c core.eol=lf https://github.com/thom311/libnl upstream-libnl
       - name: Tests
         env:
           ARGS: ${{ matrix.args }}
@@ -80,7 +82,9 @@ jobs:
         run: |
           sudo apt-get install -y -q nftables
           for module in vcan ip_gre ipip sit vsockmon nfnetlink_log nfnetlink_queue usbmon; do sudo modprobe $module || true; done
-          sudo unshare -nm python3 -I maint/capture_compare.py target/debug/tcpdump
+          # The script makes its radios in its own namespace.
+          sudo modprobe mac80211_hwsim radios=0
+          sudo REQUIRE_WIRELESS=1 unshare -nm python3 -I maint/capture_compare.py target/debug/tcpdump
 
   macos:
     name: test (macos)

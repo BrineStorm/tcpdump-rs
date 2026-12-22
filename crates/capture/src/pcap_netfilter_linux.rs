@@ -111,20 +111,20 @@ const NLMSG_HDRLEN: u32 = 16;
 /// struct nlmsgerr, the error and the header of the request.
 const NLMSGERR_LEN: u32 = 20;
 /// struct sockaddr_nl.
-const SOCKADDR_NL_LEN: u32 = 12;
+pub(crate) const SOCKADDR_NL_LEN: u32 = 12;
 
 /// linux/netlink.h, struct sockaddr_nl.
 #[repr(C)]
 #[derive(Default)]
-struct SockaddrNl {
-    family: u16,
-    pad: u16,
-    pid: u32,
-    groups: u32,
+pub(crate) struct SockaddrNl {
+    pub(crate) family: u16,
+    pub(crate) pad: u16,
+    pub(crate) pid: u32,
+    pub(crate) groups: u32,
 }
 
 unsafe extern "C" {
-    fn sendto(
+    pub(crate) fn sendto(
         fd: c_int,
         buf: *const c_void,
         len: usize,
@@ -132,7 +132,7 @@ unsafe extern "C" {
         addr: *const SockaddrNl,
         addrlen: u32,
     ) -> isize;
-    fn recvfrom(
+    pub(crate) fn recvfrom(
         fd: c_int,
         buf: *mut c_void,
         len: usize,
@@ -675,10 +675,6 @@ fn send_verdict(fd: RawFd, queue: u16, id: u32) {
 }
 
 impl Own for Netfilter {
-    fn device(&self) -> &[u8] {
-        &self.device
-    }
-
     fn settings(&mut self) -> &mut Settings {
         &mut self.settings
     }

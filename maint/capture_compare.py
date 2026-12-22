@@ -209,6 +209,36 @@ USB_ONCE = [
     ["-i", "usbmon0", "-J"],
 ]
 # linux/usbdevice_fs.h.
+# Wireless interfaces of mac80211_hwsim, made in the namespace by the
+# script. wlan0 is up, wlan1 is down, watch0 is a monitor interface of the
+# radio of wlan0, inj0 one of the radio of wlan1 that sends the frames.
+WIRELESS_ERRORS = [
+    ["-D"],
+    ["-i", "wlan0", "-L"],
+    ["-i", "wlan0", "-I", "-L"],
+    ["-i", "watch0", "-L"],
+    ["-i", "watch0", "-I", "-L"],
+    ["-i", "wlan0", "-I", "-y", "EN10MB"],
+]
+
+WIRELESS_CASES = [
+    ["-i", "wlan0", "-I"],
+    ["-i", "wlan0", "-I", "-e"],
+    ["-i", "wlan0", "-I", "-xx", "-c", "5"],
+    ["-i", "wlan0", "-I", "-v", "-s", "60"],
+    ["-i", "wlan0", "-I", "-y", "IEEE802_11"],
+    ["-i", "wlan0", "-I", "type data"],
+    ["-i", "wlan0", "-I", "wlan addr2 2:0:0:0:0:1"],
+    ["-i", "wlan0", "-I", "-Q", "in"],
+    ["-i", "wlan0"],
+    ["-i", "wlan1", "-I"],
+    ["-i", "watch0"],
+    ["-i", "watch0", "-I", "-e"],
+]
+
+# The capture of a radio whose name monN libpcap cannot take.
+MON0_BUSY = ["-i", "wlan0", "-I", "-c", "1"]
+
 USBDEVFS_CONTROL = 0xC0185500
 # linux/can/raw.h, the frames of CAN FD and CAN XL.
 CAN_RAW_FD_FRAMES = 5
@@ -242,6 +272,75 @@ def ipv4_udp(ident, dport, data):
     header = struct.pack(">BBHHHBBH4s4s", 0x45, 0, 28 + len(data), ident, 0, 64, 17, 0,
                          bytes([127, 0, 0, 1]), bytes([127, 0, 0, 1]))
     return header + struct.pack(">HHHH", 4000 + ident, dport, 8 + len(data), 0) + data
+
+
+def genl(sock, family, cmd, attrs, version=1):
+    """One request of generic netlink. Gives the attributes of the replies
+    and fails on an error."""
+    body = b"".join(struct.pack("=HH", 4 + len(data), kind) + data + bytes(-len(data) % 4)
+                    for kind, data in attrs)
+    msg = struct.pack("=BBH", cmd, version, 0) + body
+    sock.send(struct.pack("=IHHII", 16 + len(msg), family, 5, 0, 0) + msg)
+    replies = []
+    while True:
+        data = sock.recv(65536)
+        while data:
+            length, kind = struct.unpack_from("=IH", data)
+            if kind == 2:
+                error = struct.unpack_from("=i", data, 16)[0]
+                if error < 0:
+                    raise OSError(-error, os.strerror(-error))
+                return replies
+            attrs, at = {}, 20
+            while at + 4 <= length:
+                size, key = struct.unpack_from("=HH", data, at)
+                attrs[key & 0x3fff] = data[at + 4:at + size]
+                at += (size + 3) & ~3
+            replies.append(attrs)
+            data = data[(length + 3) & ~3:]
+
+
+def genl_family(sock, name):
+    reply = genl(sock, 0x10, 3, [(2, name.encode() + b"\0")])
+    return struct.unpack("=H", reply[0][1])[0]
+
+
+def make_radios():
+    """Two radios of mac80211_hwsim in the namespace, with a monitor
+    interface on each. False when the kernel has no such module."""
+    with socket.socket(socket.AF_NETLINK, socket.SOCK_RAW, 16) as sock:
+        try:
+            hwsim = genl_family(sock, "MAC80211_HWSIM")
+        except OSError:
+            return False
+        nl80211 = genl_family(sock, "nl80211")
+        for _ in range(2):
+            genl(sock, hwsim, 4, [])
+        for name, device in [("watch0", "wlan0"), ("inj0", "wlan1")]:
+            genl(sock, nl80211, 7, [(3, struct.pack("=I", socket.if_nametoindex(device))),
+                                    (4, name.encode() + b"\0"), (5, struct.pack("=I", 6))])
+    for name in ("wlan0", "watch0", "inj0"):
+        subprocess.run(["ip", "link", "set", name, "up"], check=True)
+    sock = socket.socket(socket.AF_PACKET, socket.SOCK_RAW, 0)
+    sock.bind(("inj0", 0))
+    WIRELESS_SOCKETS.append(sock)
+    return True
+
+
+def send_wireless(burst):
+    """Data frames that the radio of wlan1 sends, with an empty radiotap
+    header, and that the radio of wlan0 receives."""
+    inj, = WIRELESS_SOCKETS
+    for i in range(4):
+        frame = (bytes.fromhex("08000000ffffffffffff020000000001020000000002")
+                 + struct.pack("<H", (burst * 4 + i) << 4)
+                 + bytes.fromhex("aaaa030000000800")
+                 + ipv4_udp(burst * 4 + i, 9, bytes([burst]) * 20))
+        inj.send(bytes.fromhex("0000080000000000") + frame)
+
+
+def monitors():
+    return [name for _, name in socket.if_nameindex() if name.startswith("mon")]
 
 
 def send_netfilter():
@@ -399,6 +498,27 @@ def compare(args, ours, theirs):
     return False
 
 
+def wireless_captures(exes, cases):
+    """Runs all wireless cases on the same frames. Gives those that differ,
+    and all of them when no capture saw a frame."""
+    runs = [[Run(exe, args) for exe in exes] for args in cases]
+    for pair in runs:
+        for run in pair:
+            run.wait_ready()
+    for burst in range(3):
+        send_wireless(burst)
+        time.sleep(1.5)
+    for pair in runs:
+        for run in pair:
+            if run.process.poll() is None:
+                run.process.send_signal(signal.SIGINT)
+    results = [[run.result() for run in pair] for pair in runs]
+    if not any(theirs[1].strip() for _, theirs in results):
+        print("NO FRAMES")
+        return cases
+    return [args for args, pair in zip(cases, results) if not compare(args, *pair)]
+
+
 def captures(exes, cases):
     """Runs all cases on the same traffic. Gives those that differ."""
     subprocess.run("ip link add off0 type dummy; ip link add gone0 type dummy;"
@@ -519,6 +639,27 @@ def main():
         total += len(usb_cases)
     else:
         print("no usbmon")
+    # The module of mac80211_hwsim has to be loaded with radios=0 before.
+    if make_radios():
+        bad += [args for args in WIRELESS_ERRORS
+                if not compare(args, *(Run(exe, args).result() for exe in exes))]
+        subprocess.run("ip link add mon0 type dummy", shell=True, check=True)
+        if not compare(MON0_BUSY, *(Run(exe, MON0_BUSY).result() for exe in exes)):
+            bad.append(MON0_BUSY)
+        subprocess.run("ip link del mon0", shell=True, check=True)
+        failed = wireless_captures(exes, WIRELESS_CASES)
+        if failed:
+            print(f"{len(failed)} cases again")
+            failed = wireless_captures(exes, failed)
+        bad += failed
+        total += len(WIRELESS_ERRORS) + 1 + len(WIRELESS_CASES)
+        if monitors():
+            print("LEFT BEHIND", " ".join(monitors()))
+            bad.append(["monitor interfaces left behind"])
+    elif os.environ.get("REQUIRE_WIRELESS"):
+        sys.exit("no mac80211_hwsim")
+    else:
+        print("no wireless")
     # A series can fall on the end of a block, and then the counters of -c
     # depend on the moment. Such a case agrees when it runs again.
     failed = captures(exes, cases)
@@ -534,6 +675,7 @@ def main():
 PACKET_SOCKETS = []
 CAN_SOCKETS = []
 TUNNEL_PEERS = []
+WIRELESS_SOCKETS = []
 
 if __name__ == "__main__":
     main()

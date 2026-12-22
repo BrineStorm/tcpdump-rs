@@ -19,6 +19,8 @@ compile_error!("the layout of struct timeval is checked only on 64-bit Unix syst
 mod capture;
 #[cfg(own_capture)]
 mod findalldevs;
+#[cfg(own_capture)]
+mod libnl;
 mod pcap;
 #[cfg(own_capture)]
 mod pcap_linux;

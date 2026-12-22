@@ -4,8 +4,8 @@
 //! are those of libpcap. The packets come through the ring of [`crate::ring`],
 //! which has the blocks and the timeouts of the ring of libpcap.
 //!
-//! Monitor mode of wireless interfaces goes through libpcap, see
-//! `Capture::set_rfmon`.
+//! Monitor mode of wireless interfaces goes through nl80211 with the
+//! socket of [`crate::libnl`], as libpcap built with libnl does.
 
 use std::cell::Cell;
 use std::ffi::{c_char, c_int, c_uint, c_ulong, c_void};
@@ -14,6 +14,7 @@ use std::os::fd::{AsRawFd, FromRawFd, OwnedFd, RawFd};
 use std::ptr;
 
 use crate::capture::Own;
+use crate::libnl;
 use crate::ring::{
     Frame, HWTSTAMP_FILTER_ALL, PCAP_TSTAMP_ADAPTER, PCAP_TSTAMP_ADAPTER_UNSYNCED,
     PCAP_TSTAMP_HOST, PCAP_WARNING_TSTAMP_TYPE_NOTSUP, Request, Ring, SIOCETHTOOL,
@@ -113,14 +114,25 @@ const POLLHUP: i16 = 0x10;
 const POLLNVAL: i16 = 0x20;
 const POLLRDHUP: i16 = 0x2000;
 const IFF_UP: u16 = 0x1;
+const IFF_RUNNING: u16 = 0x40;
 pub(crate) const IFNAMSIZ: usize = 16;
 
 // linux/sockios.h.
 const SIOCGIFFLAGS: c_ulong = 0x8913;
+const SIOCSIFFLAGS: c_ulong = 0x8914;
 const SIOCGIFADDR: c_ulong = 0x8915;
 const SIOCGIFNETMASK: c_ulong = 0x891b;
 const SIOCGIFHWADDR: c_ulong = 0x8927;
 const SIOCGIFINDEX: c_ulong = 0x8933;
+
+// linux/nl80211.h.
+const NL80211_CMD_GET_INTERFACE: u8 = 5;
+const NL80211_CMD_NEW_INTERFACE: u8 = 7;
+const NL80211_CMD_DEL_INTERFACE: u8 = 8;
+const NL80211_ATTR_IFINDEX: u16 = 3;
+const NL80211_ATTR_IFNAME: u16 = 4;
+const NL80211_ATTR_IFTYPE: u16 = 5;
+const NL80211_IFTYPE_MONITOR: u32 = 6;
 
 // asm-generic/errno.h.
 pub(crate) const EPERM: i32 = 1;
@@ -304,6 +316,7 @@ unsafe extern "C" {
     fn read(fd: c_int, buf: *mut c_void, n: usize) -> isize;
     fn write(fd: c_int, buf: *const c_void, n: usize) -> isize;
     fn if_nametoindex(name: *const c_char) -> c_uint;
+    fn atexit(function: extern "C" fn()) -> c_int;
 }
 
 /// The errno of the last call.
@@ -461,7 +474,7 @@ struct EthtoolTsInfo {
 const AF_UNIX: c_int = 1;
 const AF_INET6: c_int = 10;
 pub(crate) const AF_NETLINK: c_int = 16;
-const NETLINK_GENERIC: c_int = 16;
+pub(crate) const NETLINK_GENERIC: c_int = 16;
 const SIOCGIFNAME: c_ulong = 0x8910;
 const ETHTOOL_GET_TS_INFO: u32 = 0x41;
 
@@ -583,6 +596,183 @@ pub(crate) fn can_set_rfmon(device: &[u8]) -> i32 {
     }
 }
 
+/// struct nl80211_state, a socket of generic netlink and the number of the
+/// family of nl80211.
+struct Nl80211 {
+    sock: libnl::Sock,
+    id: u16,
+}
+
+/// pcap-linux.c, nl80211_init. The device names the interface in the
+/// errors.
+fn nl80211_init(device: &[u8]) -> Result<Nl80211, String> {
+    let name = String::from_utf8_lossy(device);
+    let mut sock = libnl::Sock::connect()
+        .map_err(|_| format!("{name}: failed to connect to generic netlink"))?;
+    match sock.family_id(b"nl80211") {
+        Ok(Some(id)) => Ok(Nl80211 { sock, id }),
+        Ok(None) => Err(format!("{name}: nl80211 not found")),
+        Err(e) => Err(format!(
+            "{name}: failed to allocate generic netlink cache: {}",
+            libnl::geterror(e)
+        )),
+    }
+}
+
+/// The index of an interface as an attribute of nl80211.
+fn ifindex_attr(fd: RawFd, device: &[u8]) -> Result<[u8; 4], String> {
+    iface_get_id(fd, device).map(|ifindex| ifindex.to_ne_bytes())
+}
+
+/// pcap-linux.c, get_if_type: the type of the interface in nl80211, or
+/// None when the request could not go out.
+fn get_if_type(fd: RawFd, nl: &mut Nl80211, device: &[u8]) -> Result<Option<u32>, String> {
+    let name = String::from_utf8_lossy(device);
+    let ifindex = ifindex_attr(fd, device)?;
+    let attrs: [(u16, &[u8]); 1] = [(NL80211_ATTR_IFINDEX, &ifindex)];
+    let msg = libnl::genlmsg(nl.id, 0, NL80211_CMD_GET_INTERFACE, 0, &attrs);
+    let err = nl.sock.send_auto(msg);
+    if err == -libnl::NLE_FAILURE {
+        return Ok(None);
+    }
+    if err < 0 {
+        let text = libnl::geterror(err);
+        return Err(format!(
+            "{name}: nl_send_auto failed getting interface type: {text}"
+        ));
+    }
+    // if_type_cb. libpcap leaves the type unset without the attribute.
+    let mut kind = 0;
+    let err = nl.sock.recvmsgs_with(&mut |msg| {
+        if let Some(data) = libnl::genl_attr(msg, NL80211_ATTR_IFTYPE) {
+            kind = libnl::nla_get_u32(data);
+        }
+        libnl::NL_SKIP
+    });
+    if err < 0 {
+        let text = libnl::geterror(err);
+        return Err(format!(
+            "{name}: nl_recvmsgs failed getting interface type: {text}"
+        ));
+    }
+    let err = nl.sock.wait_for_ack();
+    if err < 0 {
+        let text = libnl::geterror(err);
+        return Err(format!(
+            "{name}: nl_wait_for_ack failed getting interface type: {text}"
+        ));
+    }
+    Ok(Some(kind))
+}
+
+/// pcap-linux.c, add_mon_if: whether the monitor interface was added. It
+/// was not when the kernel gave an error that libnl does not know or asked
+/// to try again.
+fn add_mon_if(
+    fd: RawFd,
+    nl: &mut Nl80211,
+    device: &[u8],
+    mondevice: &[u8],
+) -> Result<bool, (i32, String)> {
+    let ifindex = ifindex_attr(fd, device).map_err(|text| (PCAP_ERROR, text))?;
+    let mut ifname = mondevice.to_vec();
+    ifname.push(0);
+    let monitor = NL80211_IFTYPE_MONITOR.to_ne_bytes();
+    let attrs: [(u16, &[u8]); 3] = [
+        (NL80211_ATTR_IFINDEX, &ifindex),
+        (NL80211_ATTR_IFNAME, &ifname),
+        (NL80211_ATTR_IFTYPE, &monitor),
+    ];
+    let msg = libnl::genlmsg(nl.id, 0, NL80211_CMD_NEW_INTERFACE, 0, &attrs);
+    match nl.sock.send_sync(msg) {
+        err if err >= 0 => Ok(true),
+        err if err == -libnl::NLE_FAILURE || err == -libnl::NLE_AGAIN => Ok(false),
+        err if err == -libnl::NLE_OPNOTSUPP => Err((PCAP_ERROR_RFMON_NOTSUP, String::new())),
+        err => Err((
+            PCAP_ERROR,
+            format!(
+                "{}: nl_send_sync failed adding {} interface: {}",
+                String::from_utf8_lossy(device),
+                String::from_utf8_lossy(mondevice),
+                libnl::geterror(err)
+            ),
+        )),
+    }
+}
+
+/// pcap-linux.c, del_mon_if.
+fn del_mon_if(fd: RawFd, nl: &mut Nl80211, device: &[u8], mondevice: &[u8]) -> Result<(), String> {
+    let ifindex = ifindex_attr(fd, mondevice)?;
+    let attrs: [(u16, &[u8]); 1] = [(NL80211_ATTR_IFINDEX, &ifindex)];
+    let msg = libnl::genlmsg(nl.id, 0, NL80211_CMD_DEL_INTERFACE, 0, &attrs);
+    let err = nl.sock.send_sync(msg);
+    if err < 0 {
+        return Err(format!(
+            "{}: nl_send_sync failed deleting {} interface: {}",
+            String::from_utf8_lossy(device),
+            String::from_utf8_lossy(mondevice),
+            libnl::geterror(err)
+        ));
+    }
+    Ok(())
+}
+
+/// pcap-linux.c, pcap_cleanup_linux: deletes the monitor interface that
+/// the capture added, through the descriptor of the capture. The error
+/// takes the place of the error of the capture.
+fn delete_monitor(device: &[u8], mondevice: &[u8], fd: RawFd) -> Result<(), String> {
+    let result = nl80211_init(device).and_then(|mut nl| del_mon_if(fd, &mut nl, device, mondevice));
+    if let Err(text) = &result {
+        eprint!(
+            "Can't delete monitor interface {} ({text}).\nPlease delete manually.\n",
+            String::from_utf8_lossy(mondevice)
+        );
+    }
+    result
+}
+
+/// A monitor interface to delete at the exit, an entry of pcaps_to_close
+/// of pcap.c.
+struct ToClose {
+    key: usize,
+    device: Vec<u8>,
+    mondevice: Vec<u8>,
+    fd: RawFd,
+}
+
+/// pcap.c, pcaps_to_close, the latest first.
+static TO_CLOSE: std::sync::Mutex<Vec<ToClose>> = std::sync::Mutex::new(Vec::new());
+
+/// The keys of the captures in [`TO_CLOSE`].
+static NEXT_KEY: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(1);
+
+fn to_close() -> std::sync::MutexGuard<'static, Vec<ToClose>> {
+    TO_CLOSE
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
+/// pcap.c, pcap_close_all, which deletes the monitor interfaces of the
+/// captures still open at the exit.
+extern "C" fn close_all() {
+    while let Some(entry) = to_close().pop() {
+        let _ = delete_monitor(&entry.device, &entry.mondevice, entry.fd);
+    }
+}
+
+/// pcap.c, pcapint_do_addexit.
+fn do_addexit() -> Result<(), String> {
+    static DONE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+    if !DONE.load(std::sync::atomic::Ordering::Relaxed) {
+        // SAFETY: the function takes no arguments and runs once at the exit.
+        if unsafe { atexit(close_all) } != 0 {
+            return Err("atexit failed".to_owned());
+        }
+        DONE.store(true, std::sync::atomic::Ordering::Relaxed);
+    }
+    Ok(())
+}
+
 /// pcap-linux.c, linux_if_drops, the packets that the interface dropped.
 fn linux_if_drops(device: &[u8]) -> i64 {
     ["rx_dropped", "rx_missed_errors", "rx_fifo_errors"]
@@ -686,6 +876,10 @@ pub(crate) struct Linux {
     /// The types of time stamps of iface_get_ts_types. Empty for the time
     /// of the host only.
     tstamp_types: Vec<i32>,
+    /// The monitor interface that enter_rfmon_mode added.
+    mondevice: Option<Vec<u8>>,
+    /// MUST_DELETE_MONIF, with the key of the capture in [`TO_CLOSE`].
+    must_delete: Option<usize>,
     active: Option<Active>,
 }
 
@@ -867,6 +1061,8 @@ impl Linux {
             errbuf: String::new(),
             direction: 0,
             tstamp_types: iface_get_ts_types(device)?,
+            mondevice: None,
+            must_delete: None,
             active: None,
         })
     }
@@ -892,7 +1088,12 @@ impl Linux {
         } else {
             0
         };
-        let sock = self.setup_socket(any, promisc)?;
+        // pcap_cleanup_linux at the label fail. The descriptor of the
+        // capture is set only at the end of setup_socket, so the deletion
+        // of the monitor interface fails before then.
+        let sock = self
+            .setup_socket(any, promisc)
+            .map_err(|e| self.fail(e, -1))?;
         if sock.status > 0 {
             status = sock.status;
             self.errbuf = sock.warning;
@@ -904,7 +1105,8 @@ impl Linux {
         // SAFETY: eventfd takes any arguments.
         let event = unsafe { eventfd(0, EFD_NONBLOCK | EFD_CLOEXEC) };
         if event < 0 {
-            return Err((PCAP_ERROR, errmsg(errno(), "could not open eventfd")));
+            let e = (PCAP_ERROR, errmsg(errno(), "could not open eventfd"));
+            return Err(self.fail(e, fd));
         }
         // SAFETY: the descriptor is new and nothing else owns it.
         let event = unsafe { OwnedFd::from_raw_fd(event) };
@@ -920,14 +1122,25 @@ impl Linux {
             buffer_size: buffer_size.unwrap_or(2 * 1024 * 1024),
             tstamp_type: self.settings.tstamp_type,
         };
-        let (ring, ring_status) = Ring::new(fd, &request)?;
+        let ring = Ring::new(fd, &request);
+        let (ring, ring_status) = ring.map_err(|e| self.fail(e, fd))?;
         // A warning of setup_mmapped takes the place of the status so far.
         if ring_status > 0 {
             status = ring_status;
         }
         // The socket gets packets from here on, so all of them are in the
-        // ring.
-        iface_bind(fd, sock.ifindex, ETH_P_ALL)?;
+        // ring. libpcap binds within setup_socket, before the descriptor
+        // of the capture is set.
+        iface_bind(fd, sock.ifindex, ETH_P_ALL).map_err(|e| self.fail(e, -1))?;
+        if let Some(key) = self.must_delete {
+            // pcapint_add_to_pcaps_to_close.
+            to_close().push(ToClose {
+                key,
+                device: self.device.clone(),
+                mondevice: self.mondevice.clone().unwrap_or_default(),
+                fd,
+            });
+        }
         self.active = Some(Active {
             fd: sock.fd,
             event,
@@ -951,8 +1164,81 @@ impl Linux {
         Ok(status)
     }
 
+    /// pcap-linux.c, pcap_cleanup_linux after a failed activation: deletes
+    /// the monitor interface through the descriptor, whose error then
+    /// takes the place of the error of the activation.
+    fn fail(&mut self, (status, text): (i32, String), fd: RawFd) -> (i32, String) {
+        let Some(_) = self.must_delete.take() else {
+            return (status, text);
+        };
+        let mondevice = self.mondevice.take().unwrap_or_default();
+        match delete_monitor(&self.device, &mondevice, fd) {
+            Ok(()) => (status, text),
+            Err(text) => (status, text),
+        }
+    }
+
+    /// pcap-linux.c, enter_rfmon_mode: whether the interface is in monitor
+    /// mode, itself or through a new interface monN in
+    /// [`Linux::mondevice`].
+    fn enter_rfmon_mode(&mut self, fd: RawFd) -> Result<bool, (i32, String)> {
+        let device = self.device.clone();
+        let name = String::from_utf8_lossy(&device);
+        if !get_mac80211_phydev(&device)? {
+            return Ok(false);
+        }
+        let error = |text| (PCAP_ERROR, text);
+        let mut nl = nl80211_init(&device).map_err(error)?;
+        match get_if_type(fd, &mut nl, &device).map_err(error)? {
+            None => return Ok(false),
+            // The interface is already in monitor mode.
+            Some(NL80211_IFTYPE_MONITOR) => return Ok(true),
+            Some(_) => {}
+        }
+        let mut n = 0;
+        let mondevice = loop {
+            if n == u32::MAX {
+                return Err(error(format!("{name}: No free monN interfaces")));
+            }
+            let mondevice = format!("mon{n}").into_bytes();
+            if add_mon_if(fd, &mut nl, &device, &mondevice)? {
+                break mondevice;
+            }
+            n += 1;
+        };
+        let mon = String::from_utf8_lossy(&mondevice).into_owned();
+        self.mondevice = Some(mondevice.clone());
+        // A failure deletes the interface on the same socket, whose error
+        // then takes the place of the first one.
+        let mut undo = |text: String| {
+            let text = del_mon_if(fd, &mut nl, &device, &mondevice)
+                .err()
+                .unwrap_or(text);
+            (PCAP_ERROR, text)
+        };
+        do_addexit().map_err(&mut undo)?;
+        let flags = match ifreq_ioctl(fd, SIOCGIFFLAGS, &mondevice, 0) {
+            Ok(ifr) => u16::from_ne_bytes(ifr_field(&ifr, 0)),
+            Err(e) => {
+                return Err(undo(errmsg(
+                    e,
+                    &format!("{name}: Can't get flags for {mon}"),
+                )));
+            }
+        };
+        if let Err(e) = ifreq_ioctl(fd, SIOCSIFFLAGS, &mondevice, flags | IFF_UP | IFF_RUNNING) {
+            return Err(undo(errmsg(
+                e,
+                &format!("{name}: Can't set flags for {mon}"),
+            )));
+        }
+        let key = NEXT_KEY.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        self.must_delete = Some(key);
+        Ok(true)
+    }
+
     /// pcap-linux.c, setup_socket.
-    fn setup_socket(&self, any: bool, promisc: bool) -> Result<Socket, (i32, String)> {
+    fn setup_socket(&mut self, any: bool, promisc: bool) -> Result<Socket, (i32, String)> {
         let kind = if any { SOCK_DGRAM } else { SOCK_RAW };
         let mut fd = new_socket(AF_PACKET, kind).map_err(|e| match e {
             EPERM | EACCES => (
@@ -982,19 +1268,21 @@ impl Linux {
             }
         } else {
             // enter_rfmon_mode, before the link-layer type, which monitor
-            // mode changes. An interface of mac80211 gets here only when
-            // libpcap could not be loaded.
-            if self.settings.rfmon {
-                get_mac80211_phydev(&self.device)?;
+            // mode changes. The capture then goes on the new interface.
+            if self.settings.rfmon && !self.enter_rfmon_mode(fd.as_raw_fd())? {
                 return Err((PCAP_ERROR_RFMON_NOTSUP, String::new()));
             }
-            let arptype = match ifreq_ioctl(fd.as_raw_fd(), SIOCGIFHWADDR, &self.device, 0) {
+            let device = self
+                .mondevice
+                .clone()
+                .unwrap_or_else(|| self.device.clone());
+            let arptype = match ifreq_ioctl(fd.as_raw_fd(), SIOCGIFHWADDR, &device, 0) {
                 Ok(ifr) => u16::from_ne_bytes(ifr_field(&ifr, 0)),
                 Err(ENODEV) => return Err((PCAP_ERROR_NO_SUCH_DEVICE, String::new())),
                 Err(e) => return Err((PCAP_ERROR, errmsg(e, "SIOCGIFHWADDR"))),
             };
-            let (mut linktype, mut dlt_list) = map_arphrd_to_dlt(arptype, &self.device)?;
-            let isdn = self.device.starts_with(b"isdn") || self.device.starts_with(b"isdY");
+            let (mut linktype, mut dlt_list) = map_arphrd_to_dlt(arptype, &device)?;
+            let isdn = device.starts_with(b"isdn") || device.starts_with(b"isdY");
             // These types have the cooked header of SLL.
             let own_cooked = matches!(linktype, DLT_LINUX_IRDA | DLT_LINUX_LAPD | DLT_NETLINK);
             let cooked = linktype == -1
@@ -1018,7 +1306,7 @@ impl Linux {
                 }
             }
             let ifindex =
-                iface_get_id(fd.as_raw_fd(), &self.device).map_err(|text| (PCAP_ERROR, text))?;
+                iface_get_id(fd.as_raw_fd(), &device).map_err(|text| (PCAP_ERROR, text))?;
             iface_bind(fd.as_raw_fd(), ifindex, 0)?;
             Socket {
                 fd,
@@ -1062,21 +1350,12 @@ impl Linux {
 }
 
 impl Own for Linux {
-    fn device(&self) -> &[u8] {
-        &self.device
-    }
-
     fn settings(&mut self) -> &mut Settings {
         &mut self.settings
     }
 
     fn geterr(&self) -> String {
         self.errbuf.clone()
-    }
-
-    /// Monitor mode of mac80211 interfaces goes through libpcap.
-    fn rfmon_needs_libpcap(&self) -> bool {
-        self.device != b"any" && get_mac80211_phydev(&self.device) == Ok(true)
     }
 
     fn set_tstamp_precision(&mut self, nano: bool) -> i32 {
@@ -1288,9 +1567,15 @@ impl Own for Linux {
 }
 
 impl Drop for Linux {
+    /// pcap_close with pcap_cleanup_linux.
     fn drop(&mut self) {
         if let Some(a) = &self.active {
             interrupt::clear(a.event.as_raw_fd());
+            if let Some(key) = self.must_delete.take() {
+                to_close().retain(|entry| entry.key != key);
+                let mondevice = self.mondevice.take().unwrap_or_default();
+                let _ = delete_monitor(&self.device, &mondevice, a.fd.as_raw_fd());
+            }
         }
     }
 }
@@ -1879,6 +2164,14 @@ pub(crate) mod tests {
         "SOF_TS_TYPE_MAP",
         "NLMSGERR_LEN",
         "SOCKADDR_NL_LEN",
+        // ~(NLA_F_NESTED | NLA_F_NET_BYTEORDER) in linux/netlink.h.
+        "NLA_TYPE_MASK",
+        "ERRMSG",
+        // An enum of netlink/handlers.h, whose headers clash with those of
+        // Linux, so the test of libnl.rs reads them.
+        "NL_OK",
+        "NL_SKIP",
+        "NL_STOP",
     ];
 
     /// The constants of a source file with their values in C. Fails on
@@ -1943,6 +2236,9 @@ pub(crate) mod tests {
             "linux/netfilter/nfnetlink_queue.h",
             "linux/usbdevice_fs.h",
             "pcap/usb.h",
+            "linux/genetlink.h",
+            "linux/nl80211.h",
+            "netlink/errno.h",
         ] {
             c += &format!("#include <{header}>\n");
         }
@@ -1952,6 +2248,7 @@ pub(crate) mod tests {
             ("MAX_LINKHEADER_SIZE", "upstream-libpcap/pcap-linux.c"),
             ("HDR_LENGTH", "upstream-libpcap/pcap-netfilter-linux.c"),
             ("MAX_GROUP", "upstream-libpcap/pcap-netfilter-linux.c"),
+            ("CTRL_VERSION", "upstream-libnl/lib/genl/ctrl.c"),
         ] {
             let define = format!("#define {name}");
             let source = read(file);
@@ -1965,6 +2262,7 @@ pub(crate) mod tests {
             include_str!("pcap_linux.rs"),
             include_str!("ring.rs"),
             include_str!("findalldevs.rs"),
+            include_str!("libnl.rs"),
             include_str!("pcap_netfilter_linux.rs"),
             include_str!("pcap_usb_linux.rs"),
         ] {
@@ -1992,8 +2290,9 @@ pub(crate) mod tests {
         c += &crate::pcap_usb_linux::tests::layout_asserts();
 
         let include = concat!(env!("CARGO_MANIFEST_DIR"), "/../../upstream-libpcap");
+        let libnl = concat!(env!("CARGO_MANIFEST_DIR"), "/../../upstream-libnl/include");
         let mut cc = Command::new("cc")
-            .args(["-fsyntax-only", "-x", "c", "-I", include, "-"])
+            .args(["-fsyntax-only", "-x", "c", "-I", include, "-I", libnl, "-"])
             .stdin(Stdio::piped())
             .stderr(Stdio::piped())
             .spawn()
@@ -2291,6 +2590,8 @@ pub(crate) mod tests {
             errbuf: String::new(),
             direction: 0,
             tstamp_types: Vec::new(),
+            mondevice: None,
+            must_delete: None,
             active: Some(active),
         }
     }

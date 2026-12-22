@@ -357,7 +357,6 @@ fn probe_devices(bus: u32) {
 
 /// A capture from a USB bus before and after its activation.
 pub(crate) struct Usb {
-    device: Vec<u8>,
     bus: u32,
     settings: Settings,
     errbuf: String,
@@ -394,9 +393,8 @@ struct Active {
 }
 
 impl Usb {
-    pub(crate) fn new(device: &[u8], bus: u32) -> Usb {
+    pub(crate) fn new(bus: u32) -> Usb {
         Usb {
-            device: device.to_vec(),
             bus,
             settings: Settings::default(),
             errbuf: String::new(),
@@ -477,10 +475,6 @@ impl Usb {
 }
 
 impl Own for Usb {
-    fn device(&self) -> &[u8] {
-        &self.device
-    }
-
     fn settings(&mut self) -> &mut Settings {
         &mut self.settings
     }
@@ -1052,7 +1046,7 @@ pub(crate) mod tests {
     /// that the system does not have has no device.
     #[test]
     fn missing_buses_have_no_device() {
-        let mut usb = Usb::new(b"usbmon4294967295", u32::MAX);
+        let mut usb = Usb::new(u32::MAX);
         assert_eq!(usb.setdirection(1), PCAP_ERROR_NOT_ACTIVATED);
         assert_eq!(usb.geterr(), "This handle hasn't been activated yet");
         assert_eq!(usb.activate(), PCAP_ERROR_NO_SUCH_DEVICE);

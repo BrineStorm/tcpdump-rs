@@ -217,11 +217,11 @@ programs written by hand pass, 2 more are skipped.
   libpcap, the tags of DSA switches too, and CAN frames get the header of `CAN_SOCKETCAN`.
   `pcap_netfilter_linux.rs` follows `pcap-netfilter-linux.c` for the log groups and queues of
   netfilter, and `pcap_usb_linux.rs` follows `pcap-usb-linux.c` for USB buses. Ctrl+C ends a
-  capture of USB at once, where libpcap waits for the next event of the bus. Monitor mode of
-  a wireless interface switches to libpcap, and other interfaces refuse it like libpcap 1.11.1
-  built with libnl. `maint/capture_compare.py` captures the same traffic with
-  the port and the original and compares the outputs of over 100 command lines on Ethernet, CAN,
-  tunnels, netfilter and USB, and `ci.yml` runs it.
+  capture of USB at once, where libpcap waits for the next event of the bus. Monitor mode adds
+  and deletes the interfaces monN through nl80211 like libpcap 1.11.1 built with libnl 3.7.0.
+  `maint/capture_compare.py` captures the same traffic with the port and the original and
+  compares the outputs of over 100 command lines on Ethernet, CAN, tunnels, netfilter, USB and
+  the simulated radios of mac80211_hwsim, and `ci.yml` runs it.
 - CVEs. `maint/cve_corpus.py` links each CVE of the CHANGES file and the commits of the
   original to the tests that came with its fix and writes `tests/CVE.txt`. `maint/cve_pcaps.py`
   writes captures in `tests/cve` for fixes that came without a test. 160 of the 167 CVEs have
@@ -239,8 +239,8 @@ programs written by hand pass, 2 more are skipped.
 
 ## Next
 
-- Monitor mode on Linux without libpcap. The build of the original has libnl, and CI compares
-  both on the simulated radios of mac80211_hwsim.
+- Bluetooth, D-Bus and RDMA devices on Linux still go through libpcap, and so does capture on
+  other systems. The author chooses which of them comes next.
 
 ## Deliberate differences
 
@@ -279,6 +279,9 @@ programs written by hand pass, 2 more are skipped.
 - The own Linux capture misses the same packets as libpcap 1.11.1 at its start with `inbound`,
   `outbound`, `ifindex` or `vlan` with a number. The program filters the first blocks of the ring
   itself, and there those tests don't see what the kernel knows.
+- Monitor mode leaves the interface monN behind when the capture fails after libpcap 1.11.1
+  added it and before its socket is ready, as the original does. The error then names a bad
+  file descriptor.
 - The list of interfaces on Linux has what libpcap 1.11.1 built like the original lists. It
   leaves out D-Bus, Bluetooth and RDMA devices, which libpcap of the system still captures from.
 - A name of D-Bus, Bluetooth, RDMA, netmap or DAG goes to libpcap of the system, which may be
