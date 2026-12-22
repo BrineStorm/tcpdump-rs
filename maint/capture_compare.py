@@ -153,6 +153,7 @@ NETFILTER_CASES = [
     ["-i", "nfqueue:7", "-c", "2"],
     ["-i", "nfqueue:7", "udp port 10"],
     ["-i", "nflog:5", "-y", "IPV4", "udp port 10"],
+    ["-i", "nflog:5", "-j", "adapter"],
 ]
 NETFILTER_ERRORS = [
     ["-i", "nflog:x"],
@@ -166,7 +167,6 @@ NETFILTER_ERRORS = [
     ["-i", "nflog:5", "-Q", "in"],
     ["-i", "nflog:5", "--time-stamp-precision=nano"],
     ["-i", "nflog:5", "-I"],
-    ["-i", "nflog:5", "-j", "adapter"],
     ["-i", "nflog:5", "-J"],
 ]
 NETFILTER_RULES = [
@@ -235,12 +235,10 @@ WIRELESS_CASES = [
     ["-i", "watch0", "-I", "-e"],
 ]
 
-# The capture of a radio whose name monN libpcap cannot take.
+# The capture of a radio whose name mon0 is taken, and monitor mode on an
+# interface that is down. Each program runs alone, so the monitor
+# interfaces it leaves behind are its own, and they have to be the same.
 MON0_BUSY = ["-i", "wlan0", "-I", "-c", "1"]
-
-# Monitor mode on an interface that is down, which may leave its
-# interface monN behind. Each program runs alone, so the leftovers are its
-# own, and they have to be the same.
 DOWN = ["-i", "wlan1", "-I"]
 
 USBDEVFS_CONTROL = 0xC0185500
@@ -513,7 +511,9 @@ def show(name, result):
 
 
 def compare(args, ours, theirs):
-    if ours == theirs:
+    """Whether both ended the same way, a program that had to be killed
+    never does."""
+    if ours == theirs and ours[0] != "timeout":
         return True
     print("DIFFERENT", " ".join(args)[:100])
     show("port", ours)
@@ -672,15 +672,16 @@ def main():
     if make_radios():
         bad += [args for args in WIRELESS_ERRORS
                 if not compare(args, *(Run(exe, args).result() for exe in exes))]
-        subprocess.run("ip link add mon0 type dummy", shell=True, check=True)
-        if not compare(MON0_BUSY, *(Run(exe, MON0_BUSY).result() for exe in exes)):
-            bad.append(MON0_BUSY)
-        subprocess.run("ip link del mon0", shell=True, check=True)
-        (ours, our_left), (theirs, their_left) = (alone(exe, DOWN) for exe in exes)
-        print(f"{' '.join(DOWN)} leaves monitor interfaces,"
-              f" {their_left} the original and {our_left} the port")
-        if not compare(DOWN, ours, theirs) or our_left != their_left:
-            bad.append(DOWN)
+        for args, setup in [(MON0_BUSY, "ip link add mon0 type dummy"), (DOWN, None)]:
+            if setup:
+                subprocess.run(setup, shell=True, check=True)
+            (ours, our_left), (theirs, their_left) = (alone(exe, args) for exe in exes)
+            print(f"{' '.join(args)} leaves monitor interfaces,"
+                  f" {their_left} the original and {our_left} the port")
+            if not compare(args, ours, theirs) or our_left != their_left:
+                bad.append(args)
+            if setup:
+                subprocess.run("ip link del mon0", shell=True, check=True)
         failed = wireless_captures(exes, WIRELESS_CASES)
         if failed:
             print(f"{len(failed)} cases again")
@@ -692,24 +693,6 @@ def main():
             bad.append(["monitor interfaces left behind"])
             for name in monitors():
                 delete_monitor(name)
-            # Each program by itself shows which one leaves them.
-            for name, exe in zip(("port", "original"), exes):
-                runs = [Run(exe, args) for args in WIRELESS_CASES for _ in range(2)]
-                for run in runs:
-                    run.wait_ready()
-                send_wireless(0)
-                time.sleep(1)
-                for run in runs:
-                    if run.process.poll() is None:
-                        run.process.send_signal(signal.SIGINT)
-                notes = {line for run in runs
-                         for line in run.result()[2].decode("latin-1").splitlines()
-                         if "mon" in line}
-                print(f"  {name} alone leaves {' '.join(monitors()) or 'nothing'}")
-                for line in sorted(notes):
-                    print(f"    {line[:200]}")
-                for left in monitors():
-                    delete_monitor(left)
     elif os.environ.get("REQUIRE_WIRELESS"):
         sys.exit("no mac80211_hwsim")
     else:
