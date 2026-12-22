@@ -31,7 +31,10 @@ jobs:
           cmake -S upstream-libpcap -B $out/libpcap -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_INSTALL_PREFIX=$PWD/$out/root -DBUILD_SHARED_LIBS=OFF -DDISABLE_DBUS=ON -DDISABLE_RDMA=ON -DDISABLE_BLUETOOTH=ON -DDISABLE_NETMAP=ON -DDISABLE_DPDK=ON -DENABLE_REMOTE=OFF
           grep -n "HAVE_LIBNL" $out/libpcap/config.h
           cmake --build $out/libpcap -j 4 && cmake --install $out/libpcap
-          cmake -S upstream -B $out/tcpdump -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_INSTALL_PREFIX=$PWD/$out/root -DCMAKE_PREFIX_PATH=$PWD/$out/root -DWITH_CRYPTO=ON -DENABLE_SMB=OFF -DCMAKE_C_STANDARD_LIBRARIES="-lnl-genl-3 -lnl-3"
+          lib=/usr/lib/x86_64-linux-gnu
+          printf 'CREATE %s\nADDLIB %s\nADDLIB %s\nADDLIB %s\nSAVE\nEND\n' $out/root/lib/libpcap.new.a $out/root/lib/libpcap.a $lib/libnl-genl-3.a $lib/libnl-3.a | ar -M
+          mv $out/root/lib/libpcap.new.a $out/root/lib/libpcap.a
+          cmake -S upstream -B $out/tcpdump -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_INSTALL_PREFIX=$PWD/$out/root -DCMAKE_PREFIX_PATH=$PWD/$out/root -DWITH_CRYPTO=ON -DENABLE_SMB=OFF
           cmake --build $out/tcpdump -j 4 && cmake --install $out/tcpdump
           $out/root/bin/tcpdump --version
           ldd $out/root/bin/tcpdump | grep nl || true
