@@ -255,6 +255,9 @@ programs written by hand pass, 2 more are skipped.
 - A file of secrets for `-E` may name other files 16 levels deep. The original has no limit and
   crashes on a file that names itself.
 - `--version` prints no OpenSSL version, since the cryptography of the port is its own.
+- The own capture on Linux checks that each message of the kernel fits in the bytes it read.
+  On a cut message the port prints a truncation marker, and the output of the original may
+  differ.
 
 ## Differences of the system
 
