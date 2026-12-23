@@ -272,7 +272,8 @@ package() {{
 
 
 def alpine(ver, source_sha512):
-    return f'''# Maintainer: {MAINTAINER}
+    return f'''# Contributor: {MAINTAINER}
+# Maintainer: {MAINTAINER}
 pkgname=tcpdump-rs
 pkgver={ver}
 pkgrel=0

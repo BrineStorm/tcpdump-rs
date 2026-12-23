@@ -1,3 +1,4 @@
+# Contributor: BrineStorm <brinestormdev@gmail.com>
 # Maintainer: BrineStorm <brinestormdev@gmail.com>
 pkgname=tcpdump-rs
 pkgver=0.1.1
