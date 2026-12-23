@@ -207,7 +207,7 @@ programs written by hand pass, 2 more are skipped.
   interfaces, and `-i` captures with `-p`, `-I`, `-B` and `--immediate-mode`. The filter runs
   in libpcap, Ctrl+C ends the capture and the statistics follow. `ci.yml` captures on the
   loopback interface of each 64-bit system.
-- Own capture on 64-bit Linux. `pcap_linux.rs` follows `pcap-linux.c` of libpcap 1.11.1 with
+- Own capture on 64-bit little-endian Linux. `pcap_linux.rs` follows `pcap-linux.c` of libpcap 1.11.1 with
   a packet socket, the kernel filter and the cooked headers of `any`. The packets come through
   the same ring as in libpcap, TPACKET_V3 or TPACKET_V2 with `--immediate-mode`, so the counters
   at the end agree. The program's filter runs on the packets when the kernel can't run it.
@@ -216,8 +216,7 @@ programs written by hand pass, 2 more are skipped.
   driver for its time stamps through ethtool. Every hardware type gets the link-layer type of
   libpcap, the tags of DSA switches too, and CAN frames get the header of `CAN_SOCKETCAN`.
   `pcap_netfilter_linux.rs` follows `pcap-netfilter-linux.c` for the log groups and queues of
-  netfilter, and `pcap_usb_linux.rs` follows `pcap-usb-linux.c` for USB buses. Ctrl+C ends a
-  capture of USB at once, where libpcap waits for the next event of the bus. Monitor mode adds
+  netfilter, and `pcap_usb_linux.rs` follows `pcap-usb-linux.c` for USB buses. Monitor mode adds
   and deletes the interfaces monN through nl80211 like libpcap 1.11.1 built with libnl 3.7.0.
   `maint/capture_compare.py` captures the same traffic with the port and the original and
   compares the outputs of over 100 command lines on Ethernet, CAN, tunnels, netfilter, USB and

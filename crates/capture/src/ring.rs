@@ -831,20 +831,35 @@ fn poll_timeout(version: Version, timeout: i32, broken: bool) -> c_int {
 
 /// The error of pcap_handle_packet_mmap for a frame that does not fit.
 fn corrupted(mac: usize, snaplen: usize, frame_size: usize) -> String {
-    let text = format!(
+    corrupted_text(mac, snaplen, frame_size, kernel_names())
+}
+
+/// pcap-linux.c, pcap_handle_packet_mmap: "%.32s" for the release, "%s" for
+/// the version and "%.16s" for the machine, and snprintf into the error
+/// buffer of PCAP_ERRBUF_SIZE bytes keeps 255 of the message.
+fn corrupted_text(
+    mac: usize,
+    snaplen: usize,
+    frame_size: usize,
+    names: Option<[Vec<u8>; 3]>,
+) -> String {
+    const PCAP_ERRBUF_SIZE: usize = 256;
+    let mut text = format!(
         "corrupted frame on kernel ring mac offset {mac} + caplen {snaplen} > frame len {frame_size}"
-    );
-    let Some([release, version, machine]) = kernel_names() else {
-        return text;
-    };
-    let cut =
-        |name: &[u8], len| String::from_utf8_lossy(name.get(..len).unwrap_or(name)).into_owned();
-    format!(
-        "{text} (kernel {} version {}, machine {})",
-        cut(&release, 32),
-        cut(&version, 32),
-        cut(&machine, 16)
     )
+    .into_bytes();
+    if let Some([release, version, machine]) = names {
+        let cut = |name: &[u8], len| name.get(..len).unwrap_or(name).to_vec();
+        text.extend_from_slice(b" (kernel ");
+        text.extend(cut(&release, 32));
+        text.extend_from_slice(b" version ");
+        text.extend(version);
+        text.extend_from_slice(b", machine ");
+        text.extend(cut(&machine, 16));
+        text.push(b')');
+    }
+    text.truncate(PCAP_ERRBUF_SIZE - 1);
+    String::from_utf8_lossy(&text).into_owned()
 }
 
 #[cfg(test)]
@@ -1044,6 +1059,23 @@ pub(crate) mod tests {
         let start =
             "corrupted frame on kernel ring mac offset 96 + caplen 5000 > frame len 4096 (kernel ";
         assert!(text.starts_with(start), "{text}");
+
+        // The release and the machine are cut, the version is whole, and the
+        // message keeps 255 bytes.
+        let names = |version: usize| [vec![b'r'; 40], vec![b'v'; version], vec![b'm'; 20]];
+        let text = corrupted_text(1, 2, 3, Some(names(40)));
+        let want = format!(
+            "corrupted frame on kernel ring mac offset 1 + caplen 2 > frame len 3 (kernel {} version {}, machine {})",
+            "r".repeat(32),
+            "v".repeat(40),
+            "m".repeat(16)
+        );
+        assert_eq!(text, want);
+        assert_eq!(corrupted_text(1, 2, 3, Some(names(400))).len(), 255);
+        assert_eq!(
+            corrupted_text(1, 2, 3, None),
+            "corrupted frame on kernel ring mac offset 1 + caplen 2 > frame len 3"
+        );
 
         // A header past the end of the memory.
         let mut ring = Ring::fake(true, 1);

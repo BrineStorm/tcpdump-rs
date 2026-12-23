@@ -1936,6 +1936,12 @@ fn run(
     }
     if let Source::Live(pd) = &mut source {
         pd.break_on_interrupt();
+        // A signal since catch_interrupt found no capture to stop. In C,
+        // cleanup calls pcap_breakloop on the open handle, and the first
+        // read returns at once.
+        if INTERRUPTED.load(Ordering::SeqCst) {
+            tcpdump_capture::break_loop();
+        }
         let program_code: Vec<_> = fcode.iter().map(|i| (i.code, i.jt, i.jf, i.k)).collect();
         let userland = fcode.clone();
         pd.setfilter(

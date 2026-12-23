@@ -110,7 +110,7 @@ everything that reads a packet or a file are in `tcpdump-rs`, which forbids unsa
 | pcap-netfilter-linux.c | pcap_netfilter_linux.rs of the crate tcpdump-capture |
 | pcap-usb-linux.c and pcap-usb-linux-common.h | pcap_usb_linux.rs of the crate tcpdump-capture |
 | pcap.c, fad-getad.c and the lists of devices of pcap-linux.c, pcap-usb-linux.c and pcap-netfilter-linux.c | findalldevs.rs of the crate tcpdump-capture |
-| the live capture on other systems, `-I`, and `-D`, `-j` and `-J` outside 64-bit Linux | libpcap, loaded by the crate tcpdump-capture |
+| the live capture, `-D`, `-j` and `-J` on other systems, and the devices of libpcap's other modules on Linux | libpcap, loaded by the crate tcpdump-capture |
 
 ## Tables
 

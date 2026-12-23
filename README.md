@@ -54,10 +54,10 @@ cargo build --release
 The program is `target/release/tcpdump`. It is tested on Windows, 64-bit Linux, 32-bit Linux
 with musl, macOS, FreeBSD, NetBSD and OpenBSD. On 32-bit Linux it reads and writes files and
 does not capture. The build stops on other 32-bit Unix systems and on x32 and riscv32 Linux.
-On 64-bit Linux the port captures from an interface named with `-i` with code of its own. On
-other systems, and on Linux for `-D`, `-I`, an interface given by number or picked without
-`-i`, it loads libpcap of the system at run time, which is Npcap on Windows. Reading and
-writing files needs no libpcap.
+On 64-bit little-endian Linux the port captures with code of its own, from interfaces, USB
+buses and netfilter, and lists them with `-D`. On other systems, and on Linux for the devices
+that only libpcap handles such as D-Bus, it loads libpcap of the system at run time, which is
+Npcap on Windows. Reading and writing files needs no libpcap.
 
 `cargo run` runs the program in the GMT zone, since `.cargo/config.toml` sets `TZ` for the
 tests.

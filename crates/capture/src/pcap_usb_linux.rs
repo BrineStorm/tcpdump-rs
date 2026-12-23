@@ -239,23 +239,24 @@ fn incoming_isochronous_transfer_completed_len(caplen: u32, bytes: &[u8]) -> u32
 
 /// The lengths of an event of the memory-mapped ring, as in
 /// usb_read_linux_mmap, with the bytes of the event that it captures.
-/// None for the filler at the end of the ring.
-fn mmapped_lengths(header: &[u8], max_clen: u32) -> Option<(u32, u32)> {
+/// None for the filler at the end of the ring. The original length is None
+/// for an incoming isochronous completion, whose descriptors give it.
+fn mmapped_lengths(header: &[u8], max_clen: u32) -> Option<(u32, Option<u32>)> {
     if byte_at(header, usb::EVENT_TYPE) == b'@' {
         return None;
     }
     let data_len = u32_at(header, usb::DATA_LEN);
     let caplen = usb::HEADER_MMAPPED as u32 + max_clen.min(data_len);
     let len = if byte_at(header, usb::DATA_FLAG) != 0 {
-        (usb::HEADER_MMAPPED as u32).saturating_add(data_len)
+        Some((usb::HEADER_MMAPPED as u32).saturating_add(data_len))
     } else if byte_at(header, usb::TRANSFER_TYPE) == URB_ISOCHRONOUS
         && byte_at(header, usb::EVENT_TYPE) == URB_COMPLETE
         && byte_at(header, usb::ENDPOINT_NUMBER) & URB_TRANSFER_IN != 0
     {
         // The descriptors in front of the data are read by the caller.
-        u32::MAX
+        None
     } else {
-        (usb::HEADER_MMAPPED as u32).saturating_add(u32_at(header, usb::URB_LEN))
+        Some((usb::HEADER_MMAPPED as u32).saturating_add(u32_at(header, usb::URB_LEN)))
     };
     Some((caplen, len))
 }
@@ -734,16 +735,15 @@ impl Active {
         if !map.copy(at, &mut header) {
             return Ok(None);
         }
-        let Some((caplen, mut len)) = mmapped_lengths(&header, max_clen) else {
+        let Some((caplen, len)) = mmapped_lengths(&header, max_clen) else {
             return Ok(None);
         };
         self.packet.resize(caplen as usize, 0);
         if !map.copy(at, &mut self.packet) {
             return Ok(None);
         }
-        if len == u32::MAX {
-            len = incoming_isochronous_transfer_completed_len(caplen, &self.packet);
-        }
+        let len = len
+            .unwrap_or_else(|| incoming_isochronous_transfer_completed_len(caplen, &self.packet));
         let (sec, frac) = time_of(&header);
         Ok(self.deliver(sec, frac, caplen, len))
     }
@@ -964,27 +964,36 @@ pub(crate) mod tests {
     #[test]
     fn events_of_the_ring_have_the_lengths_of_libpcap() {
         let bulk = header(b'C', 3, 0x81, 0, 512, 512);
-        assert_eq!(mmapped_lengths(&bulk, 1000), Some((64 + 512, 64 + 512)));
-        assert_eq!(mmapped_lengths(&bulk, 100), Some((64 + 100, 64 + 512)));
-        assert_eq!(mmapped_lengths(&bulk, 0), Some((64, 64 + 512)));
+        assert_eq!(
+            mmapped_lengths(&bulk, 1000),
+            Some((64 + 512, Some(64 + 512)))
+        );
+        assert_eq!(
+            mmapped_lengths(&bulk, 100),
+            Some((64 + 100, Some(64 + 512)))
+        );
+        assert_eq!(mmapped_lengths(&bulk, 0), Some((64, Some(64 + 512))));
         let submit = header(b'S', 3, 0x81, b'<', 512, 0);
-        assert_eq!(mmapped_lengths(&submit, 1000), Some((64, 64)));
+        assert_eq!(mmapped_lengths(&submit, 1000), Some((64, Some(64))));
         let huge = header(b'S', 3, 0x01, 0, u32::MAX - 10, 0);
-        assert_eq!(mmapped_lengths(&huge, 1000), Some((64, u32::MAX)));
+        assert_eq!(mmapped_lengths(&huge, 1000), Some((64, Some(u32::MAX))));
+        // A sum clamped at UINT_MAX stays the length of the URB.
+        let huge_in = header(b'C', 3, 0x81, 0, 0xffff_ffc0, 0);
+        assert_eq!(mmapped_lengths(&huge_in, 1000), Some((64, Some(u32::MAX))));
         let flag = header(b'S', 3, 0x01, b'>', 0, u32::MAX);
-        assert_eq!(mmapped_lengths(&flag, 1000), Some((1064, u32::MAX)));
+        assert_eq!(mmapped_lengths(&flag, 1000), Some((1064, Some(u32::MAX))));
         assert_eq!(mmapped_lengths(&header(b'@', 0, 0, 0, 0, 0), 1000), None);
         // Isochronous completions going in take their length from the
         // descriptors, outgoing ones and submissions from the URB.
         let iso = header(b'C', 0, 0x81, 0, 30, 64);
-        assert_eq!(mmapped_lengths(&iso, 1000), Some((128, u32::MAX)));
+        assert_eq!(mmapped_lengths(&iso, 1000), Some((128, None)));
         assert_eq!(
             mmapped_lengths(&header(b'C', 0, 0x01, 0, 30, 64), 1000),
-            Some((128, 94))
+            Some((128, Some(94)))
         );
         assert_eq!(
             mmapped_lengths(&header(b'S', 0, 0x81, 0, 30, 64), 1000),
-            Some((128, 94))
+            Some((128, Some(94)))
         );
         let (sec, usec) = time_of(&bulk);
         assert_eq!((sec, usec), (1_700_000_000, 123_456));

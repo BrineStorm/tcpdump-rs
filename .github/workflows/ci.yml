@@ -34,6 +34,7 @@ jobs:
           - build: linux
             args: ""
             capture: true
+            lint: true
           - build: i686
             target: i686-unknown-linux-musl
             args: --target i686-unknown-linux-musl
@@ -49,6 +50,12 @@ jobs:
         run: |
           rustup toolchain install stable --profile minimal ${TARGET:+--target "$TARGET"}
           rustup default stable
+      - name: Format and lints
+        if: matrix.lint
+        run: |
+          rustup component add rustfmt clippy
+          cargo fmt --check
+          cargo clippy --workspace --all-targets -- -D warnings
       # The tests compare the output with the expected outputs of the original.
       - name: Sources of the original
         run: |
@@ -70,7 +77,7 @@ jobs:
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: target/oracle/root
-          key: oracle-${{ env.TCPDUMP_TAG }}-${{ env.LIBPCAP_TAG }}-${{ hashFiles('maint/build-oracle.sh') }}
+          key: oracle-${{ env.TCPDUMP_TAG }}-${{ env.LIBPCAP_TAG }}-libnl3-${{ hashFiles('maint/build-oracle.sh') }}
       - name: Build the original
         if: matrix.capture && steps.original.outputs.cache-hit != 'true'
         run: |

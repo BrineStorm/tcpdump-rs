@@ -89,8 +89,9 @@ fn in_cksum_short(pieces: &[&[u8]]) -> u16 {
 /// in_cksum.c, in_cksum, step by step, for a run long enough that its sum
 /// wraps. The original adds the 16-bit words of host order in an int and
 /// folds the sum only at some ends of the pieces, so a run of more than
-/// 128 KiB loses carries. The pieces are taken to start at even addresses,
-/// as the headers and the packet buffer of tcpdump do.
+/// 128 KiB loses the bits that overflow the int. The pieces are taken to
+/// start at even addresses, as the headers and the packet buffer of tcpdump
+/// do.
 fn in_cksum_wrapping(pieces: &[&[u8]]) -> u16 {
     fn reduce(sum: &mut u32) {
         *sum = (*sum & 0xffff) + (*sum >> 16);
@@ -180,7 +181,7 @@ mod tests {
     ];
 
     #[test]
-    fn a_long_run_loses_the_carries_of_the_original() {
+    fn a_long_run_overflows_the_sum_of_the_original() {
         // 65540 words of 0xffff sum to 0 in one's complement. The int of
         // in_cksum.c is not folded inside a piece whose length is a
         // multiple of 8, so it wraps to 196604, the final fold gives 65534,
@@ -188,7 +189,7 @@ mod tests {
         let run = vec![0xff; 2 * 65540];
         assert_eq!(in_cksum(&[&run]), 1u16.swap_bytes());
         // Split at odd places, the steps of the original give the same sum
-        // as the fast path wherever no carry is lost.
+        // as the fast path wherever the int does not overflow.
         let data: Vec<u8> = (0..70_001u32).map(|i| (i * 7 + i / 255) as u8).collect();
         let fast = |pieces: &[&[u8]]| {
             let mut sum = 0u64;

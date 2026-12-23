@@ -441,6 +441,9 @@ pub struct Handle {
     /// on Linux has, [`BPF_SPECIAL_VLAN_HANDLING`] and
     /// [`BPF_SPECIAL_BASIC_HANDLING`].
     pub bpf_codegen_flags: u32,
+    /// Whether the code follows libpcap built for Linux, the
+    /// `#if defined(__linux__)` branches of gencode.c.
+    pub linux: bool,
 }
 
 /// pcap-int.h. The kernel gives the VLAN tag that it took out of a packet.
@@ -461,6 +464,7 @@ impl Handle {
             HOST_AF_INET6
         },
         bpf_codegen_flags: 0,
+        linux: cfg!(any(target_os = "linux", target_os = "android")),
     };
 
     /// A live capture or a dead handle on Linux, where the expected programs
@@ -471,6 +475,7 @@ impl Handle {
         af_inet6: Some(10),
         loopback_af_inet6: Some(10),
         bpf_codegen_flags: 0,
+        linux: true,
     };
 
     /// A savefile on this system.
@@ -3408,7 +3413,7 @@ impl<'a> Compiler<'a> {
             SKF_AD_OFF + SKF_AD_VLAN_TAG,
         );
         self.ic.stmts[sjeq].jt = Some(s2);
-        // The jump lands one statement before the end of the block's
+        // The jump goes to one statement before the end of the block's
         // statements, on the mask that the test of the tag in the packet
         // has too.
         let mut cnt: u32 = 0;
@@ -4124,6 +4129,11 @@ impl<'a> Compiler<'a> {
     /// only a live capture on Linux has. gencode.c,
     /// require_basic_bpf_extensions.
     fn require_basic_bpf_extensions(&mut self, kw: &str) -> R<()> {
+        // gencode.c, gen_ifindex and gen_inbound_outbound: other systems
+        // fail with fail_kw_on_dlt.
+        if !self.handle.linux {
+            return self.fail_kw_on_dlt(kw);
+        }
         if self.handle.bpf_codegen_flags & BPF_SPECIAL_BASIC_HANDLING != 0 {
             return Ok(());
         }
@@ -5096,6 +5106,38 @@ mod tests {
         ] {
             let got = compile(expr, Handle::LINUX, dlt, 65535, true, 0);
             assert_eq!(got.err().as_deref(), Some(error));
+        }
+    }
+
+    /// gencode.c, gen_ifindex and gen_inbound_outbound: libpcap built for
+    /// another system than Linux has no "not a live capture".
+    #[test]
+    fn keywords_of_the_linux_extensions_fail_by_the_link_type_elsewhere() {
+        let other = Handle {
+            linux: false,
+            ..Handle::LINUX
+        };
+        for (expr, error) in [
+            (
+                &b"ifindex 2"[..],
+                "'ifindex' not supported on DLT_EN10MB (Ethernet)",
+            ),
+            (
+                b"inbound",
+                "'inbound' not supported on DLT_EN10MB (Ethernet)",
+            ),
+            (
+                b"outbound",
+                "'outbound' not supported on DLT_EN10MB (Ethernet)",
+            ),
+        ] {
+            let got = compile(expr, other, DLT_EN10MB, 65535, true, 0);
+            assert_eq!(got.err().as_deref(), Some(error));
+            let got = compile(expr, Handle::LINUX, DLT_EN10MB, 65535, true, 0);
+            assert!(
+                got.err()
+                    .is_some_and(|e| e.starts_with("not a live capture"))
+            );
         }
     }
 

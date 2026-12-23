@@ -1,7 +1,7 @@
 //! The capture handle of the program. On Linux it captures through a packet
-//! socket or from netfilter with code of its own and goes through libpcap
-//! only for the devices that libpcap handles in a way of its own. Elsewhere
-//! it goes through libpcap.
+//! socket, from netfilter or from usbmon with code of its own and goes
+//! through libpcap only for the devices that libpcap handles in a way of its
+//! own. Elsewhere it goes through libpcap.
 
 use crate::pcap::Handle;
 use crate::{Next, Stats, Userland};
@@ -299,10 +299,10 @@ impl Capture {
         match &self.backend {
             Backend::Pcap(h) => {
                 let fd = h.fileno();
-                #[cfg(own_capture)]
-                let flags = crate::pcap_linux::bpf_codegen_flags(fd);
+                #[cfg(target_os = "linux")]
+                let flags = crate::bpf_extensions::bpf_codegen_flags(fd);
                 // Only a packet socket of Linux has the extensions.
-                #[cfg(not(own_capture))]
+                #[cfg(not(target_os = "linux"))]
                 let flags = {
                     let _ = fd;
                     0

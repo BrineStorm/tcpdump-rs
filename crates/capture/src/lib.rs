@@ -16,6 +16,8 @@
 #[cfg(all(unix, not(target_pointer_width = "64"), not(target_os = "linux")))]
 compile_error!("the layout of struct timeval is checked only on 64-bit Unix systems and Linux");
 
+#[cfg(target_os = "linux")]
+mod bpf_extensions;
 mod capture;
 #[cfg(own_capture)]
 mod findalldevs;

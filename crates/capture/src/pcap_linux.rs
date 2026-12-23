@@ -198,8 +198,6 @@ const SO_ERROR: c_int = 4;
 const SO_ATTACH_FILTER: c_int = 26;
 const SO_DETACH_FILTER: c_int = 27;
 const SO_TIMESTAMPNS: c_int = 35;
-const SO_DOMAIN: c_int = 39;
-const SO_BPF_EXTENSIONS: c_int = 48;
 const PACKET_ADD_MEMBERSHIP: c_int = 1;
 const PACKET_MR_PROMISC: u16 = 1;
 const PACKET_STATISTICS: c_int = 6;
@@ -258,7 +256,6 @@ const SKF_AD_OFF: u32 = 0xffff_f000;
 const SKF_AD_PROTOCOL: u32 = 0;
 const SKF_AD_PKTTYPE: u32 = 4;
 const SKF_AD_IFINDEX: u32 = 8;
-const SKF_AD_VLAN_TAG_PRESENT: u32 = 48;
 
 // linux/if_arp.h, the hardware types of map_arphrd_to_dlt.
 const ARPHRD_ETHER: u16 = 1;
@@ -408,6 +405,7 @@ struct Pollfd {
 unsafe extern "C" {
     fn socket(domain: c_int, kind: c_int, protocol: c_int) -> c_int;
     fn bind(fd: c_int, addr: *const SockaddrLl, len: u32) -> c_int;
+    fn getsockname(fd: c_int, addr: *mut SockaddrLl, len: *mut u32) -> c_int;
     fn setsockopt(fd: c_int, level: c_int, name: c_int, value: *const c_void, len: u32) -> c_int;
     fn getsockopt(fd: c_int, level: c_int, name: c_int, value: *mut c_void, len: *mut u32)
     -> c_int;
@@ -476,24 +474,6 @@ pub(crate) fn get_option<T>(
     // at most that many bytes.
     let status = unsafe { getsockopt(fd, level, name, ptr::from_mut(value).cast(), &mut len) };
     if status < 0 { Err(errno()) } else { Ok(()) }
-}
-
-/// The Linux extensions of BPF that a socket has, as the flags of
-/// pcap-int.h that pcap-linux.c, activate_pf_packet, sets: the basic ones
-/// for any packet socket and the VLAN ones when the kernel has
-/// SKF_AD_VLAN_TAG_PRESENT.
-pub(crate) fn bpf_codegen_flags(fd: RawFd) -> u32 {
-    const BPF_SPECIAL_VLAN_HANDLING: u32 = 0x1;
-    const BPF_SPECIAL_BASIC_HANDLING: u32 = 0x2;
-    let mut domain: c_int = 0;
-    if fd < 0 || get_option(fd, SOL_SOCKET, SO_DOMAIN, &mut domain).is_err() || domain != AF_PACKET
-    {
-        return 0;
-    }
-    let mut extensions: c_int = 0;
-    let vlan = get_option(fd, SOL_SOCKET, SO_BPF_EXTENSIONS, &mut extensions).is_ok()
-        && u32::try_from(extensions).is_ok_and(|n| n >= SKF_AD_VLAN_TAG_PRESENT);
-    BPF_SPECIAL_BASIC_HANDLING | if vlan { BPF_SPECIAL_VLAN_HANDLING } else { 0 }
 }
 
 /// A warning of libpcap on the standard error. libpcap writes it with
@@ -639,13 +619,18 @@ fn iface_get_ts_types(device: &[u8]) -> Result<Vec<i32>, String> {
         .collect())
 }
 
-/// A file of the interface in /sys/class/net.
+/// A file of the interface in /sys/class/net, or its folder for an empty
+/// file. The parts are joined as text like the asprintf calls of
+/// pcap-linux.c, so a name with `/` stays below /sys/class/net.
 pub(crate) fn sysfs(device: &[u8], file: &str) -> std::path::PathBuf {
-    use std::os::unix::ffi::OsStrExt;
-    let mut path = std::path::PathBuf::from("/sys/class/net");
-    path.push(std::ffi::OsStr::from_bytes(device));
-    path.push(file);
-    path
+    use std::os::unix::ffi::OsStringExt;
+    let mut path = b"/sys/class/net/".to_vec();
+    path.extend_from_slice(device);
+    if !file.is_empty() {
+        path.push(b'/');
+        path.extend_from_slice(file.as_bytes());
+    }
+    std::ffi::OsString::from_vec(path).into()
 }
 
 /// pcap-linux.c, get_mac80211_phydev: whether the interface belongs to
@@ -659,10 +644,9 @@ fn get_mac80211_phydev(device: &[u8]) -> Result<bool, (i32, String)> {
     };
     if e == ENOENT {
         // Either the interface has no phy80211 or it doesn't exist.
-        let dir = sysfs(device, "");
-        let dir = dir.to_string_lossy();
-        let dir = dir.trim_end_matches('/');
-        return match std::fs::metadata(dir) {
+        let path = sysfs(device, "");
+        let dir = path.to_string_lossy();
+        return match std::fs::metadata(&path) {
             Ok(_) => Ok(false),
             Err(e) => match e.raw_os_error().unwrap_or_default() {
                 ENOENT => Err((
@@ -999,6 +983,8 @@ struct Active {
     /// Nanosecond time stamps.
     nano: bool,
     vlan_offset: Option<usize>,
+    /// The interface the socket is bound to, -1 for "any".
+    ifindex: i32,
     lo_ifindex: i32,
     promisc: bool,
     sysfs_dropped: Cell<i64>,
@@ -1254,6 +1240,7 @@ impl Linux {
             cooked: sock.cooked,
             snapshot,
             nano: self.settings.nano,
+            ifindex: sock.ifindex,
             lo_ifindex: sock.lo_ifindex,
             promisc,
             sysfs_dropped: Cell::new(sysfs_dropped),
@@ -1521,10 +1508,11 @@ impl Own for Linux {
             .map_or(PCAP_ERROR_NOT_ACTIVATED, |a| a.linktype)
     }
 
-    /// The flags of [`bpf_codegen_flags`] for the socket of the capture.
+    /// The flags of [`crate::bpf_extensions::bpf_codegen_flags`] for the socket of the capture.
     fn bpf_codegen_flags(&self) -> u32 {
-        self.active()
-            .map_or(0, |a| bpf_codegen_flags(a.fd.as_raw_fd()))
+        self.active().map_or(0, |a| {
+            crate::bpf_extensions::bpf_codegen_flags(a.fd.as_raw_fd())
+        })
     }
 
     fn snapshot(&self) -> i32 {
@@ -1688,6 +1676,22 @@ impl Drop for Linux {
 }
 
 impl Active {
+    /// pcap-linux.c, device_still_exists. The kernel gives -1 as the
+    /// interface of the socket's address once the interface is gone.
+    fn device_still_exists(&self) -> Result<bool, Next<'static>> {
+        if self.ifindex == -1 {
+            return Ok(true);
+        }
+        let mut addr = SockaddrLl::default();
+        let mut len = u32::try_from(size_of::<SockaddrLl>()).unwrap_or_default();
+        // SAFETY: the address has the size that is passed, and the kernel
+        // writes at most that many bytes.
+        if unsafe { getsockname(self.fd.as_raw_fd(), &mut addr, &mut len) } == -1 {
+            return Err(Next::Error(errmsg(errno(), "getsockname failed")));
+        }
+        Ok(addr.ifindex != -1)
+    }
+
     /// pcap-linux.c, pcap_wait_for_frames_mmap: waits until the ring has
     /// a packet, or for the time of the ring when that is 0. The error is
     /// what the reading gives.
@@ -1786,6 +1790,9 @@ impl Active {
                 }
             }
             if self.netdown {
+                if !self.device_still_exists()? {
+                    return Err(Next::Error("The interface disappeared".into()));
+                }
                 match ifreq_ioctl(self.fd.as_raw_fd(), SIOCGIFFLAGS, device, 0) {
                     Ok(ifr) => {
                         if u16::from_ne_bytes(ifr_field(&ifr, 0)) & IFF_UP != 0 {
@@ -2142,8 +2149,6 @@ fn reset_kernel_filter(fd: RawFd) -> Result<(), i32> {
     }
 }
 
-/// pcap_breakloop for the capture of [`Linux::break_on_interrupt`]: it sets
-/// a flag and wakes the poll through the event descriptor, as
 /// A new event descriptor, which `break_loop` writes to wake a wait. The
 /// error is an errno.
 pub(crate) fn new_event() -> Result<OwnedFd, i32> {
@@ -2216,6 +2221,8 @@ pub(crate) fn recv_into(fd: RawFd, buf: &mut [u8]) -> Result<usize, i32> {
     usize::try_from(n).map_err(|_| errno())
 }
 
+/// pcap_breakloop for the capture of [`Linux::break_on_interrupt`]. It sets
+/// a flag and wakes the poll through the event descriptor, as
 /// pcap_breakloop_linux does. A signal handler may call it, so it takes no
 /// lock, as the module for libpcap does.
 pub(crate) fn break_loop() {
@@ -2285,6 +2292,20 @@ pub(crate) mod tests {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         let path = root.join(name);
         std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
+    }
+
+    #[test]
+    fn sysfs_joins_the_name_as_text() {
+        // pcap-linux.c, get_mac80211_phydev: "/sys/class/net/%s/phy80211".
+        assert_eq!(
+            sysfs(b"/etc", "phy80211"),
+            Path::new("/sys/class/net//etc/phy80211")
+        );
+        assert_eq!(sysfs(b"/etc", ""), Path::new("/sys/class/net//etc"));
+        assert_eq!(
+            sysfs(b"eth0", "type"),
+            Path::new("/sys/class/net/eth0/type")
+        );
     }
 
     /// The names that only this crate has.
@@ -2708,6 +2729,7 @@ pub(crate) mod tests {
             snapshot: 100,
             nano: false,
             vlan_offset: vlan_offset(linktype),
+            ifindex: 2,
             lo_ifindex: 1,
             promisc: false,
             sysfs_dropped: Cell::new(0),
