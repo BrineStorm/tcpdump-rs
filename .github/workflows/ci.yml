@@ -10,7 +10,24 @@ name: CI
 on:
   push:
     branches: [main]
+    # The package recipes have their own workflow.
+    paths-ignore:
+      - "aur/**"
+      - "alpine/**"
+      - "Formula/**"
+      - "bucket/**"
+      - "winget/**"
+      - "maint/package_manifests.py"
+      - ".github/workflows/packages.yml"
   pull_request:
+    paths-ignore:
+      - "aur/**"
+      - "alpine/**"
+      - "Formula/**"
+      - "bucket/**"
+      - "winget/**"
+      - "maint/package_manifests.py"
+      - ".github/workflows/packages.yml"
   workflow_dispatch:
 
 permissions:

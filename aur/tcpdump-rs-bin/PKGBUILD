@@ -1,0 +1,23 @@
+# Maintainer: BrineStorm <brinestormdev@gmail.com>
+pkgname=tcpdump-rs-bin
+pkgver=0.1.1
+pkgrel=1
+pkgdesc='Port of tcpdump to Rust with the same output'
+arch=('x86_64' 'aarch64')
+url='https://github.com/BrineStorm/tcpdump-rs'
+license=('BSD-3-Clause')
+depends=('gcc-libs' 'glibc' 'libpcap')
+provides=('tcpdump-rs' 'tcpdump')
+conflicts=('tcpdump-rs' 'tcpdump')
+# The program of the release is stripped and has no debug information.
+options=('!debug')
+source_x86_64=("tcpdump-rs-0.1.1-x86_64-linux.tar.gz::https://github.com/BrineStorm/tcpdump-rs/releases/download/v0.1.1/tcpdump-rs-0.1.1-x86_64-linux.tar.gz")
+sha256sums_x86_64=('74c8e0489a597b8ce26c37fc574bcbb08cd3e449881f161c55442721686cb57c')
+source_aarch64=("tcpdump-rs-0.1.1-aarch64-linux.tar.gz::https://github.com/BrineStorm/tcpdump-rs/releases/download/v0.1.1/tcpdump-rs-0.1.1-aarch64-linux.tar.gz")
+sha256sums_aarch64=('d25489f948879d200907a9f8bf22db7743d5c61c4583167bea819d17b67177de')
+
+package() {
+  cd "tcpdump-rs-$pkgver-$CARCH-linux"
+  install -Dm755 tcpdump -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

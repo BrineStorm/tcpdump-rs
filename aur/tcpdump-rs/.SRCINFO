@@ -1,0 +1,18 @@
+pkgbase = tcpdump-rs
+	pkgdesc = Port of tcpdump to Rust with the same output
+	pkgver = 0.1.1
+	pkgrel = 1
+	url = https://github.com/BrineStorm/tcpdump-rs
+	arch = x86_64
+	arch = aarch64
+	license = BSD-3-Clause
+	makedepends = cargo
+	depends = gcc-libs
+	depends = glibc
+	depends = libpcap
+	provides = tcpdump
+	conflicts = tcpdump
+	source = tcpdump-rs-0.1.1.tar.gz::https://github.com/BrineStorm/tcpdump-rs/archive/refs/tags/v0.1.1.tar.gz
+	sha256sums = b50e6c3bfc51e0f4b3aff8af53b3d10016e6c0d2861c2ff7e23ce0d9dc6e3219
+
+pkgname = tcpdump-rs

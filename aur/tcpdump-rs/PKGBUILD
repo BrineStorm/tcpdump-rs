@@ -1,0 +1,36 @@
+# Maintainer: BrineStorm <brinestormdev@gmail.com>
+pkgname=tcpdump-rs
+pkgver=0.1.1
+pkgrel=1
+pkgdesc='Port of tcpdump to Rust with the same output'
+arch=('x86_64' 'aarch64')
+url='https://github.com/BrineStorm/tcpdump-rs'
+license=('BSD-3-Clause')
+depends=('gcc-libs' 'glibc' 'libpcap')
+makedepends=('cargo')
+provides=('tcpdump')
+conflicts=('tcpdump')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('b50e6c3bfc51e0f4b3aff8af53b3d10016e6c0d2861c2ff7e23ce0d9dc6e3219')
+
+# The tests compare the output with the sources of tcpdump and libpcap,
+# which the archive of the tag does not include.
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  export RUSTUP_TOOLCHAIN=stable
+  cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  export RUSTUP_TOOLCHAIN=stable
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  install -Dm755 target/release/tcpdump -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

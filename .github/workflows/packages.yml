@@ -1,0 +1,63 @@
+name: Packages
+
+# Builds the AUR and Alpine packages that maint/package_manifests.py writes,
+# in containers of those systems, installs them and runs the program. Checks
+# that each .SRCINFO is what makepkg prints for its PKGBUILD. Runs by hand,
+# after the recipes of a release are written.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  aur:
+    name: aur (${{ matrix.package }})
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [tcpdump-rs, tcpdump-rs-bin]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Build and install
+        env:
+          PACKAGE: ${{ matrix.package }}
+        run: |
+          pacman -Syu --noconfirm --needed cargo libpcap
+          # makepkg refuses to run as root.
+          useradd -m builder
+          cp -r "aur/$PACKAGE" /home/builder/pkg
+          chown -R builder /home/builder/pkg
+          cd /home/builder/pkg
+          su builder -c 'makepkg --printsrcinfo' | diff -u .SRCINFO -
+          su builder -c 'makepkg --noconfirm'
+          pacman -U --noconfirm ./*.pkg.tar.zst
+          tcpdump --version
+          tcpdump -D
+
+  alpine:
+    runs-on: ubuntu-latest
+    container: alpine:edge
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Build and install
+        run: |
+          apk add alpine-sdk atools
+          adduser -D builder
+          addgroup builder abuild
+          cp -r alpine/tcpdump-rs /home/builder/pkg
+          chown -R builder /home/builder/pkg
+          cd /home/builder/pkg
+          apkbuild-lint APKBUILD
+          su builder -c 'abuild-keygen -a -n && abuild -r'
+          apk add --allow-untrusted /home/builder/packages/*/*/tcpdump-rs-*.apk
+          tcpdump --version
+          tcpdump -D
