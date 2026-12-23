@@ -32,6 +32,8 @@ mod pcap_netfilter_linux;
 mod pcap_usb_linux;
 #[cfg(own_capture)]
 mod ring;
+#[cfg(own_capture)]
+mod scan;
 
 pub use capture::{Capture, break_loop, wake};
 

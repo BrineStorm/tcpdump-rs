@@ -75,7 +75,16 @@ CASES = [
     # These two go down and away during the capture.
     ["-i", "off0"],
     ["-i", "gone0"],
+    # These two end on the signals of STOPPED_BY.
+    ["-i", "v0", "-s", "64"],
+    ["-i", "lo", "-s", "64"],
 ]
+
+# The cases of CASES that end on another signal than SIGINT.
+STOPPED_BY = {
+    ("-i", "v0", "-s", "64"): signal.SIGTERM,
+    ("-i", "lo", "-s", "64"): signal.SIGHUP,
+}
 
 # The command lines that end without traffic.
 ERRORS = [
@@ -100,6 +109,8 @@ ERRORS = [
     ["-D"],
     ["-i", "0"],
     ["-i", "99"],
+    ["-i", "v0/"],
+    ["-i", "a/b", "-I"],
 ]
 
 # The command lines on virtual CAN, when the kernel has it. A load of one of
@@ -568,10 +579,10 @@ def captures(exes, cases):
             subprocess.run("ip link set off0 down; ip link del gone0", shell=True, check=True)
         time.sleep(1.5)
     subprocess.run("ip link del off0", shell=True, check=True)
-    for pair in runs:
+    for args, pair in zip(cases, runs):
         for run in pair:
             if run.process.poll() is None:
-                run.process.send_signal(signal.SIGINT)
+                run.process.send_signal(STOPPED_BY.get(tuple(args), signal.SIGINT))
     return [args for args, pair in zip(cases, runs)
             if not compare(args, *(run.result() for run in pair))]
 
@@ -608,6 +619,40 @@ def signals(exes):
             for (code, _, err), size in zip(results, sizes)]
 
 
+NANO = ["-i", "v0", "--time-stamp-precision=nano", "-w", "FILE"]
+
+
+def records(data):
+    """The header of a pcap file and its records without the times as text,
+    or the error when a time has more than nine digits of fraction."""
+    header, at, rest = data[:24], 24, []
+    while at + 16 <= len(data):
+        frac, caplen, length = struct.unpack_from("=III", data, at + 4)
+        if frac >= 1_000_000_000:
+            return f"fraction {frac}"
+        rest.append((length, data[at + 16:at + 16 + caplen]))
+        at += 16 + caplen
+    return f"magic {header[:4].hex()} rest {header[4:].hex()} records {rest!r}"
+
+
+def nano_files(exes):
+    """Captures into files with times in nanoseconds. Gives the header of
+    the file and the records without their times as the output."""
+    files = [tempfile.NamedTemporaryFile(suffix=".pcap") for _ in exes]
+    runs = [Run(exe, [*NANO[:-1], file.name]) for exe, file in zip(exes, files)]
+    for run in runs:
+        run.wait_ready()
+    send(0)
+    time.sleep(1.5)
+    for run in runs:
+        run.process.send_signal(signal.SIGINT)
+    results = [run.result() for run in runs]
+    out = [records(file.read()).encode() for file in files]
+    for file in files:
+        file.close()
+    return [(code, data, err) for (code, _, err), data in zip(results, out)]
+
+
 def own_mounts():
     """Whether the mount namespace is another than that of the system."""
     try:
@@ -621,6 +666,8 @@ def own_mounts():
 def main():
     if len(sys.argv) not in (2, 3):
         sys.exit(__doc__)
+    # The programs catch SIGHUP only when it is not ignored at the start.
+    signal.signal(signal.SIGHUP, signal.SIG_DFL)
     exes = [sys.argv[1], (sys.argv[2:] or ["target/oracle/root/bin/tcpdump"])[0]]
     # The modules of tunnels add their fallback devices to each namespace.
     fallback = {"gre0", "gretap0", "erspan0", "sit0", "tunl0", "ip6tnl0", "ip6gre0",
@@ -737,14 +784,19 @@ def main():
     # Both programs end the same way also when the signals kill them.
     if not compare(SIGNALS, ours, theirs) or b"packets captured, " not in theirs[2]:
         bad.append(SIGNALS)
-    total += 1
+    ours, theirs = nano_files(exes)
+    if not compare(NANO, ours, theirs) or not theirs[1].startswith(b"magic 4d3cb2a1"):
+        bad.append(NANO)
+    total += 2
     # A series can fall on the end of a block, and then the counters of -c
-    # depend on the moment. Such a case agrees when it runs again.
+    # depend on the moment. Only such a case runs again.
     failed = captures(exes, cases)
     for _ in range(2):
-        if failed:
-            print(f"{len(failed)} cases again")
-            failed = captures(exes, failed)
+        again = [args for args in failed if "-c" in args]
+        if not again:
+            break
+        print(f"{len(again)} cases with -c again")
+        failed = [args for args in failed if "-c" not in args] + captures(exes, again)
     bad += failed
     print(f"{total - len(bad)} of {total} the same as the original")
     sys.exit(bool(bad))

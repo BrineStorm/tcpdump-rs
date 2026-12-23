@@ -462,16 +462,30 @@ pub(crate) fn set_option<T>(fd: RawFd, level: c_int, name: c_int, value: &T) -> 
     if status < 0 { Err(errno()) } else { Ok(()) }
 }
 
-/// getsockopt into a value of any type.
-pub(crate) fn get_option<T>(
+/// A type of which any bytes are a value, so that the kernel may write to
+/// it.
+///
+/// # Safety
+///
+/// Every pattern of the bytes of the type is a valid value.
+pub(crate) unsafe trait AnyBytes {}
+
+// SAFETY: an integer takes any bytes.
+unsafe impl AnyBytes for c_int {}
+
+// SAFETY: two integers with no padding between them.
+unsafe impl AnyBytes for TpacketStats {}
+
+/// getsockopt into a value that takes any bytes.
+pub(crate) fn get_option<T: AnyBytes>(
     fd: RawFd,
     level: c_int,
     name: c_int,
     value: &mut T,
 ) -> Result<(), i32> {
     let mut len = u32::try_from(size_of::<T>()).unwrap_or(u32::MAX);
-    // SAFETY: the value has the size that is passed, and the kernel writes
-    // at most that many bytes.
+    // SAFETY: the value has the size that is passed, the kernel writes at
+    // most that many bytes, and any bytes are a value of T.
     let status = unsafe { getsockopt(fd, level, name, ptr::from_mut(value).cast(), &mut len) };
     if status < 0 { Err(errno()) } else { Ok(()) }
 }
@@ -1192,14 +1206,13 @@ impl Linux {
         if sock.cooked && snapshot < i32::try_from(SLL2_HDR_LEN).unwrap_or_default() + 1 {
             snapshot = i32::try_from(SLL2_HDR_LEN).unwrap_or_default() + 1;
         }
-        // SAFETY: eventfd takes any arguments.
-        let event = unsafe { eventfd(0, EFD_NONBLOCK | EFD_CLOEXEC) };
-        if event < 0 {
-            let e = (PCAP_ERROR, errmsg(errno(), "could not open eventfd"));
-            return Err(self.fail(e, fd));
-        }
-        // SAFETY: the descriptor is new and nothing else owns it.
-        let event = unsafe { OwnedFd::from_raw_fd(event) };
+        let event = match new_event() {
+            Ok(event) => event,
+            Err(e) => {
+                let e = (PCAP_ERROR, errmsg(e, "could not open eventfd"));
+                return Err(self.fail(e, fd));
+            }
+        };
         // pcap_set_buffer_size ignores what is not above 0.
         let buffer_size = self.settings.buffer_size.filter(|&size| size > 0);
         let request = Request {
@@ -2753,13 +2766,67 @@ pub(crate) mod tests {
         }
     }
 
+    /// The tests that read a capture or stop one share the flags of the
+    /// process, so they run one at a time.
+    static SERIAL: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+    fn serial() -> std::sync::MutexGuard<'static, ()> {
+        SERIAL
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+
     fn next(capture: &mut Linux) -> (Header, Vec<u8>) {
+        let _serial = serial();
         match capture.next_packet() {
             Next::Packet(header, data) => (header, data.to_vec()),
             Next::Break => panic!("break"),
             Next::Wake => panic!("wake"),
             Next::Error(text) => panic!("{text}"),
         }
+    }
+
+    /// wait_readable ends with data, with break_loop and with wake, as the
+    /// poll of pcap_wait_for_frames_mmap does. A break for another capture
+    /// stays with that capture.
+    #[test]
+    fn waits_end_with_data_break_or_wake() {
+        use std::io::Read as _;
+        use std::os::unix::net::UnixStream;
+        use std::time::Duration;
+        let later = |f: fn()| {
+            std::thread::spawn(move || {
+                std::thread::sleep(Duration::from_millis(50));
+                f();
+            })
+        };
+        let _serial = serial();
+        let (mut ours, mut theirs) = UnixStream::pair().unwrap();
+        let event = new_event().unwrap();
+        let (fd, ev) = (theirs.as_raw_fd(), event.as_raw_fd());
+        interrupt::set(ev);
+        ours.write_all(b"x").unwrap();
+        assert_eq!(wait_readable(fd, ev), Ok(Wait::Ready));
+        theirs.read_exact(&mut [0]).unwrap();
+
+        let stopper = later(break_loop);
+        assert_eq!(wait_readable(fd, ev), Ok(Wait::Break));
+        stopper.join().unwrap();
+        assert!(!interrupt::take(ev));
+        break_loop();
+        let other = new_event().unwrap();
+        assert!(!interrupt::take(other.as_raw_fd()));
+        assert!(interrupt::take(ev));
+
+        let waker = later(crate::wake);
+        assert_eq!(wait_readable(fd, ev), Ok(Wait::Wake));
+        waker.join().unwrap();
+        assert!(crate::take_wake());
+        assert!(!crate::take_wake());
+
+        interrupt::clear(ev);
+        break_loop();
+        assert!(!interrupt::take(ev));
     }
 
     #[test]

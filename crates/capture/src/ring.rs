@@ -86,6 +86,7 @@ use crate::pcap_linux::{
     MAXIMUM_SNAPLEN, SLL2_HDR_LEN, SOCK_DGRAM, SOL_PACKET, SOL_SOCKET, SockaddrLl, VLAN_TAG_LEN,
     copy_name, errmsg, errno, get_option, ifr_field, ifreq_ioctl, set_option,
 };
+use crate::scan::strtol;
 use crate::{PCAP_ERROR, PCAP_ERROR_PERM_DENIED};
 
 // linux/if_packet.h.
@@ -110,11 +111,21 @@ pub(crate) const MAP_SHARED: c_int = 0x01;
 // linux/sockios.h and linux/ethtool.h.
 const SIOCGIFMTU: c_ulong = 0x8921;
 pub(crate) const SIOCETHTOOL: c_ulong = 0x8946;
-const ETHTOOL_GTSO: u32 = 0x1e;
-const ETHTOOL_GUFO: u32 = 0x21;
-const ETHTOOL_GGSO: u32 = 0x23;
-const ETHTOOL_GFLAGS: u32 = 0x25;
-const ETHTOOL_GGRO: u32 = 0x2b;
+
+/// A command of SIOCETHTOOL that reads a struct ethtool_value. Other
+/// commands write more than that struct, so [`ethtool`] takes only these.
+#[derive(Clone, Copy)]
+pub(crate) struct EthtoolGet(u32);
+
+impl EthtoolGet {
+    pub(crate) const GLINK: Self = Self(0xa);
+    const GTSO: Self = Self(0x1e);
+    const GUFO: Self = Self(0x21);
+    const GGSO: Self = Self(0x23);
+    const GFLAGS: Self = Self(0x25);
+    const GGRO: Self = Self(0x2b);
+}
+
 const ETH_FLAG_LRO: u32 = 0x8000;
 
 /// pcap-linux.c, the room for a link-layer header in a frame.
@@ -253,18 +264,17 @@ fn kernel_names() -> Option<[Vec<u8>; 3]> {
 /// pcap-linux.c, has_broken_tpacket_v3: whether the poll of a kernel of
 /// this release misses packets of TPACKET_V3, as before 3.19.
 fn broken_tpacket_v3(release: &[u8]) -> bool {
-    let number = |text: &[u8]| -> Option<(u32, usize)> {
-        let digits = text.iter().take_while(|b| b.is_ascii_digit()).count();
-        let text = std::str::from_utf8(text.get(..digits)?).ok()?;
-        Some((text.parse().ok()?, digits))
+    // sscanf with "%ld.%ld%n", and the version ends with a dot or the text.
+    let (major, at) = strtol(release, 10);
+    let rest = release.get(at..).and_then(|rest| rest.strip_prefix(b"."));
+    let Some(rest) = rest.filter(|_| at > 0) else {
+        return true;
     };
-    let parsed = || {
-        let (major, at) = number(release)?;
-        let rest = release.get(at..)?.strip_prefix(b".")?;
-        let (minor, at) = number(rest)?;
-        matches!(rest.get(at), None | Some(b'.')).then_some((major, minor))
-    };
-    parsed().is_none_or(|version| version < (3, 19))
+    let (minor, len) = strtol(rest, 10);
+    if len == 0 || !matches!(rest.get(len), None | Some(b'.')) {
+        return true;
+    }
+    major < 3 || (major == 3 && minor < 19)
 }
 
 /// The size of a page of memory.
@@ -277,6 +287,9 @@ pub(crate) fn page_size() -> u32 {
 pub(crate) struct Map {
     base: NonNull<u8>,
     len: usize,
+    /// Whether the program may write to the memory, which the status words
+    /// need.
+    writable: bool,
 }
 
 impl Map {
@@ -296,7 +309,11 @@ impl Map {
         let base = unsafe { mmap(ptr::null_mut(), len, prot, flags, fd, 0) };
         match NonNull::new(base.cast::<u8>()) {
             // MAP_FAILED is -1.
-            Some(base) if base.as_ptr().addr() != usize::MAX => Ok(Map { base, len }),
+            Some(base) if base.as_ptr().addr() != usize::MAX => Ok(Map {
+                base,
+                len,
+                writable: prot & PROT_WRITE != 0,
+            }),
             _ => Err(errno()),
         }
     }
@@ -327,11 +344,15 @@ impl Map {
 
     /// The status word that says who owns a part of the memory.
     fn status(&self, at: usize) -> Option<&AtomicU32> {
-        if !at.is_multiple_of(4) || at.checked_add(4).is_none_or(|end| end > self.len) {
+        if !self.writable
+            || !at.is_multiple_of(4)
+            || at.checked_add(4).is_none_or(|end| end > self.len)
+        {
             return None;
         }
-        // SAFETY: the word is inside the mapping, which starts at a page,
-        // so it is aligned. The kernel changes it atomically.
+        // SAFETY: the word is inside a mapping that the program may write,
+        // which starts at a page, so it is aligned. The kernel changes it
+        // atomically.
         Some(unsafe { AtomicU32::from_ptr(self.base.as_ptr().add(at).cast()) })
     }
 }
@@ -687,11 +708,11 @@ fn frame_data(fd: RawFd, request: &Request) -> Result<u32, String> {
 /// packets, so that they can be longer than its MTU.
 fn offload(fd: RawFd, device: &[u8]) -> Result<bool, String> {
     let features = [
-        (ETHTOOL_GTSO, "ETHTOOL_GTSO", u32::MAX, false),
-        (ETHTOOL_GGSO, "ETHTOOL_GGSO", u32::MAX, false),
-        (ETHTOOL_GFLAGS, "ETHTOOL_GFLAGS", ETH_FLAG_LRO, false),
-        (ETHTOOL_GGRO, "ETHTOOL_GGRO", u32::MAX, false),
-        (ETHTOOL_GUFO, "ETHTOOL_GUFO", u32::MAX, true),
+        (EthtoolGet::GTSO, "ETHTOOL_GTSO", u32::MAX, false),
+        (EthtoolGet::GGSO, "ETHTOOL_GGSO", u32::MAX, false),
+        (EthtoolGet::GFLAGS, "ETHTOOL_GFLAGS", ETH_FLAG_LRO, false),
+        (EthtoolGet::GGRO, "ETHTOOL_GGRO", u32::MAX, false),
+        (EthtoolGet::GUFO, "ETHTOOL_GUFO", u32::MAX, true),
     ];
     for (cmd, name, mask, eperm_ok) in features {
         if ethtool_value(fd, device, cmd, name, eperm_ok)? & mask != 0 {
@@ -705,7 +726,7 @@ fn offload(fd: RawFd, device: &[u8]) -> Result<bool, String> {
 fn ethtool_value(
     fd: RawFd,
     device: &[u8],
-    cmd: u32,
+    cmd: EthtoolGet,
     name: &str,
     eperm_ok: bool,
 ) -> Result<u32, String> {
@@ -722,10 +743,13 @@ fn ethtool_value(
 
 /// The SIOCETHTOOL request of a command with a struct ethtool_value. Gives
 /// the value or the errno.
-pub(crate) fn ethtool(fd: RawFd, device: &[u8], cmd: u32) -> Result<u32, i32> {
-    let mut value = EthtoolValue { cmd, data: 0 };
-    // SAFETY: SIOCETHTOOL reads the command from a struct ethtool_value and
-    // writes no more than that struct.
+pub(crate) fn ethtool(fd: RawFd, device: &[u8], cmd: EthtoolGet) -> Result<u32, i32> {
+    let mut value = EthtoolValue {
+        cmd: cmd.0,
+        data: 0,
+    };
+    // SAFETY: SIOCETHTOOL reads the command from a struct ethtool_value, and
+    // the commands of EthtoolGet write no more than that struct.
     unsafe { ifreq_data(fd, SIOCETHTOOL, device, &mut value) }?;
     Ok(value.data)
 }
@@ -895,6 +919,23 @@ pub(crate) mod tests {
     /// Where the packet starts after its header in the rings of the tests.
     const MAC: usize = 96;
 
+    impl Map {
+        /// Memory of `len` bytes that no kernel shares.
+        pub(crate) fn fake(len: usize) -> Map {
+            Map::new(-1, MAP_SHARED | MAP_ANONYMOUS, len).unwrap()
+        }
+
+        /// Writes as the kernel does.
+        pub(crate) fn write(&mut self, at: usize, bytes: &[u8]) {
+            assert!(at + bytes.len() <= self.len);
+            // SAFETY: the range is inside the mapping.
+            unsafe {
+                let to = self.base.as_ptr().add(at);
+                ptr::copy_nonoverlapping(bytes.as_ptr(), to, bytes.len());
+            }
+        }
+    }
+
     impl Ring {
         /// A ring in memory that no kernel fills, of blocks of a page.
         pub(crate) fn fake(v3: bool, frames: usize) -> Ring {
@@ -904,7 +945,7 @@ pub(crate) mod tests {
                 (Version::V2, 32)
             };
             Ring {
-                map: Map::new(-1, MAP_SHARED | MAP_ANONYMOUS, frames * 4096).unwrap(),
+                map: Map::fake(frames * 4096),
                 version,
                 hdrlen,
                 block_size: 4096,
@@ -918,12 +959,7 @@ pub(crate) mod tests {
         }
 
         fn write(&mut self, at: usize, bytes: &[u8]) {
-            assert!(at + bytes.len() <= self.map.len);
-            // SAFETY: the range is inside the mapping of this ring.
-            unsafe {
-                let to = self.map.base.as_ptr().add(at);
-                ptr::copy_nonoverlapping(bytes.as_ptr(), to, bytes.len());
-            }
+            self.map.write(at, bytes);
         }
 
         fn write_packet(&mut self, at: usize, fields: &Fields, sent: &Sent) {
@@ -1051,6 +1087,16 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn only_a_writable_mapping_has_status_words() {
+        let map = Map::with_protection(-1, PROT_READ, MAP_SHARED | MAP_ANONYMOUS, 4096).unwrap();
+        assert!(map.status(0).is_none());
+        let map = Map::fake(4096);
+        assert!(map.status(0).is_some());
+        assert!(map.status(2).is_none());
+        assert!(map.status(4096).is_none());
+    }
+
+    #[test]
     fn a_frame_that_does_not_fit_is_an_error() {
         let mut ring = Ring::fake(true, 2);
         ring.fill(0, &[Sent::new(&[0; 60])]);
@@ -1153,6 +1199,11 @@ pub(crate) mod tests {
         assert!(!broken_tpacket_v3(b"6.18.58.1-microsoft"));
         assert!(broken_tpacket_v3(b"4.1-rc1"));
         assert!(broken_tpacket_v3(b"four"));
+        // sscanf skips blanks before a number and takes a sign.
+        assert!(!broken_tpacket_v3(b" 4. 0"));
+        assert!(broken_tpacket_v3(b"+3.-19"));
+        assert!(broken_tpacket_v3(b"4."));
+        assert!(broken_tpacket_v3(b".19"));
     }
 
     /// The asserts for the C compiler of the layouts in this file.

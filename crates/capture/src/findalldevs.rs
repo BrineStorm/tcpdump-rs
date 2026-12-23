@@ -144,9 +144,9 @@ use std::os::fd::AsRawFd;
 use std::ptr;
 
 use crate::pcap_linux::{
-    AF_NETLINK, ARPHRD_LOOPBACK, EAFNOSUPPORT, EINVAL, ENODEV, EOPNOTSUPP, EPERM, SOCK_RAW, errmsg,
-    errno, get_if_ioctl_socket, socket_of, sysfs,
+    ARPHRD_LOOPBACK, EINVAL, ENODEV, EOPNOTSUPP, EPERM, errmsg, errno, get_if_ioctl_socket, sysfs,
 };
+use crate::scan::scan_unsigned;
 use crate::{
     Device, PCAP_IF_CONNECTION_STATUS, PCAP_IF_CONNECTION_STATUS_CONNECTED,
     PCAP_IF_CONNECTION_STATUS_DISCONNECTED, PCAP_IF_CONNECTION_STATUS_NOT_APPLICABLE,
@@ -154,18 +154,11 @@ use crate::{
 };
 
 // linux/netlink.h.
-const NETLINK_NETFILTER: c_int = 12;
 
 // linux/if.h, the flags of an interface.
 const IFF_UP: c_uint = 0x1;
 const IFF_LOOPBACK: c_uint = 0x8;
 const IFF_RUNNING: c_uint = 0x40;
-
-// linux/ethtool.h.
-const ETHTOOL_GLINK: u32 = 0xa;
-
-// asm-generic/errno.h.
-const EPROTONOSUPPORT: i32 = 93;
 
 // linux/if_arp.h, the wireless hardware types of get_if_flags.
 const ARPHRD_IRDA: u32 = 783;
@@ -206,8 +199,8 @@ pub(crate) fn find_all_devices() -> Result<Vec<Device>, String> {
         PCAP_IF_UP | PCAP_IF_RUNNING | PCAP_IF_NO_INJECT | PCAP_IF_CONNECTION_STATUS_NOT_APPLICABLE,
         Some(b"Pseudo-device that captures on all interfaces"),
     );
-    usb_findalldevs(&mut list);
-    netfilter_findalldevs(&mut list)?;
+    crate::pcap_usb_linux::usb_findalldevs(&mut list);
+    crate::pcap_netfilter_linux::netfilter_findalldevs(&mut list)?;
     Ok(list)
 }
 
@@ -295,7 +288,7 @@ fn get_figure_of_merit(dev: &Device) -> u32 {
 
 /// pcap.c, pcapint_add_dev. The device goes after the last one whose figure
 /// of merit is not higher.
-fn add_dev(list: &mut Vec<Device>, name: &[u8], flags: u32, description: Option<&[u8]>) {
+pub(crate) fn add_dev(list: &mut Vec<Device>, name: &[u8], flags: u32, description: Option<&[u8]>) {
     let dev = Device {
         name: name.to_vec(),
         description: description.map(<[u8]>::to_vec),
@@ -327,7 +320,7 @@ fn get_if_flags(name: &[u8], mut flags: u32) -> Result<u32, String> {
     if std::fs::metadata(sysfs(name, "wireless")).is_ok() {
         flags |= PCAP_IF_WIRELESS;
     } else if let Ok(text) = std::fs::read_to_string(sysfs(name, "type")) {
-        match scan_unsigned(&text) {
+        match scan_unsigned(text.as_bytes()) {
             Some(arptype) if arptype == u32::from(ARPHRD_LOOPBACK) => return Ok(flags),
             Some(
                 ARPHRD_IRDA
@@ -341,7 +334,7 @@ fn get_if_flags(name: &[u8], mut flags: u32) -> Result<u32, String> {
             _ => {}
         }
     }
-    match crate::ring::ethtool(sock.as_raw_fd(), name, ETHTOOL_GLINK) {
+    match crate::ring::ethtool(sock.as_raw_fd(), name, crate::ring::EthtoolGet::GLINK) {
         Ok(0) => Ok(flags | PCAP_IF_CONNECTION_STATUS_DISCONNECTED),
         Ok(_) => Ok(flags | PCAP_IF_CONNECTION_STATUS_CONNECTED),
         Err(EOPNOTSUPP | EINVAL) => Ok(flags | PCAP_IF_CONNECTION_STATUS_NOT_APPLICABLE),
@@ -353,110 +346,6 @@ fn get_if_flags(name: &[u8], mut flags: u32) -> Result<u32, String> {
             &format!("{device}: SIOCETHTOOL(ETHTOOL_GLINK) ioctl failed"),
         )),
     }
-}
-
-/// The number of fscanf with `%u`: blanks, a sign and digits, which wrap
-/// like strtoul. None without a digit.
-fn scan_unsigned(text: &str) -> Option<u32> {
-    let text = text.trim_start();
-    let (negative, digits) = match text.as_bytes().first() {
-        Some(b'-') => (true, text.get(1..)?),
-        Some(b'+') => (false, text.get(1..)?),
-        _ => (false, text),
-    };
-    let end = digits.bytes().take_while(u8::is_ascii_digit).count();
-    let digits = digits.get(..end).filter(|d| !d.is_empty())?;
-    let value = digits
-        .parse::<u64>()
-        .map_or(u32::MAX, |n| u32::try_from(n).unwrap_or(u32::MAX));
-    Some(if negative {
-        value.wrapping_neg()
-    } else {
-        value
-    })
-}
-
-/// The number of sscanf with `%d`: blanks, a sign and digits, which strtol
-/// stops at the limits of a long and the int keeps the low bits of. None
-/// without a digit.
-fn scan_int(text: &[u8]) -> Option<i32> {
-    let start = text.iter().take_while(|b| b.is_ascii_whitespace()).count();
-    let text = text.get(start..)?;
-    let (negative, digits) = match text.first() {
-        Some(b'-') => (true, text.get(1..)?),
-        Some(b'+') => (false, text.get(1..)?),
-        _ => (false, text),
-    };
-    let end = digits.iter().take_while(|b| b.is_ascii_digit()).count();
-    let digits = digits.get(..end).filter(|d| !d.is_empty())?;
-    let mut value: i64 = 0;
-    for &digit in digits {
-        value = value
-            .saturating_mul(10)
-            .saturating_add(i64::from(digit - b'0'));
-    }
-    let value = if negative {
-        value.saturating_neg()
-    } else {
-        value
-    };
-    // The conversion of a long to an int keeps the low bits on Linux.
-    let [a, b, c, d, ..] = value.to_le_bytes();
-    Some(i32::from_le_bytes([a, b, c, d]))
-}
-
-/// pcap-usb-linux.c, usb_findalldevs and usb_dev_add, a device for each
-/// `/dev/usbmonN`. The names and descriptions are cut to the buffers of
-/// snprintf, 10 and 30 bytes with the NUL.
-fn usb_findalldevs(list: &mut Vec<Device>) {
-    let Ok(dir) = std::fs::read_dir("/dev") else {
-        return;
-    };
-    for entry in dir.flatten() {
-        use std::os::unix::ffi::OsStrExt;
-        let file = entry.file_name();
-        let Some(n) = file.as_bytes().strip_prefix(b"usbmon").and_then(scan_int) else {
-            continue;
-        };
-        let mut name = format!("usbmon{n}").into_bytes();
-        name.truncate(9);
-        if n == 0 {
-            add_dev(
-                list,
-                &name,
-                PCAP_IF_NO_INJECT | PCAP_IF_CONNECTION_STATUS_NOT_APPLICABLE,
-                Some(b"Raw USB traffic, all USB buses"),
-            );
-        } else {
-            let mut description = format!("Raw USB traffic, bus number {n}").into_bytes();
-            description.truncate(29);
-            add_dev(list, &name, PCAP_IF_NO_INJECT, Some(&description));
-        }
-    }
-}
-
-/// pcap-netfilter-linux.c, netfilter_findalldevs, the log and the queue of
-/// netfilter when the kernel has netlink sockets for it.
-fn netfilter_findalldevs(list: &mut Vec<Device>) -> Result<(), String> {
-    match socket_of(AF_NETLINK, SOCK_RAW, NETLINK_NETFILTER) {
-        Ok(_) => {}
-        Err(EAFNOSUPPORT | EPROTONOSUPPORT) => return Ok(()),
-        Err(e) => return Err(errmsg(e, "Can't open netlink socket")),
-    }
-    let flags = PCAP_IF_NO_INJECT | PCAP_IF_CONNECTION_STATUS_NOT_APPLICABLE;
-    add_dev(
-        list,
-        b"nflog",
-        flags,
-        Some(b"Linux netfilter log (NFLOG) interface"),
-    );
-    add_dev(
-        list,
-        b"nfqueue",
-        flags,
-        Some(b"Linux netfilter queue (NFQUEUE) interface"),
-    );
-    Ok(())
 }
 
 #[cfg(test)]
@@ -521,20 +410,6 @@ pub(crate) mod tests {
         assert_eq!(without_alias(b"eth0:"), b"eth0");
         assert_eq!(without_alias(b"eth0:a"), b"eth0:a");
         assert_eq!(without_alias(b"eth0"), b"eth0");
-    }
-
-    #[test]
-    fn numbers_are_read_like_scanf() {
-        assert_eq!(scan_unsigned("772\n"), Some(772));
-        assert_eq!(scan_unsigned(" +1"), Some(1));
-        assert_eq!(scan_unsigned("-1"), Some(u32::MAX));
-        assert_eq!(scan_unsigned("x"), None);
-        assert_eq!(scan_int(b"3"), Some(3));
-        assert_eq!(scan_int(b"-2x"), Some(-2));
-        assert_eq!(scan_int(b"4294967297"), Some(1));
-        assert_eq!(scan_int(b"99999999999999999999"), Some(-1));
-        assert_eq!(scan_int(b""), None);
-        assert_eq!(scan_int(b"x1"), None);
     }
 
     #[test]

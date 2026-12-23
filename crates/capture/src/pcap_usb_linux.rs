@@ -790,6 +790,40 @@ impl Drop for Usb {
     }
 }
 
+/// pcap-usb-linux.c, usb_findalldevs and usb_dev_add, a device for each
+/// `/dev/usbmonN`. The names and descriptions are cut to the buffers of
+/// snprintf, 10 and 30 bytes with the NUL.
+pub(crate) fn usb_findalldevs(list: &mut Vec<crate::Device>) {
+    let Ok(dir) = std::fs::read_dir("/dev") else {
+        return;
+    };
+    for entry in dir.flatten() {
+        use std::os::unix::ffi::OsStrExt;
+        let file = entry.file_name();
+        let Some(n) = file
+            .as_bytes()
+            .strip_prefix(b"usbmon")
+            .and_then(crate::scan::scan_int)
+        else {
+            continue;
+        };
+        let mut name = format!("usbmon{n}").into_bytes();
+        name.truncate(9);
+        if n == 0 {
+            crate::findalldevs::add_dev(
+                list,
+                &name,
+                crate::PCAP_IF_NO_INJECT | crate::PCAP_IF_CONNECTION_STATUS_NOT_APPLICABLE,
+                Some(b"Raw USB traffic, all USB buses"),
+            );
+        } else {
+            let mut description = format!("Raw USB traffic, bus number {n}").into_bytes();
+            description.truncate(29);
+            crate::findalldevs::add_dev(list, &name, crate::PCAP_IF_NO_INJECT, Some(&description));
+        }
+    }
+}
+
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
@@ -1047,6 +1081,62 @@ pub(crate) mod tests {
         assert_eq!(bin_lengths(&mut h, 100), (48, 48));
         let mut h = header(b'S', 3, 0x01, 0, u32::MAX, 0);
         assert_eq!(bin_lengths(&mut h, 100), (48, 47));
+    }
+
+    /// A capture of the ring in memory that no kernel fills, with the
+    /// events at `offsets` as the last fetch gave them.
+    fn fake(map: Map, offsets: &[i32], snapshot: i32, filter: Option<Userland>) -> Active {
+        let mut all = [0; VEC_SIZE];
+        all[..offsets.len()].copy_from_slice(offsets);
+        Active {
+            file: File::open("/dev/null").unwrap(),
+            event: new_event().unwrap(),
+            reader: Reader::Mmap {
+                map,
+                offsets: all,
+                fetched: offsets.len(),
+                next: 0,
+                flushed: Cell::new(0),
+            },
+            linktype: DLT_USB_LINUX_MMAPPED,
+            snapshot,
+            packet: Vec::new(),
+            filter,
+            packets_read: 0,
+        }
+    }
+
+    /// usb_read_linux_mmap over the events of one fetch: the snapshot cuts
+    /// the data, the filler and an event past the end of the ring give
+    /// nothing, and the filter sees the cut packet with its whole length.
+    #[test]
+    fn events_are_read_from_the_ring_as_in_libpcap() {
+        let mut map = Map::fake(4096);
+        let data: Vec<u8> = (0..=255).collect();
+        map.write(0, &header(b'C', 3, 0x81, 0, 256, 256));
+        map.write(64, &data);
+        map.write(512, &header(b'@', 0, 0, 0, 0, 0));
+        map.write(1024, &header(b'S', 3, 0x01, 0, 40, 0));
+        let mut a = fake(map, &[0, 512, 4064, 1024], 64 + 100, None);
+        let first = a.next_mmapped().unwrap().unwrap();
+        assert_eq!((first.caplen, first.len), (164, 320));
+        assert_eq!((first.sec, first.frac), (1_700_000_000, 123_456));
+        assert_eq!(a.packet.get(64..), Some(&data[..100]));
+        assert_eq!(a.next_mmapped().unwrap(), None);
+        assert_eq!(a.next_mmapped().unwrap(), None);
+        let last = a.next_mmapped().unwrap().unwrap();
+        assert_eq!((last.caplen, last.len), (64, 104));
+        assert_eq!(a.packets_read, 2);
+
+        let mut map = Map::fake(4096);
+        map.write(0, &header(b'C', 3, 0x81, 0, 256, 256));
+        map.write(256, &header(b'S', 3, 0x01, 0, 8, 0));
+        let filter: Userland = Box::new(|packet, len, _| packet.len() == 64 && len > 64);
+        let mut a = fake(map, &[0, 256], 64 + 100, Some(filter));
+        assert_eq!(a.next_mmapped().unwrap(), None);
+        let kept = a.next_mmapped().unwrap().unwrap();
+        assert_eq!((kept.caplen, kept.len), (64, 72));
+        assert_eq!(a.packets_read, 1);
     }
 
     /// Names that libpcap 1.11.1 does not take for buses go to the

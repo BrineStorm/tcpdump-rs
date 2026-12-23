@@ -44,6 +44,7 @@ use crate::pcap_linux::{
     SOL_SOCKET, Settings, Wait, errmsg, errno, interrupt, new_event, recv_into, set_option,
     socket_of, statustostr, wait_readable,
 };
+use crate::scan::strtol;
 use crate::{Header, Next, PCAP_ERROR, PCAP_ERROR_PERM_DENIED, Stats, Userland};
 
 // pcap/dlt.h.
@@ -65,6 +66,9 @@ const SO_RCVBUF: c_int = 8;
 
 // linux/netlink.h.
 const NETLINK_NETFILTER: c_int = 12;
+
+// asm-generic/errno.h.
+const EPROTONOSUPPORT: i32 = 93;
 const NLMSG_ERROR: u16 = 0x2;
 const NLMSG_DONE: u16 = 0x3;
 const NLM_F_REQUEST: u16 = 0x01;
@@ -159,59 +163,6 @@ pub(crate) fn is_netfilter(device: &[u8]) -> bool {
     })
 }
 
-/// strtol with the base 0, the value and the number of bytes it takes, 0
-/// when there is no number. The value saturates as in glibc.
-fn strtol(text: &[u8]) -> (i64, usize) {
-    let space = |b: &u8| matches!(b, b' ' | b'\t' | b'\n' | 0x0b | 0x0c | b'\r');
-    let mut at = text.iter().take_while(|b| space(b)).count();
-    let negative = text.get(at) == Some(&b'-');
-    if matches!(text.get(at), Some(b'-' | b'+')) {
-        at += 1;
-    }
-    let digit = |at: usize, radix: u32| text.get(at).and_then(|&b| char::from(b).to_digit(radix));
-    let mut radix = 10;
-    if text.get(at) == Some(&b'0') {
-        radix = 8;
-        // "0x" with no digit after it is the number 0 and the letter x.
-        if matches!(text.get(at + 1), Some(b'x' | b'X')) && digit(at + 2, 16).is_some() {
-            radix = 16;
-            at += 2;
-        }
-    }
-    let start = at;
-    let mut value: u64 = 0;
-    let mut overflow = false;
-    while let Some(d) = digit(at, radix) {
-        match value
-            .checked_mul(u64::from(radix))
-            .and_then(|v| v.checked_add(u64::from(d)))
-        {
-            Some(v) => value = v,
-            None => overflow = true,
-        }
-        at += 1;
-    }
-    if at == start {
-        return (0, 0);
-    }
-    let limit = if negative {
-        i64::MIN.unsigned_abs()
-    } else {
-        i64::MAX.unsigned_abs()
-    };
-    let value = if overflow || value > limit {
-        limit
-    } else {
-        value
-    };
-    let value = if negative {
-        0i64.wrapping_sub_unsigned(value)
-    } else {
-        i64::try_from(value).unwrap_or(i64::MAX)
-    };
-    (value, at)
-}
-
 /// netfilter_activate, the kind and the groups of a device such as
 /// `nflog:5,6`. Group 0 when the name has none.
 fn parse_device(device: &[u8]) -> Result<(Kind, Vec<u16>), String> {
@@ -230,7 +181,7 @@ fn parse_device(device: &[u8]) -> Result<(Kind, Vec<u16>), String> {
             if groups.len() == MAX_GROUP {
                 return Err(format!("Maximum {MAX_GROUP} netfilter groups! dev: {name}"));
             }
-            let (group, len) = strtol(rest);
+            let (group, len) = strtol(rest, 0);
             if len != 0 {
                 let group = u16::try_from(group)
                     .map_err(|_| format!("Netfilter group range from 0 to 65535 (got {group})"))?;
@@ -272,7 +223,8 @@ fn next_seq_id() -> u32 {
 }
 
 /// A message of netfilter_send_config_msg in a buffer of 1024 bytes, with
-/// its length: the netlink header, struct nfgenmsg and one attribute.
+/// its length: the netlink header, struct nfgenmsg and one attribute. The
+/// attributes are a few bytes, and the length stops at the buffer.
 fn config_msg(
     msg_type: u16,
     ack: bool,
@@ -299,7 +251,7 @@ fn config_msg(
     msg.extend(attr_type.to_ne_bytes());
     msg.extend(data);
     buf.iter_mut().zip(msg).for_each(|(out, b)| *out = b);
-    (buf, len)
+    (buf, len.min(buf.len()))
 }
 
 /// netfilter_send_config_msg. With `ack` it waits for the answer of the
@@ -318,7 +270,7 @@ fn send_config_msg(
         family: AF_NETLINK as u16,
         ..SockaddrNl::default()
     };
-    // SAFETY: the buffer has more than `len` bytes, and the address is a
+    // SAFETY: the buffer has at least `len` bytes, and the address is a
     // struct sockaddr_nl.
     let sent = unsafe { sendto(fd, buf.as_ptr().cast(), len, 0, &snl, SOCKADDR_NL_LEN) };
     if sent == -1 {
@@ -928,6 +880,30 @@ impl Drop for Netfilter {
     }
 }
 
+/// pcap-netfilter-linux.c, netfilter_findalldevs, the log and the queue of
+/// netfilter when the kernel has netlink sockets for it.
+pub(crate) fn netfilter_findalldevs(list: &mut Vec<crate::Device>) -> Result<(), String> {
+    match socket_of(AF_NETLINK, SOCK_RAW, NETLINK_NETFILTER) {
+        Ok(_) => {}
+        Err(crate::pcap_linux::EAFNOSUPPORT | EPROTONOSUPPORT) => return Ok(()),
+        Err(e) => return Err(errmsg(e, "Can't open netlink socket")),
+    }
+    let flags = crate::PCAP_IF_NO_INJECT | crate::PCAP_IF_CONNECTION_STATUS_NOT_APPLICABLE;
+    crate::findalldevs::add_dev(
+        list,
+        b"nflog",
+        flags,
+        Some(b"Linux netfilter log (NFLOG) interface"),
+    );
+    crate::findalldevs::add_dev(
+        list,
+        b"nfqueue",
+        flags,
+        Some(b"Linux netfilter queue (NFQUEUE) interface"),
+    );
+    Ok(())
+}
+
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
@@ -975,32 +951,6 @@ pub(crate) mod tests {
         }
         for name in ["nflog0", "nfqueues", "nflo", "any", "eth0", ""] {
             assert!(!is_netfilter(name.as_bytes()), "{name}");
-        }
-    }
-
-    #[test]
-    fn strtol_reads_as_glibc() {
-        let cases: &[(&str, i64, usize)] = &[
-            ("5", 5, 1),
-            ("  12,", 12, 4),
-            ("+7", 7, 2),
-            ("-1", -1, 2),
-            ("0x1f", 31, 4),
-            ("0X1F", 31, 4),
-            ("0x", 0, 1),
-            ("0xg", 0, 1),
-            ("017", 15, 3),
-            ("08", 0, 1),
-            ("x", 0, 0),
-            ("-", 0, 0),
-            ("", 0, 0),
-            ("99999999999999999999", i64::MAX, 20),
-            ("-99999999999999999999", i64::MIN, 21),
-            ("9223372036854775807", i64::MAX, 19),
-            ("-9223372036854775808", i64::MIN, 20),
-        ];
-        for &(text, value, len) in cases {
-            assert_eq!(strtol(text.as_bytes()), (value, len), "{text}");
         }
     }
 
