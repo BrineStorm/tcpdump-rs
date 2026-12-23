@@ -59,7 +59,7 @@ jobs:
           apkbuild-lint APKBUILD
           su builder -c 'abuild-keygen -a -n'
           # abuild indexes the package only with a trusted key.
-          cp /home/builder/.abuild/*.rsa.pub /etc/apk/keys/
+          cp /home/builder/.config/abuild/*.rsa.pub /etc/apk/keys/
           su builder -c 'REPODEST=/home/builder/packages abuild -r'
           apk add /home/builder/packages/*/*/tcpdump-rs-*.apk
           tcpdump --version
