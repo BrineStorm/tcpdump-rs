@@ -57,7 +57,10 @@ jobs:
           chown -R builder /home/builder/pkg
           cd /home/builder/pkg
           apkbuild-lint APKBUILD
-          su builder -c 'abuild-keygen -a -n && abuild -r'
-          apk add --allow-untrusted /home/builder/packages/*/*/tcpdump-rs-*.apk
+          su builder -c 'abuild-keygen -a -n'
+          # abuild indexes the package only with a trusted key.
+          cp /home/builder/.abuild/*.rsa.pub /etc/apk/keys/
+          su builder -c 'REPODEST=/home/builder/packages abuild -r'
+          apk add /home/builder/packages/*/*/tcpdump-rs-*.apk
           tcpdump --version
           tcpdump -D
