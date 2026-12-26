@@ -50,11 +50,9 @@
 //!
 //! The original decrypts the payload with the secrets of `-E` when it is
 //! built with libcrypto. The tests run such a build, and so does the port.
-//! It decrypts every cipher that libcrypto names. The build of the original
-//! crashes on the ciphers of the legacy provider of OpenSSL 3, and the port
-//! decrypts them like OpenSSL with that provider loaded. Without the provider
-//! `EVP_DecryptInit_ex` returns 0, and `do_decrypt` checks only for a
-//! negative result.
+//! It decrypts every cipher that libcrypto names, also those of the legacy
+//! provider of OpenSSL 3, like OpenSSL with that provider loaded. See issue
+//! 1466 of tcpdump for the original without it.
 
 #![deny(clippy::indexing_slicing)]
 
@@ -86,9 +84,7 @@ const SECRET_LEN: usize = 256;
 /// esp_print_decode_onesecret less the byte it keeps free and the NUL.
 const FILE_LINE_LEN: usize = 1022;
 
-/// How deep files of secrets may name other files. The original recurses
-/// without a limit and crashes on a file that names itself. The port stops
-/// following them at this depth.
+/// How deep files of secrets may name other files.
 const MAX_FILE_DEPTH: usize = 16;
 
 /// The destination address of a security association, none for the
@@ -1133,10 +1129,10 @@ mod tests {
     }
 
     #[test]
-    fn a_file_that_names_itself_stops() {
+    fn files_of_secrets_nest_up_to_the_limit() {
         let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/tmp");
         std::fs::create_dir_all(&dir).expect("target/tmp");
-        let path = dir.join("esp-secrets-self.txt");
+        let path = dir.join("esp-secrets-nested.txt");
         std::fs::write(&path, format!("file {}\naes128:x\n", path.display())).expect("secrets");
         let (warnings, sas, _) = decode(&format!("file {}", path.display())).expect("secrets");
         assert!(warnings.is_empty());

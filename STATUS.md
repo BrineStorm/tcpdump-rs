@@ -3,8 +3,8 @@
 Upstream: tcpdump 4.99.7, tag `tcpdump-4.99.7`. Capture files are read the way libpcap 1.11.1
 reads them.
 
-Version 0.1.0 is published on crates.io as `tcpdump-rs`. Version 0.1.1 is ready and waits for
-a day of fuzzing without findings.
+Version 0.1.1 is published on crates.io as `tcpdump-rs`. Version 0.1.2 waits for the full checks
+and a day of fuzzing without findings.
 
 Original test suite: 642 of 642 tests pass, 11 more are skipped by the build settings. The
 test run stands for a build with libcrypto. With the feature `smb` it stands for a build with
@@ -215,29 +215,24 @@ programs written by hand pass, 2 more are skipped.
   that no packet reaches, and two about OTV, which the original no longer decodes.
 - Fuzzing. `maint/fuzz.py` damages the captures of the tests of the original and of this
   project, pcapng included, with the options `-T`, `-M` and `-E` of their tests. It compares
-  the port with a build of the original, and a build with AddressSanitizer catches the crashes
-  of the original. `maint/fuzz_cov.py` reports how much of each printer the cases reach, 78% of
-  the lines of all printers.
+  the port with a build of the original that has AddressSanitizer. `maint/fuzz_cov.py` reports
+  how much of each printer the cases reach, 78% of the lines of all printers.
 - Windows. Lines end with CR LF like in the text mode of the original, and a dump file turns the
   standard output binary. `-z` is an invalid option like in the Windows build of the original.
+- Speed. `maint/bench.sh` times the port against a release build of the original on a million
+  packets of the captures of the tests. Hex dumps with `-X` gain the most.
 
 ## Next
 
-- A comparison of speed with the original.
+- One output buffer for all printers of a packet, the largest cost of printing left.
 
 ## Deliberate differences
 
-- On Windows the ethers and services files are read from the system folder next to hosts. The
-  original reads `\etc\ethers` of the current drive and a `services` file of the current folder,
-  which any user can create.
-- `-E` decrypts every cipher that libcrypto names. The build of the original crashes on the
-  ciphers of the legacy provider of OpenSSL 3, such as Blowfish, and the port decrypts them
-  like OpenSSL with that provider loaded. OpenSSL 3 leaves that provider unloaded by default,
-  so `EVP_DecryptInit_ex` returns 0 for those ciphers. `do_decrypt` of `print-esp.c` treats
-  only a negative result as a failure and goes on with a cipher that never started. The
-  check is the same on `master`.
-- A file of secrets for `-E` may name other files 16 levels deep. The original has no limit and
-  crashes on a file that names itself.
+- On Windows the ethers and services files are read only from the system folder next to hosts.
+- `-E` decrypts every cipher that libcrypto names, also those of the legacy provider of
+  OpenSSL 3 such as Blowfish, like OpenSSL with that provider loaded. For the original without
+  it see [tcpdump#1466](https://github.com/the-tcpdump-group/tcpdump/issues/1466).
+- A file of secrets for `-E` may name other files, up to 16 levels deep.
 - `--version` prints no OpenSSL version, since the cryptography of the port is its own.
 
 ## Differences of the system
@@ -259,4 +254,5 @@ programs written by hand pass, 2 more are skipped.
 
 ## Known gaps
 
-None.
+- Checksums of data over 64 KiB follow the 32-bit sum of the original on little-endian
+  machines, where the reference outputs come from.

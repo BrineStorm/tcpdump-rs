@@ -110,9 +110,21 @@ const TCP_OPTION_VALUES: &[(u8, &str)] = &[
 /// print-tcp.c, struct tha and struct tha6.
 #[derive(PartialEq, Eq, Hash)]
 pub(crate) struct Tha {
-    src: Vec<u8>,
-    dst: Vec<u8>,
+    /// IPv4 addresses fill the first 4 bytes, `v6` tells the two apart.
+    /// Arrays save two allocations per TCP packet.
+    src: [u8; 16],
+    dst: [u8; 16],
+    v6: bool,
     port: u32,
+}
+
+/// An address of 4 or 16 bytes as the array of [`Tha`].
+fn tha_addr(addr: &[u8]) -> [u8; 16] {
+    let mut out = [0; 16];
+    for (slot, &b) in out.iter_mut().zip(addr) {
+        *slot = b;
+    }
+    out
 }
 
 /// The numbers that the sequence and acknowledgement numbers of a
@@ -423,14 +435,16 @@ fn relative_seq(
     let rev = sport > dport || (sport == dport && src > dst);
     let tha = if rev {
         Tha {
-            src: dst.to_vec(),
-            dst: src.to_vec(),
+            src: tha_addr(dst),
+            dst: tha_addr(src),
+            v6: src.len() == 16,
             port: u32::from(dport) << 16 | u32::from(sport),
         }
     } else {
         Tha {
-            src: src.to_vec(),
-            dst: dst.to_vec(),
+            src: tha_addr(src),
+            dst: tha_addr(dst),
+            v6: src.len() == 16,
             port: u32::from(sport) << 16 | u32::from(dport),
         }
     };

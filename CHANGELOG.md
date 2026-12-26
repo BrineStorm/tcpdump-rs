@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.2
+
+- Reading and printing take less CPU time, most of all with `-X`
+- Checksums of IPv6 jumbograms match the original
+- Refactoring, optimizations and security improvements
+- Updated docs and tests
+
 ## 0.1.1
 
 - Releases have ready programs for Linux, macOS and Windows

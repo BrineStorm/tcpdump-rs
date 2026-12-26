@@ -811,8 +811,7 @@ fn mp_frame(ndo: &mut Netdissect, p: &[u8], caplen: u32, fc: u16) -> Result<u32,
         }
     } else {
         // The short frame control of one byte, then the sequence number.
-        // The original does not check the length, so a frame of 3 bytes
-        // with a 2 byte FCS wraps it.
+        // The length wraps on a frame of 3 bytes with a 2 byte FCS.
         let seq = get_u8(p, 1)?;
         off = 2;
         caplen = caplen.wrapping_sub(2);

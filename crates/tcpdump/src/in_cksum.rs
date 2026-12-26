@@ -44,20 +44,118 @@
 /// Only the comparisons with 0 and in_cksum_shouldbe use it in the
 /// original. in_cksum.c, in_cksum.
 pub fn in_cksum(pieces: &[&[u8]]) -> u16 {
+    // Below 64 KiB the 32-bit sum of the original can't wrap, and any
+    // order of the additions gives its value.
+    if pieces.iter().map(|p| p.len()).sum::<usize>() >= 0x1_0000 {
+        return in_cksum_wrapping(pieces);
+    }
+    in_cksum_short(pieces)
+}
+
+/// The sum of a run below 64 KiB, in any order of the additions.
+fn in_cksum_short(pieces: &[&[u8]]) -> u16 {
     let mut sum: u64 = 0;
     let mut odd = false;
-    for &byte in pieces.iter().flat_map(|piece| piece.iter()) {
-        sum += if odd {
-            u64::from(byte)
-        } else {
-            u64::from(byte) << 8
-        };
-        odd = !odd;
+    for &piece in pieces {
+        let mut piece = piece;
+        // A piece after an odd one starts in the low byte of a word.
+        if odd && let Some((&first, rest)) = piece.split_first() {
+            sum += u64::from(first);
+            odd = false;
+            piece = rest;
+        }
+        // Eight bytes at a time as two 32-bit halves. Their sum folds to
+        // the same 16-bit sum, and a u64 cannot overflow below 16 GiB.
+        let (words, tail) = piece.as_chunks::<8>();
+        for word in words {
+            let word = u64::from_be_bytes(*word);
+            sum += (word >> 32) + (word & 0xffff_ffff);
+        }
+        for &byte in tail {
+            sum += if odd {
+                u64::from(byte)
+            } else {
+                u64::from(byte) << 8
+            };
+            odd = !odd;
+        }
     }
     while sum > 0xffff {
         sum = (sum & 0xffff) + (sum >> 16);
     }
     !(sum as u16)
+}
+
+/// in_cksum.c, in_cksum, step by step, for a long run. The original adds
+/// the 16-bit words of host order in 32 bits and folds the sum at some ends
+/// of the pieces, and the value of a run of more than 128 KiB depends on
+/// those steps. The pieces are taken to start at even addresses, as the
+/// headers and the packet buffer of tcpdump do.
+fn in_cksum_wrapping(pieces: &[&[u8]]) -> u16 {
+    fn reduce(sum: &mut u32) {
+        *sum = (*sum & 0xffff) + (*sum >> 16);
+        if *sum > 0xffff {
+            *sum -= 0xffff;
+        }
+    }
+    let word = |pair: [u8; 2]| u32::from(u16::from_le_bytes(pair));
+    let mut sum: u32 = 0;
+    // The byte of an odd end that waits for the next piece, in s_util.
+    let mut pending: Option<u8> = None;
+    for &piece in pieces {
+        if piece.is_empty() {
+            continue;
+        }
+        let mut rest = piece;
+        let mut swapped = None;
+        if let Some(low) = pending.take()
+            && let Some((&high, tail)) = rest.split_first()
+        {
+            sum = sum.wrapping_add(word([low, high]));
+            rest = tail;
+            // The words now start at an odd address.
+            if let Some((&first, tail)) = rest.split_first() {
+                reduce(&mut sum);
+                sum <<= 8;
+                swapped = Some(first);
+                rest = tail;
+            }
+        }
+        let (words, tail) = rest.as_chunks::<2>();
+        // Groups of four words, then a fold before the rest of the words.
+        let (grouped, last) = words.split_at(words.len() / 4 * 4);
+        for &pair in grouped {
+            sum = sum.wrapping_add(word(pair));
+        }
+        if rest.len() % 8 == 0 && swapped.is_none() {
+            continue;
+        }
+        reduce(&mut sum);
+        for &pair in last {
+            sum = sum.wrapping_add(word(pair));
+        }
+        let odd = tail.first().copied();
+        match (swapped, odd) {
+            (Some(first), Some(last)) => {
+                reduce(&mut sum);
+                sum <<= 8;
+                sum = sum.wrapping_add(word([first, last]));
+            }
+            (Some(first), None) => {
+                reduce(&mut sum);
+                sum <<= 8;
+                pending = Some(first);
+            }
+            (None, odd) => pending = odd,
+        }
+    }
+    if let Some(low) = pending {
+        sum = sum.wrapping_add(word([low, 0]));
+    }
+    reduce(&mut sum);
+    // The value of the original is in host order, little-endian on the
+    // machines of the reference outputs.
+    (!sum as u16).swap_bytes()
 }
 
 /// The value the checksum field should have had, given the field as read
@@ -82,6 +180,37 @@ mod tests {
     ];
 
     #[test]
+    fn a_long_run_sums_in_the_steps_of_the_original() {
+        // 65540 words of 0xffff sum to 0 in one's complement. The int of
+        // in_cksum.c is not folded inside a piece whose length is a
+        // multiple of 8, so it wraps to 196604, the final fold gives 65534,
+        // and the original returns 1.
+        let run = vec![0xff; 2 * 65540];
+        assert_eq!(in_cksum(&[&run]), 1u16.swap_bytes());
+        // Split at odd places, the steps of the original give the same sum
+        // as the fast path wherever the int does not overflow.
+        let data: Vec<u8> = (0..70_001u32).map(|i| (i * 7 + i / 255) as u8).collect();
+        let fast = |pieces: &[&[u8]]| {
+            let mut sum = 0u64;
+            let mut odd = false;
+            for byte in pieces.iter().flat_map(|p| p.iter()) {
+                sum += u64::from(*byte) << if odd { 0 } else { 8 };
+                odd = !odd;
+            }
+            while sum > 0xffff {
+                sum = (sum & 0xffff) + (sum >> 16);
+            }
+            !(sum as u16)
+        };
+        for cut in [(1, 2), (3, 3), (7, 30_001), (8, 16), (13, 70_000)] {
+            let (a, rest) = data.split_at(cut.0);
+            let (b, c) = rest.split_at(cut.1 - cut.0);
+            let pieces = [a, b, &[][..], c];
+            assert_eq!(in_cksum_wrapping(&pieces), fast(&pieces), "{cut:?}");
+        }
+    }
+
+    #[test]
     fn a_correct_header_sums_to_zero() {
         assert_eq!(in_cksum(&[&HEADER]), 0);
         let (a, b) = HEADER.split_at(7);
@@ -103,6 +232,38 @@ mod tests {
     fn an_odd_byte_is_the_high_half_of_a_word() {
         assert_eq!(in_cksum(&[&[0x12]]), !0x1200);
         assert_eq!(in_cksum(&[&[0x12], &[0x34]]), !0x1234);
+    }
+
+    /// The sum of in_cksum.c, a word at a time in host order, here taken
+    /// in network order.
+    fn by_words(pieces: &[&[u8]]) -> u16 {
+        let data: Vec<u8> = pieces.concat();
+        let mut sum: u32 = 0;
+        for word in data.chunks(2) {
+            let high = u32::from(word.first().copied().unwrap_or(0)) << 8;
+            sum += high | u32::from(word.get(1).copied().unwrap_or(0));
+            sum = (sum & 0xffff) + (sum >> 16);
+        }
+        !(sum as u16)
+    }
+
+    #[test]
+    fn long_pieces_split_anywhere_sum_like_words() {
+        let data: Vec<u8> = (0..300u32).map(|i| (i * 167 + 13) as u8).collect();
+        for len in [0, 1, 7, 8, 9, 15, 16, 17, 63, 64, 65, 300] {
+            let data = data.get(..len).unwrap_or_default();
+            assert_eq!(in_cksum(&[data]), by_words(&[data]), "{len}");
+            for cut in 0..=len.min(20) {
+                let (a, b) = data.split_at(cut);
+                let (b, c) = b.split_at(b.len() / 2);
+                assert_eq!(in_cksum(&[a, b, c]), by_words(&[a, b, c]), "{len} {cut}");
+            }
+        }
+        let ones = [0xff; 4096];
+        assert_eq!(
+            in_cksum(&[&ones, &ones[..3]]),
+            by_words(&[&ones, &ones[..3]])
+        );
     }
 }
 
@@ -126,13 +287,16 @@ mod proofs {
         assert_eq!(in_cksum(&[&data]), 0);
     }
 
-    /// Splitting the data into pieces keeps the checksum.
+    /// Splitting the data into two pieces keeps the checksum. Ten bytes
+    /// cut after the first one leave a group of eight after the byte that
+    /// completes the odd word. Runs of 64 KiB and more take the steps of
+    /// the original, which the unit tests check.
     #[kani::proof]
-    #[kani::unwind(9)]
+    #[kani::unwind(11)]
     fn pieces_sum_like_the_whole() {
-        let data: [u8; 8] = kani::any();
-        let cut = kani::any_where(|&cut: &usize| cut <= 8);
+        let data: [u8; 10] = kani::any();
+        let cut = kani::any_where(|&cut: &usize| cut <= 10);
         let (head, tail) = data.split_at(cut);
-        assert_eq!(in_cksum(&[head, tail]), in_cksum(&[&data]));
+        assert_eq!(in_cksum_short(&[head, tail]), in_cksum_short(&[&data]));
     }
 }

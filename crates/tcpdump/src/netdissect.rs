@@ -261,6 +261,10 @@ pub struct Netdissect<'a> {
     /// the first packet.
     pub tflag: u32,
     pub tstamp_precision: TstampPrecision,
+    /// The last second that a time stamp printed, with the date and local
+    /// flags and its text. Packets come many to a second, and converting
+    /// the time anew for each one was a large part of the printing.
+    pub last_second: Option<(i64, bool, bool, String)>,
     /// `-#`.
     pub packet_number: bool,
     /// `-x`, counted.
@@ -354,6 +358,7 @@ impl<'a> Netdissect<'a> {
             packettype: None,
             tflag: 0,
             tstamp_precision: TstampPrecision::Micro,
+            last_second: None,
             packet_number: false,
             xflag: 0,
             big_xflag: 0,
@@ -420,9 +425,22 @@ impl<'a> Netdissect<'a> {
         self.warnings.push(message.into());
     }
 
+    /// Writes bytes that a printer has put together as they are, for the
+    /// dumps that would cost one formatted write per byte otherwise.
+    pub fn write_raw(&mut self, bytes: &[u8]) -> PrintResult {
+        self.out.write_all(bytes)?;
+        Ok(())
+    }
+
     /// Writes the text with the characters of [`name_text`] back as the
     /// bytes they stand for.
     pub fn print(&mut self, args: fmt::Arguments) -> PrintResult {
+        // Text without arguments needs no formatter.
+        if let Some(text) = args.as_str()
+            && !text.as_bytes().contains(&0xf4)
+        {
+            return self.write_raw(text.as_bytes());
+        }
         let mut out = RawBytes {
             out: &mut *self.out,
             error: None,
