@@ -76,10 +76,8 @@ of the original. The original leaves it out by default and calls it possibly bug
 
 ## Windows
 
-The port reads `services` and `ethers` only from `System32\drivers\etc`, where only an
-administrator writes. The original also reads a `services` file in the current folder and
-`\etc\ethers` on the current drive, and any user may create both. The capture loads
-`wpcap.dll` only from the Npcap folder or the system folder.
+The port reads `services` and `ethers` only from `System32\drivers\etc`, next to `hosts`. The
+capture loads `wpcap.dll` only from the Npcap folder or the system folder.
 
 ## Tests
 

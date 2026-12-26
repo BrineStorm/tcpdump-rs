@@ -228,9 +228,8 @@ programs written by hand pass, 2 more are skipped.
   that no packet reaches, and two about OTV, which the original no longer decodes.
 - Fuzzing. `maint/fuzz.py` damages the captures of the tests of the original and of this
   project, pcapng included, with the options `-T`, `-M` and `-E` of their tests. It compares
-  the port with a build of the original, and a build with AddressSanitizer catches the crashes
-  of the original. `maint/fuzz_cov.py` reports how much of each printer the cases reach, 78% of
-  the lines of all printers.
+  the port with a build of the original that has AddressSanitizer. `maint/fuzz_cov.py` reports
+  how much of each printer the cases reach, 78% of the lines of all printers.
 - Windows. Lines end with CR LF like in the text mode of the original, and a dump file turns the
   standard output binary. `-z` is an invalid option like in the Windows build of the original.
 - Speed. The port takes 0.71 of the CPU time of the original and about a fifth of it with
@@ -243,21 +242,13 @@ programs written by hand pass, 2 more are skipped.
 
 ## Deliberate differences
 
-- On Windows the ethers and services files are read from the system folder next to hosts. The
-  original reads `\etc\ethers` of the current drive and a `services` file of the current folder,
-  which any user can create.
-- `-E` decrypts every cipher that libcrypto names. The build of the original crashes on the
-  ciphers of the legacy provider of OpenSSL 3, such as Blowfish, and the port decrypts them
-  like OpenSSL with that provider loaded. OpenSSL 3 leaves that provider unloaded by default,
-  so `EVP_DecryptInit_ex` returns 0 for those ciphers. `do_decrypt` of `print-esp.c` treats
-  only a negative result as a failure and goes on with a cipher that never started. The
-  check is the same on `master`.
-- A file of secrets for `-E` may name other files 16 levels deep. The original has no limit and
-  crashes on a file that names itself.
+- On Windows the ethers and services files are read only from the system folder next to hosts.
+- `-E` decrypts every cipher that libcrypto names, also those of the legacy provider of
+  OpenSSL 3 such as Blowfish, like OpenSSL with that provider loaded. For the original without
+  it see [tcpdump#1466](https://github.com/the-tcpdump-group/tcpdump/issues/1466).
+- A file of secrets for `-E` may name other files, up to 16 levels deep.
 - `--version` prints no OpenSSL version, since the cryptography of the port is its own.
-- The own capture on Linux checks that each message of the kernel fits in the bytes it read.
-  On a cut message the port prints a truncation marker, and the output of the original may
-  differ.
+- The own capture on Linux prints a truncation marker for a message of the kernel that was cut.
 
 ## Differences of the system
 
@@ -280,12 +271,9 @@ programs written by hand pass, 2 more are skipped.
 
 - `SIGUSR2` flushes the `-w` file at the next packet. The original flushes it at once, which
   shows when `-r -` reads from a slow pipe. The file is complete at the end in both.
-- The own Linux capture misses the same packets as libpcap 1.11.1 at its start with `inbound`,
-  `outbound`, `ifindex` or `vlan` with a number. The program filters the first blocks of the ring
-  itself, and there those tests don't see what the kernel knows.
-- Monitor mode leaves the interface monN behind when the capture fails after libpcap 1.11.1
-  added it and before its socket is ready, as the original does. The error then names a bad
-  file descriptor.
+- The own Linux capture filters the first blocks of the ring in the program. There `inbound`,
+  `outbound`, `ifindex` and `vlan` with a number see only the bytes of the packet.
+- The interface monN of monitor mode may stay when the capture fails before its socket is ready.
 - The list of interfaces on Linux has what libpcap 1.11.1 built like the original lists. It
   leaves out D-Bus, Bluetooth and RDMA devices, which libpcap of the system still captures from.
 - A name of D-Bus, Bluetooth, RDMA, netmap or DAG goes to libpcap of the system, which may be

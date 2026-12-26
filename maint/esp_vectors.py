@@ -6,8 +6,8 @@ and maint/esp_ciphers.py:
 
 For every algorithm of crates/tcpdump/src/evp_names.rs it repeats the calls
 of print-esp.c, do_decrypt, through the libcrypto that the build of the
-original links. The ciphers of the legacy provider of OpenSSL 3 crash that
-build, so they come from the legacy provider, the way OpenSSL 1.1 has them.
+original links. The ciphers of the legacy provider of OpenSSL 3 come from that
+provider, the way OpenSSL 1.1 has them.
 
 Each line of tests/esp_vectors.txt is one of
     NAME iv IV_LEN block BLOCK_SIZE

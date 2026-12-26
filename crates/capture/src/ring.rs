@@ -602,7 +602,7 @@ impl Ring {
         let to = buf.get_mut(HEADROOM..HEADROOM + snaplen);
         let copied = to.is_some_and(|to| self.map.copy(at + mac, to));
         let (Some(sll), true) = (sll, copied) else {
-            // libpcap would read past the ring.
+            // The packet does not fit in its frame.
             return Err(corrupted(mac, snaplen, self.frame_size));
         };
         // The low half of the 32-bit field of V3 is first on x86_64 and on

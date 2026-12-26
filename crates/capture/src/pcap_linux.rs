@@ -741,7 +741,7 @@ fn get_if_type(fd: RawFd, nl: &mut Nl80211, device: &[u8]) -> Result<Option<u32>
             "{name}: nl_send_auto failed getting interface type: {text}"
         ));
     }
-    // if_type_cb. libpcap leaves the type unset without the attribute.
+    // if_type_cb. The type stays 0 without the attribute.
     let mut kind = 0;
     let err = nl.sock.recvmsgs_with(&mut |msg| {
         if let Some(data) = libnl::genl_attr(msg, NL80211_ATTR_IFTYPE) {
@@ -1848,9 +1848,8 @@ impl Active {
             &frame.sll,
         );
         if !self.cooked && frame.sll.hatype == ARPHRD_CAN {
-            // libpcap fixes the whole header in the ring, also past the
-            // snapshot length, and the bytes within it are those of the
-            // fixed header.
+            // The whole header is fixed, and the packet keeps the bytes
+            // within the snapshot length.
             let packet = self.buf.get_mut(HEADROOM..).unwrap_or_default();
             let mut header = [0; 12];
             header.iter_mut().zip(&*packet).for_each(|(h, p)| *h = *p);

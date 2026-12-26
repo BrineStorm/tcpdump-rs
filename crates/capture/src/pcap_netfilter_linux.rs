@@ -484,8 +484,7 @@ struct Active {
     linktype: i32,
     dlt_list: Vec<i32>,
     snapshot: i32,
-    /// The buffer of `bufsize` bytes, which keeps the bytes of earlier
-    /// reads past the end of the last one, as the buffer of libpcap does.
+    /// The buffer of `bufsize` bytes, which every read fills from the start.
     buf: Vec<u8>,
     /// The bytes of the last read and where the next message starts.
     cc: usize,
@@ -809,9 +808,7 @@ impl Own for Netfilter {
             a.at = message.next;
             let mut packet = None;
             if let Some((start, len)) = message.payload {
-                // libpcap reads on past what recv gave when a batch of NFLOG
-                // is cut, the bytes of its heap. The port stops at the end
-                // of the data.
+                // The payload ends with the data that recv gave.
                 let end = start.saturating_add(len as usize).min(a.cc);
                 let data = a.buf.get(start..end).unwrap_or_default();
                 let now = SystemTime::now().duration_since(UNIX_EPOCH);

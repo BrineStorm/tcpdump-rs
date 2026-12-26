@@ -24,10 +24,8 @@
 /// `struct pcap_etherent`.
 const NAME_SIZE: usize = 121;
 
-/// The ethers file, read like fopen with mode "r". The original opens
-/// `/etc/ethers`, which on Windows is a folder at the root of the current
-/// drive that any user may create, so there the port reads the one in the
-/// system folder next to hosts and services.
+/// The ethers file, read like fopen with mode "r". On Windows it is the one
+/// in the system folder next to hosts and services, elsewhere `/etc/ethers`.
 pub fn read_ethers() -> Option<Vec<u8>> {
     if cfg!(windows) {
         let data = super::nametoaddr::read_windows_etc("ethers")?;

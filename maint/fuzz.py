@@ -17,18 +17,14 @@ printers that no test reaches through -T are fuzzed as well. One case in
 twenty gets a damaged file header and one record in twenty a damaged length,
 so the readers of the savefile see them too. A case
 counts as a finding when the exit codes or the standard outputs differ, or
-when only the port runs out of time. A case on which the original crashes is left
-out, since its output is undefined. Its capture goes to
-target/fuzz/orig-crashes/ and a line to target/fuzz/orig-crashes.txt, with
-the report of AddressSanitizer when the original is built with it (see
+when only the port runs out of time. A case in which the original ends with a
+signal has no output to compare. Its capture goes to target/fuzz/orig-crashes/
+and a line to target/fuzz/orig-crashes.txt, with the report of
+AddressSanitizer when the original is built with it (see
 maint/build-oracle.sh).
 
-On packets that -E decrypts the original checks reads of the outer IP header
-against the end of the decryption buffer, so its output depends on where the
-allocator puts the two buffers, and it differs between builds and versions of
-glibc. The port prints as if the packet buffer comes first. A case where the
-original instead stops a line early with the marker of a cut packet counts as
-the same.
+A packet that -E decrypts counts as the same when one build ends its line
+early with the marker of a cut packet, see cut_early.
 
 With --smb the original is the SMB build in target/oracle-smb, the port
 must be built with the feature smb, and the captures of tests/smb count too.
@@ -58,7 +54,7 @@ SOURCE_DIRS = [os.path.join('upstream', 'tests')] + [
 out_dir = os.path.join(proj, 'target', 'fuzz')
 cases_dir = os.path.join(out_dir, 'cases')
 crashes_dir = os.path.join(out_dir, 'orig-crashes')
-# AddressSanitizer stops the original with a signal, as other crashes do.
+# AddressSanitizer ends the original with a signal.
 env = dict(os.environ, TZ='GMT0', ASAN_OPTIONS='abort_on_error=1:detect_leaks=0')
 
 FLAGSETS = [
@@ -305,22 +301,53 @@ def crash_summary(stderr):
 MARKER = re.compile(rb' ?\[\|[\w.-]+\]\Z')
 
 
-def layout_only(args, a, b):
+# A line of the -x and -X dumps, with the bytes in hexadecimal.
+DUMP = re.compile(rb'\t0x[0-9a-f]{4,}:  ((?:[0-9a-f]{2,4} ?)+)')
+
+
+def dump_at(lines, i, _number):
+    """The hexadecimal dump that starts at line `i`, and the line after it."""
+    data = b''
+    while i < len(lines) and (m := DUMP.match(lines[i])):
+        data += m[1].replace(b' ', b'')
+        i += 1
+    return data, i
+
+
+def text_at(lines, i, number):
+    """The text of the -A dump of packet `number` that starts at line `i`, and
+    the line of the next packet."""
+    end = i
+    while end < len(lines) and not lines[end].startswith(b'%5d  ' % (number + 1)):
+        end += 1
+    return b'\n'.join(lines[i:end]), end
+
+
+def cut_early(args, a, b):
     """Whether the outputs `a` of the original and `b` of the port differ
-    only where the original stops reading the outer IP header of a decrypted
-    packet, see the top of this file."""
+    only in lines of decrypted packets that the original ends early with the
+    marker of a cut packet. The dump of such a packet starts at its
+    link-layer header, so it ends with the dump of the port."""
     if '-E' not in decoding_of(args) or a[0] != b[0]:
         return False
     la, lb = a[1].split(b'\n'), b[1].split(b'\n')
-    if len(la) != len(lb):
-        return False
-    for x, y in zip(la, lb):
+    i = j = number = 0
+    while i < len(la) and j < len(lb):
+        x, y = la[i], lb[j]
+        i, j = i + 1, j + 1
+        if x.startswith(b'%5d  ' % (number + 1)):
+            number += 1
         if x == y:
             continue
         m = MARKER.search(x)
         if m is None or not y.startswith(x[:m.start()].rstrip(b' ')):
             return False
-    return True
+        read = text_at if '-A' in args else dump_at
+        da, i = read(la, i, number)
+        db, j = read(lb, j, number)
+        if not da.endswith(db):
+            return False
+    return i == len(la) and j == len(lb)
 
 
 def check(job):
@@ -335,7 +362,7 @@ def check(job):
             return 'orig-crash', (number, name, args, a[0], crash_summary(a[2]), data)
         a = a[:2]
         b = run(port, args, path)[:2]
-        if a == b or layout_only(args, a, b):
+        if a == b or cut_early(args, a, b):
             return 'same', None
         la, lb = a[1].split(b'\n'), b[1].split(b'\n')
         first = next((i for i, (x, y) in enumerate(zip(la, lb)) if x != y),
@@ -356,8 +383,8 @@ def main():
     ap.add_argument('--port', default=os.path.join(proj, 'target', 'wsl', 'release', 'tcpdump'))
     ap.add_argument('--case', type=int, help='run only this case of the seed and keep its file')
     ap.add_argument('--smb', action='store_true', help='compare the builds with the SMB printer')
-    # A public CI log shows neither the seed nor the crashes of the original:
-    # with them anyone could rebuild a capture that crashes the original.
+    # The public CI log shows only counts. The results go into an encrypted
+    # artifact, see .github/workflows/fuzz.yml.
     ap.add_argument('--quiet', action='store_true', help='print only the counts of cases and findings')
     opts = ap.parse_args()
     if opts.orig is None:

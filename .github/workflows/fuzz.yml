@@ -69,7 +69,7 @@ jobs:
           MINUTES: ${{ inputs.minutes || '170' }}
         run: python3 -I maint/fuzz.py --quiet --minutes "$MINUTES" --port target/release/tcpdump
       # The artifact of a public repository can be downloaded by anyone, so the
-      # findings and the crashes of the original go into it encrypted. A random
+      # results go into it encrypted. A random
       # key encrypts them, and the public key in maint/fuzz-public.pem encrypts
       # that key. The private key stays with the author, so the job has no
       # secret that could open the results. maint/fuzz-open.sh opens them.

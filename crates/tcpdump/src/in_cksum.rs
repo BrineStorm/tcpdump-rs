@@ -86,12 +86,11 @@ fn in_cksum_short(pieces: &[&[u8]]) -> u16 {
     !(sum as u16)
 }
 
-/// in_cksum.c, in_cksum, step by step, for a run long enough that its sum
-/// wraps. The original adds the 16-bit words of host order in an int and
-/// folds the sum only at some ends of the pieces, so a run of more than
-/// 128 KiB loses the bits that overflow the int. The pieces are taken to
-/// start at even addresses, as the headers and the packet buffer of tcpdump
-/// do.
+/// in_cksum.c, in_cksum, step by step, for a long run. The original adds
+/// the 16-bit words of host order in 32 bits and folds the sum at some ends
+/// of the pieces, and the value of a run of more than 128 KiB depends on
+/// those steps. The pieces are taken to start at even addresses, as the
+/// headers and the packet buffer of tcpdump do.
 fn in_cksum_wrapping(pieces: &[&[u8]]) -> u16 {
     fn reduce(sum: &mut u32) {
         *sum = (*sum & 0xffff) + (*sum >> 16);
@@ -181,7 +180,7 @@ mod tests {
     ];
 
     #[test]
-    fn a_long_run_overflows_the_sum_of_the_original() {
+    fn a_long_run_sums_in_the_steps_of_the_original() {
         // 65540 words of 0xffff sum to 0 in one's complement. The int of
         // in_cksum.c is not folded inside a piece whose length is a
         // multiple of 8, so it wraps to 196604, the final fold gives 65534,

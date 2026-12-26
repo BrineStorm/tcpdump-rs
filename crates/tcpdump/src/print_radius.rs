@@ -1172,7 +1172,7 @@ fn print_attr_strange(ndo: &mut Netdissect, data: &[u8], length: u32, code: u8) 
             print_hex(ndo, data, 10, 4)
         }
         ARAP_CHALLENGE_RESP => {
-            // The message of the original names the wrong comparison.
+            // The condition and the text are those of the original.
             if length < 8 {
                 return nd_print!(ndo, "ERROR: length {length} != 8");
             }

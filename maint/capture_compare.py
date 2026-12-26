@@ -152,8 +152,7 @@ TUNNELS = [
 # The command lines on the log groups and queues of netfilter, when nft is
 # there. A group or a queue takes one program, so the port and the original
 # capture one after the other.
-# A small snapshot length on nflog is not here. The kernel sends a batch of
-# messages that recv cuts, and libpcap then reads past its buffer.
+# The small snapshot length is compared on nfqueue.
 NETFILTER_CASES = [
     ["-i", "nflog:5"],
     ["-i", "nflog:5", "-v", "-xx"],
