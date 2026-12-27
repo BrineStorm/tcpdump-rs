@@ -4,6 +4,7 @@
 
 - Reading and printing take less CPU time, most of all with `-X`
 - Checksums of IPv6 jumbograms match the original
+- Captures from the loopback, IPsec and pf interfaces of OpenBSD print their packets
 - Refactoring, optimizations and security improvements
 - Updated docs and tests
 

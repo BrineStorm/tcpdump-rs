@@ -5,7 +5,7 @@ use std::ffi::{CStr, CString, c_char, c_int, c_uint, c_void};
 use std::ptr::{self, NonNull};
 use std::sync::OnceLock;
 
-use crate::{Device, Header, Next, Stats};
+use crate::{Device, Header, Next, Stats, dlt};
 
 /// pcap/pcap.h, PCAP_ERRBUF_SIZE.
 const PCAP_ERRBUF_SIZE: usize = 256;
@@ -306,7 +306,7 @@ impl Capture {
 
     /// pcap_set_datalink.
     pub fn set_datalink(&self, dlt: i32) -> i32 {
-        self.set(self.api.pcap_set_datalink, dlt)
+        self.set(self.api.pcap_set_datalink, dlt::to_system(dlt))
     }
 
     /// pcap_can_set_rfmon, 1 when the interface has a monitor mode.
@@ -317,7 +317,8 @@ impl Capture {
 
     /// pcap_list_datalinks. The error is the text of pcap_geterr.
     pub fn list_datalinks(&self) -> Result<Vec<i32>, String> {
-        self.list(self.api.pcap_list_datalinks, self.api.pcap_free_datalinks)
+        let list = self.list(self.api.pcap_list_datalinks, self.api.pcap_free_datalinks)?;
+        Ok(list.into_iter().map(dlt::from_system).collect())
     }
 
     /// pcap_setdirection, with a `pcap_direction_t`.
@@ -397,7 +398,7 @@ impl Capture {
     /// pcap_datalink.
     pub fn datalink(&self) -> i32 {
         // SAFETY: the handle is open.
-        unsafe { (self.api.pcap_datalink)(self.handle.as_ptr()) }
+        dlt::from_system(unsafe { (self.api.pcap_datalink)(self.handle.as_ptr()) })
     }
 
     /// pcap_snapshot.
@@ -410,14 +411,14 @@ impl Capture {
     pub fn datalink_val_to_name(&self, dlt: i32) -> Option<String> {
         // SAFETY: the function takes any value.
         self.api
-            .text(unsafe { (self.api.pcap_datalink_val_to_name)(dlt) })
+            .text(unsafe { (self.api.pcap_datalink_val_to_name)(dlt::to_system(dlt)) })
     }
 
     /// pcap_datalink_val_to_description.
     pub fn datalink_val_to_description(&self, dlt: i32) -> Option<String> {
         // SAFETY: the function takes any value.
         self.api
-            .text(unsafe { (self.api.pcap_datalink_val_to_description)(dlt) })
+            .text(unsafe { (self.api.pcap_datalink_val_to_description)(dlt::to_system(dlt)) })
     }
 
     /// pcap_lookupnet, the network and the netmask of a device.

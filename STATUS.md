@@ -249,7 +249,8 @@ programs written by hand pass, 2 more are skipped.
   other 32-bit Unix systems and on x32 and riscv32 Linux, where the C bindings of the port are
   unchecked. `ci.yml` runs the tests on 64-bit Linux, 32-bit Linux with musl, with the SMB
   printer, on macOS, FreeBSD, NetBSD and OpenBSD, and captures on the loopback interface of
-  macOS and the BSDs. The libpcap of OpenBSD has no settings of the time stamps, so there the
+  macOS and the BSDs. The capture crate translates the link-layer types that have other numbers
+  on macOS and the BSDs. The libpcap of OpenBSD has no settings of the time stamps, so there the
   port captures with microseconds and refuses `--nano`, `-j` and `-J`.
 
 ## Known gaps
