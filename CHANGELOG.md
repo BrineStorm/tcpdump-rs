@@ -9,6 +9,7 @@
 - `cargo binstall tcpdump-rs` downloads the ready program of the release
 - Filters with `inbound`, `outbound`, `ifindex` and VLAN tests run in the Linux kernel like the original
 - Checksums of IPv6 jumbograms match the original
+- Captures from the loopback, IPsec and pf interfaces of OpenBSD print their packets
 
 ## 0.1.1
 
