@@ -80,19 +80,37 @@ pub fn bpf_filter(prog: &[BpfInsn], p: &[u8], wirelen: u32) -> u32 {
     bpf_filter_with_aux_data(prog, p, wirelen, None)
 }
 
-/// The VLAN tag that the Linux kernel took out of a received packet.
-/// pcap-int.h, pcap_bpf_aux_data.
+/// What the Linux kernel knows of a captured packet beside its bytes, for
+/// the special loads of its filters.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct AuxData {
-    /// 1 when the kernel took a tag out.
-    pub vlan_tag_present: u32,
-    /// The VLAN of the tag.
-    pub vlan_tag: u32,
+    /// The `PACKET_` type, such as `PACKET_OUTGOING`.
+    pub pkttype: u32,
+    /// The index of the interface.
+    pub ifindex: u32,
+    /// The VLAN tag that the kernel took out, with its priority.
+    pub vlan_tci: Option<u32>,
 }
 
-/// [`bpf_filter`] with the data of the special byte loads of the VLAN tag.
-/// libpcap knows them only as loads of a byte, and a halfword load of the
-/// tag drops the packet. bpf_filter.c, pcapint_filter_with_aux_data.
+impl AuxData {
+    /// The value of a special load from the offset `k`, which has the same
+    /// value for each size like in the kernel, see
+    /// Documentation/networking/filter.rst of Linux. None for another
+    /// offset.
+    fn load(&self, k: u32) -> Option<u32> {
+        match k.checked_sub(SKF_AD_OFF)? {
+            SKF_AD_PKTTYPE => Some(self.pkttype),
+            SKF_AD_IFINDEX => Some(self.ifindex),
+            SKF_AD_VLAN_TAG => Some(self.vlan_tci.unwrap_or_default()),
+            SKF_AD_VLAN_TAG_PRESENT => Some(u32::from(self.vlan_tci.is_some())),
+            _ => None,
+        }
+    }
+}
+
+/// [`bpf_filter`] with the data of the special loads. The first packets of
+/// a capture get the result that the kernel gives for the later ones.
+/// bpf_filter.c, pcapint_filter_with_aux_data.
 pub fn bpf_filter_with_aux_data(
     prog: &[BpfInsn],
     p: &[u8],
@@ -115,17 +133,11 @@ pub fn bpf_filter_with_aux_data(
         pc += 1;
         let k = insn.k;
         let branch = |taken: bool| usize::from(if taken { insn.jt } else { insn.jf });
-        if insn.code == BPF_LD | BPF_B | BPF_ABS
-            && (k == SKF_AD_OFF + SKF_AD_VLAN_TAG || k == SKF_AD_OFF + SKF_AD_VLAN_TAG_PRESENT)
+        if let Some(aux) = aux
+            && insn.code == BPF_LD | BPF_ABS | bpf_size(insn.code)
+            && let Some(special) = aux.load(k)
         {
-            let Some(aux) = aux else {
-                return 0;
-            };
-            a = if k == SKF_AD_OFF + SKF_AD_VLAN_TAG {
-                aux.vlan_tag
-            } else {
-                aux.vlan_tag_present
-            };
+            a = special;
             continue;
         }
         // A load from the packet, `None` past its end.
@@ -325,21 +337,39 @@ mod tests {
     }
 
     #[test]
-    fn the_vlan_loads_read_the_aux_data_as_bytes_only() {
-        let aux = AuxData {
-            vlan_tag_present: 1,
-            vlan_tag: 0x123,
+    fn the_special_loads_read_the_aux_data() {
+        let tagged = AuxData {
+            pkttype: 4,
+            ifindex: 0x12345,
+            vlan_tci: Some(0x2123),
         };
-        let present = SKF_AD_OFF + SKF_AD_VLAN_TAG_PRESENT;
-        let tag = SKF_AD_OFF + SKF_AD_VLAN_TAG;
-        let with = |code, k| {
-            let prog = [stmt(code, k), RET_A];
-            bpf_filter_with_aux_data(&prog, &[0; 4], 4, Some(&aux))
-        };
-        assert_eq!(with(BPF_LD | BPF_B | BPF_ABS, present), 1);
-        assert_eq!(with(BPF_LD | BPF_B | BPF_ABS, tag), 0x123);
-        // bpf_filter.c knows the tag only in a load of a byte.
-        assert_eq!(with(BPF_LD | BPF_H | BPF_ABS, tag), 0);
+        // net/core/filter.c of Linux, convert_bpf_extensions, takes the
+        // loads of each size.
+        for size in [BPF_W, BPF_H, BPF_B] {
+            let with = |aux: Option<&AuxData>, k| {
+                let prog = [stmt(BPF_LD | size | BPF_ABS, SKF_AD_OFF + k), RET_A];
+                bpf_filter_with_aux_data(&prog, &[9; 4], 4, aux)
+            };
+            assert_eq!(with(Some(&tagged), SKF_AD_PKTTYPE), 4);
+            assert_eq!(with(Some(&tagged), SKF_AD_IFINDEX), 0x12345);
+            assert_eq!(with(Some(&tagged), SKF_AD_VLAN_TAG), 0x2123);
+            assert_eq!(with(Some(&tagged), SKF_AD_VLAN_TAG_PRESENT), 1);
+            let plain = AuxData::default();
+            assert_eq!(with(Some(&plain), SKF_AD_VLAN_TAG_PRESENT), 0);
+            // Other offsets are past the end of the packet, and so is each
+            // of them for a packet of a file.
+            assert_eq!(with(Some(&tagged), SKF_AD_PKTTYPE + 1), 0);
+            assert_eq!(with(None, SKF_AD_IFINDEX), 0);
+        }
+        // An indexed load reads the packet.
+        let prog = [
+            stmt(BPF_LD | BPF_W | BPF_IND, SKF_AD_OFF + SKF_AD_IFINDEX),
+            RET_A,
+        ];
+        assert_eq!(
+            bpf_filter_with_aux_data(&prog, &[9; 4], 4, Some(&tagged)),
+            0
+        );
     }
 
     #[test]

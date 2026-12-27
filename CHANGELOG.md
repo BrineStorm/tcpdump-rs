@@ -8,6 +8,7 @@
 - The program of `-z` runs at the lowest priority, like in the original
 - `cargo binstall tcpdump-rs` downloads the ready program of the release
 - Filters with `inbound`, `outbound`, `ifindex` and VLAN tests run in the Linux kernel like the original
+- The same filters apply to the first packets of a capture on 64-bit Linux
 - Checksums of IPv6 jumbograms match the original
 - Captures from the loopback, IPsec and pf interfaces of OpenBSD print their packets
 

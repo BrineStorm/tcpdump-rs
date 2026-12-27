@@ -40,9 +40,20 @@ pub use capture::{Capture, break_loop, wake};
 
 /// A filter that the program runs on the data and the length of a packet.
 /// The own capture of Linux uses it when the kernel can't run the compiled
-/// program, and for the packets that came in before the filter. The third
-/// argument is the VLAN of a tag that the kernel took out of the packet.
-pub type Userland = Box<dyn Fn(&[u8], u32, Option<u16>) -> bool>;
+/// program, and for the packets that came in before the filter. A packet
+/// socket also gives what the kernel knows of the packet.
+pub type Userland = Box<dyn Fn(&[u8], u32, Option<PacketInfo>) -> bool>;
+
+/// What the Linux kernel knows of a packet beside its bytes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct PacketInfo {
+    /// Where the packet goes, `PACKET_OUTGOING` for one that the host sends.
+    pub pkttype: u8,
+    /// The index of its interface.
+    pub ifindex: i32,
+    /// The VLAN tag that the kernel took out of it, with its priority.
+    pub vlan_tci: Option<u16>,
+}
 
 /// A network interface that libpcap can capture from. The name and the
 /// description are in the code page of the system, since tcpdump does not

@@ -249,6 +249,8 @@ programs written by hand pass, 2 more are skipped.
 - A file of secrets for `-E` may name other files, up to 16 levels deep.
 - `--version` prints no OpenSSL version, since the cryptography of the port is its own.
 - The own capture on Linux prints a truncation marker for a message of the kernel that was cut.
+- `inbound`, `outbound` and `ifindex` of the own capture on Linux also match in filters that the
+  program runs itself, see [libpcap#1482](https://github.com/the-tcpdump-group/libpcap/issues/1482).
 
 ## Differences of the system
 
@@ -272,8 +274,6 @@ programs written by hand pass, 2 more are skipped.
 
 - `SIGUSR2` flushes the `-w` file at the next packet. The original flushes it at once, which
   shows when `-r -` reads from a slow pipe. The file is complete at the end in both.
-- The own Linux capture filters the first blocks of the ring in the program. There `inbound`,
-  `outbound`, `ifindex` and `vlan` with a number see only the bytes of the packet.
 - The interface monN of monitor mode may stay when the capture fails before its socket is ready.
 - The list of interfaces on Linux has what libpcap 1.11.1 built like the original lists. It
   leaves out D-Bus, Bluetooth and RDMA devices, which libpcap of the system still captures from.

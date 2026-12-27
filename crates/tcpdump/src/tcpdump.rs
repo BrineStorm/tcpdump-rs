@@ -1946,13 +1946,14 @@ fn run(
         let userland = fcode.clone();
         pd.setfilter(
             &program_code,
-            Box::new(move |data, wirelen, vlan| {
+            Box::new(move |data, wirelen, info| {
                 // pcap-linux.c, pcap_handle_packet_mmap.
-                let aux = AuxData {
-                    vlan_tag_present: u32::from(vlan.is_some()),
-                    vlan_tag: u32::from(vlan.unwrap_or_default()),
-                };
-                bpf_filter_with_aux_data(&userland, data, wirelen, Some(&aux)) != 0
+                let aux = info.map(|info| AuxData {
+                    pkttype: u32::from(info.pkttype),
+                    ifindex: info.ifindex as u32,
+                    vlan_tci: info.vlan_tci.map(u32::from),
+                });
+                bpf_filter_with_aux_data(&userland, data, wirelen, aux.as_ref()) != 0
             }),
         )
         .map_err(|message| error(err, program, &message))?;

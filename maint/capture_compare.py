@@ -3,7 +3,8 @@
 
 Both programs capture the same traffic at the same time, once for each
 command line of CASES, and have to give the same output, the same messages
-with the counters, and the same exit status. The traffic goes over
+with the counters, and the same exit status. For the filters of SELECTED the
+expected output is a part of what the original prints. The traffic goes over
 a loopback interface and a veth pair of a network namespace of its own, so
 nothing else is in it. A mount namespace of its own lets it mount the sysfs
 of that network namespace, where libpcap looks for wireless interfaces.
@@ -28,7 +29,22 @@ import time
 # A filter with more instructions than the kernel takes, so the programs run
 # it themselves.
 LONG = "vlan 7 and not (" + " or ".join(
-    f"ether host 2:0:0:0:{i >> 8:x}:{i & 255:x}" for i in range(600)) + ")"
+    f"ether host 2:0:0:1:{i >> 8:x}:{i & 255:x}" for i in range(600)) + ")"
+
+# Filters on what the kernel knows of a packet beside its bytes. The port
+# gets the first command line and the original the second. The lines of the
+# original with the text are the output that the port has to give. For the
+# direction and the interface see libpcap issue 1482.
+SELECTED = [
+    (["-i", "v0", "-e", "inbound"], ["-i", "v0", "-e", "-Q", "in"], b""),
+    (["-i", "v0", "-e", "outbound"], ["-i", "v0", "-e", "-Q", "out"], b""),
+    (["-i", "v0", "-e", "ifindex 1"], ["-i", "v0", "-e"], b"no such text"),
+    (["-i", "v0", "-e", "not ifindex 1"], ["-i", "v0", "-e"], b""),
+    (["-i", "v0", "-e", "vlan 7"], ["-i", "v0", "-e"], b" vlan 7,"),
+    (["-i", "v0", "-e", "vlan 7", "--immediate-mode"], ["-i", "v0", "-e"], b" vlan 7,"),
+    (["-i", "v0", "-e", LONG], ["-i", "v0", "-e"], b" vlan 7,"),
+    (["-i", "v0", "-e", "--immediate-mode", LONG], ["-i", "v0", "-e"], b" vlan 7,"),
+]
 
 # The command lines, without -n and -t.
 CASES = [
@@ -51,13 +67,7 @@ CASES = [
     ["-i", "v0", "-c", "4", "--immediate-mode"],
     ["-i", "v0", "ip"],
     ["-i", "v0", "-e", "vlan"],
-    ["-i", "v0", "-e", "vlan 7"],
-    ["-i", "v0", "-e", "vlan 7", "--immediate-mode"],
-    ["-i", "v0", "-e", "inbound"],
-    ["-i", "v0", "-e", "outbound"],
     ["-i", "v0", "udp port 9"],
-    ["-i", "v0", "-e", LONG],
-    ["-i", "v0", "-e", "--immediate-mode", LONG],
     ["-i", "lo"],
     ["-i", "lo", "-e", "-v", "-s", "0", "greater 9000"],
     ["-i", "lo", "-e", "--immediate-mode", "icmp or udp"],
@@ -562,12 +572,25 @@ def wireless_captures(exes, cases):
     return [args for args, pair in zip(cases, results) if not compare(args, *pair)]
 
 
+def compare_selected(text, ours, theirs):
+    """The results of a case of SELECTED for compare. The counters of the
+    kernel depend on its filter, so of the messages only the number of
+    captured packets is in them. An interrupted program ends with an empty
+    line."""
+    lines = [line for line in theirs[1].splitlines(True) if line.strip() and text in line]
+    captured = re.findall(rb"^\d+ packets? captured$", ours[2], re.M)
+    count = b"%d packet%s captured" % (len(lines), b"" if len(lines) == 1 else b"s")
+    return (ours[0], ours[1], b"\n".join(captured)), (theirs[0], b"".join(lines) + b"\n", count)
+
+
 def captures(exes, cases):
-    """Runs all cases on the same traffic. Gives those that differ."""
+    """Runs all cases and those of SELECTED on the same traffic. Gives the
+    ones that differ."""
     subprocess.run("ip link add off0 type dummy; ip link add gone0 type dummy;"
                    "ip link set off0 up; ip link set gone0 up", shell=True, check=True)
     runs = [[Run(exe, args) for exe in exes] for args in cases]
-    for pair in runs:
+    selected = [[Run(exes[0], args), Run(exes[1], whole)] for args, whole, _ in SELECTED]
+    for pair in runs + selected:
         for run in pair:
             run.wait_ready()
     # The blocks of the ring end one second after their first packets, so
@@ -582,8 +605,14 @@ def captures(exes, cases):
         for run in pair:
             if run.process.poll() is None:
                 run.process.send_signal(STOPPED_BY.get(tuple(args), signal.SIGINT))
-    return [args for args, pair in zip(cases, runs)
-            if not compare(args, *(run.result() for run in pair))]
+    for pair in selected:
+        for run in pair:
+            if run.process.poll() is None:
+                run.process.send_signal(signal.SIGINT)
+    bad = [args for args, pair in zip(cases, runs)
+           if not compare(args, *(run.result() for run in pair))]
+    return bad + [args for (args, _, text), pair in zip(SELECTED, selected)
+                  if not compare(args, *compare_selected(text, *(r.result() for r in pair)))]
 
 
 SIGNALS = ["-i", "v0", "-w", "FILE", "then SIGUSR2 and SIGUSR1"]
@@ -714,7 +743,7 @@ def main():
 
     bad = [args for args in errors
            if not compare(args, *(Run(exe, args).result() for exe in exes))]
-    total = len(errors) + len(cases)
+    total = len(errors) + len(cases) + len(SELECTED)
     command = nft()
     if command and all(subprocess.run([*command, *rule.split()]).returncode == 0
                        for rule in NETFILTER_RULES):

@@ -125,7 +125,7 @@ use crate::ring::{
 };
 use crate::{
     Header, Next, PCAP_ERROR, PCAP_ERROR_CAPTURE_NOTSUP, PCAP_ERROR_NO_SUCH_DEVICE,
-    PCAP_ERROR_PERM_DENIED, PCAP_WARNING, PCAP_WARNING_PROMISC_NOTSUP, Stats,
+    PCAP_ERROR_PERM_DENIED, PCAP_WARNING, PCAP_WARNING_PROMISC_NOTSUP, PacketInfo, Stats,
 };
 
 // pcap/pcap.h, the statuses that only this module gives.
@@ -1860,11 +1860,16 @@ impl Active {
             && let Some(filter) = &self.userland
         {
             // The program runs on the packet with its cooked header and
-            // without the VLAN tag, which it gets in the auxiliary data. The
+            // without the VLAN tag, which it gets apart from the bytes. The
             // length leaves the header out.
             let from = HEADROOM - self.cooked_len();
             let data = self.buf.get(from..HEADROOM + frame.snaplen)?;
-            if !filter(data, frame.len, frame.vlan.map(|(tci, _)| tci & 0x0fff)) {
+            let info = PacketInfo {
+                pkttype: frame.sll.pkttype,
+                ifindex: frame.sll.ifindex,
+                vlan_tci: frame.vlan.map(|(tci, _)| tci),
+            };
+            if !filter(data, frame.len, Some(info)) {
                 return None;
             }
         }
@@ -2879,12 +2884,16 @@ pub(crate) mod tests {
         let mut ring = Ring::fake(true, 3);
         let mut tagged = Sent::new(&[1; 40]);
         (tagged.tci, tagged.len) = (0x2007, 60);
+        tagged.sll = [17, 0, 8, 0, 7, 0, 0, 0, 1, 0, 4, 6, 1, 2, 3, 4, 5, 6, 0, 0];
         ring.fill(0, &[Sent::new(&[2; 40]), tagged, Sent::new(&[1; 40])]);
         ring.fill(1, &[Sent::new(&[2; 41])]);
         let mut capture = capture(ring, DLT_EN10MB, false);
         let a = capture.active.as_mut().unwrap();
-        a.userland = Some(Box::new(|data, len, vlan| {
-            data == [1; 40] && len == 60 && vlan == Some(7)
+        a.userland = Some(Box::new(|data, len, info| {
+            let info = info.unwrap();
+            data == [1; 40]
+                && len == 60
+                && (info.pkttype, info.ifindex, info.vlan_tci) == (4, 7, Some(0x2007))
         }));
         a.filter_in_userland = true;
         a.blocks_to_filter_in_userland = 1;
