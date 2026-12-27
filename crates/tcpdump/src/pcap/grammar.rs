@@ -621,7 +621,7 @@ static IEEE80211_TYPE_SUBTYPES: &[(i32, &[Tok])] = &[
     (0x08, IEEE80211_DATA_SUBTYPES),
 ];
 
-/// `pflog_reasons`, with the entries that every system has.
+/// `pflog_reasons`. pflog.h has values that only some systems define.
 static PFLOG_REASONS: &[Tok] = &[
     (0, "match"),
     (1, "bad-offset"),
@@ -638,9 +638,19 @@ static PFLOG_REASONS: &[Tok] = &[
     (12, "state-limit"),
     (13, "src-limit"),
     (14, "synproxy"),
+    #[cfg(target_os = "freebsd")]
+    (15, "map-failed"),
+    #[cfg(target_os = "netbsd")]
+    (15, "state-locked"),
+    #[cfg(target_os = "openbsd")]
+    (15, "translate"),
+    #[cfg(target_os = "openbsd")]
+    (16, "no-route"),
+    #[cfg(target_vendor = "apple")]
+    (15, "dummynet"),
 ];
 
-/// `pflog_actions`, with the entries that every system has.
+/// `pflog_actions`.
 static PFLOG_ACTIONS: &[Tok] = &[
     (0, "pass"),
     (0, "accept"),
@@ -655,6 +665,26 @@ static PFLOG_ACTIONS: &[Tok] = &[
     (8, "rdr"),
     (9, "nordr"),
     (10, "synproxy-drop"),
+    #[cfg(target_os = "freebsd")]
+    (11, "defer"),
+    #[cfg(target_os = "openbsd")]
+    (11, "defer"),
+    #[cfg(target_os = "openbsd")]
+    (12, "match"),
+    #[cfg(target_os = "openbsd")]
+    (13, "divert"),
+    #[cfg(target_os = "openbsd")]
+    (14, "rt"),
+    #[cfg(target_os = "openbsd")]
+    (15, "afrt"),
+    #[cfg(target_vendor = "apple")]
+    (11, "dummynet"),
+    #[cfg(target_vendor = "apple")]
+    (12, "nodummynet"),
+    #[cfg(target_vendor = "apple")]
+    (13, "nat64"),
+    #[cfg(target_vendor = "apple")]
+    (14, "nonat64"),
 ];
 
 /// The names of the `dir` rule, with `IEEE80211_FC1_DIR_*`.
@@ -1811,6 +1841,7 @@ fn build() -> (Tables, usize, usize) {
 mod tests {
     use super::super::scanner::KEYWORDS;
     use super::*;
+    use crate::upstream_test::of_this_system;
     use std::collections::BTreeSet;
 
     fn source(file: &str) -> String {
@@ -2072,15 +2103,15 @@ mod tests {
         }
     }
 
-    /// Reads a table `{ value, name }` of grammar.y.in up to its end or to
-    /// the entries of particular systems.
+    /// Reads a table `{ value, name }` of grammar.y.in with the entries of
+    /// this system.
     fn source_table(name: &str, defines: &BTreeMap<String, i64>) -> Vec<(i64, String)> {
-        let text = source("grammar.y.in");
+        let text = of_this_system(&source("grammar.y.in"));
         let start = text.find(&format!("{name}[] = {{")).expect(name);
         let mut out = Vec::new();
         for line in text.get(start..).unwrap_or_default().lines().skip(1) {
             let line = line.split("/*").next().unwrap_or_default().trim();
-            if line.starts_with("{ 0, NULL }") || line.starts_with("#if") {
+            if line.starts_with("{ 0, NULL }") {
                 break;
             }
             let entry = line.trim_end_matches(',').trim_matches(['{', '}']);

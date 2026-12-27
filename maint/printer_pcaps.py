@@ -455,7 +455,8 @@ def pflog():
         header(2) + udp_ipv4(),
         header(24, 0, 3, 2, 4, ruleset=b'anchor') + udp_ipv6(),
         header(28, 10, 14, 0) + udp_ipv6(),
-        header(30, 11, 15, 3, length=70) + udp_ipv6(),
+        # Values that no system of pflog.h has.
+        header(30, 16, 17, 4, length=70) + udp_ipv6(),
         header(99, 2, 99, 9) + b'payload',
         header(2, length=60) + udp_ipv4(),
         header(2, length=200)[:100],

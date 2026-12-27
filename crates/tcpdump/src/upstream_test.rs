@@ -95,6 +95,51 @@ pub fn c_strings<'a>(source: &'a str, name: &str) -> Vec<&'a str> {
         .collect()
 }
 
+/// The macro that the compilers of a system define.
+const SYSTEM_MACROS: [(&str, bool); 4] = [
+    ("__FreeBSD__", cfg!(target_os = "freebsd")),
+    ("__NetBSD__", cfg!(target_os = "netbsd")),
+    ("__OpenBSD__", cfg!(target_os = "openbsd")),
+    ("__APPLE__", cfg!(target_vendor = "apple")),
+];
+
+/// A C source without the lines of other systems, those in the branches of
+/// `#if defined(__FreeBSD__)` and the like. Other conditions stay.
+pub fn of_this_system(source: &str) -> String {
+    let condition = |line: &str| {
+        let name = line.split_once("defined(")?.1.strip_suffix(')')?;
+        let (_, ours) = SYSTEM_MACROS.iter().find(|(macro_, _)| *macro_ == name)?;
+        Some(*ours)
+    };
+    let mut out = String::new();
+    // For each open condition, whether its branch is of this system. None
+    // is a condition that says nothing of the system.
+    let mut open: Vec<Option<bool>> = Vec::new();
+    for line in source.lines() {
+        let directive = line.trim();
+        if directive.starts_with("#if") {
+            open.push(condition(directive));
+            if open.last() != Some(&None) {
+                continue;
+            }
+        } else if let Some(Some(ours)) = open.last_mut() {
+            if directive.starts_with("#elif") {
+                *ours = condition(directive).expect("a system");
+                continue;
+            }
+            assert!(!directive.starts_with("#else"), "{line}");
+        }
+        if directive.starts_with("#endif") && open.pop().flatten().is_some() {
+            continue;
+        }
+        if !open.contains(&Some(false)) {
+            out.push_str(line);
+            out.push('\n');
+        }
+    }
+    out
+}
+
 /// The rows `{ VALUE, "text" }` of the `struct tok` table `table` in a C
 /// source. The closing row with NULL has no text and is left out.
 pub fn c_table<'a>(source: &'a str, table: &str) -> Vec<(&'a str, &'a str)> {

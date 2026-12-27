@@ -11,6 +11,7 @@
 - The same filters apply to the first packets of a capture on 64-bit Linux
 - Checksums of IPv6 jumbograms match the original
 - Captures from the loopback, IPsec and pf interfaces of OpenBSD print their packets
+- The pf actions and reasons of FreeBSD, NetBSD, OpenBSD and macOS are named there and work in filters
 
 ## 0.1.1
 

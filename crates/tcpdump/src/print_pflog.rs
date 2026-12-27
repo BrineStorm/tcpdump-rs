@@ -49,11 +49,11 @@ const DIR: usize = 60;
 
 /// pflog.h, MIN_PFLOG_HDRLEN.
 const MIN_PFLOG_HDRLEN: u32 = 61;
-/// The size of struct pfloghdr outside the BSDs, which the expected
-/// outputs come from.
+/// The size of struct pfloghdr without the fields that FreeBSD and OpenBSD
+/// add, which are not printed.
 const PFLOGHDR_LEN: usize = 64;
 
-// The tables leave out the values that only some of the BSDs define.
+// pflog.h has values that only some systems define.
 const PF_REASONS: &[(u8, &str)] = &[
     (0, "0(match)"),
     (1, "1(bad-offset)"),
@@ -70,6 +70,16 @@ const PF_REASONS: &[(u8, &str)] = &[
     (12, "12(state-limit)"),
     (13, "13(src-limit)"),
     (14, "14(synproxy)"),
+    #[cfg(target_os = "freebsd")]
+    (15, "15(map-failed)"),
+    #[cfg(target_os = "netbsd")]
+    (15, "15(state-locked)"),
+    #[cfg(target_os = "openbsd")]
+    (15, "15(translate)"),
+    #[cfg(target_os = "openbsd")]
+    (16, "16(no-route)"),
+    #[cfg(target_vendor = "apple")]
+    (15, "15(dummynet)"),
 ];
 
 const PF_ACTIONS: &[(u8, &str)] = &[
@@ -84,9 +94,37 @@ const PF_ACTIONS: &[(u8, &str)] = &[
     (8, "rdr"),
     (9, "nordr"),
     (10, "synproxy-drop"),
+    #[cfg(target_os = "freebsd")]
+    (11, "defer"),
+    #[cfg(target_os = "freebsd")]
+    (12, "match"),
+    #[cfg(target_os = "openbsd")]
+    (11, "defer"),
+    #[cfg(target_os = "openbsd")]
+    (12, "match"),
+    #[cfg(target_os = "openbsd")]
+    (13, "divert"),
+    #[cfg(target_os = "openbsd")]
+    (14, "rt"),
+    #[cfg(target_os = "openbsd")]
+    (15, "afrt"),
+    #[cfg(target_vendor = "apple")]
+    (11, "dummynet"),
+    #[cfg(target_vendor = "apple")]
+    (12, "nodummynet"),
+    #[cfg(target_vendor = "apple")]
+    (13, "nat64"),
+    #[cfg(target_vendor = "apple")]
+    (14, "nonat64"),
 ];
 
-const PF_DIRECTIONS: &[(u8, &str)] = &[(0, "in/out"), (1, "in"), (2, "out")];
+const PF_DIRECTIONS: &[(u8, &str)] = &[
+    (0, "in/out"),
+    (1, "in"),
+    (2, "out"),
+    #[cfg(target_os = "openbsd")]
+    (3, "fwd"),
+];
 
 fn unknown(v: u8) -> String {
     format!("unkn({v})")
@@ -156,4 +194,28 @@ pub fn pflog_if_print(ndo: &mut Netdissect, h: &PacketHeader, p: &[u8]) -> Print
     }
     ndo.ll_hdr_len = ndo.ll_hdr_len.wrapping_add(hdrlen);
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::upstream_test::{c_defines, c_table_values, of_this_system, read, values};
+
+    #[test]
+    fn tables_match_the_original() {
+        let header = read("pflog.h");
+        let source = of_this_system(&read("print-pflog.c"));
+        let defines = c_defines(&header);
+        for (name, table) in [
+            ("pf_reasons", PF_REASONS),
+            ("pf_actions", PF_ACTIONS),
+            ("pf_directions", PF_DIRECTIONS),
+        ] {
+            assert_eq!(
+                values(table),
+                c_table_values(&source, name, &defines),
+                "{name}"
+            );
+        }
+    }
 }
