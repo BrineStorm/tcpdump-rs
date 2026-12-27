@@ -566,7 +566,7 @@ fn regressions_match_the_original() {
 /// of the original.
 #[test]
 fn cves_without_original_tests_match_the_original() {
-    assert_eq!(run_extra_cases("cve"), 12);
+    assert_eq!(run_extra_cases("cve"), 14);
 }
 
 /// The tests of the original reach little of the SMB printer.
@@ -575,7 +575,7 @@ fn cves_without_original_tests_match_the_original() {
 #[cfg(feature = "smb")]
 #[test]
 fn smb_matches_the_original() {
-    assert_eq!(run_extra_cases("smb"), 6);
+    assert_eq!(run_extra_cases("smb"), 7);
 }
 
 #[test]
@@ -756,8 +756,9 @@ fn cve_numbers(text: &str) -> BTreeSet<String> {
 
 /// `tests/CVE.txt`, which `maint/cve_corpus.py` writes from the history of
 /// the original, names a line for every CVE of its CHANGES file and of its
-/// commit messages with the tests that came with the fix. Each of those tests passes, in the build
-/// with SMB or without it, unless both builds skip it.
+/// commit messages with the tests that came with the fix or that this
+/// project has for it. Each test of the original passes, in the build with
+/// SMB or without it, unless both builds skip it.
 #[test]
 fn tests_of_fixed_cves_pass() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
@@ -790,8 +791,16 @@ fn tests_of_fixed_cves_pass() {
             "ENABLE_SMB",
         ],
     ];
+    let unit_tests = read("crates/tcpdump/src/tcpdump.rs");
     for line in corpus.lines() {
         for test in line.split_whitespace().skip(1).filter(|&t| t != "-") {
+            if let Some(name) = test.strip_prefix("unit/") {
+                assert!(
+                    unit_tests.contains(&format!("    #[test]\n    fn {name}() {{")),
+                    "{line}: no test {test}"
+                );
+                continue;
+            }
             // A capture of this project, which the tests of its folder run.
             if let Some((dir, name)) = test.split_once('/') {
                 let listed = read(&format!("tests/{dir}/CASES"));

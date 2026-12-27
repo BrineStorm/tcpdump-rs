@@ -12,7 +12,7 @@ it with the CVE named in the subject, or when a comment of TESTLIST names
 the CVE just before the test. Commits of every branch count, since the
 fixes of 4.9.3 went to their own branch first. Captures of this project
 for CVEs whose fixes came without a test are named with their folder, such
-as cve/ppp-hdlc. The output has a line per CVE of CHANGES or of a commit
+as cve/ppp-hdlc, and the unit tests of tcpdump.rs with unit/. The output has a line per CVE of CHANGES or of a commit
 message, the CVE first, then its tests, or a dash when it has none.
 """
 import collections
@@ -126,6 +126,18 @@ MANUAL = {
     'CVE-2017-5202': {'cve/clnp', 'cve/clnp-v'},
     # 496be873 "BOOTP: Add a bounds check". A capture of maint/cve_pcaps.py.
     'CVE-2017-5203': {'cve/bootp', 'cve/bootp-v'},
+    # 0db4dcaf "pass correct caplen value to ether_print()". A capture of
+    # maint/cve_pcaps.py.
+    'CVE-2017-5342': {'cve/tunnels', 'cve/tunnels-v'},
+    # 7ade781c "Fix -V to fail invalid input safely".
+    'CVE-2018-14879': {'unit/the_list_of_v_gives_one_name_a_line'},
+    # faf8fb70, as ad7c25bc says, about the file of -F.
+    'CVE-2018-16301': {'unit/a_filter_file_over_two_gibibytes_is_refused'},
+    # 96480ab9 "(for 4.9.3) SMB: Add two missing bounds checks", tests in
+    # 4bfd71ee.
+    'CVE-2018-16451': {'smb_print_trans-oobr1', 'smb_print_trans-oobr2'},
+    # 42857bd6 "SMB: prevent stack exhaustion". A capture of maint/smb_pcaps.py.
+    'CVE-2018-16452': {'smb/lists-vvv'},
 }
 
 linked = collections.defaultdict(set, {cve: set(t) for cve, t in MANUAL.items()})

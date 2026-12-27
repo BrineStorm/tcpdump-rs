@@ -40,7 +40,7 @@ CVE-2017-5203 cve/bootp cve/bootp-v
 CVE-2017-5204 ipv6hdr-heapoverflow ipv6hdr-heapoverflow-v
 CVE-2017-5205 ikev2pI2-segfault ikev2pI2-segfault-v
 CVE-2017-5341 -
-CVE-2017-5342 -
+CVE-2017-5342 cve/tunnels cve/tunnels-v
 CVE-2017-5482 q933-heapoverflow-2
 CVE-2017-5483 snmp-heapoverflow-1 snmp-heapoverflow-2
 CVE-2017-5484 atm-heapoverflow
@@ -149,7 +149,7 @@ CVE-2018-14467 bgp-bgp_capabilities_print-oobr-2
 CVE-2018-14468 frf16_magic_ie-oobr
 CVE-2018-14469 isakmp-ikev1_n_print-oobr
 CVE-2018-14470 babel_update_oobr
-CVE-2018-14879 -
+CVE-2018-14879 unit/the_list_of_v_gives_one_name_a_line
 CVE-2018-14880 ospf6_print_lshdr-oobr
 CVE-2018-14881 bgp-bgp_capabilities_print-oobr-1
 CVE-2018-14882 dio02 dio03 icmp6_mobileprefix_asan icmp6_nodeinfo_oobr rpl-dao-oobr
@@ -158,9 +158,9 @@ CVE-2018-16228 hncp_prefix-oobr
 CVE-2018-16229 dccp_options-oobr
 CVE-2018-16230 bgp_mp_reach_nlri-oobr
 CVE-2018-16300 cve/bgp-attr-set-v
-CVE-2018-16301 -
-CVE-2018-16451 -
-CVE-2018-16452 -
+CVE-2018-16301 unit/a_filter_file_over_two_gibibytes_is_refused
+CVE-2018-16451 smb_print_trans-oobr1 smb_print_trans-oobr2
+CVE-2018-16452 smb/lists-vvv
 CVE-2019-15166 lmp-lmp_print_data_link_subobjs-oobr lmpv1_busyloop
 CVE-2019-15167 vrrp-vrrp_print-oobr-2
 CVE-2023-1801 smb/tcp445-vvv

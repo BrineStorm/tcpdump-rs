@@ -223,9 +223,9 @@ programs written by hand pass, 2 more are skipped.
   the simulated radios of mac80211_hwsim, and `ci.yml` runs it.
 - CVEs. `maint/cve_corpus.py` links each CVE of the CHANGES file and the commits of the
   original to the tests that came with its fix and writes `tests/CVE.txt`. `maint/cve_pcaps.py`
-  writes captures in `tests/cve` for fixes that came without a test. 160 of the 167 CVEs have
-  tests, and a test checks that all of them pass. Five others are about `-V`, `-F` and SMB code
-  that no packet reaches, and two about OTV, which the original no longer decodes.
+  writes captures in `tests/cve` for fixes that came without a test. 165 of the 167 CVEs have
+  tests, and a test checks that all of them pass. The other two are CVE-2017-5341 about OTV,
+  which the original no longer decodes, and CVE-2018-10103 about SMB.
 - Fuzzing. `maint/fuzz.py` damages the captures of the tests of the original and of this
   project, pcapng included, with the options `-T`, `-M` and `-E` of their tests. It compares
   the port with a build of the original that has AddressSanitizer. `maint/fuzz_cov.py` reports

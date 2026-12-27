@@ -1,0 +1,217 @@
+    1  1970-01-01 00:16:40.000000 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 115)
+    10.0.0.1.40000 > 10.0.0.2.445: Flags [P.], cksum 0x0000 (incorrect -> 0x4e38), seq 1:76, ack 1, win 8192, length 75 
+SMB PACKET: SMBnegprot (REQUEST)
+SMB Command   =  0x72
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=36
+Dialect=PC NETWORK PROGRAM 1.0
+Dialect=NT LM 0.12
+
+    2  1970-01-01 00:16:41.000001 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 115)
+    10.0.0.1.40000 > 10.0.0.2.445: Flags [P.], seq 0:75, ack 1, win 8192, length 75 WARNING: Short packet. Try increasing the snap length by 5
+
+SMB PACKET: SMBnegprot (REQUEST)
+SMB Command   =  0x72
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=36
+Dialect=PC NETWORK PROGRAM 1.0
+Dialect= [|smb]
+    3  1970-01-01 00:16:42.000002 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 115)
+    10.0.0.1.40000 > 10.0.0.2.445: Flags [P.], seq 0:75, ack 1, win 8192, length 75 WARNING: Short packet. Try increasing the snap length by 5
+
+SMB PACKET: SMBnegprot (REQUEST)
+SMB Command   =  0x72
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=36
+Dialect=PC NETWORK PROGRAM 1.0
+Dialect= [|smb]
+    4  1970-01-01 00:16:43.000003 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 115)
+    10.0.0.1.40000 > 10.0.0.2.445: Flags [P.], seq 0:75, ack 1, win 8192, length 75 WARNING: Short packet. Try increasing the snap length by 5
+
+SMB PACKET: SMBnegprot (REQUEST)
+SMB Command   =  0x72
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=36
+Dialect=PC NETWORK PROGRAM 1.0
+Dialect= [|smb]
+    5  1970-01-01 00:16:44.000004 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 115)
+    10.0.0.1.40000 > 10.0.0.2.445: Flags [P.], seq 0:75, ack 1, win 8192, length 75 WARNING: Short packet. Try increasing the snap length by 5
+
+SMB PACKET: SMBnegprot (REQUEST)
+SMB Command   =  0x72
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=36
+Dialect=PC NETWORK PROGRAM 1.0
+Dialect= [|smb]
+    6  1970-01-01 00:16:45.000005 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 115)
+    10.0.0.1.40000 > 10.0.0.2.445: Flags [P.], seq 0:75, ack 1, win 8192, length 75 WARNING: Short packet. Try increasing the snap length by 5
+
+SMB PACKET: SMBnegprot (REQUEST)
+SMB Command   =  0x72
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=36
+Dialect=PC NETWORK PROGRAM 1.0
+Dialect= [|smb]
+    7  1970-01-01 00:16:46.000006 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 115)
+    10.0.0.1.40000 > 10.0.0.2.445: Flags [P.], seq 0:75, ack 1, win 8192, length 75 WARNING: Short packet. Try increasing the snap length by 5
+
+SMB PACKET: SMBnegprot (REQUEST)
+SMB Command   =  0x72
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=36
+Dialect=PC NETWORK PROGRAM 1.0
+Dialect= [|smb]
+    8  1970-01-01 00:16:47.000007 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 115)
+    10.0.0.1.40000 > 10.0.0.2.445: Flags [P.], seq 0:75, ack 1, win 8192, length 75 WARNING: Short packet. Try increasing the snap length by 5
+
+SMB PACKET: SMBnegprot (REQUEST)
+SMB Command   =  0x72
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=36
+Dialect=PC NETWORK PROGRAM 1.0
+Dialect= [|smb]
+    9  1970-01-01 00:16:48.000008 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 115)
+    10.0.0.1.40000 > 10.0.0.2.445: Flags [P.], seq 0:75, ack 1, win 8192, length 75 WARNING: Short packet. Try increasing the snap length by 5
+
+SMB PACKET: SMBnegprot (REQUEST)
+SMB Command   =  0x72
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=36
+Dialect=PC NETWORK PROGRAM 1.0
+Dialect= [|smb]
+   10  1970-01-01 00:16:49.000009 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 115)
+    10.0.0.1.40000 > 10.0.0.2.445: Flags [P.], seq 0:75, ack 1, win 8192, length 75 WARNING: Short packet. Try increasing the snap length by 5
+
+SMB PACKET: SMBnegprot (REQUEST)
+SMB Command   =  0x72
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=36
+Dialect=PC NETWORK PROGRAM 1.0
+Dialect= [|smb]
+   11  1970-01-01 00:16:50.000010 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 115)
+    10.0.0.1.40000 > 10.0.0.2.445: Flags [P.], seq 0:75, ack 1, win 8192, length 75 WARNING: Short packet. Try increasing the snap length by 5
+
+SMB PACKET: SMBnegprot (REQUEST)
+SMB Command   =  0x72
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=36
+(too many nested levels, not recursing)
+   12  1970-01-01 00:16:51.000011 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 115)
+    10.0.0.1.40000 > 10.0.0.2.445: Flags [P.], seq 0:75, ack 1, win 8192, length 75 WARNING: Short packet. Try increasing the snap length by 5
+
+SMB PACKET: SMBnegprot (REQUEST)
+SMB Command   =  0x72
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=36
+(too many nested levels, not recursing)
+   13  1970-01-01 00:16:52.000012 IP (tos 0x0, ttl 64, id 1, offset 0, flags [none], proto TCP (6), length 115)
+    10.0.0.1.40000 > 10.0.0.2.445: Flags [P.], cksum 0x0000 (incorrect -> 0x4e38), seq 0:75, ack 1, win 8192, length 75 
+SMB PACKET: SMBnegprot (REQUEST)
+SMB Command   =  0x72
+Error class   =  0x0
+Error code    =  0 (0x0)
+Flags1        =  0x0
+Flags2        =  0x0
+Tree ID       =  1 (0x1)
+Proc ID       =  2 (0x2)
+UID           =  3 (0x3)
+MID           =  4 (0x4)
+Word Count    =  0 (0x0)
+smb_bcc=36
+(too many nested levels, not recursing)

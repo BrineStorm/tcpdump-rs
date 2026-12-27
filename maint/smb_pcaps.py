@@ -9,8 +9,8 @@ Writes tests/smb/<name>.pcap and the list tests/smb/CASES, then the expected
 outputs with the SMB build of the original. The messages are SMB headers
 with random words and bytes for every command of smb_fns, AndX chains, the
 SMB messages of the captures of the original with other commands, the
-other NetBIOS session packets, NetBEUI frames and copies cut at every
-length. A fixed seed keeps the captures the same on every run.
+other NetBIOS session packets, NetBEUI frames, copies cut at every length
+and lists of dialects. A fixed seed keeps the captures the same on every run.
 """
 import glob
 import os
@@ -170,8 +170,16 @@ def main():
         frame = tcp_frame(445, 40000, session(seed), 1)
         frames += [Cut(frame, n) for n in range(TCP_HEADERS, len(frame))]
     captures['cuts'] = frames
+    # CVE-2018-16452, smbutil.c, smb_fdata. The printer stops at ten nested
+    # lists. Here the lists are the dialects of negotiate requests, whole and
+    # cut.
+    dialects = b'\x02PC NETWORK PROGRAM 1.0\x00\x02NT LM 0.12\x00'
+    frame = tcp_frame(40000, 445, session(header(0x72, bytes(4), 0, 0) + b'\x00'
+                                          + struct.pack('<H', len(dialects)) + dialects), 1)
+    captures['lists'] = [frame] + [Cut(frame, len(frame) - 5)] * 11 + [frame]
 
-    argsets = {'tcp445': ['', '-vvv'], 'tcp139': ['-vvv'], 'netbeui': ['', '-vvv'], 'cuts': ['-vvv']}
+    argsets = {'tcp445': ['', '-vvv'], 'tcp139': ['-vvv'], 'netbeui': ['', '-vvv'], 'cuts': ['-vvv'],
+               'lists': ['-vvv']}
     os.makedirs(OUT, exist_ok=True)
     cases = []
     for name, packets in captures.items():

@@ -4,3 +4,4 @@ tcp139-vvv tcp139.pcap tcp139-vvv.out -vvv
 netbeui netbeui.pcap netbeui.out
 netbeui-vvv netbeui.pcap netbeui-vvv.out -vvv
 cuts-vvv cuts.pcap cuts-vvv.out -vvv
+lists-vvv lists.pcap lists-vvv.out -vvv

@@ -132,7 +132,29 @@ def bootp():
     return DLT_EN10MB, [frame] + cuts(frame, 14 + 20 + 8)[:16], ['', '-v']
 
 
-CAPTURES = [ppp_hdlc, bgp_attr_set, ah, zmtp1, dns_ttl, clnp, bootp]
+def tunnels():
+    """CVE-2017-5342, ether_print of print-ether.c in the tunnels of GRE,
+    Geneve, VXLAN, VXLAN GPE and NSH. The dump of a frame with an unknown
+    type ends with the captured bytes."""
+    inner = ether(0x9999, bytes(range(40)))
+    nsh = struct.pack('>II', 63 << 22 | 2 << 16 | 2 << 8 | 3, 0x123 << 8 | 255)
+    headers = [
+        (47, None, struct.pack('>HH', 0, 0x6558)),
+        (17, 6081, struct.pack('>BBHI', 0, 0, 0x6558, 7 << 8)),
+        (17, 4789, struct.pack('>II', 0x08 << 24, 7 << 8)),
+        (17, 4790, struct.pack('>II', 0x0c << 24 | 3, 7 << 8)),
+        (17, 4790, struct.pack('>II', 0x0c << 24 | 4, 7 << 8) + nsh),
+    ]
+    frames = []
+    for proto, port, header in headers:
+        payload = header + inner
+        frame = ether(0x0800, ipv4(proto, udp(1024, port, payload) if port else payload))
+        start = len(frame) - len(inner)
+        frames += [frame] + [Cut(frame, start + n) for n in (0, 13, 14, 15, 30, 53)]
+    return DLT_EN10MB, frames, ['', '-v']
+
+
+CAPTURES = [ppp_hdlc, bgp_attr_set, ah, zmtp1, dns_ttl, clnp, bootp, tunnels]
 
 
 def case_name(name, args):

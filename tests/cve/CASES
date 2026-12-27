@@ -10,3 +10,5 @@ clnp clnp.pcap clnp.out
 clnp-v clnp.pcap clnp-v.out -v
 bootp bootp.pcap bootp.out
 bootp-v bootp.pcap bootp-v.out -v
+tunnels tunnels.pcap tunnels.out
+tunnels-v tunnels.pcap tunnels-v.out -v

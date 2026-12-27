@@ -2634,6 +2634,22 @@ mod tests {
         assert_eq!(request.map(|r| r.direction), Some(Some(PCAP_D_OUT)));
     }
 
+    /// tcpdump.c, read_infile, CVE-2018-16301. The file has no data blocks
+    /// on the file systems of Unix.
+    #[cfg(unix)]
+    #[test]
+    fn a_filter_file_over_two_gibibytes_is_refused() {
+        let path = std::env::temp_dir().join(format!("tcpdump-rs-filter-{}", std::process::id()));
+        let file = std::fs::File::create(&path).expect("a file for the test");
+        let read = [1 << 31, 1 << 32, 1 << 33].map(|size| {
+            file.set_len(size).expect("a sparse file");
+            read_infile(path.as_os_str())
+        });
+        std::fs::remove_file(&path).expect("the file of the test");
+        let refused = Err(format!("{} is too large", path.display()));
+        assert_eq!(read, [refused.clone(), refused.clone(), refused]);
+    }
+
     /// tcpdump.c, get_next_file with fgets and PATH_MAX of Linux.
     #[test]
     fn the_list_of_v_gives_one_name_a_line() {
