@@ -4,6 +4,7 @@ Usage, inside Linux from the root of the project, after the builds that
 maint/matrix.py needs:
     python3 -I maint/fuzz.py [--minutes N] [--workers N] [--seed N]
                              [--orig PATH] [--port PATH] [--case N] [--smb]
+                             [--built SHARE] [--orig-only]
 
 Each case takes a few packets of a pcap or pcapng file of upstream/tests
 or of the captures of this project in tests/printers, tests/regress,
@@ -15,12 +16,18 @@ come first, so the printers behind them see damaged packets too. One case
 in ten decodes with a -T type of tcpdump.c picked at random instead, so the
 printers that no test reaches through -T are fuzzed as well. One case in
 twenty gets a damaged file header and one record in twenty a damaged length,
-so the readers of the savefile see them too. A case
-counts as a finding when the exit codes or the standard outputs differ, or
-when only the port runs out of time. A case in which the original ends with a
-signal has no output to compare. Its capture goes to target/fuzz/orig-crashes/
-and a line to target/fuzz/orig-crashes.txt, with the report of
-AddressSanitizer when the original is built with it (see
+so the readers of the savefile see them too.
+
+Three cases in ten have packets that maint/fuzz_packets.py builds from
+nothing instead, with lengths that agree and random types. Half of these
+packets are damaged afterwards. --built changes the share, and --case needs
+the share of the run that it repeats.
+
+A case counts as a finding when the exit codes or the standard outputs
+differ, or when only the port runs out of time. A case in which the original
+ends with a signal has no output to compare. Its capture goes to
+target/fuzz/orig-crashes/ and a line to target/fuzz/orig-crashes.txt, with
+the report of AddressSanitizer when the original is built with it (see
 maint/build-oracle.sh).
 
 A packet that -E decrypts counts as the same when one build ends its line
@@ -30,7 +37,8 @@ With --smb the original is the SMB build in target/oracle-smb, the port
 must be built with the feature smb, and the captures of tests/smb count too.
 
 A build of the original with --coverage as --orig records which lines the
-cases reach, and maint/fuzz_cov.py reports them for each printer.
+cases reach, and maint/fuzz_cov.py reports them for each printer. With
+--orig-only the port does not run, since only the original is measured.
 
 Findings go to target/fuzz/findings.txt and their capture files to
 target/fuzz/cases/. target/fuzz/log.txt gets a line per batch. With --seed
@@ -47,6 +55,9 @@ import subprocess
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import fuzz_packets
 
 proj = os.getcwd()
 SOURCE_DIRS = [os.path.join('upstream', 'tests')] + [
@@ -66,6 +77,10 @@ EDGES = [0x00, 0x01, 0x7f, 0x80, 0xfe, 0xff]
 # length, and the sizes that the lengths take then.
 HEADER_DAMAGE = 0.05
 SIZES = [0, 1, 14, 64, 65535, 262144, 262145, 0x7fffffff, 0xffffffff]
+# The share of cases with packets of fuzz_packets.py, and of these packets the
+# share that is damaged.
+BUILT = 0.3
+BUILT_DAMAGE = 0.5
 SAVED_MAX = 200
 TIMEOUT = 20
 
@@ -182,8 +197,7 @@ def load_sources(dirs):
         if magic == b'\x0a\x0d\x0d\x0a':
             linktype, packets = pcapng_packets(data)
             if linktype is not None and packets:
-                header = struct.pack('<IHHiIII', 0xa1b2c3d4, 2, 4, 0, 0, 262144, linktype)
-                sources.append((name, '<', header, packets, sorted(options.get(name, {()}))))
+                sources.append((name, '<', pcap_header(linktype), packets, sorted(options.get(name, {()}))))
             continue
         if magic in (b'\xd4\xc3\xb2\xa1', b'\x4d\x3c\xb2\xa1'):
             end = '<'
@@ -249,16 +263,31 @@ def damage_header(rng, out, end):
         out[20:24] = struct.pack(end + 'I', linktype & 0xffffffff)
 
 
-def make_case(sources, seed, number):
-    """The capture file and the options of one case, the same for a seed and a number."""
+def pcap_header(linktype):
+    return struct.pack('<IHHiIII', 0xa1b2c3d4, 2, 4, 0, 0, 262144, linktype)
+
+
+def make_case(sources, seed, number, built=BUILT):
+    """The capture file and the options of one case, the same for a seed, a
+    number and a share of built packets."""
     rng = random.Random('%d-%d' % (seed, number))
-    name, end, header, packets, decoding = rng.choice(sources)
+    make = None
+    if rng.random() < built:
+        printer, linktype, make, options = fuzz_packets.build(rng)
+        name, end, header, decoding = 'built ' + printer, '<', pcap_header(linktype), [options]
+    else:
+        name, end, header, packets, decoding = rng.choice(sources)
     out = bytearray(header[:16] + struct.pack(end + 'I', 262144) + header[20:24])
     if rng.random() < HEADER_DAMAGE:
         damage_header(rng, out, end)
     for _ in range(rng.randint(1, 8)):
-        sec, frac, length, body = rng.choice(packets)
-        body = damage(rng, body)
+        if make is None:
+            sec, frac, length, body = rng.choice(packets)
+        else:
+            body = make()
+            sec, frac, length = 1000, 0, len(body)
+        if make is None or rng.random() < BUILT_DAMAGE:
+            body = damage(rng, body)
         # A captured length below the length on the wire makes the printers
         # stop with the marker of a cut packet.
         wire = max(length, len(body)) if rng.random() < 0.5 else len(body)
@@ -351,8 +380,8 @@ def cut_early(args, a, b):
 
 
 def check(job):
-    orig, port, sources, seed, number = job
-    name, data, args = make_case(sources, seed, number)
+    orig, port, sources, seed, number, built = job
+    name, data, args = make_case(sources, seed, number, built)
     path = os.path.join(out_dir, 'work', '%d.pcap' % number)
     with open(path, 'wb') as f:
         f.write(data)
@@ -360,6 +389,8 @@ def check(job):
         a = run(orig, args, path, subprocess.PIPE)
         if a[0] == 'timeout' or (isinstance(a[0], int) and a[0] < 0):
             return 'orig-crash', (number, name, args, a[0], crash_summary(a[2]), data)
+        if port is None:
+            return 'same', None
         a = a[:2]
         b = run(port, args, path)[:2]
         if a == b or cut_early(args, a, b):
@@ -383,6 +414,8 @@ def main():
     ap.add_argument('--port', default=os.path.join(proj, 'target', 'wsl', 'release', 'tcpdump'))
     ap.add_argument('--case', type=int, help='run only this case of the seed and keep its file')
     ap.add_argument('--smb', action='store_true', help='compare the builds with the SMB printer')
+    ap.add_argument('--built', type=float, default=BUILT, help='the share of cases with built packets')
+    ap.add_argument('--orig-only', action='store_true', help='run only the original, to measure coverage')
     # The public CI log shows only counts. The results go into an encrypted
     # artifact, see .github/workflows/fuzz.yml.
     ap.add_argument('--quiet', action='store_true', help='print only the counts of cases and findings')
@@ -390,8 +423,10 @@ def main():
     if opts.orig is None:
         build = 'oracle-smb' if opts.smb else 'oracle'
         opts.orig = os.path.join(proj, 'target', build, 'root', 'bin', 'tcpdump')
+    if opts.orig_only:
+        opts.port = None
     for exe in (opts.orig, opts.port):
-        if not os.access(exe, os.X_OK):
+        if exe is not None and not os.access(exe, os.X_OK):
             sys.exit('missing %s, see the usage at the top of this file' % exe)
     os.makedirs(os.path.join(out_dir, 'work'), exist_ok=True)
     os.makedirs(cases_dir, exist_ok=True)
@@ -399,7 +434,7 @@ def main():
     sources = load_sources(SOURCE_DIRS + ([os.path.join('tests', 'smb')] if opts.smb else []))
 
     if opts.case is not None:
-        name, data, args = make_case(sources, opts.seed, opts.case)
+        name, data, args = make_case(sources, opts.seed, opts.case, opts.built)
         path = os.path.join(cases_dir, '%d-%d.pcap' % (opts.seed, opts.case))
         with open(path, 'wb') as f:
             f.write(data)
@@ -415,7 +450,7 @@ def main():
     batch = 500
     with ThreadPoolExecutor(opts.workers) as pool:
         while time.time() < deadline:
-            jobs = [(opts.orig, opts.port, sources, opts.seed, n)
+            jobs = [(opts.orig, opts.port, sources, opts.seed, n, opts.built)
                     for n in range(number, number + batch)]
             number += batch
             for kind, d in pool.map(check, jobs):

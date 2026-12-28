@@ -1,0 +1,62 @@
+name: Coverage
+
+# Measures how much of each printer of the original the cases of the fuzzer
+# reach, with different shares of built packets. Started by hand. Only the
+# original runs, so the log has shares of lines and counts of cases.
+on:
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: Minutes of fuzzing for each share
+        default: "20"
+      built:
+        description: The shares of cases with built packets, each on its own runner
+        default: "0,0.3,1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: coverage-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  TCPDUMP_TAG: tcpdump-4.99.7
+  LIBPCAP_TAG: libpcap-1.11.1
+
+jobs:
+  coverage:
+    name: coverage (${{ matrix.built }} built)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        built: ${{ fromJSON(format('[{0}]', inputs.built)) }}
+    steps:
+      # Actions are pinned to a commit, so a changed tag cannot change the job.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Sources of the original
+        run: |
+          git clone --depth 1 --branch "$TCPDUMP_TAG" -c core.autocrlf=false -c core.eol=lf https://github.com/the-tcpdump-group/tcpdump upstream
+          git clone --depth 1 --branch "$LIBPCAP_TAG" -c core.autocrlf=false -c core.eol=lf https://github.com/the-tcpdump-group/libpcap upstream-libpcap
+      - name: Build the original with counters
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake flex bison libssl-dev libnl-genl-3-dev
+          CFLAGS="--coverage -O0" OUT=target/oracle-cov sh maint/build-oracle.sh
+          python3 -I maint/fuzz_cov.py --reset
+      # The same seed for every share, so that the runs can be compared.
+      - name: Run the cases
+        env:
+          MINUTES: ${{ inputs.minutes }}
+          BUILT: ${{ matrix.built }}
+        run: |
+          python3 -I maint/fuzz.py --quiet --orig-only --seed 1 --minutes "$MINUTES" --built "$BUILT" \
+            --orig target/oracle-cov/root/bin/tcpdump
+      - name: Lines that ran
+        run: |
+          python3 -I maint/fuzz_cov.py > /dev/null
+          cat target/fuzz/coverage.txt

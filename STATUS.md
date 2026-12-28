@@ -228,9 +228,11 @@ programs written by hand pass, 2 more are skipped.
   tests, and a test checks that all of them pass. The other two are CVE-2017-5341 about OTV,
   which the original no longer decodes, and CVE-2018-10103 about SMB.
 - Fuzzing. `maint/fuzz.py` damages the captures of the tests of the original and of this
-  project, pcapng included, with the options `-T`, `-M` and `-E` of their tests. It compares
-  the port with a build of the original that has AddressSanitizer. `maint/fuzz_cov.py` reports
-  how much of each printer the cases reach, 78% of the lines of all printers.
+  project, pcapng included, with the options `-T`, `-M` and `-E` of their tests. Three cases
+  in ten have packets that `maint/fuzz_packets.py` builds from nothing for 44 printers. It
+  compares the port with a build of the original that has AddressSanitizer.
+  `maint/fuzz_cov.py` reports how much of each printer the cases reach, 78% of the lines of
+  all printers with damaged captures alone. `coverage.yml` repeats the measurement.
 - Windows. Lines end with CR LF like in the text mode of the original, and a dump file turns the
   standard output binary. `-z` is an invalid option like in the Windows build of the original.
 - Speed. The port takes 0.71 of the CPU time of the original and about a fifth of it with
