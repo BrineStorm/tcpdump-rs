@@ -229,7 +229,7 @@ programs written by hand pass, 2 more are skipped.
   which the original no longer decodes, and CVE-2018-10103 about SMB.
 - Fuzzing. `maint/fuzz.py` damages the captures of the tests of the original and of this
   project, pcapng included, with the options `-T`, `-M` and `-E` of their tests. Three cases
-  in ten have packets that `maint/fuzz_packets.py` builds from nothing for 44 printers. It
+  in ten have packets that `maint/fuzz_packets.py` builds from nothing for 59 printers. It
   compares the port with a build of the original that has AddressSanitizer.
   `maint/fuzz_cov.py` reports how much of each printer the cases reach, 78% of the lines of
   all printers with damaged captures alone. `coverage.yml` repeats the measurement.
