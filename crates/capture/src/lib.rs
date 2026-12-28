@@ -38,6 +38,9 @@ mod scan;
 
 pub use capture::{Capture, break_loop, wake};
 
+/// Whether the crate captures through a packet socket of its own.
+pub const OWN_CAPTURE: bool = cfg!(own_capture);
+
 /// A filter that the program runs on the data and the length of a packet.
 /// The own capture of Linux uses it when the kernel can't run the compiled
 /// program, and for the packets that came in before the filter. A packet

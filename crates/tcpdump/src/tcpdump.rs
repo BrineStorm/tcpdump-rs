@@ -2568,11 +2568,7 @@ mod tests {
             read("upstream-libpcap/VERSION").trim()
         );
         assert_eq!(PCAP_LIB_VERSION, format!("{libpcap})"));
-        if cfg!(all(
-            target_os = "linux",
-            target_pointer_width = "64",
-            any(target_arch = "x86_64", target_arch = "aarch64")
-        )) {
+        if tcpdump_capture::OWN_CAPTURE {
             assert_eq!(pcap_lib_version(), format!("{libpcap}, with TPACKET_V3)"));
         }
         // tests/TESTrun takes these for the tests of 64-bit x86 systems.

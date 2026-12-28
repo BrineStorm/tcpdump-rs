@@ -26,7 +26,7 @@ flowchart LR
     p2["Netdissect, one context with the same fields"]
     p3["Its own reader with the errors of libpcap"]
     p4["Its own scanner, and LALR(1) tables built from grammar.y.in by the rules of bison"]
-    p5["tcpdump-capture reads a packet socket on 64-bit Linux and loads libpcap at run time elsewhere"]
+    p5["tcpdump-capture reads a packet socket on x86-64 and ARM64 Linux and loads libpcap at run time elsewhere"]
     p6["Its own ciphers and hashes, compared with libcrypto"]
     p7["Its own getopt_long and strftime, after the GNU C library"]
     p8["The feature smb"]
@@ -57,7 +57,7 @@ flowchart LR
 |---|---|---|
 | tcpdump-rs | crates/tcpdump | The program `tcpdump`, its printers, the reader of capture files and the filter compiler |
 | tcpdump-sys | crates/sys | Calls into the C library for host and service names, local time and the drop of root rights |
-| tcpdump-capture | crates/capture | Capture from an interface, through a packet socket on 64-bit Linux and through libpcap loaded at run time elsewhere |
+| tcpdump-capture | crates/capture | Capture from an interface, through a packet socket on x86-64 and ARM64 Linux and through libpcap loaded at run time elsewhere |
 
 `tcpdump-sys` and `tcpdump-capture` are the only crates with unsafe code. The printers and
 everything that reads a packet or a file are in `tcpdump-rs`, which forbids unsafe code.
@@ -103,7 +103,7 @@ everything that reads a packet or a file are in `tcpdump-rs`, which forbids unsa
 | gencode.c, optimize.c | gencode.rs, optimize.rs |
 | bpf_filter.c, bpf_image.c, bpf_dump.c | bpf_filter.rs, bpf_image.rs, bpf_dump.rs |
 | nametoaddr.c, etherent.c | nametoaddr.rs, etherent.rs |
-| pcap/dlt.h, pcap-common.c | dlt.rs |
+| pcap/dlt.h, pcap-common.c | dlt.rs, and dlt.rs of the crate tcpdump-capture for the numbers of other systems |
 | pcap/bpf.h | bpf.rs |
 | pcap.c, the types of time stamps | tstamp.rs |
 | pcap-linux.c | pcap_linux.rs and ring.rs of the crate tcpdump-capture |
@@ -128,8 +128,9 @@ passing tests. The filter tests of libpcap run the same way, and their lists are
 **tests/FILTER_\*** files. The captures in **tests/printers**, **tests/smb**, **tests/signed** and
 **tests/regress** add cases that the original lacks, and their expected outputs come from a
 build of the original. Every six hours **maint/fuzz.py** damages packets of these captures for
-three hours on GitHub and compares the output of the port with a build of the original. On each
-push **maint/capture_compare.py** captures the same traffic with both on Linux. Kani
-proves on each push that the reads of packet bytes, the checksum, the destinations of IPv4 and
-IPv6 and the skipping of DNS names never panic on any input up to a small fixed size. See the
-README for the platforms and [PERFORMANCE.md](PERFORMANCE.md) for the speed.
+three hours on GitHub, adds packets that **maint/fuzz_packets.py** builds from nothing and
+compares the output of the port with a build of the original. On each push
+**maint/capture_compare.py** captures the same traffic with both on Linux. Kani proves on each
+push that the reads of packet bytes, the checksum, the destinations of IPv4 and IPv6 and the
+skipping of DNS names never panic on any input up to a small fixed size. See the README for the
+platforms and [PERFORMANCE.md](PERFORMANCE.md) for the speed.

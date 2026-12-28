@@ -12,8 +12,9 @@ it with the CVE named in the subject, or when a comment of TESTLIST names
 the CVE just before the test. Commits of every branch count, since the
 fixes of 4.9.3 went to their own branch first. Captures of this project
 for CVEs whose fixes came without a test are named with their folder, such
-as cve/ppp-hdlc, and the unit tests of tcpdump.rs with unit/. The output has a line per CVE of CHANGES or of a commit
-message, the CVE first, then its tests, or a dash when it has none.
+as cve/ppp-hdlc, and the unit tests of tcpdump.rs with unit/. The output
+has a line per CVE of CHANGES or of a commit message, the CVE first, then
+its tests, or a dash when it has none.
 """
 import collections
 import os

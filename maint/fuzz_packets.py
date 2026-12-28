@@ -17,7 +17,7 @@ import pcaplib
 
 DLT_NULL, DLT_EN10MB, DLT_ARCNET, DLT_RAW, DLT_FRELAY, DLT_ARCNET_LINUX, DLT_PKTAP = (
     0, 1, 7, 101, 107, 129, 258)
-DLT_PPP = 9
+DLT_PPP, DLT_MFR = 9, 182
 DLT_IEEE802_15_4_WITHFCS, DLT_IEEE802_15_4_NOFCS, DLT_IEEE802_15_4_TAP = 195, 230, 283
 SIZES = [0, 1, 2, 3, 4, 4, 5, 6, 8, 8, 10, 12, 16, 16, 20, 24, 32, 40]
 EDGES = [b'\x00', b'\x01', b'\x7f', b'\x80', b'\xff']
@@ -360,7 +360,7 @@ def eigrp(rng):
     """print-eigrp.c, for IP and for IPX."""
     def tlv():
         kind = pick(rng, [1, 2, 3, 4, 5, 0x102, 0x103, 0x202, 0x203, 0x204, 0x302, 0x303], 65536)
-        size = {1: 8, 4: 4, 0x102: 25, 0x103: 45, 0x202: 21, 0x203: 41, 0x204: 8, 0x302: 32, 0x303: 48}.get(kind)
+        size = {1: 8, 4: 4, 0x102: 25, 0x103: 45, 0x202: 24, 0x203: 41, 0x204: 8, 0x302: 32, 0x303: 48}.get(kind)
         data = value(rng) if size is None else bytearray(rng.randbytes(size))
         if kind in (0x102, 0x103):
             # The prefix length and the bytes of the prefix that it needs.
@@ -408,7 +408,7 @@ def arcnet(rng):
         flag = rng.choice([0, 0, 0, 1, 2, 3, 4, 0xff])
         header += bytes([flag]) + num(rng, 2)
         if flag == 0xff:
-            header += bytes([rng.randrange(4)]) + num(rng, 2)
+            header += bytes([kind, rng.randrange(4)]) + num(rng, 2)
     return header + body
 
 
@@ -469,7 +469,11 @@ def olsr(rng):
 
 def hncp(rng):
     """print-hncp.c."""
-    prefix = lambda: (lambda n: bytes([n]) + rng.randbytes((n + 7) // 8))(rng.choice([0, 8, 48, 64, 96, 120, 128, 130]))
+    def prefix():
+        if rng.random() < 0.15:
+            return bytes([120]) + bytes(10) + b'\xff\xff' + rng.randbytes(3)
+        bits = rng.choice([0, 8, 48, 64, 96, 120, 128, 130])
+        return bytes([bits]) + rng.randbytes((bits + 7) // 8)
     fixed = {1: [0], 2: [4], 3: [8], 4: [8], 8: [12], 9: [8], 10: [40], 32: [5, 9], 42: [32]}
 
     def tlv(depth=0):
@@ -484,7 +488,7 @@ def hncp(rng):
         elif kind == 34:
             data = nums(rng, 4, 4) + pad(prefix()) + inner()
         elif kind == 35:
-            data = nums(rng, 4, 1) + pad(prefix()) + inner()
+            data = pad(nums(rng, 4, 1) + prefix()) + inner()
         elif kind == 36:
             data = num(rng, 4) + ip6(rng) + inner()
         elif kind == 37:
@@ -492,14 +496,15 @@ def hncp(rng):
         elif kind == 38:
             data = some(rng, lambda: tlv16(rng.choice([23, 24, 31, 5]), rng.choice([ip6(rng), name(rng)])), 3)
         elif kind == 39:
-            data = ip6(rng) + num(rng, 1) + name(rng) + inner()
+            data = pad(ip6(rng) + num(rng, 1) + name(rng)) + inner()
         elif kind == 40:
             data = name(rng)
         elif kind == 41:
             data = ip6(rng) + tlv8(0, text(rng) or b'a')[1:]
         elif kind == 43:
             policy = rng.choice([0, 64, 128, 129, 130, 131, 140])
-            data = bytes([policy]) + (rng.randbytes((policy + 7) // 8) if policy <= 128 else name(rng))
+            data = bytes([policy]) + (rng.randbytes((policy + 7) // 8) if policy <= 128 else
+                                      b'' if policy == 131 else name(rng))
         else:
             data = value(rng)
         return pad(tlv16(kind, data))
@@ -570,6 +575,7 @@ def gre(rng):
             }.get(proto, lambda: value(rng))()
     if rng.random() < 0.3:
         flags = 0x2001 | rng.choice([0, 0x1000]) | rng.choice([0, 0x80])
+        body = ppp(rng)
         return (struct.pack('>HHH', flags, 0x880b, len(body)) + num(rng, 2)
                 + (num(rng, 4) if flags & 0x1000 else b'') + (num(rng, 4) if flags & 0x80 else b'') + body)
     flags = sum(bit for bit in (0x8000, 0x4000, 0x2000, 0x1000, 0x0800) if rng.random() < 0.4)
@@ -616,8 +622,50 @@ def icmp(rng):
     return data[:2] + struct.pack('>H', pcaplib.cksum(data)) + data[4:]
 
 
+def dvmrp(rng, code):
+    """print-dvmrp.c, what follows the header of eight bytes."""
+    def route():
+        """The routes that share a mask, whose bytes that are not zero say
+        how many bytes of an address follow."""
+        width = rng.randrange(1, 5)
+        out = bytes([255] * (width - 1)).ljust(3, b'\x00')
+        metrics = [rng.randrange(128) for _ in range(rng.randrange(3))] + [0x80 | rng.randrange(64)]
+        return out + b''.join(rng.randbytes(width) + bytes([metric]) for metric in metrics)
+
+    def neighbor():
+        count = rng.randrange(4)
+        flags = nums(rng, 1) if code == 6 else b''
+        return ip4(rng) + nums(rng, 1, 1) + flags + bytes([count]) + b''.join(ip4(rng) for _ in range(count))
+
+    return {1: lambda: num(rng, 4) + some(rng, lambda: ip4(rng), 3), 2: lambda: some(rng, route, 3),
+            4: lambda: some(rng, neighbor, 3), 6: lambda: some(rng, neighbor, 3),
+            7: lambda: ip4(rng) + ip4(rng) + num(rng, 4), 8: lambda: ip4(rng) + ip4(rng),
+            9: lambda: ip4(rng) + ip4(rng)}.get(code, lambda: value(rng))()
+
+
+def pim1(rng, code):
+    """print-pim.c, version 1, what follows the header of eight bytes."""
+    mask = lambda: rng.choice([b'\xff' * 4, b'\xff\xff\xff\x00', rng.randbytes(4)])
+
+    def joins():
+        def group():
+            join, prune = rng.randrange(3), rng.randrange(3)
+            return ip4(rng) + mask() + struct.pack('>HH', join, prune) + b''.join(
+                bytes([rng.randrange(8), rng.randrange(256)]) + ip4(rng) for _ in range(join + prune))
+        count = rng.choice([1, 1, 0, 2, 3])
+        return (ip4(rng) + bytes(2) + rng.choice([b'\x00\xb4', num(rng, 2)]) + bytes([0, 4, 4, count])
+                + b''.join(group() for _ in range(count)))
+
+    return {0: lambda: bytes([rng.randrange(4) << 4, 0]) + num(rng, 2),
+            1: lambda: pcaplib.ipv4(17, pcaplib.udp(9, 9, value(rng))), 2: lambda: ip4(rng) + ip4(rng),
+            4: lambda: ip4(rng) + mask() + ip4(rng) + nums(rng, 2, 2),
+            5: lambda: ip4(rng) + mask() + ip4(rng) + nums(rng, 4, 4),
+            3: joins, 6: joins, 7: joins}.get(code, lambda: value(rng))()
+
+
 def igmp(rng):
     """print-igmp.c."""
+    code = num(rng, 1)[0]
     kind = pick(rng, [0x11, 0x11, 0x12, 0x16, 0x17, 0x22, 0x22, 0x13, 0x14, 0x1f, 0x1e])
     if kind == 0x22:
         count = rng.randint(0, 3)
@@ -630,10 +678,16 @@ def igmp(rng):
         sources = rng.randint(0, 3)
         body = ip4(rng) + nums(rng, 1, 1) + struct.pack('>H', sources) + rng.randbytes(4 * sources)
     elif kind in (0x1f, 0x1e):
-        body = nums(rng, 4, 4, 4, 2, 2)
+        body = nums(rng, 4, 4, 4, 4, 1, 3)
+    elif kind == 0x13:
+        code = pick(rng, [1, 2, 3, 4, 5, 6, 7, 8, 9])
+        body = num(rng, 4) + dvmrp(rng, code)
+    elif kind == 0x14:
+        code = pick(rng, range(8))
+        body = b'\x10\x00\x00\x00' + pim1(rng, code)
     else:
         body = ip4(rng)
-    data = bytes([kind]) + num(rng, 1) + bytes(2) + body
+    data = bytes([kind, code]) + bytes(2) + body
     return data[:2] + struct.pack('>H', pcaplib.cksum(data)) + data[4:]
 
 
@@ -659,7 +713,7 @@ def bootp(rng):
     if vendor < 0.85:
         options = b'\x63\x82\x53\x63' + some(rng, option, 12) + b'\xff'
     else:
-        options = rng.choice([b'CMU\x00' + nums(rng, 1, 3, *[4] * 7), rng.randbytes(8)])
+        options = rng.choice([b'CMU\x00' + nums(rng, 1, 3, *[4] * 8), rng.randbytes(8)])
     return (bytes([rng.choice([1, 2, 3]), pick(rng, [1, 1, 6, 32]), rng.choice([6, 6, 16]), rng.randrange(3)])
             + nums(rng, 4, 2, 2) + ip4(rng) + ip4(rng) + ip4(rng) + ip4(rng) + rng.randbytes(16)
             + text(rng).ljust(64, b'\x00') + text(rng).ljust(128, b'\x00') + options)
@@ -672,7 +726,7 @@ def dhcp6(rng):
         inner = lambda: some(rng, lambda: option(depth + 1), 3) if depth < 3 else b''
         if kind in (1, 2):
             duid = rng.choice([1, 2, 3, 4])
-            data = struct.pack('>H', duid) + nums(rng, 2, 4) + rng.randbytes(rng.choice([6, 6, 8, 2]))
+            data = struct.pack('>H', duid) + nums(rng, 2, 4) + rng.randbytes(10 if duid == 4 else rng.choice([6, 6, 8, 2]))
         elif kind == 3 or kind == 25:
             data = nums(rng, 4, 4, 4) + inner()
         elif kind == 4:
@@ -694,7 +748,16 @@ def dhcp6(rng):
         elif kind in (12, 22, 23, 27, 28, 31, 34, 40):
             data = b''.join(ip6(rng) for _ in range(rng.randint(1, 3)))
         elif kind == 11:
-            data = nums(rng, 1, 1, 1, 8) + value(rng)
+            proto = pick(rng, [2, 3, 3])
+            data = bytes([proto]) + nums(rng, 1, 1, 8)
+            data += (rng.randbytes(rng.choice([0, 20, 24])) if proto == 2 else
+                     bytes([rng.randrange(1, 4)]) + rng.randbytes(16) if proto == 3 else value(rng))
+        elif kind == 44:
+            data = bytes([rng.randrange(1, 4)]) + ip6(rng) + inner()
+        elif kind == 45:
+            data = inner()
+        elif kind == 47:
+            data = ip6(rng) + value(rng)
         elif kind == 56:
             data = some(rng, lambda: tlv16(rng.randrange(1, 5), rng.choice([ip6(rng), name(rng)])), 2)
         else:
@@ -737,7 +800,8 @@ def lldp(rng):
 
     def private():
         oui, last = rng.choice([(b'\x00\x80\xc2', 15), (b'\x00\x12\x0f', 5), (b'\x00\x12\xbb', 12),
-                                (b'\x00\x1b\x21', 3), (b'\x00\x0e\xcf', 7), (b'\x00\x00\x0c', 2), (b'\x00\x01\x42', 2)])
+                                (b'\x00\x1b\x21', 3), (b'\x00\x0e\xcf', 7), (b'\x00\x00\x0c', 2), (b'\x00\x01\x42', 2),
+                                (b'\x00\x00\x5e', 1)])
         kind = rng.randrange(last + 1)
         data = value(rng, [1, 2, 3, 4, 5, 6, 7, 9, 13, 16, 20, 24, 25])
         if oui == b'\x00\x12\xbb' and kind == 3:
@@ -745,7 +809,7 @@ def lldp(rng):
             place = {1: rng.randbytes(16), 3: text(rng, 25)}.get(form)
             if place is None:
                 parts = some(rng, lambda: tlv8(rng.randrange(35), text(rng)), 4)
-                place = bytes([3 + len(parts), rng.randrange(3)]) + b'US' + parts
+                place = bytes([3 + len(parts), rng.randrange(3)]) + b'US' + parts + b'\x00'
             data = bytes([form]) + place
         if oui == b'\x00\x1b\x21':
             subs = some(rng, lambda: tlv(rng.randint(1, 5), nums(rng, 1, 1, 1, 1) + value(rng, [1, 2, 6, 9, 13])), 4)
@@ -782,7 +846,7 @@ def cdp(rng):
         elif kind == 7:
             data = b''.join(ip4(rng) + bytes([rng.randrange(33)]) for _ in range(rng.randint(0, 3)))
         else:
-            data = value(rng, {4: [4], 0x0a: [2], 0x0b: [1], 0x0e: [3], 0x0f: [3], 0x10: [2], 0x11: [4],
+            data = value(rng, {4: [4], 0x0a: [2], 0x0b: [1], 0x0e: [3], 0x0f: [2, 3], 0x10: [1, 2, 3], 0x11: [4],
                                0x12: [1], 0x13: [1]}.get(kind, SIZES))
         return tlv16(kind, data, 4)
     return bytes([rng.choice([1, 2])]) + num(rng, 1) + num(rng, 2) + some(rng, tlv, 8)
@@ -819,7 +883,8 @@ def babel(rng):
         }.get(kind, lambda: value(rng))()
         return tlv8(kind, data + (some(rng, sub, 3) if rng.random() < 0.4 else b''))
     body = some(rng, message, 8)
-    return b'\x2a' + rng.choice([b'\x02', b'\x02', b'\x02', b'\x03']) + struct.pack('>H', len(body)) + body
+    return b'\x2a' + rng.choice([b'\x02', b'\x02', b'\x02', b'\x03']) + struct.pack('>H', len(body)) + body + (
+        some(rng, message, 2) if rng.random() < 0.2 else b'')
 
 
 def ahcp(rng):
@@ -827,8 +892,8 @@ def ahcp(rng):
     def option():
         kind = pick(rng, list(range(14)))
         size = {2: 4, 3: 4}.get(kind)
-        if kind == 0:
-            return b'\x00'
+        if kind in (0, 1):
+            return bytes([kind])
         return tlv8(kind, rng.randbytes(size if size else rng.choice([4, 5, 16, 17, 32])))
     body = some(rng, option)
     return (b'\x2b\x01' + nums(rng, 1, 1, 4, 8, 8) + bytes([pick(rng, list(range(6))), 0])
@@ -838,8 +903,8 @@ def ahcp(rng):
 def ldp(rng):
     """print-ldp.c."""
     def tlv():
-        kind = pick(rng, [0x100, 0x101, 0x103, 0x104, 0x200, 0x201, 0x202, 0x300, 0x301, 0x302, 0x400, 0x401,
-                          0x402, 0x403, 0x500, 0x501, 0x502, 0x503, 0x600, 0x8506], 65536)
+        kind = pick(rng, [0x100, 0x101, 0x103, 0x104, 0x200, 0x201, 0x202, 0x300, 0x301, 0x302, 0x303, 0x400, 0x401,
+                          0x402, 0x403, 0x500, 0x501, 0x502, 0x503, 0x600, 0x601, 0x8506], 65536)
         if kind == 0x100:
             data = b''
             for _ in range(rng.randint(0, 3)):
@@ -958,7 +1023,7 @@ RR_SIZES = {1: [4], 28: [16], 11: [5, 9], 44: [22], 13: [4], 19: [4], 108: [6], 
 
 def domain(rng):
     """print-domain.c."""
-    kinds = [1, 2, 5, 6, 12, 15, 16, 24, 28, 33, 35, 36, 38, 39, 41, 43, 46, 47, 48, 52, 64, 65, 249, 250, 257]
+    kinds = [1, 2, 5, 6, 12, 15, 16, 24, 28, 33, 35, 36, 38, 39, 41, 43, 46, 47, 48, 52, 64, 65, 249, 250, 256, 257]
 
     def question():
         return name(rng) + struct.pack('>HH', pick(rng, kinds + [251, 252, 255], 65536),
@@ -972,6 +1037,7 @@ def domain(rng):
             16: lambda: some(rng, lambda: tlv8(0, text(rng))[1:], 3), 33: lambda: nums(rng, 2, 2, 2) + name(rng),
             38: lambda: (lambda n: bytes([n]) + rng.randbytes(16 - n // 8) + name(rng))(rng.randrange(129)),
             41: lambda: some(rng, lambda: tlv16(rng.randrange(1, 17), value(rng, [0, 2, 4, 8, 18])), 4),
+            256: lambda: nums(rng, 2, 2) + text(rng),
             250: lambda: name(rng) + nums(rng, 2, 4, 2) + tlv16(0, rng.randbytes(16))[2:] + nums(rng, 2, 2, 2),
         }.get(kind, lambda: value(rng, RR_SIZES.get(kind, SIZES)))()
         return name(rng) + struct.pack('>HH', kind, rng.choice([1, 1, 1, 3, 4096, 0x8001])) + num(rng, 4) + tlv16(0, data)[2:]
@@ -1014,9 +1080,11 @@ def pim(rng):
             4: lambda: nums(rng, 2, 1, 1) + unicast() + some(rng, rps, 3),
             5: lambda: group() + unicast() + nums(rng, 4, 4),
             8: lambda: bytes([rng.randrange(3)]) + nums(rng, 1, 2) + unicast() + some(rng, group, 2),
-            9: lambda: nums(rng, 2, 2, 2, 2) + unicast(), 10: lambda: group() + source() + unicast(),
+            9: lambda: unicast() + group() + unicast() + num(rng, 2),
+            10: lambda: unicast() + nums(rng, 4, 4) + unicast() + nums(rng, 4, 4, 2),
         }.get(kind, lambda: value(rng))()
-    data = bytes([0x20 | kind & 15, 0, 0, 0]) + body
+    second = rng.randrange(6) << 4 if kind == 10 else 0
+    data = bytes([0x20 | kind & 15, second, 0, 0]) + body
     return data[:2] + struct.pack('>H', pcaplib.cksum(data)) + data[4:]
 
 
@@ -1053,6 +1121,17 @@ def frame_relay(rng):
     if kind == 4:
         return address + b'\x03\x00\x80' + b'\x00\x00\x00\x08\x06' + arp(rng)
     return address + b'\x03' + bytes([pick(rng, [0xcc, 0x8e, 0x81, 0x82, 0x83, 0xb0, 0xcf, 0x08])]) + value(rng)
+
+
+def mfr(rng):
+    """print-fr.c, mfr_print, link control and fragments of frame relay."""
+    if rng.random() < 0.6:
+        def element():
+            kind = pick(rng, [1, 2, 3, 5, 6, 7])
+            return tlv8(kind, rng.randbytes(4) if kind == 3 and rng.random() < 0.8 else value(rng), 2)
+        return bytes([0xe0 | rng.randrange(2), 0, pick(rng, range(1, 8))]) + some(rng, element, 5)
+    first = rng.choice([0xc0, 0x80, 0x40, 0]) | rng.randrange(16) << 1 | 1
+    return bytes([first]) + num(rng, 1) + frame_relay(rng)
 
 
 def tipc(rng):
@@ -1104,10 +1183,11 @@ def pktap(rng):
     dlt, body = rng.choice([(1, pcaplib.ether(0x0806, arp(rng))), (12, pcaplib.ipv4(1, icmp(rng))),
                             (0, b'\x02\x00\x00\x00' + pcaplib.ipv4(1, icmp(rng))), (rng.randrange(300), value(rng))])
     size = rng.choice([108, 108, 108, 120, 156])
-    header = (struct.pack('<II', size, rng.choice([1, 1, 1, 0, 2])) + text(rng, 23).ljust(24, b'\x00')
-              + struct.pack('<IIIIIIi', rng.randrange(4), rng.choice([2, 30]), 14, 0, dlt, rng.randrange(1 << 16),
-                            rng.choice([-1, 0, 500]))
-              + text(rng, 19).ljust(20, b'\x00') + struct.pack('<IH2xI', 0, 1, 1) + text(rng, 19).ljust(20, b'\x00'))
+    pid = rng.choice([-1, 0, 500])
+    header = (struct.pack('<III', size, rng.choice([1, 1, 1, 0, 2]), dlt) + text(rng, 23).ljust(24, b'\x00')
+              + struct.pack('<IIIIi', rng.randrange(4), rng.choice([2, 30]), 14, 0, pid)
+              + text(rng, 19).ljust(20, b'\x00') + struct.pack('<IHHi', 0, 1, 1, pid)
+              + text(rng, 19).ljust(20, b'\x00'))
     return header.ljust(size, b'\x00')[:size] + body
 
 
@@ -1115,7 +1195,7 @@ def null(rng):
     """print-null.c, with the family in both byte orders."""
     family = pick(rng, [2, 7, 23, 24, 26, 28, 30], 65536)
     body = {2: lambda: raw_ip(rng, 1, icmp(rng)),
-            23: lambda: ipx(rng)}.get(family, lambda: rng.choice([ip6_options(rng), value(rng)]))()
+            7: lambda: isoclns(rng), 23: lambda: ipx(rng)}.get(family, lambda: rng.choice([ip6_options(rng), value(rng)]))()
     return struct.pack(rng.choice(['<I', '>I']), family) + body
 
 
@@ -1133,8 +1213,8 @@ RX_CALLS = {
     7003: {501: 'B', 502: 'UU', 503: 'UU', 504: 'S', 505: 'U', 506: 'UUB', 507: 'UU', 508: 'UU', 509: 'UU',
            510: 'U', 517: 'B', 518: 'UU', 519: 'S', 520: 'UUB', 521: 'U', 524: 'S', 526: 'UU', 527: 'S',
            529: 'U'},
-    7004: {1: 'SS', 2: 'SS', 3: 'USSSS', 4: 'SSU', 5: 'SS', 6: 'SS', 7: 'SS', 8: 'SS', 12: 'S', 14: 'SS',
-           15: 'SS', 21: 'SS', 22: 'SS', 23: 'USSSS'},
+    7004: {1: 'SS', 2: 'SS', 3: 'USTSS', 4: 'SSU', 5: 'SS', 6: 'SS', 7: 'SS', 8: 'SS', 12: 'S', 14: 'SS',
+           15: 'SS', 21: 'SS', 22: 'SS', 23: 'USTSS'},
     7005: {100: 'USUU', 101: 'U', 102: 'UU', 103: 'UUDU', 104: 'U', 105: 'UUUS', 106: 'UU', 107: 'U',
            108: 'UUU', 109: 'UU', 110: 'U', 111: 'UU', 112: 'SUUU', 113: 'SUUU', 114: 'SUUU', 115: 'U',
            116: 'UU', 117: 'USUUUU', 119: 'S', 120: 'U', 121: 'UU', 122: 'UU', 123: 'UU', 124: 'UU',
@@ -1147,12 +1227,12 @@ RX_REPLIES = {
     7000: {131: 'a', 137: 'F', 141: 'F', 151: 'S', 153: 'U'},
     7001: {213: 'I'},
     7002: {504: '*U', 505: '*V', 508: '*U', 510: 'UU', 514: '*U', 517: '*U', 518: '*U', 519: '*U'},
-    7003: {503: 'BU #24 UUU', 504: 'BU #24 UUU', 505: 'U', 510: 'UUBU #24 UUU', 518: 'BU #39 UUU',
+    7003: {503: 'BUU #24 UUU', 504: 'BUU #24 UUU', 505: 'U', 510: 'UUBUU #24 UUU', 518: 'BU #39 UUU',
            519: 'BU #39 UUU', 521: 'UUBU #39 UUU', 526: 'BUIIIIIIIIIIIII #39 UUU',
            527: 'BUIIIIIIIIIIIII #39 UUU', 529: 'UUBU #39 UUU'},
     7004: {},
     7005: {100: 'UU', 104: 'U', 105: 'U', 107: 'U', 108: 'U', 110: 'UU', 112: 'S', 113: '#16', 115: '*WU',
-           116: '*WU', 121: '*WUUUUUUUUUUUUUUUUUUUUUU'},
+           116: '*WUUUUUUUUUUUUUUUUUUUUUU', 121: '*WUUUUUUUUUUUUUUUUUUUUUU'},
     7007: {},
 }
 # The calls that the database servers use among themselves.
@@ -1171,6 +1251,10 @@ def rx_fields(rng, layout):
         data = text(rng)
         return struct.pack('>I', len(data)) + pad(data)
 
+    def ticket():
+        data = rng.randbytes(4 * rng.randrange(6))
+        return struct.pack('>I', len(data)) + data
+
     def acl():
         lines = [[(text(rng, 6).strip() or b'a').replace(b' ', b'_') + b' %d\n' % rng.randrange(256)
                   for _ in range(rng.randrange(3))] for _ in range(2)]
@@ -1179,9 +1263,10 @@ def rx_fields(rng, layout):
 
     kinds = {
         'F': lambda: nums(rng, 4, 4, 4), 'S': string, 'U': lambda: num(rng, 4), 'L': lambda: num(rng, 8),
-        'A': lambda: struct.pack('>I', rng.randrange(32)) + nums(rng, 4, 4, 4, 4, 4), 'a': acl,
+        'A': lambda: struct.pack('>I', rng.randrange(32) | rng.choice([0, 0, 1024])) + nums(rng, 4, 4, 4, 4, 4),
+        'a': acl,
         'V': lambda: vector(64), 'B': lambda: vector(65), 'W': lambda: vector(32),
-        'I': lambda: nums(rng, *[4] * 11), 'X': lambda: nums(rng, 4, 4), 'D': lambda: nums(rng, 4, 4, 4),
+        'T': ticket, 'I': lambda: nums(rng, *[4] * 11), 'X': lambda: nums(rng, 4, 4), 'D': lambda: nums(rng, 4, 4, 4),
     }
     out = b''
     for word in layout.split():
@@ -1210,8 +1295,8 @@ def rx(rng):
                 + bytes(rng.randrange(2) for _ in range(count)) + bytes(3) + nums(rng, *[4] * rng.randrange(5)))
 
     if rng.random() < 0.15:
-        kind = pick(rng, [2, 3, 4, 4, 4, 5, 6, 7, 8, 9, 13])
-        return [packet(rng.random() < 0.5, kind, rng.randrange(64), ack() if kind == 4 else value(rng))]
+        kind = pick(rng, [2, 2, 2, 3, 4, 5, 6, 7, 8, 9, 13])
+        return [packet(rng.random() < 0.5, kind, rng.randrange(64), ack() if kind == 2 else value(rng))]
     calls, replies = RX_CALLS[port], RX_REPLIES[port]
     if port in (7002, 7003, 7004) and rng.random() < 0.2:
         calls, replies = RX_UBIK, RX_UBIK_REPLIES
@@ -1219,7 +1304,7 @@ def rx(rng):
     code = rng.choice(list(replies) if replies and rng.random() < 0.5 else list(calls))
     call = packet(False, 1, 1 | rng.choice([0, 2, 4, 6, 8, 32]), struct.pack('>I', code) + rx_fields(rng, calls[code]))
     if rng.random() < 0.15:
-        return [call, packet(True, 3, 0, num(rng, 4))]
+        return [call, packet(True, 4, 0, num(rng, 4))]
     return [call, packet(True, 1, rng.choice([0, 2, 4, 6]), rx_fields(rng, replies.get(code, '')))]
 
 
@@ -1248,8 +1333,8 @@ def nfs(rng):
     def sattr():
         if version == 2:
             return nums(rng, *[4] * 8)
-        return (b''.join(optional(lambda: num(rng, 4)) for _ in range(3)) + optional(lambda: num(rng, 8))
-                + times() + times())
+        return (b''.join(optional(lambda: num(rng, 4)) for _ in range(3))
+                + (u32(1) + num(rng, 8) if rng.random() < 0.15 else u32(0)) + times() + times())
 
     def fattr():
         kind = u32(pick(rng, range(1, 8)))
@@ -1437,7 +1522,10 @@ def wpan(rng, checksum=0):
         if kind in (0x1c, 0x21):
             pending = rng.randrange(8) | rng.randrange(8) << 4
             data = (rng.randbytes(2) + bytes([pending]) + rng.randbytes(2 * (pending & 7) + 8 * (pending >> 4))
-                    + bytes([rng.randrange(256)]) + rng.randbytes(9) + rng.choice([b'', bitmap(), bitmap() + rng.randbytes(12)]))
+                    + rng.randbytes(11 if kind == 0x1c else 12) + bitmap() + rng.randbytes(4) + bitmap())
+            if rng.random() < 0.5:
+                hops = rng.randrange(5)
+                data += bytes([hops]) + rng.randbytes(2 * hops)
         elif size and rng.random() < 0.9:
             data = rng.randbytes(size)
         else:
@@ -1451,8 +1539,9 @@ def wpan(rng, checksum=0):
             data = value(rng, [12, 16, 24, 40])
             if kind == 9:
                 hops = rng.randrange(5)
-                data = (rng.randbytes(1) + bytes([rng.randrange(3)]) + le(2, rng.randrange(1, 20)) + rng.randbytes(4)
-                        + rng.choice([b'', rng.randbytes(4)]) + le(2, hops) + rng.randbytes(2 * hops + 2))
+                page, channels = rng.choice([0, 2, 9, 10]), rng.randrange(1, 20)
+                data = (rng.randbytes(1) + bytes([page]) + le(2, channels) + rng.randbytes(4)
+                        + (rng.randbytes((channels + 7) // 8) if page > 8 else b'') + le(2, hops) + rng.randbytes(2 * hops + 2))
             return le(2, len(data) | kind << 11 | 0x8000) + data
         if kind == 0x1a:
             data = rng.randbytes(6)
@@ -1623,7 +1712,7 @@ def bgp(rng):
         if (family, sub) == (1, 5):
             return multicast_vpn()
         if (family, sub) == (1, 66):
-            return b'\x60' + rng.randbytes(16)
+            return b'\x80' + rng.randbytes(16)
         if sub == 132:
             bits = rng.choice([0, 32, 48, 64, 96, 96])
             head = rng.randbytes(4) + struct.pack('>H', rng.choice([2, 0x102, 0x202, 3])) + rng.randbytes(6)
@@ -1647,15 +1736,15 @@ def bgp(rng):
     def reach():
         family, sub = rng.choice(families)
         hop = next_hop(family, sub)
-        links = rng.choice([b'\x00', b'\x00', b'\x00', b'\x01' + tlv8(4, rng.randbytes(2))])
+        links = rng.choice([b'\x00', b'\x00', b'\x00', b'\x01\x04' + rng.randbytes(4)])
         return struct.pack('>HBB', family, sub, len(hop)) + hop + links + routes(family, sub)
 
     def unreach():
         family, sub = rng.choice(families)
         return struct.pack('>HB', family, sub) + routes(family, sub)
 
-    def path():
-        size = rng.choice([2, 2, 4])
+    def path(size=None):
+        size = size or rng.choice([2, 2, 4])
 
         def segment():
             count = rng.randrange(1, 5)
@@ -1690,7 +1779,7 @@ def bgp(rng):
                                                      b'\xff\xff\xff\x03',
                                                      b'\xff\xff\x00\x00', rng.randbytes(4)])),
             9: lambda: ip4(rng), 10: lambda: some(rng, lambda: ip4(rng)), 14: reach, 15: unreach,
-            16: lambda: some(rng, extended), 17: path, 18: lambda: rng.randbytes(8), 22: tunnel,
+            16: lambda: some(rng, extended), 17: lambda: path(4), 18: lambda: rng.randbytes(8), 22: tunnel,
             23: lambda: some(rng, lambda: tlv16(rng.randrange(1, 9), value(rng)), 2), 24: engineering,
             25: lambda: rng.randbytes(20),
             26: lambda: some(rng, lambda: tlv8(1, b'')[:1] + b'\x00\x0b' + rng.randbytes(8), 2),
@@ -1710,10 +1799,13 @@ def bgp(rng):
     def capability():
         kind = pick(rng, [1, 2, 3, 4, 5, 6, 8, 64, 65, 66, 67, 68, 69, 70, 71, 73, 128])
         family = lambda: struct.pack('>H', rng.choice([1, 2, 25])) + bytes([rng.randrange(2), rng.choice([1, 2, 4, 128])])
+        # The other capabilities have no reserved byte before the second number
+        # of the family, and a byte of their own after it.
+        marked = lambda: family()[:2] + bytes([rng.choice([1, 2, 4, 128]), rng.choice([0, 1, 2, 3, 0x80])])
         body = {1: family, 2: lambda: b'', 128: lambda: b'', 65: lambda: rng.randbytes(4),
-                8: lambda: some(rng, family, 3),
-                64: lambda: rng.randbytes(2) + some(rng, family, 3), 69: lambda: some(rng, lambda: family()[:2] + bytes(
-                    [1, rng.randrange(5)]), 3)}.get(kind, lambda: value(rng))()
+                8: lambda: some(rng, marked, 3),
+                64: lambda: rng.randbytes(2) + some(rng, marked, 3),
+                69: lambda: some(rng, marked, 3)}.get(kind, lambda: value(rng))()
         return tlv8(kind, body)
 
     def open_message():
@@ -1810,8 +1902,8 @@ def isis_tlvs(rng):
 
     def router_capability():
         count = rng.randrange(1, 3)
-        segment = tlv8(2, bytes([rng.choice([0x80, 0x40, 0xc0])]) + b''.join(
-            rng.randbytes(3) + tlv8(1, segment_id()) for _ in range(count)))
+        segment = tlv8(2, bytes([rng.choice([0x80, 0x40, 0xc0])]) + rng.randbytes(3) + b''.join(
+            tlv8(rng.choice([1, 1, 1, 2]), segment_id()) for _ in range(count)))
         return rng.randbytes(5) + rng.choice([segment, segment, some(rng, lambda: tlv8(rng.randrange(1, 25), value(rng)), 3)])
 
     def times(count, make):
@@ -1820,9 +1912,9 @@ def isis_tlvs(rng):
     makers = {
         1: lambda: times(3, lambda: tlv8(0, rng.randbytes(rng.choice([1, 3, 13])))[1:]),
         2: lambda: b'\x00' + times(3, lambda: metrics() + rng.randbytes(7)),
-        3: lambda: metrics() + times(3, lambda: rng.randbytes(6)),
+        3: lambda: times(3, lambda: metrics() + rng.randbytes(6)),
         4: lambda: rng.randbytes(6),
-        5: lambda: metrics() + times(3, lambda: (lambda n: bytes([n]) + rng.randbytes((n + 1) // 2))(
+        5: lambda: metrics() + times(3, lambda: (lambda n: bytes([n]) + rng.randbytes(n // 2))(
             rng.randrange(1, 41))),
         6: lambda: times(3, lambda: rng.randbytes(6)), 7: lambda: times(4, lambda: num(rng, 2)),
         8: lambda: bytes(rng.randrange(20)),
@@ -1919,7 +2011,8 @@ def rsvp(rng):
     def hops():
         def one():
             kind = pick(rng, [1, 1, 2, 3, 3, 32, 64], 128)
-            body = {1: lambda: ip4(rng) + bytes([rng.randrange(33), rng.randrange(4)]), 2: lambda: ip6(rng) + bytes(
+            body = {1: lambda: ip4(rng) + bytes([rng.choice([32, 32, 32, rng.randrange(33)]), rng.randrange(4)]),
+                    2: lambda: ip6(rng) + bytes(
                 [128, rng.randrange(4)]), 3: lambda: rng.randbytes(1) + bytes([rng.randrange(1, 4)]) + rng.randbytes(4),
                     32: lambda: num(rng, 2)}.get(kind, lambda: rng.randbytes(2))()
             return tlv8(kind | rng.choice([0, 0x80]), body, 2)
@@ -1963,7 +2056,7 @@ def rsvp(rng):
         (1, 1): lambda: ip4(rng) + bytes([rng.choice([6, 17]), rng.randrange(2)]) + num(rng, 2),
         (1, 2): lambda: ip6(rng) + bytes([17, 0]) + num(rng, 2), (1, 7): lambda: ip4(rng) + nums(rng, 2, 2) + ip4(rng),
         (1, 8): lambda: ip6(rng) + nums(rng, 2, 2) + ip6(rng), (1, 11): lambda: ip4(rng) + nums(rng, 2, 2) + ip4(rng),
-        (1, 13): lambda: nums(rng, 4, 2, 2) + ip4(rng), (1, 14): lambda: nums(rng, 4, 2, 2) + ip6(rng),
+        (1, 13): lambda: nums(rng, 4, 2, 2) + ip4(rng), (1, 14): lambda: nums(rng, 4, 2, 2) + ip6(rng) + bytes(4),
         (3, 1): lambda: ip4(rng) + num(rng, 4), (3, 2): lambda: ip6(rng) + num(rng, 4),
         (3, 3): lambda: ip4(rng) + num(rng, 4) + tlv16(1, ip4(rng), 4), (3, 4): lambda: ip6(rng) + num(rng, 4),
         (4, 1): lambda: rng.randbytes(32), (5, 1): lambda: num(rng, 4), (6, 1): lambda: ip4(rng) + error(),
@@ -1974,7 +2067,7 @@ def rsvp(rng):
         (16, 1): label_words, (16, 2): label_words, (16, 3): lambda: rng.randbytes(12),
         (19, 1): lambda: b'\x00\x00\x08\x00',
         (19, 2): lambda: rng.randbytes(12),
-        (19, 3): lambda: b'\x00\x00\x08\x00' + bytes([0, rng.randrange(4), 0, 0]) * 2,
+        (19, 3): lambda: b'\x00\x00\x08\x00' + bytes([rng.randrange(2), rng.choice([0, 0x80]), 0, 0]) * 2,
         (19, 4): lambda: bytes([rng.randrange(1, 13), rng.choice([1, 2, 51, 100, 150, 200]), 0, rng.randrange(60)]),
         (20, 1): hops, (21, 1): hops, (22, 1): lambda: nums(rng, 4, 4), (22, 2): lambda: nums(rng, 4, 4),
         (23, 1): lambda: rng.randbytes(8), (24, 1): lambda: rng.randbytes(8), (24, 2): lambda: rng.randbytes(8),
@@ -1987,7 +2080,8 @@ def rsvp(rng):
         (130, 1): label_words, (131, 1): lambda: nums(rng, 4, 4), (134, 1): lambda: num(rng, 4),
         (195, 1): lambda: ip4(rng),
         (195, 2): lambda: ip6(rng), (196, 1): lambda: num(rng, 4),
-        (204, 1): lambda: rng.randbytes(4) + some(rng, lambda: tlv8(rng.randrange(1, 4), rng.randbytes(rng.choice([2, 6])), 2), 3),
+        (204, 1): lambda: bytes([0, rng.randrange(4), 0, rng.choice([0, 0, 2])]) + some(
+            rng, lambda: tlv8(rng.randrange(1, 4), rng.randbytes(rng.choice([2, 6])), 2), 3),
         (205, 1): lambda: bytes([rng.randrange(8), rng.randrange(8), 5, rng.randrange(4)]) + rng.randbytes(16),
         (205, 7): lambda: bytes([rng.randrange(8), rng.randrange(8), 5, 0]) + rng.randbytes(12), (207, 7): named,
         (207, 1): lambda: rng.randbytes(12) + named(), (229, 1): interface, (230, 1): lambda: rng.randbytes(16),
@@ -2095,8 +2189,8 @@ def lmp(rng):
         8: lambda s: nums(rng, 2, 2, 4) + bytes([rng.randrange(1, 13), 0]) + num(rng, 2) + nums(rng, 4, 4),
         9: lambda s: num(rng, 4), 10: lambda s: num(rng, 4), 11: link, 12: lambda s: link(s) + subobjects(), 13: status,
         14: lambda s: some(rng, lambda: ends({1: 1, 2: 3}.get(s, 5)), 3), 20: lambda s: rng.randbytes(4),
-        51: lambda s: {1: lambda: rng.randbytes(4), 2: lambda: rng.randbytes(16),
-                       3: lambda: rng.randbytes(8)}.get(s, lambda: rng.randbytes(4))(),
+        51: lambda s: {1: lambda: rng.randbytes(4), 2: lambda: bytes([rng.choice([5, 6, 5, 6, rng.randrange(256)])])
+                       + rng.randbytes(15), 3: lambda: rng.randbytes(8)}.get(s, lambda: rng.randbytes(4))(),
     }
 
     def one():
@@ -2144,7 +2238,7 @@ def ppp(rng):
 
     def control(options, protocol):
         def make():
-            code = pick(rng, [1, 1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15])
+            code = pick(rng, [1, 1, 1, *range(16)])
             if code in (1, 2, 3, 4):
                 body = some(rng, options, 6)
             elif code == 7:
@@ -2262,7 +2356,7 @@ def icmp6(rng):
         body = rng.randbytes(base)
         if code == 2:
             body = body[:1] + bytes([rng.choice([0x40, 0xc0, 0, 0x80])]) + body[2:]
-        if code in (2, 3) and body[1] & 0x40:
+        if code == 2 and body[1] & 0x40 or code == 3 and body[1] & 0x80:
             body += ip6(rng)
         return code, body + some(rng, item, 4)
 
@@ -2282,7 +2376,7 @@ def icmp6(rng):
         kind = pick(rng, [0, 1, 2, 3, 4], 65536)
         return struct.pack('>HH', kind, rng.randrange(64)) + rng.randbytes(8) + rng.choice([
             b'', ip6(rng), num(rng, 4) + name(rng), num(rng, 4) + tlv8(0, text(rng))[1:], ip4(rng),
-            num(rng, 4) + ip6(rng)])
+            num(rng, 4) + ip6(rng), name(rng), num(rng, 4) + ip4(rng)])
 
     def renumber():
         head = rng.randbytes(4) + bytes([rng.randrange(256), rng.randrange(256)]) + num(rng, 2) + bytes(4)
@@ -2290,7 +2384,8 @@ def icmp6(rng):
         def match():
             uses = rng.randrange(3)
             return (bytes([pick(rng, [1, 2, 3]), 3 + 4 * uses, 1, 64, 0, 128, 0, 0]) + ip6(rng)
-                    + b''.join(rng.randbytes(4) + nums(rng, 4, 4) + bytes(4) + ip6(rng) for _ in range(uses)))
+                    + b''.join(rng.randbytes(4) + nums(rng, 4, 4)
+                               + rng.choice([bytes(4), rng.randbytes(4)]) + ip6(rng) for _ in range(uses)))
         return head + rng.choice([some(rng, match, 2), rng.randbytes(8) + ip6(rng)])
 
     kind = pick(rng, [1, 2, 3, 4, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 143, 143, 144, 145,
@@ -2359,6 +2454,7 @@ BUILDERS = {
     'pim': (pim, ip(103)),
     'ntp': (ntp, udp(123)),
     'fr': (frame_relay, link(DLT_FRELAY)),
+    'mfr': (mfr, link(DLT_MFR)),
     'tipc': (tipc, ether(0x88ca)),
     'macsec': (macsec, ether(0x88e5)),
     'ip6opts': (ip6_options, link(DLT_RAW)),

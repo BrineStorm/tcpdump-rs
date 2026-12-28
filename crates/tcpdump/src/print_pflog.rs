@@ -49,9 +49,15 @@ const DIR: usize = 60;
 
 /// pflog.h, MIN_PFLOG_HDRLEN.
 const MIN_PFLOG_HDRLEN: u32 = 61;
-/// The size of struct pfloghdr without the fields that FreeBSD and OpenBSD
-/// add, which are not printed.
-const PFLOGHDR_LEN: usize = 64;
+/// The size of struct pfloghdr. FreeBSD and OpenBSD add fields after the
+/// direction, which are not printed.
+const PFLOGHDR_LEN: usize = if cfg!(target_os = "freebsd") {
+    72
+} else if cfg!(target_os = "openbsd") {
+    100
+} else {
+    64
+};
 
 // pflog.h has values that only some systems define.
 const PF_REASONS: &[(u8, &str)] = &[

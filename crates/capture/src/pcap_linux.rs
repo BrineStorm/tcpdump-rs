@@ -2341,6 +2341,7 @@ pub(crate) mod tests {
         // ~(NLA_F_NESTED | NLA_F_NET_BYTEORDER) in linux/netlink.h.
         "NLA_TYPE_MASK",
         "ERRMSG",
+        "OWN_CAPTURE",
         // An enum of netlink/handlers.h, whose headers clash with those of
         // Linux, so the test of libnl.rs reads them.
         "NL_OK",

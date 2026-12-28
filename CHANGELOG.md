@@ -2,18 +2,19 @@
 
 ## Unreleased
 
-- Captures on 64-bit Linux without libpcap from Ethernet, CAN, tunnels, netfilter, USB and other interfaces, with the packet counters of the original
-- `-D`, `-j` and `-J` work on 64-bit Linux without libpcap
+- Captures on x86-64 and ARM64 Linux without libpcap from Ethernet, CAN, tunnels, netfilter, USB and other interfaces, with the packet counters of the original
+- `-D`, `-j` and `-J` work on x86-64 and ARM64 Linux without libpcap
 - `SIGUSR1` prints the packet counters during a capture (`SIGINFO` on macOS and BSD), and `SIGUSR2` flushes the `-w` file
 - The program of `-z` runs at the lowest priority, like in the original
 - `cargo binstall tcpdump-rs` downloads the ready program of the release
 - Filters with `inbound`, `outbound`, `ifindex` and VLAN tests run in the Linux kernel like the original
-- The same filters apply to the first packets of a capture on 64-bit Linux
+- The same filters apply to the first packets of a capture on x86-64 and ARM64 Linux
 - Checksums of IPv6 jumbograms match the original
 - Captures from the loopback, IPsec and pf interfaces of OpenBSD print their packets
+- Link types that have other numbers on FreeBSD, NetBSD and macOS work there in captures
 - The pf actions and reasons of FreeBSD, NetBSD, OpenBSD and macOS are named there and work in filters
-- RPC programs print with the names of the system on macOS and the BSDs
-- `-D` on 64-bit Linux also lists the Bluetooth, D-Bus and RDMA devices of the system's libpcap
+- RPC programs print with the names of the system on macOS, FreeBSD, NetBSD and OpenBSD
+- `-D` on x86-64 and ARM64 Linux also lists the Bluetooth, D-Bus and RDMA devices of the system's libpcap
 
 ## 0.1.1
 

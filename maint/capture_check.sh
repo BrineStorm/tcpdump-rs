@@ -15,11 +15,15 @@ capture() {
     sudo "$exe" -n -i "$iface" -c 3 "$@" > "$out" &
     pid=$!
     # A capture that sees no packets would wait for ever.
-    (sleep 60; sudo kill "$pid" 2> /dev/null) &
+    (sleep 60; sudo kill "$pid") > /dev/null 2>&1 &
+    timer=$!
     sleep 3
     # ping is in /sbin on the BSDs, outside the path of a user.
     PATH="$PATH:/sbin:/usr/sbin" ping -c 6 127.0.0.1 > /dev/null || true
-    wait "$pid"
+    status=0
+    wait "$pid" || status=$?
+    kill "$timer" 2> /dev/null || true
+    return "$status"
 }
 
 # Fails unless the output is three lines that match the expression.

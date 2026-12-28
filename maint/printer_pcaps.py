@@ -451,16 +451,18 @@ def pflog():
         head = struct.pack('>BBBB16s16sIIIiIiB3x', length, af, action, reason, b'em0\x00junk',
                            ruleset, 7, subrule, 0, -1, 0, -1, direction)
         return head + bytes(max(0, ((length + 3) & ~3) - len(head)))
+    # Whole frames have at least 100 bytes, the size of the structure on
+    # OpenBSD, so that they print the same on every system.
     frames = [
-        header(2) + udp_ipv4(),
+        header(2, length=69) + udp_ipv4(),
         header(24, 0, 3, 2, 4, ruleset=b'anchor') + udp_ipv6(),
         header(28, 10, 14, 0) + udp_ipv6(),
         # Values that no system of pflog.h has.
         header(30, 16, 17, 4, length=70) + udp_ipv6(),
-        header(99, 2, 99, 9) + b'payload',
+        header(99, 2, 99, 9, length=98) + b'payload',
         header(2, length=60) + udp_ipv4(),
         header(2, length=200)[:100],
-        header(2) + udp_ipv4()[:12],
+        header(2, length=88) + udp_ipv4()[:12],
         b'\x40',
     ]
     frames += head_cuts(frames[0], 3)

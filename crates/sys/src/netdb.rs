@@ -84,8 +84,8 @@ pub fn host_name6(addr: &[u8; 16]) -> Option<Vec<u8>> {
     os::host_name6(addr)
 }
 
-/// The name of an RPC program from `getrpcbynumber`. macOS and the BSDs
-/// have it with `rpc/rpc.h`, which tcpdump asks for. Other systems give
+/// The name of an RPC program from `getrpcbynumber`. macOS, FreeBSD,
+/// NetBSD and OpenBSD have it with `rpc/rpc.h`, which tcpdump asks for. Other systems give
 /// nothing. print-sunrpc.c, progstr.
 pub fn rpc_name(program: u32) -> Option<Vec<u8>> {
     #[cfg(any(

@@ -229,10 +229,10 @@ programs written by hand pass, 2 more are skipped.
   which the original no longer decodes, and CVE-2018-10103 about SMB.
 - Fuzzing. `maint/fuzz.py` damages the captures of the tests of the original and of this
   project, pcapng included, with the options `-T`, `-M` and `-E` of their tests. Three cases
-  in ten have packets that `maint/fuzz_packets.py` builds from nothing for 59 printers. It
+  in ten have packets that `maint/fuzz_packets.py` builds from nothing for 60 printers. It
   compares the port with a build of the original that has AddressSanitizer.
   `maint/fuzz_cov.py` reports how much of each printer the cases reach, 87% of the lines of
-  all printers with damaged captures alone and 91% with built packets for 44 of them.
+  all printers with damaged captures alone and 95% together with the built packets.
   `coverage.yml` repeats the measurement.
 - Windows. Lines end with CR LF like in the text mode of the original, and a dump file turns the
   standard output binary. `-z` is an invalid option like in the Windows build of the original.
@@ -258,10 +258,12 @@ programs written by hand pass, 2 more are skipped.
 
 ## Differences of the system
 
-- The libpcap line of `--version` names libpcap 1.11.1 on 64-bit Linux, where the own capture
-  follows it. Elsewhere it names the libpcap of the system, or 1.11.1 without one.
-- RPC programs print with the names of the system on macOS and the BSDs. Elsewhere they print as
-  numbers with `#`, like the build of the original on Ubuntu, which has no `rpc/rpc.h`.
+- The libpcap line of `--version` names libpcap 1.11.1 on x86-64 and ARM64 Linux, where the
+  own capture follows it. Elsewhere it names the libpcap of the system, or 1.11.1 without one.
+- The port follows a build of the original without libsmi and Capsicum.
+- RPC programs print with the names of the system on macOS, FreeBSD, NetBSD and OpenBSD.
+  Elsewhere they print as numbers with `#`, like the build of the original on
+  Ubuntu, which has no `rpc/rpc.h`.
 - On Unix with the standard output closed the port prints nothing and exits 0, since Rust opens
   `/dev/null` in its place at start. The original also exits 0 unless `-l` makes it flush after
   each packet. With `-l` it ends with `Bad file descriptor` and the status 14.
@@ -277,7 +279,8 @@ programs written by hand pass, 2 more are skipped.
 ## Known gaps
 
 - `SIGUSR2` flushes the `-w` file at the next packet. The original flushes it at once, which
-  shows when `-r -` reads from a slow pipe. The file is complete at the end in both.
+  shows when `-r -` reads from a slow pipe. The file is complete at the end in both. During a
+  capture through libpcap `SIGUSR2` and `SIGINFO` act at the end of its read timeout.
 - A name of D-Bus, Bluetooth, RDMA, netmap or DAG goes to libpcap of the system, which may be
   older than 1.11.1 and print other error texts.
 - Checksums of data over 64 KiB follow the 32-bit sum of the original on little-endian

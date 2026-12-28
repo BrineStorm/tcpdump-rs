@@ -26,8 +26,8 @@ import sys
 import tempfile
 import time
 
-# A filter with more instructions than the kernel takes, so the programs run
-# it themselves.
+# A filter with more instructions than the kernel takes, so the program runs
+# it itself.
 LONG = "vlan 7 and not (" + " or ".join(
     f"ether host 2:0:0:1:{i >> 8:x}:{i & 255:x}" for i in range(600)) + ")"
 
@@ -40,10 +40,15 @@ SELECTED = [
     (["-i", "v0", "-e", "outbound"], ["-i", "v0", "-e", "-Q", "out"], b""),
     (["-i", "v0", "-e", "ifindex 1"], ["-i", "v0", "-e"], b"no such text"),
     (["-i", "v0", "-e", "not ifindex 1"], ["-i", "v0", "-e"], b""),
-    (["-i", "v0", "-e", "vlan 7"], ["-i", "v0", "-e"], b" vlan 7,"),
-    (["-i", "v0", "-e", "vlan 7", "--immediate-mode"], ["-i", "v0", "-e"], b" vlan 7,"),
-    (["-i", "v0", "-e", LONG], ["-i", "v0", "-e"], b" vlan 7,"),
-    (["-i", "v0", "-e", "--immediate-mode", LONG], ["-i", "v0", "-e"], b" vlan 7,"),
+]
+
+# Filters on a VLAN tag for the port alone. Each has to give the lines with the
+# tag from a capture of the port without a filter.
+TAGGED = [
+    ["-i", "v0", "-e", "vlan 7"],
+    ["-i", "v0", "-e", "vlan 7", "--immediate-mode"],
+    ["-i", "v0", "-e", LONG],
+    ["-i", "v0", "-e", "--immediate-mode", LONG],
 ]
 
 # The command lines, without -n and -t.
@@ -595,7 +600,7 @@ def wireless_captures(exes, cases):
 
 
 def compare_selected(text, ours, theirs):
-    """The results of a case of SELECTED for compare. The counters of the
+    """The results of a case of SELECTED or TAGGED for compare. The counters of the
     kernel depend on its filter, so of the messages only the number of
     captured packets is in them. An interrupted program ends with an empty
     line."""
@@ -606,12 +611,14 @@ def compare_selected(text, ours, theirs):
 
 
 def captures(exes, cases):
-    """Runs all cases and those of SELECTED on the same traffic. Gives the
-    ones that differ."""
+    """Runs all cases and those of SELECTED and TAGGED on the same traffic.
+    Gives the ones that differ."""
     subprocess.run("ip link add off0 type dummy; ip link add gone0 type dummy;"
                    "ip link set off0 up; ip link set gone0 up", shell=True, check=True)
     runs = [[Run(exe, args) for exe in exes] for args in cases]
-    selected = [[Run(exes[0], args), Run(exes[1], whole)] for args, whole, _ in SELECTED]
+    selections = [(args, whole, text, exes[1]) for args, whole, text in SELECTED]
+    selections += [(args, ["-i", "v0", "-e"], b" vlan 7,", exes[0]) for args in TAGGED]
+    selected = [[Run(exes[0], args), Run(exe, whole)] for args, whole, _, exe in selections]
     for pair in runs + selected:
         for run in pair:
             run.wait_ready()
@@ -633,7 +640,7 @@ def captures(exes, cases):
                 run.process.send_signal(signal.SIGINT)
     bad = [args for args, pair in zip(cases, runs)
            if not compare(args, *(run.result() for run in pair))]
-    return bad + [args for (args, _, text), pair in zip(SELECTED, selected)
+    return bad + [args for (args, _, text, _), pair in zip(selections, selected)
                   if not compare(args, *compare_selected(text, *(r.result() for r in pair)))]
 
 
@@ -765,7 +772,7 @@ def main():
 
     bad = [args for args in errors
            if not compare(args, *(Run(exe, args).result() for exe in exes))]
-    total = len(errors) + len(cases) + len(SELECTED)
+    total = len(errors) + len(cases) + len(SELECTED) + len(TAGGED)
     command = nft()
     if command and all(subprocess.run([*command, *rule.split()]).returncode == 0
                        for rule in NETFILTER_RULES):

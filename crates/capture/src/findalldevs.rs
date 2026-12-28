@@ -154,8 +154,6 @@ use crate::{
     PCAP_IF_LOOPBACK, PCAP_IF_NO_INJECT, PCAP_IF_RUNNING, PCAP_IF_UP, PCAP_IF_WIRELESS,
 };
 
-// linux/netlink.h.
-
 // linux/if.h, the flags of an interface.
 const IFF_UP: c_uint = 0x1;
 const IFF_LOOPBACK: c_uint = 0x8;
@@ -198,7 +196,7 @@ pub(crate) fn find_all_devices() -> Result<Vec<Device>, String> {
 
 /// The list with those of the devices `others` of the system's libpcap that
 /// its other modules made.
-fn with_other_sources(mut others: Vec<Device>) -> Result<Vec<Device>, String> {
+fn with_other_sources(others: Vec<Device>) -> Result<Vec<Device>, String> {
     let mut list = Vec::new();
     // pcap-linux.c, pcapint_platform_finddevs.
     for (name, flags) in interfaces()? {
@@ -210,14 +208,7 @@ fn with_other_sources(mut others: Vec<Device>) -> Result<Vec<Device>, String> {
         PCAP_IF_UP | PCAP_IF_RUNNING | PCAP_IF_NO_INJECT | PCAP_IF_CONNECTION_STATUS_NOT_APPLICABLE,
         Some(b"Pseudo-device that captures on all interfaces"),
     );
-    others.retain(|dev| {
-        crate::capture::other_source_of_libpcap(&dev.name)
-            && !list.iter().any(|seen| seen.name == dev.name)
-    });
-    // The order of capture_source_types.
-    let (before_usb, after_netfilter): (Vec<_>, Vec<_>) = others
-        .into_iter()
-        .partition(|dev| dev.name.starts_with(b"dag") || dev.name.starts_with(b"bluetooth"));
+    let (before_usb, after_netfilter) = other_sources(&list, others);
     for dev in before_usb {
         add_dev(&mut list, &dev.name, dev.flags, dev.description.as_deref());
     }
@@ -227,6 +218,19 @@ fn with_other_sources(mut others: Vec<Device>) -> Result<Vec<Device>, String> {
         add_dev(&mut list, &dev.name, dev.flags, dev.description.as_deref());
     }
     Ok(list)
+}
+
+/// The devices of `others` that other modules of libpcap made and `list`
+/// lacks, those before the USB devices and those after netfilter in the order
+/// of capture_source_types.
+fn other_sources(list: &[Device], others: Vec<Device>) -> (Vec<Device>, Vec<Device>) {
+    others
+        .into_iter()
+        .filter(|dev| {
+            crate::capture::other_source_of_libpcap(&dev.name)
+                && !list.iter().any(|seen| seen.name == dev.name)
+        })
+        .partition(|dev| dev.name.starts_with(b"dag") || dev.name.starts_with(b"bluetooth"))
 }
 
 /// The names and the flags of the entries of getifaddrs, in its order, with
@@ -444,23 +448,21 @@ pub(crate) mod tests {
             description: None,
             flags: 0,
         };
-        let list = with_other_sources(vec![
+        let others = vec![
             dev(b"dbus-system"),
             dev(b"bluetooth-monitor"),
             // The port has these itself.
             dev(b"lo"),
             dev(b"nflog"),
+            dev(b"usbmon0"),
             dev(b"eth-of-another-namespace"),
-        ])
-        .unwrap();
-        let names = names(&list);
-        let at = |name| names.iter().position(|&n| n == name);
-        assert!(at("bluetooth-monitor").unwrap() < at("nflog").unwrap());
-        assert!(at("nflog").unwrap() < at("dbus-system").unwrap());
-        assert_eq!(at("eth-of-another-namespace"), None);
-        for name in ["lo", "nflog"] {
-            assert_eq!(names.iter().filter(|&&n| n == name).count(), 1);
-        }
+            // An interface of the kernel with the name of another source.
+            dev(b"dbus-session"),
+        ];
+        let list = [dev(b"lo"), dev(b"dbus-session")];
+        let (before_usb, after_netfilter) = other_sources(&list, others);
+        assert_eq!(names(&before_usb), ["bluetooth-monitor"]);
+        assert_eq!(names(&after_netfilter), ["dbus-system"]);
     }
 
     #[test]
