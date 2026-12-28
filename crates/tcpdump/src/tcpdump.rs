@@ -2647,11 +2647,13 @@ mod tests {
     }
 
     /// tcpdump.c, read_infile, CVE-2018-16301. The file has no data blocks
-    /// on the file systems of Unix.
+    /// on the file systems of Unix. It is next to the test program, since a
+    /// temporary folder in memory can refuse the size.
     #[cfg(unix)]
     #[test]
     fn a_filter_file_over_two_gibibytes_is_refused() {
-        let path = std::env::temp_dir().join(format!("tcpdump-rs-filter-{}", std::process::id()));
+        let mut path = std::env::current_exe().expect("the test program");
+        path.set_file_name(format!("tcpdump-rs-filter-{}", std::process::id()));
         let file = std::fs::File::create(&path).expect("a file for the test");
         let read = [1 << 31, 1 << 32, 1 << 33].map(|size| {
             file.set_len(size).expect("a sparse file");

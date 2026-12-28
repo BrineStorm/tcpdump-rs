@@ -531,7 +531,12 @@ def without_other_modules(result):
     the system for, which the build of the original leaves out."""
     code, out, err = result
     names = [line.split(b".", 1)[1] for line in out.splitlines(True) if b"." in line]
-    kept = [name for name in names if not name.startswith((b"bluetooth", b"dbus-"))]
+    # An RDMA device has the name of its driver, only its description is fixed.
+    kept = [
+        name
+        for name in names
+        if not name.startswith((b"bluetooth", b"dbus-")) and b" (RDMA sniffer)" not in name
+    ]
     return code, b"".join(b"%d.%s" % item for item in enumerate(kept, 1)), err
 
 
