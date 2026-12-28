@@ -564,6 +564,13 @@ def compare(args, ours, theirs):
             (code, out, re.sub(rb"only \d+ ", b"only N ", err))
             for code, out, err in (ours, theirs)
         )
+    if "-c" in args and "--immediate-mode" in args:
+        # The program stops while the series still comes, so the packets that
+        # the kernel counts after the last one depend on the moment.
+        ours, theirs = (
+            (code, out, re.sub(rb"\b[1-9]\d* packets? received", b"N packets received", err))
+            for code, out, err in (ours, theirs)
+        )
     if ours == theirs and ours[0] != "timeout":
         return True
     print("DIFFERENT", " ".join(args)[:100])
