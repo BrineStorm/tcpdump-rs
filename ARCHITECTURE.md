@@ -125,4 +125,4 @@ passing tests. The filter tests of libpcap run the same way, and their lists are
 **tests/regress** add cases that the original lacks, and their expected outputs come from a
 build of the original. Every six hours **maint/fuzz.py** damages packets of these captures for
 three hours on GitHub and compares the output of the port with a build of the original. See
-the README for the platforms.
+the README for the platforms and [PERFORMANCE.md](PERFORMANCE.md) for the speed.

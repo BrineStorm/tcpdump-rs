@@ -15,6 +15,7 @@ Every test of tcpdump passes · Same output byte for byte · Packets parsed in s
 [Status](https://github.com/BrineStorm/tcpdump-rs/blob/main/STATUS.md) ·
 [Architecture](https://github.com/BrineStorm/tcpdump-rs/blob/main/ARCHITECTURE.md) ·
 [Cryptography](https://github.com/BrineStorm/tcpdump-rs/blob/main/CRYPTO.md) ·
+[Performance](https://github.com/BrineStorm/tcpdump-rs/blob/main/PERFORMANCE.md) ·
 [AI disclosure](https://github.com/BrineStorm/tcpdump-rs/blob/main/AI-disclosure.md)
 
 </div>

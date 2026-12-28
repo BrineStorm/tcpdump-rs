@@ -220,7 +220,8 @@ programs written by hand pass, 2 more are skipped.
 - Windows. Lines end with CR LF like in the text mode of the original, and a dump file turns the
   standard output binary. `-z` is an invalid option like in the Windows build of the original.
 - Speed. `maint/bench.sh` times the port against a release build of the original on a million
-  packets of the captures of the tests. Hex dumps with `-X` gain the most.
+  packets of the captures of the tests. Hex dumps with `-X` gain the most, as
+  [PERFORMANCE.md](PERFORMANCE.md) shows.
 
 ## Next
 
