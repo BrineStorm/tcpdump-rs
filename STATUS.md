@@ -212,7 +212,8 @@ programs written by hand pass, 2 more are skipped.
   the same ring as in libpcap, TPACKET_V3 or TPACKET_V2 with `--immediate-mode`, so the counters
   at the end agree. The program's filter runs on the packets when the kernel can't run it.
   `findalldevs.rs` lists the interfaces for `-D`, interface numbers and a capture without `-i`
-  in the order of libpcap 1.11.1, with USB buses and netfilter queues. `-j` and `-J` ask the
+  in the order of libpcap 1.11.1, with USB buses and netfilter queues, and with the Bluetooth,
+  D-Bus and RDMA devices that libpcap of the system lists. `-j` and `-J` ask the
   driver for its time stamps through ethtool. Every hardware type gets the link-layer type of
   libpcap, the tags of DSA switches too, and CAN frames get the header of `CAN_SOCKETCAN`.
   `pcap_netfilter_linux.rs` follows `pcap-netfilter-linux.c` for the log groups and queues of
@@ -246,7 +247,7 @@ programs written by hand pass, 2 more are skipped.
 - `-E` decrypts every cipher that libcrypto names, also those of the legacy provider of
   OpenSSL 3 such as Blowfish, like OpenSSL with that provider loaded. For the original without
   it see [tcpdump#1466](https://github.com/the-tcpdump-group/tcpdump/issues/1466).
-- A file of secrets for `-E` may name other files, up to 16 levels deep.
+- A file of secrets for `-E` may name other files, up to 16 levels deep and 1000 files in all.
 - `--version` prints no OpenSSL version, since the cryptography of the port is its own.
 - The own capture on Linux prints a truncation marker for a message of the kernel that was cut.
 - `inbound`, `outbound` and `ifindex` of the own capture on Linux also match in filters that the
@@ -254,10 +255,10 @@ programs written by hand pass, 2 more are skipped.
 
 ## Differences of the system
 
-- The libpcap line of `--version` names the libpcap of the system when there is one. Without one it
-  names libpcap 1.11.1, whose reading of capture files the port follows.
-- RPC program names print as numbers with `#`, like the build of the original on Ubuntu, which
-  has no `rpc/rpc.h`. A build with that header prints the names from `/etc/rpc`.
+- The libpcap line of `--version` names libpcap 1.11.1 on 64-bit Linux, where the own capture
+  follows it. Elsewhere it names the libpcap of the system, or 1.11.1 without one.
+- RPC programs print with the names of the system on macOS and the BSDs. Elsewhere they print as
+  numbers with `#`, like the build of the original on Ubuntu, which has no `rpc/rpc.h`.
 - On Unix with the standard output closed the port prints nothing and exits 0, since Rust opens
   `/dev/null` in its place at start. The original also exits 0 unless `-l` makes it flush after
   each packet. With `-l` it ends with `Bad file descriptor` and the status 14.
@@ -274,9 +275,6 @@ programs written by hand pass, 2 more are skipped.
 
 - `SIGUSR2` flushes the `-w` file at the next packet. The original flushes it at once, which
   shows when `-r -` reads from a slow pipe. The file is complete at the end in both.
-- The interface monN of monitor mode may stay when the capture fails before its socket is ready.
-- The list of interfaces on Linux has what libpcap 1.11.1 built like the original lists. It
-  leaves out D-Bus, Bluetooth and RDMA devices, which libpcap of the system still captures from.
 - A name of D-Bus, Bluetooth, RDMA, netmap or DAG goes to libpcap of the system, which may be
   older than 1.11.1 and print other error texts.
 - Checksums of data over 64 KiB follow the 32-bit sum of the original on little-endian

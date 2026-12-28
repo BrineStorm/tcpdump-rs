@@ -1192,12 +1192,13 @@ impl Linux {
         } else {
             0
         };
-        // pcap_cleanup_linux at the label fail. The descriptor of the
-        // capture is set only at the end of setup_socket, so the deletion
-        // of the monitor interface fails before then.
-        let sock = self
-            .setup_socket(any, promisc)
-            .map_err(|e| self.fail(e, -1))?;
+        // pcap_cleanup_linux at the label fail. The socket of a failed
+        // setup_socket is closed, so the monitor interface is deleted
+        // through another one.
+        let sock = self.setup_socket(any, promisc).map_err(|e| {
+            let sock = get_if_ioctl_socket();
+            self.fail(e, sock.as_ref().map_or(-1, AsRawFd::as_raw_fd))
+        })?;
         if sock.status > 0 {
             status = sock.status;
             self.errbuf = sock.warning;

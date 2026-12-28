@@ -87,6 +87,16 @@ const FILE_LINE_LEN: usize = 1022;
 /// How deep files of secrets may name other files.
 const MAX_FILE_DEPTH: usize = 16;
 
+/// How many files of secrets are read in all.
+const MAX_FILES: usize = 1000;
+
+/// The files of secrets that are open around a line, and those read so far.
+#[derive(Default)]
+struct SecretFiles {
+    depth: usize,
+    read: usize,
+}
+
 /// The destination address of a security association, none for the
 /// default one and IKEv2.
 #[derive(Clone, Copy, PartialEq)]
@@ -547,10 +557,15 @@ fn path_from_bytes(bytes: &[u8]) -> PathBuf {
 
 /// The `file` form of esp_print_decode_onesecret. Each line of the file
 /// is a secret, empty lines and those that start with `#` are left out.
-fn decode_secret_file(ndo: &mut Netdissect, filename: &[u8], depth: usize) -> PrintResult {
-    if depth >= MAX_FILE_DEPTH {
+fn decode_secret_file(
+    ndo: &mut Netdissect,
+    filename: &[u8],
+    files: &mut SecretFiles,
+) -> PrintResult {
+    if files.depth >= MAX_FILE_DEPTH || files.read >= MAX_FILES {
         return Ok(());
     }
+    files.read += 1;
     let data = match fs::read(path_from_bytes(filename)) {
         Ok(data) => data,
         // fopen opens a directory on Linux, and fgets reads nothing.
@@ -575,6 +590,7 @@ fn decode_secret_file(ndo: &mut Netdissect, filename: &[u8], depth: usize) -> Pr
     let data = crate::getservent::text_mode(&data);
     let mut rest = data.as_slice();
     let mut lineno = 0;
+    files.depth += 1;
     while !rest.is_empty() {
         // A chunk of fgets ends after a newline or when the buffer fills.
         let chunk_len = rest
@@ -594,8 +610,9 @@ fn decode_secret_file(ndo: &mut Netdissect, filename: &[u8], depth: usize) -> Pr
         if line.first().is_none_or(|&b| b == b'#') {
             continue;
         }
-        decode_onesecret(ndo, line, filename, lineno, depth + 1)?;
+        decode_onesecret(ndo, line, filename, lineno, files)?;
     }
+    files.depth -= 1;
     Ok(())
 }
 
@@ -607,7 +624,7 @@ fn decode_onesecret(
     line: &[u8],
     file: &[u8],
     lineno: u32,
-    depth: usize,
+    files: &mut SecretFiles,
 ) -> PrintResult {
     let mut rest = Some(line);
     let first = strsep(&mut rest, b" \t").unwrap_or_default();
@@ -618,7 +635,7 @@ fn decode_onesecret(
     let spikey = first;
 
     if spikey.eq_ignore_ascii_case(b"file") {
-        return decode_secret_file(ndo, decode, depth);
+        return decode_secret_file(ndo, decode, files);
     }
     if spikey.eq_ignore_ascii_case(b"ikev2") {
         return decode_ikeline(ndo, rest, file, lineno);
@@ -673,9 +690,10 @@ pub(crate) fn esp_decodesecret_print(ndo: &mut Netdissect) -> PrintResult {
         return Ok(());
     };
     let mut rest = Some(secret.as_slice());
+    let mut files = SecretFiles::default();
     while rest.is_some_and(|r| !r.is_empty()) {
         let line = strsep(&mut rest, b"\n,").unwrap_or_default();
-        decode_onesecret(ndo, line, b"cmdline", 0, 0)?;
+        decode_onesecret(ndo, line, b"cmdline", 0, &mut files)?;
     }
     Ok(())
 }
@@ -1137,5 +1155,12 @@ mod tests {
         let (warnings, sas, _) = decode(&format!("file {}", path.display())).expect("secrets");
         assert!(warnings.is_empty());
         assert_eq!(sas.len(), MAX_FILE_DEPTH);
+
+        // Two names in each file double the files of every level.
+        let text = format!("file {0}\nfile {0}\naes128:x\n", path.display());
+        std::fs::write(&path, text).expect("secrets");
+        let (warnings, sas, _) = decode(&format!("file {}", path.display())).expect("secrets");
+        assert!(warnings.is_empty());
+        assert_eq!(sas.len(), MAX_FILES);
     }
 }

@@ -57,7 +57,7 @@ enum Backend {
 /// pcap-linux.c takes the name, as the Bluetooth, D-Bus, RDMA, netmap and
 /// DAG modules do.
 #[cfg(own_capture)]
-fn other_source_of_libpcap(device: &[u8]) -> bool {
+pub(crate) fn other_source_of_libpcap(device: &[u8]) -> bool {
     use std::os::unix::ffi::OsStrExt;
     [
         &b"bluetooth"[..],

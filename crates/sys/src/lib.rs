@@ -46,7 +46,9 @@ pub use privileges::{User, become_user, drop_set_ids, find_user, is_root};
 
 #[cfg(unix)]
 pub use netdb::services;
-pub use netdb::{HAS_ETHER_NTOHOST, Service, ether_name, host_name, host_name6, sockets_init};
+pub use netdb::{
+    HAS_ETHER_NTOHOST, Service, ether_name, host_name, host_name6, rpc_name, sockets_init,
+};
 
 /// The fields of `struct tm` that every C library has, with the values that
 /// the C library gives, and the name of the time zone.

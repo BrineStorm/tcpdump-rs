@@ -102,8 +102,16 @@ pub fn find_all_devices() -> Result<Vec<Device>, String> {
 
 /// The name and version of the libpcap that the capture loads,
 /// pcap_lib_version. The error is the reason that libpcap can't be loaded.
+/// The own capture on Linux gives the text of the libpcap that it follows.
 pub fn lib_version() -> Result<String, String> {
-    Ok(pcap::Pcap::get()?.lib_version())
+    #[cfg(own_capture)]
+    {
+        Ok("libpcap version 1.11.1 (64-bit time_t, with TPACKET_V3)".to_owned())
+    }
+    #[cfg(not(own_capture))]
+    {
+        Ok(pcap::Pcap::get()?.lib_version())
+    }
 }
 
 /// The header of a captured packet, struct pcap_pkthdr.

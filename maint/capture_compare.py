@@ -526,6 +526,15 @@ class Run:
         return code, self.read(self.out), self.read(self.err)
 
 
+def without_other_modules(result):
+    """The list of -D without the devices that the port asks the libpcap of
+    the system for, which the build of the original leaves out."""
+    code, out, err = result
+    names = [line.split(b".", 1)[1] for line in out.splitlines(True) if b"." in line]
+    kept = [name for name in names if not name.startswith((b"bluetooth", b"dbus-"))]
+    return code, b"".join(b"%d.%s" % item for item in enumerate(kept, 1)), err
+
+
 def show(name, result):
     code, out, err = result
     lines = out.decode("latin-1").splitlines()
@@ -537,6 +546,14 @@ def show(name, result):
 def compare(args, ours, theirs):
     """Whether both ended the same way, a program that had to be killed
     never does."""
+    if args == ["-D"]:
+        ours = without_other_modules(ours)
+    if args == ["-i", "99"]:
+        # The message counts the devices of -D, whose list is compared above.
+        ours, theirs = (
+            (code, out, re.sub(rb"only \d+ ", b"only N ", err))
+            for code, out, err in (ours, theirs)
+        )
     if ours == theirs and ours[0] != "timeout":
         return True
     print("DIFFERENT", " ".join(args)[:100])

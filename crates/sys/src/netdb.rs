@@ -84,6 +84,57 @@ pub fn host_name6(addr: &[u8; 16]) -> Option<Vec<u8>> {
     os::host_name6(addr)
 }
 
+/// The name of an RPC program from `getrpcbynumber`. macOS and the BSDs
+/// have it with `rpc/rpc.h`, which tcpdump asks for. Other systems give
+/// nothing. print-sunrpc.c, progstr.
+pub fn rpc_name(program: u32) -> Option<Vec<u8>> {
+    #[cfg(any(
+        target_vendor = "apple",
+        target_os = "freebsd",
+        target_os = "netbsd",
+        target_os = "openbsd"
+    ))]
+    {
+        /// `struct rpcent`, the same in these C libraries.
+        #[repr(C)]
+        struct RpcEnt {
+            r_name: *const c_char,
+            r_aliases: *const *const c_char,
+            r_number: c_int,
+        }
+
+        unsafe extern "C" {
+            fn getrpcbynumber(number: c_int) -> *const RpcEnt;
+        }
+
+        let _guard = LOOKUP.lock().unwrap_or_else(PoisonError::into_inner);
+        // SAFETY: The call takes any number, and the lock keeps the entry
+        // until its name is copied.
+        let entry = unsafe { getrpcbynumber(program.cast_signed()) };
+        if entry.is_null() {
+            return None;
+        }
+        // SAFETY: A pointer that getrpcbynumber returns points at a live
+        // rpcent.
+        let name = unsafe { (*entry).r_name };
+        if name.is_null() {
+            return None;
+        }
+        // SAFETY: The C library ends `r_name` with a NUL.
+        Some(unsafe { CStr::from_ptr(name) }.to_bytes().to_vec())
+    }
+    #[cfg(not(any(
+        target_vendor = "apple",
+        target_os = "freebsd",
+        target_os = "netbsd",
+        target_os = "openbsd"
+    )))]
+    {
+        let _ = program;
+        None
+    }
+}
+
 #[cfg(windows)]
 mod os {
     use super::{CStr, HostEnt, c_char, c_int, official_name};
@@ -303,5 +354,28 @@ mod tests {
         let name = host_name(&[127, 0, 0, 1]).unwrap();
         assert!(!name.is_empty());
         assert!(!name.contains(&0));
+    }
+
+    #[test]
+    fn rpc_programs_have_the_names_of_the_system_file() {
+        // The first line of /etc/rpc with the number of the portmapper.
+        let file = std::fs::read_to_string("/etc/rpc").unwrap_or_default();
+        let name = file.lines().find_map(|line| {
+            let mut words = line.split('#').next()?.split_whitespace();
+            let name = words.next()?;
+            (words.next()? == "100000").then(|| name.as_bytes().to_vec())
+        });
+        if cfg!(any(
+            target_vendor = "apple",
+            target_os = "freebsd",
+            target_os = "netbsd",
+            target_os = "openbsd"
+        )) {
+            assert!(name.is_some());
+            assert_eq!(rpc_name(100_000), name);
+        } else {
+            assert_eq!(rpc_name(100_000), None);
+        }
+        assert_eq!(rpc_name(0x7fff_fff0), None);
     }
 }

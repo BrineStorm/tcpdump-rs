@@ -325,6 +325,8 @@ pub struct Netdissect<'a> {
     pub(crate) host_name6: fn(&[u8; 16]) -> Option<Vec<u8>>,
     /// `ether_ntohost` of the system, set like `host_name`.
     pub(crate) ether_name: fn(&[u8; 6]) -> Option<Vec<u8>>,
+    /// `getrpcbynumber` of the system, set like `host_name`.
+    pub(crate) rpc_name: fn(u32) -> Option<Vec<u8>>,
     /// `if_indextoname` of the system for SLL2. The program sets it, and
     /// unit tests may put their own in.
     pub(crate) interface_name: fn(u32) -> Option<Vec<u8>>,
@@ -391,6 +393,7 @@ impl<'a> Netdissect<'a> {
             udp_ports: HashMap::new(),
             host_name: |_| None,
             host_name6: |_| None,
+            rpc_name: |_| None,
             ether_name: |_| None,
             interface_name: |_| None,
             packet: Rc::from([]),

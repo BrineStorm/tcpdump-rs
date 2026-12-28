@@ -99,9 +99,14 @@ pub fn sunrpc_print(ndo: &mut Netdissect, bp: &[u8], length: u32, bp2: &[u8]) ->
     ) {
         let prog = get_be_u32(bp, CB_PROG)?;
         if ndo.nflag == 0 {
-            // The port has no database of RPC programs, like a build of
-            // the original without getrpcbynumber.
-            nd_print!(ndo, " #{prog}")?;
+            // progstr, whose buffer has 32 bytes with the NUL.
+            match (ndo.rpc_name)(prog) {
+                Some(name) => {
+                    ndo.write_raw(b" ")?;
+                    ndo.write_raw(name.get(..31).unwrap_or(&name))?;
+                }
+                None => nd_print!(ndo, " #{prog}")?,
+            }
         } else {
             nd_print!(ndo, " {prog}")?;
         }

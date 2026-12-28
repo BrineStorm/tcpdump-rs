@@ -133,11 +133,12 @@
  * SUCH DAMAGE.
  */
 
-//! The list of interfaces on Linux without libpcap, pcap_findalldevs of
-//! libpcap 1.11.1 built like the original of the tests. That build has the
-//! interfaces of the kernel from pcap-linux.c and fad-getad.c, `any`, the
-//! USB buses of pcap-usb-linux.c and the netfilter queues of
-//! pcap-netfilter-linux.c, and lacks D-Bus, Bluetooth and RDMA.
+//! The list of interfaces on Linux, pcap_findalldevs of libpcap 1.11.1. It
+//! has the interfaces of the kernel from pcap-linux.c and fad-getad.c,
+//! `any`, the USB buses of pcap-usb-linux.c and the netfilter queues of
+//! pcap-netfilter-linux.c. The devices of the other modules, such as
+//! Bluetooth, D-Bus and RDMA, come from the libpcap of the system when there
+//! is one, since the capture from them goes through it.
 
 use std::ffi::{CStr, c_char, c_int, c_uint, c_void};
 use std::os::fd::AsRawFd;
@@ -186,8 +187,18 @@ unsafe extern "C" {
     fn freeifaddrs(list: *mut Ifaddrs);
 }
 
-/// pcap.c, pcap_findalldevs, with the sources of the build of the original.
+/// pcap.c, pcap_findalldevs.
 pub(crate) fn find_all_devices() -> Result<Vec<Device>, String> {
+    // A libpcap that can't be loaded or that gives no list adds nothing.
+    let others = crate::pcap::Pcap::get()
+        .and_then(|pcap| pcap.find_all_devices())
+        .unwrap_or_default();
+    with_other_sources(others)
+}
+
+/// The list with those of the devices `others` of the system's libpcap that
+/// its other modules made.
+fn with_other_sources(mut others: Vec<Device>) -> Result<Vec<Device>, String> {
     let mut list = Vec::new();
     // pcap-linux.c, pcapint_platform_finddevs.
     for (name, flags) in interfaces()? {
@@ -199,8 +210,22 @@ pub(crate) fn find_all_devices() -> Result<Vec<Device>, String> {
         PCAP_IF_UP | PCAP_IF_RUNNING | PCAP_IF_NO_INJECT | PCAP_IF_CONNECTION_STATUS_NOT_APPLICABLE,
         Some(b"Pseudo-device that captures on all interfaces"),
     );
+    others.retain(|dev| {
+        crate::capture::other_source_of_libpcap(&dev.name)
+            && !list.iter().any(|seen| seen.name == dev.name)
+    });
+    // The order of capture_source_types.
+    let (before_usb, after_netfilter): (Vec<_>, Vec<_>) = others
+        .into_iter()
+        .partition(|dev| dev.name.starts_with(b"dag") || dev.name.starts_with(b"bluetooth"));
+    for dev in before_usb {
+        add_dev(&mut list, &dev.name, dev.flags, dev.description.as_deref());
+    }
     crate::pcap_usb_linux::usb_findalldevs(&mut list);
     crate::pcap_netfilter_linux::netfilter_findalldevs(&mut list)?;
+    for dev in after_netfilter {
+        add_dev(&mut list, &dev.name, dev.flags, dev.description.as_deref());
+    }
     Ok(list)
 }
 
@@ -410,6 +435,32 @@ pub(crate) mod tests {
         assert_eq!(without_alias(b"eth0:"), b"eth0");
         assert_eq!(without_alias(b"eth0:a"), b"eth0:a");
         assert_eq!(without_alias(b"eth0"), b"eth0");
+    }
+
+    #[test]
+    fn the_devices_of_other_modules_are_around_usb_and_netfilter() {
+        let dev = |name: &[u8]| Device {
+            name: name.to_vec(),
+            description: None,
+            flags: 0,
+        };
+        let list = with_other_sources(vec![
+            dev(b"dbus-system"),
+            dev(b"bluetooth-monitor"),
+            // The port has these itself.
+            dev(b"lo"),
+            dev(b"nflog"),
+            dev(b"eth-of-another-namespace"),
+        ])
+        .unwrap();
+        let names = names(&list);
+        let at = |name| names.iter().position(|&n| n == name);
+        assert!(at("bluetooth-monitor").unwrap() < at("nflog").unwrap());
+        assert!(at("nflog").unwrap() < at("dbus-system").unwrap());
+        assert_eq!(at("eth-of-another-namespace"), None);
+        for name in ["lo", "nflog"] {
+            assert_eq!(names.iter().filter(|&&n| n == name).count(), 1);
+        }
     }
 
     #[test]

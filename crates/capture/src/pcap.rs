@@ -224,7 +224,8 @@ impl Pcap {
         Ok(devices)
     }
 
-    /// pcap_lib_version.
+    /// pcap_lib_version. The own capture names its libpcap without it.
+    #[cfg_attr(own_capture, allow(dead_code))]
     pub(crate) fn lib_version(&self) -> String {
         // SAFETY: the function takes no arguments.
         self.text(unsafe { (self.pcap_lib_version)() })

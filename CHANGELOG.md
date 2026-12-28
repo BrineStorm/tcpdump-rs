@@ -12,6 +12,8 @@
 - Checksums of IPv6 jumbograms match the original
 - Captures from the loopback, IPsec and pf interfaces of OpenBSD print their packets
 - The pf actions and reasons of FreeBSD, NetBSD, OpenBSD and macOS are named there and work in filters
+- RPC programs print with the names of the system on macOS and the BSDs
+- `-D` on 64-bit Linux also lists the Bluetooth, D-Bus and RDMA devices of the system's libpcap
 
 ## 0.1.1
 

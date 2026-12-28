@@ -263,8 +263,8 @@ fn version_text(program: &str) -> String {
 }
 
 /// pcap_lib_version. The libpcap of the system that the capture loads
-/// names itself. Without one the line names the libpcap whose reading of
-/// capture files the port follows.
+/// names itself. The own capture on Linux and a system without libpcap name
+/// the libpcap that the port follows.
 fn pcap_lib_version() -> String {
     tcpdump_capture::lib_version().unwrap_or_else(|_| PCAP_LIB_VERSION.to_owned())
 }
@@ -1887,6 +1887,7 @@ fn run(
         ndo.host_name = tcpdump_sys::host_name;
         ndo.host_name6 = tcpdump_sys::host_name6;
         ndo.ether_name = tcpdump_sys::ether_name;
+        ndo.rpc_name = tcpdump_sys::rpc_name;
         crate::addrtoname::init_etherarray(ndo);
         crate::addrtoname::init_servarray(ndo);
     }
@@ -2543,7 +2544,7 @@ mod tests {
         let line = pcap_lib_version();
         match tcpdump_capture::lib_version() {
             Ok(version) => assert_eq!(line, version),
-            Err(_) => assert_eq!(line, "libpcap version 1.11.1"),
+            Err(_) => assert_eq!(line, PCAP_LIB_VERSION),
         }
         // The libpcap of OpenBSD is a fork with a text of its own.
         if !cfg!(target_os = "openbsd") {
@@ -2562,7 +2563,18 @@ mod tests {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         let read = |path: &str| std::fs::read_to_string(root.join(path)).expect("VERSION");
         assert_eq!(read("upstream/VERSION").trim(), PACKAGE_VERSION);
-        assert!(PCAP_LIB_VERSION.ends_with(read("upstream-libpcap/VERSION").trim()));
+        let libpcap = format!(
+            "libpcap version {} (64-bit time_t",
+            read("upstream-libpcap/VERSION").trim()
+        );
+        assert_eq!(PCAP_LIB_VERSION, format!("{libpcap})"));
+        if cfg!(all(
+            target_os = "linux",
+            target_pointer_width = "64",
+            any(target_arch = "x86_64", target_arch = "aarch64")
+        )) {
+            assert_eq!(pcap_lib_version(), format!("{libpcap}, with TPACKET_V3)"));
+        }
         // tests/TESTrun takes these for the tests of 64-bit x86 systems.
         assert_eq!(
             run(&["--fp-type"]),
