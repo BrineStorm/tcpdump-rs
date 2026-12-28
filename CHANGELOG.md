@@ -9,12 +9,18 @@
 - `cargo binstall tcpdump-rs` downloads the ready program of the release
 - Filters with `inbound`, `outbound`, `ifindex` and VLAN tests run in the Linux kernel like the original
 - The same filters apply to the first packets of a capture on x86-64 and ARM64 Linux
-- Checksums of IPv6 jumbograms match the original
-- Captures from the loopback, IPsec and pf interfaces of OpenBSD print their packets
-- Link types that have other numbers on FreeBSD, NetBSD and macOS work there in captures
 - The pf actions and reasons of FreeBSD, NetBSD, OpenBSD and macOS are named there and work in filters
 - RPC programs print with the names of the system on macOS, FreeBSD, NetBSD and OpenBSD
 - `-D` on x86-64 and ARM64 Linux also lists the Bluetooth, D-Bus and RDMA devices of the system's libpcap
+
+## 0.1.2
+
+- Reading and printing take less CPU time, most of all with `-X`
+- Checksums of IPv6 jumbograms match the original
+- Captures from the loopback, IPsec and pf interfaces of OpenBSD print their packets
+- Link types that have other numbers on FreeBSD, NetBSD and macOS work there in captures
+- Refactoring, optimizations and security improvements
+- Updated docs and tests
 
 ## 0.1.1
 
