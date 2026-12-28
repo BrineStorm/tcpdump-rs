@@ -5,7 +5,8 @@
 use std::env::consts::OS;
 
 /// The numbers of a system beside those of Linux. The same numbers are on
-/// both sides, so that no two types of a system get one number.
+/// both sides, so that no two types of a system get one number. Only the 149
+/// of macOS stands for two types.
 fn numbers(os: &str) -> &'static [(i32, i32)] {
     match os {
         // DLT_LOOP, DLT_ENC, DLT_RAW and DLT_PFSYNC.
@@ -40,7 +41,7 @@ fn numbers(os: &str) -> &'static [(i32, i32)] {
             (246, 121),
         ],
         // DLT_PFSYNC and DLT_PKTAP, which has the number of DLT_USER2.
-        "macos" => &[(18, 246), (149, 258), (246, 18), (258, 149)],
+        "macos" => &[(18, 246), (149, 258), (246, 18)],
         "dragonfly" => &[(18, 246), (246, 18)],
         _ => &[],
     }
@@ -168,9 +169,16 @@ mod tests {
     fn the_numbers_translate_back() {
         for (os, _) in SYSTEMS {
             for dlt in -1..=400 {
+                if *os == "macos" && matches!(dlt, 149 | 258) {
+                    continue;
+                }
                 assert_eq!(to_system_of(os, from_system_of(os, dlt)), dlt, "{os}");
                 assert_eq!(from_system_of(os, to_system_of(os, dlt)), dlt, "{os}");
             }
         }
+        // DLT_USER2 and DLT_PKTAP of the program.
+        assert_eq!(to_system_of("macos", 149), 149);
+        assert_eq!(to_system_of("macos", 258), 149);
+        assert_eq!(from_system_of("macos", 149), 258);
     }
 }
