@@ -382,6 +382,14 @@ pub fn mktime(tm: &Tm) -> i64 {
     time
 }
 
+/// Says that the thread that called [`catch_interrupt`] ends, so that the
+/// signals no longer go to it. That thread calls this last, also when it
+/// panics.
+pub fn reader_ending() {
+    #[cfg(unix)]
+    interrupt::READER_ENDING.store(true, std::sync::atomic::Ordering::SeqCst);
+}
+
 /// The function of [`catch_interrupt`].
 static ON_INTERRUPT: OnceLock<fn()> = OnceLock::new();
 
@@ -474,7 +482,11 @@ mod interrupt {
     /// The thread that installs the handler and reads the packets.
     static READER: OnceLock<PthreadT> = OnceLock::new();
 
+    /// Set by [`super::reader_ending`].
+    pub(super) static READER_ENDING: AtomicBool = AtomicBool::new(false);
+
     use std::sync::OnceLock;
+    use std::sync::atomic::{AtomicBool, Ordering};
 
     extern "C" fn handler(signum: c_int) {
         if let Some(on_interrupt) = super::ON_INTERRUPT.get() {
@@ -484,9 +496,13 @@ mod interrupt {
         // its read ends.
         if let Some(&reader) = READER.get()
             && reader != pthread_self()
+            && !READER_ENDING.load(Ordering::SeqCst)
         {
-            // SAFETY: the reader runs as long as the program reads, and
-            // pthread_kill may run in a signal handler.
+            // SAFETY: the id of the reader is valid until it is joined, and
+            // the reader sets READER_ENDING before it ends. The threads that
+            // it starts end before it does, so a handler that saw the flag
+            // clear runs before the join. pthread_kill may run in a signal
+            // handler.
             unsafe { pthread_kill(reader, signum) };
         }
     }

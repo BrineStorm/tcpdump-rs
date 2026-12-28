@@ -1717,6 +1717,12 @@ fn run(
     if (request.wfile.is_none() || request.print) && line_flush {
         request.timeout = 100;
     }
+    // tcpdump.c, main gives a set-user-ID program back to its user before it
+    // opens a file.
+    #[cfg(unix)]
+    if (request.rfile.is_some() || request.vfile.is_some()) && !tcpdump_sys::drop_set_ids() {
+        let _ = err.write_all(b"Warning: setgid/setuid failed !\n");
+    }
     // tcpdump.c, main reads the first file that the file of -V names.
     let mut file_list = None;
     let rfile = match &request.vfile {
@@ -1819,6 +1825,12 @@ fn run(
         }
         Source::Live(pd) => {
             pd.break_on_interrupt();
+            // A signal since catch_interrupt found no capture to stop. In C,
+            // cleanup calls pcap_breakloop on the open handle, and the first
+            // read returns at once.
+            if INTERRUPTED.load(Ordering::SeqCst) {
+                tcpdump_capture::break_loop();
+            }
             let program_code: Vec<_> = fcode.iter().map(|i| (i.code, i.jt, i.jf, i.k)).collect();
             pd.setfilter(&program_code)
                 .map_err(|message| error(err, program, &message))?;

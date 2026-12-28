@@ -1,7 +1,8 @@
 #!/bin/sh
 # Captures ping on a loopback interface and fails when the port prints other
 # packets. The second capture has a filter, and the third one goes to a file,
-# which the port then reads. ci.yml runs the script on each system it tests.
+# which the port then reads. A program with the set-user-ID bit reads files
+# with the rights of its user. ci.yml runs the script on each system it tests.
 #
 #   sh maint/capture_check.sh INTERFACE PROGRAM
 set -eu
@@ -44,3 +45,18 @@ check "$ping"
 capture -w "$file" "$echo"
 sudo "$exe" -n -r "$file" > "$out"
 check "$ping"
+
+# A file of the user prints, a file of root alone does not.
+if [ "$(id -u)" -ne 0 ]; then
+    cp "$exe" capture-check-suid
+    sudo chown root capture-check-suid
+    sudo chmod 4755 capture-check-suid
+    sudo cp "$file" capture-check-root.pcap
+    sudo chmod 600 capture-check-root.pcap
+    cat "$file" > capture-check-user.pcap
+    ./capture-check-suid -n -r capture-check-user.pcap > "$out"
+    check "$ping"
+    if ./capture-check-suid -n -r capture-check-root.pcap; then
+        exit 1
+    fi
+fi

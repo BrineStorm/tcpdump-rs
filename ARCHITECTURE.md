@@ -107,6 +107,7 @@ everything that reads a packet or a file are in `tcpdump-rs`, which forbids unsa
 | pcap/bpf.h | bpf.rs |
 | pcap.c, the types of time stamps | tstamp.rs |
 | the live capture | the crate tcpdump-capture |
+| pcap/dlt.h, the numbers of macOS and the BSDs | dlt.rs of the crate tcpdump-capture |
 
 ## Tables
 

@@ -30,9 +30,7 @@ pub struct SmbState {
     /// smbutil.c, stringlen and stringlen_is_set. The length that a format
     /// item `l` reads for the strings `c` and `C` after it.
     stringlen: Option<u32>,
-    /// smbutil.c, smb_fdata, depth. A packet cut inside a list leaves it
-    /// raised, because the longjmp of the original skips the decrement. It
-    /// then hides the dump of the remaining data of later packets.
+    /// smbutil.c, smb_fdata, depth. The count stays between packets.
     depth: i32,
     /// print-smb.c, startbuf. The start of the SMB message, which the
     /// names and the padding of Unicode strings count from.

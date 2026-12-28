@@ -440,6 +440,27 @@ mod tests {
     }
 
     #[test]
+    fn read_append_leaves_whole_pieces_after_a_failed_read() {
+        /// Gives the bytes and then fails.
+        struct Broken<'a>(&'a [u8]);
+        impl Read for Broken<'_> {
+            fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+                match self.0.read(buf)? {
+                    0 => Err(io::ErrorKind::PermissionDenied.into()),
+                    n => Ok(n),
+                }
+            }
+        }
+        let data: Vec<u8> = (0..=255).cycle().take(100_000).collect();
+        let mut got = vec![7];
+        let e = read_append(&mut Broken(&data), &mut got, 150_000).expect_err("the failed read");
+        assert_eq!(e.kind(), io::ErrorKind::PermissionDenied);
+        // The first piece of 64 KiB is there, and no zeros follow it.
+        assert_eq!(got.first(), Some(&7));
+        assert_eq!(got.get(1..), data.get(..64 * 1024));
+    }
+
+    #[test]
     fn an_interrupted_read_fails_like_fread() {
         struct Interrupted;
         impl Read for Interrupted {

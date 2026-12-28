@@ -14,7 +14,10 @@ const STACK_SIZE: usize = 256 << 20;
 const PANIC_STATUS: u8 = 101;
 
 fn main() -> ExitCode {
-    match thread::Builder::new().stack_size(STACK_SIZE).spawn(run) {
+    match thread::Builder::new().stack_size(STACK_SIZE).spawn(|| {
+        let _ending = Ending;
+        run()
+    }) {
         // A panic exits with the status that Rust gives it on the main
         // thread, so that it stands apart from the statuses of the
         // original.
@@ -23,6 +26,16 @@ fn main() -> ExitCode {
             let _ = writeln!(io::stderr(), "tcpdump: running with the default stack: {e}");
             run()
         }
+    }
+}
+
+/// Tells the signal handler at the end of the reading thread, also after a
+/// panic, that the thread is going away.
+struct Ending;
+
+impl Drop for Ending {
+    fn drop(&mut self) {
+        tcpdump_sys::reader_ending();
     }
 }
 

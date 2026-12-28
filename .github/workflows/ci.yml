@@ -80,6 +80,13 @@ jobs:
         run: cargo test --workspace
       - name: Capture
         run: sh maint/capture_check.sh lo0 target/debug/tcpdump
+      # The program takes the libpcap of the system from any folder.
+      - name: Interfaces
+        run: |
+          mkdir target/folder
+          cd target/folder
+          echo 'int x;' | cc -dynamiclib -x c - -o libpcap.A.dylib
+          sudo ../debug/tcpdump -D | grep lo0
 
   bsd:
     name: test (${{ matrix.os }})

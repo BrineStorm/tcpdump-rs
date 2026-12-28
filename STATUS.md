@@ -206,8 +206,9 @@ programs written by hand pass, 2 more are skipped.
   program first needs it. That is the wpcap.dll of Npcap on Windows and the shared libpcap of
   the system elsewhere, `libpcap.so.1` or `libpcap.so.0.8` of Debian and Ubuntu. `-D` lists the
   interfaces, and `-i` captures with `-p`, `-I`, `-B` and `--immediate-mode`. The filter runs
-  in libpcap, Ctrl+C ends the capture and the statistics follow. Capture has no automatic
-  tests, since they need libpcap, an interface and the right to capture.
+  in libpcap, Ctrl+C ends the capture and the statistics follow. `cargo test`
+  leaves capture out, since it needs libpcap, an interface and the right to capture.
+  `maint/capture_check.sh` checks it in the CI.
 - CVEs. `maint/cve_corpus.py` links each CVE of the CHANGES file and the commits of the
   original to the tests that came with its fix and writes `tests/CVE.txt`. `maint/cve_pcaps.py`
   writes captures in `tests/cve` for fixes that came without a test. 160 of the 167 CVEs have
@@ -256,5 +257,8 @@ programs written by hand pass, 2 more are skipped.
 
 ## Known gaps
 
+- On Linux a filter with `inbound`, `outbound` or `ifindex` works on a file of cooked packets. A
+  live capture on an Ethernet interface refuses it.
+- SIGINFO prints no statistics during a capture. SIGUSR1 and SIGUSR2 end the program.
 - Checksums of data over 64 KiB follow the 32-bit sum of the original on little-endian
   machines, where the reference outputs come from.
