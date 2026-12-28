@@ -566,9 +566,11 @@ def compare(args, ours, theirs):
         )
     if "-c" in args and "--immediate-mode" in args:
         # The program stops while the series still comes, so the packets that
-        # the kernel counts after the last one depend on the moment.
+        # the kernel and the interface count after the last one depend on the
+        # moment. The line of the interface is there only above 0.
         ours, theirs = (
-            (code, out, re.sub(rb"\b[1-9]\d* packets? received", b"N packets received", err))
+            (code, out, re.sub(rb"\n\d+ packets? dropped by interface", b"", re.sub(
+                rb"\b[1-9]\d* packets? received", b"N packets received", err)))
             for code, out, err in (ours, theirs)
         )
     if ours == theirs and ours[0] != "timeout":
