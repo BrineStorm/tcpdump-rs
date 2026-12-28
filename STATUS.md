@@ -232,7 +232,7 @@ programs written by hand pass, 2 more are skipped.
   in ten have packets that `maint/fuzz_packets.py` builds from nothing for 60 printers. It
   compares the port with a build of the original that has AddressSanitizer.
   `maint/fuzz_cov.py` reports how much of each printer the cases reach, 87% of the lines of
-  all printers with damaged captures alone and 95% together with the built packets.
+  all printers with damaged captures alone and 96% together with the built packets.
   `coverage.yml` repeats the measurement.
 - Windows. Lines end with CR LF like in the text mode of the original, and a dump file turns the
   standard output binary. `-z` is an invalid option like in the Windows build of the original.
