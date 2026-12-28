@@ -1,7 +1,7 @@
 # Contributor: BrineStorm <brinestormdev@gmail.com>
 # Maintainer: BrineStorm <brinestormdev@gmail.com>
 pkgname=tcpdump-rs
-pkgver=0.1.1
+pkgver=0.1.2
 pkgrel=0
 pkgdesc="Port of tcpdump to Rust with the same output"
 url="https://github.com/BrineStorm/tcpdump-rs"
@@ -32,5 +32,5 @@ package() {
 }
 
 sha512sums="
-dbddc0bf305558b223b948450011003a5249616e3503e851af7d36da58492e10bea811c796ad6639cbc1ffa9c83a5456f5751160061500e5c14ea6b7aef28481  tcpdump-rs-0.1.1.tar.gz
+ce2ba78c72ca391e678a7ada9d07f24df090ab0f566d1f6d042c1ad8bc1dd70fd4a0ef0bf014cbf852c8adf562c9fd42871e1958935a36be949ba10a087c1cce  tcpdump-rs-0.1.2.tar.gz
 "
