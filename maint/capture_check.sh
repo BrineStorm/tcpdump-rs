@@ -30,11 +30,13 @@ check() {
 }
 
 ping='IP 127\.0\.0\.1 > 127\.0\.0\.1: ICMP echo (request|reply)'
+# The filter leaves out other packets of the system, ICMP errors included.
+echo='icmp[icmptype] = icmp-echo or icmp[icmptype] = icmp-echoreply'
 # Without a filter another program of the system may send a packet too.
 capture
 check ' (IP|IP6|ARP),? '
-capture icmp
+capture "$echo"
 check "$ping"
-capture -w "$file" icmp
+capture -w "$file" "$echo"
 sudo "$exe" -n -r "$file" > "$out"
 check "$ping"
