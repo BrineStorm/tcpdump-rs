@@ -1825,6 +1825,12 @@ fn run(
     if (request.wfile.is_none() || request.print) && line_flush {
         request.timeout = 100;
     }
+    // tcpdump.c, main gives a set-user-ID program back to its user before it
+    // opens a file.
+    #[cfg(unix)]
+    if (request.rfile.is_some() || request.vfile.is_some()) && !tcpdump_sys::drop_set_ids() {
+        let _ = err.write_all(b"Warning: setgid/setuid failed !\n");
+    }
     // tcpdump.c, main reads the first file that the file of -V names.
     let mut file_list = None;
     let rfile = match &request.vfile {

@@ -307,7 +307,7 @@ impl Handle {
         self.set(self.api.pcap_set_buffer_size, size)
     }
 
-    /// pcap_set_datalink.
+    /// pcap_set_datalink. The number is the one of Linux on every system.
     pub fn set_datalink(&self, dlt: i32) -> i32 {
         self.set(self.api.pcap_set_datalink, dlt::to_system(dlt))
     }
@@ -318,7 +318,8 @@ impl Handle {
         unsafe { (self.api.pcap_can_set_rfmon)(self.handle.as_ptr()) }
     }
 
-    /// pcap_list_datalinks. The error is the text of pcap_geterr.
+    /// pcap_list_datalinks, with the numbers of Linux on every system. The
+    /// error is the text of pcap_geterr.
     pub fn list_datalinks(&self) -> Result<Vec<i32>, String> {
         let list = self.list(self.api.pcap_list_datalinks, self.api.pcap_free_datalinks)?;
         Ok(list.into_iter().map(dlt::from_system).collect())
@@ -398,7 +399,7 @@ impl Handle {
         self.api.text(text).unwrap_or_default()
     }
 
-    /// pcap_datalink.
+    /// pcap_datalink, with the number of Linux on every system.
     pub fn datalink(&self) -> i32 {
         // SAFETY: the handle is open.
         dlt::from_system(unsafe { (self.api.pcap_datalink)(self.handle.as_ptr()) })
@@ -712,9 +713,8 @@ mod sys {
     /// tcpdump.c, main adds the folder of Npcap in the system folder to the
     /// DLL search path before wpcap.dll loads. Npcap keeps wpcap.dll and
     /// packet.dll there, and System32 has them only in the mode compatible
-    /// with WinPcap. The original loads wpcap.dll by name, so a DLL of that
-    /// name in the folder of the program or in PATH loads first. The port
-    /// takes only the two folders under the system folder.
+    /// with WinPcap. The port takes only the two folders under the system
+    /// folder.
     pub(super) fn load() -> Result<*mut c_void, String> {
         let folder = tcpdump_sys::system_directory()
             .ok_or("GetSystemDirectoryW() failed")?

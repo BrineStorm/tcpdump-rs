@@ -16,7 +16,7 @@ Its protocol tables come from the C sources of tcpdump and libpcap through scrip
 | Program code | Yes | Ported by AI from the C sources of tcpdump 4.99.7 and libpcap 1.11.1, one printer at a time. The developer set the scope, the rules and every design decision | Claude Opus 5.5, Claude Fable 5.2 |
 | Tests and tools | Yes | The test runner, the robustness tests and the scripts that compare the port with a build of the original were written by AI | Claude Opus 5.5, Claude Fable 5.2 |
 | Extra test captures | Yes | Scripts written by AI generate the captures in `tests/printers`, `tests/smb` and `tests/signed`. Their expected outputs come from a build of the original | Claude Opus 5.5 |
-| Code review | Yes | Separate AI agents audited the code at the end of each stage, and the findings were fixed in their own commits | Claude Fable 5.2 |
+| Code review | Yes | Separate AI agents audited the code at the end of each stage, and the findings were fixed in their own commits | Claude Opus 5.5, Claude Fable 5.2 |
 | Documentation | Yes | README, STATUS, CRYPTO and code comments were written by AI and edited by the developer | Claude Opus 5.5, Claude Fable 5.2 |
 | Licences and credits | No | `LICENSE`, `CREDITS` and the copyright notices of the original files are copied unchanged | |
 

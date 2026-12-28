@@ -6,7 +6,8 @@ quarters of it on a capture of one HTTP session. On a capture of many protocols 
 same time as the original, except with `-X` and `-vvv -e`.
 
 The original is tcpdump 4.99.7 with libpcap 1.11.1, built by `maint/build-oracle.sh` with
-`-O2`. The port is built with `cargo build --release`.
+`-O2`. The port is built with `cargo build --release`. `cargo install tcpdump-rs` builds without
+the link-time optimization of this workspace.
 
 ## Method
 

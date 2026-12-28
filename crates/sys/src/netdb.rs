@@ -310,8 +310,8 @@ mod os {
         unsafe extern "C" {
             fn ether_ntohost(hostname: *mut c_char, addr: *const [u8; 6]) -> c_int;
         }
-        // The call copies the name without a limit. tcpdump gives 128
-        // bytes, a name from a line of the ethers file fits in far more.
+        // The call takes no size. A name comes from a line of the ethers
+        // file, which is far shorter than this buffer.
         let mut name = vec![0u8; 1 << 16];
         // SAFETY: The buffer is larger than any name of the ethers file,
         // and the address has the 6 bytes of `struct ether_addr`.

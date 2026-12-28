@@ -818,9 +818,8 @@ pub fn esp_print(
     };
     ndo.push_buffer();
 
-    // The pad length and the next header end the plaintext. The original
-    // reads in front of a plaintext of no bytes, and the check of the pad
-    // length fails.
+    // The pad length and the next header end the plaintext. A plaintext
+    // without them prints as truncated.
     let payloadlen = pt.len();
     let Some(padlen_at) = payloadlen.checked_sub(2) else {
         return nd_print_trunc(ndo);

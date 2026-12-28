@@ -264,7 +264,7 @@ pub struct Netdissect<'a> {
     /// The last second that a time stamp printed, with the date and local
     /// flags and its text. Packets come many to a second, and converting
     /// the time anew for each one was a large part of the printing.
-    pub last_second: Option<(i64, bool, bool, String)>,
+    pub(crate) last_second: Option<(i64, bool, bool, String)>,
     /// `-#`.
     pub packet_number: bool,
     /// `-x`, counted.
@@ -342,7 +342,13 @@ pub struct Netdissect<'a> {
     /// made this context. It goes to `out` at the end of the packet in one
     /// write, which spares a call through `out` for every piece of text.
     pending: Option<Vec<u8>>,
+    /// The bytes of the unescaped PPP frames that are being printed, one
+    /// frame inside another.
+    pub(crate) hdlc_bytes: usize,
 }
+
+/// The most bytes that `hdlc_bytes` may count.
+pub(crate) const MAX_HDLC_BYTES: usize = 1 << 30;
 
 impl<'a> Netdissect<'a> {
     pub fn new(out: &'a mut dyn Write) -> Self {
@@ -365,6 +371,7 @@ impl<'a> Netdissect<'a> {
             tflag: 0,
             tstamp_precision: TstampPrecision::Micro,
             last_second: None,
+            hdlc_bytes: 0,
             packet_number: false,
             xflag: 0,
             big_xflag: 0,

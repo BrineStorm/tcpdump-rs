@@ -181,14 +181,14 @@ mod tests {
 
     #[test]
     fn a_long_run_sums_in_the_steps_of_the_original() {
-        // 65540 words of 0xffff sum to 0 in one's complement. The int of
-        // in_cksum.c is not folded inside a piece whose length is a
-        // multiple of 8, so it wraps to 196604, the final fold gives 65534,
-        // and the original returns 1.
+        // The sum of in_cksum.c has 32 bits, and a piece whose length is a
+        // multiple of 8 folds only at its end. The sum of 65540 words of
+        // 0xffff is 196604 modulo 2^32. It folds to 65534, whose complement
+        // is 1.
         let run = vec![0xff; 2 * 65540];
         assert_eq!(in_cksum(&[&run]), 1u16.swap_bytes());
         // Split at odd places, the steps of the original give the same sum
-        // as the fast path wherever the int does not overflow.
+        // as the fast path wherever the sum fits in 32 bits.
         let data: Vec<u8> = (0..70_001u32).map(|i| (i * 7 + i / 255) as u8).collect();
         let fast = |pieces: &[&[u8]]| {
             let mut sum = 0u64;

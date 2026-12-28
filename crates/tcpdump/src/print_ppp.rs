@@ -25,11 +25,12 @@
 
 #![deny(clippy::indexing_slicing)]
 
+use crate::S_ERR_ND_MEM_ALLOC;
 use crate::addrtoname::{get_etheraddr_string, get_ipaddr_string};
 use crate::chdlc::{CHDLC_BCAST, CHDLC_UNICAST};
 use crate::ethertype::{ETHERTYPE_IP, ETHERTYPE_IPV6, ETHERTYPE_IPX};
 use crate::extract::{after, get_be_u16, get_be_u24, get_be_u32, get_u8, ttest_len};
-use crate::netdissect::{Goto, Netdissect, PrintResult, Stop, nd_print, tcheck};
+use crate::netdissect::{Goto, MAX_HDLC_BYTES, Netdissect, PrintResult, Stop, nd_print, tcheck};
 use crate::oui::OUI_VALUES;
 use crate::pcap::PacketHeader;
 use crate::ppp::*;
@@ -1093,7 +1094,15 @@ fn ppp_hdlc(ndo: &mut Netdissect, data: &[u8], p: usize, length: u32) -> PrintRe
     if captured.is_empty() || length == 0 {
         return Ok(());
     }
-    let mut b = Vec::with_capacity(captured.len());
+    // Every frame around this one has a buffer too. At the limit the run
+    // ends like after a malloc that fails.
+    let size = captured.len();
+    if ndo.hdlc_bytes.saturating_add(size) > MAX_HDLC_BYTES {
+        let message = b"ppp_hdlc: malloc".to_vec();
+        return Err(Stop::Fatal(S_ERR_ND_MEM_ALLOC, message));
+    }
+    ndo.hdlc_bytes += size;
+    let mut b = Vec::with_capacity(size);
     let mut bytes = captured.iter();
     while let Some(&c) = bytes.next() {
         if c == 0x7d {
@@ -1111,6 +1120,7 @@ fn ppp_hdlc(ndo: &mut Netdissect, data: &[u8], p: usize, length: u32) -> PrintRe
     ndo.push_buffer();
     let printed = ppp_hdlc_frame(ndo, &b);
     ndo.pop_packet_info();
+    ndo.hdlc_bytes -= size;
     printed
 }
 
@@ -1611,6 +1621,30 @@ mod tests {
             if_print(ppp_hdlc_if_print, &[0x00], 4, 0),
             (" [|ppp_hdlc]".to_owned(), 1)
         );
+    }
+
+    #[test]
+    fn buffers_of_nested_frames_have_a_limit() {
+        // An escaped frame with OSI data, whose NLPID 0xcf is PPP again.
+        let frame = [0x7e, 0x00, 0x23, 0xcf].repeat(3);
+        let print = |used| {
+            let mut out = Vec::new();
+            let mut ndo = Netdissect::new(&mut out);
+            ndo.hdlc_bytes = used;
+            let printed = ppp_print(&mut ndo, &frame, frame.len() as u32);
+            (printed, ndo.hdlc_bytes)
+        };
+        // The buffers have 11, 7 and 3 bytes.
+        let used = MAX_HDLC_BYTES - 21;
+        let (printed, after) = print(used);
+        assert!(!matches!(printed, Err(Stop::Fatal(..))));
+        assert_eq!(after, used);
+        let (printed, _) = print(used + 1);
+        let Err(Stop::Fatal(status, message)) = printed else {
+            panic!("no error at the limit");
+        };
+        assert_eq!(status, S_ERR_ND_MEM_ALLOC);
+        assert_eq!(message, b"ppp_hdlc: malloc");
     }
 
     /// The protocols that the printer decodes itself.
