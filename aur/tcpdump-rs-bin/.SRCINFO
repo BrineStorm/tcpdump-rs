@@ -6,7 +6,6 @@ pkgbase = tcpdump-rs-bin
 	arch = x86_64
 	arch = aarch64
 	license = BSD-3-Clause
-	depends = gcc-libs
 	depends = glibc
 	depends = libpcap
 	provides = tcpdump-rs

@@ -158,7 +158,9 @@ def winget(ver, digests):
 
 MAINTAINER = 'BrineStorm <brinestormdev@gmail.com>'
 # The capture loads libpcap at run time, so the packages name it.
-ARCH_DEPENDS = ['gcc-libs', 'glibc', 'libpcap']
+ARCH_DEPENDS = ['glibc', 'libgcc', 'libpcap']
+# The programs of the release link the unwinder statically.
+ARCH_BIN_DEPENDS = ['glibc', 'libpcap']
 # The program is checked on these, and the release has archives for both.
 ARCHES = ['x86_64', 'aarch64']
 
@@ -245,7 +247,7 @@ pkgdesc='{DESCRIPTION}'
 arch={bash_list(ARCHES)}
 url='{REPO}'
 license=('BSD-3-Clause')
-depends={bash_list(ARCH_DEPENDS)}
+depends={bash_list(ARCH_BIN_DEPENDS)}
 provides=('tcpdump-rs' 'tcpdump')
 conflicts=('tcpdump-rs' 'tcpdump')
 # The program of the release is stripped and has no debug information.
@@ -265,7 +267,7 @@ package() {{
         ('pkgdesc', [DESCRIPTION]),
         ('pkgver', [ver]), ('pkgrel', ['1']), ('url', [REPO]),
         ('arch', ARCHES), ('license', ['BSD-3-Clause']),
-        ('depends', ARCH_DEPENDS), ('provides', ['tcpdump-rs', 'tcpdump']),
+        ('depends', ARCH_BIN_DEPENDS), ('provides', ['tcpdump-rs', 'tcpdump']),
         ('conflicts', ['tcpdump-rs', 'tcpdump']), ('options', ['!debug'])],
         by_arch)
     return pkgbuild, info
