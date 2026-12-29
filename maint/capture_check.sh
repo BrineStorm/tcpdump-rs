@@ -48,6 +48,8 @@ check "$ping"
 
 # A file of the user prints, a file of root alone does not.
 if [ "$(id -u)" -ne 0 ]; then
+    # A run before this one left a copy that belongs to root.
+    sudo rm -f capture-check-suid
     cp "$exe" capture-check-suid
     sudo chown root capture-check-suid
     sudo chmod 4755 capture-check-suid
