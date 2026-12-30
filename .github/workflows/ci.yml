@@ -110,6 +110,24 @@ jobs:
           sudo modprobe mac80211_hwsim radios=0
           sudo REQUIRE_WIRELESS=1 unshare -nm python3 -I maint/capture_compare.py target/debug/tcpdump
 
+  # The oldest Rust that the crates name in rust-version.
+  oldest-rust:
+    name: oldest rust
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Check on every system
+        run: |
+          version=$(sed -n 's/^rust-version = "\(.*\)"$/\1/p' Cargo.toml)
+          targets="x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu i686-unknown-linux-musl x86_64-pc-windows-gnu aarch64-apple-darwin x86_64-unknown-freebsd x86_64-unknown-netbsd"
+          rustup toolchain install "$version" --profile minimal --target "$(echo "$targets" | tr ' ' ,)"
+          for target in $targets; do
+            cargo "+$version" check --workspace --target "$target"
+          done
+
   macos:
     name: test (macos)
     runs-on: macos-latest

@@ -16,6 +16,7 @@
 - `-w` names that are not UTF-8 keep their bytes with `-G`
 - A file of `-E` secrets can name any number of other files
 - The `tcpdump-rs` library exports the program and the reading of captures, and its other modules are private
+- The crates name Rust 1.88 as the oldest version that builds them
 
 ## 0.1.2
 

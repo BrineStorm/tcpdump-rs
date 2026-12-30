@@ -3,6 +3,7 @@ name = "tcpdump-rs"
 version.workspace = true
 description = "A port of the tcpdump packet analyzer to pure Rust, with the same output byte for byte"
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 readme = "../../README.md"

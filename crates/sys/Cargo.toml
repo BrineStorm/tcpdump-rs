@@ -3,6 +3,7 @@ name = "tcpdump-sys"
 version.workspace = true
 description = "Calls into the C library of the system for the port of tcpdump"
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 categories = ["os"]

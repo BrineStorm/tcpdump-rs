@@ -3,6 +3,7 @@ name = "tcpdump-capture"
 version.workspace = true
 description = "Capture from network interfaces for the port of tcpdump, with a packet socket of its own on Linux and libpcap elsewhere"
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 categories = ["network-programming"]

@@ -21,7 +21,7 @@ Every test of tcpdump passes · Same output byte for byte · Packets parsed in s
 </div>
 
 The port follows tcpdump 4.99.7 and reads capture files and compiles filters like libpcap
-1.11.1. It builds with Cargo alone, without a C compiler or other crates.
+1.11.1. It builds with Cargo and Rust 1.88 or newer, without a C compiler or other crates.
 [STATUS.md](https://github.com/BrineStorm/tcpdump-rs/blob/main/STATUS.md) lists what is done and the known gaps.
 
 ## Install
