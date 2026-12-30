@@ -235,7 +235,7 @@ programs written by hand pass, 2 more are skipped.
   `coverage.yml` repeats the measurement.
 - Windows. Lines end with CR LF like in the text mode of the original, and a dump file turns the
   standard output binary. `-z` is an invalid option like in the Windows build of the original.
-- Speed. The port takes 0.71 of the CPU time of the original and about a fifth of it with
+- Speed. The port takes 0.65 of the CPU time of the original and about a fifth of it with
   `-X`, as [PERFORMANCE.md](PERFORMANCE.md) shows.
 
 ## Next
