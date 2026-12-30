@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0
+## 0.2.1
 
 - Captures on x86-64 and ARM64 Linux without libpcap from Ethernet, CAN, tunnels, netfilter, USB and other interfaces, with the packet counters of the original
 - `-D`, `-j` and `-J` work there without libpcap too, and `-D` adds the Bluetooth, D-Bus and RDMA devices when libpcap is installed

@@ -1,6 +1,6 @@
 # Performance
 
-Reading a capture file and printing it, version 0.2.0 takes 0.65 of the CPU time of the original,
+Reading a capture file and printing it, version 0.2.1 takes 0.65 of the CPU time of the original,
 as the geometric mean of the cases below. It takes about a fifth of the time with `-X` and two
 thirds of it on a capture of one HTTP session. On a capture of many protocols it takes 0.60 of
 the time with `-vvv -e` and 0.87 to 0.94 with `-n`, `-v` and `-q`.

@@ -82,13 +82,12 @@ capture loads `wpcap.dll` only from the Npcap folder or the system folder.
 ## Tests
 
 The test suite of the original decides what is correct. The tests read tcpdump 4.99.7 from
-`upstream/` and libpcap 1.11.1 from `upstream-libpcap/`. On x86-64 and ARM64 Linux they also read
-libnl 3.7.0 from `upstream-libnl/` and compile a small C file with `cc` and the kernel headers.
+`upstream/` and libpcap 1.11.1 from `upstream-libpcap/`. On x86-64 and ARM64 Linux they also
+compile a small C file with `cc` and the kernel headers.
 
 ```
 git clone --depth 1 --branch tcpdump-4.99.7 -c core.autocrlf=false -c core.eol=lf https://github.com/the-tcpdump-group/tcpdump upstream
 git clone --depth 1 --branch libpcap-1.11.1 -c core.autocrlf=false -c core.eol=lf https://github.com/the-tcpdump-group/libpcap upstream-libpcap
-git clone --depth 1 --branch libnl3_7_0 -c core.autocrlf=false -c core.eol=lf https://github.com/thom311/libnl upstream-libnl
 cargo test
 ```
 

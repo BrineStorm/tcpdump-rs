@@ -23,7 +23,7 @@ mod dlt;
 #[cfg(own_capture)]
 mod findalldevs;
 #[cfg(own_capture)]
-mod libnl;
+mod genetlink;
 mod pcap;
 #[cfg(own_capture)]
 mod pcap_linux;
@@ -42,7 +42,7 @@ pub use capture::{Capture, break_loop, wake};
 pub const OWN_CAPTURE: bool = cfg!(own_capture);
 
 /// A filter that the program runs on the data and the length of a packet.
-/// The own capture of Linux uses it when the kernel can't run the compiled
+/// The own capture of x86-64 and ARM64 Linux uses it when the kernel can't run the compiled
 /// program, and for the packets that came in before the filter. A packet
 /// socket also gives what the kernel knows of the packet.
 pub type Userland = Box<dyn Fn(&[u8], u32, Option<PacketInfo>) -> bool>;

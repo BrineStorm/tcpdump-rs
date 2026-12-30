@@ -46,5 +46,5 @@ pkg-url = "{ repo }/releases/download/v{ version }/{ name }-{ version }-{ target
 smb = []
 
 [dependencies]
-tcpdump-capture = { path = "../capture", version = "0.2.0" }
-tcpdump-sys = { path = "../sys", version = "0.2.0" }
+tcpdump-capture = { path = "../capture", version = "0.2.1" }
+tcpdump-sys = { path = "../sys", version = "0.2.1" }

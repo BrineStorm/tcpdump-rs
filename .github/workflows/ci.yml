@@ -37,7 +37,6 @@ env:
   CARGO_TERM_COLOR: always
   TCPDUMP_TAG: tcpdump-4.99.7
   LIBPCAP_TAG: libpcap-1.11.1
-  LIBNL_TAG: libnl3_7_0
 
 jobs:
   test:
@@ -85,7 +84,6 @@ jobs:
         run: |
           git clone --depth 1 --branch "$TCPDUMP_TAG" -c core.autocrlf=false -c core.eol=lf https://github.com/the-tcpdump-group/tcpdump upstream
           git clone --depth 1 --branch "$LIBPCAP_TAG" -c core.autocrlf=false -c core.eol=lf https://github.com/the-tcpdump-group/libpcap upstream-libpcap
-          git clone --depth 1 --branch "$LIBNL_TAG" -c core.autocrlf=false -c core.eol=lf https://github.com/thom311/libnl upstream-libnl
       - name: Tests
         env:
           ARGS: ${{ matrix.args }}

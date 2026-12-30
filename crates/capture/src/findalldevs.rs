@@ -230,7 +230,11 @@ fn other_sources(list: &[Device], others: Vec<Device>) -> (Vec<Device>, Vec<Devi
             crate::capture::other_source_of_libpcap(&dev.name)
                 && !list.iter().any(|seen| seen.name == dev.name)
         })
-        .partition(|dev| dev.name.starts_with(b"dag") || dev.name.starts_with(b"bluetooth"))
+        .partition(|dev| {
+            dev.name.starts_with(b"dag")
+                || crate::capture::is_myricom_board(&dev.name)
+                || dev.name.starts_with(b"bluetooth")
+        })
 }
 
 /// The names and the flags of the entries of getifaddrs, in its order, with
@@ -450,6 +454,7 @@ pub(crate) mod tests {
         };
         let others = vec![
             dev(b"dbus-system"),
+            dev(b"snf0"),
             dev(b"bluetooth-monitor"),
             // The port has these itself.
             dev(b"lo"),
@@ -461,7 +466,7 @@ pub(crate) mod tests {
         ];
         let list = [dev(b"lo"), dev(b"dbus-session")];
         let (before_usb, after_netfilter) = other_sources(&list, others);
-        assert_eq!(names(&before_usb), ["bluetooth-monitor"]);
+        assert_eq!(names(&before_usb), ["snf0", "bluetooth-monitor"]);
         assert_eq!(names(&after_netfilter), ["dbus-system"]);
     }
 

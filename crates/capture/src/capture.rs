@@ -1,7 +1,7 @@
-//! The capture handle of the program. On Linux it captures through a packet
-//! socket, from netfilter or from usbmon with code of its own and goes
-//! through libpcap only for the devices that libpcap handles in a way of its
-//! own. Elsewhere it goes through libpcap.
+//! The capture handle of the program. On x86-64 and ARM64 Linux it captures
+//! through a packet socket, from netfilter or from usbmon with code of its
+//! own and goes through libpcap only for the devices that libpcap handles in
+//! a way of its own. Elsewhere it goes through libpcap.
 
 use crate::pcap::Handle;
 use crate::{Next, Stats, Userland};
@@ -102,7 +102,7 @@ pub(crate) fn other_source_of_libpcap(device: &[u8]) -> bool {
 /// pcap-snf.c, snf_create, which takes the names "snf%d" and "snf10g%d" of
 /// sscanf. The first one takes in the second one.
 #[cfg(own_capture)]
-fn is_myricom_board(device: &[u8]) -> bool {
+pub(crate) fn is_myricom_board(device: &[u8]) -> bool {
     let Some(number) = device.strip_prefix(b"snf") else {
         return false;
     };
@@ -213,12 +213,16 @@ impl Capture {
         }
     }
 
-    /// pcap_set_buffer_size, in bytes.
+    /// pcap_set_buffer_size, in bytes. Sizes below 1 change nothing.
     pub fn set_buffer_size(&mut self, size: i32) -> i32 {
         match &mut self.backend {
             Backend::Pcap(h) => h.set_buffer_size(size),
             #[cfg(own_capture)]
-            Backend::Own(own) => set(own.as_mut(), |s| s.buffer_size = Some(size)),
+            Backend::Own(own) => set(own.as_mut(), |s| {
+                if size > 0 {
+                    s.buffer_size = Some(size);
+                }
+            }),
         }
     }
 
@@ -436,7 +440,7 @@ pub fn break_loop() {
 
 /// Makes the reading of the capture return [`Next::Wake`] soon, for what a
 /// signal asks for between packets. It may be called from a signal handler.
-/// The own capture of Linux returns at once. Through libpcap the reading
+/// The own capture of x86-64 and ARM64 Linux returns at once. Through libpcap the reading
 /// returns at the end of the timeout of the capture.
 pub fn wake() {
     crate::WAKE.store(true, std::sync::atomic::Ordering::SeqCst);
@@ -468,6 +472,19 @@ mod tests {
                 name == "snf10x",
                 "{name}"
             );
+        }
+    }
+
+    #[cfg(own_capture)]
+    #[test]
+    fn a_buffer_size_below_1_changes_nothing() {
+        let mut capture = Capture::create(b"lo").expect("lo");
+        for (size, kept) in [(0, None), (-1, None), (4096, Some(4096)), (0, Some(4096))] {
+            assert_eq!(capture.set_buffer_size(size), 0);
+            let Backend::Own(own) = &mut capture.backend else {
+                panic!("lo goes through libpcap");
+            };
+            assert_eq!(own.settings().buffer_size, kept, "{size}");
         }
     }
 

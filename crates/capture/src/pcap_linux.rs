@@ -107,7 +107,7 @@
 //! which has the blocks and the timeouts of the ring of libpcap.
 //!
 //! Monitor mode of wireless interfaces goes through nl80211 with the
-//! socket of [`crate::libnl`], as libpcap built with libnl does.
+//! requests of [`crate::genetlink`].
 
 use std::cell::Cell;
 use std::ffi::{c_char, c_int, c_uint, c_ulong, c_void};
@@ -116,7 +116,7 @@ use std::os::fd::{AsRawFd, FromRawFd, OwnedFd, RawFd};
 use std::ptr;
 
 use crate::capture::Own;
-use crate::libnl;
+use crate::genetlink::{self, Attr, Failure, Genetlink};
 use crate::ring::{
     Frame, HWTSTAMP_FILTER_ALL, PCAP_TSTAMP_ADAPTER, PCAP_TSTAMP_ADAPTER_UNSYNCED,
     PCAP_TSTAMP_HOST, PCAP_WARNING_TSTAMP_TYPE_NOTSUP, Request, Ring, SIOCETHTOOL,
@@ -237,7 +237,7 @@ const NL80211_IFTYPE_MONITOR: u32 = 6;
 
 // asm-generic/errno.h.
 pub(crate) const EPERM: i32 = 1;
-const ENOENT: i32 = 2;
+pub(crate) const ENOENT: i32 = 2;
 pub(crate) const EINTR: i32 = 4;
 const ENXIO: i32 = 6;
 pub(crate) const EAGAIN: i32 = 11;
@@ -245,6 +245,7 @@ pub(crate) const ENOMEM: i32 = 12;
 const EACCES: i32 = 13;
 pub(crate) const ENODEV: i32 = 19;
 pub(crate) const EINVAL: i32 = 22;
+const ENFILE: i32 = 23;
 const ENONET: i32 = 64;
 pub(crate) const ENOPROTOOPT: i32 = 92;
 pub(crate) const EOPNOTSUPP: i32 = 95;
@@ -705,7 +706,7 @@ pub(crate) fn can_set_rfmon(device: &[u8]) -> i32 {
 /// struct nl80211_state, a socket of generic netlink and the number of the
 /// family of nl80211.
 struct Nl80211 {
-    sock: libnl::Sock,
+    sock: Genetlink,
     id: u16,
 }
 
@@ -713,14 +714,14 @@ struct Nl80211 {
 /// errors.
 fn nl80211_init(device: &[u8]) -> Result<Nl80211, String> {
     let name = String::from_utf8_lossy(device);
-    let mut sock = libnl::Sock::connect()
-        .map_err(|_| format!("{name}: failed to connect to generic netlink"))?;
-    match sock.family_id(b"nl80211") {
-        Ok(Some(id)) => Ok(Nl80211 { sock, id }),
-        Ok(None) => Err(format!("{name}: nl80211 not found")),
-        Err(e) => Err(format!(
-            "{name}: failed to allocate generic netlink cache: {}",
-            libnl::geterror(e)
+    let mut sock =
+        Genetlink::open().map_err(|_| format!("{name}: failed to connect to generic netlink"))?;
+    match sock.family(b"nl80211") {
+        Ok(id) => Ok(Nl80211 { sock, id }),
+        Err(ENOENT) => Err(format!("{name}: nl80211 not found")),
+        Err(e) => Err(errmsg(
+            e,
+            &format!("{name}: failed to allocate generic netlink cache"),
         )),
     }
 }
@@ -730,50 +731,39 @@ fn ifindex_attr(fd: RawFd, device: &[u8]) -> Result<[u8; 4], String> {
     iface_get_id(fd, device).map(|ifindex| ifindex.to_ne_bytes())
 }
 
-/// pcap-linux.c, get_if_type: the type of the interface in nl80211, or
-/// None when the request could not go out.
-fn get_if_type(fd: RawFd, nl: &mut Nl80211, device: &[u8]) -> Result<Option<u32>, String> {
-    let name = String::from_utf8_lossy(device);
+/// pcap-linux.c, get_if_type: the type of the interface in nl80211, 0 when
+/// the answer has none.
+fn get_if_type(fd: RawFd, nl: &mut Nl80211, device: &[u8]) -> Result<u32, String> {
     let ifindex = ifindex_attr(fd, device)?;
-    let attrs: [(u16, &[u8]); 1] = [(NL80211_ATTR_IFINDEX, &ifindex)];
-    let msg = libnl::genlmsg(nl.id, 0, NL80211_CMD_GET_INTERFACE, 0, &attrs);
-    let err = nl.sock.send_auto(msg);
-    if err == -libnl::NLE_FAILURE {
-        return Ok(None);
-    }
-    if err < 0 {
-        let text = libnl::geterror(err);
-        return Err(format!(
-            "{name}: nl_send_auto failed getting interface type: {text}"
-        ));
-    }
-    // if_type_cb. The type stays 0 without the attribute.
-    let mut kind = 0;
-    let err = nl.sock.recvmsgs_with(&mut |msg| {
-        if let Some(data) = libnl::genl_attr(msg, NL80211_ATTR_IFTYPE) {
-            kind = libnl::nla_get_u32(data);
-        }
-        libnl::NL_SKIP
-    });
-    if err < 0 {
-        let text = libnl::geterror(err);
-        return Err(format!(
-            "{name}: nl_recvmsgs failed getting interface type: {text}"
-        ));
-    }
-    let err = nl.sock.wait_for_ack();
-    if err < 0 {
-        let text = libnl::geterror(err);
-        return Err(format!(
-            "{name}: nl_wait_for_ack failed getting interface type: {text}"
-        ));
-    }
-    Ok(Some(kind))
+    let mut iftype = 0;
+    nl.sock
+        .request(
+            nl.id,
+            NL80211_CMD_GET_INTERFACE,
+            &[(NL80211_ATTR_IFINDEX, &ifindex)],
+            &mut |(kind, data)| {
+                if kind == NL80211_ATTR_IFTYPE {
+                    iftype = genetlink::u32_at(data, 0).unwrap_or(0);
+                }
+            },
+        )
+        .map_err(|failure| {
+            let call = match failure {
+                Failure::Send(_) => "nl_send_auto",
+                Failure::Answer(_) => "nl_recvmsgs",
+            };
+            let name = String::from_utf8_lossy(device);
+            errmsg(
+                failure.errno(),
+                &format!("{name}: {call} failed getting interface type"),
+            )
+        })?;
+    Ok(iftype)
 }
 
-/// pcap-linux.c, add_mon_if: whether the monitor interface was added. It
-/// was not when the kernel gave an error that libnl does not know or asked
-/// to try again.
+/// pcap-linux.c, add_mon_if: whether the monitor interface was added. The
+/// caller tries the next name when this one is taken, for which the kernel
+/// gives ENFILE.
 fn add_mon_if(
     fd: RawFd,
     nl: &mut Nl80211,
@@ -783,44 +773,39 @@ fn add_mon_if(
     let ifindex = ifindex_attr(fd, device).map_err(|text| (PCAP_ERROR, text))?;
     let mut ifname = mondevice.to_vec();
     ifname.push(0);
-    let monitor = NL80211_IFTYPE_MONITOR.to_ne_bytes();
-    let attrs: [(u16, &[u8]); 3] = [
+    let attrs: [Attr; 3] = [
         (NL80211_ATTR_IFINDEX, &ifindex),
         (NL80211_ATTR_IFNAME, &ifname),
-        (NL80211_ATTR_IFTYPE, &monitor),
+        (NL80211_ATTR_IFTYPE, &NL80211_IFTYPE_MONITOR.to_ne_bytes()),
     ];
-    let msg = libnl::genlmsg(nl.id, 0, NL80211_CMD_NEW_INTERFACE, 0, &attrs);
-    match nl.sock.send_sync(msg) {
-        err if err >= 0 => Ok(true),
-        err if err == -libnl::NLE_FAILURE || err == -libnl::NLE_AGAIN => Ok(false),
-        err if err == -libnl::NLE_OPNOTSUPP => Err((PCAP_ERROR_RFMON_NOTSUP, String::new())),
-        err => Err((
-            PCAP_ERROR,
-            format!(
-                "{}: nl_send_sync failed adding {} interface: {}",
-                String::from_utf8_lossy(device),
-                String::from_utf8_lossy(mondevice),
-                libnl::geterror(err)
-            ),
-        )),
+    let added = nl
+        .sock
+        .request(nl.id, NL80211_CMD_NEW_INTERFACE, &attrs, &mut |_| {});
+    match added.map_err(Failure::errno) {
+        Ok(()) => Ok(true),
+        Err(ENFILE | EAGAIN) => Ok(false),
+        Err(EOPNOTSUPP) => Err((PCAP_ERROR_RFMON_NOTSUP, String::new())),
+        Err(e) => {
+            let name = String::from_utf8_lossy(device);
+            let mon = String::from_utf8_lossy(mondevice);
+            let what = format!("{name}: nl_send_sync failed adding {mon} interface");
+            Err((PCAP_ERROR, errmsg(e, &what)))
+        }
     }
 }
 
 /// pcap-linux.c, del_mon_if.
 fn del_mon_if(fd: RawFd, nl: &mut Nl80211, device: &[u8], mondevice: &[u8]) -> Result<(), String> {
     let ifindex = ifindex_attr(fd, mondevice)?;
-    let attrs: [(u16, &[u8]); 1] = [(NL80211_ATTR_IFINDEX, &ifindex)];
-    let msg = libnl::genlmsg(nl.id, 0, NL80211_CMD_DEL_INTERFACE, 0, &attrs);
-    let err = nl.sock.send_sync(msg);
-    if err < 0 {
-        return Err(format!(
-            "{}: nl_send_sync failed deleting {} interface: {}",
-            String::from_utf8_lossy(device),
-            String::from_utf8_lossy(mondevice),
-            libnl::geterror(err)
-        ));
-    }
-    Ok(())
+    let attrs: [Attr; 1] = [(NL80211_ATTR_IFINDEX, &ifindex)];
+    nl.sock
+        .request(nl.id, NL80211_CMD_DEL_INTERFACE, &attrs, &mut |_| {})
+        .map_err(|failure| {
+            let name = String::from_utf8_lossy(device);
+            let mon = String::from_utf8_lossy(mondevice);
+            let what = format!("{name}: nl_send_sync failed deleting {mon} interface");
+            errmsg(failure.errno(), &what)
+        })
 }
 
 /// pcap-linux.c, pcap_cleanup_linux: deletes the monitor interface that
@@ -1300,11 +1285,9 @@ impl Linux {
         }
         let error = |text| (PCAP_ERROR, text);
         let mut nl = nl80211_init(&device).map_err(error)?;
-        match get_if_type(fd, &mut nl, &device).map_err(error)? {
-            None => return Ok(false),
-            // The interface is already in monitor mode.
-            Some(NL80211_IFTYPE_MONITOR) => return Ok(true),
-            Some(_) => {}
+        // The interface is already in monitor mode.
+        if get_if_type(fd, &mut nl, &device).map_err(error)? == NL80211_IFTYPE_MONITOR {
+            return Ok(true);
         }
         let mut n = 0;
         let mondevice = loop {
@@ -1318,7 +1301,6 @@ impl Linux {
             n += 1;
         };
         let mon = String::from_utf8_lossy(&mondevice).into_owned();
-        self.mondevice = Some(mondevice.clone());
         // A failure deletes the interface on the same socket, whose error
         // then takes the place of the first one.
         let mut undo = |text: String| {
@@ -1345,6 +1327,7 @@ impl Linux {
         }
         let key = NEXT_KEY.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         self.must_delete = Some(key);
+        self.mondevice = Some(mondevice);
         Ok(true)
     }
 
@@ -2354,13 +2337,7 @@ pub(crate) mod tests {
         "SOCKADDR_NL_LEN",
         // ~(NLA_F_NESTED | NLA_F_NET_BYTEORDER) in linux/netlink.h.
         "NLA_TYPE_MASK",
-        "ERRMSG",
         "OWN_CAPTURE",
-        // An enum of netlink/handlers.h, whose headers clash with those of
-        // Linux, so the test of libnl.rs reads them.
-        "NL_OK",
-        "NL_SKIP",
-        "NL_STOP",
     ];
 
     /// The constants of a source file with their values in C. Fails on
@@ -2427,7 +2404,6 @@ pub(crate) mod tests {
             "pcap/usb.h",
             "linux/genetlink.h",
             "linux/nl80211.h",
-            "netlink/errno.h",
         ] {
             c += &format!("#include <{header}>\n");
         }
@@ -2437,7 +2413,6 @@ pub(crate) mod tests {
             ("MAX_LINKHEADER_SIZE", "upstream-libpcap/pcap-linux.c"),
             ("HDR_LENGTH", "upstream-libpcap/pcap-netfilter-linux.c"),
             ("MAX_GROUP", "upstream-libpcap/pcap-netfilter-linux.c"),
-            ("CTRL_VERSION", "upstream-libnl/lib/genl/ctrl.c"),
         ] {
             let define = format!("#define {name}");
             let source = read(file);
@@ -2451,7 +2426,7 @@ pub(crate) mod tests {
             include_str!("pcap_linux.rs"),
             include_str!("ring.rs"),
             include_str!("findalldevs.rs"),
-            include_str!("libnl.rs"),
+            include_str!("genetlink.rs"),
             include_str!("pcap_netfilter_linux.rs"),
             include_str!("pcap_usb_linux.rs"),
         ] {
@@ -2479,9 +2454,8 @@ pub(crate) mod tests {
         c += &crate::pcap_usb_linux::tests::layout_asserts();
 
         let include = concat!(env!("CARGO_MANIFEST_DIR"), "/../../upstream-libpcap");
-        let libnl = concat!(env!("CARGO_MANIFEST_DIR"), "/../../upstream-libnl/include");
         let mut cc = Command::new("cc")
-            .args(["-fsyntax-only", "-x", "c", "-I", include, "-I", libnl, "-"])
+            .args(["-fsyntax-only", "-x", "c", "-I", include, "-"])
             .stdin(Stdio::piped())
             .stderr(Stdio::piped())
             .spawn()
