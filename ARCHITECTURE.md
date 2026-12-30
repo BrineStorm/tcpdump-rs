@@ -106,7 +106,9 @@ everything that reads a packet or a file are in `tcpdump-rs`, which forbids unsa
 | pcap/dlt.h, pcap-common.c | dlt.rs, and dlt.rs of the crate tcpdump-capture for the numbers of other systems |
 | pcap/bpf.h | bpf.rs |
 | pcap.c, the types of time stamps | tstamp.rs |
-| pcap-linux.c | pcap_linux.rs and ring.rs of the crate tcpdump-capture |
+| pcap-linux.c | pcap_linux.rs, ring.rs and bpf_extensions.rs of the crate tcpdump-capture |
+| libnl 3.7.0, the calls of pcap-linux.c for monitor mode | libnl.rs of the crate tcpdump-capture |
+| strtol and sscanf of the C library in the names of devices | scan.rs of the crate tcpdump-capture |
 | pcap-netfilter-linux.c | pcap_netfilter_linux.rs of the crate tcpdump-capture |
 | pcap-usb-linux.c and pcap-usb-linux-common.h | pcap_usb_linux.rs of the crate tcpdump-capture |
 | pcap.c, fad-getad.c and the lists of devices of pcap-linux.c, pcap-usb-linux.c and pcap-netfilter-linux.c | findalldevs.rs of the crate tcpdump-capture |

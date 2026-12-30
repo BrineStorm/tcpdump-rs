@@ -3,6 +3,9 @@
 //! the machine like the original does. This crate and the capture crate are
 //! the only crates of the project with unsafe code, and each call here has a
 //! safe wrapper.
+//!
+//! The crate serves the program tcpdump-rs and has no stable interface of
+//! its own.
 
 #[cfg(not(any(windows, unix)))]
 compile_error!("the program calls the C library of Windows or of a Unix");
@@ -432,6 +435,7 @@ static ON_INTERRUPT: OnceLock<fn()> = OnceLock::new();
 /// stays, like setsignal of the original leaves it, and the signals
 /// interrupt a read of the thread that calls this function, as they do in
 /// the one thread of the original.
+#[doc(hidden)]
 pub fn catch_interrupt(on_interrupt: fn()) {
     if ON_INTERRUPT.set(on_interrupt).is_ok() {
         interrupt::install();
@@ -441,6 +445,7 @@ pub fn catch_interrupt(on_interrupt: fn()) {
 /// Says that the thread that called [`catch_interrupt`] ends, so that the
 /// signals no longer go to it. That thread calls this last, also when it
 /// panics.
+#[doc(hidden)]
 pub fn reader_ending() {
     #[cfg(unix)]
     interrupt::READER_ENDING.store(true, std::sync::atomic::Ordering::SeqCst);
@@ -454,6 +459,7 @@ pub fn reader_ending() {
 /// signals, as setsignal of the original sets SA_RESTART for them, and the
 /// functions wake a capture that waits by themselves.
 #[cfg(unix)]
+#[doc(hidden)]
 pub fn catch_requests(on_info: Option<fn()>, on_flush: fn()) {
     interrupt::install_requests(on_info, on_flush);
 }

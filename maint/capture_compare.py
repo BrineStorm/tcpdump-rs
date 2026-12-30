@@ -453,6 +453,15 @@ def usb_capture(exe, args):
     return run.result()
 
 
+def missing(group, text):
+    """Says that this kernel lacks a group of cases. REQUIRE names the groups
+    that have to run."""
+    import os
+    if group in os.environ.get("REQUIRE", "").split():
+        sys.exit(text)
+    print(text)
+
+
 def nft():
     """The command of nft, or None."""
     import os
@@ -771,13 +780,13 @@ def main():
         CAN_SOCKETS.append(sock)
         cases, errors = CASES + CAN_CASES, ERRORS + CAN_ERRORS
     else:
-        print("no virtual CAN")
+        missing("can", "no virtual CAN")
     # The kernel loads the modules of tunnels itself when it has them.
     if subprocess.run(" && ".join(TUNNELS), shell=True).returncode == 0:
         TUNNEL_PEERS.extend(["10.7.1.2", "10.7.2.2"])
         cases, errors = cases + TUNNEL_CASES, errors + TUNNEL_ERRORS
     else:
-        print("no tunnels")
+        missing("tunnels", "no tunnels")
 
     bad = [args for args in errors
            if not compare(args, *(Run(exe, args).result() for exe in exes))]
@@ -798,7 +807,7 @@ def main():
                 bad.append(args)
         total += len(NETFILTER_ERRORS) + len(NETFILTER_CASES)
     else:
-        print("no netfilter")
+        missing("netfilter", "no netfilter")
     bad += [args for args in USB_ERRORS
             if not compare(args, *(Run(exe, args).result() for exe in exes))]
     total += len(USB_ERRORS)
@@ -816,7 +825,7 @@ def main():
                 bad.append(args)
         total += len(usb_cases)
     else:
-        print("no usbmon")
+        missing("usbmon", "no usbmon")
     # The module of mac80211_hwsim has to be loaded with radios=0 before.
     if make_radios():
         bad += [args for args in WIRELESS_ERRORS
@@ -842,10 +851,8 @@ def main():
             bad.append(["monitor interfaces left behind"])
             for name in monitors():
                 delete_monitor(name)
-    elif os.environ.get("REQUIRE_WIRELESS"):
-        sys.exit("no mac80211_hwsim")
     else:
-        print("no wireless")
+        missing("wireless", "no wireless")
     ours, theirs = signals(exes)
     # Both programs end the same way also when the signals kill them.
     if not compare(SIGNALS, ours, theirs) or b"packets captured, " not in theirs[2]:

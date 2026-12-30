@@ -3,6 +3,11 @@
 //! makes none of them.
 
 use std::ffi::{CStr, CString, c_char, c_int};
+use std::sync::{Mutex, PoisonError};
+
+/// getpwnam and initgroups read the user databases through buffers of the C
+/// library, so the calls go one at a time.
+static LOOKUP: Mutex<()> = Mutex::new(());
 
 /// The start of `struct passwd`, the same in glibc, musl, macOS and the BSDs.
 /// `uid_t` and `gid_t` are 32 bits on all of them.
@@ -25,7 +30,6 @@ unsafe extern "C" {
     fn getpwnam(name: *const c_char) -> *const Passwd;
     /// The group is `int` on macOS and `gid_t` elsewhere, 32 bits either way.
     fn initgroups(user: *const c_char, group: u32) -> c_int;
-    fn strerror(errnum: c_int) -> *const c_char;
 }
 
 /// A user of the system as `getpwnam` gives it.
@@ -39,10 +43,10 @@ pub struct User {
 /// `getpwnam`, or `None` when the system has no such user.
 pub fn find_user(name: &[u8]) -> Option<User> {
     let name = CString::new(name).ok()?;
+    let _guard = LOOKUP.lock().unwrap_or_else(PoisonError::into_inner);
     // SAFETY: the name is a C string. The C library keeps the entry until the
     // next call into the password database, and the fields are copied out
-    // before this function returns. The program makes no other such call
-    // while this one runs.
+    // before the lock lets another call in.
     unsafe {
         let pw = getpwnam(name.as_ptr());
         if pw.is_null() || (*pw).pw_name.is_null() {
@@ -71,6 +75,7 @@ pub fn drop_set_ids() -> bool {
 /// `initgroups`, `setgid` and `setuid` to the user, in the order of
 /// tcpdump.c, droproot. The error is the text of `strerror`.
 pub fn become_user(user: &User) -> Result<(), String> {
+    let _guard = LOOKUP.lock().unwrap_or_else(PoisonError::into_inner);
     // SAFETY: the name is a C string that lives through the call.
     let ok = unsafe { initgroups(user.name.as_ptr(), user.gid) } == 0
         && setgid(user.gid) == 0
@@ -80,30 +85,32 @@ pub fn become_user(user: &User) -> Result<(), String> {
 
 /// `strerror(errno)`, the text that `pcap_strerror` gives on a Unix.
 fn last_error_text() -> String {
-    let errno = std::io::Error::last_os_error().raw_os_error().unwrap_or(0);
-    // SAFETY: strerror returns a C string that stays valid until the next
-    // call of strerror, and it is copied out at once. The program has one
-    // thread when it changes its user.
-    unsafe {
-        let text = strerror(errno);
-        if text.is_null() {
-            return format!("Unknown error {errno}");
-        }
-        CStr::from_ptr(text).to_string_lossy().into_owned()
-    }
+    let error = std::io::Error::last_os_error();
+    let errno = error.raw_os_error().unwrap_or(0);
+    // std adds the number after the text of the C library.
+    let text = error.to_string();
+    text.strip_suffix(&format!(" (os error {errno})"))
+        .unwrap_or(&text)
+        .to_owned()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    /// One test, since `getpwnam` of musl frees its buffer when another
-    /// thread calls it. tcpdump calls it from one thread.
     #[test]
     fn users_are_found_by_name() {
         let root = find_user(b"root").expect("root");
         assert_eq!((root.uid, root.name.as_bytes()), (0, &b"root"[..]));
         assert_eq!(find_user(b"no such user of tcpdump"), None);
         assert_eq!(find_user(b"nul\0inside"), None);
+    }
+
+    #[test]
+    fn errors_have_the_text_of_the_c_library() {
+        assert_eq!(setgid(getgid()), 0);
+        // errno.h, ENOENT. The text is the same on every Unix.
+        assert!(std::fs::File::open("/no such file").is_err());
+        assert_eq!(last_error_text(), "No such file or directory");
     }
 }

@@ -21,7 +21,7 @@ Every test of tcpdump passes · Same output byte for byte · Packets parsed in s
 </div>
 
 The port follows tcpdump 4.99.7 and reads capture files and compiles filters like libpcap
-1.11.1. It builds with Cargo and Rust 1.88 or newer, without a C compiler or other crates.
+1.11.1. On x86-64 and ARM64 Linux it also captures without libpcap. It builds with Cargo and Rust 1.88 or newer, without a C compiler or other crates.
 [STATUS.md](https://github.com/BrineStorm/tcpdump-rs/blob/main/STATUS.md) lists what is done and the known gaps.
 
 ## Install
@@ -54,7 +54,7 @@ cargo build --release
 The program is `target/release/tcpdump`. It is tested on Windows, 64-bit Linux, 32-bit Linux
 with musl, macOS, FreeBSD, NetBSD and OpenBSD. On 32-bit Linux it reads and writes files and
 does not capture. The build stops on other 32-bit Unix systems and on x32 and riscv32 Linux.
-On 64-bit little-endian Linux the port captures with code of its own, from interfaces, USB
+On x86-64 and ARM64 Linux the port captures with code of its own, from interfaces, USB
 buses and netfilter, and lists them with `-D`. On other systems, and on Linux for the devices
 that only libpcap handles such as D-Bus, it loads libpcap of the system at run time, which is
 Npcap on Windows. Reading and writing files needs no libpcap.
@@ -82,11 +82,13 @@ capture loads `wpcap.dll` only from the Npcap folder or the system folder.
 ## Tests
 
 The test suite of the original decides what is correct. The tests read tcpdump 4.99.7 from
-`upstream/` and libpcap 1.11.1 from `upstream-libpcap/`.
+`upstream/` and libpcap 1.11.1 from `upstream-libpcap/`. On x86-64 and ARM64 Linux they also read
+libnl 3.7.0 from `upstream-libnl/` and compile a small C file with `cc` and the kernel headers.
 
 ```
 git clone --depth 1 --branch tcpdump-4.99.7 -c core.autocrlf=false -c core.eol=lf https://github.com/the-tcpdump-group/tcpdump upstream
 git clone --depth 1 --branch libpcap-1.11.1 -c core.autocrlf=false -c core.eol=lf https://github.com/the-tcpdump-group/libpcap upstream-libpcap
+git clone --depth 1 --branch libnl3_7_0 -c core.autocrlf=false -c core.eol=lf https://github.com/thom311/libnl upstream-libnl
 cargo test
 ```
 
@@ -105,6 +107,6 @@ from 8 to 72 bytes.
 ## Licence
 
 BSD-3-Clause, the licence of the original. `LICENSE` and `CREDITS` are the files of the
-original, unchanged. The reading of capture files and the filter compiler follow libpcap
-1.11.1, which has a BSD licence too. Each module starts with the copyright notice of the C file
+original, unchanged. The reading of capture files, the filter compiler and the capture on Linux
+follow libpcap 1.11.1, which has a BSD licence too. Each module starts with the copyright notice of the C file
 it follows.

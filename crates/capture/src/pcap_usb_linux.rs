@@ -295,9 +295,13 @@ fn bus_directory(bus: u32) -> String {
 }
 
 /// USBDEVFS_CONTROL, the result of the ioctl.
-fn control(file: &File, ctrl: &mut UsbdevfsCtrltransfer) -> c_int {
+///
+/// # Safety
+///
+/// The data of `ctrl` points at a buffer of at least the length it gives.
+unsafe fn control(file: &File, ctrl: &mut UsbdevfsCtrltransfer) -> c_int {
     // SAFETY: the structure is a struct usbdevfs_ctrltransfer, and its data
-    // has the length that it gives.
+    // has the length that it gives by the contract.
     unsafe { ioctl(file.as_raw_fd(), USBDEVFS_CONTROL, ptr_of(ctrl)) }
 }
 
@@ -340,18 +344,21 @@ fn probe_devices(bus: u32) {
             timeout: CTRL_TIMEOUT,
             data: descriptor.as_mut_ptr().cast(),
         };
-        control(&file, &mut ctrl);
+        // SAFETY: `data` points to `descriptor`, which has `w_length` bytes.
+        unsafe { control(&file, &mut ctrl) };
         // The configuration descriptor alone, for its wTotalLength.
         ctrl.w_value = USB_DT_CONFIG << 8;
         ctrl.w_length = USB_CONFIG_DESCRIPTOR_SIZE as u16;
         ctrl.data = config.as_mut_ptr().cast();
-        ret = control(&file, &mut ctrl);
+        // SAFETY: `data` points to `config`, which has `w_length` bytes.
+        ret = unsafe { control(&file, &mut ctrl) };
         if ret >= 0 {
             let total = u16::from_le_bytes([config[2], config[3]]);
             let mut all = vec![0u8; usize::from(total)];
             ctrl.w_length = total;
             ctrl.data = all.as_mut_ptr().cast();
-            ret = control(&file, &mut ctrl);
+            // SAFETY: `data` points to `all`, which has `w_length` bytes.
+            ret = unsafe { control(&file, &mut ctrl) };
         }
     }
 }
@@ -480,8 +487,16 @@ impl Own for Usb {
         &mut self.settings
     }
 
+    fn activated(&self) -> bool {
+        self.active.is_some()
+    }
+
     fn geterr(&self) -> String {
         self.errbuf.clone()
+    }
+
+    fn seterr(&mut self, text: &str) {
+        self.errbuf = text.to_owned();
     }
 
     /// pcap.c, pcap_set_tstamp_precision with no precisions in the list,

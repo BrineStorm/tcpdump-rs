@@ -231,10 +231,6 @@ pub const S_ERR_ND_ESP_SECRET: u8 = 15;
 
 /// Runs the program with the given command line, `args[0]` being the program
 /// name, and returns its exit status.
-///
-/// Whatever the port cannot do yet is reported with a `** Not implemented`
-/// line on the standard output. The original never prints such a line, so a
-/// test that depends on a missing part fails in the comparison.
 pub fn run(args: &[OsString], out: &mut dyn Write, err: &mut dyn Write) -> u8 {
     tcpdump::main(args, out, err)
 }

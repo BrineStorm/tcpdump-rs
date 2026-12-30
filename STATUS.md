@@ -28,8 +28,7 @@ programs written by hand pass, 2 more are skipped.
   packet with the expected output.
 - Stage 0, printing. Packet numbers, every `-t` format, the `-x`, `-X` and `-A` dumps, the
   report of bad packet headers and the printer for link types without a printer. The table
-  of link-type printers follows `print.c`, and a port that is still missing is named in a
-  `** Not implemented` line.
+  of link-type printers follows `print.c`.
 - Stage 0, command line. Options are parsed like `getopt_long` of glibc with the error texts
   of the original. The options of the test suite set the flags of the printers, and the
   packet loop handles `-c`, `--count` and the errors of reading and writing. `-V` reads the
@@ -39,7 +38,7 @@ programs written by hand pass, 2 more are skipped.
   are read through checked functions.
 - Stage 1, IPv4. The header with every `-v` level, the header checksum, fragments, options
   with routes and time stamps, and the checks of bad lengths and versions. The payload goes
-  to the printer of its protocol, and a missing one is named in a `** Not implemented` line.
+  to the printer of its protocol.
 - Stage 1, UDP over IPv4. Ports, lengths, the checksum from `-vv` on, `-T` and the choice of
   the printer by port.
 - Stage 1, TCP over IPv4. Flags, relative sequence numbers, every option, the checksum from
@@ -207,7 +206,7 @@ programs written by hand pass, 2 more are skipped.
   interfaces, and `-i` captures with `-p`, `-I`, `-B` and `--immediate-mode`. The filter runs
   in libpcap, Ctrl+C ends the capture and the statistics follow. `ci.yml` captures on the
   loopback interface of each 64-bit system.
-- Own capture on 64-bit little-endian Linux. `pcap_linux.rs` follows `pcap-linux.c` of libpcap 1.11.1 with
+- Own capture on x86-64 and ARM64 Linux. `pcap_linux.rs` follows `pcap-linux.c` of libpcap 1.11.1 with
   a packet socket, the kernel filter and the cooked headers of `any`. The packets come through
   the same ring as in libpcap, TPACKET_V3 or TPACKET_V2 with `--immediate-mode`, so the counters
   at the end agree. The program's filter runs on the packets when the kernel can't run it.
@@ -250,7 +249,8 @@ programs written by hand pass, 2 more are skipped.
 - `-E` decrypts every cipher that libcrypto names, also those of the legacy provider of
   OpenSSL 3 such as Blowfish, like OpenSSL with that provider loaded. For the original without
   it see [tcpdump#1466](https://github.com/the-tcpdump-group/tcpdump/issues/1466).
-- A file of secrets for `-E` may name other files, up to 16 levels deep and 1000 files in all.
+- A file of secrets for `-E` may name other files, up to 16 levels deep. The files
+  that it names can name any number of files, and deeper levels at most 1000 in all.
 - `--version` prints no OpenSSL version, since the cryptography of the port is its own.
 - The own capture on Linux prints a truncation marker for a message of the kernel that was cut.
 - `inbound`, `outbound` and `ifindex` of the own capture on Linux also match in filters that the
@@ -270,7 +270,7 @@ programs written by hand pass, 2 more are skipped.
 - On 32-bit Linux the port prints times after 2038 like the 64-bit builds and does not capture,
   since libpcap of such a system may have a `struct timeval` of either size. The build stops on
   other 32-bit Unix systems and on x32 and riscv32 Linux, where the C bindings of the port are
-  unchecked. `ci.yml` runs the tests on 64-bit Linux, 32-bit Linux with musl, with the SMB
+  unchecked. `ci.yml` runs the tests on x86-64 and ARM64 Linux, with musl on 64-bit and 32-bit Linux, with the SMB
   printer, on macOS, FreeBSD, NetBSD and OpenBSD, and captures on the loopback interface of
   macOS and the BSDs. The capture crate translates the link-layer types that have other numbers
   on macOS and the BSDs. The libpcap of OpenBSD has no settings of the time stamps, so there the
@@ -281,7 +281,9 @@ programs written by hand pass, 2 more are skipped.
 - `SIGUSR2` flushes the `-w` file at the next packet. The original flushes it at once, which
   shows when `-r -` reads from a slow pipe. The file is complete at the end in both. During a
   capture through libpcap `SIGUSR2` and `SIGINFO` act at the end of its read timeout.
-- A name of D-Bus, Bluetooth, RDMA, netmap or DAG goes to libpcap of the system, which may be
+- A name of D-Bus, Bluetooth, RDMA, netmap, DAG or Myricom goes to libpcap of the system, which may be
   older than 1.11.1 and print other error texts.
+- Names of files and interfaces that are not UTF-8 print with replacement characters in
+  messages.
 - Checksums of data over 64 KiB follow the 32-bit sum of the original on little-endian
   machines, where the reference outputs come from.

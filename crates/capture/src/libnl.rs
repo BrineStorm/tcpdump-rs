@@ -421,13 +421,14 @@ impl Sock {
     fn recvmsgs(&mut self, valid: &mut dyn FnMut(&[u8]) -> i32, ack_stops: bool) -> i32 {
         let mut nrecv = 0;
         let mut interrupted = false;
+        // Stays set over the datagrams until NLMSG_DONE.
+        let mut multipart = false;
         let err = 'out: loop {
             let buf = match self.recv() {
                 Ok(buf) if buf.is_empty() => return 0,
                 Ok(buf) => buf,
                 Err(e) => return e,
             };
-            let mut multipart = false;
             let mut rest = &buf[..];
             // nlmsg_ok.
             while rest.len() >= NLMSG_HDRLEN

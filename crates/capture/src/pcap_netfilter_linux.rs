@@ -630,8 +630,16 @@ impl Own for Netfilter {
         &mut self.settings
     }
 
+    fn activated(&self) -> bool {
+        self.active.is_some()
+    }
+
     fn geterr(&self) -> String {
         self.errbuf.clone()
+    }
+
+    fn seterr(&mut self, text: &str) {
+        self.errbuf = text.to_owned();
     }
 
     /// pcap.c, pcap_set_tstamp_precision with no precisions in the list,

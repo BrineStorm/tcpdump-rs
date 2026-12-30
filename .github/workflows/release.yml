@@ -24,8 +24,8 @@ jobs:
       matrix:
         include:
           # Linux builds link glibc 2.17, so they run on old distributions
-          # too. Capture loads the shared libpcap, which a static build with
-          # musl could not do.
+          # too. Bluetooth, D-Bus and some other devices need the shared
+          # libpcap, which a static build with musl could not load.
           - name: x86_64-linux
             target: x86_64-unknown-linux-gnu
             glibc: "2.17"

@@ -25,8 +25,7 @@ Its protocol tables come from the C sources of tcpdump and libpcap through scrip
 AI output is only as good as its checks, so every claim of correctness rests on the original.
 
 - All 642 tests of tcpdump 4.99.7 pass byte for byte, with and without the SMB printer.
-- The filter compiler passes the filter tests of libpcap 1.11, except where 1.11 changed the
-  generated code or the error texts. STATUS.md explains these differences.
+- The filter compiler passes the filter tests of libpcap 1.11.1.
 - A script runs the port and a build of the original over a matrix of options and compares the
   output.
 - Damaged and hostile capture files are tested to make sure the program never crashes on them.

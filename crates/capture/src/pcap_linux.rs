@@ -130,6 +130,7 @@ use crate::{
 
 // pcap/pcap.h, the statuses that only this module gives.
 pub(crate) const PCAP_ERROR_NOT_ACTIVATED: i32 = -3;
+pub(crate) const PCAP_ERROR_ACTIVATED: i32 = -4;
 const PCAP_ERROR_IFACE_NOT_UP: i32 = -9;
 const PCAP_ERROR_RFMON_NOTSUP: i32 = -6;
 
@@ -637,8 +638,13 @@ fn iface_get_ts_types(device: &[u8]) -> Result<Vec<i32>, String> {
 /// file. The parts are joined as text like the asprintf calls of
 /// pcap-linux.c, so a name with `/` stays below /sys/class/net.
 pub(crate) fn sysfs(device: &[u8], file: &str) -> std::path::PathBuf {
+    sys_class("net", device, file)
+}
+
+/// The path of a file of a device of `/sys/class`, joined as text.
+pub(crate) fn sys_class(class: &str, device: &[u8], file: &str) -> std::path::PathBuf {
     use std::os::unix::ffi::OsStringExt;
-    let mut path = b"/sys/class/net/".to_vec();
+    let mut path = format!("/sys/class/{class}/").into_bytes();
     path.extend_from_slice(device);
     if !file.is_empty() {
         path.push(b'/');
@@ -1459,8 +1465,16 @@ impl Own for Linux {
         &mut self.settings
     }
 
+    fn activated(&self) -> bool {
+        self.active.is_some()
+    }
+
     fn geterr(&self) -> String {
         self.errbuf.clone()
+    }
+
+    fn seterr(&mut self, text: &str) {
+        self.errbuf = text.to_owned();
     }
 
     fn set_tstamp_precision(&mut self, nano: bool) -> i32 {

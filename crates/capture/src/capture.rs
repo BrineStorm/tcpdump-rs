@@ -7,7 +7,7 @@ use crate::pcap::Handle;
 use crate::{Next, Stats, Userland};
 
 #[cfg(own_capture)]
-use crate::pcap_linux::{self, Linux, Settings};
+use crate::pcap_linux::{self, Linux, PCAP_ERROR_ACTIVATED, Settings};
 #[cfg(own_capture)]
 use crate::pcap_netfilter_linux::{self, Netfilter};
 #[cfg(own_capture)]
@@ -19,7 +19,10 @@ use crate::pcap_usb_linux::{self, Usb};
 #[cfg(own_capture)]
 pub(crate) trait Own {
     fn settings(&mut self) -> &mut Settings;
+    fn activated(&self) -> bool;
     fn geterr(&self) -> String;
+    /// Puts a text into the error buffer.
+    fn seterr(&mut self, text: &str);
     fn set_tstamp_precision(&mut self, nano: bool) -> i32;
     fn set_tstamp_type(&mut self, tstamp_type: i32) -> i32;
     fn list_tstamp_types(&self) -> Vec<i32>;
@@ -41,6 +44,27 @@ pub(crate) trait Own {
     fn next_packet(&mut self) -> Next<'_>;
 }
 
+/// pcap.c, pcapint_check_activated: the call, or an error when the capture is
+/// active already.
+#[cfg(own_capture)]
+fn before_activation(own: &mut dyn Own, call: impl FnOnce(&mut dyn Own) -> i32) -> i32 {
+    if own.activated() {
+        own.seterr("can't perform  operation on activated capture");
+        return PCAP_ERROR_ACTIVATED;
+    }
+    call(own)
+}
+
+/// pcap.c, the pcap_set functions that change one setting of a capture that
+/// is not active yet.
+#[cfg(own_capture)]
+fn set(own: &mut dyn Own, change: impl FnOnce(&mut Settings)) -> i32 {
+    before_activation(own, |own| {
+        change(own.settings());
+        0
+    })
+}
+
 /// A capture from an interface, `pcap_t`. The calls are those of libpcap
 /// with the same statuses and texts.
 pub struct Capture {
@@ -54,11 +78,12 @@ enum Backend {
 }
 
 /// pcap.c, capture_source_types: whether a module of libpcap other than
-/// pcap-linux.c takes the name, as the Bluetooth, D-Bus, RDMA, netmap and
-/// DAG modules do.
+/// pcap-linux.c takes the name, as the Bluetooth, D-Bus, RDMA, netmap, DAG
+/// and Myricom modules do.
 #[cfg(own_capture)]
 pub(crate) fn other_source_of_libpcap(device: &[u8]) -> bool {
-    use std::os::unix::ffi::OsStrExt;
+    // pcap-rdmasniff.c, rdma_find_device_in_list: "device[:port]".
+    let rdma = device.split(|&b| b == b':').next().unwrap_or_default();
     [
         &b"bluetooth"[..],
         b"dbus-system",
@@ -70,10 +95,23 @@ pub(crate) fn other_source_of_libpcap(device: &[u8]) -> bool {
     ]
     .iter()
     .any(|prefix| device.starts_with(prefix))
-        || (!device.is_empty()
-            && std::path::Path::new("/sys/class/infiniband")
-                .join(std::ffi::OsStr::from_bytes(device))
-                .exists())
+        || is_myricom_board(device)
+        || (!rdma.is_empty() && pcap_linux::sys_class("infiniband", rdma, "").exists())
+}
+
+/// pcap-snf.c, snf_create, which takes the names "snf%d" and "snf10g%d" of
+/// sscanf. The first one takes in the second one.
+#[cfg(own_capture)]
+fn is_myricom_board(device: &[u8]) -> bool {
+    let Some(number) = device.strip_prefix(b"snf") else {
+        return false;
+    };
+    let number = number.trim_ascii_start();
+    let digits = number
+        .strip_prefix(b"-")
+        .or_else(|| number.strip_prefix(b"+"))
+        .unwrap_or(number);
+    digits.first().is_some_and(u8::is_ascii_digit)
 }
 
 impl Capture {
@@ -124,7 +162,9 @@ impl Capture {
         match &mut self.backend {
             Backend::Pcap(h) => h.set_tstamp_precision(nano),
             #[cfg(own_capture)]
-            Backend::Own(own) => Ok(own.set_tstamp_precision(nano)),
+            Backend::Own(own) => Ok(before_activation(own.as_mut(), |own| {
+                own.set_tstamp_precision(nano)
+            })),
         }
     }
 
@@ -133,10 +173,7 @@ impl Capture {
         match &mut self.backend {
             Backend::Pcap(h) => h.set_immediate_mode(on),
             #[cfg(own_capture)]
-            Backend::Own(own) => {
-                own.settings().immediate = on;
-                0
-            }
+            Backend::Own(own) => set(own.as_mut(), |s| s.immediate = on),
         }
     }
 
@@ -145,10 +182,7 @@ impl Capture {
         match &mut self.backend {
             Backend::Pcap(h) => h.set_snaplen(snaplen),
             #[cfg(own_capture)]
-            Backend::Own(own) => {
-                own.settings().snaplen = snaplen;
-                0
-            }
+            Backend::Own(own) => set(own.as_mut(), |s| s.snaplen = snaplen),
         }
     }
 
@@ -157,10 +191,7 @@ impl Capture {
         match &mut self.backend {
             Backend::Pcap(h) => h.set_promisc(on),
             #[cfg(own_capture)]
-            Backend::Own(own) => {
-                own.settings().promisc = on;
-                0
-            }
+            Backend::Own(own) => set(own.as_mut(), |s| s.promisc = on),
         }
     }
 
@@ -169,10 +200,7 @@ impl Capture {
         match &mut self.backend {
             Backend::Pcap(h) => h.set_rfmon(on),
             #[cfg(own_capture)]
-            Backend::Own(own) => {
-                own.settings().rfmon = on;
-                0
-            }
+            Backend::Own(own) => set(own.as_mut(), |s| s.rfmon = on),
         }
     }
 
@@ -181,10 +209,7 @@ impl Capture {
         match &mut self.backend {
             Backend::Pcap(h) => h.set_timeout(ms),
             #[cfg(own_capture)]
-            Backend::Own(own) => {
-                own.settings().timeout = Some(ms);
-                0
-            }
+            Backend::Own(own) => set(own.as_mut(), |s| s.timeout = Some(ms)),
         }
     }
 
@@ -193,10 +218,7 @@ impl Capture {
         match &mut self.backend {
             Backend::Pcap(h) => h.set_buffer_size(size),
             #[cfg(own_capture)]
-            Backend::Own(own) => {
-                own.settings().buffer_size = Some(size);
-                0
-            }
+            Backend::Own(own) => set(own.as_mut(), |s| s.buffer_size = Some(size)),
         }
     }
 
@@ -243,7 +265,9 @@ impl Capture {
         match &mut self.backend {
             Backend::Pcap(h) => h.set_tstamp_type(tstamp_type),
             #[cfg(own_capture)]
-            Backend::Own(own) => Ok(own.set_tstamp_type(tstamp_type)),
+            Backend::Own(own) => Ok(before_activation(own.as_mut(), |own| {
+                own.set_tstamp_type(tstamp_type)
+            })),
         }
     }
 
@@ -262,7 +286,7 @@ impl Capture {
         match &mut self.backend {
             Backend::Pcap(h) => h.activate(),
             #[cfg(own_capture)]
-            Backend::Own(own) => own.activate(),
+            Backend::Own(own) => before_activation(own.as_mut(), |own| own.activate()),
         }
     }
 
@@ -418,4 +442,57 @@ pub fn wake() {
     crate::WAKE.store(true, std::sync::atomic::Ordering::SeqCst);
     #[cfg(own_capture)]
     pcap_linux::wake();
+}
+
+#[cfg(all(test, own_capture))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn libpcap_takes_the_names_of_its_other_modules() {
+        for name in [
+            "bluetooth0",
+            "dbus-system",
+            "snf0",
+            "snf10g1",
+            "snf 2",
+            "snf-1",
+        ] {
+            assert!(other_source_of_libpcap(name.as_bytes()), "{name}");
+        }
+        // "/tmp" and ":1" are no devices of /sys/class/infiniband.
+        for name in ["eth0", "snf", "snfx", "snf10x", "/tmp", ":1", ""] {
+            // sscanf reads "snf10x" as board 10.
+            assert_eq!(
+                other_source_of_libpcap(name.as_bytes()),
+                name == "snf10x",
+                "{name}"
+            );
+        }
+    }
+
+    #[test]
+    #[ignore = "needs root"]
+    fn an_active_capture_refuses_settings_and_a_second_activation() {
+        let mut capture = Capture::create(b"lo").expect("lo");
+        assert_eq!(capture.set_snaplen(100), 0);
+        assert!(capture.activate() >= 0, "{}", capture.geterr());
+        capture.break_on_interrupt();
+        // pcap.c, pcapint_check_activated.
+        let text = "can't perform  operation on activated capture";
+        assert_eq!(capture.activate(), -4);
+        assert_eq!(capture.geterr(), text);
+        assert_eq!(capture.set_snaplen(200), -4);
+        assert_eq!(capture.set_promisc(true), -4);
+        assert_eq!(capture.set_rfmon(true), -4);
+        assert_eq!(capture.set_timeout(1), -4);
+        assert_eq!(capture.set_buffer_size(1), -4);
+        assert_eq!(capture.set_immediate_mode(true), -4);
+        assert_eq!(capture.set_tstamp_type(0), Ok(-4));
+        assert_eq!(capture.set_tstamp_precision(true), Ok(-4));
+        assert_eq!(capture.snapshot(), 100);
+        // The capture still stops on a request.
+        break_loop();
+        assert!(matches!(capture.next_packet(), Next::Break));
+    }
 }

@@ -1,12 +1,12 @@
 name: CI
 
-# Runs the tests on Linux in the usual build, the 32-bit build and the build
-# with the SMB printer, and on macOS, FreeBSD, NetBSD and OpenBSD. The 32-bit
-# build links other functions of the C library for time, and the SMB build
-# has its own expected outputs. Each 64-bit system also captures from its
-# loopback interface, since the layout of the packet header of libpcap
-# differs between the systems. On Linux the original captures the same
-# traffic, and the two outputs have to agree.
+# Runs the tests on Linux in the usual build, on ARM64, with musl, in the
+# 32-bit build and in the build with the SMB printer, and on macOS, FreeBSD,
+# NetBSD and OpenBSD. The 32-bit build links other functions of the C library
+# for time, and the SMB build has its own expected outputs. Each 64-bit system
+# also captures from its loopback interface, since the layout of the packet
+# header of libpcap differs between the systems. On Linux the original
+# captures the same traffic, and the two outputs have to agree.
 on:
   push:
     branches: [main]
@@ -42,7 +42,7 @@ env:
 jobs:
   test:
     name: test (${{ matrix.build }})
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.runner || 'ubuntu-latest' }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -52,6 +52,15 @@ jobs:
             args: ""
             capture: true
             lint: true
+            require: can tunnels netfilter usbmon wireless
+          - build: arm64
+            runner: ubuntu-24.04-arm
+            args: ""
+            capture: true
+            require: tunnels netfilter
+          - build: musl
+            target: x86_64-unknown-linux-musl
+            args: --target x86_64-unknown-linux-musl
           - build: i686
             target: i686-unknown-linux-musl
             args: --target i686-unknown-linux-musl
@@ -83,6 +92,9 @@ jobs:
         env:
           ARGS: ${{ matrix.args }}
         run: cargo test --workspace $ARGS
+      - name: Tests as root
+        if: matrix.capture
+        run: cargo test -p tcpdump-capture --lib --config "target.'cfg(unix)'.runner='sudo'" -- --ignored
       - name: Capture
         if: matrix.capture
         run: |
@@ -94,7 +106,7 @@ jobs:
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: target/oracle/root
-          key: oracle-${{ env.TCPDUMP_TAG }}-${{ env.LIBPCAP_TAG }}-libnl3-${{ hashFiles('maint/build-oracle.sh') }}
+          key: oracle-${{ runner.arch }}-${{ env.TCPDUMP_TAG }}-${{ env.LIBPCAP_TAG }}-libnl3-${{ hashFiles('maint/build-oracle.sh') }}
       - name: Build the original
         if: matrix.capture && steps.original.outputs.cache-hit != 'true'
         run: |
@@ -103,12 +115,14 @@ jobs:
           sh maint/build-oracle.sh
       - name: Capture like the original
         if: matrix.capture
+        env:
+          REQUIRE: ${{ matrix.require }}
         run: |
           sudo apt-get install -y -q nftables
           for module in vcan ip_gre ipip sit vsockmon nfnetlink_log nfnetlink_queue usbmon; do sudo modprobe $module || true; done
           # The script makes its radios in its own namespace.
-          sudo modprobe mac80211_hwsim radios=0
-          sudo REQUIRE_WIRELESS=1 unshare -nm python3 -I maint/capture_compare.py target/debug/tcpdump
+          sudo modprobe mac80211_hwsim radios=0 || true
+          sudo REQUIRE="$REQUIRE" unshare -nm python3 -I maint/capture_compare.py target/debug/tcpdump
 
   # The oldest Rust that the crates name in rust-version.
   oldest-rust:

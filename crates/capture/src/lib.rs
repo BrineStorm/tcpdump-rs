@@ -1,6 +1,6 @@
-//! Capture from network interfaces. On Linux the crate reads a packet socket
-//! of the kernel itself, as libpcap does. Elsewhere, and for the interfaces
-//! of Linux that only libpcap handles, it goes through libpcap, the
+//! Capture from network interfaces. On x86-64 and ARM64 Linux the crate reads
+//! a packet socket of the kernel itself, as libpcap does. Elsewhere, and for
+//! the devices of Linux that only libpcap handles, it goes through libpcap, the
 //! wpcap.dll of Npcap on Windows and the shared libpcap of the system. This
 //! crate and the sys crate are the only crates of the project with unsafe
 //! code, and they give the program safe calls.
@@ -91,7 +91,8 @@ pub const PCAP_WARNING_PROMISC_NOTSUP: i32 = 2;
 
 /// The interfaces that libpcap can capture from, pcap_findalldevs. The error
 /// is the text of libpcap or the reason that libpcap can't be loaded. On
-/// Linux the list is that of libpcap 1.11.1 and needs no libpcap.
+/// x86-64 and ARM64 Linux the list is that of libpcap 1.11.1 and needs no
+/// libpcap.
 pub fn find_all_devices() -> Result<Vec<Device>, String> {
     #[cfg(own_capture)]
     {
@@ -105,7 +106,8 @@ pub fn find_all_devices() -> Result<Vec<Device>, String> {
 
 /// The name and version of the libpcap that the capture loads,
 /// pcap_lib_version. The error is the reason that libpcap can't be loaded.
-/// The own capture on Linux gives the text of the libpcap that it follows.
+/// The own capture on x86-64 and ARM64 Linux gives the text of the libpcap
+/// that it follows.
 pub fn lib_version() -> Result<String, String> {
     #[cfg(own_capture)]
     {

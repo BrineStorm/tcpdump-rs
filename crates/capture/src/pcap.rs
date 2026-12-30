@@ -194,7 +194,6 @@ impl Pcap {
     }
 
     /// pcap_findalldevs, with the list copied before it is freed.
-    #[cfg_attr(own_capture, allow(dead_code))]
     pub(crate) fn find_all_devices(&self) -> Result<Vec<Device>, String> {
         let mut list: *mut PcapIf = ptr::null_mut();
         let mut errbuf = [0 as c_char; PCAP_ERRBUF_SIZE];
@@ -674,10 +673,11 @@ unsafe fn bytes(text: *const c_char) -> Option<Vec<u8>> {
 
 /// The message in an error buffer of libpcap.
 fn error_text(errbuf: &[c_char]) -> String {
+    // c_char is signed on some systems and unsigned on others.
     let bytes: Vec<u8> = errbuf
         .iter()
-        .take_while(|&&c| c != 0)
-        .map(|&c| c as u8)
+        .flat_map(|c| c.to_ne_bytes())
+        .take_while(|&byte| byte != 0)
         .collect();
     String::from_utf8_lossy(&bytes).into_owned()
 }

@@ -157,7 +157,8 @@ def winget(ver, digests):
 
 
 MAINTAINER = 'BrineStorm <brinestormdev@gmail.com>'
-# The capture loads libpcap at run time, so the packages name it.
+# The capture loads libpcap at run time for Bluetooth, D-Bus and other devices
+# without a capture of the port, so the packages name it.
 ARCH_DEPENDS = ['glibc', 'libgcc', 'libpcap']
 # The programs of the release link the unwinder statically.
 ARCH_BIN_DEPENDS = ['glibc', 'libpcap']
@@ -284,8 +285,8 @@ url="{REPO}"
 # The program is checked on these.
 arch="{' '.join(ARCHES)}"
 license="BSD-3-Clause"
-# The capture loads libpcap at run time. Both packages install
-# /usr/bin/tcpdump.
+# Bluetooth, D-Bus and some other devices are captured through libpcap, which
+# is loaded at run time. Both packages install /usr/bin/tcpdump.
 depends="libpcap !tcpdump"
 makedepends="cargo cargo-auditable"
 # The tests compare the output with the sources of tcpdump and libpcap,
