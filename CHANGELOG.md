@@ -12,6 +12,7 @@
 - The pf actions and reasons of FreeBSD, NetBSD, OpenBSD and macOS are named there and work in filters
 - RPC programs print with the names of the system on macOS, FreeBSD, NetBSD and OpenBSD
 - `-D` on x86-64 and ARM64 Linux also lists the Bluetooth, D-Bus and RDMA devices of the system's libpcap
+- AFS error replies that are cut before their code print `errcode` like the original
 
 ## 0.1.2
 

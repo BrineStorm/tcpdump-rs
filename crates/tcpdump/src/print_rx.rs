@@ -1469,8 +1469,9 @@ fn kauth_reply_print(ndo: &mut Netdissect, bp: &[u8], length: u32, opcode: u32) 
 /// and bos have no label `trunc`, so only a failed read stops them.
 fn errcode_print(ndo: &mut Netdissect, bp: &[u8]) -> PrintResult {
     if get_u8(bp, rx_header::TYPE)? != RX_PACKET_TYPE_DATA {
+        nd_print!(ndo, " errcode")?;
         let errcode = get_be_u32(bp, HDR)? as i32;
-        nd_print!(ndo, " errcode {errcode}")?;
+        nd_print!(ndo, " {errcode}")?;
     }
     Ok(())
 }
@@ -2134,6 +2135,34 @@ mod tests {
             String::from_utf8(out).expect("text"),
             " rx abort (32) rx abort (32)"
         );
+    }
+
+    #[test]
+    fn error_codes_of_kauth_and_bos() {
+        for (port, op, text) in [
+            (KAUTH_RX_PORT, 10, "kauth reply get-stats"),
+            (BOS_RX_PORT, 99, "bos reply shutdown-all"),
+        ] {
+            let request = call(op, &[]);
+            let abort = [header(4, 0, 5), words(&[0xffff_fffb])].concat();
+            let mut out = Vec::new();
+            {
+                let mut ndo = Netdissect::new(&mut out);
+                let (to, back) = (ip(CLIENT, SERVER), ip(SERVER, CLIENT));
+                assert!(rx_print(&mut ndo, &request, 32, 1000, port, &to).is_ok());
+                assert!(rx_print(&mut ndo, &abort, 32, port, 1000, &back).is_ok());
+                // The label comes before the read, like the ND_PRINT before
+                // INTOUT.
+                let result = rx_print(&mut ndo, head(&abort, 30), 32, port, 1000, &back);
+                assert!(matches!(result, Err(Stop::Truncated)));
+            }
+            let out = String::from_utf8(out).expect("text");
+            let (_, replies) = out.split_once(" rx abort").expect("reply");
+            assert_eq!(
+                replies,
+                format!(" {text} errcode -5 (32) rx abort {text} errcode")
+            );
+        }
     }
 
     #[test]
