@@ -1,15 +1,15 @@
 # Contributor: BrineStorm <brinestormdev@gmail.com>
 # Maintainer: BrineStorm <brinestormdev@gmail.com>
 pkgname=tcpdump-rs
-pkgver=0.1.2
+pkgver=0.2.0
 pkgrel=0
 pkgdesc="Port of tcpdump to Rust with the same output"
 url="https://github.com/BrineStorm/tcpdump-rs"
 # The program is checked on these.
 arch="x86_64 aarch64"
 license="BSD-3-Clause"
-# The capture loads libpcap at run time. Both packages install
-# /usr/bin/tcpdump.
+# Bluetooth, D-Bus and some other devices are captured through libpcap, which
+# is loaded at run time. Both packages install /usr/bin/tcpdump.
 depends="libpcap !tcpdump"
 makedepends="cargo cargo-auditable"
 # The tests compare the output with the sources of tcpdump and libpcap,
@@ -32,5 +32,5 @@ package() {
 }
 
 sha512sums="
-ce2ba78c72ca391e678a7ada9d07f24df090ab0f566d1f6d042c1ad8bc1dd70fd4a0ef0bf014cbf852c8adf562c9fd42871e1958935a36be949ba10a087c1cce  tcpdump-rs-0.1.2.tar.gz
+32fe2d01ee7f734b2a726dc647c5adfd9770e97b46755f58fc088b8941df2f4275f90e474f6c3829b50c010309cffd92b8fd3e396bcbcb21f37f5e49d03cf88b  tcpdump-rs-0.2.0.tar.gz
 "
