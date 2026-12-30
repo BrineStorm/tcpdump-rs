@@ -1,12 +1,12 @@
 {
-    "version": "0.1.2",
+    "version": "0.2.1",
     "description": "Port of tcpdump to Rust with the same output",
     "homepage": "https://github.com/BrineStorm/tcpdump-rs",
     "license": "BSD-3-Clause",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/BrineStorm/tcpdump-rs/releases/download/v0.1.2/tcpdump-rs-0.1.2-x86_64-windows.zip",
-            "hash": "534561601487c1f50f4e61d27e2a212aafe40c7ff81566b6a875cbb836817884"
+            "url": "https://github.com/BrineStorm/tcpdump-rs/releases/download/v0.2.1/tcpdump-rs-0.2.1-x86_64-windows.zip",
+            "hash": "4b5ab9915d3af52b6d2331feadf76ec50361094862079d291afe6c656bb3517a"
         }
     },
     "bin": "tcpdump.exe",

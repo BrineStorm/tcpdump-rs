@@ -1,28 +1,28 @@
 class TcpdumpRs < Formula
   desc "Port of tcpdump to Rust with the same output"
   homepage "https://github.com/BrineStorm/tcpdump-rs"
-  version "0.1.2"
+  version "0.2.1"
   license "BSD-3-Clause"
 
   on_macos do
     on_arm do
-      url "https://github.com/BrineStorm/tcpdump-rs/releases/download/v0.1.2/tcpdump-rs-0.1.2-aarch64-macos.tar.gz"
-      sha256 "4cf198fa838c0ae633bf5ca172e9b97ccd3351e1fe64993e7fc0a022ff4fffde"
+      url "https://github.com/BrineStorm/tcpdump-rs/releases/download/v0.2.1/tcpdump-rs-0.2.1-aarch64-macos.tar.gz"
+      sha256 "4ee364146f589644e74f63a1f9d643e4d0fa389fc22d6e1e61a97a77ccaacd7e"
     end
     on_intel do
-      url "https://github.com/BrineStorm/tcpdump-rs/releases/download/v0.1.2/tcpdump-rs-0.1.2-x86_64-macos.tar.gz"
-      sha256 "3abcb7156208ea2d27906959e0fce6e955ce50c2c2582ab8b85bae27f921f177"
+      url "https://github.com/BrineStorm/tcpdump-rs/releases/download/v0.2.1/tcpdump-rs-0.2.1-x86_64-macos.tar.gz"
+      sha256 "9a02e09b9a7f3fd6eb62aeed8a020cc7d727dd7124ed5bad5a90b6d743c3ce62"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/BrineStorm/tcpdump-rs/releases/download/v0.1.2/tcpdump-rs-0.1.2-aarch64-linux.tar.gz"
-      sha256 "add7401ab4d1c5dbb4eb3a95a3c6a07c753345d89e9a7215afc5a56ca919851d"
+      url "https://github.com/BrineStorm/tcpdump-rs/releases/download/v0.2.1/tcpdump-rs-0.2.1-aarch64-linux.tar.gz"
+      sha256 "2f3f36e8e4d633d804558ce29a2a1f9cc7d1b039bbeda5a54406a96859b519aa"
     end
     on_intel do
-      url "https://github.com/BrineStorm/tcpdump-rs/releases/download/v0.1.2/tcpdump-rs-0.1.2-x86_64-linux.tar.gz"
-      sha256 "a5c669e3b26a660243a6e2229161612c6551fc8442b3025cbb50377be4d5c673"
+      url "https://github.com/BrineStorm/tcpdump-rs/releases/download/v0.2.1/tcpdump-rs-0.2.1-x86_64-linux.tar.gz"
+      sha256 "f497a3c11d1dfa4a74ee52e474c121542c75ecae4488b657adb74edc129d20b0"
     end
   end
 
