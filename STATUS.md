@@ -3,7 +3,7 @@
 Upstream: tcpdump 4.99.7, tag `tcpdump-4.99.7`. Capture files are read the way libpcap 1.11.1
 reads them.
 
-Version 0.2.0 is published on crates.io as `tcpdump-rs`.
+Version 0.1.2 is published on crates.io as `tcpdump-rs`.
 
 Original test suite: 642 of 642 tests pass, 11 more are skipped by the build settings. The
 test run stands for a build with libcrypto. With the feature `smb` it stands for a build with

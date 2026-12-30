@@ -1,6 +1,6 @@
 # Maintainer: BrineStorm <brinestormdev@gmail.com>
 pkgname=tcpdump-rs-bin
-pkgver=0.2.0
+pkgver=0.1.2
 pkgrel=1
 pkgdesc='Port of tcpdump to Rust with the same output'
 arch=('x86_64' 'aarch64')
@@ -11,10 +11,10 @@ provides=('tcpdump-rs' 'tcpdump')
 conflicts=('tcpdump-rs' 'tcpdump')
 # The program of the release is stripped and has no debug information.
 options=('!debug')
-source_x86_64=("tcpdump-rs-0.2.0-x86_64-linux.tar.gz::https://github.com/BrineStorm/tcpdump-rs/releases/download/v0.2.0/tcpdump-rs-0.2.0-x86_64-linux.tar.gz")
-sha256sums_x86_64=('a37487519cb818faabf6afc60b5896c64ea42ab05586a3834e37b079be62090e')
-source_aarch64=("tcpdump-rs-0.2.0-aarch64-linux.tar.gz::https://github.com/BrineStorm/tcpdump-rs/releases/download/v0.2.0/tcpdump-rs-0.2.0-aarch64-linux.tar.gz")
-sha256sums_aarch64=('ad35078140ba103e99603612ee51333cb45c651e3af1a57a0ca10e8a7ddc0e24')
+source_x86_64=("tcpdump-rs-0.1.2-x86_64-linux.tar.gz::https://github.com/BrineStorm/tcpdump-rs/releases/download/v0.1.2/tcpdump-rs-0.1.2-x86_64-linux.tar.gz")
+sha256sums_x86_64=('a5c669e3b26a660243a6e2229161612c6551fc8442b3025cbb50377be4d5c673')
+source_aarch64=("tcpdump-rs-0.1.2-aarch64-linux.tar.gz::https://github.com/BrineStorm/tcpdump-rs/releases/download/v0.1.2/tcpdump-rs-0.1.2-aarch64-linux.tar.gz")
+sha256sums_aarch64=('add7401ab4d1c5dbb4eb3a95a3c6a07c753345d89e9a7215afc5a56ca919851d')
 
 package() {
   cd "tcpdump-rs-$pkgver-$CARCH-linux"
