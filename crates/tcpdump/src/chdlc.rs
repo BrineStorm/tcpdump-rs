@@ -25,6 +25,7 @@ pub const CHDLC_UNICAST: u8 = 0x0f;
 /// The address byte of a broadcast frame.
 pub const CHDLC_BCAST: u8 = 0x8f;
 pub const CHDLC_TYPE_SLARP: u16 = 0x8035;
+#[allow(dead_code, reason = "the defines of the original are ported whole")]
 pub const CHDLC_TYPE_CDP: u16 = 0x2000;
 
 #[cfg(test)]

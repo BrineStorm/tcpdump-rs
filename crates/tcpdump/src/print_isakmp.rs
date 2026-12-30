@@ -49,7 +49,6 @@ pub const ISAKMP_VERS_MAJOR_SHIFT: u8 = 4;
 pub const ISAKMP_VERS_MINOR: u8 = 0x0f;
 pub const ISAKMP_VERS_MINOR_SHIFT: u8 = 0;
 
-pub const ISAKMP_NPTYPE_NONE: u8 = 0;
 pub const ISAKMP_NPTYPE_SA: u8 = 1;
 pub const ISAKMP_NPTYPE_P: u8 = 2;
 pub const ISAKMP_NPTYPE_T: u8 = 3;
@@ -71,6 +70,7 @@ pub const IKEv2_MAJOR_VERSION: u8 = 2;
 pub const ISAKMP_FLAG_E: u8 = 0x01;
 pub const ISAKMP_FLAG_C: u8 = 0x02;
 /// A flag that the printer shows only as a pair of empty brackets.
+#[cfg(test)]
 pub const ISAKMP_FLAG_extra: u8 = 0x04;
 /// The initiator flag of IKEv2, `1 << 3` in the original.
 const ISAKMP_FLAG_I: u8 = 1 << 3;

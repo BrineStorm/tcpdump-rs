@@ -35,6 +35,8 @@
 
 #![deny(clippy::indexing_slicing)]
 
+use std::ffi::OsString;
+
 use crate::extract::{get_bytes, get_u8};
 use crate::netdissect::{Netdissect, PrintResult, Stop, nd_print};
 use crate::pcap::{Timeval, TstampPrecision};
@@ -263,8 +265,9 @@ pub(crate) fn nd_format_time(format: &str, tm: Option<&Tm>) -> String {
     let Some(tm) = tm else {
         return "[localtime() or gmtime() couldn't convert the date and time]".to_owned();
     };
-    strftime(format, tm, usize::MAX)
+    strftime(format.as_bytes(), tm, usize::MAX)
         .filter(|text| !text.is_empty())
+        .map(|text| String::from_utf8_lossy(&text).into_owned())
         .unwrap_or_else(|| "[nd_format_time() buffer is too small]".to_owned())
 }
 
@@ -272,13 +275,25 @@ pub(crate) fn nd_format_time(format: &str, tm: Option<&Tm>) -> String {
 /// modifiers. An unknown conversion is copied as it is. `None` when the
 /// text and its NUL do not fit in `maxsize` bytes, where strftime returns
 /// 0. glibc, time/strftime_l.c, __strftime_internal.
-pub(crate) fn strftime(format: &str, tm: &Tm, maxsize: usize) -> Option<String> {
+pub(crate) fn strftime(format: &[u8], tm: &Tm, maxsize: usize) -> Option<Vec<u8>> {
     let mut out = TimeText {
         text: Vec::new(),
         maxsize,
     };
-    out.format(format.as_bytes(), tm, false)?;
-    Some(String::from_utf8_lossy(&out.text).into_owned())
+    out.format(format, tm, false)?;
+    Some(out.text)
+}
+
+/// A name for the system from the bytes of a C string.
+pub(crate) fn os_string(bytes: Vec<u8>) -> OsString {
+    #[cfg(unix)]
+    {
+        std::os::unix::ffi::OsStringExt::from_vec(bytes)
+    }
+    #[cfg(not(unix))]
+    {
+        String::from_utf8_lossy(&bytes).into_owned().into()
+    }
 }
 
 /// The flags and the width of one conversion of [`strftime`].
@@ -1395,7 +1410,8 @@ mod tests {
             let mut fields = line.split('\t');
             let format = unescape(fields.next().expect("format"));
             for (tm, expected) in times.iter().zip(fields) {
-                let text = strftime(&format, tm, 4096);
+                let text = strftime(format.as_bytes(), tm, 4096)
+                    .map(|text| String::from_utf8(text).expect("text"));
                 if text != Some(unescape(expected)) {
                     wrong.push(format!(
                         "{format:?} at {}: {text:?} for {expected:?}",
@@ -1417,14 +1433,14 @@ mod tests {
     #[test]
     fn strftime_stops_at_the_size_of_the_buffer() {
         let tm = gmtime(1_234_567_890).expect("converts");
-        assert_eq!(strftime("%Y", &tm, 5), Some("2009".into()));
-        assert_eq!(strftime("%Y", &tm, 4), None);
+        assert_eq!(strftime(b"%Y", &tm, 5), Some("2009".into()));
+        assert_eq!(strftime(b"%Y", &tm, 4), None);
         assert_eq!(
-            strftime("%10c", &tm, 25),
+            strftime(b"%10c", &tm, 25),
             Some("Fri Feb 13 23:31:30 2009".into())
         );
-        assert_eq!(strftime("%30c", &tm, 30), None);
-        assert_eq!(strftime("", &tm, 0), Some(String::new()));
+        assert_eq!(strftime(b"%30c", &tm, 30), None);
+        assert_eq!(strftime(b"", &tm, 0), Some(Vec::new()));
         // Huge widths stop at the size before the padding is made.
         for format in [
             "%99999999999999999999d",
@@ -1432,11 +1448,11 @@ mod tests {
             "%2147483647s",
             "%-9999z",
         ] {
-            assert_eq!(strftime(format, &tm, 4096), None, "{format}");
+            assert_eq!(strftime(format.as_bytes(), &tm, 4096), None, "{format}");
         }
-        assert_eq!(strftime("%-99999d", &tm, 4096), None);
-        assert_eq!(strftime("%4096d", &tm, 4096), None);
-        assert_eq!(strftime("%4095d", &tm, 4096).map(|t| t.len()), Some(4095));
+        assert_eq!(strftime(b"%-99999d", &tm, 4096), None);
+        assert_eq!(strftime(b"%4096d", &tm, 4096), None);
+        assert_eq!(strftime(b"%4095d", &tm, 4096).map(|t| t.len()), Some(4095));
     }
 
     #[test]

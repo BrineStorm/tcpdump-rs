@@ -58,14 +58,13 @@
 
 use std::fs;
 use std::io;
-use std::path::PathBuf;
 
 use crate::evp::Cipher;
 use crate::extract::{after, get_array, get_be_u16, get_be_u32, get_bytes, get_u8};
 use crate::netdissect::{Netdissect, PrintResult, Stop, nd_print};
 use crate::pcap::errno_text;
 use crate::print_ip_demux::ip_demux_print;
-use crate::util_print::nd_print_trunc;
+use crate::util_print::{nd_print_trunc, os_string};
 use crate::{S_ERR_ND_ESP_SECRET, S_ERR_ND_OPEN_FILE};
 
 /// struct newesp, the SPI and the sequence number before the payload.
@@ -87,13 +86,15 @@ const FILE_LINE_LEN: usize = 1022;
 /// How deep files of secrets may name other files.
 const MAX_FILE_DEPTH: usize = 16;
 
-/// How many files of secrets are read in all.
+/// How many files of secrets are read in all from the third level down.
+/// The files that one file names are read whatever their number.
 const MAX_FILES: usize = 1000;
 
 /// The files of secrets that are open around a line, and those read so far.
 #[derive(Default)]
 struct SecretFiles {
     depth: usize,
+    /// Those from the third level down.
     read: usize,
 }
 
@@ -542,19 +543,6 @@ fn decode_ikeline(
     Ok(())
 }
 
-/// A path from the bytes of a C string.
-fn path_from_bytes(bytes: &[u8]) -> PathBuf {
-    #[cfg(unix)]
-    {
-        use std::os::unix::ffi::OsStrExt;
-        std::ffi::OsStr::from_bytes(bytes).into()
-    }
-    #[cfg(not(unix))]
-    {
-        String::from_utf8_lossy(bytes).into_owned().into()
-    }
-}
-
 /// The `file` form of esp_print_decode_onesecret. Each line of the file
 /// is a secret, empty lines and those that start with `#` are left out.
 fn decode_secret_file(
@@ -562,11 +550,16 @@ fn decode_secret_file(
     filename: &[u8],
     files: &mut SecretFiles,
 ) -> PrintResult {
-    if files.depth >= MAX_FILE_DEPTH || files.read >= MAX_FILES {
+    if files.depth >= MAX_FILE_DEPTH {
         return Ok(());
     }
-    files.read += 1;
-    let data = match fs::read(path_from_bytes(filename)) {
+    if files.depth > 1 {
+        if files.read >= MAX_FILES {
+            return Ok(());
+        }
+        files.read += 1;
+    }
+    let data = match fs::read(os_string(filename.to_vec())) {
         Ok(data) => data,
         // fopen opens a directory on Linux, and fgets reads nothing.
         Err(e) if e.kind() == io::ErrorKind::IsADirectory => Vec::new(),
@@ -1146,6 +1139,21 @@ mod tests {
     }
 
     #[test]
+    fn a_file_of_secrets_names_any_number_of_files() {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/tmp");
+        std::fs::create_dir_all(&dir).expect("target/tmp");
+        let inner = dir.join("esp-secrets-many-inner.txt");
+        std::fs::write(&inner, "aes128:x\n").expect("inner secrets");
+        let outer = dir.join("esp-secrets-many.txt");
+        let count = MAX_FILES + 500;
+        let text = format!("file {}\n", inner.display()).repeat(count);
+        std::fs::write(&outer, text).expect("secrets");
+        let (warnings, sas, _) = decode(&format!("file {}", outer.display())).expect("secrets");
+        assert!(warnings.is_empty());
+        assert_eq!(sas.len(), count);
+    }
+
+    #[test]
     fn files_of_secrets_nest_up_to_the_limit() {
         let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/tmp");
         std::fs::create_dir_all(&dir).expect("target/tmp");
@@ -1160,6 +1168,7 @@ mod tests {
         std::fs::write(&path, text).expect("secrets");
         let (warnings, sas, _) = decode(&format!("file {}", path.display())).expect("secrets");
         assert!(warnings.is_empty());
-        assert_eq!(sas.len(), MAX_FILES);
+        // The first file and the two that it names are not counted.
+        assert_eq!(sas.len(), 3 + MAX_FILES);
     }
 }

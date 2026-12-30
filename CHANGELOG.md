@@ -13,6 +13,9 @@
 - RPC programs print with the names of the system on macOS, FreeBSD, NetBSD and OpenBSD
 - `-D` on x86-64 and ARM64 Linux also lists the Bluetooth, D-Bus and RDMA devices of the system's libpcap
 - AFS error replies that are cut before their code print `errcode` like the original
+- `-w` names that are not UTF-8 keep their bytes with `-G`
+- A file of `-E` secrets can name any number of other files
+- The `tcpdump-rs` library exports the program and the reading of captures, and its other modules are private
 
 ## 0.1.2
 

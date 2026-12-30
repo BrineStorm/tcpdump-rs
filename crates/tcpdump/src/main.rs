@@ -5,9 +5,9 @@ use std::process::ExitCode;
 use std::thread;
 
 /// The stack of the run. Printers call each other for nested headers like
-/// in the original, so a damaged file can nest them as deep as a packet of
-/// 64 KiB allows. The stack is only reserved, the memory is used as the
-/// nesting grows.
+/// in the original, and a damaged file can nest thousands of headers in one
+/// packet. The stack is only reserved, the memory is used as the nesting
+/// grows.
 const STACK_SIZE: usize = 256 << 20;
 
 /// The exit status of a panic.

@@ -66,8 +66,10 @@ use crate::pcap::{
     DumpFormat, Dumper, PCAP_LIB_VERSION, PacketHeader, Savefile, Timeval, TstampPrecision,
     errno_text,
 };
-use crate::print::{MAXIMUM_SNAPLEN, get_if_printer, lookup_printer, pretty_print_packet};
-use crate::util_print::{bittok2str_or, localtime, strftime};
+use crate::print::{
+    IfPrinter, MAXIMUM_SNAPLEN, get_if_printer, lookup_printer, pretty_print_packet,
+};
+use crate::util_print::{bittok2str_or, localtime, os_string, strftime};
 use crate::{S_ERR_HOST_PROGRAM, S_ERR_ND_WRITE_FILE, S_SUCCESS};
 
 /// The short options of a Linux build with libcrypto. tcpdump.c,
@@ -395,11 +397,7 @@ fn get_next_file(list: &mut dyn BufRead) -> Option<OsString> {
             line.pop();
         }
     }
-    #[cfg(unix)]
-    let name = std::os::unix::ffi::OsStringExt::from_vec(line);
-    #[cfg(not(unix))]
-    let name = OsString::from(String::from_utf8_lossy(&line).into_owned());
-    Some(name)
+    Some(os_string(line))
 }
 
 /// The filter expression from the file of `-F`, with every comment from
@@ -537,10 +535,10 @@ fn make_filename(
                 localtime(time).ok_or_else(|| Stop::Error("MakeFilename: localtime".into()))?;
             // strftime returns 0 when the text and its NUL do not fit in
             // PATH_MAX bytes, and for an empty text.
-            let text = strftime(&name.to_string_lossy(), &tm, PATH_MAX)
+            let text = strftime(name.as_encoded_bytes(), &tm, PATH_MAX)
                 .filter(|text| !text.is_empty())
                 .ok_or_else(|| Stop::Error("MakeFilename: strftime".into()))?;
-            text.into()
+            os_string(text)
         }
         None => name.to_owned(),
     };
@@ -707,48 +705,11 @@ impl DumpFiles {
     }
 }
 
-/// Ends the run for a stop of the dump files.
-/// tcpdump.c, error after the dump file is open. exit() flushes it.
-fn fail(
-    dumper: &mut Option<DumpFiles>,
-    out: &mut dyn Write,
-    err: &mut dyn Write,
-    program: &str,
-    message: &str,
-) -> Exit {
-    if let Some(dumper) = dumper {
-        dumper.flush(out);
-    }
-    error(err, program, message)
-}
-
 /// print.c, ndo_printf. A failed write ends the run.
 fn write_failed(err: &mut dyn Write, program: &str, e: &io::Error) -> Exit {
     let message = format!("Unable to write output: {}", errno_text(e));
     let _ = error(err, program, &message);
     Exit(S_ERR_ND_WRITE_FILE)
-}
-
-fn stopped(
-    stop: Stop,
-    out: &mut dyn Write,
-    err: &mut dyn Write,
-    program: &str,
-    request: &Request,
-    source: &Source,
-    packets_captured: u32,
-) -> Exit {
-    // The printed packets go out before the message, as exit() flushes
-    // them.
-    let _ = out.flush();
-    match stop {
-        Stop::Error(message) => error(err, program, &message),
-        Stop::FileLimit => {
-            let _ = writeln!(err, "Maximum file limit reached: {}", request.wflag);
-            source.info(err, None, packets_captured);
-            Exit(S_SUCCESS)
-        }
-    }
 }
 
 /// Writes a message after the name of the program and ends the run with
@@ -834,14 +795,6 @@ fn nd_message(err: &mut dyn Write, program: &str, prefix: &[u8], message: &[u8])
     let _ = err.write_all(&line);
 }
 
-/// Reports a part of the original that the port lacks and ends the run.
-fn not_implemented(out: &mut dyn Write, what: &str) -> Exit {
-    match writeln!(out, "** Not implemented: {what}") {
-        Ok(()) => Exit(S_SUCCESS),
-        Err(_) => Exit(S_ERR_ND_WRITE_FILE),
-    }
-}
-
 /// tcpdump.c, status_flags.
 const STATUS_FLAGS: &[(u32, &str)] = &[
     (PCAP_IF_UP, "Up"),
@@ -891,6 +844,284 @@ fn show_devices_and_exit(out: &mut dyn Write, err: &mut dyn Write, program: &str
     Exit(S_SUCCESS)
 }
 
+impl Request {
+    /// The settings before the options, with the words of the filter.
+    fn new(expression: Vec<OsString>) -> Request {
+        Request {
+            cnt: -1,
+            rfile: None,
+            vfile: None,
+            count_mode: false,
+            wfile: None,
+            uflag: false,
+            cflag: 0,
+            gflag: 0,
+            gflag_time: 0,
+            wflag: 0,
+            print: false,
+            expression,
+            dflag: 0,
+            dflag_devices: false,
+            infile: None,
+            optimize: true,
+            snaplen: 0,
+            yflag_dlt: None,
+            device: None,
+            pflag: false,
+            monitor_mode: false,
+            buffer_size: 0,
+            immediate_mode: false,
+            timeout: 1000,
+            lflag: false,
+            list_dlts: false,
+            jflag: None,
+            list_tstamp_types: false,
+            direction: None,
+            zflag: None,
+            username: None,
+        }
+    }
+}
+
+/// Why an option ends the run.
+enum Refusal {
+    /// A message for `error` of tcpdump.c.
+    Message(String),
+    /// The option has done its work or printed its own message.
+    Exit(Exit),
+}
+
+impl From<String> for Refusal {
+    fn from(message: String) -> Refusal {
+        Refusal::Message(message)
+    }
+}
+
+/// The message about a bad argument of an option.
+fn invalid(what: &str, value: &OsStr) -> String {
+    format!("invalid {what} {}", value.to_string_lossy())
+}
+
+/// The number of an option that takes only numbers above zero.
+fn positive(number: i32, what: &str, value: &OsStr) -> Result<i32, String> {
+    if number > 0 {
+        Ok(number)
+    } else {
+        Err(invalid(what, value))
+    }
+}
+
+/// The argument of `-C`.
+fn cflag_size(value: &OsStr) -> Result<i64, String> {
+    let text = value.to_string_lossy();
+    file_size(&text).map_err(|e| match e {
+        SizeError::Invalid => invalid("file size", value),
+        SizeError::TooLarge => format!("file size {text} is too large"),
+    })
+}
+
+/// The argument of `-Q`.
+fn capture_direction(value: &OsStr) -> Result<i32, String> {
+    let text = value.to_string_lossy();
+    match text.to_ascii_lowercase().as_str() {
+        "inout" => Ok(PCAP_D_INOUT),
+        "in" => Ok(PCAP_D_IN),
+        "out" => Ok(PCAP_D_OUT),
+        _ => Err(format!("unknown capture direction '{text}'")),
+    }
+}
+
+/// The argument of `-s`.
+fn snapshot_length(value: &OsStr) -> Result<u32, String> {
+    let text = value.to_string_lossy();
+    let (number, whole) = strtol(&text, 0);
+    // The cast of C to an int.
+    match u32::try_from(number as i32) {
+        Ok(snaplen) if whole && snaplen <= MAXIMUM_SNAPLEN => Ok(snaplen),
+        _ => Err(format!(
+            "invalid snaplen {text} (must be >= 0 and <= {MAXIMUM_SNAPLEN})"
+        )),
+    }
+}
+
+/// The argument of `-T`.
+fn packet_type(value: &OsStr) -> Result<PacketType, String> {
+    let name = value.to_string_lossy();
+    PACKET_TYPES
+        .iter()
+        .find(|(known, _)| known.eq_ignore_ascii_case(&name))
+        .map(|&(_, packettype)| packettype)
+        .ok_or_else(|| format!("unknown packet type '{name}'"))
+}
+
+/// The argument of `--time-stamp-precision`. tcpdump.c,
+/// tstamp_precision_from_string compares only the start.
+fn tstamp_precision(value: &OsStr) -> Result<TstampPrecision, String> {
+    let text = value.to_string_lossy();
+    if text.starts_with("nano") {
+        Ok(TstampPrecision::Nano)
+    } else if text.starts_with("micro") {
+        Ok(TstampPrecision::Micro)
+    } else {
+        Err("unsupported time stamp precision".to_owned())
+    }
+}
+
+/// Applies an option with a letter, a case of the switch in main of
+/// tcpdump.c.
+fn apply_letter(
+    letter: char,
+    value: OsString,
+    request: &mut Request,
+    ndo: &mut Netdissect,
+    err: &mut dyn Write,
+    program: &str,
+) -> Result<(), Refusal> {
+    match letter {
+        'a' => {}
+        'A' => ndo.aflag += 1,
+        'b' => ndo.bflag += 1,
+        'B' => {
+            // The product of C overflows the same way.
+            let size = atoi(&value).wrapping_mul(1024);
+            request.buffer_size = positive(size, "packet buffer size", &value)?;
+        }
+        'c' => request.cnt = positive(atoi(&value), "packet count", &value)?,
+        'C' => request.cflag = cflag_size(&value)?,
+        'd' => request.dflag += 1,
+        'D' => request.dflag_devices = true,
+        'e' => ndo.eflag += 1,
+        'E' => ndo.espsecret = Some(value.as_encoded_bytes().to_vec()),
+        'f' => ndo.fflag += 1,
+        'F' => request.infile = Some(value),
+        'g' => ndo.gflag += 1,
+        'G' => {
+            request.gflag = atoi(&value);
+            if request.gflag < 0 {
+                return Err(invalid("number of seconds", &value).into());
+            }
+            request.gflag_time = now();
+        }
+        'h' => {
+            // exit_tcpdump ignores a failed write of the usage.
+            let _ = ndo.out.write_all(usage_text(program).as_bytes());
+            return Err(Refusal::Exit(Exit(S_SUCCESS)));
+        }
+        'H' => ndo.big_hflag += 1,
+        'i' => request.device = Some(value),
+        'I' => request.monitor_mode = true,
+        'j' => {
+            let tstamp_type = pcap_tstamp_type_name_to_val(&value.to_string_lossy())
+                .ok_or_else(|| invalid("time stamp type", &value))?;
+            request.jflag = Some(tstamp_type);
+        }
+        'J' => request.list_tstamp_types = true,
+        'K' => ndo.big_kflag += 1,
+        'l' => request.lflag = true,
+        'L' => request.list_dlts = true,
+        'm' => {
+            // The port has no libsmi, like a build of the original without
+            // it.
+            let module = value.to_string_lossy();
+            let _ = writeln!(
+                err,
+                "{program}: ignoring option '-m {module}' (no libsmi support)"
+            );
+        }
+        // The TCP-MD5 shared secret.
+        'M' => ndo.sigsecret = Some(value.as_encoded_bytes().to_vec()),
+        'n' => ndo.nflag += 1,
+        'N' => ndo.big_nflag += 1,
+        'O' => request.optimize = false,
+        'p' => request.pflag = true,
+        'q' => {
+            ndo.qflag += 1;
+            ndo.suppress_default_print += 1;
+        }
+        'Q' => request.direction = Some(capture_direction(&value)?),
+        'r' => request.rfile = Some(value),
+        's' => request.snaplen = snapshot_length(&value)?,
+        'S' => ndo.big_sflag += 1,
+        't' => ndo.tflag += 1,
+        'T' => ndo.packettype = Some(packet_type(&value)?),
+        'u' => ndo.uflag += 1,
+        'U' => request.uflag = true,
+        'v' => ndo.vflag += 1,
+        'V' => request.vfile = Some(value),
+        'w' => request.wfile = Some(value),
+        'W' => request.wflag = positive(atoi(&value), "number of output files", &value)?,
+        'x' => {
+            ndo.xflag += 1;
+            ndo.suppress_default_print += 1;
+        }
+        'X' => {
+            ndo.big_xflag += 1;
+            ndo.suppress_default_print += 1;
+        }
+        'y' => {
+            let dlt = pcap_datalink_name_to_val(&value.to_string_lossy())
+                .ok_or_else(|| invalid("data link type", &value))?;
+            request.yflag_dlt = Some(dlt);
+        }
+        'z' => request.zflag = Some(value),
+        'Z' => request.username = Some(value),
+        '#' => ndo.packet_number = true,
+        // `case 'Y'` needs pcap_set_parser_debug, which libpcap has only
+        // when built with YYDEBUG, and that is off by default. The default
+        // case prints the usage.
+        _ => {
+            let _ = err.write_all(usage_text(program).as_bytes());
+            return Err(Refusal::Exit(Exit(S_ERR_HOST_PROGRAM)));
+        }
+    }
+    Ok(())
+}
+
+/// Applies an option that has only a long name. Gives false for the code of
+/// a letter.
+fn apply_long(
+    code: i32,
+    value: &OsStr,
+    request: &mut Request,
+    ndo: &mut Netdissect,
+    program: &str,
+) -> Result<bool, Refusal> {
+    let text = match code {
+        OPTION_TSTAMP_PRECISION => {
+            ndo.tstamp_precision = tstamp_precision(value)?;
+            return Ok(true);
+        }
+        OPTION_TSTAMP_MICRO => {
+            ndo.tstamp_precision = TstampPrecision::Micro;
+            return Ok(true);
+        }
+        OPTION_TSTAMP_NANO => {
+            ndo.tstamp_precision = TstampPrecision::Nano;
+            return Ok(true);
+        }
+        OPTION_COUNT => {
+            request.count_mode = true;
+            return Ok(true);
+        }
+        OPTION_IMMEDIATE_MODE => {
+            request.immediate_mode = true;
+            return Ok(true);
+        }
+        OPTION_PRINT => {
+            request.print = true;
+            return Ok(true);
+        }
+        // The seconds of the port are 64 bits wide, like time_t of the
+        // Linux builds that made the expected output.
+        OPTION_TIME_T_SIZE => format!("{}\n", i64::BITS),
+        OPTION_FP_TYPE => float_type_check(0x4e93_312d),
+        OPTION_VERSION => version_text(program),
+        _ => return Ok(false),
+    };
+    let _ = ndo.out.write_all(text.as_bytes());
+    Err(Refusal::Exit(Exit(S_SUCCESS)))
+}
+
 /// Applies the options in their order, like the switch in main of
 /// tcpdump.c, and makes the checks that follow it.
 fn parse_options(
@@ -900,39 +1131,7 @@ fn parse_options(
     program: &str,
 ) -> Result<Request, Exit> {
     let parsed = getopt_long(args, SHORTOPTS, LONGOPTS);
-    let mut request = Request {
-        cnt: -1,
-        rfile: None,
-        vfile: None,
-        count_mode: false,
-        wfile: None,
-        uflag: false,
-        cflag: 0,
-        gflag: 0,
-        gflag_time: 0,
-        wflag: 0,
-        print: false,
-        expression: parsed.operands,
-        dflag: 0,
-        dflag_devices: false,
-        infile: None,
-        optimize: true,
-        snaplen: 0,
-        yflag_dlt: None,
-        device: None,
-        pflag: false,
-        monitor_mode: false,
-        buffer_size: 0,
-        immediate_mode: false,
-        timeout: 1000,
-        lflag: false,
-        list_dlts: false,
-        jflag: None,
-        list_tstamp_types: false,
-        direction: None,
-        zflag: None,
-        username: None,
-    };
+    let mut request = Request::new(parsed.operands);
     for option in parsed.options {
         let (code, value) = match option {
             Parsed::Option(code, value) => (code, value.unwrap_or_default()),
@@ -947,225 +1146,31 @@ fn parse_options(
                 return Err(Exit(S_ERR_HOST_PROGRAM));
             }
         };
-        let flag = |c: char| code == c as i32;
-        match code {
-            _ if flag('a') => {}
-            _ if flag('A') => ndo.aflag += 1,
-            _ if flag('b') => ndo.bflag += 1,
-            _ if flag('B') => {
-                // The product of C overflows the same way.
-                request.buffer_size = atoi(&value).wrapping_mul(1024);
-                if request.buffer_size <= 0 {
-                    let message = format!("invalid packet buffer size {}", value.to_string_lossy());
-                    return Err(error(err, program, &message));
-                }
+        let applied = match apply_long(code, &value, &mut request, ndo, program) {
+            Ok(false) => {
+                let letter = u8::try_from(code).map_or('?', char::from);
+                apply_letter(letter, value, &mut request, ndo, err, program)
             }
-            _ if flag('c') => {
-                request.cnt = atoi(&value);
-                if request.cnt <= 0 {
-                    let message = format!("invalid packet count {}", value.to_string_lossy());
-                    return Err(error(err, program, &message));
-                }
-            }
-            _ if flag('C') => {
-                let text = value.to_string_lossy();
-                request.cflag = match file_size(&text) {
-                    Ok(size) => size,
-                    Err(SizeError::Invalid) => {
-                        let message = format!("invalid file size {text}");
-                        return Err(error(err, program, &message));
-                    }
-                    Err(SizeError::TooLarge) => {
-                        let message = format!("file size {text} is too large");
-                        return Err(error(err, program, &message));
-                    }
-                };
-            }
-            _ if flag('d') => request.dflag += 1,
-            _ if flag('D') => request.dflag_devices = true,
-            _ if flag('e') => ndo.eflag += 1,
-            _ if flag('f') => ndo.fflag += 1,
-            _ if flag('F') => request.infile = Some(value),
-            _ if flag('g') => ndo.gflag += 1,
-            _ if flag('G') => {
-                request.gflag = atoi(&value);
-                if request.gflag < 0 {
-                    let message = format!("invalid number of seconds {}", value.to_string_lossy());
-                    return Err(error(err, program, &message));
-                }
-                request.gflag_time = now();
-            }
-            _ if flag('H') => ndo.big_hflag += 1,
-            _ if flag('i') => request.device = Some(value),
-            _ if flag('h') => {
-                // exit_tcpdump ignores a failed write of the usage.
-                let _ = ndo.out.write_all(usage_text(program).as_bytes());
-                return Err(Exit(S_SUCCESS));
-            }
-            _ if flag('I') => request.monitor_mode = true,
-            _ if flag('K') => ndo.big_kflag += 1,
-            _ if flag('j') => {
-                let name = value.to_string_lossy();
-                match pcap_tstamp_type_name_to_val(&name) {
-                    Some(tstamp_type) => request.jflag = Some(tstamp_type),
-                    None => {
-                        let message = format!("invalid time stamp type {name}");
-                        return Err(error(err, program, &message));
-                    }
-                }
-            }
-            _ if flag('J') => request.list_tstamp_types = true,
-            _ if flag('l') => request.lflag = true,
-            _ if flag('L') => request.list_dlts = true,
-            _ if flag('n') => ndo.nflag += 1,
-            _ if flag('N') => ndo.big_nflag += 1,
-            _ if flag('m') => {
-                // The port has no libsmi, like a build of the original
-                // without it.
-                let module = value.to_string_lossy();
-                let _ = writeln!(
-                    err,
-                    "{program}: ignoring option '-m {module}' (no libsmi support)"
-                );
-            }
-            // The TCP-MD5 shared secret.
-            _ if flag('M') => ndo.sigsecret = Some(value.as_encoded_bytes().to_vec()),
-            _ if flag('E') => ndo.espsecret = Some(value.as_encoded_bytes().to_vec()),
-            _ if flag('O') => request.optimize = false,
-            _ if flag('Q') => {
-                let text = value.to_string_lossy();
-                request.direction = Some(match text.to_ascii_lowercase().as_str() {
-                    "inout" => PCAP_D_INOUT,
-                    "in" => PCAP_D_IN,
-                    "out" => PCAP_D_OUT,
-                    _ => {
-                        let message = format!("unknown capture direction '{text}'");
-                        return Err(error(err, program, &message));
-                    }
-                });
-            }
-            // `case 'Y'` needs pcap_set_parser_debug, which libpcap has only
-            // when built with YYDEBUG, and that is off by default. The
-            // default case prints the usage.
-            _ if flag('Y') => {
-                let _ = err.write_all(usage_text(program).as_bytes());
-                return Err(Exit(S_ERR_HOST_PROGRAM));
-            }
-            _ if flag('Z') => request.username = Some(value),
-            _ if flag('z') => request.zflag = Some(value),
-            _ if flag('p') => request.pflag = true,
-            _ if flag('q') => {
-                ndo.qflag += 1;
-                ndo.suppress_default_print += 1;
-            }
-            _ if flag('r') => request.rfile = Some(value),
-            _ if flag('V') => request.vfile = Some(value),
-            _ if flag('s') => {
-                let text = value.to_string_lossy();
-                let (number, whole) = strtol(&text, 0);
-                // The cast of C to an int.
-                let snaplen = number as i32;
-                match u32::try_from(snaplen) {
-                    Ok(snaplen) if whole && snaplen <= MAXIMUM_SNAPLEN => request.snaplen = snaplen,
-                    _ => {
-                        let message = format!(
-                            "invalid snaplen {text} (must be >= 0 and <= {MAXIMUM_SNAPLEN})"
-                        );
-                        return Err(error(err, program, &message));
-                    }
-                }
-            }
-            _ if flag('S') => ndo.big_sflag += 1,
-            _ if flag('t') => ndo.tflag += 1,
-            _ if flag('T') => {
-                let name = value.to_string_lossy();
-                match PACKET_TYPES
-                    .iter()
-                    .find(|(known, _)| known.eq_ignore_ascii_case(&name))
-                {
-                    Some(&(_, packettype)) => ndo.packettype = Some(packettype),
-                    None => {
-                        let message = format!("unknown packet type '{name}'");
-                        return Err(error(err, program, &message));
-                    }
-                }
-            }
-            _ if flag('u') => ndo.uflag += 1,
-            _ if flag('U') => request.uflag = true,
-            _ if flag('v') => ndo.vflag += 1,
-            _ if flag('w') => request.wfile = Some(value),
-            _ if flag('W') => {
-                request.wflag = atoi(&value);
-                if request.wflag <= 0 {
-                    let message =
-                        format!("invalid number of output files {}", value.to_string_lossy());
-                    return Err(error(err, program, &message));
-                }
-            }
-            _ if flag('x') => {
-                ndo.xflag += 1;
-                ndo.suppress_default_print += 1;
-            }
-            _ if flag('X') => {
-                ndo.big_xflag += 1;
-                ndo.suppress_default_print += 1;
-            }
-            _ if flag('y') => {
-                let name = value.to_string_lossy();
-                match pcap_datalink_name_to_val(&name) {
-                    Some(dlt) => request.yflag_dlt = Some(dlt),
-                    None => {
-                        let message = format!("invalid data link type {name}");
-                        return Err(error(err, program, &message));
-                    }
-                }
-            }
-            _ if flag('#') => ndo.packet_number = true,
-            OPTION_TSTAMP_PRECISION => {
-                // tstamp_precision_from_string compares only the start.
-                let text = value.to_string_lossy();
-                ndo.tstamp_precision = if text.starts_with("nano") {
-                    TstampPrecision::Nano
-                } else if text.starts_with("micro") {
-                    TstampPrecision::Micro
-                } else {
-                    return Err(error(err, program, "unsupported time stamp precision"));
-                };
-            }
-            OPTION_TSTAMP_MICRO => ndo.tstamp_precision = TstampPrecision::Micro,
-            OPTION_TSTAMP_NANO => ndo.tstamp_precision = TstampPrecision::Nano,
-            OPTION_COUNT => request.count_mode = true,
-            OPTION_IMMEDIATE_MODE => request.immediate_mode = true,
-            OPTION_PRINT => request.print = true,
-            OPTION_TIME_T_SIZE => {
-                // The seconds of the port are 64 bits wide, like time_t of
-                // the Linux builds that made the expected output.
-                let _ = writeln!(ndo.out, "{}", i64::BITS);
-                return Err(Exit(S_SUCCESS));
-            }
-            OPTION_FP_TYPE => {
-                let _ = ndo.out.write_all(float_type_check(0x4e93_312d).as_bytes());
-                return Err(Exit(S_SUCCESS));
-            }
-            OPTION_VERSION => {
-                let _ = ndo.out.write_all(version_text(program).as_bytes());
-                return Err(Exit(S_SUCCESS));
-            }
-            _ => {
-                let name = LONGOPTS
-                    .iter()
-                    .find(|o| o.val == code && code > 127)
-                    .map(|o| format!("--{}", o.name))
-                    .or_else(|| {
-                        let c = char::from_u32(u32::try_from(code).ok()?)?;
-                        Some(format!("-{c}"))
-                    })
-                    .unwrap_or_default();
-                return Err(not_implemented(ndo.out, &format!("option {name}")));
-            }
-        }
+            done => done.map(|_| ()),
+        };
+        applied.map_err(|refusal| match refusal {
+            Refusal::Message(message) => error(err, program, &message),
+            Refusal::Exit(exit) => exit,
+        })?;
     }
+    check_options(&request, ndo, err, program)?;
+    Ok(request)
+}
 
+/// The checks of main in tcpdump.c after its switch, in their order.
+fn check_options(
+    request: &Request,
+    ndo: &mut Netdissect,
+    err: &mut dyn Write,
+    program: &str,
+) -> Result<(), Exit> {
+    let reads_file = request.rfile.is_some() || request.vfile.is_some();
+    let no_wfile = request.wfile.is_none();
     let checks = [
         (
             ndo.aflag != 0 && ndo.xflag != 0,
@@ -1180,20 +1185,19 @@ fn parse_options(
             "-x[x] and -X[X] are mutually exclusive.",
         ),
         (
-            request.cflag != 0 && request.wfile.is_none(),
+            request.cflag != 0 && no_wfile,
             "-C cannot be used without -w.",
         ),
         (
-            request.gflag != 0 && request.wfile.is_none(),
+            request.gflag != 0 && no_wfile,
             "-G cannot be used without -w.",
         ),
         (
-            request.count_mode && request.rfile.is_none() && request.vfile.is_none(),
+            request.count_mode && !reads_file,
             "--count cannot be used without -r or -V.",
         ),
         (
-            request.zflag.is_some()
-                && (request.wfile.is_none() || (request.cflag == 0 && request.gflag == 0)),
+            request.zflag.is_some() && (no_wfile || (request.cflag == 0 && request.gflag == 0)),
             "-z cannot be used without -w and (-C or -G).",
         ),
     ];
@@ -1210,7 +1214,7 @@ fn parse_options(
             "only -t, -tt, -ttt, -tttt and -ttttt are supported",
         ),
         (
-            ndo.fflag != 0 && (request.vfile.is_some() || request.rfile.is_some()),
+            ndo.fflag != 0 && reads_file,
             "-f cannot be used with -V or -r.",
         ),
         (
@@ -1218,10 +1222,10 @@ fn parse_options(
             "-V and -r are mutually exclusive.",
         ),
     ];
-    if let Some((_, message)) = checks.iter().find(|(failed, _)| *failed) {
-        return Err(error(err, program, message));
+    match checks.iter().find(|(failed, _)| *failed) {
+        Some((_, message)) => Err(error(err, program, message)),
+        None => Ok(()),
     }
-    Ok(request)
 }
 
 /// The `break_loop` flag of the file that is being read, set by Ctrl+C.
@@ -1253,28 +1257,6 @@ fn request_info() {
 fn request_flush() {
     FLUSH_REQUESTED.store(true, Ordering::SeqCst);
     tcpdump_capture::wake();
-}
-
-/// Does what the signals asked for. The original flushes the dump file in
-/// the signal handler, and prints the statistics there or after the packet
-/// in hand. The port does both between packets, and a capture that waits
-/// returns for it.
-fn serve_requests(
-    source: &Source,
-    dumper: &mut Option<DumpFiles>,
-    out: &mut dyn Write,
-    err: &mut dyn Write,
-    program: &str,
-    packets_captured: u32,
-) {
-    if FLUSH_REQUESTED.swap(false, Ordering::SeqCst)
-        && let Some(dumper) = dumper
-    {
-        dumper.flush(out);
-    }
-    if INFO_REQUESTED.swap(false, Ordering::SeqCst) {
-        source.info(err, Some(program), packets_captured);
-    }
 }
 
 /// Where the packets come from.
@@ -1794,6 +1776,457 @@ fn open_live(
     Ok((pd, device, snaplen, net))
 }
 
+/// The file of `-r`, or the first one that the file of `-V` names, and the
+/// rest of that list. tcpdump.c, main.
+type Files = (Option<OsString>, Option<Box<dyn BufRead>>);
+
+fn first_file(request: &Request) -> Result<Files, String> {
+    let Some(vfile) = &request.vfile else {
+        return Ok((request.rfile.clone(), None));
+    };
+    let mut list = open_file_list(vfile)?;
+    match get_next_file(&mut *list) {
+        Some(first) => Ok((Some(first), Some(list))),
+        None => Err(format!("Nothing in {}", vfile.to_string_lossy())),
+    }
+}
+
+/// Where the packets come from and what the filter and the printers need to
+/// know about it.
+struct Input {
+    /// `None` for `-d` without a file and an interface.
+    source: Option<Source>,
+    dlt: u32,
+    snaplen: u32,
+    /// The network and the netmask with `-f`, 0 for a file.
+    net: (u32, u32),
+    /// The name of the interface of a capture.
+    device: Option<Vec<u8>>,
+}
+
+impl Input {
+    /// Opens the file or the interface. tcpdump.c, main.
+    fn open(
+        rfile: Option<&OsStr>,
+        request: &Request,
+        ndo: &mut Netdissect,
+        err: &mut dyn Write,
+        program: &str,
+    ) -> Result<Input, Exit> {
+        if let Some(rfile) = rfile {
+            let file = Savefile::open(rfile, ndo.tstamp_precision)
+                .map_err(|message| error(err, program, &message))?;
+            let (dlt, snaplen) = (file.datalink(), file.snapshot());
+            announce_file(err, rfile, dlt, snaplen);
+            if dlt == DLT_LINUX_SLL2 {
+                let _ = writeln!(err, "Warning: interface names might be incorrect");
+            }
+            return Ok(Input {
+                source: Some(Source::File(file)),
+                dlt,
+                snaplen,
+                net: (0, 0),
+                device: None,
+            });
+        }
+        // The program is printed for a dead handle without a device.
+        if request.dflag > 0 && request.device.is_none() {
+            let dlt = request.yflag_dlt.unwrap_or_else(|| {
+                let _ = writeln!(err, "Warning: assuming Ethernet");
+                DLT_EN10MB
+            });
+            let snaplen = match request.snaplen {
+                0 => MAXIMUM_SNAPLEN,
+                snaplen => snaplen,
+            };
+            return Ok(Input {
+                source: None,
+                dlt,
+                snaplen,
+                net: (0, 0),
+                device: None,
+            });
+        }
+        let (pd, device, snaplen, net) = open_live(request, ndo, err, program)?;
+        Ok(Input {
+            dlt: u32::try_from(pd.datalink()).unwrap_or(0),
+            source: Some(Source::Live(pd)),
+            snaplen,
+            net,
+            device: Some(device),
+        })
+    }
+
+    /// What the compiler of the filter needs to know about the source.
+    fn handle(&self) -> Handle {
+        match &self.source {
+            Some(Source::File(file)) => Handle::savefile(file.is_swapped()),
+            Some(Source::Live(pd)) => Handle {
+                bpf_codegen_flags: pd.bpf_codegen_flags(),
+                ..Handle::LIVE
+            },
+            None => Handle::LIVE,
+        }
+    }
+}
+
+/// The line about a file being read. tcpdump.c, main.
+fn announce_file(err: &mut dyn Write, name: &OsStr, dlt: u32, snapshot: u32) {
+    let _ = writeln!(
+        err,
+        "reading from file {}{}, snapshot length {snapshot}",
+        name.to_string_lossy(),
+        link_type_text(dlt),
+    );
+}
+
+/// Sets up the names that the printers show. With `-n` the tables of names
+/// stay empty. print.c, init_print and addrtoname.c, init_addrtoname.
+fn init_names(ndo: &mut Netdissect, (localnet, netmask): (u32, u32)) {
+    if ndo.fflag != 0 {
+        ndo.f_localnet = localnet;
+        ndo.f_netmask = netmask;
+    }
+    ndo.interface_name = tcpdump_sys::interface_name;
+    if ndo.nflag == 0 {
+        ndo.host_name = tcpdump_sys::host_name;
+        ndo.host_name6 = tcpdump_sys::host_name6;
+        ndo.ether_name = tcpdump_sys::ether_name;
+        ndo.rpc_name = tcpdump_sys::rpc_name;
+        crate::addrtoname::init_etherarray(ndo);
+        crate::addrtoname::init_servarray(ndo);
+    }
+}
+
+/// Sets what the signals do. tcpdump.c, main sets cleanup for SIGINT, and
+/// on Unix for SIGPIPE, SIGTERM and SIGHUP, whatever the source. It asks for
+/// the statistics by a signal only during a capture, and flushes the dump
+/// file on SIGUSR2 for any source.
+fn catch_signals(#[cfg_attr(windows, allow(unused_variables))] source: &Source) {
+    tcpdump_sys::catch_interrupt(cleanup);
+    #[cfg(unix)]
+    tcpdump_sys::catch_requests(
+        matches!(source, Source::Live(_)).then_some(request_info as fn()),
+        request_flush,
+    );
+}
+
+/// Checks the filter and gives it to a capture. pcap_setfilter,
+/// pcapint_install_bpf_program of optimize.c, which libpcap also calls for a
+/// capture.
+fn install_filter(source: &mut Source, fcode: &[BpfInsn]) -> Result<(), String> {
+    if !validate_filter(fcode) {
+        return Err("BPF program is not valid".to_owned());
+    }
+    let Source::Live(pd) = source else {
+        return Ok(());
+    };
+    pd.break_on_interrupt();
+    // A signal since catch_interrupt found no capture to stop. In C, cleanup
+    // calls pcap_breakloop on the open handle, and the first read returns at
+    // once.
+    if INTERRUPTED.load(Ordering::SeqCst) {
+        tcpdump_capture::break_loop();
+    }
+    let program_code: Vec<_> = fcode.iter().map(|i| (i.code, i.jt, i.jf, i.k)).collect();
+    let userland = fcode.to_vec();
+    pd.setfilter(
+        &program_code,
+        Box::new(move |data, wirelen, info| {
+            // pcap-linux.c, pcap_handle_packet_mmap.
+            let aux = info.map(|info| AuxData {
+                pkttype: u32::from(info.pkttype),
+                ifindex: info.ifindex as u32,
+                vlan_tci: info.vlan_tci.map(u32::from),
+            });
+            bpf_filter_with_aux_data(&userland, data, wirelen, aux.as_ref()) != 0
+        }),
+    )
+}
+
+/// The line about a capture that starts, after the name of the program.
+/// tcpdump.c, main.
+fn listening_line(pd: &Capture, device: &[u8], dlt: u32, snaplen: u32) -> Vec<u8> {
+    let dlt = i32::try_from(dlt).unwrap_or(-1);
+    let link_type = match dlt_names(pd, dlt) {
+        None => dlt.to_string(),
+        Some((name, description)) => format!("{name} ({})", description.unwrap_or_default()),
+    };
+    let tail = format!(", link-type {link_type}, snapshot length {snaplen} bytes\n");
+    [b"listening on ", device, tail.as_bytes()].concat()
+}
+
+/// Prints a packet and the warnings of its printers, and ends the run when
+/// that fails. tcpdump.c, print_packet.
+fn print_packet(
+    ndo: &mut Netdissect,
+    printer: IfPrinter,
+    h: &PacketHeader,
+    data: &[u8],
+    packets_captured: u32,
+    err: &mut dyn Write,
+    program: &str,
+) -> Result<(), Exit> {
+    let printed = pretty_print_packet(ndo, printer, h, data, packets_captured);
+    for message in ndo.warnings.drain(..) {
+        nd_message(err, program, b"WARNING: ", &message);
+    }
+    match printed {
+        Ok(()) | Err(PrintStop::Truncated) => Ok(()),
+        Err(PrintStop::Write(e)) => Err(write_failed(err, program, &e)),
+        Err(PrintStop::Fatal(status, message)) => {
+            // print.c, ndo_error. exit writes out the printed part of the
+            // packet.
+            nd_message(err, program, b"", &message);
+            let _ = ndo.out.flush();
+            Err(Exit(status))
+        }
+    }
+}
+
+/// How the packets of one source ended.
+struct Ended {
+    status: u8,
+    /// Ctrl+C stopped the reading.
+    broke: bool,
+}
+
+/// The run after the source is open, the loop of main in tcpdump.c.
+struct Session<'a> {
+    // The fields are dropped in this order. The timer stops and the dump
+    // file is written out before the source closes.
+    timer: Option<StatsTimer>,
+    dumper: Option<DumpFiles>,
+    request: &'a Request,
+    program: &'a str,
+    source: Source,
+    dlt: u32,
+    printer: IfPrinter,
+    /// The text of the filter, for a file of `-V` with another link type.
+    cmdbuf: Vec<u8>,
+    netmask: u32,
+    fcode: Vec<BpfInsn>,
+    /// Whether every packet is written out at once.
+    line_flush: bool,
+    /// packets_captured of tcpdump.c is an unsigned int, and it counts the
+    /// packets of all the files of -V.
+    packets_captured: u32,
+}
+
+impl Session<'_> {
+    /// Opens the first dump file of `-w`.
+    fn open_dump(
+        &mut self,
+        snaplen: u32,
+        ndo: &mut Netdissect,
+        err: &mut dyn Write,
+    ) -> Result<(), Exit> {
+        if self.request.wfile.is_none() {
+            return Ok(());
+        }
+        let format = match &self.source {
+            Source::File(file) => DumpFormat::new(file, ndo.tstamp_precision),
+            Source::Live(_) => DumpFormat::live(self.dlt, snaplen, ndo.tstamp_precision),
+        };
+        let mut dumper = DumpFiles::open(self.request, format, ndo.out, now)
+            .map_err(|stop| self.stopped(stop, ndo.out, err))?;
+        if self.request.uflag {
+            dumper.flush(ndo.out);
+        }
+        self.dumper = Some(dumper);
+        Ok(())
+    }
+
+    /// Tells that a capture starts.
+    fn announce_capture(&self, device: &[u8], snaplen: u32, ndo: &Netdissect, err: &mut dyn Write) {
+        let Source::Live(pd) = &self.source else {
+            return;
+        };
+        let program = self.program;
+        let _ = if ndo.vflag == 0 && self.request.wfile.is_none() {
+            writeln!(
+                err,
+                "{program}: verbose output suppressed, use -v[v]... for full protocol decode"
+            )
+        } else {
+            write!(err, "{program}: ")
+        };
+        let _ = err.write_all(&listening_line(pd, device, self.dlt, snaplen));
+        let _ = err.flush();
+    }
+
+    /// Reads the source to its end or up to the count of `-c`. tcpdump.c,
+    /// main calls pcap_loop.
+    fn read_source(&mut self, ndo: &mut Netdissect, err: &mut dyn Write) -> Result<Ended, Exit> {
+        let mut ended = Ended {
+            status: S_SUCCESS,
+            broke: false,
+        };
+        // pcap_loop stops after cnt packets when cnt is positive.
+        let mut left = self.request.cnt;
+        while left != 0 {
+            match self.source.read(&self.fcode) {
+                Read::End => break,
+                Read::Rejected => {}
+                Read::Break => {
+                    ended.broke = true;
+                    break;
+                }
+                Read::Wake => self.serve_requests(ndo.out, err),
+                Read::Packet(h, data) => {
+                    self.packets_captured = self.packets_captured.wrapping_add(1);
+                    if let Some(timer) = &self.timer {
+                        timer.count.store(self.packets_captured, Ordering::Relaxed);
+                    }
+                    if left > 0 {
+                        left -= 1;
+                    }
+                    // tcpdump.c, dump_packet and print_packet.
+                    let print = match &mut self.dumper {
+                        Some(dumper) => {
+                            if let Err(stop) = dumper.dump(ndo.out, &h, data) {
+                                return Err(self.stopped(stop, ndo.out, err));
+                            }
+                            if self.request.uflag {
+                                dumper.flush(ndo.out);
+                            }
+                            self.request.print
+                        }
+                        None => !self.request.count_mode,
+                    };
+                    if print {
+                        print_packet(
+                            ndo,
+                            self.printer,
+                            &h,
+                            data,
+                            self.packets_captured,
+                            err,
+                            self.program,
+                        )?;
+                    }
+                    // tcpdump.c, main makes the standard output unbuffered for
+                    // -l on Windows. On a terminal the C library writes out
+                    // each line by itself, and the short timeout of a capture
+                    // counts on that.
+                    if self.line_flush
+                        && let Err(e) = ndo.out.flush()
+                    {
+                        return Err(write_failed(err, self.program, &e));
+                    }
+                    self.serve_requests(ndo.out, err);
+                }
+                Read::Error(message) => {
+                    // The printed packets go out before the error.
+                    let _ = ndo.out.flush();
+                    let _ = writeln!(err, "{}: pcap_loop: {message}", self.program);
+                    ended.status = S_ERR_HOST_PROGRAM;
+                    break;
+                }
+            }
+        }
+        Ok(ended)
+    }
+
+    /// Ends the output of one source and shows the statistics of a capture.
+    fn finish_source(&mut self, broke: bool, out: &mut dyn Write, err: &mut dyn Write) {
+        drop(self.timer.take());
+        if self.request.wfile.is_none() {
+            // A line break ends the line that Ctrl+C left in the terminal.
+            if broke {
+                let _ = out.write_all(b"\n");
+            }
+            let _ = out.flush();
+        }
+        if let Source::Live(_) = &self.source {
+            self.source.info(err, None, self.packets_captured);
+        }
+    }
+
+    /// Goes on with the next file of `-V`. tcpdump.c, main opens it with
+    /// pcap_open_offline, which takes no time stamp precision.
+    fn next_source(
+        &mut self,
+        name: &OsStr,
+        out: &mut dyn Write,
+        err: &mut dyn Write,
+    ) -> Result<(), Exit> {
+        let file = match Savefile::open(name, TstampPrecision::Micro) {
+            Ok(file) => file,
+            Err(message) => return Err(self.fail(&message, out, err)),
+        };
+        let new_dlt = file.datalink();
+        if new_dlt != self.dlt {
+            // A pcap file has one link-layer header type.
+            if self.request.wfile.is_some() {
+                let name = name.to_string_lossy();
+                let message = format!("{name}: new dlt does not match original");
+                return Err(self.fail(&message, out, err));
+            }
+            self.dlt = new_dlt;
+            self.printer = get_if_printer(new_dlt);
+            self.fcode = compile(
+                &self.cmdbuf,
+                Handle::savefile(file.is_swapped()),
+                new_dlt,
+                file.snapshot(),
+                self.request.optimize,
+                self.netmask,
+            )
+            .map_err(|message| error(err, self.program, &message))?;
+        }
+        let snapshot = file.snapshot();
+        self.source = Source::File(file);
+        if let Err(message) = install_filter(&mut self.source, &self.fcode) {
+            return Err(self.fail(&message, out, err));
+        }
+        announce_file(err, name, self.dlt, snapshot);
+        Ok(())
+    }
+
+    /// Does what the signals asked for. The original flushes the dump file
+    /// in the signal handler, and prints the statistics there or after the
+    /// packet in hand. The port does both between packets, and a capture
+    /// that waits returns for it.
+    fn serve_requests(&mut self, out: &mut dyn Write, err: &mut dyn Write) {
+        if FLUSH_REQUESTED.swap(false, Ordering::SeqCst) {
+            self.flush_dump(out);
+        }
+        if INFO_REQUESTED.swap(false, Ordering::SeqCst) {
+            self.source
+                .info(err, Some(self.program), self.packets_captured);
+        }
+    }
+
+    fn flush_dump(&mut self, out: &mut dyn Write) {
+        if let Some(dumper) = &mut self.dumper {
+            dumper.flush(out);
+        }
+    }
+
+    /// tcpdump.c, error after the dump file is open. exit() flushes it.
+    fn fail(&mut self, message: &str, out: &mut dyn Write, err: &mut dyn Write) -> Exit {
+        self.flush_dump(out);
+        error(err, self.program, message)
+    }
+
+    /// Ends the run for a stop of the dump files.
+    fn stopped(&self, stop: Stop, out: &mut dyn Write, err: &mut dyn Write) -> Exit {
+        // The printed packets go out before the message, as exit() flushes
+        // them.
+        let _ = out.flush();
+        match stop {
+            Stop::Error(message) => error(err, self.program, &message),
+            Stop::FileLimit => {
+                let wflag = self.request.wflag;
+                let _ = writeln!(err, "Maximum file limit reached: {wflag}");
+                self.source.info(err, None, self.packets_captured);
+                Exit(S_SUCCESS)
+            }
+        }
+    }
+}
+
 /// Runs the program, main of tcpdump.c.
 pub fn main(args: &[OsString], out: &mut dyn Write, err: &mut dyn Write) -> u8 {
     let program = program_name(args);
@@ -1810,11 +2243,8 @@ fn run(
     program: &str,
 ) -> Result<u8, Exit> {
     if !tcpdump_sys::sockets_init() {
-        return Err(error(
-            err,
-            program,
-            "Attempting to initialize Winsock failed",
-        ));
+        let message = "Attempting to initialize Winsock failed";
+        return Err(error(err, program, message));
     }
     // tcpdump.c, main reads the time zone before the options.
     tcpdump_sys::tz_set();
@@ -1825,91 +2255,30 @@ fn run(
     if (request.wfile.is_none() || request.print) && line_flush {
         request.timeout = 100;
     }
+    let request = &request;
     // tcpdump.c, main gives a set-user-ID program back to its user before it
     // opens a file.
     #[cfg(unix)]
     if (request.rfile.is_some() || request.vfile.is_some()) && !tcpdump_sys::drop_set_ids() {
         let _ = err.write_all(b"Warning: setgid/setuid failed !\n");
     }
-    // tcpdump.c, main reads the first file that the file of -V names.
-    let mut file_list = None;
-    let rfile = match &request.vfile {
-        Some(name) => {
-            let mut list = open_file_list(name).map_err(|message| error(err, program, &message))?;
-            let Some(first) = get_next_file(&mut *list) else {
-                let message = format!("Nothing in {}", name.to_string_lossy());
-                return Err(error(err, program, &message));
-            };
-            file_list = Some(list);
-            Some(first)
-        }
-        None => request.rfile.clone(),
-    };
-    let (source, mut dlt, snaplen, (localnet, netmask), device) = match &rfile {
-        Some(rfile) => {
-            let file = Savefile::open(rfile, ndo.tstamp_precision)
-                .map_err(|message| error(err, program, &message))?;
-            let dlt = file.datalink();
-            let _ = writeln!(
-                err,
-                "reading from file {}{}, snapshot length {}",
-                rfile.to_string_lossy(),
-                link_type_text(dlt),
-                file.snapshot()
-            );
-            if dlt == DLT_LINUX_SLL2 {
-                let _ = writeln!(err, "Warning: interface names might be incorrect");
-            }
-            let snaplen = file.snapshot();
-            // A capture file has no network, so the netmask is 0.
-            (Some(Source::File(file)), dlt, snaplen, (0, 0), None)
-        }
-        // The program is printed for a dead handle without a device.
-        None if request.dflag > 0 && request.device.is_none() => {
-            let snaplen = match request.snaplen {
-                0 => MAXIMUM_SNAPLEN,
-                snaplen => snaplen,
-            };
-            let dlt = request.yflag_dlt.unwrap_or_else(|| {
-                let _ = writeln!(err, "Warning: assuming Ethernet");
-                DLT_EN10MB
-            });
-            (None, dlt, snaplen, (0, 0), None)
-        }
-        None => {
-            let (pd, device, snaplen, net) = open_live(&request, ndo, err, program)?;
-            let dlt = u32::try_from(pd.datalink()).unwrap_or(0);
-            (Some(Source::Live(pd)), dlt, snaplen, net, Some(device))
-        }
-    };
-    // print.c, init_print and addrtoname.c, init_addrtoname. With -n the
-    // tables of names stay empty.
-    if ndo.fflag != 0 {
-        ndo.f_localnet = localnet;
-        ndo.f_netmask = netmask;
-    }
-    ndo.interface_name = tcpdump_sys::interface_name;
-    if ndo.nflag == 0 {
-        ndo.host_name = tcpdump_sys::host_name;
-        ndo.host_name6 = tcpdump_sys::host_name6;
-        ndo.ether_name = tcpdump_sys::ether_name;
-        ndo.rpc_name = tcpdump_sys::rpc_name;
-        crate::addrtoname::init_etherarray(ndo);
-        crate::addrtoname::init_servarray(ndo);
-    }
+    let (rfile, mut file_list) =
+        first_file(request).map_err(|message| error(err, program, &message))?;
+    let input = Input::open(rfile.as_deref(), request, ndo, err, program)?;
+    init_names(ndo, input.net);
     let cmdbuf = match &request.infile {
         Some(name) => read_infile(name).map_err(|message| error(err, program, &message))?,
         None => copy_argv(&request.expression),
     };
-    let handle = match &source {
-        Some(Source::File(file)) => Handle::savefile(file.is_swapped()),
-        Some(Source::Live(pd)) => Handle {
-            bpf_codegen_flags: pd.bpf_codegen_flags(),
-            ..Handle::LIVE
-        },
-        None => Handle::LIVE,
-    };
-    let mut fcode = compile(&cmdbuf, handle, dlt, snaplen, request.optimize, netmask)
+    let handle = input.handle();
+    let Input {
+        source,
+        dlt,
+        snaplen,
+        net: (_, netmask),
+        device,
+    } = input;
+    let fcode = compile(&cmdbuf, handle, dlt, snaplen, request.optimize, netmask)
         .map_err(|message| error(err, program, &message))?;
     if request.dflag > 0 {
         // bpf_dump writes with printf and ignores errors.
@@ -1920,272 +2289,53 @@ fn run(
         // Only -d runs without a source, and it has ended above.
         return Ok(S_SUCCESS);
     };
-    // tcpdump.c, main sets cleanup for SIGINT, and on Unix for SIGPIPE,
-    // SIGTERM and SIGHUP, whatever the source.
-    tcpdump_sys::catch_interrupt(cleanup);
-    // tcpdump.c, main asks for the statistics by a signal only during a
-    // capture, and flushes the dump file on SIGUSR2 for any source.
-    #[cfg(unix)]
-    tcpdump_sys::catch_requests(
-        matches!(source, Source::Live(_)).then_some(request_info as fn()),
-        request_flush,
-    );
+    catch_signals(&source);
     #[cfg(unix)]
     if let Some(username) = &request.username
         && tcpdump_sys::is_root()
     {
         droproot(username, err, program)?;
     }
-    // pcap_setfilter, pcapint_install_bpf_program of optimize.c, which
-    // libpcap also calls for a capture.
-    if !validate_filter(&fcode) {
-        return Err(error(err, program, "BPF program is not valid"));
-    }
-    if let Source::Live(pd) = &mut source {
-        pd.break_on_interrupt();
-        // A signal since catch_interrupt found no capture to stop. In C,
-        // cleanup calls pcap_breakloop on the open handle, and the first
-        // read returns at once.
-        if INTERRUPTED.load(Ordering::SeqCst) {
-            tcpdump_capture::break_loop();
-        }
-        let program_code: Vec<_> = fcode.iter().map(|i| (i.code, i.jt, i.jf, i.k)).collect();
-        let userland = fcode.clone();
-        pd.setfilter(
-            &program_code,
-            Box::new(move |data, wirelen, info| {
-                // pcap-linux.c, pcap_handle_packet_mmap.
-                let aux = info.map(|info| AuxData {
-                    pkttype: u32::from(info.pkttype),
-                    ifindex: info.ifindex as u32,
-                    vlan_tci: info.vlan_tci.map(u32::from),
-                });
-                bpf_filter_with_aux_data(&userland, data, wirelen, aux.as_ref()) != 0
-            }),
-        )
-        .map_err(|message| error(err, program, &message))?;
-    }
+    install_filter(&mut source, &fcode).map_err(|message| error(err, program, &message))?;
 
-    let mut dumper = match &request.wfile {
-        Some(_) => {
-            let format = match &source {
-                Source::File(file) => DumpFormat::new(file, ndo.tstamp_precision),
-                Source::Live(_) => DumpFormat::live(dlt, snaplen, ndo.tstamp_precision),
-            };
-            let mut dumper = DumpFiles::open(&request, format, ndo.out, now)
-                .map_err(|stop| stopped(stop, ndo.out, err, program, &request, &source, 0))?;
-            if request.uflag {
-                dumper.flush(ndo.out);
-            }
-            Some(dumper)
-        }
-        None => None,
+    let mut session = Session {
+        request,
+        program,
+        source,
+        dlt,
+        printer: get_if_printer(dlt),
+        cmdbuf,
+        netmask,
+        fcode,
+        dumper: None,
+        timer: None,
+        line_flush,
+        packets_captured: 0,
     };
-
-    if let (Some(device), Source::Live(pd)) = (&device, &source) {
-        let _ = if ndo.vflag == 0 && request.wfile.is_none() {
-            writeln!(
-                err,
-                "{program}: verbose output suppressed, use -v[v]... for full protocol decode"
-            )
-        } else {
-            write!(err, "{program}: ")
-        };
-        let mut line = b"listening on ".to_vec();
-        line.extend_from_slice(device);
-        let dlt = i32::try_from(dlt).unwrap_or(-1);
-        match dlt_names(pd, dlt) {
-            None => line.extend_from_slice(format!(", link-type {dlt}").as_bytes()),
-            Some((name, description)) => {
-                let description = description.unwrap_or_default();
-                line.extend_from_slice(format!(", link-type {name} ({description})").as_bytes());
-            }
+    session.open_dump(snaplen, ndo, err)?;
+    if let Some(device) = &device {
+        session.announce_capture(device, snaplen, ndo, err);
+        if ndo.vflag > 0 && request.wfile.is_some() && !request.print {
+            session.timer = Some(StatsTimer::start());
         }
-        line.extend_from_slice(format!(", snapshot length {snaplen} bytes\n").as_bytes());
-        let _ = err.write_all(&line);
-        let _ = err.flush();
     }
-
-    let mut timer = match &source {
-        Source::Live(_) if ndo.vflag > 0 && request.wfile.is_some() && !request.print => {
-            Some(StatsTimer::start())
-        }
-        _ => None,
-    };
-    let mut printer = get_if_printer(dlt);
-    // packets_captured of tcpdump.c is an unsigned int, and it counts the
-    // packets of all the files of -V.
-    let mut packets_captured: u32 = 0;
-    let mut status;
-    loop {
-        status = S_SUCCESS;
-        let mut broke = false;
-        // pcap_loop stops after cnt packets when cnt is positive.
-        let mut left = request.cnt;
-        while left != 0 {
-            match source.read(&fcode) {
-                Read::End => break,
-                Read::Rejected => {}
-                Read::Break => {
-                    broke = true;
-                    break;
-                }
-                Read::Wake => serve_requests(
-                    &source,
-                    &mut dumper,
-                    ndo.out,
-                    err,
-                    program,
-                    packets_captured,
-                ),
-                Read::Packet(h, data) => {
-                    packets_captured = packets_captured.wrapping_add(1);
-                    if let Some(timer) = &timer {
-                        timer.count.store(packets_captured, Ordering::Relaxed);
-                    }
-                    if left > 0 {
-                        left -= 1;
-                    }
-                    // tcpdump.c, dump_packet and print_packet.
-                    let print = match &mut dumper {
-                        Some(dumper) => {
-                            if let Err(stop) = dumper.dump(ndo.out, &h, data) {
-                                let exit = stopped(
-                                    stop,
-                                    ndo.out,
-                                    err,
-                                    program,
-                                    &request,
-                                    &source,
-                                    packets_captured,
-                                );
-                                return Err(exit);
-                            }
-                            if request.uflag {
-                                dumper.flush(ndo.out);
-                            }
-                            request.print
-                        }
-                        None => !request.count_mode,
-                    };
-                    let printed = if print {
-                        pretty_print_packet(ndo, printer, &h, data, packets_captured)
-                    } else {
-                        Ok(())
-                    };
-                    for message in ndo.warnings.drain(..) {
-                        nd_message(err, program, b"WARNING: ", &message);
-                    }
-                    match printed {
-                        Ok(()) | Err(PrintStop::Truncated) => {}
-                        Err(PrintStop::Write(e)) => return Err(write_failed(err, program, &e)),
-                        Err(PrintStop::Fatal(status, message)) => {
-                            // print.c, ndo_error. exit writes out the printed
-                            // part of the packet.
-                            nd_message(err, program, b"", &message);
-                            let _ = ndo.out.flush();
-                            return Err(Exit(status));
-                        }
-                    }
-                    // tcpdump.c, main makes the standard output unbuffered for
-                    // -l on Windows. On a terminal the C library writes out
-                    // each line by itself, and the short timeout above counts
-                    // on that.
-                    if line_flush && let Err(e) = ndo.out.flush() {
-                        return Err(write_failed(err, program, &e));
-                    }
-                    serve_requests(
-                        &source,
-                        &mut dumper,
-                        ndo.out,
-                        err,
-                        program,
-                        packets_captured,
-                    );
-                }
-                Read::Error(message) => {
-                    // The printed packets go out before the error.
-                    let _ = ndo.out.flush();
-                    let _ = writeln!(err, "{program}: pcap_loop: {message}");
-                    status = S_ERR_HOST_PROGRAM;
-                    break;
-                }
-            }
-        }
-        drop(timer.take());
-        if request.wfile.is_none() {
-            // A line break ends the line that Ctrl+C left in the terminal.
-            if broke {
-                let _ = ndo.out.write_all(b"\n");
-            }
-            let _ = ndo.out.flush();
-        }
-        if let Source::Live(_) = &source {
-            source.info(err, None, packets_captured);
-        }
+    let status = loop {
+        let Ended { status, broke } = session.read_source(ndo, err)?;
+        session.finish_source(broke, ndo.out, err);
         // Ctrl+C also ends the list of -V.
-        let Some(list) = file_list.as_mut().filter(|_| !broke) else {
-            break;
-        };
-        let Some(name) = get_next_file(&mut **list) else {
-            break;
-        };
-        // tcpdump.c, main opens the next file with pcap_open_offline, which
-        // takes no time stamp precision. exit() flushes the dump file.
-        let file = match Savefile::open(&name, TstampPrecision::Micro) {
-            Ok(file) => file,
-            Err(message) => return Err(fail(&mut dumper, ndo.out, err, program, &message)),
-        };
-        let new_dlt = file.datalink();
-        if new_dlt != dlt {
-            // A pcap file has one link-layer header type.
-            if request.wfile.is_some() {
-                let message = format!(
-                    "{}: new dlt does not match original",
-                    name.to_string_lossy()
-                );
-                return Err(fail(&mut dumper, ndo.out, err, program, &message));
-            }
-            dlt = new_dlt;
-            printer = get_if_printer(dlt);
-            let handle = Handle::savefile(file.is_swapped());
-            fcode = compile(
-                &cmdbuf,
-                handle,
-                dlt,
-                file.snapshot(),
-                request.optimize,
-                netmask,
-            )
-            .map_err(|message| error(err, program, &message))?;
+        let list = file_list.as_mut().filter(|_| !broke);
+        match list.and_then(|list| get_next_file(&mut **list)) {
+            Some(name) => session.next_source(&name, ndo.out, err)?,
+            None => break status,
         }
-        // pcap_setfilter.
-        if !validate_filter(&fcode) {
-            return Err(fail(
-                &mut dumper,
-                ndo.out,
-                err,
-                program,
-                "BPF program is not valid",
-            ));
-        }
-        let _ = writeln!(
-            err,
-            "reading from file {}{}, snapshot length {}",
-            name.to_string_lossy(),
-            link_type_text(dlt),
-            file.snapshot()
-        );
-        source = Source::File(file);
-    }
+    };
     // The original leaves the dump file to exit(), which flushes it and
     // ignores errors.
-    if let Some(dumper) = &mut dumper {
-        dumper.flush(ndo.out);
-    }
+    session.flush_dump(ndo.out);
     if request.count_mode {
-        let plural = if packets_captured == 1 { "" } else { "s" };
-        if writeln!(ndo.out, "{packets_captured} packet{plural}").is_err() {
+        let packets = session.packets_captured;
+        let plural = if packets == 1 { "" } else { "s" };
+        if writeln!(ndo.out, "{packets} packet{plural}").is_err() {
             return Err(Exit(S_ERR_ND_WRITE_FILE));
         }
     }
@@ -2347,6 +2497,15 @@ mod tests {
         );
         assert_eq!(name("d-%G-W%V", 0, 0), Ok("d-2009-W07".into()));
         assert_eq!(name("d-%_5d", 0, 0), Ok("d-   13".into()));
+        // The bytes of the name stay as they are.
+        #[cfg(unix)]
+        {
+            use std::os::unix::ffi::{OsStrExt, OsStringExt};
+            assert_eq!(
+                make_filename(OsStr::from_bytes(b"\xe9\xff-%Y"), time, 1, 0),
+                Ok(OsString::from_vec(b"\xe9\xff-20091".to_vec()))
+            );
+        }
         // The text and its NUL must fit in PATH_MAX bytes.
         let long = "y".repeat(PATH_MAX - 1);
         assert_eq!(name(&long, 0, 0), Ok(long.clone().into()));
@@ -2376,37 +2535,12 @@ mod tests {
     ) -> (Vec<u8>, Option<Stop>) {
         *TIMES.lock().expect("the clock") = times.iter().rev().copied().collect();
         let request = Request {
-            cnt: -1,
-            rfile: None,
-            vfile: None,
-            count_mode: false,
             wfile: Some(wfile.into()),
-            uflag: false,
             cflag,
             gflag,
             gflag_time: 1000,
             wflag,
-            print: false,
-            expression: Vec::new(),
-            dflag: 0,
-            dflag_devices: false,
-            infile: None,
-            optimize: true,
-            snaplen: 0,
-            yflag_dlt: None,
-            device: None,
-            pflag: false,
-            monitor_mode: false,
-            buffer_size: 0,
-            immediate_mode: false,
-            timeout: 1000,
-            lflag: false,
-            list_dlts: false,
-            jflag: None,
-            list_tstamp_types: false,
-            direction: None,
-            zflag: None,
-            username: None,
+            ..Request::new(Vec::new())
         };
         let format = DumpFormat::for_tests(1, 65535);
         let mut out = Vec::new();
@@ -2468,6 +2602,35 @@ mod tests {
         let read = |n| std::fs::read(format!("{name}{n}")).expect("a dump file");
         assert_eq!(read(0), header);
         assert_eq!(read(1), [header.clone(), record(3)].concat());
+    }
+
+    // execlp of tcpdump.c, compress_savefile gives a script without a #! line
+    // to the shell. execvp of musl has no such step.
+    #[cfg(all(unix, not(target_env = "musl")))]
+    #[test]
+    fn z_runs_a_script_without_an_interpreter_line() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/tmp");
+        std::fs::create_dir_all(&dir).expect("target/tmp");
+        let script = dir.join("unit-z-script");
+        std::fs::write(&script, "mv \"$1\" \"$1.done\"\n").expect("a script");
+        std::fs::set_permissions(&script, std::fs::Permissions::from_mode(0o755)).expect("mode");
+        let name = dir.join("unit-z-dump");
+        let request = Request {
+            wfile: Some(name.clone().into()),
+            cflag: 1,
+            zflag: Some(script.into()),
+            ..Request::new(Vec::new())
+        };
+        let mut out = Vec::new();
+        let format = DumpFormat::for_tests(1, 65535);
+        let mut files = DumpFiles::open(&request, format, &mut out, now).expect("opens");
+        files.rotate_out(&mut out);
+        let mut child = files.children.pop().expect("the command runs");
+        assert!(child.wait().expect("the command ends").success());
+        assert!(!name.exists());
+        let done = std::fs::read(dir.join("unit-z-dump.done")).expect("the renamed file");
+        assert_eq!(done.len(), 24);
     }
 
     #[test]

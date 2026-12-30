@@ -97,5 +97,6 @@ pub const NFDIR: u32 = 2;
 pub const NFBLK: u32 = 3;
 pub const NFCHR: u32 = 4;
 pub const NFLNK: u32 = 5;
+#[cfg(test)]
 pub const NFSOCK: u32 = 6;
 pub const NFFIFO: u32 = 7;

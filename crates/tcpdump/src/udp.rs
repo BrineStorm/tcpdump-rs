@@ -50,6 +50,7 @@ pub const BOOTPS_PORT: u16 = 67;
 pub const BOOTPC_PORT: u16 = 68;
 pub const TFTP_PORT: u16 = 69;
 pub const KERBEROS_PORT: u16 = 88;
+#[allow(dead_code, reason = "the defines of the original are ported whole")]
 pub const SUNRPC_PORT: u16 = 111;
 pub const NTP_PORT: u16 = 123;
 pub const NETBIOS_NS_PORT: u16 = 137;

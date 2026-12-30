@@ -52,6 +52,7 @@ pub const ARPOP_NAK: u16 = 10;
 pub const ARP_HDRLEN: usize = 8;
 
 /// The E.164 flag and the length in the type and length bytes of ATM ARP.
+#[cfg(test)]
 pub const ATMARP_IS_E164: u8 = 0x40;
 pub const ATMARP_LEN_MASK: u8 = 0x3F;
 

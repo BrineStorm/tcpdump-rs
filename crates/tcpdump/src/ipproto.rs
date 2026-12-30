@@ -14,6 +14,7 @@
 //! IP protocol numbers and their names, after ipproto.h and ipproto.c.
 //! maint/ipproto.py writes the constants and the table.
 
+#[allow(dead_code, reason = "the defines of the original are ported whole")]
 pub const IPPROTO_IP: u8 = 0;
 pub const IPPROTO_HOPOPTS: u8 = 0;
 pub const IPPROTO_ICMP: u8 = 1;
