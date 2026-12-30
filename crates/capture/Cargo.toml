@@ -9,7 +9,7 @@ repository.workspace = true
 categories = ["network-programming"]
 
 [target.'cfg(windows)'.dependencies]
-tcpdump-sys = { path = "../sys", version = "0.1.2" }
+tcpdump-sys = { path = "../sys", version = "0.2.0" }
 
 # One of the two crates of the project with unsafe code, so it has lints of
 # its own in place of the lints of the workspace.
