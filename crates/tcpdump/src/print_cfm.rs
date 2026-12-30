@@ -775,9 +775,8 @@ mod tests {
 
     #[test]
     fn skips_a_sender_id_that_is_too_short() {
-        // The chassis ID claims 5 bytes in a TLV of 3. The original skips
-        // the rest of the TLV from its second byte, so the last byte of the
-        // TLV reads as an End TLV.
+        // The chassis ID claims 5 bytes in a TLV of 3. The next TLV starts
+        // at the last byte of this one, which reads as an End TLV.
         let mut data = vec![0, CFM_OPCODE_LBM, 0, 0];
         data.extend_from_slice(&[CFM_TLV_SENDER_ID, 0, 3, 5, 7, 0]);
         data.extend_from_slice(&[CFM_TLV_PORT_STATUS, 0, 1, 1]);

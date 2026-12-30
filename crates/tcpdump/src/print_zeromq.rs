@@ -78,8 +78,8 @@ fn zmtp1_print_frame(
     }
     tcheck_len_longjmp(data, cp, header_len + 1)?;
     let flags = get_u8(data, body)?;
-    // The original counts with pointers, which wrap where the frames end
-    // before the header.
+    // The difference is unsigned like that of the pointers in
+    // print-zeromq.c.
     let captured = (ep as u64).wrapping_sub(body as u64);
     if declared > captured {
         nd_print!(ndo, " ({captured} captured)")?;

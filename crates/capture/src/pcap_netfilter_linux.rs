@@ -299,7 +299,7 @@ fn send_config_msg(
                 break n;
             }
         };
-        // The original takes an empty answer for a success.
+        // An empty answer counts as a success.
         if received == 0 {
             return Ok(());
         }
@@ -610,8 +610,8 @@ fn configure(fd: RawFd, kind: Kind, groups: &[u16], snapshot: i32) -> Result<(),
     Ok(())
 }
 
-/// nfqueue_send_verdict, which lets the packet go on. Its error is not
-/// checked, as in the original.
+/// nfqueue_send_verdict, which lets the packet go on. The capture goes on
+/// after an error too.
 fn send_verdict(fd: RawFd, queue: u16, id: u32) {
     let msg_type = (NFNL_SUBSYS_QUEUE << 8) | NFQNL_MSG_VERDICT;
     let body = [NF_ACCEPT.to_be_bytes(), id.to_be_bytes()].concat();

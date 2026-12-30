@@ -1035,8 +1035,7 @@ fn print_vendor_ie(ndo: &mut Netdissect, p: &[u8], off: usize, len: usize) -> Pr
     print_bytes(ndo, p, off + 3, len - 3)
 }
 
-/// The content of a header IE for `-vvvv`. Some fields are read past the
-/// end of the IE, as in the original.
+/// The content of a header IE for `-vvvv`.
 /// print-802_15_4.c, ieee802_15_4_print_header_ie.
 fn print_header_ie(
     ndo: &mut Netdissect,

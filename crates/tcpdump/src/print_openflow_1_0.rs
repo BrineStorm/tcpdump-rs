@@ -791,8 +791,8 @@ fn of10_packet_data_print(ndo: &mut Netdissect, cp: &[u8], len: u32) -> PrintRes
     // end of the capture, whichever comes first.
     let frame = cp.get(..len as usize).unwrap_or(cp);
     let caplen = u32::try_from(frame.len()).unwrap_or(u32::MAX);
-    // The original restores the level of detail only when the frame does
-    // not stop the packet.
+    // The level of detail comes back when the packet goes on after the
+    // frame.
     ether_print(ndo, frame, len, caplen)?;
     ndo.vflag += 3;
     Ok(())

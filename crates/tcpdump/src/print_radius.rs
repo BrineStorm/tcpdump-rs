@@ -805,8 +805,7 @@ fn print_attr_string(ndo: &mut Netdissect, data: &[u8], length: u32, code: u8) -
         }
         TUNNEL_CLIENT_END | TUNNEL_SERVER_END | TUNNEL_PRIV_GROUP | TUNNEL_ASSIGN_ID
         | TUNNEL_CLIENT_AUTH | TUNNEL_SERVER_AUTH => {
-            // The original reads the tag before it checks the length, and
-            // the length is never 0 here.
+            // The length is never 0 here.
             let tag = get_u8(data, 0)?;
             if tag <= 0x1f {
                 if length < 1 {
@@ -1193,8 +1192,7 @@ fn print_attr_strange(ndo: &mut Netdissect, data: &[u8], length: u32, code: u8) 
 }
 
 /// Prints the value of an attribute of type `code` with the printer of its
-/// row. The data run to the end of the capture, past the `length` bytes
-/// of the value, like the pointer of the original.
+/// row. `data` starts at the value and goes on to the end of the capture.
 fn print_value(
     ndo: &mut Netdissect,
     printer: Printer,

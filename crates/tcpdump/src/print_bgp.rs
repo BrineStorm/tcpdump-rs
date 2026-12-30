@@ -778,8 +778,8 @@ fn decode_rt_routing_info(ndo: &mut Netdissect, pptr: &[u8]) -> Result<Option<us
         nd_print!(ndo, "\n\t      (illegal prefix length)")?;
         return Ok(None);
     };
-    // The original reads the origin AS before it checks the upper limit, so
-    // a cut packet is truncated even when the length is too long.
+    // The origin AS comes before the upper limit, so a cut packet is
+    // truncated even when the length is too long.
     let origin = as_printf(ndo, get_be_u32(pptr, 1)?);
     if plen > 64 {
         nd_print!(ndo, "\n\t      (illegal prefix length)")?;
@@ -1925,8 +1925,8 @@ fn attr_print(
     Ok(())
 }
 
-/// Prints the segments of an AS path, which may go past the attribute in
-/// the original. print-bgp.c, bgp_attr_print.
+/// Prints the segments of an AS path up to the end of the packet.
+/// print-bgp.c, bgp_attr_print.
 fn as_path_print(ndo: &mut Netdissect, atype: u8, pptr: &[u8], len: u32) -> Result<(), Goto> {
     let as_size = bgp_attr_get_as_size(atype, pptr, len)?;
     let mut tptr = 0;

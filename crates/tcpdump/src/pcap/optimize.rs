@@ -1063,8 +1063,8 @@ impl Opt {
         let Some(first) = ic.blocks[b].stmts else {
             return Ok(());
         };
-        // Like in the C code, `last` starts at the first statement even
-        // when the optimizer removed it.
+        // `last` starts at the first statement, whether the optimizer kept
+        // it or removed it.
         let mut last = first;
         let mut s = Some(first);
         while let Some(si) = this_op(ic, s) {

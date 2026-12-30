@@ -468,8 +468,8 @@ const GROUP_DESC: &[Option<&str>] = &[
 ];
 
 /// The name of an attribute type and its values, struct attrmap. Only the
-/// first `nvalue` values are looked up, so the last group description of
-/// the original is never printed.
+/// first `nvalue` values are looked up, and a value after them prints as a
+/// number.
 struct AttrMap {
     name: Option<&'static str>,
     nvalue: u32,
@@ -796,8 +796,8 @@ fn iszero(bp: &[u8], offset: usize, len: usize) -> Result<bool, Stop> {
 /// end of the captured data.
 fn ike_show_somedata(ndo: &mut Netdissect, bp: &[u8], cp: usize) -> Result<(), Goto> {
     let ep = bp.len();
-    // A position past the end gives a huge length in the original, which
-    // the check of rawprint stops.
+    // A position past the end counts as 10 bytes, and rawprint ends the
+    // packet as cut.
     let len = ep.checked_sub(cp).map_or(10, |n| n.min(10));
     nd_print!(ndo, " data=(")?;
     rawprint(ndo, bp, cp, len)?;
@@ -1761,8 +1761,7 @@ fn ikev2_auth_body(
     if item_len > 4 {
         if ndo.vflag > 1 {
             nd_print!(ndo, " authdata=(")?;
-            // A payload shorter than its header makes a huge length in the
-            // original, which the check of rawprint stops.
+            // A payload shorter than its header ends the packet as cut.
             let len = (item_len as usize).checked_sub(V2_PL_LEN);
             rawprint(ndo, bp, authdata, len.ok_or(Goto::Trunc)?)?;
             nd_print!(ndo, ") ")?;

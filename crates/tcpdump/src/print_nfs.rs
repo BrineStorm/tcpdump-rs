@@ -330,7 +330,7 @@ fn parse_sattr3(rp: &[u8], dp: usize) -> Result<(Sattr3, usize), Truncated> {
     let uid = field(uidset != 0)?;
     let gidset = field(true)?;
     let gid = field(gidset != 0)?;
-    // The size is read as one word, as in the original, and never printed.
+    // The size is one word here, print-nfs.c.
     let sizeset = field(true)?;
     field(sizeset != 0)?;
     let atimetype = field(true)?;
@@ -956,8 +956,8 @@ fn skip_opaque(dp: usize, len: u32) -> usize {
     dp.saturating_add(usize::try_from(words * 4).unwrap_or(usize::MAX))
 }
 
-/// `roundup2(len, 4)`, without the wrap of the original, which a length
-/// that passed the checks of the callers never reaches.
+/// `roundup2(len, 4)`. The callers check the length first, so the sum
+/// stays small.
 fn roundup4(len: u32) -> u64 {
     (u64::from(len) + 3) & !3
 }

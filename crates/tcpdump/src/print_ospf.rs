@@ -450,8 +450,8 @@ pub(crate) fn ospf_grace_lsa_print(
             }
         }
         let tlv_length = pad4(tlv_length);
-        // The padding may take the unsigned length of the original below
-        // zero, and then the loop runs until the data ends.
+        // The length is an unsigned number that can wrap, and the loop
+        // ends with the data.
         ls_length = ls_length.wrapping_sub(tlv_length);
         tptr += tlv_length as usize;
     }
@@ -857,8 +857,8 @@ fn ri_lsa_print(
         }
         let tlv_length = pad4(tlv_length);
         tptr += tlv_length as usize;
-        // The padding may take the unsigned length of the original below
-        // zero, and then the loop runs until the data ends.
+        // The length is an unsigned number that can wrap, and the loop
+        // ends with the data.
         remaining = remaining.wrapping_sub(tlv_length);
     }
     Ok(true)

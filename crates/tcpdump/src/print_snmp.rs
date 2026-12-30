@@ -373,8 +373,7 @@ fn asn1_parse(
     if len < elem.asnlen {
         return nd_print!(ndo, "[len{}<asnlen{}]", len as i32, elem.asnlen).map(|()| None);
     }
-    // The form has one bit and the class two, so these checks of the
-    // original never fail.
+    // The form has one bit and the class two, so both have a name.
     let Some(form_name) = FORM.get(usize::from(form)) else {
         return nd_print!(ndo, "[form?{form}]").map(|()| None);
     };

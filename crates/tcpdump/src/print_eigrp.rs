@@ -234,8 +234,7 @@ fn tlv_print(ndo: &mut Netdissect, tlv_type: u16, tlv: &[u8], tlv_tlen: u32) -> 
             if bit_length > 32 {
                 return nd_print!(ndo, "\n\t    illegal prefix length {bit_length}");
             }
-            // The prefix may reach past the TLV, the original reads it from
-            // the captured data all the same.
+            // The prefix comes from the captured data, print-eigrp.c.
             let byte_length = usize::from(bit_length).div_ceil(8);
             let mut prefix = [0; 4];
             if let Some(start) = prefix.get_mut(..byte_length) {

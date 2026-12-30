@@ -2928,7 +2928,7 @@ impl<'a> Compiler<'a> {
     /// the filter looks at the encapsulated Ethernet frame. gencode.c,
     /// gen_vxlan.
     fn gen_vxlan_internal(&mut self, vni: Option<u32>) -> R<usize> {
-        // libpcap avoids a bug of its optimizer on these blocks.
+        // The optimizer does not run on a filter with these blocks.
         self.no_optimize = true;
         let b0 = self.gen_encap4(Encap::Vxlan, vni)?;
         let b1 = self.gen_encap6(Encap::Vxlan, vni)?;

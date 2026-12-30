@@ -520,8 +520,7 @@ fn fec_print(
                     return Ok(());
                 }
             };
-            // A prefix past the end of the TLV goes to the end of the
-            // packet in the original.
+            // A prefix past the end of the TLV ends the packet.
             match decoded {
                 Decoded::Short => return Err(Stop::Truncated.into()),
                 Decoded::Illegal => nd_print!(ndo, ": {family} prefix (invalid length)")?,

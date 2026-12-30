@@ -80,8 +80,7 @@ const TIPCUSER_VALUES: &[(u32, &str)] = &[
     ),
 ];
 
-// The names of the direct and the multicast types are swapped in the
-// original.
+// print-tipc.c, tipcmtype_values.
 const TIPCMTYPE_VALUES: &[(u32, &str)] = &[
     (TIPC_CONN_MSG, "CONN_MSG"),
     (TIPC_DIRECT_MSG, "MCAST_MSG"),

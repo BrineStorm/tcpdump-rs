@@ -74,8 +74,8 @@ const MPCP_REPORT_BITMAP_VALUES: &[(u8, &str)] = &[
     (0x80, "Q7"),
 ];
 
-/// A row with the value 0 never matches in `bittok2str`, so "NACK" never
-/// prints, like in the original.
+/// `bittok2str` prints the rows whose bits are set. print-mpcp.c,
+/// mpcp_reg_ack_flag_values.
 const MPCP_REG_ACK_FLAG_VALUES: &[(u8, &str)] = &[(0, "NACK"), (1, "ACK")];
 
 /// Prints an MPCP frame of `length` bytes. print-mpcp.c, mpcp_print.

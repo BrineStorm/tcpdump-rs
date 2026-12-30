@@ -1282,8 +1282,8 @@ fn isis_print_extd_ip_reach(
                 return Ok(0);
             }
             off += usize::from(subtlv_len);
-            // Like the original, a subTLV longer than the sum wraps it
-            // around and the loop goes on until the data ends.
+            // The sum is an unsigned number that can wrap, and the loop
+            // ends with the data.
             sublen = sublen.wrapping_sub(u32::from(subtlv_len) + 2);
         }
     }
@@ -1319,8 +1319,7 @@ fn isis_print_router_cap_subtlv(
                     .unwrap_or_else(|| "None".to_string());
                 nd_print!(ndo, ", Flags [{names}], Range {range}")?;
                 let mut sid_off = off + 4;
-                // The original takes the length in a byte, so a subTLV
-                // shorter than 4 bytes wraps it around.
+                // The length has 8 bits here, print-isoclns.c.
                 let mut sid_tlen = subl.wrapping_sub(4);
                 while sid_tlen >= 5 {
                     let sid_type = get_u8(data, sid_off)?;
@@ -1427,8 +1426,7 @@ fn isis_body(ndo: &mut Netdissect, p: &[u8], mut length: u32) -> Result<bool, Go
         }
         n => n,
     };
-    // A length of 0 means 6. Only 0 and 6 come past the check above, so
-    // the later check of the original for other lengths never fires.
+    // A length of 0 means 6. Only 0 and 6 come past the check above.
     let id_length = if pdu_id_length == 0 { 6 } else { pdu_id_length };
 
     let pdu_type = get_u8(p, 4)?;
@@ -2005,7 +2003,7 @@ fn isis_print_tlv(
                     if tlen < SYSTEM_ID_LEN as u32 {
                         return Ok(None);
                     }
-                    // The original checks a byte past the second ID too.
+                    // The check covers one more byte, print-isoclns.c.
                     tcheck(p, tptr, 2 * SYSTEM_ID_LEN + 1)?;
                     let id = isis_print_id(p, tptr, SYSTEM_ID_LEN)?;
                     nd_print!(ndo, "{TLV_INDENT}Received from System-ID: {id}")?;

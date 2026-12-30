@@ -390,8 +390,7 @@ fn hna_print(
                     speed(GW_HNA_DOWNLINK)?
                 )?;
             } else {
-                // A normal route. A mask of ones that are not contiguous
-                // gives -1, which the original prints unsigned.
+                // A normal route. The length of the prefix is unsigned.
                 let address = get_ipaddr_string(ndo, pptr, msg_data)?;
                 let plen = mask2plen(get_be_u32(pptr, mask)?) as u32;
                 nd_print!(ndo, "{indent}{address}/{plen}")?;

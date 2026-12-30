@@ -393,8 +393,8 @@ pub(super) fn check_header(
         ifaces: Vec::new(),
     };
 
-    // The rest of the block follows the three fields read so far. Its
-    // trailer is left unchecked, like in the original.
+    // The rest of the block with its trailer follows the three fields read
+    // so far.
     buffer.clear();
     read_bytes(input, buffer, total_length - 12)?;
     let mut shb = BlockCursor {

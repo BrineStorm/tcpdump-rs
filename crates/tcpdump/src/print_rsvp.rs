@@ -1629,8 +1629,7 @@ fn intserv(
                 break;
             }
             t -= processed;
-            // The unsigned length of the original wraps around when a
-            // parameter is longer than the rest of its service.
+            // The length is an unsigned number that can wrap.
             serv_tlen = serv_tlen.wrapping_sub(processed);
             o += processed as usize;
         }

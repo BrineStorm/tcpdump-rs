@@ -90,9 +90,8 @@ const IP_OPTION_VALUES: &[(u8, &str)] = &[
 const IP_FRAG_VALUES: &[(u16, &str)] = &[(IP_MF, "+"), (IP_DF, "DF"), (IP_RES, "rsvd")];
 
 /// Prints the addresses of a route option. Returns false where the
-/// original returns -1 for a truncated option. `cp` goes on past the
-/// option, since a bad length lets the original read the bytes after it.
-/// print-ip.c, ip_printroute.
+/// original returns -1 for a truncated option. `cp` goes on to the end of
+/// the captured data. print-ip.c, ip_printroute.
 fn ip_printroute(ndo: &mut Netdissect, cp: &[u8], length: u32) -> Result<bool, Stop> {
     if length < 3 {
         nd_print!(ndo, " [bad length {length}]")?;
@@ -726,7 +725,7 @@ mod tests {
     #[test]
     fn route_options_check_length_and_pointer() {
         // A length of 6 is not 3 plus a multiple of 4, and the address
-        // that follows reads one byte past the option, like in the original.
+        // still prints with its 4 bytes.
         assert_eq!(
             options_of(&[131, 6, 3, 9, 9, 9, 9, 0]),
             "LSRR [bad length 6] [bad ptr 3] 9.9.9.9,unknown 9 [bad length 0])"

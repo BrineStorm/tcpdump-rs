@@ -282,8 +282,8 @@ fn decnet(ndo: &mut Netdissect, ap: &[u8], length: u32, caplen: u32) -> Result<(
             let dst = get_le_u16(rh, 1)?;
             let src = get_le_u16(rh, 3)?;
             let hops = u32::from(get_u8(rh, 5)? & VIS_MASK) + 1;
-            // The original checks no length here and the subtraction wraps
-            // after pad bytes. print-decnet.c, decnet_print.
+            // The length is an unsigned number that can wrap after pad
+            // bytes. print-decnet.c, decnet_print.
             (dst, src, hops, length.wrapping_sub(SHORTHDR_SIZE))
         }
         _ => {
