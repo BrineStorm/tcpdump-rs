@@ -692,8 +692,7 @@ fn print_nsp(ndo: &mut Netdissect, nsp: &[u8], nsplen: u32) -> Result<(), Invali
             }
             MFS_DC => {
                 nd_print!(ndo, "disconn-confirm {src}>{dst} ")?;
-                // dc_reason. The original reads it without a check of
-                // the length against the size of struct dcmsg.
+                // dc_reason of struct dcmsg.
                 let reason = get_le_u16(nsp, 5)?;
                 print_reason(ndo, reason)?;
             }

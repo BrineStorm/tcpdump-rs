@@ -361,8 +361,8 @@ fn target_fec_stack_print(
                 return Ok(None);
             }
         }
-        // The original steps over the value only, so the next subTLV is
-        // read four bytes early, from the end of this one.
+        // The next subTLV starts four bytes before the end of this one,
+        // print-lspping.c.
         tlv_tptr += at(subtlv_len);
         tlv_tlen -= subtlv_len + TLV_HEADER_LEN;
     }
@@ -892,8 +892,8 @@ mod tests {
 
     #[test]
     fn subtlvs_past_the_tlv() {
-        // The original steps over the value of a subTLV and leaves its
-        // header, so the next one starts in the padding of this one.
+        // The next subTLV starts four bytes before the end of this one,
+        // here in its padding.
         let value = [&tlv(1, &[10, 0, 0, 0, 8])[..], &[0; 4]].concat();
         assert_eq!(
             fec(&value, 1),

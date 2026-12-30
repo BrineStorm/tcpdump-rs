@@ -7,7 +7,7 @@
 - `--version` on x86-64 and ARM64 Linux names libpcap 1.11.1, which the capture follows
 - `SIGUSR1` prints the packet counters during a capture (`SIGINFO` on macOS and BSD), and `SIGUSR2` flushes the `-w` file
 - `cargo binstall tcpdump-rs` downloads the ready program of the release
-- Filters with `inbound`, `outbound`, `ifindex` and VLAN tests run in the Linux kernel like the original, from the first packet of a capture on x86-64 and ARM64
+- Filters with `inbound`, `outbound`, `ifindex` and VLAN tests run in the Linux kernel on x86-64 and ARM64
 - The pf actions and reasons of FreeBSD, NetBSD, OpenBSD and macOS are named there and work in filters
 - RPC programs print with the names of the system on macOS, FreeBSD, NetBSD and OpenBSD
 - AFS error replies that are cut before their code print `errcode` like the original
@@ -15,6 +15,7 @@
 - `-w` names that are not UTF-8 keep their bytes with `-G`
 - A file of `-E` secrets can name any number of other files
 - The `tcpdump-rs` library exports the program, the reading of captures and the filter compiler, and its other modules are private
+- The archives of a release include the copyright notices of all modules
 - The crates name Rust 1.88 as the oldest version that builds them
 - Reading and printing take a little less CPU time
 - Refactoring, optimizations and security improvements

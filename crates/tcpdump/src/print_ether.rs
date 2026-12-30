@@ -524,7 +524,7 @@ pub fn ethertype_print(
                 nd_print_trunc(ndo)?;
                 return Ok(true);
             }
-            // The original skips one byte here without saying why.
+            // One byte is skipped here, print-ether.c.
             tcheck_len_longjmp(p, 0, 1)?;
             isoclns_print(ndo, after(p, 1), length - 1)?;
         }

@@ -1089,7 +1089,7 @@ fn sender(
                 get_be_u24(data, o + 17)?
             )?;
         }
-        // The original reads an IPv4 address here.
+        // The address is printed as IPv4, print-rsvp.c.
         RSVP_CTYPE_TUNNEL_IPV6 if filter => {
             if t < 20 {
                 return too_short(ndo, indent);

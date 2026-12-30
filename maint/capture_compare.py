@@ -234,7 +234,6 @@ USB_ONCE = [
     ["-i", "usbmon0", "--time-stamp-precision=nano"],
     ["-i", "usbmon0", "-J"],
 ]
-# linux/usbdevice_fs.h.
 # Wireless interfaces of mac80211_hwsim, made in the namespace by the
 # script. wlan0 is up, wlan1 is down, watch0 is a monitor interface of the
 # radio of wlan0, inj0 one of the radio of wlan1 that sends the frames.
@@ -266,7 +265,10 @@ WIRELESS_CASES = [
 # interfaces it leaves behind are its own, and they have to be the same.
 MON0_BUSY = ["-i", "wlan0", "-I", "-c", "1"]
 DOWN = ["-i", "wlan1", "-I"]
+# Monitor mode without the right to add an interface.
+NO_RIGHTS = ["setpriv", "--bounding-set", "-net_admin"]
 
+# linux/usbdevice_fs.h.
 USBDEVFS_CONTROL = 0xC0185500
 # linux/can/raw.h, the frames of CAN FD and CAN XL.
 CAN_RAW_FD_FRAMES = 5
@@ -508,10 +510,10 @@ def send(burst):
 class Run:
     """A program that captures into files."""
 
-    def __init__(self, exe, args):
+    def __init__(self, exe, args, prefix=()):
         self.out = tempfile.TemporaryFile()
         self.err = tempfile.TemporaryFile()
-        self.process = subprocess.Popen([exe, "-n", "-t", *args], stdout=self.out,
+        self.process = subprocess.Popen([*prefix, exe, "-n", "-t", *args], stdout=self.out,
                                         stderr=self.err, stdin=subprocess.DEVNULL)
 
     def read(self, file):
@@ -830,6 +832,10 @@ def main():
     if make_radios():
         bad += [args for args in WIRELESS_ERRORS
                 if not compare(args, *(Run(exe, args).result() for exe in exes))]
+        args = ["-i", "wlan0", "-I"]
+        ours, theirs = (Run(exe, args, NO_RIGHTS).result() for exe in exes)
+        if not compare(args, ours, theirs) or b"not permitted" not in theirs[2]:
+            bad.append([*NO_RIGHTS, *args])
         for args, setup in [(MON0_BUSY, "ip link add mon0 type dummy"), (DOWN, None)]:
             if setup:
                 subprocess.run(setup, shell=True, check=True)
@@ -845,7 +851,7 @@ def main():
             print(f"{len(failed)} cases again")
             failed = wireless_captures(exes, failed)
         bad += failed
-        total += len(WIRELESS_ERRORS) + 2 + len(WIRELESS_CASES)
+        total += len(WIRELESS_ERRORS) + 3 + len(WIRELESS_CASES)
         if monitors():
             print("LEFT BEHIND", " ".join(monitors()))
             bad.append(["monitor interfaces left behind"])

@@ -151,8 +151,8 @@ fn swap_linux_usb_header(caplen: u32, buf: &mut [u8], header_len_64_bytes: bool)
         field(buf, 4, 4)?; // s.iso.error_count
         field(buf, 4, 4)?; // s.iso.numdesc
     } else {
-        // The USB setup header. pcap-util.c skips it without a check, and
-        // the check of the next field fails as well.
+        // The USB setup header. A cut one also ends at the check of the
+        // next field.
         field(buf, 8, 0)?;
     }
     if header_len_64_bytes {
@@ -166,7 +166,7 @@ fn swap_linux_usb_header(caplen: u32, buf: &mut [u8], header_len_64_bytes: bool)
                 field(buf, 4, 4)?; // status
                 field(buf, 4, 4)?; // offset
                 field(buf, 4, 4)?; // len
-                // The padding, skipped without a check in pcap-util.c.
+                // The padding.
                 field(buf, 4, 0)?;
             }
         }

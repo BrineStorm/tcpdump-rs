@@ -359,7 +359,7 @@ fn hna_print(
     while msg_tlen as usize >= size {
         tcheck(pptr, msg_data, size)?;
         if is_ipv6 {
-            // The original never counts the entries.
+            // Every entry has the number 0.
             let network = get_ip6addr_string(ndo, pptr, msg_data)?;
             let plen = mask62plen(get_bytes(pptr, msg_data + 16, 16)?);
             nd_print!(ndo, "\n\t    #0: {network}/{plen}")?;

@@ -901,8 +901,7 @@ fn ikev1_sa_body(
 
     let mut np = ext + PL_SA_LEN;
     if sit != 0x01 {
-        // The original reads the identity at `ext + 1`, a pointer to the
-        // generic header, so it prints the DOI.
+        // The identity follows the generic header, print-isakmp.c.
         let ident = get_be_u32(bp, ext + GEN_LEN)?;
         nd_print!(ndo, " ident={ident}")?;
         np += 4;

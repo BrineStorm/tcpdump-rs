@@ -274,7 +274,7 @@ mod tests {
             output(zmtp1_print, &data, 2, 1),
             (": ZMTP/1.0\n\t frame flags+body  (8-bit) length 3 (1 captured), flags 0x01 (MORE)")
         );
-        // The original subtracts pointers, which wrap below the header.
+        // The length can wrap below the header.
         let data = [0xff, 0, 0, 0, 0, 0, 0, 0, 2, 0, b'x'];
         assert_eq!(
             output(zmtp1_print, &data, 4, 1),

@@ -474,8 +474,7 @@ fn nbp_name_print(ndo: &mut Netdissect, bp: &[u8], tp: usize) -> Result<Option<u
 }
 
 /// An AppleTalk address as net and host, or the net alone for host 255.
-/// The original never reads its file of names, since its flag for the
-/// first call starts as true. print-atalk.c, ataddr_string.
+/// Names from a file are not used. print-atalk.c, ataddr_string.
 fn ataddr_string(atnet: u16, athost: u8) -> String {
     if athost != 255 {
         format!("{atnet}.{athost}")

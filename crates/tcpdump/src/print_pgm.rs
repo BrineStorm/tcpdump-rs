@@ -232,8 +232,8 @@ fn pgm_print_body(ndo: &mut Netdissect, bp: &[u8], length: u32, ip: &[u8]) -> Re
         PGM_NAK | PGM_NULLNAK | PGM_NCF => {
             let nak = checked(bp, HEADER_LEN, NAK_LEN)?;
             let (source, end) = nla_at(bp, HEADER_LEN + 4, HEADER_LEN + NAK_LEN)?;
-            // The original skips the family of the group and reads the
-            // group address as its family.
+            // The family of the group is read four bytes after the source,
+            // print-pgm.c.
             let group;
             (group, off) = nla_at(bp, end + 4, end + 4)?;
             let name = match pgm_type {
@@ -376,8 +376,8 @@ fn options_print(ndo: &mut Netdissect, bp: &[u8], mut off: usize) -> Result<Opti
                     off = end;
                     opts_len = opts_len.wrapping_sub(used);
                 }
-                // The original skips the reserved bytes and then the whole
-                // length of these options.
+                // The next option starts the whole length of this one after the
+                // reserved bytes, print-pgm.c.
                 PGM_OPT_PATH_NLA | PGM_OPT_CR => {
                     if kind == PGM_OPT_CR {
                         nd_print!(ndo, " CR")?;
@@ -649,8 +649,7 @@ mod tests {
     #[test]
     fn naks_read_the_group_address_as_its_family() {
         let source = [0, 0, 0, 3, 0, 1, 0, 0, 192, 0, 2, 1];
-        // The original skips the family of the group and takes the first
-        // two bytes of the address for it.
+        // The family of the group is read four bytes after the source.
         for (pgm_type, name) in [(PGM_NAK, "NAK"), (PGM_NULLNAK, "NNAK"), (PGM_NCF, "NCF")] {
             let data = pgm(pgm_type, 0, &[&source, &[0, 1, 0, 0, 0, 1, 7, 8]]);
             assert_eq!(

@@ -101,8 +101,7 @@ fn cnfp_v_print(ndo: &mut Netdissect, cp: &[u8], ver: u16) -> Result<(), Goto> {
         (NFHDR_V5_LEN, NFREC_V5_LEN)
     };
     tcheck(cp, 0, header_len)?;
-    // The original reads the 16-bit count as 32 bits, so the upper half of
-    // the uptime ends up in the number of records.
+    // The number of records has 32 bits here, print-cnfp.c.
     let mut nrecs = get_be_u32(cp, 2)?;
     let uptime = get_be_u32(cp, 4)?;
     let (utc_sec, utc_nsec) = (get_be_u32(cp, 8)?, get_be_u32(cp, 12)?);

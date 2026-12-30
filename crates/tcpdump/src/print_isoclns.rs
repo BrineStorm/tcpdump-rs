@@ -519,8 +519,8 @@ fn clnp_option_print(
             }
             let tptr = tptr + nsap_offset;
             let mut tlen = tlen - nsap_offset;
-            // The original never moves to the next address, so it prints
-            // the first one for every address in the list.
+            // Each round prints the address at the start of the list,
+            // print-isoclns.c.
             while tlen > 0 {
                 let address_length = usize::from(get_u8(pptr, tptr)?);
                 if tlen < address_length + 1 {

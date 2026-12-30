@@ -1855,8 +1855,8 @@ mod tests {
 
     #[test]
     fn key_info_dumps_past_the_key_like_the_original() {
-        // The original reads the data of the key TLV as a FULLDATA TLV and
-        // dumps 4 bytes after the key TLV.
+        // The data of the key TLV is read as a FULLDATA TLV, and 4 bytes
+        // after the key TLV are dumped.
         let inner = tlv(F_TLV_FULD, &[0xde, 0xad, 0xbe, 0xef]);
         let kdtlv = tlv(5, inner.get(..8).expect("inner"));
         let keyinfo = tlv(F_TLV_KEYI, &[[0, 0, 0, 0x77].as_slice(), &kdtlv].concat());

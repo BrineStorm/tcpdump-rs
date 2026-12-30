@@ -107,8 +107,8 @@ pub fn sl_if_print(ndo: &mut Netdissect, h: &PacketHeader, p: &[u8]) -> PrintRes
     }
 }
 
-/// The printer for `DLT_SLIP_BSDOS`, whose header the original never
-/// prints. print-sl.c, sl_bsdos_if_print.
+/// The printer for `DLT_SLIP_BSDOS`, without its header. print-sl.c,
+/// sl_bsdos_if_print.
 pub fn sl_bsdos_if_print(ndo: &mut Netdissect, h: &PacketHeader, p: &[u8]) -> PrintResult {
     ndo.protocol = "slip_bsdos";
     tcheck_len_longjmp(p, 0, SLIP_HDRLEN as usize)?;
@@ -181,8 +181,7 @@ fn print_sl_change(
 ) -> Result<usize, Stop> {
     let (value, next) = match get_u8(chdr, cp)? {
         0 => (get_be_u16(chdr, cp + 1)?, cp + 3),
-        // The C code leaves the pointer on a nonzero byte, so the next
-        // field reads it again.
+        // The next field starts at the nonzero byte, print-sl.c.
         value => (u16::from(value), cp),
     };
     nd_print!(ndo, " {name}{value}")?;
@@ -376,7 +375,7 @@ mod tests {
 
     #[test]
     /// A zero byte starts a two-byte change. A nonzero byte is the change,
-    /// and print-sl.c reads it again for the next field.
+    /// and the next field starts at it like in print-sl.c.
     fn a_one_byte_change_is_read_again_by_the_next_field() {
         let long = TYPE_COMPRESSED_TCP | NEW_I | NEW_A | NEW_W | NEW_U;
         let short = TYPE_COMPRESSED_TCP | NEW_S | NEW_W;

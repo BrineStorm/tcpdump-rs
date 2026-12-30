@@ -714,8 +714,7 @@ fn of13_port_mod_print(ndo: &mut Netdissect, cp: &[u8], _len: u32) -> PrintResul
 
 /// [OF13] Section 7.4.3. print-openflow-1.3.c, of13_port_status_print.
 fn of13_port_status_print(ndo: &mut Netdissect, cp: &[u8], _len: u32) -> PrintResult {
-    // The original misses the % of the format, so the text of an unknown
-    // reason is the same for every value.
+    // An unknown reason has the same text for every value.
     let reason = tok2str_or_else(OFPPR_STR, get_u8(cp, 0)?.into(), |_| {
         "invalid (0x02x)".to_owned()
     });

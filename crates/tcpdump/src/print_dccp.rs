@@ -230,7 +230,7 @@ pub fn dccp_print(ndo: &mut Netdissect, bp: &[u8], iph: &[u8], len: u32) -> Prin
     nd_print_protocol_caps(ndo)?;
 
     if ndo.qflag != 0 {
-        // The original subtracts without a check.
+        // The number is unsigned and can wrap, print-dccp.c.
         nd_print!(ndo, " {}", len.wrapping_sub(hlen))?;
         if hlen > len {
             nd_print!(ndo, " [bad hdr length {hlen} - too long, > {len}]")?;

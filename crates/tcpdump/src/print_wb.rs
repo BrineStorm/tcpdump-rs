@@ -201,7 +201,7 @@ fn wb_prep(ndo: &mut Netdissect, prep: &[u8], len: u32) -> Result<bool, Stop> {
         nd_print!(ndo, " {slot}/{sid}:{uid}")?;
         // The rest of the fixed part.
         tcheck_len_longjmp(prep, ps, PGSTATE_SIZE)?;
-        // The original reads one byte of the 16-bit count.
+        // The count is one byte here, print-wb.c.
         let nid = get_u8(prep, ps + 12)?;
         ps = id_offs_print(ndo, prep, ps + PGSTATE_SIZE, nid.into())?;
         nd_print!(ndo, ">")?;

@@ -176,7 +176,7 @@ fn egpnr_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> Result<(), Inval
     let extgw = u32::from(get_u8(bp, field::EXTGW)?);
     for gateways in 0..intgw + extgw {
         // The host part of the address of the gateway. Without a class
-        // the switch of the original reads none of its 4 bytes.
+        // none of its 4 bytes is read.
         nd_icheckmsg_u(ndo, "length", length, Cmp::Lt, 4 - netlen)?;
         tcheck_len_longjmp(bp, cp, (4 - netlen) as usize)?;
         let mut addr = 0;

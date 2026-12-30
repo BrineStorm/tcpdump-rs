@@ -217,7 +217,7 @@ programs written by hand pass, 2 more are skipped.
   libpcap, the tags of DSA switches too, and CAN frames get the header of `CAN_SOCKETCAN`.
   `pcap_netfilter_linux.rs` follows `pcap-netfilter-linux.c` for the log groups and queues of
   netfilter, and `pcap_usb_linux.rs` follows `pcap-usb-linux.c` for USB buses. Monitor mode adds
-  and deletes the interfaces monN through nl80211 like libpcap 1.11.1.
+  and deletes the interfaces monN through nl80211 like libpcap 1.11.1 built with libnl.
   `maint/capture_compare.py` captures the same traffic with the port and the original and
   compares the outputs of over 100 command lines on Ethernet, CAN, tunnels, netfilter, USB and
   the simulated radios of mac80211_hwsim, and `ci.yml` runs it.
@@ -253,8 +253,6 @@ programs written by hand pass, 2 more are skipped.
   that it names can name any number of files, and deeper levels at most 1000 in all.
 - `--version` prints no OpenSSL version, since the cryptography of the port is its own.
 - The own capture on Linux prints a truncation marker for a message of the kernel that was cut.
-- Errors of nl80211 in monitor mode on x86-64 and ARM64 Linux have the texts of the system, such as
-  `Operation not permitted`.
 - `inbound`, `outbound` and `ifindex` of the own capture on Linux also match in filters that the
   program runs itself, see [libpcap#1482](https://github.com/the-tcpdump-group/libpcap/issues/1482).
 
@@ -262,7 +260,8 @@ programs written by hand pass, 2 more are skipped.
 
 - The libpcap line of `--version` names libpcap 1.11.1 on x86-64 and ARM64 Linux, where the
   own capture follows it. Elsewhere it names the libpcap of the system, or 1.11.1 without one.
-- The port follows a build of the original without libsmi and Capsicum.
+- The port follows a build of the original without libsmi, Capsicum and libcap-ng, and without a
+  user or a directory for chroot set at build time.
 - RPC programs print with the names of the system on macOS, FreeBSD, NetBSD and OpenBSD.
   Elsewhere they print as numbers with `#`, like the build of the original on
   Ubuntu, which has no `rpc/rpc.h`.
@@ -280,6 +279,10 @@ programs written by hand pass, 2 more are skipped.
 
 ## Known gaps
 
+- Errors of nl80211 in monitor mode on x86-64 and ARM64 Linux end with the text of the system where
+  the original prints that of libnl, such as `Device or resource busy` for `Object busy`. A new
+  interface takes the next name monN only when its name is taken, and any other error ends the
+  capture.
 - `SIGUSR2` flushes the `-w` file at the next packet. The original flushes it at once, which
   shows when `-r -` reads from a slow pipe. The file is complete at the end in both. During a
   capture through libpcap `SIGUSR2` and `SIGINFO` act at the end of its read timeout.

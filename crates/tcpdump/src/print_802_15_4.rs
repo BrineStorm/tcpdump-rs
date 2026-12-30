@@ -1323,7 +1323,7 @@ fn print_mlme_ie(
             if sub_ie_len < 6 {
                 nd_print!(ndo, "[ERROR: Length != 6]")?;
             }
-            // The original reads the fields even from a short IE.
+            // The fields print from a short IE too.
             let asn = get_le_uint(p, off, 5)?;
             let join_metric = get_u8(p, off + 5)?;
             nd_print!(ndo, "ASN = {asn:010x}, Join Metric = {join_metric} ")

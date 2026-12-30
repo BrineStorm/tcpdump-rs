@@ -111,6 +111,7 @@ jobs:
           dir="tcpdump-rs-$version-$NAME"
           mkdir -p "dist/$dir"
           cp LICENSE CREDITS "dist/$dir/"
+          python3 -I maint/notices.py "dist/$dir/NOTICES"
           cd dist
           if [ "$RUNNER_OS" = Windows ]; then
             cp "../target/$TARGET/release/tcpdump.exe" "$dir/"

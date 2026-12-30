@@ -1594,7 +1594,7 @@ mod tests {
             assert!(ok, "{data:02x?}");
             assert_eq!(out, expected, "{data:02x?}");
         }
-        // The capture ends in the tag, which is read without a check.
+        // The capture ends in the tag.
         let (out, ok) = print_with(&[0x1f], 3, 1, 0);
         assert!(!ok && out == " ", "{out}");
     }

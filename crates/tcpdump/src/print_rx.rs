@@ -1526,8 +1526,7 @@ fn vol_print(ndo: &mut Netdissect, bp: &[u8], length: u32) -> PrintResult {
                 a.uint(ndo, " partition")?;
                 a.uint(ndo, " flags")?;
             }
-            // Dump, and get size with the opcode misspelt in the
-            // original.
+            // Dump, and get size with the number of print-rx.c.
             109 | 655_537 => {
                 a.uint(ndo, " fromtrans")?;
                 a.date(ndo, " fromdate")?;

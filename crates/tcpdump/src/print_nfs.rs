@@ -1160,8 +1160,7 @@ fn request_print(
             let dp = parsereq(ndo, rp, length)?;
             let dp = parsefhn(ndo, rp, dp, v3)?;
             let file_type = word(dp, 0)?;
-            // The original reads the attributes of version 3 also for
-            // version 2.
+            // Version 2 has the attributes of version 3 here, print-nfs.c.
             let (sa3, dp) = parse_sattr3(rp, dp.saturating_add(4))?;
             let name = tok2str_or_else(TYPE2STR, file_type, |v| format!("unk-ft {v}"));
             nd_print!(ndo, " {name}")?;

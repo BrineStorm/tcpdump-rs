@@ -201,7 +201,7 @@ fn tag_value_print(ndo: &mut Netdissect, buf: &[u8], p: usize, tag: u16, size: u
             if size < 4 {
                 nd_print_invalid(ndo)?;
             } else {
-                // The original reads the word at the parameter header.
+                // The word at the parameter header, print-m3ua.c.
                 nd_print!(ndo, "0x{:08x}", get_be_u32(buf, p)?)?;
             }
         }

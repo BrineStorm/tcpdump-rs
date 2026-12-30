@@ -940,8 +940,7 @@ fn df_election_print(ndo: &mut Netdissect, c: &mut Cursor, subtype: u8) -> Resul
     c.addr(ndo, " rpa=", AddrType::Unicast)?;
     nd_print!(ndo, " sender pref={}", get_be_u32(c.bp, 0)?)?;
     nd_print!(ndo, " sender metric={}", get_be_u32(c.bp, 4)?)?;
-    // The original skips the 8 bytes without a check of the length, which
-    // then wraps around.
+    // The length is that of the original, an unsigned number that can wrap.
     c.bp = after(c.bp, 8);
     c.len = c.len.wrapping_sub(8);
     if subtype == PIMV2_DF_ELECTION_BACKOFF || subtype == PIMV2_DF_ELECTION_PASS {
@@ -1426,8 +1425,7 @@ mod tests {
             pimv2(10, 0x00, &body)
                 .ends_with("\n\t  Unknown, rpa=10.0.0.1 sender pref=100 sender metric=20")
         );
-        // The original reads the preference and the metric without a check
-        // of the length.
+        // The preference and the metric also print past the length.
         let mut message = vec![0x2a, 0x30, 0, 0];
         message.extend_from_slice(&body);
         let output = pim_after(&message, 10, 1, &IPV4);

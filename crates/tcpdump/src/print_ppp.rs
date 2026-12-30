@@ -471,7 +471,7 @@ fn ctrl_proto_body(
             nd_print!(ndo, "\n\t  Magic-Num 0x{:08x}", get_be_u32(data, tptr)?)?;
             if len > 8 {
                 nd_print!(ndo, "\n\t  Message\n\t    ")?;
-                // The original prints four bytes past the message too.
+                // The length of the message is that of print-ppp.c.
                 if !nd_printn(ndo, data, tptr + 4, len - 4)? {
                     return Err(Goto::Trunc);
                 }
