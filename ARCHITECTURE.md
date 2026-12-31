@@ -129,7 +129,7 @@ compares the output with the expected file byte for byte. **tests/PASSING.txt** 
 passing tests. The filter tests of libpcap run the same way, and their lists are the other
 **tests/FILTER_\*** files. The captures in **tests/printers**, **tests/smb**, **tests/signed** and
 **tests/regress** add cases that the original lacks, and their expected outputs come from a
-build of the original. Every six hours **maint/fuzz.py** damages packets of these captures for
+build of the original. Once a day **maint/fuzz.py** damages packets of these captures for
 three hours on GitHub, adds packets that **maint/fuzz_packets.py** builds from nothing and
 compares the output of the port with a build of the original. On each push
 **maint/capture_compare.py** captures the same traffic with both on Linux. Kani proves on each
